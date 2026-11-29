@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/14-execute.md - qa PASS: Tier 4 GFN2 and UMA equal TJ's promoted v0.6.0 results (G10 pass x4); GFN2 SIGKILL resume byte-equal (G4); HF-13 13/13 commands complete, 0 timeouts, 2 stalls killed in budget (G11)
+- proof/14-qa.md - qa PASS: Audit reran GFN2 Tier 4 unmapped (G10 pass, projection 8ab64070 byte-equal to builder) and kill-resume (G4 byte-equal, extra 4, no orphan, lock free); HF-13 13/13 complete, 2 stalls killed at 90.09/90.02 s uncached (records read); oracle 4/4 exit 0, pytest 3671 passed
 
 ## Residue / caveats
 
