@@ -474,6 +474,22 @@ def test_nullable_results_accepted() -> None:
     )
 
 
+def test_refused_result_without_delta_g_round_trips_as_null() -> None:
+    """A refused result may carry no reaction free energy, written as JSON ``null`` (R53)."""
+    result = EnergeticSpanResult.model_validate(
+        span(delta_g_rxn_kcal_mol=None, refused_reason="missing_state:T0")
+    )
+    text = result.model_dump_json()
+    assert json.loads(text)["delta_g_rxn_kcal_mol"] is None
+    assert EnergeticSpanResult.model_validate_json(text) == result
+
+
+def test_missing_delta_g_without_a_refusal_is_refused() -> None:
+    """``None`` is not a reaction free energy unless the analysis refused (R53)."""
+    with pytest.raises(ValidationError):
+        EnergeticSpanResult.model_validate(span(delta_g_rxn_kcal_mol=None, refused_reason=None))
+
+
 def test_code_pattern_equals_run_data() -> None:
     """Core may not import review, so both hold the regex; the strings must stay equal."""
     patterns = [m.pattern for m in get_args(Code)[1].metadata if hasattr(m, "pattern")]

@@ -312,6 +312,7 @@ def test_refusal_missing_state(node: str) -> None:
         cycle(ids), g, composition={k: H1 for k in [*ids, "S", "P", "sink"]}, sinks=["sink"]
     )
     assert result.refused_reason == f"missing_state:{node}"
+    assert result.delta_g_rxn_kcal_mol is None
     assert result.tof_sos_per_s is None and result.x_tof_by_state == {}
 
 
@@ -364,7 +365,19 @@ def test_refusal_non_finite_input(bad: float) -> None:
     ids = names(2)
     g = energies(ids, [0.0, 3.0], -1.0)
     g["T0"] = bad
-    assert analyze(cycle(ids), g).refused_reason == "non_finite_result:c1"
+    result = analyze(cycle(ids), g)
+    assert result.refused_reason == "non_finite_result:c1"
+    assert result.delta_g_rxn_kcal_mol is None
+
+
+def test_refusal_non_finite_reaction_free_energy() -> None:
+    """Finite inputs whose reaction free energy overflows refuse with no value (R53)."""
+    ids = names(2)
+    g = energies(ids, [0.0, 3.0], -1.0)
+    g["S"], g["P"] = -1.7e308, 1.7e308
+    result = analyze(cycle(ids), g)
+    assert result.refused_reason == "non_finite_result:c1"
+    assert result.delta_g_rxn_kcal_mol is None
 
 
 def test_refusal_non_finite_result() -> None:
