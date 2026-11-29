@@ -56,6 +56,13 @@ Context the builder needs:
   - If a v0.7.0 helper is imported, wrap it rather than editing it.
   - Test: a synthetic v0.8.0 record with one pre-relax stall and one graft stall gives
     `stall_count` 2, and one with no stall gives 0.
+- **What the page shows versus v0.7.0 (mission R61).** Scheduler runs export the same per-node
+  content as v0.7.0: TS candidates, members, exclusions, trajectories and frequencies, built from
+  slice 19's records by slice 11. Three things differ, and the Phase 3 row says so in one line
+  each:
+  - unit names carry the plan's node and, where a node ran at several levels, the level;
+  - the network section shows absolute `g_hartree_by_level` (relative energies are per cycle);
+  - a stalled sample reads `missing` with its `missing_reason` stall code (R57).
 - **Phase 3 row (one row to `advisor-lead@kernel`, tagged `question-for-tj`, sent by the lead —
   this slice writes the body file and hands it to the lead):** the bundle path and how to open it
   (double-click `index.html`), what to audit (TS imaginary modes and trajectories as in v0.7.0, the

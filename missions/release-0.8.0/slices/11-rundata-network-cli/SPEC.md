@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
 intent: "Add optional network, cycles and run_summary sections to RunData v1, export them from a SchedulerRun, prove the shipped v0.7.0 reader still loads a v0.8.0 document, and add the eta-rxncat run command."
-depends_on: [OPR.0.8.0.8]
+depends_on: [OPR.0.8.0.8, OPR.0.8.0.19]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: blocked
@@ -36,23 +36,51 @@ Context the builder needs:
   Schema `review/schema/run_data.v1.schema.json` is generated (`python -m eta_rxncat.review.schema`)
   and drift-tested (`tests/unit/review/test_run_data.py`).
 - **New sections (R16),** all optional top-level keys, version stays 1:
-  - `network`: `nodes` (id, kind, tier, pathway, status, template_id_used, `g_rel_kcal_mol_by_level`),
-    `edges` (from the graph, for the view only), `tiers`, `pruning` (the `PruningDecision`s);
+  - `network`: `nodes` (id, kind, tier, pathway, status, template_id_used, `g_hartree_by_level`),
+    `edges` (from the graph, for the view only), `tiers`, `pruning` (the `PruningDecision`s).
+    - id, kind, tier (the node's priority) and pathway come from `plan.graph`; status,
+      `template_id_used` and `g_hartree_by_level` come from `run.nodes`.
+    - **No `g_rel_kcal_mol_by_level`** (R61): the graph's nodes differ in stoichiometry, so no
+      network-wide reference state exists. Relative energies are the cycles' own
+      `g_rel_kcal_mol_by_state`, which cite their level.
   - `cycles`: one entry per `EnergeticSpanResult` (fields as core's, slice 02, with slice 08's
     R53 change: `delta_g_rxn_kcal_mol` is a finite number or `null`, null only with a
     `refused_reason`; the schema says so, and a refused-cycle entry with null is in the test
     document);
   - `run_summary`: task counts by status, rows created, cache hits, engine calls,
     `inert_pruning_rule_ids`, the stall records (budget kind, budget, last gap — codes and numbers
-    only).
+    only), taken from `run.stalls` (slice 19).
   New enums live only inside these new keys; **no existing Literal gains a member** (R27). Codes are
   `Code`; no messages, paths, timestamps, user or host names.
 - `CHANGES` gains `(1, "v0.8.0: optional network, cycles and run_summary sections.")` (or the
   file's existing wording style); regenerate the schema; the drift test passes.
-- **Exporter:** `export_scheduler_run(run: SchedulerRun, store: ArtifactStore) -> RunData` in
-  `review/export.py`, reusing `export_run_data`'s trajectory/candidate machinery (`:699`) for the
-  per-node content and adding the three sections from the record. The v0.7.0 `RunRecord` path is
-  unchanged (its tests stay green byte for byte).
+- **Exporter (replan 9, mission R61):** `export_scheduler_run(run: SchedulerRun, plan: RunPlan,
+  store: ArtifactStore, *, trajectory_byte_budget: int | None = None) -> RunData` in
+  `review/export.py`.
+  - It refuses (`ExportError`) a plan whose canonical sha256 ≠ `run.plan_sha256`.
+  - It builds a `RunRecord` in memory from `run` + `bind_plan(plan)` (pure) and resolves it
+    through `export_run_data`'s machinery (`:699`), so the per-node content is v0.7.0's. Mapping:
+    - `RecordSpecies`: one per bound species spec (`species_id`, label, state from
+      `bind_plan`) and one per TS spec.
+    - `RecordCandidate`: from `plan.candidate` when set, else none.
+    - `RecordRun`: one per `run.ts_units` entry.
+      - `candidate_id` is `plan.candidate.candidate_id`, else the constant `plan`.
+      - `pathway` is the node's `pathway`, else its id.
+      - `engine` and `optimizers` come from the unit, `species_id` is the bound TS spec's
+        `ts_id`, and `analysis`/`validation` come from the bound recipe.
+      - `fallback`, `ensemble`, `stall_cap_reached_bool` and `samples` come from the unit
+        (`SampleKeyRecord` → `RecordSample`).
+      - `endpoints` are the `species_units` of the TS binding's `reactant_node_ids` at that
+        level (`stage_keys["geometry_opt"]` → `opt_keys`, `["frequency"]` → `frequency_keys`,
+        dispositions mapped field by field).
+    - Unit ids follow `_unit_id(candidate_id, pathway, engine)` as today, with the level id
+      appended when a node has units at more than one level.
+  - The three new sections come from `run` and `plan` as above.
+  - The v0.7.0 `RunRecord` path is unchanged (its tests stay green byte for byte).
+  - The CLI's `--out` passes the loaded plan.
+- **Split (lead question): not allowed.** This slice builds after slice 19, whole.
+  `scheduler_run.json` is slice 19's record shape, so a CLI built first would be rebuilt. The R57
+  RunRecord-path change is small, and one slice, one updater run keeps the graph single-writer.
 - **A stalled sample's trajectory (mission R57; replan 5).** Slice 06 left a pre-relax stall
   uncached: the sample keeps its `pre_relax_key` but has no row. So `export.py:285` gives it a
   plain `TrajectoryMissing`, which reads as lost data.
@@ -123,7 +151,10 @@ per-node content for scheduler nodes — map it from the record, adding only the
 1. The three sections exist, optional, version 1, schema regenerated with a `CHANGES` entry.
 2. No existing Literal changes; `git diff` of the schema shows only additions.
 3. The v0.7.0 reader (from the tag) loads a v0.8.0 document with every new code.
-4. `export_scheduler_run` is canonical and deterministic; the `RunRecord` path is byte-unchanged;
+4. `export_scheduler_run(run, plan, store)` refuses a mismatched plan, maps slice 19's units onto
+   v0.7.0's per-node content (a fake-engine run exports TS candidates, trajectories and
+   frequencies, not only the three sections), and is canonical and deterministic; the `RunRecord`
+   path is byte-unchanged;
    a stalled sample's trajectory carries its `missing_reason` (R57).
 5. `eta-rxncat run` writes `scheduler_run.json` (and `run_data.json` with `--out`) and maps each
    refusal to a non-zero exit with a code.
@@ -155,7 +186,8 @@ per-node content for scheduler nodes — map it from the record, adding only the
 
 ## Source material
 
-- Mission R16, R27, R51, R52, R53, R57; ADR-0049; red team F2.
+- Mission R16, R27, R51, R52, R53, R57, R61; ADR-0049; red team F2; the BLOCKED report
+  `qitem-20261129123538-85c3c3cc…`.
 
 ## Intent visual
 
@@ -167,4 +199,4 @@ N/A (non-visual slice).
 
 ## Dependencies
 
-- OPR.0.8.0.8 (scheduler record).
+- OPR.0.8.0.8 (scheduler record), OPR.0.8.0.19 (its export records, mission R61).
