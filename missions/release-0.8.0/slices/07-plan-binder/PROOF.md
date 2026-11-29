@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/07-execute.md - guard BLOCKING: builder evidence only: tasks 1-3 pass (pytest 3271, ruff, format oracle, mypy exit 0); requirement 4 (Tier 4 parity) blocked on spec contradictions
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

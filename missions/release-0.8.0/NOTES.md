@@ -23,6 +23,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.5) worker == inline holds only at one BLAS thread count: on the UFF T1 constrained dihedral, inline at 20 threads took 98 calls and the 4-thread worker 128 (geometries diverge up to 3.5 A mid-path); with the parent capped at 4 they are byte-equal. Any cross-mode or cross-run comparison (slices 06, 14) must fix the parent thread count. anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.5) A SIGKILLed child can show state Z in /proc/PID/stat while its other threads still exit and waitpid reports nothing; liveness checks must scan /proc/PID/task. anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.6) Slice 06: geometric stalls/deaths are uncached; TSEnsembleRun.stalls is the new in-memory record (TSEnsembleExclusion in core is unchanged). tests/e2e/t4_flexible.py used the deleted deadline (outside touches; lead ruling A, qitem-20261129070254). _geometric_worker.py:129 comment still names the asynchronous deadline (file outside touches). anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.7) Raw e2e5 species XYZ and P1b_x files are not in AddHs(smiles) atom order; a graph component bound by a SpeciesBinding must be reordered first (run_plan.smiles_ordered), while seed geometries stay raw. anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.7) t4_mapped_selectivity_pruned.yaml has no start_xyz: the endo start is a per-engine promoted JSON, the exo start is engine-relaxed at run time, and the downstream conformer options (n_embed 10, seed 42) live only in tests/e2e/t4.py. anchors: none
 
 ## Lore capture
 
