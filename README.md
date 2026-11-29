@@ -543,7 +543,7 @@ what it is used for. A detail not yet confirmed from the repository or the paper
   Hartree–Fock backend of the `pyscf_gpu_cpu` engine.
 - GPU4PySCF. Li, R.; Sun, Q.; Zhang, X.; Chan, G. K.-L. Introducing GPU-acceleration into the Python-based Simulations of Chemistry Framework. arXiv:2407.09700 (2024); Wu, X. et al. Enhancing GPU-acceleration in the Python-based Simulations of Chemistry Framework. arXiv:2404.09452 (2024). Both are listed in the GPU4PySCF README. Journal and DOI (to check). Used for: the CUDA
   backend of the `pyscf_gpu_cpu` engine.
-- M06-2X density functional. Zhao, Y.; Truhlar, D. G. The M06 suite of density functionals for main group thermochemistry, thermochemical kinetics, noncovalent interactions, excited states, and transition elements: two new functionals and systematic testing of four M06-class functionals and 12 other functionals. *Theor. Chem. Acc.* **2007**, *120*, 215–241. DOI: [`10.1007/s00214-007-0310-x`](https://doi.org/10.1007/s00214-007-0310-x). Used
+- M06-2X density functional. Zhao, Y.; Truhlar, D. G. The M06 suite of density functionals for main group thermochemistry, thermochemical kinetics, noncovalent interactions, excited states, and transition elements: two new functionals and systematic testing of four M06-class functionals and 12 other functionals. *Theor. Chem. Acc.* **2008**, *120*, 215–241. DOI: [`10.1007/s00214-007-0310-x`](https://doi.org/10.1007/s00214-007-0310-x). Used
   for: the level of theory of the literature transition-state structures and the PySCF check of
   them.
 - 6-31G(d) and 6-31G(d,p) basis sets. Hehre, W. J.; Ditchfield, R.; Pople, J. A. Self-Consistent Molecular Orbital Methods. XII. Further Extensions of Gaussian-Type Basis Sets for Use in Molecular Orbital Studies of Organic Molecules. *J. Chem. Phys.* **1972**, *56*, 2257–2261. DOI: [`10.1063/1.1677527`](https://doi.org/10.1063/1.1677527); Hariharan, P. C.; Pople, J. A. The Influence of Polarization Functions on Molecular Orbital Hydrogenation Energies. *Theor. Chim. Acta* **1973**, *28*, 213–222. DOI: [`10.1007/bf00533485`](https://doi.org/10.1007/bf00533485); Francl, M. M.; Pietro, W. J.; Hehre, W. J.; Binkley, J. S.; Gordon, M. S.; DeFrees, D. J. Self-Consistent Molecular Orbital Methods. XXIII. A Polarization-Type Basis Set for Second-Row Elements. *J. Chem. Phys.* **1982**, *77*, 3654–3665. DOI: [`10.1063/1.444267`](https://doi.org/10.1063/1.444267). Used for: the literature reference level and the B3LYP reference geometries.
@@ -566,7 +566,7 @@ what it is used for. A detail not yet confirmed from the repository or the paper
   `rdkit_ff` engine.
 - MMFF94 force field. Halgren, T. A. Merck Molecular Force Field. I. Basis, Form, Scope, Parameterization, and Performance of MMFF94. *J. Comput. Chem.* **1996**, *17*, 490–519. DOI: [`10.1002/(SICI)1096-987X(199604)17:5/6<490::AID-JCC1>3.0.CO;2-P`](https://doi.org/10.1002/%28SICI%291096-987X%28199604%2917%3A5%2F6%3C490%3A%3AAID-JCC1%3E3.0.CO%3B2-P). Used for:
   the `rdkit_ff` engine.
-- 3Dmol.js viewer. Rego, N.; Koes, D. 3Dmol.js: molecular visualization with WebGL. *Bioinformatics* **2014**, *31*, 1322–1324. DOI: [`10.1093/bioinformatics/btu829`](https://doi.org/10.1093/bioinformatics/btu829). Used for: the
+- 3Dmol.js viewer. Rego, N.; Koes, D. 3Dmol.js: molecular visualization with WebGL. *Bioinformatics* **2015**, *31*, 1322–1324. DOI: [`10.1093/bioinformatics/btu829`](https://doi.org/10.1093/bioinformatics/btu829). Used for: the
   molecular views of the offline review bundle.
 
 #### Optimisation and transition-state search
