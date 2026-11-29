@@ -65,6 +65,11 @@ Context the builder needs:
   chosen so a geomeTRIC worker is alive), check no worker child remains and the sidecar lock is
   free, resume on the same store, and compare `result_projection` byte for byte with the
   uninterrupted run's (canonical JSON). Extra engine calls ≤ the interrupted task's.
+- **Stalls in the reports (mission R57).** A stall has no store row; take it from
+  `TSEnsembleRun.stalls` and the run's exclusion and attempt codes. Count the old timeout codes
+  and the stall codes (`pre_relax_failed:OptimizerStallError`, `graft_pre_relax_stall`,
+  `optimizer_worker_died`, `optimizer_stall`) in every `tests/e2e/v080*.py` helper. Reuse
+  `tests/e2e/v070.py`'s helpers as slice 13 made them stall-aware, never a copy that predates that.
 - **G11 HF-13 (UMA):** the HF-13 plan × N = 13 commands, each on a **fresh** store (stalls are not
   cached, R32), each its own host check. Gate: 0 command timeouts; every stall (if any) killed within
   its budget (90 s inactivity / 60 s startup) and recorded with its last request. Report: stall
@@ -145,7 +150,7 @@ a shared host, measured per unit with the stop rule.
 
 ## Source material
 
-- Mission R6, R28, R31, R32, R41, R48, R56, §5 Heavy-run rule; ADR-0027; v0.6.0 promoted fixtures;
+- Mission R6, R28, R31, R32, R41, R48, R56, R57, §5 Heavy-run rule; ADR-0027; v0.6.0 promoted fixtures;
   `~/.hacf/eta-rxncat-hacf/evidence/v080-resolve/PM127.md`.
 
 ## Intent visual

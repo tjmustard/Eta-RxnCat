@@ -53,6 +53,19 @@ Context the builder needs:
 - **Offline checks (default suite):** every committed plan loads (`load_run_plan`), binds
   (`bind_plan`), round-trips canonically, carries no absolute path, and its first-stage keys equal
   the R26 parity keys where a harness counterpart exists.
+- **Stall-aware record helpers (mission R57; replan 5).** Slice 06 left a pre-relax stall uncached: the
+  sample keeps its `pre_relax_key` but has no row, and `TSEnsembleRun.stalls` records it. In
+  `tests/e2e/v070.py`:
+  - :413 must not assert a row for a sample that `run.stalls` names (by `index`). Every other
+    missing row still raises.
+  - :415 and :680 count `TIMEOUT_REASONS` only. Add a `STALL_REASONS` tuple with
+    `pre_relax_failed:OptimizerStallError`, `graft_pre_relax_stall`, `optimizer_worker_died` and
+    `optimizer_stall`, and count both tuples. A stalled sample's entry takes its fields from its
+    `PreRelaxStall` (`budget_kind`, `budget_s`, `last_gap_s`, `wall_time_s`;
+    `orchestrator/ts_ensemble.py:126`), not from a row.
+  - The v0.7.0 candidate records regenerate byte-identically (they hold no stall).
+  - Unit tests with a fake run: one stalled sample (no row) is counted and does not raise, a
+    missing row without a stall still raises, and a graft stall is counted.
 - **Carry-forward 1** (`tests/e2e/v070.py:824-839`, CHANGELOG [0.7.1]): `checked_record_text`
   still raises on a non-finite ratio and its docstring says it "would be written as `null`". Since
   v0.7.1 R38 (ADR-0065) a record writes an infinite ratio as `"Infinity"` and reads it back as inf.
@@ -105,7 +118,8 @@ exact construction from `t4.py`, which the slice reads and reproduces through th
 2. The DFT plan has the R15/R35 levels with `only_lowest_bool: true` and DFT-optimised reactants.
 3. `checked_record_text` accepts ±inf and refuses NaN, with the finite fixtures byte-identical.
 4. The `t3.py` constant is moved, behaviour unchanged.
-5. The default suite is green.
+5. The `v070.py` helpers count the stall codes and accept a stalled sample's missing row (R57).
+6. The default suite is green.
 
 ## 3. Implementation Plan (Task List)
 
@@ -113,6 +127,7 @@ exact construction from `t4.py`, which the slice reads and reproduces through th
 - [ ] `tests/e2e/data/e2e8/` plans and `SOURCES.md`; regeneration test.
 - [ ] Offline load/bind/round-trip tests.
 - [ ] The two carry-forward fixes and their tests.
+- [ ] The R57 stall-aware helpers and their tests.
 - [ ] Required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
@@ -126,11 +141,12 @@ exact construction from `t4.py`, which the slice reads and reproduces through th
 - [ ] The plan list with bind results and the regeneration byte-compare (requirements 1–2).
 - [ ] The `checked_record_text` tests and the fixture byte-compare (requirement 3).
 - [ ] The `t3.py` diff and its tests green (requirement 4).
-- [ ] The required checks exit 0 (requirement 5).
+- [ ] The R57 test ids and the v0.7.0 record byte-compare (requirement 5).
+- [ ] The required checks exit 0 (requirement 6).
 
 ## Source material
 
-- Mission R15, R26, R35, R41, R48, R49; CHANGELOG [0.7.1] known issues; ADR-0065.
+- Mission R15, R26, R35, R41, R48, R49, R57; slice 06 audit item 6; CHANGELOG [0.7.1] known issues; ADR-0065.
 
 ## Intent visual
 
