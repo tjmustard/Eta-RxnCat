@@ -20,13 +20,14 @@ from typing import Any
 import pytest
 
 from eta_rxncat.conformers import ConformerOptions
-from eta_rxncat.core import MolecularState, Solvation, StageConfig
+from eta_rxncat.core import EngineIdentity, MolecularState, RunPlan, Solvation, StageConfig
 from eta_rxncat.engines import (
     EngineInputError,
     EngineUnavailableError,
     ESENOMol25Engine,
     MACEEngine,
     PySCFEngine,
+    RawResult,
     RDKitFFEngine,
     UMADirectEngine,
     XTBSubprocessEngine,
@@ -37,6 +38,7 @@ from eta_rxncat.engines._fairchem_bridge import FairchemEngine
 from eta_rxncat.engines.base import Engine, EngineKeying
 from eta_rxncat.engines.pyscf_gpu_cpu import engine as pyscf_module
 from eta_rxncat.optimize import GeometricOptimizer
+from eta_rxncat.orchestrator.scheduler import result_projection, run_plan
 from eta_rxncat.orchestrator.species import (
     ENGINE_CLASSES,
     LazyEngine,
@@ -552,6 +554,109 @@ def test_release_empties_the_gpu_pools(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(sys.modules, "cupy", cupy)
     LazyEngineGroup().release()
     assert calls == ["torch", "pool", "pinned"]
+
+
+def water_plan(request: StageConfig, runtime: Mapping[str, Any]) -> RunPlan:
+    """One water reactant at one level of ``request``."""
+    return RunPlan.model_validate(
+        {
+            "schema_version": 1,
+            "graph": {
+                "schema_version": 1,
+                "name": "water",
+                "nodes": [
+                    {
+                        "id": "R",
+                        "label": "R",
+                        "kind": "reactant",
+                        "priority": 1,
+                        "templates": [
+                            {"id": "t1", "rank": 1, "components": [{"state": WATER, "count": 1}]}
+                        ],
+                    }
+                ],
+            },
+            "levels": [
+                {"id": "l", "engine_stage": request, "engine_runtime": dict(runtime)},
+            ],
+            "opt_level_ids": ["l"],
+            "species": [
+                {
+                    "node_id": "R",
+                    "template_id": "t1",
+                    "component_index": 0,
+                    "smiles": "O",
+                    "conformer_options": {"n_embed": 1},
+                }
+            ],
+            "ts": [],
+            "ensemble_options": {},
+        }
+    )
+
+
+def primer(engine_class: type[Engine]) -> type[Engine]:
+    """``engine_class``'s own keying over RDKit UFF numbers, to fill a store without its model."""
+
+    class Primer(engine_class):  # type: ignore[valid-type, misc]
+        def __init__(self, request: StageConfig, **runtime: Any) -> None:
+            keyed = engine_class.keying(request, **runtime)
+            self._stage = keyed.stage
+            self._keyed_identity = keyed.identity
+
+        @property
+        def identity(self) -> EngineIdentity:
+            return self._keyed_identity
+
+        def _evaluate(self, state: MolecularState, *, forces: bool, hessian: bool) -> RawResult:
+            uff = RDKitFFEngine(stage("rdkit_ff", "uff"))
+            return uff._evaluate(state, forces=forces, hessian=hessian)
+
+    return Primer
+
+
+@pytest.mark.parametrize(
+    "engine_class", [RDKitFFEngine, UMADirectEngine, ESENOMol25Engine, MACEEngine]
+)
+def test_all_hit_run_plan_constructs_no_real_engine(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_libraries: dict[str, Path],
+    engine_class: type[Engine],
+) -> None:
+    """R59 through ``run_plan``: over a filled store the real class is keyed, never constructed.
+
+    The first run of the model engines fills the store through a stand-in with the real keying;
+    rdkit_ff fills it with the real class.
+    """
+    if engine_class is MACEEngine:
+        pin = mace_module.EXPECTED_SHA256["mace-mp-0-medium"]
+        monkeypatch.setattr(mace_module, "sha256_file", lambda path: pin)
+        request = stage("mace", "mace-mp-0-medium")
+        runtime: dict[str, Any] = {"model_path": str(fake_libraries["model.pt"])}
+    elif engine_class is RDKitFFEngine:
+        request, runtime = stage("rdkit_ff", "uff"), {}
+    else:
+        case = fairchem_case(engine_class, fake_libraries)  # type: ignore[arg-type]
+        request, runtime = case.stage, case.runtime
+    plan = water_plan(request, runtime)
+    path = tmp_path / "s.sqlite"
+    fill = None if engine_class is RDKitFFEngine else (lambda s: primer(engine_class))
+    first = run_plan(plan, path, _engine_factory=fill)
+    assert sum(t.engine_calls for t in first.tasks) > 0
+
+    built: list[str] = []
+    real = engine_class.__init__
+
+    def counted(self: Any, *args: Any, **kwargs: Any) -> None:
+        built.append(type(self).__name__)
+        real(self, *args, **kwargs)
+
+    monkeypatch.setattr(engine_class, "__init__", counted)
+    second = run_plan(plan, path)
+    assert built == []
+    assert {t.status for t in second.tasks} == {"cached"}
+    assert result_projection(second) == result_projection(first)
 
 
 def test_all_hit_rerun_constructs_nothing(tmp_path: Path, counting: type[Counting]) -> None:
