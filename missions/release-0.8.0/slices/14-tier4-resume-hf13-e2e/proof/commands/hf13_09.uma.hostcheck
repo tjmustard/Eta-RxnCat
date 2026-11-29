@@ -1,0 +1,40 @@
+2026-11-29T22:46:29Z
+== free -g
+               total        used        free      shared  buff/cache   available
+Mem:              30          15           5           0           9          14
+Swap:             26          14          11
+== MemAvailable kB
+MemAvailable:   15132524 kB
+== nvidia-smi
+0 %, 2065 MiB
+4106, /usr/libexec/gnome-remote-desktop-daemon, 130 MiB
+5895, /usr/bin/ptyxis, 69 MiB
+463244, handy, 747 MiB
+2956539, /usr/bin/nautilus, 35 MiB
+1713416, /opt/google/chrome/chrome --type=gpu-process --gpu-recent-crash-count=0 --ozone-platform=wayland --render-node-override=/dev/dri/renderD128 --crashpad-
+1766132, /usr/bin/loupe, 54 MiB
+== heavy processes (any user/rig; nice<10 and >=100% CPU or >=2 GiB RSS)
+
+== all processes >=100% CPU or >=2 GiB RSS, any nice
+2892346 tjmusta+   0  100  5724       00:00 ps              ps -eo pid,user,ni,pcpu,rss,etime,comm,args --sort=-pcpu
+== excluded: this check's own ps
+2892346 tjmusta+   0  100  5724       00:00 ps              ps -eo pid,user,ni,pcpu,rss,etime,comm,args --sort=-pcpu
+== eta E2E/pytest/xtb
+
+== other rigs (metis, hakf, HACF)
+2874218 tjmusta+   0  5.2 459340      05:43 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+2653781 tjmusta+   0  0.9 347876      35:28 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+ 899235 tjmusta+   0  0.8 403092 2-03:25:39 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+ 442351 tjmusta+   0  0.6 317896   02:41:54 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+ 634531 tjmusta+   0  0.6 321924   04:47:53 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+2852555 tjmusta+   0  0.5 302412      15:22 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+ 804481 tjmusta+   0  0.4 290408 2-03:51:06 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+2628989 tjmusta+   0  0.4 312600 3-03:49:54 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+ 895429 tjmusta+   0  0.4 304376 2-03:26:12 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+2718178 tjmusta+   0  0.3 313928 2-00:01:55 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+2715736 tjmusta+   0  0.3 285388 2-00:02:03 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+ 641269 tjmusta+   0  0.2 289344   04:47:13 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+2720945 tjmusta+   0  0.2 285908 2-00:01:47 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+NOTE: lead ruling for PM3/PM4 DFT commands: read /home/tjmustard/.hacf/eta-rxncat-hacf/evidence/v080-resolve/LEAD-RULING-PM34.md (6G memory-capped scope, floor 8)
+verdict: avail=14G gpu=0% gpu_apps=0 heavy=0 eta=0 floor=12G
+HOST FREE
