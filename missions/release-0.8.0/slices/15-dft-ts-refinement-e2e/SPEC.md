@@ -47,7 +47,11 @@ Context the builder needs:
   lead (it becomes TJ numbers under Q-B3 C: "never a silent downgrade").
 - **Expected from resolve's PM4** (`~/.hacf/eta-rxncat-hacf/evidence/v080-resolve/PM34.md`): P-RFO 4
   steps, ~218 s; frequency ~88 s, ν ≈ −380 cm⁻¹; ΔG‡(1 M) ≈ 16.86 kcal/mol. A run more than 3× PM4's
-  wall in any step is stop-and-report.
+  wall in any step is stop-and-report. PM4's UMA TS came from an inline run at the parent's host
+  threads, and this slice's lowest UMA member comes from the default worker at 4 BLAS threads
+  (mission R56), so the member and its geometry may differ from PM4's. Record the parent's thread
+  variables and the member's id. A different member is reported next to PM4's numbers and is
+  neither a failure nor a pass; the G9 gates below are unchanged.
 - **G9 gated:** the TS converged; exactly one imaginary mode; the TS identity core passes
   (`validate_transition_state`); VRAM ≤ the budget or a recorded CPU fallback; `hessian_method`
   recorded per Hessian call; one DFT Hessian job on the host (host-check evidence); the all-hit rerun
@@ -124,7 +128,7 @@ different outcome.
 
 ## Source material
 
-- Mission R15, R35, R36, R48, G9; TJ Q-B3 C; `PM34.md`; lead ruling 7749eb32.
+- Mission R15, R35, R36, R48, R56, G9; TJ Q-B3 C; `PM34.md`; lead ruling 7749eb32.
 
 ## Intent visual
 
