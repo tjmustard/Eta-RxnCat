@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: eta_rxncat_scheduler
 parent: null
-hacf_touches: [src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/_runlock.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/__init__.py, "tests/unit/orchestrator/test_scheduler*.py", spec/compiled/architecture.yml]
+hacf_touches: [src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/_runlock.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/__init__.py, "tests/unit/orchestrator/test_scheduler*.py", src/eta_rxncat/core/run_plan_models.py, "tests/unit/core/test_run_plan_models*.py", src/eta_rxncat/orchestrator/energetic_span.py, "tests/unit/orchestrator/test_energetic_span*.py", spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest]]
 lore_refs: []
 hacf_legacy_source: null
@@ -50,7 +50,12 @@ Context the builder needs:
   then a stub raising `NotImplementedError` behind a guard that only fires if a plan has refine
   levels — slice 09 replaces it). Phase C — each `CycleSpec` → `analyze_cycle` (slice 03) at
   `energy_level_id`, G_state per R37 from `GraphNodeResult.g_hartree_by_level` (an intermediate's
-  `ensemble_gibbs_hartree`, a TS's `G_pathway_hartree`). Untyped `PruningRule`s are inert and listed
+  `ensemble_gibbs_hartree`, a TS's `G_pathway_hartree`). Pass every keyword of the built signature
+  (mission §5 Functions, R54): `composition_by_node` (per node, the element symbols and summed
+  charge of its `template_id_used`'s components, from the graph; never inferred from G),
+  `energy_level_id`, `thermo_config` (the one the bound species recipes computed those G with),
+  `temperature_k=thermo_config.temperature_k` (anything else raises `ValueError`), and
+  `sink_node_ids` (the graph's `off_cycle_sink` nodes). Untyped `PruningRule`s are inert and listed
   in `SchedulerRun.inert_pruning_rule_ids`. The task sort key is `(phase, tier, level index, node
   id, template rank, component index, stage index)`, and `SchedulerRun.tasks` is in that order.
 - **Gate level (R8):** if `gate_level_id` is a refinement level, that level's refinement for tiers
@@ -99,7 +104,22 @@ Context the builder needs:
   `falls_through`; `EngineError` propagates; an all-hit rerun has 0 rows, 0 calls, 0 engines
   constructed; the G8 toy cycle (one free substrate, one free product, distinct prime G values)
   runs graph → scheduler → analyzer exactly against a hand-computed oracle (R37).
-- **Ledger:** scheduler (≤ 1500).
+- **ΔG_r on an early refusal (mission R53; replan 2).** Before the scheduler writes any
+  `SchedulerRun`, make `EnergeticSpanResult.delta_g_rxn_kcal_mol` `FiniteFloat | None` in
+  `core/run_plan_models.py`, with a model validator refusing None while `refused_reason` is None.
+  In `orchestrator/energetic_span.py` (slice 03's, closed; this slice owns the change) the
+  `missing_state` return and the two `non_finite_result` returns before a finite ΔG_r exists (a
+  non-finite input G, a non-finite ΔG_r) pass None; every other return is unchanged, and the module
+  docstring's "0.0 if it could not be computed" sentence says None instead. Tests: in
+  `tests/unit/core/test_run_plan_models.py`, a refused result with None round-trips through JSON
+  as `null`, and None with no `refused_reason` is refused; in
+  `tests/unit/orchestrator/test_energetic_span.py`, `missing_state` and both early
+  `non_finite_result` cases give None, and `composition_mismatch` and `not_exergonic` keep a finite
+  ΔG_r. Slice 03's published-example tests and their data stay byte-unchanged and green. The
+  record and `result_projection` write the field as `null` (slices 10 and 11 read it so).
+- **Ledger:** scheduler (≤ 1500). Core is above the R21 1700 mark since slice 02, so if this
+  slice's core change makes the updater dirty core, compress core's description first (before and
+  after counts in the proof).
 - **Seat rules (every slice):**
   - Set `TMPDIR=/home/tjmustard/.cache/eta-rxncat-tmp` (never /tmp). Run every framework script with
     `python3`.
@@ -145,11 +165,14 @@ a hook filled by slice 09 and the CLI is slice 11's, which keeps this slice boun
 4. Engines are lazy and released (weakref dead); an all-hit rerun constructs none.
 5. The sidecar lock refuses a second run in < 1 s, releases on SIGKILL, and is not inherited.
 6. `SchedulerRun` is canonical and `result_projection` matches R28; the G8 cycle is exact.
-7. The default suite is green.
+7. `delta_g_rxn_kcal_mol` is None exactly on the R53 early refusals, in the core model, the
+   analyzer and the record; `analyze_cycle` is called with every keyword (R54).
+8. The default suite is green.
 
 ## 3. Implementation Plan (Task List)
 
 - [ ] Index.
+- [ ] R53 first: the core field, the analyzer's None returns, their tests.
 - [ ] `_runlock.py` and its tests.
 - [ ] `scheduler.py`: phases, order, gates, fallbacks, lifecycle, record, projection.
 - [ ] Golden and variant tests; the R10 enumeration; the G8 oracle.
@@ -169,11 +192,13 @@ a hook filled by slice 09 and the CLI is slice 11's, which keeps this slice boun
 - [ ] The lifecycle and weakref tests, and the constructor count on an all-hit rerun (requirement 4).
 - [ ] The lock tests with timings (requirement 5).
 - [ ] The projection test and the G8 oracle comparison (requirement 6).
-- [ ] The required checks exit 0 (requirement 7).
+- [ ] The R53 test ids (core and analyzer), the `git diff` of `energetic_span.py` limited to the
+  early returns and the docstring sentence, and the Phase C call's keywords (requirement 7).
+- [ ] The required checks exit 0 (requirement 8).
 
 ## Source material
 
-- Mission R2, R7–R10, R22, R24, R28, R36, R37, R39, R44, R47, R50; ADR-0046, ADR-0050, ADR-0002 (sidecar
+- Mission R2, R7–R10, R22, R24, R28, R36, R37, R39, R44, R47, R50, R53, R54; ADR-0046, ADR-0050, ADR-0002 (sidecar
   supersede proposal); `~/.hacf/eta-rxncat-hacf/evidence/v080-resolve/PM127.md` (PM7).
 
 ## Intent visual

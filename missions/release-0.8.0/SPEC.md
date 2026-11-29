@@ -252,8 +252,8 @@ into 14, and lead input 1 adds 04.
 ### Resolved trade-off log
 
 R1–R25 are the draft's rows as amended by mediation. R26–R48 are Phase 1 (each names its finding)
-and the compile re-verify. R50–R52 are replan 1 (the slice 02 audit, iteration 1). Each row names
-its slice.
+and the compile re-verify. R50–R52 are replan 1 (the slice 02 audit, iteration 1). R53–R54 are
+replan 2 (the slice 03 audit, iteration 1). Each row names its slice.
 
 | # | Item | Decision | Detail |
 |---|---|---|---|
@@ -309,6 +309,8 @@ its slice.
 | R50 | Replan 1: infinite selectivity ratio (slice 02 audit item 7) | resolve; applies TJ Q-71b A | `SchedulerRun` floats are finite, except `selectivity.ratio`, which may be +inf and is written as `"Infinity"` and read back as inf (v0.7.1 R38, TJ Q-71b "A: save as \"Infinity\"", ADR-0065). v0.6.0 R27 gives +inf on a ratio overflow (`orchestrator/selectivity.py:142-143`), so refusing it loses a valid fully selective run. NaN, −inf and every other non-finite float stay refused. Slice 02 drops `_check_finite_ratio`, adds a JSON serializer on `SchedulerRun.selectivity` like `RecordSelectivity._infinite_ratio` (`review/run_data.py:221-246`), and tests the round trip; slice 08's canonical record and `result_projection` carry it. Slices 02, 08. |
 | R51 | Replan 1: where the closed codes are raised (slice 02 audit items 1, 5 → slice 07) | resolve | A validated `RunPlan` already refuses five closed defects as a pydantic `ValidationError` (slice 02's validators): `unbound_node`, `unknown_level`, `cycle_not_alternating`, `cycle_unknown_node`, `ts_binding_missing_rank1`. So `load_run_plan` checks those five on the **raw mapping** (after `graph_path`/`seed_xyz` are resolved and embedded, before `RunPlan.model_validate`) and raises `PlanBindingError(code)`; `bind_plan(RunPlan)` raises the rest (atom order, charge, composition, reactant priority, R52's duplicates). A `RunPlan` built in Python gets the pydantic `ValidationError` for the five, by design. Any other schema or structure defect (a wrong type, an unknown template, a binding to a missing node) is a `ValidationError` from `load_run_plan`, not a code. Rejected: `bind_plan` taking the raw mapping (it would duplicate model validation and leave `bind_plan(RunPlan)`, the scheduler's input, without a typed signature). Slices 07, 11. |
 | R52 | Replan 1: duplicate ids (slice 02 audit item 5) | resolve | Three closed codes, raised by `bind_plan`, since a validated `RunPlan` admits them: `duplicate_level:<id>` (two `levels[*]` share an id: references become ambiguous), `duplicate_cycle:<id>` (two `cycles[*]` share an id: they collide in `SchedulerRun.cycles: dict`), `duplicate_binding:<node>` (two `TSBinding`s for one node, or two `SpeciesBinding`s for one `(node, template, component)`: `BoundPlan` is keyed per node, so one would be dropped silently). Slices 07, 11. |
+| R53 | Replan 2: ΔG_r on an early refusal (slice 03 audit item 5) | resolve | `EnergeticSpanResult.delta_g_rxn_kcal_mol` becomes `FiniteFloat \| None`. It is None exactly when the analyzer refused before a finite ΔG_r existed: `missing_state:<node>`, and `non_finite_result:<cycle>` from a non-finite input G or a non-finite ΔG_r. Every other result, refused or not, keeps its finite ΔG_r (`composition_mismatch`, `not_exergonic`, and a `non_finite_result` from a relative G after ΔG_r was computed). Core adds a validator: None requires `refused_reason` to be set. Rejected: keeping 0.0 and having readers check `refused_reason` (0.0 is a real value meaning thermoneutral, so the record would carry a false number that every reader of the JSON, the RunData `cycles` section and the view would have to know to ignore). Slice 08 makes the change in core and in slice 03's analyzer (both closed slices' files, inside slice 08's touches); slice 11's `cycles` section carries the null. Slices 08, 11. |
+| R54 | Replan 2: `analyze_cycle` signature (slice 03 audit item 1) | resolve | §5 "Functions" now shows the signature slice 03 built: keyword `composition_by_node`, `energy_level_id`, `temperature_k`, `thermo_config`, `sink_node_ids=()`; `temperature_k` must equal `thermo_config.temperature_k`. Slice 08 passes all of them (NOTES.md field note). Slice 08. |
 
 ### Lead inputs (placement)
 
@@ -462,7 +464,8 @@ stage as TJ decided.
 - `GraphNodeResult(node_id, status: Literal["computed", "pruned", "failed", "stopped", "unbound"],
   template_id_used: str | None, fallback: FallbackRecord | None, g_hartree_by_level: dict[str,
   float], reason_code: str | None)`.
-- `EnergeticSpanResult(cycle_id, energy_level_id, temperature_k, delta_g_rxn_kcal_mol,
+- `EnergeticSpanResult(cycle_id, energy_level_id, temperature_k, delta_g_rxn_kcal_mol: float |
+  None (None exactly when the analyzer refused before a finite ΔG_r existed; R53),
   g_rel_kcal_mol_by_state: dict[str, float], energetic_span_kcal_mol: float | None, tdi_node_id: str
   | None, tdts_node_id: str | None, tdts_before_tdi_bool: bool | None, tof_span_per_s: float | None,
   tof_sos_per_s: float | None, x_tof_by_state: dict[str, float], refused_reason: str | None,
@@ -491,8 +494,10 @@ Literal["startup", "inactivity"], budget_s, last_gap_s)`, `OptimizerWorkerDiedEr
 **Functions:** `bind_plan`, `plan_from_candidate`, `load_run_plan(path)` in `orchestrator/run_plan.py`;
 `run_plan(plan, store, *, _engine_factory=None)` and `result_projection(run)` in
 `orchestrator/scheduler.py`; `StoreInUseError` in `orchestrator/_runlock.py`; `refine_ts_ensemble`
-in `orchestrator/refine.py`; `analyze_cycle(spec, g_hartree_by_node, *, temperature_k,
-thermo_config)` in `orchestrator/energetic_span.py`; `GeometricOptimizer(process="worker" |
+in `orchestrator/refine.py`; `analyze_cycle(spec, g_hartree_by_node, *,
+composition_by_node, energy_level_id, temperature_k, thermo_config, sink_node_ids=())` in
+`orchestrator/energetic_span.py` (as built in slice 03; `temperature_k` must equal
+`thermo_config.temperature_k`, else `ValueError`; R54); `GeometricOptimizer(process="worker" |
 "inline")` in `optimize/`; `export_scheduler_run(run, store)` in `review/`; `eta-rxncat run PLAN
 --store PATH [--out DIR]` in `cli.py` (writes `scheduler_run.json` and `run_data.json` to DIR).
 

@@ -38,7 +38,10 @@ Context the builder needs:
 - **New sections (R16),** all optional top-level keys, version stays 1:
   - `network`: `nodes` (id, kind, tier, pathway, status, template_id_used, `g_rel_kcal_mol_by_level`),
     `edges` (from the graph, for the view only), `tiers`, `pruning` (the `PruningDecision`s);
-  - `cycles`: one entry per `EnergeticSpanResult` (fields as core's, slice 02);
+  - `cycles`: one entry per `EnergeticSpanResult` (fields as core's, slice 02, with slice 08's
+    R53 change: `delta_g_rxn_kcal_mol` is a finite number or `null`, null only with a
+    `refused_reason`; the schema says so, and a refused-cycle entry with null is in the test
+    document);
   - `run_summary`: task counts by status, rows created, cache hits, engine calls,
     `inert_pruning_rule_ids`, the stall records (budget kind, budget, last gap — codes and numbers
     only).
@@ -138,7 +141,7 @@ per-node content for scheduler nodes — map it from the record, adding only the
 
 ## Source material
 
-- Mission R16, R27, R51, R52; ADR-0049; red team F2.
+- Mission R16, R27, R51, R52, R53; ADR-0049; red team F2.
 
 ## Intent visual
 
