@@ -32,7 +32,8 @@ Context the builder needs:
 - **Plan:** slice 13's `tests/e2e/data/e2e8/t3_ts1a_n_dft.plan.yaml` (UMA opt level; DFT `reoptimize`
   for cyclopentadiene and cyclopropene; DFT `ts_refine` with `only_lowest_bool: true`;
   `energy_level_id` the DFT level).
-- **Two commands on one store (R36):** command 1 runs the plan with its opt levels only (UMA); command
+- **Two commands on one store (R36; ADR-0073, PROPOSED: a mixed UMA/DFT plan runs as two
+  commands; mission R67).** `t3_ts1a_n_dft` is such a plan, so it is never one command. Command 1 runs the plan with its opt levels only (UMA); command
   2 runs the full plan on the same store, where every UMA task is a cache hit, so no UMA engine is
   built (R47) and the DFT process stays ≤ ~1.7 GiB RSS. Command 3 is the all-hit rerun (0 rows, 0
   engine calls, 0 engines constructed). Each is its own command.

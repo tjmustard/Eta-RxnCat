@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: eta_rxncat_species_runner
 parent: null
-hacf_touches: ["tests/e2e/test_v080_tier4*.py", "tests/e2e/v080*.py", "tests/candidate_outputs/v0.8.0/**", spec/compiled/architecture.yml]
+hacf_touches: ["tests/e2e/test_v080_tier4*.py", "tests/e2e/v080*.py", tests/e2e/plans.py, "tests/candidate_outputs/v0.8.0/**", spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest]]
 lore_refs: []
 hacf_legacy_source: null
@@ -83,10 +83,35 @@ Context the builder needs:
   and the stall codes (`pre_relax_failed:OptimizerStallError`, `graft_pre_relax_stall`,
   `optimizer_worker_died`, `optimizer_stall`) in every `tests/e2e/v080*.py` helper. Reuse
   `tests/e2e/v070.py`'s helpers as slice 13 made them stall-aware, never a copy that predates that.
-- **G11 HF-13 (UMA):** the HF-13 plan × N = 13 commands, each on a **fresh** store (stalls are not
-  cached, R32), each its own host check. Gate: 0 command timeouts; every stall (if any) killed within
-  its budget (90 s inactivity / 60 s startup) and recorded with its last request. Report: stall
-  count, time lost, max think gap (from the records), per-command wall.
+- **The HF-13 start (mission R67; replan 15, lead B).** The committed
+  `tests/e2e/data/e2e8/hf13_ts1b_x_graft.uma` plan starts TS1b_x from the **unrelaxed pure
+  graft** (its `SOURCES.md` says so). The v0.6.0 replan-3 runs that stalled started from
+  `t4.grafted_exo_start`: relaxed on UMA, core `[1,2,3,5]`, maxiter 200. The cure must be shown on
+  the input that stalled.
+  - Add one argument to `tests/e2e/plans.py`:
+    `hf13_plan(starts: Mapping[str, MolecularState] | None = None)`, the pattern of
+    `harness_to_plan`'s R58 `starts`. Given labels override `tier4_mapped_plan("uma")`'s
+    defaults, and only `exo` affects the unit. With no argument the plan is byte-equal to today's,
+    so the committed plan file and slice 13's renderer and plan tests stay unchanged. Nothing
+    else in `plans.py` changes. Test the argument offline in `tests/e2e/test_v080_tier4_hf13.py`:
+    the default is equal to the committed plan, and a supplied exo state reaches TS1b_x's start.
+  - Reuse the UMA exo start that the Tier 4 UMA pruned run relaxes (the "real exo start" bullet
+    above: the same `grafted_exo_start`, engine and recipe). Relax once, so no extra heavy command.
+    Build `hf13_plan(starts={"exo": <that state>})` and write the built plan, with the start's
+    RMSD to the pure graft, beside the HF-13 candidates.
+  - The committed plan file stays unchanged, as the offline pure-graft input.
+- **G11 HF-13 (UMA):** that built HF-13 plan × N = 13 commands, each on a **fresh** store (stalls
+  are not cached, R32), each its own host check. **The cure holds** when, in every command:
+  - there is no command timeout;
+  - the run completes (`run_plan` returns a `SchedulerRun`, with no traceback);
+  - there are 0 stalls, or every stall is killed within its budget (90 s inactivity / 60 s
+    startup) and recorded as an uncached failure, with its code in the record's exclusions or
+    attempts and a `StallEntry` holding its last request, and no store row;
+  - the run carries on past each stall to the node's remaining samples and templates.
+
+  A TS node whose samples all stall ends as a recorded failure with its code, and that still
+  counts as the cure holding. Report: stall count, time lost, max think gap (from the records),
+  and per-command wall.
 - **Candidates (ADR-0027):** every run writes its `scheduler_run.json`, `run_data.json` and the
   per-run proof into `tests/candidate_outputs/v0.8.0/<run>/` via the existing candidate-dir
   mechanism (`tests/e2e/candidates.py`; `ETA_RXNCAT_CANDIDATE_DIR`). Commit candidates in a
@@ -134,7 +159,8 @@ a shared host, measured per unit with the stop rule.
 1. Both Tier 4 inputs on GFN2 and UMA equal the promoted v0.6.0 results within their bounds, with
    first-stage keys byte-equal; later-stage key differences counted.
 2. The GFN2 kill-and-resume projection is byte-equal, with no orphan and a free lock.
-3. HF-13: 13 commands, 0 timeouts, every stall killed in budget and recorded; the report is written.
+3. HF-13: 13 commands from the UMA-relaxed exo start (R67), with 0 timeouts, every run completing,
+   and every stall killed in budget and recorded uncached; the report is written.
 4. Candidates are committed alone; every command has its host check.
 
 ## 3. Implementation Plan (Task List)
@@ -158,7 +184,8 @@ a shared host, measured per unit with the stop rule.
 - [ ] The G10 comparison table per input × engine, the parent thread record, and any R56
   attribution reruns with their three values (requirement 1).
 - [ ] The kill-and-resume projection sha256s, orphan and lock checks (requirement 2).
-- [ ] The HF-13 table (command, wall, stalls, max gap, exit) (requirement 3).
+- [ ] The `hf13_plan(starts=)` offline test, the built HF-13 plan with its exo start's RMSD to the
+  pure graft, and the HF-13 table (command, wall, stalls, max gap, exit) (requirement 3).
 - [ ] Each command's host check file and the candidates-only commit stat (requirement 4).
 
 ## Source material
