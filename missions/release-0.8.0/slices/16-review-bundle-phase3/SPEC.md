@@ -83,6 +83,21 @@ Context the builder needs:
   - **The pruning code** follows the gap against the threshold (slice 12). An "above" decision
     may prune nothing, and the page shows it as `ddG_dagger_above_threshold` with no pruned
     node. No page difference from v0.7.0 follows, since v0.7.0 had no network section.
+- **Network bundles in the harness (mission R66, replan 14).** Slice 12 bundles
+  `assets/cytoscape.min.js` and `assets/LICENSE-cytoscape.txt`, plus their script tag, only when a
+  document has `network`. So a scheduler run's bundle has 7 files plus `MANIFEST.sha256`, and a
+  v0.7.0-shaped document still has 5.
+  - The v0.8.0 harness (`tests/e2e/review_v080.py`) treats both Cytoscape files as vendored, as
+    v0.7.0's `VENDORED` treats 3Dmol (`tests/e2e/review_v070.py:50`):
+    - their bytes must equal the packaged files;
+    - their literal network strings are counted, not gated;
+    - the sink scan excludes them, as it does 3Dmol;
+    - the manifest-count gate expects 7 files with a network and 5 without.
+  - `tests/e2e/review_v070.py` is historical and stays byte-unchanged. If a v0.7.0 helper is
+    imported, wrap it with the wider vendored set rather than editing it.
+  - The dispositions check also confirms that each cycle's ring and table follow
+    `CycleResult.state_keys` (the plan's order), and that a refused cycle shows its reason.
+  - R66 adds no page difference beyond R61's three: the ring shows the plan's true cycle order.
 - **Phase 3 row (one row to `advisor-lead@kernel`, tagged `question-for-tj`, sent by the lead —
   this slice writes the body file and hands it to the lead):** the bundle path and how to open it
   (double-click `index.html`), what to audit (TS imaginary modes and trajectories as in v0.7.0, the
@@ -158,7 +173,7 @@ bundle size with 17+ runs — measured first; decimation follows the v0.7.0 rule
 
 ## Source material
 
-- Mission R18, R34, R40, R57, G14; ADR-0027, ADR-0049; v0.7.0 bundle/record slices.
+- Mission R18, R34, R40, R57, R66, G14; ADR-0027, ADR-0049; v0.7.0 bundle/record slices.
 
 ## Intent visual
 
