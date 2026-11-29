@@ -2,7 +2,7 @@
 id: OPR.0.8.0.5
 slice: 05-geometric-worker
 mission: release-0.8.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
@@ -10,7 +10,7 @@ intent: "Run every geomeTRIC call through one code path that executes in-process
 depends_on: [OPR.0.8.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_optimize
 parent: null
 hacf_touches: [src/eta_rxncat/_geometric_worker.py, "src/eta_rxncat/optimize/**", "tests/unit/optimize/**", spec/compiled/architecture.yml]
