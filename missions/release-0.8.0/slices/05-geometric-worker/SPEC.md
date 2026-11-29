@@ -10,7 +10,7 @@ intent: "Run every geomeTRIC call through one code path that executes in-process
 depends_on: [OPR.0.8.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_optimize
 parent: null
 hacf_touches: [src/eta_rxncat/_geometric_worker.py, "src/eta_rxncat/optimize/**", "tests/unit/optimize/**", spec/compiled/architecture.yml]
@@ -152,13 +152,13 @@ pytest's threads — the creating-thread rule is stated and tested.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index.
-- [ ] Move the geomeTRIC-call code into `_geometric_worker.py`; `inline` through it; existing
+- [x] Index.
+- [x] Move the geomeTRIC-call code into `_geometric_worker.py`; `inline` through it; existing
   optimize tests green unchanged.
-- [ ] Protocol, launch, PDEATHSIG, persistent worker, `close()`.
-- [ ] Watchdog and the failure types.
-- [ ] Tests; the xtb equality test under the heavy-run rule (host check as its own call).
-- [ ] Required checks; commit; updater once.
+- [x] Protocol, launch, PDEATHSIG, persistent worker, `close()`.
+- [x] Watchdog and the failure types.
+- [x] Tests; the xtb equality test under the heavy-run rule (host check as its own call).
+- [x] Required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 

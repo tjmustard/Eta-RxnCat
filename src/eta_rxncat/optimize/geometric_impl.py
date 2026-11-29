@@ -1,15 +1,10 @@
 """geomeTRIC 1.1.1 behind the ``Optimizer`` interface (TJ Q3 "A"; R2, R44, R45; DV-13, DV-14).
 
-geomeTRIC is the optional ``opt-geometric`` extra and is imported only inside this module's
-functions. ``geometric.optimize.run_optimizer`` is never called: it runs
-``logging.config.fileConfig``, which closes the host's handlers (R2). Its minimal path is
-replicated instead: ``OptParams``, a ``Molecule``, the coordinate system built from
-``geometric.internal`` (``CoordSysDict`` is a local of ``run_optimizer``, R44), and
-``Optimizer(...).optimizeGeometry()``. Every step runs in a fresh temporary directory with the
-``geometric`` logger redirected into it and numpy's global RNG seeded (both restored after); the
-root logger is never touched. geomeTRIC writes scratch files into the working directory, so
-``minimize`` also runs each step in a temporary working directory and restores the caller's
-(v0.7.0, R8).
+geomeTRIC is the optional ``opt-geometric`` extra and is imported only inside functions, here
+and in ``eta_rxncat._geometric_worker``, which holds the only code that calls it (v0.8.0, R29).
+``process="inline"`` runs that code in this process; ``process="worker"`` runs it in a child
+that is watched for inactivity and answered over a pipe (``optimize.worker_client``). In both
+modes the engine runs here, and the frames and the tally are made here.
 
 Every engine evaluation is captured as an ``OptimizationFrame`` (v0.7.0): the result carries them,
 and ``capture_frames`` gives them to a caller whose run raises.
@@ -18,15 +13,13 @@ and ``capture_frames`` gives them to a caller whose run raises.
 import importlib.metadata
 import logging
 import math
-import os
-import tempfile
-import threading
-from collections.abc import Callable, Iterator, Mapping, Sequence
-from contextlib import contextmanager
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Literal, Self, get_args
 
+from eta_rxncat import _geometric_worker as worker
 from eta_rxncat.core import (
     MolecularState,
     OptimizationFrame,
@@ -47,6 +40,7 @@ from eta_rxncat.optimize.errors import (
     OptimizerInputError,
     OptimizerUnavailableError,
 )
+from eta_rxncat.optimize.worker_client import WorkerClient
 
 CONVERGENCE_SETS = (
     "GAU",
@@ -65,18 +59,8 @@ COORDSYS = ("tric", "cart", "dlc", "hdlc")
 DIHEDRAL_TOL_DEG = 0.1
 """A converged constrained dihedral must be within this of its target (degrees)."""
 
-ENFORCE_THRESHOLD = 0.1
-"""geomeTRIC ``enforce`` threshold (a.u./rad), set only for runs with frozen atoms.
-
-With geomeTRIC's default (0.0) a constraint is only satisfied to ``convergence_cmax`` (1e-2): a
-frozen water O moved 3e-4 to 5e-4 Angstrom (slice 04, H15). With 0.1, frozen atoms move
-<= 4e-9 Angstrom, deterministically across hash seeds. It is not used for dihedrals: there it
-made the T1 planar run hang in 2 of 4 hash seeds, while the default reaches |phi| <= 0.01 deg
-(slice 04 measurements). ``conmethod=1`` failed to converge the dihedral.
-"""
-
-GEOMETRIC_RNG_SEED = 0
-"""Seed of numpy's global RNG for the duration of each geomeTRIC run (state restored after)."""
+ProcessMode = Literal["worker", "inline"]
+"""Where geomeTRIC runs: a watched child process, or this one."""
 
 ACCEPTED_MATCH_TOL_ANGSTROM = 1e-6
 """Largest coordinate difference at which a trajectory-file frame is an evaluated one (R33).
@@ -85,15 +69,10 @@ Measured (M11): matching frames differ by at most 5.0e-11 Angstrom, the nearest 
 by at least 5.3e-4 Angstrom.
 """
 
-_CWD_LOCK = threading.Lock()
-"""The working directory is process-wide, so only one run may change it at a time."""
-
 UNAVAILABLE = (
     "geomeTRIC is not installed: the geometric optimizer needs the opt-geometric extra "
     "(uv sync --extra opt-geometric)"
 )
-
-_RETRY_ERRORS = ("GeomOptNotConvergedError", "GeomOptStructureError")
 
 
 def _geometric() -> Any:
@@ -135,46 +114,6 @@ def dihedral_deg(coords: Sequence[Sequence[float]], atoms: tuple[int, int, int, 
     x = dot(v, w)
     y = dot(cross(unit, v), w)
     return _wrap_deg(math.degrees(math.atan2(y, x)))
-
-
-@contextmanager
-def _sandbox() -> Iterator[Path]:
-    """Yield a fresh temp dir; route the ``geometric`` logger into it for the duration.
-
-    The logger's handlers, level and ``propagate`` are restored afterwards; the root logger and
-    the working directory are never touched.
-    """
-    logger = logging.getLogger("geometric")
-    saved = (list(logger.handlers), logger.level, logger.propagate)
-    with tempfile.TemporaryDirectory(prefix="eta-geometric-") as tmp:
-        handler = logging.FileHandler(Path(tmp) / "geometric.log", encoding="utf-8")
-        try:
-            logger.handlers = [handler]
-            logger.setLevel(logging.INFO)
-            logger.propagate = False
-            yield Path(tmp)
-        finally:
-            logger.handlers, level, logger.propagate = saved[0], saved[1], saved[2]
-            logger.setLevel(level)
-            handler.close()
-
-
-@contextmanager
-def _scratch_cwd() -> Iterator[None]:
-    """Run the block in a temporary working directory under ``$TMPDIR``; restore the old one."""
-    with _CWD_LOCK:
-        previous = os.getcwd()
-        with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
-            try:
-                os.chdir(tmp)
-                yield
-            finally:
-                # Twice, so an asynchronous deadline signal landing in the first call cannot
-                # leave the process in the directory that is about to be removed.
-                try:
-                    os.chdir(previous)
-                finally:
-                    os.chdir(previous)
 
 
 def _read_xyz_frames(path: Path, n_atoms: int) -> list[Any]:
@@ -244,38 +183,32 @@ class _Tally:
     frames: list[OptimizationFrame] = field(default_factory=list)
 
 
-def _bridge(
-    molecule: Any, state: MolecularState, engine: Engine, tally: _Tally, ladder_step: str
-) -> Any:
-    """Return a ``geometric.engine.Engine`` that evaluates ``engine`` (Bohr in; Eh, Eh/Bohr out)."""
-    from geometric.engine import Engine as GeometricEngine
+def _evaluator(
+    state: MolecularState, engine: Engine, tally: _Tally, ladder_step: str
+) -> worker.Evaluate:
+    """Return ``evaluate`` over an eta ``Engine`` (Bohr in; Eh and the gradient in Eh/Bohr out)."""
 
-    class Bridge(GeometricEngine):  # type: ignore[misc]
-        """geomeTRIC engine over an eta-rxncat ``Engine``."""
+    def evaluate(coords: Any) -> tuple[float, Any]:
+        import numpy as np
 
-        def calc_new(self, coords: Any, dirname: str) -> dict[str, Any]:
-            import numpy as np
+        xyz = np.asarray(coords, dtype=np.float64).reshape(-1, 3) * BOHR_ANGSTROM
+        current = MolecularState.model_validate({**state.model_dump(), "coordinates": xyz.tolist()})
+        tally.calls += 1
+        # eta_rxncat's EngineError is deliberately not caught: it ends the optimization.
+        result = engine.evaluate(current, forces=True)
+        forces = np.asarray(result.forces_hartree_per_bohr, dtype=np.float64)
+        tally.last_energy = result.energy_hartree
+        # Built whole, then appended once: an asynchronous deadline cannot leave half a frame.
+        frame = OptimizationFrame(
+            coordinates_angstrom=current.coordinates,
+            energy_hartree=result.energy_hartree,
+            max_gradient_hartree_per_bohr=float(np.max(np.abs(forces))),
+            ladder_step=ladder_step,
+        )
+        tally.frames.append(frame)
+        return result.energy_hartree, -forces.ravel()
 
-            xyz = np.asarray(coords, dtype=np.float64).reshape(-1, 3) * BOHR_ANGSTROM
-            current = MolecularState.model_validate(
-                {**state.model_dump(), "coordinates": xyz.tolist()}
-            )
-            tally.calls += 1
-            # eta_rxncat's EngineError is deliberately not caught: it ends the optimization.
-            result = engine.evaluate(current, forces=True)
-            forces = np.asarray(result.forces_hartree_per_bohr, dtype=np.float64)
-            tally.last_energy = result.energy_hartree
-            # Built whole, then appended once: an asynchronous deadline cannot leave half a frame.
-            frame = OptimizationFrame(
-                coordinates_angstrom=current.coordinates,
-                energy_hartree=result.energy_hartree,
-                max_gradient_hartree_per_bohr=float(np.max(np.abs(forces))),
-                ladder_step=ladder_step,
-            )
-            tally.frames.append(frame)
-            return {"energy": result.energy_hartree, "gradient": -forces.ravel()}
-
-    return Bridge(molecule)
+    return evaluate
 
 
 class GeometricOptimizer(Optimizer):
@@ -289,10 +222,18 @@ class GeometricOptimizer(Optimizer):
     the previous one raised ``GeomOptNotConvergedError`` (also what reaching ``maxiter`` raises)
     or ``GeomOptStructureError``.
 
-    While a step runs, the working directory of the whole process is a temporary one. Relative
-    paths used by a host program's own threads resolve there in the meantime, so a threaded host
-    should use absolute paths. The lock that serialises the directory change is not reentrant: an
-    engine that calls ``minimize`` again from inside ``evaluate`` deadlocks.
+    With ``process="inline"`` (the default), while a step runs the working directory of the whole
+    process is a temporary one. Relative paths used by a host program's own threads resolve there
+    in the meantime, so a threaded host should use absolute paths.
+
+    With ``process="worker"`` geomeTRIC runs in one persistent child per instance, with
+    ``WORKER_BLAS_THREADS`` BLAS threads, and this process keeps its directory and logging. The
+    child is killed on a stall, an engine error or ``close()``, and restarted when next needed.
+    A worker result records ``worker_blas_threads`` among its options (a runtime setting, never
+    keyed).
+
+    In both modes the lock that serialises runs is not reentrant: an engine that calls
+    ``minimize`` again from inside ``evaluate`` deadlocks.
     """
 
     OPTIONS: ClassVar[Mapping[str, OptionSpec]] = {
@@ -303,14 +244,52 @@ class GeometricOptimizer(Optimizer):
         "hessian": OptionSpec(str, "never", frozenset({"never", "first"})),
     }
 
-    def __init__(self) -> None:
-        """Check that geomeTRIC is importable.
+    _worker: WorkerClient | None = None
+    _test_mode: str | None = None
+    """Test-only: makes the worker stand in for geomeTRIC with a stall or a failure."""
+
+    def __init__(self, process: ProcessMode = "inline") -> None:
+        """Check that geomeTRIC is importable; no process is started yet.
+
+        Args:
+            process: Where geomeTRIC runs.
 
         Raises:
+            OptimizerInputError: ``process`` is neither ``worker`` nor ``inline``.
             OptimizerUnavailableError: geomeTRIC is not installed
                 (``uv sync --extra opt-geometric``).
         """
+        if process not in get_args(ProcessMode):
+            raise OptimizerInputError(
+                f"GeometricOptimizer: process must be one of {list(get_args(ProcessMode))}, "
+                f"not {process!r}"
+            )
         _geometric()
+        if process == "worker":
+            self._worker = WorkerClient()
+
+    @property
+    def process(self) -> ProcessMode:
+        """Where geomeTRIC runs."""
+        return "inline" if self._worker is None else "worker"
+
+    def close(self) -> None:
+        """Stop the worker process, if one is running; a later run starts a new one."""
+        if self._worker is not None:
+            self._worker.close()
+
+    def __enter__(self) -> Self:
+        """Return the optimizer."""
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        """Stop the worker process."""
+        self.close()
+
+    def __del__(self) -> None:
+        """Kill a worker that was never closed."""
+        if self._worker is not None:
+            self._worker.kill()
 
     @property
     def identity(self) -> OptimizerIdentity:
@@ -361,6 +340,9 @@ class GeometricOptimizer(Optimizer):
                 before any engine call.
             OptimizationFailedError: Every step failed, or a constrained dihedral of the converged
                 geometry is more than 0.1 deg from its target.
+            OptimizerStallError: Worker mode: geomeTRIC missed a watchdog budget.
+            OptimizerWorkerDiedError: Worker mode: the child ended without an answer.
+            OptimizerWorkerError: Worker mode: geomeTRIC raised anything but a ladder error.
             eta_rxncat.engines.EngineError: Raised by the engine; no further step is tried.
         """
         frozen = list(frozen_atom_indices)
@@ -376,7 +358,9 @@ class GeometricOptimizer(Optimizer):
         text = constraints_text(frozen, dihedrals)
         geometric_text = self._geometric_constraints(frozen, dihedrals)
         errors = _geometric().errors
-        retry: tuple[type[BaseException], ...] = tuple(getattr(errors, n) for n in _RETRY_ERRORS)
+        retry: tuple[type[BaseException], ...] = tuple(
+            getattr(errors, n) for n in worker.RETRY_ERRORS
+        )
 
         tried: list[str] = []
         sink = frame_sink()
@@ -385,10 +369,9 @@ class GeometricOptimizer(Optimizer):
         for name, step_options in self.ladder(resolved, constrained):
             tried.append(name)
             try:
-                with _scratch_cwd():
-                    coords, energy, n_steps = self._run(
-                        state, engine, step_options, geometric_text, tally, name
-                    )
+                coords, energy, n_steps = self._run(
+                    state, engine, step_options, geometric_text, tally, name
+                )
             except retry:
                 continue
             final = state.model_copy(update={"coordinates": coords})
@@ -404,6 +387,8 @@ class GeometricOptimizer(Optimizer):
             recorded = dict(resolved)
             if text:
                 recorded["constraints"] = text
+            if self._worker is not None:
+                recorded["worker_blas_threads"] = worker.WORKER_BLAS_THREADS
             return OptimizationResult(
                 final_state=final,
                 final_energy_hartree=energy,
@@ -446,62 +431,23 @@ class GeometricOptimizer(Optimizer):
         tally: _Tally,
         ladder_step: str,
     ) -> tuple[list[list[float]], float, int]:
-        """Run one geomeTRIC optimization; return (coords in Angstrom, energy, steps)."""
-        import numpy as np
-        from geometric.internal import CartesianCoordinates, DelocalizedInternalCoordinates
-        from geometric.molecule import Molecule
-        from geometric.optimize import Optimizer as GeometricLoop
-        from geometric.params import OptParams
-        from geometric.prepare import parse_constraints
-
-        table: dict[str, tuple[Callable[..., Any], bool, bool]] = {
-            "tric": (DelocalizedInternalCoordinates, False, False),
-            "cart": (CartesianCoordinates, False, False),
-            "dlc": (DelocalizedInternalCoordinates, True, False),
-            "hdlc": (DelocalizedInternalCoordinates, False, True),
+        """Run one ladder step; return (coords in Angstrom, energy, steps)."""
+        job: dict[str, Any] = {
+            "symbols": list(state.symbols),
+            "coordinates": state.coordinates,
+            "options": dict(options),
+            "constraint_text": constraint_text,
+            "bohr_angstrom": BOHR_ANGSTROM,
         }
-        coord_class, connect, addcart = table[str(options["coordsys"])]
-        with _sandbox() as tmp:
-            molecule = Molecule()
-            molecule.elem = list(state.symbols)
-            molecule.xyzs = [np.asarray(state.coordinates, dtype=np.float64)]
-            molecule.build_topology()
-            cons = cvals = None
-            if constraint_text:
-                cons, cvals = parse_constraints(molecule, constraint_text)
-            kwargs: dict[str, Any] = {
-                "convergence_set": options["convergence_set"],
-                "maxiter": options["maxiter"],
-                "trust": options["trust"],
-                "hessian": options["hessian"],
-            }
-            if "$freeze" in constraint_text:
-                kwargs["enforce"] = ENFORCE_THRESHOLD
-            params = OptParams(**kwargs)
-            params.xyzout = str(tmp / "optim.xyz")
-            ic = coord_class(
-                molecule,
-                build=True,
-                connect=connect,
-                addcart=addcart,
-                constraints=cons,
-                cvals=cvals[0] if cvals is not None else None,
-            )
-            bridge = _bridge(molecule, state, engine, tally, ladder_step)
-            start = np.asarray(state.coordinates, dtype=np.float64).ravel() / BOHR_ANGSTROM
-            loop = GeometricLoop(start, molecule, ic, bridge, str(tmp / "work"), params)
-            # geomeTRIC draws from numpy's global RNG (step.py trust_step oscillation breaker;
-            # internal.py GInverse_SVD perturbation), which made identical inputs converge to
-            # different structures (slice 04). Seed it for the run; restore the host's state.
-            rng_state = np.random.get_state()
-            np.random.seed(GEOMETRIC_RNG_SEED)
-            first_frame = len(tally.frames)
-            try:
-                progress = loop.optimizeGeometry()
-            finally:
-                np.random.set_state(rng_state)
-                # Here, so a failed step's frames are marked before its directory is removed.
-                _mark_accepted(tally.frames, first_frame, tmp / "optim.xyz")
-        coords = np.asarray(progress.xyzs[-1], dtype=np.float64).tolist()
-        energy = float(progress.qm_energies[-1])
-        return coords, energy, len(progress.xyzs) - 1
+        evaluate = _evaluator(state, engine, tally, ladder_step)
+        mark = partial(_mark_accepted, tally.frames, len(tally.frames))
+        if self._worker is None:
+            result = worker.run_job(job, evaluate, mark)
+        else:
+            if self._test_mode is not None:
+                job["test_mode"] = self._test_mode
+            answer, failed = self._worker.run(job, evaluate, mark)
+            if answer is None:  # a ladder error in the child: raise it here for the ladder
+                raise getattr(_geometric().errors, failed)("raised in the geomeTRIC worker")
+            result = answer
+        return result["coordinates"].tolist(), result["energy"], result["n_steps"]
