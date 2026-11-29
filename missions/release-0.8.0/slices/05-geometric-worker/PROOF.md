@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/05-execute.md - guard CLEAR: builder evidence only: GFN2 worker == inline byte for byte; three stall shapes killed at 2.0 s budget; full pytest 3217 passed; ruff, format oracle, mypy exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

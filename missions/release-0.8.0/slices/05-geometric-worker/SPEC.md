@@ -10,7 +10,7 @@ intent: "Run every geomeTRIC call through one code path that executes in-process
 depends_on: [OPR.0.8.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_optimize
 parent: null
 hacf_touches: [src/eta_rxncat/_geometric_worker.py, "src/eta_rxncat/optimize/**", "tests/unit/optimize/**", spec/compiled/architecture.yml]

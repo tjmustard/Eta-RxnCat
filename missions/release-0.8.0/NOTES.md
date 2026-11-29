@@ -20,6 +20,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.3) Singh path A gives dE 15.5 only with SI Table S2 state set 2 to 6; ACR Figure 1 has no TS for three association steps, filled by the JCC p. 979 higher-neighbour rule anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.4) GPU KS HessianClass is a 5-tuple (cart last); functional and basis are not in the class, so any cart=True RKS/gas/no-ECP/grid-3 KS functional routes analytic on the one M06-2X/6-31G(d) measurement; slices 09/15 should read that scope. anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.4) README engines bullet (near line 109) still says the GPU analytic-Hessian class does not include cartesian_basis; outside slice 04 touches, for the v0.8.0 doc refresh (slice 17). anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.5) worker == inline holds only at one BLAS thread count: on the UFF T1 constrained dihedral, inline at 20 threads took 98 calls and the 4-thread worker 128 (geometries diverge up to 3.5 A mid-path); with the parent capped at 4 they are byte-equal. Any cross-mode or cross-run comparison (slices 06, 14) must fix the parent thread count. anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.5) A SIGKILLed child can show state Z in /proc/PID/stat while its other threads still exit and waitpid reports nothing; liveness checks must scan /proc/PID/task. anchors: none
 
 ## Lore capture
 
