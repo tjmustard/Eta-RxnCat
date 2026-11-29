@@ -1,0 +1,73 @@
+{
+ "calls": {
+  "extra": 0,
+  "interrupted_task": "A:1:0:gfn2:TS1a_n:TS1a_n:0:ts_opt",
+  "interrupted_task_calls_uninterrupted": 28,
+  "killed": 83,
+  "resumed": 553,
+  "uninterrupted": 636
+ },
+ "child_tmpdir": "/home/tjmustard/.cache/eta-rxncat-tmp/exec14-state/kill/tmp",
+ "codes": {
+  "old_timeout_codes": {
+   "graft_pre_relax_timeout": 0,
+   "pre_relax_failed:PreRelaxTimeout": 0
+  },
+  "stall_codes": {
+   "graft_pre_relax_stall": 0,
+   "optimizer_stall": 0,
+   "optimizer_worker_died": 0,
+   "pre_relax_failed:OptimizerStallError": 0
+  }
+ },
+ "environment": {
+  "load_average": [
+   4.42041015625,
+   5.564453125,
+   6.4482421875
+  ],
+  "os_cpu_count": 20,
+  "parent_thread_variables": {
+   "MKL_NUM_THREADS": "unset",
+   "OMP_NUM_THREADS": "unset",
+   "OPENBLAS_NUM_THREADS": "unset"
+  },
+  "pythonfaulthandler": "1",
+  "tmpdir": "/home/tjmustard/.cache/eta-rxncat-tmp",
+  "worker_blas_threads": 4,
+  "xtb": "/home/tjmustard/.local/share/eta-rxncat/xtb/6.8.0/stage/bin/xtb"
+ },
+ "kill": {
+  "calls_returned": 83,
+  "children": [
+   {
+    "cmdline": "/home/tjmustard/PROJECTS/eta-rxncat/.venv-accept-uma/bin/python -I -c import sys; sys.path.insert(0, sys.argv[1]); from eta_rxncat._geometric_worker import main; main() /home/tjmustard/PROJECTS/eta-rxncat/src ",
+    "pid": 144438
+   }
+  ],
+  "pid": 141235,
+  "row_counts": {
+   "constrained_preopt": 4,
+   "frequency": 5,
+   "ts_opt": 5
+  },
+  "worker_dirs": [
+   "eta-geometric-worker-141235-_n1rp34f"
+  ]
+ },
+ "projection_byte_equal_bool": true,
+ "projection_sha256": {
+  "resumed": "8ab64070d4378d426ee594fd447c81f372b24adcddca03cf43d449d0c1f07e03",
+  "uninterrupted": "8ab64070d4378d426ee594fd447c81f372b24adcddca03cf43d449d0c1f07e03"
+ },
+ "sidecar_lock_free_after_kill_bool": true,
+ "survivors_after_kill": [],
+ "wall_time_s": {
+  "killed": 32.84910136414692,
+  "resumed": 156.12640405492857
+ },
+ "worker_dirs_after_kill": [
+  "eta-geometric-worker-141235-_n1rp34f"
+ ],
+ "worker_dirs_after_resume": []
+}

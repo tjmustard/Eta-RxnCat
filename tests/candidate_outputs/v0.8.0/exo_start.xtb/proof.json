@@ -1,0 +1,82 @@
+{
+ "engine_calls_hooked": 12,
+ "environment": {
+  "load_average": [
+   6.8056640625,
+   8.52734375,
+   7.55224609375
+  ],
+  "os_cpu_count": 20,
+  "parent_thread_variables": {
+   "MKL_NUM_THREADS": "unset",
+   "OMP_NUM_THREADS": "unset",
+   "OPENBLAS_NUM_THREADS": "unset"
+  },
+  "pythonfaulthandler": "1",
+  "tmpdir": "/home/tjmustard/.cache/eta-rxncat-tmp",
+  "worker_blas_threads": 4,
+  "xtb": "/home/tjmustard/.local/share/eta-rxncat/xtb/6.8.0/stage/bin/xtb"
+ },
+ "promoted_v060_pre_relax_reported": {
+  "core": [
+   1,
+   2,
+   3,
+   5
+  ],
+  "final_energy_hartree": -25.25861029486,
+  "maxiter": 200,
+  "n_engine_calls": 12,
+  "n_steps": 11
+ },
+ "relaxation": {
+  "alignment_rmsd_angstrom": 0.08982400052411212,
+  "close_contacts": [],
+  "graft_to_reference_map": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   7,
+   8,
+   17,
+   18,
+   19,
+   20
+  ],
+  "pre_relax": {
+   "core": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "final_energy_hartree": -25.25861029486,
+   "maxiter": 200,
+   "n_engine_calls": 12,
+   "n_steps": 11
+  },
+  "pre_relaxed_start_forming_core_rmsd_to_liu_angstrom": 0.04561024806987454,
+  "pure_graft_forming_core_rmsd_to_liu_angstrom": 0.045610249706273774
+ },
+ "rmsd_to_pure_graft": {
+  "all_atom_angstrom": 0.57076551497104,
+  "heavy_atom_angstrom": 0.40147536973924397
+ },
+ "wall_time_s": 2.133424599887803,
+ "worker": {
+  "inactivity": 0.2135,
+  "startup": 0.2281
+ }
+}

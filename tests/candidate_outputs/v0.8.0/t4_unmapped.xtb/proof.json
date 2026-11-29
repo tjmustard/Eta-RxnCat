@@ -1,0 +1,244 @@
+{
+ "codes": {
+  "old_timeout_codes": {
+   "graft_pre_relax_timeout": 0,
+   "pre_relax_failed:PreRelaxTimeout": 0
+  },
+  "stall_codes": {
+   "graft_pre_relax_stall": 0,
+   "optimizer_stall": 0,
+   "optimizer_worker_died": 0,
+   "pre_relax_failed:OptimizerStallError": 0
+  }
+ },
+ "engine_calls_hooked": 636,
+ "engine_calls_in_tasks": 636,
+ "engines": [
+  "{\"name\":\"xtb_subprocess\",\"version\":\"xtb 6.8.0\",\"model\":null}"
+ ],
+ "environment": {
+  "load_average": [
+   5.72119140625,
+   8.20654296875,
+   7.46240234375
+  ],
+  "os_cpu_count": 20,
+  "parent_thread_variables": {
+   "MKL_NUM_THREADS": "unset",
+   "OMP_NUM_THREADS": "unset",
+   "OPENBLAS_NUM_THREADS": "unset"
+  },
+  "pythonfaulthandler": "1",
+  "tmpdir": "/home/tjmustard/.cache/eta-rxncat-tmp",
+  "worker_blas_threads": 4,
+  "xtb": "/home/tjmustard/.local/share/eta-rxncat/xtb/6.8.0/stage/bin/xtb"
+ },
+ "g10": {
+  "bounds": {
+   "abs_delta_ddG_dagger_kcal_mol": 0.01,
+   "abs_delta_ts_energy_hartree": 1e-05,
+   "heavy_rmsd_angstrom": 0.01
+  },
+  "compare_pair": {
+   "abs_delta_ddG_dagger_kcal_mol": 4.0102869203195723e-07,
+   "abs_delta_ts_energy_hartree": 0.0,
+   "bounds": {
+    "abs_delta_ddG_dagger_kcal_mol": 0.01,
+    "abs_delta_ts_energy_hartree": 1e-05,
+    "heavy_rmsd_angstrom": 0.01
+   },
+   "fixture": "tests/fixtures/v0.6.0/t4_unmapped.xtb.json",
+   "heavy_rmsd_angstrom": 6.869154507002634e-17,
+   "mismatches": [],
+   "per_pathway": {
+    "endo": {
+     "abs_delta_ts_energy_hartree": 0.0,
+     "difference_explained_by_timeout": false,
+     "heavy_rmsd_angstrom": 0.0,
+     "member_count_differs": false,
+     "n_members": [
+      1,
+      1
+     ],
+     "pre_relax_timeouts": [
+      0,
+      0
+     ]
+    },
+    "exo": {
+     "abs_delta_ts_energy_hartree": 0.0,
+     "difference_explained_by_timeout": false,
+     "heavy_rmsd_angstrom": 6.869154507002634e-17,
+     "member_count_differs": false,
+     "n_members": [
+      1,
+      1
+     ],
+     "pre_relax_timeouts": [
+      0,
+      0
+     ]
+    }
+   },
+   "status": "pass"
+  },
+  "ensembles": {
+   "endo": {
+    "abs_delta_G_pathway": {
+     "abs_delta": 1.3693828293526167e-09,
+     "bound": 1e-05,
+     "within_bool": true
+    },
+    "difference_explained_by_timeout_or_stall_bool": false,
+    "exclusions_by_reason": {
+     "promoted": {
+      "ts_search_failed:no_reaction_mode": 1
+     },
+     "run": {
+      "pre_relax_failed:CoreDisplacementError": 1
+     }
+    },
+    "max_abs_delta_member_G": {
+     "abs_delta": 1.3693828293526167e-09,
+     "bound": 1e-05,
+     "within_bool": true
+    },
+    "member_G_hartree": {
+     "promoted": [
+      -21.9389858468651
+     ],
+     "run": [
+      -21.93898584549572
+     ]
+    },
+    "n_members": [
+     1,
+     1
+    ],
+    "n_merges": [
+     9,
+     9
+    ],
+    "unmatched_member_G_hartree": {
+     "promoted": [],
+     "run": []
+    }
+   },
+   "exo": {
+    "abs_delta_G_pathway": {
+     "abs_delta": 7.303029292415886e-10,
+     "bound": 1e-05,
+     "within_bool": true
+    },
+    "difference_explained_by_timeout_or_stall_bool": false,
+    "exclusions_by_reason": {
+     "promoted": {},
+     "run": {}
+    },
+    "max_abs_delta_member_G": {
+     "abs_delta": 7.303029292415886e-10,
+     "bound": 1e-05,
+     "within_bool": true
+    },
+    "member_G_hartree": {
+     "promoted": [
+      -21.93264763104728
+     ],
+     "run": [
+      -21.93264763031698
+     ]
+    },
+    "n_members": [
+     1,
+     1
+    ],
+    "n_merges": [
+     10,
+     10
+    ],
+    "unmatched_member_G_hartree": {
+     "promoted": [],
+     "run": []
+    }
+   }
+  },
+  "excused_member_count_differences": [],
+  "fixture": "tests/fixtures/v0.6.0/t4_unmapped.xtb.json",
+  "mismatches": [],
+  "pruning": null,
+  "reactants_reported": {
+   "cyclopentadiene": {
+    "abs_delta_G_hartree": 0.0,
+    "energy_bound_hartree_reported": 1e-05
+   },
+   "cyclopropene": {
+    "abs_delta_G_hartree": 0.0,
+    "energy_bound_hartree_reported": 1e-05
+   }
+  },
+  "score": {
+   "abs_delta_ddG_dagger": {
+    "abs_delta": 4.0102869203195723e-07,
+    "bound": 0.01,
+    "within_bool": true
+   },
+   "ddG_dagger_kcal_mol": [
+    3.9772900733099665,
+    3.9772904743386586
+   ],
+   "kind": [
+    "de",
+    "de"
+   ],
+   "major_pathway": [
+    "endo",
+    "endo"
+   ],
+   "temperature_k": [
+    298.15,
+    298.15
+   ]
+  },
+  "stage_keys": {
+   "all_gated_equal_bool": true,
+   "first_stage_seed_ts_opt_byte_equal": {
+    "endo": true,
+    "exo": true
+   },
+   "later_stage_compared": {
+    "member_start_sha256": 1,
+    "seed_frequency": 2,
+    "seed_ts_opt": 0
+   },
+   "later_stage_differences": {
+    "member_start_sha256": [],
+    "seed_frequency": [],
+    "seed_ts_opt": []
+   }
+  },
+  "status": "pass"
+ },
+ "node_statuses": {
+  "TS1a_n": "computed",
+  "TS1a_x": "computed",
+  "cyclopentadiene": "computed",
+  "cyclopropene": "computed"
+ },
+ "plan_file": "t4_endo_exo_unmapped.gfn2.plan.yaml",
+ "plan_sha256": "f2408075bd2204498ff946bd2be4275512fe8a39f433671ea6a37707e05bc391",
+ "result_projection_sha256": "8ab64070d4378d426ee594fd447c81f372b24adcddca03cf43d449d0c1f07e03",
+ "run": "t4_unmapped.xtb",
+ "task_statuses": {
+  "computed": 12
+ },
+ "timings": {
+  "load_average_1m_end": 4.35791015625,
+  "load_average_1m_start": 5.72119140625,
+  "phase_a_wall_time_s": 164.83250983804464,
+  "wall_time_s": 164.92446112912148
+ },
+ "wall_time_s": 164.927376300795,
+ "worker_blas_threads_recorded": [
+  4
+ ]
+}

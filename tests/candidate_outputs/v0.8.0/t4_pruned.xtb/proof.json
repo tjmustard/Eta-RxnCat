@@ -1,0 +1,285 @@
+{
+ "codes": {
+  "old_timeout_codes": {
+   "graft_pre_relax_timeout": 0,
+   "pre_relax_failed:PreRelaxTimeout": 0
+  },
+  "stall_codes": {
+   "graft_pre_relax_stall": 0,
+   "optimizer_stall": 0,
+   "optimizer_worker_died": 0,
+   "pre_relax_failed:OptimizerStallError": 0
+  }
+ },
+ "engine_calls_hooked": 655,
+ "engine_calls_in_tasks": 655,
+ "engines": [
+  "{\"name\":\"xtb_subprocess\",\"version\":\"xtb 6.8.0\",\"model\":null}"
+ ],
+ "environment": {
+  "load_average": [
+   5.923828125,
+   6.8515625,
+   7.0380859375
+  ],
+  "os_cpu_count": 20,
+  "parent_thread_variables": {
+   "MKL_NUM_THREADS": "unset",
+   "OMP_NUM_THREADS": "unset",
+   "OPENBLAS_NUM_THREADS": "unset"
+  },
+  "pythonfaulthandler": "1",
+  "tmpdir": "/home/tjmustard/.cache/eta-rxncat-tmp",
+  "worker_blas_threads": 4,
+  "xtb": "/home/tjmustard/.local/share/eta-rxncat/xtb/6.8.0/stage/bin/xtb"
+ },
+ "exo_start_rmsd_to_pure_graft": {
+  "all_atom_angstrom": 0.57076551497104,
+  "heavy_atom_angstrom": 0.40147536973924397
+ },
+ "g10": {
+  "bounds": {
+   "abs_delta_ddG_dagger_kcal_mol": 0.01,
+   "abs_delta_ts_energy_hartree": 1e-05,
+   "heavy_rmsd_angstrom": 0.01
+  },
+  "compare_pair": {
+   "abs_delta_ddG_dagger_kcal_mol": 6.89160288613877e-07,
+   "abs_delta_ts_energy_hartree": 0.0,
+   "bounds": {
+    "abs_delta_ddG_dagger_kcal_mol": 0.01,
+    "abs_delta_ts_energy_hartree": 1e-05,
+    "heavy_rmsd_angstrom": 0.01
+   },
+   "fixture": "tests/fixtures/v0.6.0/t4_mapped.xtb.json",
+   "heavy_rmsd_angstrom": 1.250835275400318e-13,
+   "mismatches": [],
+   "per_pathway": {
+    "endo": {
+     "abs_delta_ts_energy_hartree": 0.0,
+     "difference_explained_by_timeout": false,
+     "heavy_rmsd_angstrom": 9.064933036736789e-17,
+     "member_count_differs": false,
+     "n_members": [
+      1,
+      1
+     ],
+     "pre_relax_timeouts": [
+      0,
+      0
+     ]
+    },
+    "exo": {
+     "abs_delta_ts_energy_hartree": 0.0,
+     "difference_explained_by_timeout": false,
+     "heavy_rmsd_angstrom": 1.250835275400318e-13,
+     "member_count_differs": false,
+     "n_members": [
+      1,
+      1
+     ],
+     "pre_relax_timeouts": [
+      0,
+      0
+     ]
+    }
+   },
+   "pruning_branch": [
+    "pruned",
+    "pruned"
+   ],
+   "status": "pass"
+  },
+  "ensembles": {
+   "endo": {
+    "abs_delta_G_pathway": {
+     "abs_delta": 0.0,
+     "bound": 1e-05,
+     "within_bool": true
+    },
+    "difference_explained_by_timeout_or_stall_bool": false,
+    "exclusions_by_reason": {
+     "promoted": {},
+     "run": {}
+    },
+    "max_abs_delta_member_G": {
+     "abs_delta": 0.0,
+     "bound": 1e-05,
+     "within_bool": true
+    },
+    "member_G_hartree": {
+     "promoted": [
+      -25.11208251621313
+     ],
+     "run": [
+      -25.11208251621313
+     ]
+    },
+    "n_members": [
+     1,
+     1
+    ],
+    "n_merges": [
+     10,
+     10
+    ],
+    "unmatched_member_G_hartree": {
+     "promoted": [],
+     "run": []
+    }
+   },
+   "exo": {
+    "abs_delta_G_pathway": {
+     "abs_delta": 1.09824682681392e-09,
+     "bound": 1e-05,
+     "within_bool": true
+    },
+    "difference_explained_by_timeout_or_stall_bool": false,
+    "exclusions_by_reason": {
+     "promoted": {},
+     "run": {}
+    },
+    "max_abs_delta_member_G": {
+     "abs_delta": 1.09824682681392e-09,
+     "bound": 1e-05,
+     "within_bool": true
+    },
+    "member_G_hartree": {
+     "promoted": [
+      -25.10928857585115
+     ],
+     "run": [
+      -25.109288574752902
+     ]
+    },
+    "n_members": [
+     1,
+     1
+    ],
+    "n_merges": [
+     10,
+     10
+    ],
+    "unmatched_member_G_hartree": {
+     "promoted": [],
+     "run": []
+    }
+   }
+  },
+  "excused_member_count_differences": [],
+  "fixture": "tests/fixtures/v0.6.0/t4_mapped.xtb.json",
+  "mismatches": [],
+  "pruning": {
+   "decisions": [
+    {
+     "abs_delta_ddG_dagger": {
+      "abs_delta": 6.89160288613877e-07,
+      "bound": 0.01,
+      "within_bool": true
+     },
+     "ddG_dagger_kcal_mol": [
+      1.7532247362693965,
+      1.7532240471091078
+     ],
+     "pruned_node_ids": [
+      [
+       "downstream_exo_minor"
+      ],
+      [
+       "downstream_exo_minor"
+      ]
+     ],
+     "rule_id": [
+      "endo_exo_ddG",
+      "endo_exo_ddG"
+     ],
+     "threshold_kcal_mol": [
+      1.5,
+      1.5
+     ]
+    }
+   ],
+   "nodes": {
+    "downstream_exo_minor": {
+     "status": [
+      "pruned",
+      "pruned"
+     ]
+    }
+   }
+  },
+  "reactants_reported": {
+   "cyclobutene": {
+    "abs_delta_G_hartree": 0.0,
+    "energy_bound_hartree_reported": 1e-05
+   },
+   "cyclopentadiene": {
+    "abs_delta_G_hartree": 0.0,
+    "energy_bound_hartree_reported": 1e-05
+   }
+  },
+  "score": {
+   "abs_delta_ddG_dagger": {
+    "abs_delta": 6.89160288613877e-07,
+    "bound": 0.01,
+    "within_bool": true
+   },
+   "ddG_dagger_kcal_mol": [
+    1.7532247362693965,
+    1.7532240471091078
+   ],
+   "kind": [
+    "de",
+    "de"
+   ],
+   "major_pathway": [
+    "endo",
+    "endo"
+   ],
+   "temperature_k": [
+    298.15,
+    298.15
+   ]
+  },
+  "stage_keys": {
+   "all_gated_equal_bool": true,
+   "first_stage_seed_ts_opt_byte_equal": {
+    "endo": true
+   },
+   "later_stage_compared": {
+    "member_start_sha256": 1,
+    "seed_frequency": 2,
+    "seed_ts_opt": 1
+   },
+   "later_stage_differences": {
+    "member_start_sha256": [],
+    "seed_frequency": [],
+    "seed_ts_opt": []
+   }
+  },
+  "status": "pass"
+ },
+ "node_statuses": {
+  "TS1b_n": "computed",
+  "TS1b_x": "computed",
+  "cyclobutene": "computed",
+  "cyclopentadiene": "computed",
+  "downstream_exo_minor": "pruned"
+ },
+ "plan_sha256": "79e574beaad64603f3f9462eb4ff3e312bbd4f15c5a36041bd9a02b25ecd80bb",
+ "result_projection_sha256": "e4ba99164230bafa977b33d38bea49e86ff915d246bbadba01724230300a6230",
+ "run": "t4_pruned.xtb",
+ "task_statuses": {
+  "computed": 12
+ },
+ "timings": {
+  "load_average_1m_end": 7.36572265625,
+  "load_average_1m_start": 5.923828125,
+  "phase_a_wall_time_s": 217.6618150251452,
+  "wall_time_s": 217.76448124810122
+ },
+ "wall_time_s": 217.7658523779828,
+ "worker_blas_threads_recorded": [
+  4
+ ]
+}
