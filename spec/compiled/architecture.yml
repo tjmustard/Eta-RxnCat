@@ -108,7 +108,9 @@ nodes:
     (ids resolve, nodes bound; optional candidate must match the plan graph; selectivity_kind
     iff >=2 TS pathway labels), bindings, CycleSpec, TaskOutcome, EnergeticSpanResult
     (delta_g_rxn None only with refused_reason), SchedulerRun (finite floats; ratio
-    may be +inf as "Infinity"). io: YAML/JSON. Stdlib, pydantic, yaml only (no numpy/RDKit).
+    may be +inf as "Infinity"; review lists of TSUnitRecord (full fallback), SpeciesUnitRecord,
+    StallRecord: known nodes, canonical order, units unique, omitted from JSON when
+    empty). io: YAML/JSON. Stdlib, pydantic, yaml only (no numpy/RDKit).
   inputs:
   - data_type: reaction_graph_file_yaml_or_json
     external: graph_files
@@ -563,21 +565,20 @@ nodes:
     conformer_search, geometry_opt, dedup, window, frequency, push then not_a_minimum,
     re-dedup, ensemble, single points; frequency_dispositions per frequency row in
     visit order (kept|superseded_by_push->key|dropped:reason). Opt/SCF failures cached
-    (geometry_opt rows may hold frames); worker stall: optimizer_stall, uncached;
-    death raises. run_constrained_point. build_engine constructs as before outside
-    a scope; inside LazyEngineGroup.scope (private ContextVar, v0.8.0 R59) it returns
-    the group's shared LazyEngine per (stage, runtime), answering stage/identity from
-    Engine.keying and built on the first evaluate or other access; release closes
-    and drops them, gc, frees torch/cupy pools (R9). counting.py: CountingEngine.
-    ts.py: run_transition_state -> TSRunResult: ts_opt (key: engine, TS options, identity,
-    forming bonds), frequency, validate_transition_state, TransitionStateRecord; cached
-    failures with frames (ts_search_failed:<reason>, scf_convergence, engine_error;
-    Unavailable/Input uncached). barrier.py/reaction.py: activation/reaction dG (1
-    M, 1 atm). report.py: JSON v1. tests/e2e: t3 (HF1-HF3), T4/t4_flexible, plans.py
-    (harness_to_plan); v070.py (V070Inputs; run_unit: run_ts_with_fallback + run_species
-    twice in one store; gates G7, G8; RunRecord); review_v070.py: one bundle over
-    4 replan-7 stores (0 engine calls, root index+MANIFEST); review_g15.py: dispositions,
-    TSIdentity, known answers. acceptance_record_v070.py -> ACCEPTANCE_RESULT.json
+    (geometry_opt rows may hold frames); worker stall: optimizer_stall, uncached,
+    budgets in SpeciesResult.stalls or SpeciesEnsembleEmptyError.species_stalls; death
+    raises. run_constrained_point. build_engine: in LazyEngineGroup.scope (ContextVar,
+    R59) returns the group's shared LazyEngine per (stage, runtime), keyed by Engine.keying,
+    built on first use; release closes them, gc, frees torch/cupy pools (R9); else
+    constructs. counting.py: CountingEngine. ts.py: run_transition_state -> TSRunResult:
+    ts_opt (key: engine, TS options, identity, forming bonds), frequency, validate_transition_state,
+    TransitionStateRecord; cached failures with frames (ts_search_failed:<reason>,
+    scf_convergence, engine_error; Unavailable/Input uncached). barrier.py/reaction.py:
+    activation/reaction dG (1 M, 1 atm). report.py: JSON v1. tests/e2e: t3 (HF1-HF3),
+    T4/t4_flexible, plans.py (harness_to_plan); v070.py (V070Inputs; run_unit: run_ts_with_fallback
+    + run_species twice in one store; gates G7, G8; RunRecord); review_v070.py: one
+    bundle over 4 replan-7 stores (0 engine calls, root index+MANIFEST); review_g15.py:
+    dispositions, TSIdentity, known answers. acceptance_record_v070.py -> ACCEPTANCE_RESULT.json
     (VOLATILE-only diffs -> record_verdict); reads no candidates.
   inputs:
   - data_type: species_spec_recipe_and_single_points
@@ -1012,7 +1013,8 @@ nodes:
     B refinement via refine.run_refinement (stub until slice 09); Phase C analyze_cycle
     with every keyword (R54). Engines are lazy per level group (species.LazyEngineGroup)
     and released; a recording ArtifactStore derives one task per stage kind. Returns
-    a canonical SchedulerRun; result_projection compares runs; member_gates_for per
+    a canonical SchedulerRun with ts_units/species_units/stalls (R61; hits too, keying
+    identities); result_projection compares runs without them; member_gates_for per
     engine. run_plan is imported from the scheduler module (the package name is the
     binder). Composes species runner, selectivity, optimizers, engines, store, thermo,
     mapping, enumerator, energetic span.

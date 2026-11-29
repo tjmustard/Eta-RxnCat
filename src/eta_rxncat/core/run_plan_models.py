@@ -16,6 +16,7 @@ from pydantic import (
     SerializerFunctionWrapHandler,
     StrictInt,
     field_serializer,
+    model_serializer,
     model_validator,
 )
 
@@ -23,6 +24,7 @@ from eta_rxncat.core.enumeration_models import EnumeratedCandidate, FallbackReco
 from eta_rxncat.core.graph import ReactionGraph, ReactionNode
 from eta_rxncat.core.models import (
     CoreModel,
+    EngineIdentity,
     MolecularState,
     NonNegativeInt,
     PositiveInt,
@@ -30,10 +32,12 @@ from eta_rxncat.core.models import (
     StageConfig,
     _non_finite_keys,
 )
+from eta_rxncat.core.optimization_models import OptimizerIdentity
 from eta_rxncat.core.selectivity_models import (
     PruningDecision,
     SelectivityKind,
     SelectivityResult,
+    TSEnsemble,
     TSEnsembleOptions,
 )
 
@@ -429,6 +433,14 @@ class GraphNodeResult(CoreModel):
     reason_code: _Code | None
 
 
+def _check_ordered(name: str, keys: list[Any], *, unique: bool) -> None:
+    """Refuse a list that is not in key order or, when ``unique``, repeats a key."""
+    if any(a > b for a, b in zip(keys, keys[1:], strict=False)):
+        raise ValueError(f"{name} are not in canonical order")
+    if unique and len(set(keys)) != len(keys):
+        raise ValueError(f"{name} repeat a key")
+
+
 class EnergeticSpanResult(CoreModel):
     """The energetic-span analysis of one cycle at one level.
 
@@ -472,6 +484,136 @@ class EnergeticSpanResult(CoreModel):
         return self
 
 
+class SampleKeyRecord(CoreModel):
+    """The stage keys of one TS ensemble sample (v0.8.0, R61).
+
+    Attributes:
+        index: The sample's index in the ensemble; 0 is the seed.
+        source: ``seed``, ``fragment_embed:<k>`` or ``perturb:<k>``.
+        pre_relax_key: The ``constrained_preopt`` row's key, if pre-relaxed.
+        ts_opt_key: The ``ts_opt`` row's key, if searched.
+        frequency_key: The ``frequency`` row's key, if computed.
+    """
+
+    index: NonNegativeInt
+    source: _Code
+    pre_relax_key: str | None = None
+    ts_opt_key: str | None = None
+    frequency_key: str | None = None
+
+
+class FrequencyDispositionRecord(CoreModel):
+    """What a species run did with one ``frequency`` row (v0.8.0, R61).
+
+    Attributes:
+        frequency_key: The row's stage key.
+        kind: ``kept``, ``superseded_by_push`` or ``dropped``.
+        reason: The drop reason; ``None`` unless ``dropped``.
+        superseded_by_key: The pushed row's key; ``None`` unless ``superseded_by_push``.
+    """
+
+    frequency_key: str
+    kind: Literal["kept", "superseded_by_push", "dropped"]
+    reason: _Code | None = None
+    superseded_by_key: str | None = None
+
+
+class StallRecord(CoreModel):
+    """One optimization the geomeTRIC watchdog stopped in this run (v0.8.0, R61).
+
+    Stalls are never cached, so a rerun that hits every row has none.
+
+    Attributes:
+        node_id: The node.
+        template_id: The template, if any.
+        level_id: The level.
+        stage_kind: ``constrained_preopt`` (a TS sample) or ``geometry_opt`` (a conformer).
+        sample_index: The TS sample index, or the species conformer id.
+        code: The reason code of the stall.
+        budget_kind: The watchdog budget missed.
+        budget_s: That budget (s).
+        last_gap_s: Seconds from the parent's last send (or the spawn) to the kill.
+        wall_time_s: The pre-relaxation's wall time; ``None`` for a species stall.
+    """
+
+    node_id: str
+    template_id: str | None
+    level_id: str
+    stage_kind: Literal["constrained_preopt", "geometry_opt"]
+    sample_index: NonNegativeInt | None
+    code: _Code
+    budget_kind: Literal["startup", "inactivity"]
+    budget_s: FiniteFloat
+    last_gap_s: FiniteFloat
+    wall_time_s: FiniteFloat | None
+
+
+class TSUnitRecord(CoreModel):
+    """One TS template attempted at one level (v0.8.0, R61).
+
+    Attributes:
+        node_id: The TS node.
+        template_id: The template.
+        level_id: The level.
+        engine: The level's engine identity.
+        optimizers: The identities of the unit's optimizers.
+        fallback: The walk's full record, also when every attempt was the chosen one.
+        ensemble: The ensemble, if the walk returned this template's run.
+        samples: The seed and every sample drawn, in order.
+        stall_cap_reached_bool: Sampling stopped at the stall cap.
+    """
+
+    node_id: str
+    template_id: str
+    level_id: str
+    engine: EngineIdentity
+    optimizers: list[OptimizerIdentity] = Field(default_factory=list)
+    fallback: FallbackRecord
+    ensemble: TSEnsemble | None = None
+    samples: list[SampleKeyRecord] = Field(default_factory=list)
+    stall_cap_reached_bool: bool = False
+
+
+class SpeciesUnitRecord(CoreModel):
+    """One bound component of a template run at one level (v0.8.0, R61).
+
+    Attributes:
+        node_id: The node.
+        template_id: The template.
+        component_index: Index of the component within the template.
+        level_id: The level.
+        engine: The level's engine identity.
+        optimizers: The identities of the unit's optimizers.
+        stage_keys: The runner's keys, stage kind to keys in run order.
+        frequency_dispositions: One entry per ``frequency`` row used, in visit order.
+    """
+
+    node_id: str
+    template_id: str
+    component_index: NonNegativeInt
+    level_id: str
+    engine: EngineIdentity
+    optimizers: list[OptimizerIdentity] = Field(default_factory=list)
+    stage_keys: dict[str, list[str]] = Field(default_factory=dict)
+    frequency_dispositions: list[FrequencyDispositionRecord] = Field(default_factory=list)
+
+
+def ts_unit_order(unit: TSUnitRecord) -> tuple[str, str, str]:
+    """The canonical sort key of a TS unit."""
+    return unit.node_id, unit.template_id, unit.level_id
+
+
+def species_unit_order(unit: SpeciesUnitRecord) -> tuple[str, str, int, str]:
+    """The canonical sort key of a species unit."""
+    return unit.node_id, unit.template_id, unit.component_index, unit.level_id
+
+
+def stall_order(stall: StallRecord) -> tuple[str, str, str, int]:
+    """The canonical sort key of a stall (a missing sample index sorts first)."""
+    index = -1 if stall.sample_index is None else stall.sample_index
+    return stall.node_id, stall.level_id, stall.stage_kind, index
+
+
 class SchedulerRun(CoreModel):
     """The record of one scheduler run.
 
@@ -486,6 +628,12 @@ class SchedulerRun(CoreModel):
         cycles: Cycle analyses keyed by cycle id.
         inert_pruning_rule_ids: Untyped rules the scheduler did not evaluate.
         timings: Wall times and host samples.
+        ts_units: TS review data, one per (node, template, level), sorted (v0.8.0, R61).
+        species_units: Species review data, one per (node, template, component, level), sorted.
+        stalls: The stalls of this run, sorted by (node, level, stage kind, sample index).
+
+    The last three lists are left out of the serialised form when empty, so a record without
+    them is unchanged. They are not part of ``result_projection``.
     """
 
     schema_version: Literal[1]
@@ -498,6 +646,31 @@ class SchedulerRun(CoreModel):
     cycles: dict[str, EnergeticSpanResult]
     inert_pruning_rule_ids: list[str]
     timings: dict[str, FiniteFloat]
+    ts_units: list[TSUnitRecord] = Field(default_factory=list)
+    species_units: list[SpeciesUnitRecord] = Field(default_factory=list)
+    stalls: list[StallRecord] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _check_units(self) -> Self:
+        """Units are unique, name a node of ``nodes`` and are in canonical order (R61)."""
+        _check_ordered("ts_units", [ts_unit_order(u) for u in self.ts_units], unique=True)
+        _check_ordered(
+            "species_units", [species_unit_order(u) for u in self.species_units], unique=True
+        )
+        _check_ordered("stalls", [stall_order(s) for s in self.stalls], unique=False)
+        named = {u.node_id for u in self.ts_units} | {u.node_id for u in self.species_units}
+        unknown = sorted((named | {s.node_id for s in self.stalls}) - set(self.nodes))
+        if unknown:
+            raise ValueError(f"units or stalls of unknown nodes: {unknown}")
+        return self
+
+    @model_serializer(mode="wrap")
+    def _omit_empty_review_lists(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for name in ("ts_units", "species_units", "stalls"):
+            if not getattr(self, name):
+                data.pop(name, None)
+        return data
 
     @field_serializer("selectivity", mode="wrap", when_used="json")
     def _infinite_ratio(
