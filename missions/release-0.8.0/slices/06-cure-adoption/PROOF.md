@@ -19,6 +19,7 @@ All in `proof/06-execute.md`:
 ## Artifacts
 
 - proof/06-execute.md - guard CLEAR: builder evidence only: stalls and worker deaths uncached with their codes; 19 new/rewritten tests fail at start; pytest 3221 passed, Tier X 6/0/0, ruff, format oracle, mypy exit 0
+- proof/06-qa.md - qa PASS: auditor: worker default, deadline gone, stalls/deaths uncached with own codes, cap counts old+new; pytest 3221 passed 0 skipped, Tier X 6/0/0/0, ruff/format/mypy 0
 
 ## Residue / caveats
 
