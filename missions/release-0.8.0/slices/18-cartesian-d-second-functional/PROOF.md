@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/18-execute.md - guard CLEAR: builder evidence only: B3LYP cart-d row 3.13e-5 appended (47 to 48), routes unchanged; full pytest 3430 passed; ruff, format oracle, mypy exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
