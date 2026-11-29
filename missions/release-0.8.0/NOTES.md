@@ -15,6 +15,9 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.1) Adding a node with test globs under tests/unit/orchestrator/ needs ensure-node --allow-shared (species_runner owns tests/unit/orchestrator/**); without it ensure-node exits 2. anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.1) Most method papers eta uses have no full citation in repo text; README References marks them (to check). A later slice that confirms one edits that entry, and tests/unit/test_references.py requires every DOI in docs, SOURCES.md, src and e2e/integration tests to be listed there. anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.2) RunPlan refuses unbound nodes and unknown ids at model level (ValidationError), so slice 07 can only reach unbound_node/unknown_level through model_construct or model_copy, or by checking raw input before validation; SelectivityResult allows ratio=inf but SchedulerRun refuses it (R14), so slice 08 must not build a run with an overflowed ratio. anchors: src/eta_rxncat/core/run_plan_models.py
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.3) analyze_cycle takes keyword composition_by_node, energy_level_id and sink_node_ids; slice 08 must pass them, and its temperature_k must equal thermo_config.temperature_k or it raises ValueError anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.3) EnergeticSpanResult.delta_g_rxn_kcal_mol is not optional, so a refusal before dG_r is known stores 0.0; read it only when refused_reason is None, not_exergonic or composition_mismatch anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.3) Singh path A gives dE 15.5 only with SI Table S2 state set 2 to 6; ACR Figure 1 has no TS for three association steps, filled by the JCC p. 979 higher-neighbour rule anchors: none
 
 ## Lore capture
 
