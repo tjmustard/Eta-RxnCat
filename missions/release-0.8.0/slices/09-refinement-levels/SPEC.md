@@ -10,7 +10,7 @@ intent: "Fill the scheduler's refinement phase with single-point, re-optimisatio
 depends_on: [OPR.0.8.0.4, OPR.0.8.0.8, OPR.0.8.0.18, OPR.0.8.0.19]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: audit_failed
+hacf_status: executed
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/scheduler.py, "tests/unit/orchestrator/test_refine*.py", tests/unit/orchestrator/test_scheduler.py, spec/compiled/architecture.yml]
