@@ -38,6 +38,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.9) FOR SLICES 13/15: reoptimize and ts_refine may share one refine level id (they cover different node kinds); a refine level equal to an opt level, or covering a node kind twice, is refused before the lock anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.9) A later TS refinement judges faces on the seed graph carried in LevelGeometry.bonds; a single_point entry between two refinements resets the geometry the later one starts from to the opt level (not changed in slice 09). anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.9) A refined TS can perceive another graph than the seed (no connectivity gate), so every refine-side atom matching takes LevelGeometry.bonds, never perceive_bonds of a refined geometry. anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.10) result_projection keeps cached TS pre-relax wall times in nodes[*].fallback.attempts, so a plan with a TS fallback gives different projections in two separate stores (equal in one store); the resume toy plan has only a species fallback (wall 0.0). anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.10) A SIGKILLed run leaves its eta-geometric-worker-* job directory in TMPDIR when the kill lands during an optimization (the parent TemporaryDirectory never unwinds); no process survives. anchors: none
 
 ## Lore capture
 

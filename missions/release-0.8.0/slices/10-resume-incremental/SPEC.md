@@ -10,7 +10,7 @@ intent: "Prove the store is the checkpoint: a run SIGKILLed at every engine-call
 depends_on: [OPR.0.8.0.8, OPR.0.8.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: ["tests/unit/orchestrator/test_resume*.py", pyproject.toml, spec/compiled/architecture.yml]
