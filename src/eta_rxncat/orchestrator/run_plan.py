@@ -1,0 +1,779 @@
+"""Bind and load a ``RunPlan`` before any engine call (v0.8.0, mission R1, R11, R26, R38, R51, R52).
+
+``load_run_plan`` reads a plan file, embeds the graph and seed geometries it names, and refuses
+five defects from the raw mapping. ``bind_plan`` checks a validated plan's chemistry, refuses seven
+more and returns the ``BoundPlan`` the scheduler runs. ``plan_from_candidate`` builds a plan from
+a v0.7.0 enumerated candidate. Binding is pure: no engine is constructed and no store is opened.
+
+The refusals are a closed set of twelve codes (``PlanBindingError.code``). Every other plan defect
+is a pydantic ``ValidationError`` from the contracts, or a plain ``ValueError`` where the contracts
+admit a binding this module would otherwise drop.
+"""
+
+import json
+import re
+from collections import Counter
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Final
+
+import yaml
+from rdkit import Chem
+
+from eta_rxncat.conformers import ConformerOptions
+from eta_rxncat.conformers.generate import _check_seed, _parse
+from eta_rxncat.core import (
+    CycleSpec,
+    CycleState,
+    EnumeratedCandidate,
+    EnumerationPlan,
+    FreeSpecies,
+    GraphValidationError,
+    MolecularState,
+    ReactionGraph,
+    ReactionNode,
+    RunPlan,
+    SpeciesBinding,
+    StageConfig,
+    StageKind,
+    TemplateGeometry,
+    TSBinding,
+    TSTemplateBinding,
+)
+from eta_rxncat.core.io import _parse_yaml, _reject_duplicate_pairs
+from eta_rxncat.core.models import ScalarValue
+from eta_rxncat.mapping import perceive_bonds
+from eta_rxncat.mapping.enumerator import map_template_indices
+from eta_rxncat.optimize import PRFOOptimizer
+from eta_rxncat.orchestrator.energetic_span import _state_keys
+from eta_rxncat.orchestrator.species import SpeciesSpec
+from eta_rxncat.orchestrator.ts import TSRecipe, TSSpec
+from eta_rxncat.orchestrator.ts_fallback import _canonical_smiles, enumerated_pathway_inputs
+
+_NOT_CODE: Final = re.compile(r"[^A-Za-z0-9_.:+=,@-]")
+
+
+class PlanBindingError(ValueError):
+    """A plan refused by one of the twelve closed binder codes.
+
+    Attributes:
+        code: ``<name>:<id>[:...]``, matching RunData ``Code`` (``/`` and spaces become ``_``).
+    """
+
+    def __init__(self, *parts: str) -> None:
+        """Join ``parts`` into the code, which is also the message."""
+        self.code = ":".join(_NOT_CODE.sub("_", part) for part in parts)
+        super().__init__(self.code)
+
+
+# --- The bound plan -----------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class BoundLevel:
+    """One level of theory as the scheduler runs it.
+
+    Attributes:
+        level_id: The plan's level id.
+        engine_stage: The level's engine stage; its kind is replaced by ``stage``.
+        engine_runtime: Unkeyed engine constructor arguments.
+        optimizer: The optimizer the level names, or ``None``.
+        optimizer_options: The level's scalar optimizer settings.
+    """
+
+    level_id: str
+    engine_stage: StageConfig
+    engine_runtime: Mapping[str, ScalarValue]
+    optimizer: str | None
+    optimizer_options: Mapping[str, ScalarValue]
+
+    def stage(self, kind: StageKind, frozen_atom_indices: Sequence[int] = ()) -> StageConfig:
+        """The level's stage of ``kind`` (``constrained_preopt`` needs the frozen atoms)."""
+        data = self.engine_stage.model_dump()
+        data["kind"] = kind
+        if frozen_atom_indices:
+            data["frozen_atom_indices"] = list(frozen_atom_indices)
+        return StageConfig.model_validate(data)
+
+
+@dataclass(frozen=True)
+class BoundSpecies:
+    """One bound component of a non-TS node.
+
+    Attributes:
+        node_id: The node.
+        template_id: The node's template.
+        component_index: Index of the component within the template.
+        count: The component's stoichiometric count.
+        spec: The species runner's request. Its id is the component's ``label``, else the node id
+            (``<node>.<index>`` when the template has several components).
+    """
+
+    node_id: str
+    template_id: str
+    component_index: int
+    count: int
+    spec: SpeciesSpec
+
+
+@dataclass(frozen=True)
+class BoundTSTemplate:
+    """One bound template of a TS node.
+
+    Attributes:
+        template_id: The node's template.
+        rank: Its rank.
+        spec: The TS request: ``ts_id`` is the template id, the start is the graph template's
+            geometry with the constrained core as active atoms, and there is no reference.
+        core_indices: Atoms the ensemble never moves.
+        expected_face: The face the pathway must have, or ``None``.
+        orientation_centers: Atoms whose orientation every member must keep.
+    """
+
+    template_id: str
+    rank: int
+    spec: TSSpec
+    core_indices: tuple[int, ...]
+    expected_face: tuple[int, ...] | None
+    orientation_centers: tuple[int, ...]
+
+
+@dataclass(frozen=True)
+class BoundTS:
+    """The bound templates of a TS node, in rank order.
+
+    Attributes:
+        node_id: The node.
+        templates: The templates, rank 1 first.
+        reactant_node_ids: The nodes the TS is measured against.
+        reactant_key: Sorted ``(SMILES, count)`` over the reactant nodes' rank-1 components.
+    """
+
+    node_id: str
+    templates: tuple[BoundTSTemplate, ...]
+    reactant_node_ids: tuple[str, ...]
+    reactant_key: tuple[tuple[str, int], ...]
+
+
+@dataclass(frozen=True)
+class BoundPlan:
+    """A plan whose bindings all resolved, ready for the scheduler.
+
+    Attributes:
+        plan: The validated plan (graph, level order, refinements, gate and energy levels,
+            ensemble options, fallback switch).
+        levels: Every level, by id.
+        species: Per non-TS node, its bound components by (template rank, component index).
+        ts: Per TS node, its bound templates.
+        tiers: Node ids by ascending priority, sorted by id within a tier.
+        cycles: The cycles to analyse.
+    """
+
+    plan: RunPlan
+    levels: Mapping[str, BoundLevel]
+    species: Mapping[str, tuple[BoundSpecies, ...]]
+    ts: Mapping[str, BoundTS]
+    tiers: tuple[tuple[str, ...], ...]
+    cycles: tuple[CycleSpec, ...]
+
+
+# --- Binding ------------------------------------------------------------------------------------
+
+
+def bind_plan(plan: RunPlan) -> BoundPlan:
+    """Check a validated plan and resolve every binding, before any engine call.
+
+    The checks run in this order and the first failure wins: duplicate level ids, cycle ids and
+    bindings; species atom order; neutral closed-shell templates; cycle compositions; reactant
+    priority.
+
+    Args:
+        plan: The plan.
+
+    Returns:
+        The bound plan.
+
+    Raises:
+        PlanBindingError: ``duplicate_level:<id>``, ``duplicate_cycle:<id>``,
+            ``duplicate_binding:<node>``, ``binding_atom_order_mismatch:<node>:<template>:<i>``,
+            ``charged_run_not_supported_v080:<node>``, ``composition_mismatch:<cycle>:<state>``
+            (``<state>`` is ``overall`` for the overall reaction) or
+            ``reactant_priority_after_ts:<ts>:<species>``.
+        ValueError: A species binding on a TS node, a TS binding on another node, a TS template
+            that is not a single species, or invalid conformer options or atom indices.
+    """
+    _check_duplicates(plan)
+    nodes = {node.id: node for node in plan.graph.nodes}
+    for binding in plan.species:
+        _check_atom_order(nodes[binding.node_id], binding)
+    _check_neutral_closed_shell(plan.graph)
+    for cycle in plan.cycles:
+        _check_composition(nodes, cycle)
+    for ts in plan.ts:
+        for reactant in ts.reactant_node_ids:
+            if nodes[reactant].priority > nodes[ts.node_id].priority:
+                raise PlanBindingError("reactant_priority_after_ts", ts.node_id, reactant)
+
+    species = _bind_species(plan, nodes)
+    return BoundPlan(
+        plan=plan,
+        levels={
+            level.id: BoundLevel(
+                level_id=level.id,
+                engine_stage=level.engine_stage,
+                engine_runtime=dict(level.engine_runtime),
+                optimizer=level.optimizer,
+                optimizer_options=dict(level.optimizer_options),
+            )
+            for level in plan.levels
+        },
+        species=species,
+        ts={ts.node_id: _bind_ts(nodes, ts, species) for ts in plan.ts},
+        tiers=_tiers(plan.graph),
+        cycles=tuple(plan.cycles),
+    )
+
+
+def _first_duplicate(values: Iterable[Any]) -> Any:
+    seen: set[Any] = set()
+    for value in values:
+        if value in seen:
+            return value
+        seen.add(value)
+    return None
+
+
+def _check_duplicates(plan: RunPlan) -> None:
+    level = _first_duplicate(level.id for level in plan.levels)
+    if level is not None:
+        raise PlanBindingError("duplicate_level", level)
+    cycle = _first_duplicate(cycle.id for cycle in plan.cycles)
+    if cycle is not None:
+        raise PlanBindingError("duplicate_cycle", cycle)
+    ts_node = _first_duplicate(ts.node_id for ts in plan.ts)
+    if ts_node is not None:
+        raise PlanBindingError("duplicate_binding", ts_node)
+    slot = _first_duplicate((b.node_id, b.template_id, b.component_index) for b in plan.species)
+    if slot is not None:
+        raise PlanBindingError("duplicate_binding", slot[0])
+
+
+def _template(node: ReactionNode, template_id: str) -> TemplateGeometry:
+    return next(t for t in node.templates if t.id == template_id)
+
+
+def _check_atom_order(node: ReactionNode, binding: SpeciesBinding) -> None:
+    """Refuse unless ``AddHs(smiles)`` has the component's elements, charge and bonds, in order."""
+    state = _template(node, binding.template_id).components[binding.component_index].state
+    molecule = Chem.MolFromSmiles(binding.smiles)
+    if molecule is not None:
+        with_h = Chem.AddHs(molecule)
+        bonds = sorted(
+            tuple(sorted((b.GetBeginAtomIdx(), b.GetEndAtomIdx()))) for b in with_h.GetBonds()
+        )
+        if (
+            Chem.GetFormalCharge(molecule) == state.charge
+            and [a.GetSymbol() for a in with_h.GetAtoms()] == state.symbols
+            and bonds == perceive_bonds(state)
+        ):
+            return
+    raise PlanBindingError(
+        "binding_atom_order_mismatch",
+        node.id,
+        binding.template_id,
+        str(binding.component_index),
+    )
+
+
+def _check_neutral_closed_shell(graph: ReactionGraph) -> None:
+    for node in graph.nodes:
+        for template in node.templates:
+            for component in template.components:
+                state = component.state
+                if state.charge != 0 or state.spin_multiplicity != 1:
+                    raise PlanBindingError("charged_run_not_supported_v080", node.id)
+
+
+def _composition(
+    nodes: Mapping[str, ReactionNode], terms: Iterable[tuple[str, int]]
+) -> tuple[Counter[str], int]:
+    """Summed elements and charge of ``(node, count)`` terms (a node's templates all agree)."""
+    atoms: Counter[str] = Counter()
+    charge = 0
+    for node_id, count in terms:
+        template = nodes[node_id].templates[0]
+        for symbol, number in template.element_counts.items():
+            atoms[symbol] += count * number
+        charge += count * template.total_charge
+    return atoms, charge
+
+
+def _side(species: Sequence[FreeSpecies]) -> list[tuple[str, int]]:
+    return [(s.node_id, s.count) for s in species]
+
+
+def _state_terms(state: CycleState) -> list[tuple[str, int]]:
+    return [(state.node_id, 1), *_side(state.free_species)]
+
+
+def _check_composition(nodes: Mapping[str, ReactionNode], cycle: CycleSpec) -> None:
+    """Every state has the first state's composition, and the overall reaction balances (R13)."""
+    first = _composition(nodes, _state_terms(cycle.states[0]))
+    for key, state in zip(_state_keys(cycle.states), cycle.states, strict=True):
+        if _composition(nodes, _state_terms(state)) != first:
+            raise PlanBindingError("composition_mismatch", cycle.id, key)
+    reactants = _composition(nodes, _side(cycle.overall_reactants))
+    if reactants != _composition(nodes, _side(cycle.overall_products)):
+        raise PlanBindingError("composition_mismatch", cycle.id, "overall")
+
+
+def _bind_species(
+    plan: RunPlan, nodes: Mapping[str, ReactionNode]
+) -> dict[str, tuple[BoundSpecies, ...]]:
+    bound: dict[str, list[tuple[int, BoundSpecies]]] = {}
+    for binding in plan.species:
+        node = nodes[binding.node_id]
+        if node.kind == "transition_state":
+            raise ValueError(f"species binding on transition-state node '{node.id}'")
+        template = _template(node, binding.template_id)
+        component = template.components[binding.component_index]
+        species_id = component.label or (
+            node.id if len(template.components) == 1 else f"{node.id}.{binding.component_index}"
+        )
+        spec = SpeciesSpec(
+            species_id=species_id,
+            smiles=binding.smiles,
+            charge=component.state.charge,
+            spin_multiplicity=component.state.spin_multiplicity,
+            conformer_options=ConformerOptions.model_validate(binding.conformer_options),
+            seed_geometries=tuple(binding.seed_geometries),
+        )
+        item = BoundSpecies(node.id, template.id, binding.component_index, component.count, spec)
+        bound.setdefault(node.id, []).append((template.rank, item))
+    return {
+        node_id: tuple(
+            item for _, item in sorted(items, key=lambda p: (p[0], p[1].component_index))
+        )
+        for node_id, items in bound.items()
+    }
+
+
+def _bind_ts(
+    nodes: Mapping[str, ReactionNode],
+    binding: TSBinding,
+    species: Mapping[str, tuple[BoundSpecies, ...]],
+) -> BoundTS:
+    node = nodes[binding.node_id]
+    if node.kind != "transition_state":
+        raise ValueError(f"ts binding on node '{node.id}', which is not a transition state")
+    templates = []
+    for bound in binding.templates:
+        template = _template(node, bound.template_id)
+        if len(template.components) != 1 or template.components[0].count != 1:
+            raise ValueError(
+                f"node '{node.id}': TS template '{template.id}' is not a single species"
+            )
+        start = MolecularState.model_validate(
+            {
+                **template.components[0].state.model_dump(),
+                "active_atom_indices": list(bound.constrained_core),
+            }
+        )
+        templates.append(
+            BoundTSTemplate(
+                template_id=template.id,
+                rank=template.rank,
+                spec=TSSpec(
+                    ts_id=template.id, start=start, forming_bonds=tuple(bound.forming_bonds)
+                ),
+                core_indices=tuple(bound.constrained_core),
+                expected_face=bound.expected_face,
+                orientation_centers=tuple(bound.orientation_centers),
+            )
+        )
+    key: Counter[str] = Counter()
+    for reactant in binding.reactant_node_ids:
+        first = min(nodes[reactant].templates, key=lambda t: t.rank)
+        for item in species.get(reactant, ()):
+            if item.template_id == first.id:
+                key[item.spec.smiles] += item.count
+    return BoundTS(
+        node_id=node.id,
+        templates=tuple(templates),
+        reactant_node_ids=tuple(binding.reactant_node_ids),
+        reactant_key=tuple(sorted(key.items())),
+    )
+
+
+def _tiers(graph: ReactionGraph) -> tuple[tuple[str, ...], ...]:
+    tiers: dict[int, list[str]] = {}
+    for node in graph.nodes:
+        tiers.setdefault(node.priority, []).append(node.id)
+    return tuple(tuple(sorted(tiers[priority])) for priority in sorted(tiers))
+
+
+# --- Loading ------------------------------------------------------------------------------------
+
+
+def load_run_plan(path: str | Path) -> RunPlan:
+    """Read a YAML or JSON plan, embed what it names by path, check it and validate it.
+
+    ``graph_path`` and every species binding's ``seed_xyz`` (a list of XYZ files) are resolved
+    relative to the plan file and replaced by ``graph`` and ``seed_geometries``; a seed takes the
+    charge and multiplicity of its bound component. A path that cannot be placed is left for the
+    model to refuse.
+
+    Args:
+        path: The plan file.
+
+    Returns:
+        The validated plan, which holds no path.
+
+    Raises:
+        PlanBindingError: ``unknown_level:<id>``, ``unbound_node:<id>``,
+            ``ts_binding_missing_rank1:<node>``, ``cycle_not_alternating:<cycle>`` or
+            ``cycle_unknown_node:<cycle>:<node>``, in that order.
+        pydantic.ValidationError: Any other defect of the graph or the plan.
+        ValueError: A file that does not parse, repeats a key or is not a valid XYZ file.
+        OSError: A file that cannot be read.
+    """
+    path = Path(path)
+    raw = _read_document(path)
+    if isinstance(raw, dict):
+        raw = _embed(raw, path.parent)
+        _check_raw(raw)
+    return RunPlan.model_validate(raw)
+
+
+def _read_document(path: Path) -> Any:
+    """Parse one YAML or JSON file, refusing duplicate keys."""
+    suffix = path.suffix.lower()
+    if suffix not in {".yaml", ".yml", ".json"}:
+        raise ValueError(f"{path}: unsupported extension '{path.suffix}' (.yaml, .yml or .json)")
+    text = path.read_text(encoding="utf-8")
+    try:
+        if suffix == ".json":
+            return json.loads(text, object_pairs_hook=_reject_duplicate_pairs)
+        return _parse_yaml(text)
+    except (GraphValidationError, yaml.YAMLError, json.JSONDecodeError, RecursionError) as exc:
+        raise ValueError(f"{path}: {exc}") from exc
+
+
+def _dicts(value: Any) -> list[dict[str, Any]] | None:
+    """``value`` if it is a list of mappings, else ``None``."""
+    if isinstance(value, list) and all(isinstance(item, dict) for item in value):
+        return value
+    return None
+
+
+def _embed(raw: dict[str, Any], base: Path) -> dict[str, Any]:
+    out = dict(raw)
+    if "graph" not in out and isinstance(out.get("graph_path"), str):
+        out["graph"] = _read_document(base / out.pop("graph_path"))
+    species = out.get("species")
+    if isinstance(species, list):
+        out["species"] = [_embed_seeds(item, out.get("graph"), base) for item in species]
+    return out
+
+
+def _embed_seeds(binding: Any, graph: Any, base: Path) -> Any:
+    if not isinstance(binding, dict) or "seed_geometries" in binding:
+        return binding
+    files = binding.get("seed_xyz")
+    if not isinstance(files, list) or not all(isinstance(f, str) for f in files):
+        return binding
+    state = _raw_component_state(graph, binding)
+    if state is None:
+        return binding
+    out = {k: v for k, v in binding.items() if k != "seed_xyz"}
+    out["seed_geometries"] = [
+        _read_xyz(base / f, state["charge"], state["spin_multiplicity"]) for f in files
+    ]
+    return out
+
+
+def _raw_component_state(graph: Any, binding: Mapping[str, Any]) -> dict[str, Any] | None:
+    """The raw state of the component a species binding names, if the graph has it."""
+    if not isinstance(graph, dict):
+        return None
+    index = binding.get("component_index")
+    for node in _dicts(graph.get("nodes")) or []:
+        if node.get("id") != binding.get("node_id"):
+            continue
+        for template in _dicts(node.get("templates")) or []:
+            components = _dicts(template.get("components"))
+            if template.get("id") != binding.get("template_id") or components is None:
+                continue
+            if isinstance(index, int) and 0 <= index < len(components):
+                state = components[index].get("state")
+                if isinstance(state, dict) and {"charge", "spin_multiplicity"} <= state.keys():
+                    return state
+    return None
+
+
+def _read_xyz(path: Path, charge: int, multiplicity: int) -> dict[str, Any]:
+    """Read one XYZ file (atom count, comment, ``symbol x y z`` rows) as a raw state."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    try:
+        count = int(lines[0].split()[0])
+        rows = [lines[2 + i].split() for i in range(count)]
+        return {
+            "symbols": [row[0] for row in rows],
+            "coordinates": [[float(row[k]) for k in (1, 2, 3)] for row in rows],
+            "charge": charge,
+            "spin_multiplicity": multiplicity,
+        }
+    except (IndexError, ValueError) as exc:
+        raise ValueError(f"{path}: not a valid XYZ file: {exc}") from exc
+
+
+# --- The five raw checks (R51) ------------------------------------------------------------------
+
+
+def _check_raw(raw: Mapping[str, Any]) -> None:
+    """Raise the five codes a validated plan can no longer show; skip fields of the wrong shape."""
+    graph = ReactionGraph.model_validate(raw.get("graph"))
+    _check_raw_levels(raw)
+    _check_raw_bound(raw, graph)
+    _check_raw_rank1(raw, graph)
+    _check_raw_cycles(raw, graph)
+
+
+def _check_raw_levels(raw: Mapping[str, Any]) -> None:
+    levels = _dicts(raw.get("levels"))
+    if levels is None or not all(isinstance(level.get("id"), str) for level in levels):
+        return
+    known = {level["id"] for level in levels}
+    referenced: list[Any] = []
+    opt = raw.get("opt_level_ids")
+    if isinstance(opt, list):
+        referenced += opt
+    referenced += [r.get("level_id") for r in _dicts(raw.get("refine_levels")) or []]
+    referenced += [raw.get("gate_level_id"), raw.get("energy_level_id")]
+    for level_id in referenced:
+        if isinstance(level_id, str) and level_id not in known:
+            raise PlanBindingError("unknown_level", level_id)
+
+
+def _check_raw_bound(raw: Mapping[str, Any], graph: ReactionGraph) -> None:
+    ts = _dicts(raw.get("ts"))
+    ts_ok = ts is not None and all(isinstance(b.get("node_id"), str) for b in ts)
+    species = _dicts(raw.get("species"))
+    species_ok = species is not None and all(
+        isinstance(b.get("node_id"), str)
+        and isinstance(b.get("template_id"), str)
+        and isinstance(b.get("component_index"), int)
+        for b in species
+    )
+    ts_bound = {b["node_id"] for b in ts or []} if ts_ok else set()
+    bound = (
+        {(b["node_id"], b["template_id"], b["component_index"]) for b in species or []}
+        if species_ok
+        else set()
+    )
+    for node in graph.nodes:
+        if node.kind == "transition_state":
+            if ts_ok and node.id not in ts_bound:
+                raise PlanBindingError("unbound_node", node.id)
+        elif species_ok:
+            first = min(node.templates, key=lambda t: t.rank)
+            if any((node.id, first.id, i) not in bound for i in range(len(first.components))):
+                raise PlanBindingError("unbound_node", node.id)
+
+
+def _check_raw_rank1(raw: Mapping[str, Any], graph: ReactionGraph) -> None:
+    nodes = {node.id: node for node in graph.nodes}
+    for binding in _dicts(raw.get("ts")) or []:
+        node_id = binding.get("node_id")
+        templates = _dicts(binding.get("templates"))
+        if not isinstance(node_id, str) or node_id not in nodes or templates is None:
+            continue
+        ids = [t.get("template_id") for t in templates]
+        known = {t.id for t in nodes[node_id].templates}
+        if not all(isinstance(i, str) and i in known for i in ids):
+            continue
+        first = min(nodes[node_id].templates, key=lambda t: t.rank)
+        if not ids or ids[0] != first.id:
+            raise PlanBindingError("ts_binding_missing_rank1", node_id)
+
+
+def _check_raw_cycles(raw: Mapping[str, Any], graph: ReactionGraph) -> None:
+    known = {node.id for node in graph.nodes}
+    for cycle in _dicts(raw.get("cycles")) or []:
+        cycle_id = cycle.get("id")
+        if not isinstance(cycle_id, str):
+            continue
+        states = _dicts(cycle.get("states"))
+        if states is not None:
+            kinds = [state.get("kind") for state in states]
+            if all(k in ("intermediate", "transition_state") for k in kinds):
+                pairs = ["intermediate", "transition_state"] * (len(kinds) // 2)
+                if len(kinds) < 2 or kinds != pairs:
+                    raise PlanBindingError("cycle_not_alternating", cycle_id)
+        terms: list[dict[str, Any]] = list(states or [])
+        for state in states or []:
+            terms += _dicts(state.get("free_species")) or []
+        terms += _dicts(cycle.get("overall_reactants")) or []
+        terms += _dicts(cycle.get("overall_products")) or []
+        for term in terms:
+            node_id = term.get("node_id")
+            if isinstance(node_id, str) and node_id not in known:
+                raise PlanBindingError("cycle_unknown_node", cycle_id, node_id)
+
+
+# --- Plans from enumerated candidates -----------------------------------------------------------
+
+
+def plan_from_candidate(
+    candidate: EnumeratedCandidate, enumeration_plan: EnumerationPlan, base_plan: RunPlan
+) -> RunPlan:
+    """Build the plan of one ``ok`` candidate from a plan of the reference graph.
+
+    Levels, refinements, cycles and ensemble options are ``base_plan``'s. So are the nodes the
+    candidate leaves unchanged, with their bindings (the base plan's graph holds them in the atom
+    order its bindings need). For every node the enumeration substituted:
+
+    * a TS node binds every candidate template in rank order, with the forming bonds and core of
+      ``enumerated_pathway_inputs``, the expected face of the selectivity set naming the node, and
+      the reference template's orientation centers carried onto the product;
+    * any other node binds each template to the SMILES perceived from its grafted geometry, with
+      the reference binding's conformer options and no seed. Its graph component is reordered to
+      ``AddHs(smiles)`` atom order.
+
+    Args:
+        candidate: An ``ok`` candidate of ``enumeration_plan``.
+        enumeration_plan: The plan it was enumerated from.
+        base_plan: A plan binding the reference graph.
+
+    Returns:
+        The candidate's plan, on the candidate's graph.
+
+    Raises:
+        FallbackInputError: As ``enumerated_pathway_inputs``.
+        ValueError: The candidate is not ``ok``, ``base_plan`` lacks a binding that a substituted
+            node needs, or two selectivity sets expect different faces of one node.
+    """
+    if candidate.status != "ok" or candidate.graph is None:
+        raise ValueError(f"candidate '{candidate.candidate_id}' is {candidate.status!r}, not 'ok'")
+    suffix = f"__{candidate.candidate_id}"
+    base_nodes = {node.id: node for node in base_plan.graph.nodes}
+    nodes: list[ReactionNode] = []
+    species: list[SpeciesBinding] = []
+    ts: list[TSBinding] = []
+    for node in candidate.graph.nodes:
+        if not all(t.id.endswith(suffix) for t in node.templates):
+            if node.id not in base_nodes:
+                raise ValueError(f"the base plan has no node '{node.id}'")
+            nodes.append(base_nodes[node.id])
+            species += [b for b in base_plan.species if b.node_id == node.id]
+            ts += [b for b in base_plan.ts if b.node_id == node.id]
+        elif node.kind == "transition_state":
+            nodes.append(node)
+            ts.append(_candidate_ts(candidate, enumeration_plan, base_plan, node, suffix))
+        else:
+            node, bound = _candidate_species(base_plan, node, suffix)
+            nodes.append(node)
+            species += bound
+    graph = ReactionGraph.model_validate({**dict(candidate.graph), "nodes": nodes})
+    return RunPlan.model_validate({**dict(base_plan), "graph": graph, "species": species, "ts": ts})
+
+
+def _candidate_ts(
+    candidate: EnumeratedCandidate,
+    enumeration_plan: EnumerationPlan,
+    base_plan: RunPlan,
+    node: ReactionNode,
+    suffix: str,
+) -> TSBinding:
+    base = next((b for b in base_plan.ts if b.node_id == node.id), None)
+    if base is None:
+        raise ValueError(f"the base plan has no ts binding for node '{node.id}'")
+    faces = {
+        p.expected_face
+        for s in enumeration_plan.selectivity_sets
+        for p in s.pathways
+        if p.node_id == node.id
+    }
+    if len(faces) > 1:
+        raise ValueError(f"node '{node.id}' has different expected faces: {sorted(faces)}")
+    templates = []
+    for template in sorted(node.templates, key=lambda t: t.rank):
+        # The recipe and gates only pass through to the returned inputs; only the seed is used.
+        level = base_plan.levels[0]
+        inputs = enumerated_pathway_inputs(
+            candidate,
+            node.id,
+            template.id,
+            TSRecipe(name=level.id, engine_stage=level.engine_stage, ts_optimizer=PRFOOptimizer()),
+            lambda _: {},
+        )
+        reference = template.id.removesuffix(suffix)
+        centers = next(
+            (list(t.orientation_centers) for t in base.templates if t.template_id == reference),
+            [],
+        )
+        for record in candidate.records:
+            if (record.status, record.node_id, record.template_id) == ("ok", node.id, reference):
+                centers = map_template_indices(record, centers)
+        templates.append(
+            TSTemplateBinding(
+                template_id=template.id,
+                forming_bonds=list(inputs.seed.forming_bonds),
+                constrained_core=list(inputs.core_indices),
+                expected_face=next(iter(faces), None),
+                orientation_centers=centers,
+            )
+        )
+    return TSBinding(
+        node_id=node.id, templates=templates, reactant_node_ids=list(base.reactant_node_ids)
+    )
+
+
+def _candidate_species(
+    base_plan: RunPlan, node: ReactionNode, suffix: str
+) -> tuple[ReactionNode, list[SpeciesBinding]]:
+    templates: list[TemplateGeometry] = []
+    bindings: list[SpeciesBinding] = []
+    for template in node.templates:
+        reference = template.id.removesuffix(suffix)
+        base = next(
+            (
+                b
+                for b in base_plan.species
+                if (b.node_id, b.template_id, b.component_index) == (node.id, reference, 0)
+            ),
+            None,
+        )
+        if base is None:
+            raise ValueError(
+                f"the base plan has no species binding for node '{node.id}', template '{reference}'"
+            )
+        (component,) = template.components
+        smiles = _canonical_smiles(component.state, node.id)
+        state = smiles_ordered(component.state, smiles)
+        templates.append(
+            TemplateGeometry.model_validate(
+                {**dict(template), "components": [{**dict(component), "state": state}]}
+            )
+        )
+        bindings.append(
+            SpeciesBinding(
+                node_id=node.id,
+                template_id=template.id,
+                component_index=0,
+                smiles=smiles,
+                conformer_options=dict(base.conformer_options),
+            )
+        )
+    return ReactionNode.model_validate({**dict(node), "templates": templates}), bindings
+
+
+def smiles_ordered(state: MolecularState, smiles: str) -> MolecularState:
+    """Return ``state`` with its atoms in ``AddHs(smiles)`` order, as the conformer search does.
+
+    Raises:
+        eta_rxncat.conformers.ConformerInputError: The geometry is not the molecule of ``smiles``.
+    """
+    _, with_h, canonical = _parse(smiles, state.charge, state.spin_multiplicity)
+    return _check_seed(0, state, with_h, canonical, state.charge, state.spin_multiplicity)
