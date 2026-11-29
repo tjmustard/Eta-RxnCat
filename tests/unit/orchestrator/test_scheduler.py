@@ -450,19 +450,11 @@ def bind_without_cycle_checks(plan: RunPlan) -> Any:
 def fake_refinement(calls: list[tuple[str, str]], energy: float = -1.0) -> Any:
     """A stand-in for slice 09's hook: records its calls and returns one energy."""
 
-    def refine(bound: Any, node_id: str, refine_level: Any, store: ArtifactStore) -> Any:
+    def refine(node_id: str, refine_level: Any, store: ArtifactStore, job: Any) -> Any:
         calls.append((node_id, refine_level.level_id))
         return RefinementOutcome(g_hartree=energy)
 
     return refine
-
-
-def test_a_refinement_plan_needs_slice_09(tmp_path: Path) -> None:
-    """The unpatched hook raises, and the lock is released."""
-    plan = toy_plan(refine_levels=[{"level_id": "high", "kind": "single_point"}])
-    with pytest.raises(NotImplementedError, match="not built yet"):
-        run(plan, tmp_path / "s.sqlite")
-    acquire(tmp_path / "s.sqlite").release()
 
 
 def test_phase_b_runs_each_computed_unpruned_node(
@@ -482,7 +474,7 @@ def test_gate_at_a_refinement_level(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     """R8: the gate level's refinement for tiers <= p runs in Phase A, with no Phase B call."""
     calls: list[tuple[str, str]] = []
 
-    def refine(bound: Any, node_id: str, refine_level: Any, store: ArtifactStore) -> Any:
+    def refine(node_id: str, refine_level: Any, store: ArtifactStore, job: Any) -> Any:
         calls.append((node_id, refine_level.level_id))
         return RefinementOutcome(g_hartree=None, failed_reason="refine_stub")
 
