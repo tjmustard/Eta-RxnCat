@@ -2,7 +2,7 @@
 id: OPR.0.8.0.6
 slice: 06-cure-adoption
 mission: release-0.8.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
@@ -10,7 +10,7 @@ intent: "Make the geomeTRIC worker the default, map stalls and worker deaths ont
 depends_on: [OPR.0.8.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_selectivity
 parent: null
 hacf_touches: [src/eta_rxncat/optimize/geometric_impl.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/_deadline.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/species.py, "tests/unit/orchestrator/**", "tests/unit/optimize/**", CHANGELOG.md, spec/compiled/architecture.yml, tests/e2e/t4_flexible.py, tests/e2e/test_t4_flexible_helpers.py, tests/e2e/test_t4_flexible.py]
