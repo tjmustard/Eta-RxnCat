@@ -25,6 +25,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.6) Slice 06: geometric stalls/deaths are uncached; TSEnsembleRun.stalls is the new in-memory record (TSEnsembleExclusion in core is unchanged). tests/e2e/t4_flexible.py used the deleted deadline (outside touches; lead ruling A, qitem-20261129070254). _geometric_worker.py:129 comment still names the asynchronous deadline (file outside touches). anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.7) Raw e2e5 species XYZ and P1b_x files are not in AddHs(smiles) atom order; a graph component bound by a SpeciesBinding must be reordered first (run_plan.smiles_ordered), while seed geometries stay raw. anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.7) t4_mapped_selectivity_pruned.yaml has no start_xyz: the endo start is a per-engine promoted JSON, the exo start is engine-relaxed at run time, and the downstream conformer options (n_embed 10, seed 42) live only in tests/e2e/t4.py. anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.7) tests/e2e/plans.py names engines gfn2|uma but e2e_env and the v0.4.0 start_from_fixture path templates use xtb|uma; callers loading a harness start for gfn2 must pass xtb (slices 13, 14). anchors: none
 
 ## Lore capture
 

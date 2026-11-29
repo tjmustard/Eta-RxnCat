@@ -1004,11 +1004,13 @@ nodes:
     eta_rxncat.orchestrator scheduler side (v0.8.0, slices 07-10): run_plan.py (slice
     07, built) binds a validated RunPlan before any engine call (bind_plan -> BoundPlan),
     loads plan files with graph and seeds embedded (load_run_plan), builds a candidate's
-    plan (plan_from_candidate), refusing from twelve closed codes; scheduler.py runs
-    the tiered task list serially, with the store as checkpoint; _runlock.py holds
-    a sidecar flock so only one run writes a store; refine.py adds higher-level refinement
-    phases (registered, not yet built). Composes the species runner, selectivity,
-    optimizers, engines, thermo, mapping, enumerator and the energetic span analyzer.
+    plan (plan_from_candidate), refusing from twelve closed codes; tests/e2e/plans.py
+    (species_runner's files) turns the v0.6.0 Tier 4 YAMLs into plans, parity in test_plans.py;
+    scheduler.py runs the tiered task list serially, with the store as checkpoint;
+    _runlock.py holds a sidecar flock so only one run writes a store; refine.py adds
+    higher-level refinement phases (registered, not yet built). Composes the species
+    runner, selectivity, optimizers, engines, thermo, mapping, enumerator and the
+    energetic span analyzer.
   inputs: []
   outputs: []
   edges:
