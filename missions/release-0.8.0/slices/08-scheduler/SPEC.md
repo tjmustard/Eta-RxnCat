@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: blocked
 node_id: eta_rxncat_scheduler
 parent: null
-hacf_touches: [src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/_runlock.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/__init__.py, "tests/unit/orchestrator/test_scheduler*.py", src/eta_rxncat/core/run_plan_models.py, "tests/unit/core/test_run_plan_models*.py", src/eta_rxncat/orchestrator/energetic_span.py, "tests/unit/orchestrator/test_energetic_span*.py", spec/compiled/architecture.yml]
+hacf_touches: [src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/_runlock.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/__init__.py, "tests/unit/orchestrator/test_scheduler*.py", src/eta_rxncat/core/run_plan_models.py, "tests/unit/core/test_run_plan_models*.py", src/eta_rxncat/orchestrator/energetic_span.py, "tests/unit/orchestrator/test_energetic_span*.py", src/eta_rxncat/engines/base.py, src/eta_rxncat/engines/_fairchem_bridge.py, src/eta_rxncat/engines/uma_direct.py, src/eta_rxncat/engines/esen_omol25.py, src/eta_rxncat/engines/mace.py, src/eta_rxncat/engines/rdkit_ff.py, src/eta_rxncat/engines/xtb_subprocess.py, src/eta_rxncat/engines/pyscf_gpu_cpu/engine.py, src/eta_rxncat/orchestrator/species.py, "tests/unit/engines/test_engine_keying*.py", spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest]]
 lore_refs: []
 hacf_legacy_source: null
@@ -89,6 +89,58 @@ Context the builder needs:
   chase it here). No per-level child process: host RAM is handled by running mixed UMA/DFT plans as
   two commands (mission R36), which the lazy-engine rule makes cheap. A weakref test proves the released
   engine is dead.
+- **Keying without construction (mission R59; replan 7).** The runners build their engine before
+  their first cache lookup (`species.py:297, :448`, `ts.py:255`, `ts_ensemble.py:329, :444`, all
+  through `species.build_engine` at `species.py:270`). Construction is expensive:
+  `_fairchem_bridge.py:157` loads the predict unit, `mace.py` loads the model, and
+  `pyscf_gpu_cpu/engine.py:214` queries the GPU. Before the lookup the runners read only
+  `engine.stage` and `engine.identity` (through `CountingEngine`). So:
+  - **(1) `Engine.keying(stage, **runtime) -> EngineKeying(stage, identity)`**, a classmethod on
+    every engine. It returns exactly the resolved keyed stage and identity a constructed engine
+    would hold, and it never loads a model, imports `torch`/`cupy`, or touches the GPU.
+    - base: the abstract hook. Every concrete engine implements it, and an engine without one is
+      a test failure, never a silent construct.
+    - `rdkit_ff`: the stage and `library_version("rdkit")`.
+    - `xtb_subprocess`: the same checks as `__init__` and the `xtb --version` subprocess its
+      identity already runs (cheap, no compute).
+    - `pyscf_gpu_cpu`: `__init__`'s stage rules (the basis-derived `ladder_small_basis`, dropping
+      `cartesian_basis=False`, the option checks, the xc check), without `gpu_modules()` or
+      `memGetInfo`. The per-state `resolved_stage_for` is already pure, and it stays the engine's.
+    - `FairchemEngine` (UMA, eSEN): `_resolve` and the method, solvation and option checks.
+      `model = <METHOD>@sha256(checkpoint)`, `options.atom_refs_sha256` and
+      `options.form_elem_refs_sha256` come from **hashing those files without loading them**, as
+      `__init__` already does before `_load`. Content pinning holds because it is the same hash of
+      the same file.
+    - `mace`: `sha256(weights)` with the pin check, without `torch.load`.
+    - Checks that need the loaded model (fairchem's direct-force or missing-task refusal, a load
+      error) still run at construction, on the first miss. An all-hit rerun's rows were written by
+      a run whose engine passed them.
+  - **(2) A scoped provider seam in `species.build_engine`:** a private `ContextVar` that is
+    unset by default, so `build_engine` is byte-for-byte today's code outside the scheduler, and
+    `run_species`/`run_ts`'s public contracts are unchanged. Inside `run_plan` the scheduler sets
+    it for each level group.
+    - `build_engine(stage, runtime)` then returns the group's shared `LazyEngine` (memoised on the
+      exact `(stage, runtime)`). It answers `stage`/`identity` from `keying` and constructs the
+      real engine on the first `evaluate` (that is, the first cache miss).
+    - Any other attribute access also constructs. The all-hit test is the guard that no runner
+      reads one before its lookup.
+    - Release (R9) drops the lazy wrapper and the real engine. The weakref test covers the real
+      engine when one was built.
+  - **`_engine_factory` (R44) is fixed as `Callable[[StageConfig], type[Engine]] | None`**: it maps
+    a stage to an `Engine` subclass. The scheduler calls that class's `keying` for keys and its
+    `from_stage` only on a miss.
+    - A fake engine is an `Engine` subclass with a counting constructor and its own `keying`
+      classmethod, which returns a fixed identity.
+    - So the all-hit rerun test counts 0 constructions through the real seam.
+  - **Tests** (`tests/unit/engines/test_engine_keying*.py`, offline):
+    - Per engine, `keying(stage, **runtime)` equals the constructed engine's `(stage, identity)`
+      field by field, and the stage keys built from both are byte-equal. Fairchem and MACE run
+      with `_load`/`_load_model` patched to a stub, and real weights files are hashed when present.
+    - With `_load`, `_load_model`, `gpu_modules` and `torch` import patched to raise, `keying`
+      still succeeds.
+    - An all-hit rerun through `run_plan` with real engine classes (loaders patched to count)
+      constructs 0.
+    - Outside a scheduler scope, `build_engine` returns a constructed engine as today.
 - **Run lock (R22, R39):** `orchestrator/_runlock.py`. `acquire(store_path)` opens
   `<store>.lock` with `O_CREAT|O_RDWR|O_CLOEXEC` and takes `fcntl.flock(LOCK_EX|LOCK_NB)`; on
   `BlockingIOError` raise `StoreInUseError` immediately. Taken **before** `ArtifactStore` opens,
@@ -107,7 +159,8 @@ Context the builder needs:
   slice 02's serializer); test one such run. Every other float is finite.
 - **Test seam (R44):** `run_plan(plan, store_path, *, _engine_factory=None)`: a private,
   keyword-only hook (underscore, documented test-only, not in `__all__`) that lets tests supply
-  fake engines (counting constructor, counting calls, raising on call k). No other test flag.
+  fake engines (counting constructor, counting calls, raising on call k). No other test flag. Its
+  signature and the fake's keying are as in "Keying without construction" (R59).
 - **Golden tests** (`tests/unit/orchestrator/test_scheduler*.py`, fake engine, offline): a toy graph
   with two tiers, two competing TS pathways and one typed rule gives a committed golden `tasks` list;
   variants: R8 moved gate level; a rule with a failed pathway (`no_valid_member:<p>`, nothing
@@ -130,7 +183,12 @@ Context the builder needs:
   record and `result_projection` write the field as `null` (slices 10 and 11 read it so).
 - **Ledger:** scheduler (≤ 1500). Core is above the R21 1700 mark since slice 02, so if this
   slice's core change makes the updater dirty core, compress core's description first (before and
-  after counts in the proof).
+  after counts in the proof). The engines node (1683 chars) goes dirty with R59. Compress it first,
+  then add the keying sentence, with the before and after counts in the proof. `apply-review`
+  refuses over 2000.
+- **Ledger runs on the resumed build (replan 7, kept as the builder deferred them):** `ensure-node`
+  and `hypergraph_updater.py --apply` run **once** over `b08e08c..` the resumed build's last code
+  commit (the updater `--from-diff b08e08c`), with no earlier run to restore.
 - **Seat rules (every slice):**
   - Set `TMPDIR=/home/tjmustard/.cache/eta-rxncat-tmp` (never /tmp). Run every framework script with
     `python3`.
@@ -173,7 +231,8 @@ a hook filled by slice 09 and the CLI is slice 11's, which keeps this slice boun
    prunes nothing.
 3. TS and species fallbacks follow `falls_through` and the R10 table; the table test fails on an
    unclassified reason; `EngineError` propagates.
-4. Engines are lazy and released (weakref dead); an all-hit rerun constructs none.
+4. Engines are lazy and released (weakref dead); an all-hit rerun constructs none. Every engine's
+   `keying` equals its constructed stage and identity, and the keys are byte-equal (R59).
 5. The sidecar lock refuses a second run in < 1 s, releases on SIGKILL, and is not inherited.
 6. `SchedulerRun` is canonical and `result_projection` matches R28; the G8 cycle is exact.
 7. `delta_g_rxn_kcal_mol` is None exactly on the R53 early refusals, in the core model, the
@@ -186,6 +245,8 @@ a hook filled by slice 09 and the CLI is slice 11's, which keeps this slice boun
 - [x] R53 first: the core field, the analyzer's None returns, their tests.
 - [ ] `_runlock.py` and its tests.
 - [ ] `scheduler.py`: phases, order, gates, fallbacks, lifecycle, record, projection.
+- [ ] R59: `Engine.keying` per engine, the `build_engine` provider seam, `LazyEngine`, their
+  tests.
 - [ ] Golden and variant tests; the R10 enumeration; the G8 oracle.
 - [ ] Required checks; commit; updater once.
 
@@ -196,11 +257,16 @@ a hook filled by slice 09 and the CLI is slice 11's, which keeps this slice boun
   `falls_through` or `run_species`'s contract.
 - **DO NOT** flock the SQLite file, or open the store before the lock.
 - **DO NOT** add a public test flag to `run_plan`.
+- **DO NOT** change any stage key, identity value, keyed option, `ENGINE_IMPL`, or `run_species`'s
+  or `run_ts`'s public contract (R59). `keying` must reproduce today's values, never redefine them.
+- **DO NOT** load a model, import `torch`/`cupy` or query the GPU in any `keying`, or patch a
+  module global in place of the scoped `ContextVar`.
 
 ## Proof contract
 
 - [ ] The golden `tasks` file and each variant's test id (requirements 1–3).
-- [ ] The lifecycle and weakref tests, and the constructor count on an all-hit rerun (requirement 4).
+- [ ] The lifecycle and weakref tests, the constructor count on an all-hit rerun, and the per-engine
+  keying-equality table with the hashed files named (requirement 4).
 - [ ] The lock tests with timings (requirement 5).
 - [ ] The projection test and the G8 oracle comparison (requirement 6).
 - [ ] The R53 test ids (core and analyzer), the `git diff` of `energetic_span.py` limited to the
@@ -209,7 +275,8 @@ a hook filled by slice 09 and the CLI is slice 11's, which keeps this slice boun
 
 ## Source material
 
-- Mission R2, R7–R10, R22, R24, R28, R36, R37, R39, R44, R47, R50, R53, R54; ADR-0046, ADR-0050, ADR-0002 (sidecar
+- Mission R2, R7–R10, R22, R24, R28, R36, R37, R39, R44, R47, R50, R53, R54, R58, R59; the BLOCKED report
+  `qitem-20261129081947-025f23c6…`; ADR-0046, ADR-0050, ADR-0002 (sidecar
   supersede proposal); `~/.hacf/eta-rxncat-hacf/evidence/v080-resolve/PM127.md` (PM7).
 
 ## Intent visual
