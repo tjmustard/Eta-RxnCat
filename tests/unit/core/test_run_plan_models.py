@@ -490,6 +490,144 @@ def test_missing_delta_g_without_a_refusal_is_refused() -> None:
         EnergeticSpanResult.model_validate(span(delta_g_rxn_kcal_mol=None, refused_reason=None))
 
 
+def candidate_graph(templates: tuple[str, ...] = ("a__c", "b__c")) -> dict[str, Any]:
+    """``graph()`` whose TS node's templates are the candidate ``c``'s grafts."""
+    data = graph()
+    data["nodes"][2]["templates"] = [template(t, rank) for rank, t in enumerate(templates, 1)]
+    data["edges"] = [{"source": "R", "target": "T0"}]
+    return data
+
+
+def candidate(**overrides: Any) -> dict[str, Any]:
+    """An ``ok`` candidate ``c`` over ``candidate_graph()``."""
+    data: dict[str, Any] = {
+        "candidate_id": "c",
+        "entry_ids_by_site": {},
+        "status": "ok",
+        "graph": candidate_graph(),
+        "records": [],
+    }
+    data.update(overrides)
+    return data
+
+
+def candidate_plan(**overrides: Any) -> dict[str, Any]:
+    """A plan built on the candidate's graph, bound to its grafts."""
+    data = plan(
+        graph=candidate_graph(),
+        candidate=candidate(),
+        ts=[
+            {
+                "node_id": "T0",
+                "templates": [ts_template("a__c"), ts_template("b__c")],
+                "reactant_node_ids": ["I0", "R"],
+            }
+        ],
+    )
+    data.update(overrides)
+    return data
+
+
+def two_pathway_graph(second: str = "x") -> dict[str, Any]:
+    """``graph()`` with a second TS node; the two carry the pathways ``n`` and ``second``."""
+    data = graph()
+    data["nodes"][2]["pathway"] = "n"
+    data["nodes"].append({**data["nodes"][2], "id": "T1", "label": "T1", "pathway": second})
+    return data
+
+
+def two_pathway_plan(**overrides: Any) -> dict[str, Any]:
+    """A plan over ``two_pathway_graph()``."""
+    data = plan(graph=two_pathway_graph(), selectivity_kind="de")
+    data["ts"].append({**data["ts"][0], "node_id": "T1"})
+    data.update(overrides)
+    return data
+
+
+def test_new_plan_fields_default_to_none() -> None:
+    """An existing plan has no candidate and no selectivity kind (R60)."""
+    parsed = RunPlan.model_validate(plan())
+    assert (parsed.candidate, parsed.selectivity_kind) == (None, None)
+
+
+def test_candidate_plan_accepted() -> None:
+    """A candidate whose graph is the plan's validates."""
+    assert RunPlan.model_validate(candidate_plan()).candidate is not None
+
+
+def test_candidate_may_keep_an_unchanged_ts_node_of_the_base_plan() -> None:
+    """A TS node whose templates are not all grafts may differ from the candidate's."""
+    changed = candidate_graph()
+    changed["nodes"][2]["templates"] = [template("a")]
+    ts = [{"node_id": "T0", "templates": [ts_template()], "reactant_node_ids": []}]
+    RunPlan.model_validate(candidate_plan(graph=changed, ts=ts))
+
+
+def _reordered() -> dict[str, Any]:
+    data = candidate_graph()
+    data["nodes"] = [data["nodes"][1], data["nodes"][0], *data["nodes"][2:]]
+    return data
+
+
+def _other_edges() -> dict[str, Any]:
+    return {**candidate_graph(), "edges": [{"source": "I0", "target": "T0"}]}
+
+
+def _other_ts_node() -> dict[str, Any]:
+    data = candidate_graph()
+    data["nodes"][2]["label"] = "another"
+    return data
+
+
+@pytest.mark.parametrize(
+    ("overrides", "message"),
+    [
+        ({"candidate": candidate(status="unmappable", graph=None, detail="x")}, "not 'ok'"),
+        ({"graph": _reordered()}, "node ids differ"),
+        ({"graph": _other_edges()}, "edges differ"),
+        ({"graph": _other_ts_node()}, "differs from the candidate's"),
+    ],
+)
+def test_candidate_refusals(overrides: dict[str, Any], message: str) -> None:
+    """Each disagreement between the plan graph and the candidate is refused."""
+    with pytest.raises(ValidationError, match=message):
+        RunPlan.model_validate(candidate_plan(**overrides))
+
+
+def test_selectivity_kind_is_required_and_accepted_with_two_pathways() -> None:
+    """Two TS pathway labels need a kind, and accept one."""
+    assert RunPlan.model_validate(two_pathway_plan()).selectivity_kind == "de"
+    with pytest.raises(ValidationError, match="selectivity_kind is required"):
+        RunPlan.model_validate(two_pathway_plan(selectivity_kind=None))
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        plan(selectivity_kind="de"),
+        two_pathway_plan(graph=two_pathway_graph(second="n")),
+        two_pathway_plan(selectivity_kind="bad"),
+    ],
+    ids=["no_pathway", "one_label", "unknown_kind"],
+)
+def test_selectivity_kind_refusals(data: dict[str, Any]) -> None:
+    """A kind with fewer than two labels, or an unknown kind, is refused."""
+    with pytest.raises(ValidationError):
+        RunPlan.model_validate(data)
+
+
+@pytest.mark.parametrize(
+    "data", [candidate_plan(), two_pathway_plan()], ids=["candidate", "selectivity_kind"]
+)
+def test_new_plan_fields_round_trip(data: dict[str, Any]) -> None:
+    """JSON and YAML round trips keep both new fields."""
+    parsed = RunPlan.model_validate(data)
+    assert parsed.candidate is not None or parsed.selectivity_kind is not None
+    assert RunPlan.model_validate_json(parsed.model_dump_json()) == parsed
+    text = yaml.safe_dump(parsed.model_dump(mode="json"))
+    assert RunPlan.model_validate(yaml.safe_load(text)) == parsed
+
+
 def test_code_pattern_equals_run_data() -> None:
     """Core may not import review, so both hold the regex; the strings must stay equal."""
     patterns = [m.pattern for m in get_args(Code)[1].metadata if hasattr(m, "pattern")]

@@ -1,0 +1,1049 @@
+"""The serial, deterministic scheduler of a ``RunPlan`` (v0.8.0, mission R7-R10, R22-R37, R60).
+
+:func:`run_plan` binds the plan, takes the store's sidecar run lock, opens the store and runs three
+phases, one task at a time:
+
+* **A**: for each tier (node priority) ascending, for each opt level, for each node by id, for each
+  template by rank (only while falling through), the node's stages at that level. A level k > 0
+  starts from the bound seeds and template starts again; a node with no result at level k-1 is
+  ``skipped_upstream``. After tier p, at the gate level (default: the last opt level; a refinement
+  level is refined for tiers <= p inside Phase A), every typed pruning rule whose pathways lie in
+  tiers <= p is evaluated once. A pruned node gets no task.
+* **B**: for each refinement level, every computed, unpruned node in (tier, id) order, through
+  :mod:`eta_rxncat.orchestrator.refine`.
+* **C**: each cycle through the energetic span analyzer. A cycle has no task of its own.
+
+The task list is sorted by ``(phase, tier, level index, node id, template rank, component index,
+stage index)``. One task is one stage kind of one runner call; its keys, engine calls and new rows
+come from a pass-through store that records every lookup and write.
+
+Engines are shared by a *level group* (a maximal run of consecutive work at one level), built at the
+group's first cache miss and released before the next group (R9, R59).
+
+A pathway is scored from its TS node of lowest priority. An off-allow-list failure of a node is
+data (``stopped``); an ``EngineError`` propagates.
+"""
+
+import hashlib
+import json
+import math
+import os
+import re
+import time
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from types import TracebackType
+from typing import Any, Final, Literal, Self
+
+import eta_rxncat
+from eta_rxncat.conformers import EnsembleEmptyError
+from eta_rxncat.core import (
+    EnergeticSpanResult,
+    FallbackAttempt,
+    FallbackRecord,
+    GraphNodeResult,
+    PathwayPruningRule,
+    PathwaySpec,
+    PruningDecision,
+    ReactionNode,
+    RefineLevel,
+    RunPlan,
+    SchedulerRun,
+    SelectivityResult,
+    StageConfig,
+    TaskOutcome,
+    TemplateGeometry,
+    TSEnsemble,
+)
+from eta_rxncat.core.models import ScalarValue
+from eta_rxncat.engines import Engine
+from eta_rxncat.optimize import (
+    GeometricOptimizer,
+    OptimizerWorkerDiedError,
+    PRFOOptimizer,
+    TransitionStateOptimizer,
+)
+from eta_rxncat.orchestrator import refine
+from eta_rxncat.orchestrator._runlock import acquire
+from eta_rxncat.orchestrator.energetic_span import NodeComposition, analyze_cycle
+from eta_rxncat.orchestrator.run_plan import BoundLevel, BoundPlan, BoundTSTemplate, bind_plan
+from eta_rxncat.orchestrator.selectivity import evaluate_pathway_pruning, score_selectivity
+from eta_rxncat.orchestrator.species import LazyEngineGroup, Recipe, run_species
+from eta_rxncat.orchestrator.ts import TSRecipe, TSRunResult
+from eta_rxncat.orchestrator.ts_ensemble import MemberGates, run_ts_ensemble_detailed
+from eta_rxncat.orchestrator.ts_fallback import (
+    enumerated_pathway_inputs,
+    falls_through,
+    run_ts_with_fallback,
+)
+from eta_rxncat.store import ArtifactStatus, ArtifactStore, StageKey, geometry_payload, h
+
+EngineFactory = Callable[[StageConfig], type[Engine]]
+"""The test-only engine seam: a stage -> the ``Engine`` subclass that keys and builds it (R44)."""
+
+SpeciesReasonClass = Literal["template", "benign", "host"]
+
+SPECIES_REASONS: Final[Mapping[str, SpeciesReasonClass]] = {
+    "not_a_minimum": "template",
+    "optimization_failed": "template",
+    "energy_window": "benign",
+    "duplicate_after_push": "benign",
+    "mirror_partner": "benign",
+    "scf_convergence": "host",
+    "optimizer_stall": "host",
+}
+"""Every drop reason of the species runner (R10); an unlisted reason counts as ``host``."""
+
+_WORKER_DIED: Final = "optimizer_worker_died"
+_ALL_FAILED: Final = "all_templates_failed"
+_NOT_CODE: Final = re.compile(r"[^A-Za-z0-9_.:+=,@-]")
+_CLASH_REASON: Final = "seed:seed_clash"
+_PRE_RELAX_KIND: Final = "constrained_preopt"
+
+_PROJECTED_TASK_FIELDS: Final = (
+    "task_id",
+    "phase",
+    "node_id",
+    "template_id",
+    "level_id",
+    "stage_kind",
+    "status",
+    "reason_code",
+    "stage_keys",
+)
+
+
+def _code(text: str) -> str:
+    """``text`` as a reason code (characters a code may not carry become ``_``)."""
+    return _NOT_CODE.sub("_", text)
+
+
+def canonical_json(value: Any) -> bytes:
+    """Sorted-key, compact ASCII JSON of ``value``; a non-finite float is refused."""
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
+    ).encode("ascii")
+
+
+def result_projection(run: SchedulerRun) -> dict[str, Any]:
+    """The part of a run that equal runs share (mission R28).
+
+    Nodes, selectivity, pruning, cycles and, per task, its identity, status, reason and stage keys.
+    ``computed`` and ``cached`` both become ``done``; calls, rows and timings are left out. An
+    infinite selectivity ratio is the string ``"Infinity"``.
+
+    Args:
+        run: The record.
+
+    Returns:
+        A JSON-ready mapping; compare it through :func:`canonical_json`.
+    """
+    data = run.model_dump(mode="json")
+    tasks = []
+    for task in data["tasks"]:
+        projected = {name: task[name] for name in _PROJECTED_TASK_FIELDS}
+        if projected["status"] in ("computed", "cached"):
+            projected["status"] = "done"
+        tasks.append(projected)
+    return {
+        "nodes": data["nodes"],
+        "selectivity": data["selectivity"],
+        "pruning": data["pruning"],
+        "cycles": data["cycles"],
+        "tasks": tasks,
+    }
+
+
+def member_gates_for(level: BoundLevel) -> MemberGates:
+    """The TS member gates of a level's engine (the v0.6.0 Q-TJ4 "A" rule).
+
+    ``xtb_subprocess`` (GFN2) gates the mode count, the active core and the identity core (the
+    forming-stretch overlap at the validator's threshold and the forming bonds in phase).
+    ``uma_direct``, and **every other engine**, gate the mode count, the active core and the full
+    identity: the stricter branch.
+
+    Args:
+        level: The level.
+
+    Returns:
+        ``{check name: passed}`` per TS run; ``{"validation": False}`` without a validation.
+    """
+    engine = level.engine_stage.engine
+
+    def gates(result: TSRunResult) -> dict[str, bool]:
+        validation = result.validation
+        if validation is None:
+            return {"validation": False}
+        checks = {
+            "mode_count": validation.mode_count_passed_bool,
+            "active_core": validation.active_core_passed_bool,
+        }
+        if engine != "xtb_subprocess":
+            checks["identity"] = validation.identity_passed_bool
+        else:
+            overlap = validation.forming_stretch_overlap
+            threshold = validation.options.min_forming_stretch_overlap
+            checks["forming_overlap"] = overlap is not None and overlap >= threshold
+            checks["forming_in_phase"] = validation.forming_bonds_in_phase_bool is True
+        return checks
+
+    return gates
+
+
+# --- Optimizers --------------------------------------------------------------------------------
+
+
+class _ConfiguredGeometric(GeometricOptimizer):
+    """geomeTRIC with a level's options laid over every call's, so they reach and key each run."""
+
+    def __init__(self, level_options: Mapping[str, ScalarValue]) -> None:
+        super().__init__()
+        self._level_options = dict(level_options)
+
+    def resolved_options(self, options: Mapping[str, ScalarValue] | None) -> dict[str, ScalarValue]:
+        return super().resolved_options({**(options or {}), **self._level_options})
+
+
+def _minimizer(level: BoundLevel) -> GeometricOptimizer:
+    """The level's minimizer: geomeTRIC, with the level's options if it names ``geometric``."""
+    if level.optimizer == "geometric" and level.optimizer_options:
+        return _ConfiguredGeometric(level.optimizer_options)
+    return GeometricOptimizer()
+
+
+def _ts_optimizer(level: BoundLevel) -> TransitionStateOptimizer:
+    """The level's TS search (its options reach it through the recipe)."""
+    return PRFOOptimizer()
+
+
+# --- The recording store -----------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _Event:
+    """One store lookup, store write or engine call, in order."""
+
+    what: Literal["get", "put", "call"]
+    kind: str | None = None
+    key: str | None = None
+    geometry_hash: str | None = None
+
+
+class _Log:
+    """The events of the runner call in progress."""
+
+    def __init__(self) -> None:
+        self.events: list[_Event] = []
+
+    def call(self) -> None:
+        self.events.append(_Event("call"))
+
+    def take(self) -> list[_Event]:
+        events, self.events = self.events, []
+        return events
+
+
+class _RecordingStore(ArtifactStore):
+    """An ``ArtifactStore`` that records each lookup and write; it changes nothing else."""
+
+    def __init__(self, path: Path, log: _Log) -> None:
+        super().__init__(path)
+        self._log = log
+
+    def get(self, key: StageKey) -> dict[str, Any] | None:
+        payload = super().get(key)
+        self._log.events.append(_Event("get", key.stage_kind, key.key, key.geometry_hash))
+        return payload
+
+    def put(self, key: StageKey, status: ArtifactStatus, payload: Mapping[str, object]) -> None:
+        super().put(key, status, payload)
+        self._log.events.append(_Event("put", key.stage_kind, key.key))
+
+
+# --- Level groups ------------------------------------------------------------------------------
+
+
+class _LevelGroups:
+    """The engines and minimizer of the current level group, released on a level change."""
+
+    def __init__(self, factory: EngineFactory | None, log: _Log) -> None:
+        self._factory = factory
+        self._log = log
+        self._level_id: str | None = None
+        self._scope: Any = None
+        self._minimizer: GeometricOptimizer | None = None
+
+    def use(self, level: BoundLevel) -> GeometricOptimizer:
+        """Enter ``level``'s group (releasing another's) and return its minimizer."""
+        if level.level_id != self._level_id or self._minimizer is None:
+            self.close()
+            group = LazyEngineGroup(self._factory, self._log.call)
+            self._scope = group.scope()
+            self._scope.__enter__()
+            self._level_id = level.level_id
+            self._minimizer = _minimizer(level)
+        return self._minimizer
+
+    def close(self) -> None:
+        """Stop the minimizer's worker and release the group's engines."""
+        minimizer, self._minimizer = self._minimizer, None
+        scope, self._scope = self._scope, None
+        self._level_id = None
+        try:
+            if minimizer is not None:
+                minimizer.close()
+        finally:
+            if scope is not None:
+                scope.__exit__(None, None, None)
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        self.close()
+
+
+# --- Run state ---------------------------------------------------------------------------------
+
+
+@dataclass
+class _Node:
+    """What one graph node has done so far."""
+
+    node: ReactionNode
+    status: Literal["computed", "pruned", "failed", "stopped", "unbound"] | None = None
+    reason: str | None = None
+    template: TemplateGeometry | None = None
+    fallback: FallbackRecord | None = None
+    g: dict[str, float] = field(default_factory=dict)
+    ensembles: dict[str, TSEnsemble] = field(default_factory=dict)
+
+    def result(self) -> GraphNodeResult:
+        return GraphNodeResult(
+            node_id=self.node.id,
+            status=self.status or "unbound",
+            template_id_used=None if self.template is None else self.template.id,
+            fallback=self.fallback,
+            g_hartree_by_level=dict(sorted(self.g.items())),
+            reason_code=None if self.reason is None else _code(self.reason),
+        )
+
+
+@dataclass(frozen=True)
+class _Work:
+    """The position of one runner call in the task order."""
+
+    phase: Literal["A", "B"]
+    tier: int
+    level_index: int
+    level_id: str
+    node_id: str
+
+
+@dataclass(frozen=True)
+class _Failure:
+    """How a runner call failed: the task status and its reason."""
+
+    status: Literal["failed", "stopped"]
+    reason: str
+
+
+def _record(
+    node_id: str, attempts: Sequence[FallbackAttempt], chosen: str | None, stop: str | None
+) -> FallbackRecord | None:
+    """The fallback record of a walk, or ``None`` when every attempt was the chosen one."""
+    if all(a.outcome == "chosen" for a in attempts):
+        return None
+    return FallbackRecord(
+        node_id=node_id, attempts=list(attempts), chosen_template_id=chosen, stop_reason=stop
+    )
+
+
+def _attempt(
+    template_id: str, rank: int, outcome: str, reason: str | None, wall: float = 0.0
+) -> FallbackAttempt:
+    return FallbackAttempt.model_validate(
+        {
+            "template_id": template_id,
+            "rank": rank,
+            "outcome": outcome,
+            "reason": reason,
+            "wall_time_s": wall,
+        }
+    )
+
+
+def _classify(reasons: Sequence[tuple[int, str]]) -> tuple[str, bool]:
+    """Return the reason that decides an empty ensemble and whether the template is at fault.
+
+    It is the template's fault when at least one reason is a template fault and every reason that
+    is not benign is a template fault (R10).
+    """
+    by_class: dict[str, list[str]] = {"template": [], "benign": [], "host": []}
+    for _, reason in reasons:
+        by_class[SPECIES_REASONS.get(reason, "host")].append(reason)
+    if by_class["host"]:
+        return by_class["host"][0], False
+    if by_class["template"]:
+        return by_class["template"][0], True
+    return (reasons[0][1] if reasons else "no_conformer"), False
+
+
+def _pathway_nodes(plan: RunPlan) -> dict[str, list[ReactionNode]]:
+    """Per pathway label, its TS nodes of lowest priority."""
+    found: dict[str, list[ReactionNode]] = {}
+    for node in plan.graph.nodes:
+        if node.kind == "transition_state" and node.pathway is not None:
+            found.setdefault(node.pathway, []).append(node)
+    return {
+        label: [n for n in nodes if n.priority == min(m.priority for m in nodes)]
+        for label, nodes in found.items()
+    }
+
+
+def _candidate_nodes(plan: RunPlan) -> list[str]:
+    """The TS nodes whose templates are the candidate's grafts (R60)."""
+    if plan.candidate is None:
+        return []
+    suffix = f"__{plan.candidate.candidate_id}"
+    return [
+        n.id
+        for n in plan.graph.nodes
+        if n.kind == "transition_state" and all(t.id.endswith(suffix) for t in n.templates)
+    ]
+
+
+def _check_plan(bound: BoundPlan) -> None:
+    """Refuse, before the lock and any engine call, what the run could not carry out."""
+    plan = bound.plan
+    for level in plan.levels:
+        if level.optimizer is None and level.optimizer_options:
+            raise ValueError(f"level '{level.id}': optimizer_options need an optimizer")
+    gate = plan.gate_level_id
+    if gate is not None and gate not in [
+        *plan.opt_level_ids,
+        *(r.level_id for r in plan.refine_levels),
+    ]:
+        raise ValueError(f"gate_level_id '{gate}' is neither an opt level nor a refine level")
+    if plan.selectivity_kind is not None:
+        for label, nodes in _pathway_nodes(plan).items():
+            if len(nodes) > 1:
+                raise ValueError(
+                    f"pathway '{label}' has several TS nodes of one priority: "
+                    f"{sorted(n.id for n in nodes)}"
+                )
+    for node_id in _candidate_nodes(plan):
+        templates = bound.ts[node_id].templates
+        if templates[0].expected_face is None:
+            raise ValueError(f"candidate TS node '{node_id}' has no expected face")
+        if any(t.orientation_centers != templates[0].orientation_centers for t in templates):
+            raise ValueError(
+                f"candidate TS node '{node_id}': its templates' orientation centers differ"
+            )
+
+
+class _Scheduler:
+    """One run: the bound plan, the open store, the node states and the task list."""
+
+    def __init__(
+        self, bound: BoundPlan, store: _RecordingStore, log: _Log, groups: _LevelGroups
+    ) -> None:
+        self.bound = bound
+        self.plan = bound.plan
+        self.store = store
+        self.log = log
+        self.groups = groups
+        self.nodes = {n.id: _Node(n) for n in self.plan.graph.nodes}
+        self.tasks: list[tuple[tuple[Any, ...], TaskOutcome]] = []
+        self.candidates = set(_candidate_nodes(self.plan))
+        self.pathways = {label: nodes[0] for label, nodes in _pathway_nodes(self.plan).items()}
+        self.decisions: list[PruningDecision] = []
+        self.refined: set[tuple[int, str]] = set()
+        self.gate_level_id = self.plan.gate_level_id or self.plan.opt_level_ids[-1]
+        refine_ids = [r.level_id for r in self.plan.refine_levels]
+        self.gate_refine_index = (
+            None
+            if self.gate_level_id in self.plan.opt_level_ids
+            else refine_ids.index(self.gate_level_id)
+        )
+
+    # tasks ----------------------------------------------------------------------------------
+
+    def emit(
+        self,
+        work: _Work,
+        events: Sequence[_Event],
+        *,
+        template: tuple[str, int] | None,
+        component: int = 0,
+        failure: _Failure | None = None,
+    ) -> None:
+        """Add one task per stage kind of a runner call (engine calls go to the last lookup)."""
+        stages: dict[str | None, dict[str, Any]] = {}
+        current: str | None = None
+        for event in events:
+            if event.what == "get":
+                current = event.kind
+            kind = current if event.what == "call" else event.kind
+            stage = stages.setdefault(kind, {"keys": {}, "calls": 0, "rows": 0})
+            if event.what == "call":
+                stage["calls"] += 1
+            else:
+                assert event.key is not None
+                stage["keys"][event.key] = None
+                stage["rows"] += event.what == "put"
+        if not stages:
+            if failure is None:
+                return
+            stages[None] = {"keys": {}, "calls": 0, "rows": 0}
+        for index, (kind, stage) in enumerate(stages.items()):
+            last = index == len(stages) - 1
+            status: str = "computed" if stage["calls"] or stage["rows"] else "cached"
+            reason = None
+            if last and failure is not None:
+                status, reason = failure.status, _code(failure.reason)
+            self.add(
+                work,
+                template=template,
+                component=component,
+                stage_index=index,
+                stage_kind=kind,
+                status=status,
+                reason=reason,
+                keys=list(stage["keys"]),
+                calls=stage["calls"],
+                rows=stage["rows"],
+            )
+
+    def add(
+        self,
+        work: _Work,
+        *,
+        template: tuple[str, int] | None,
+        status: str,
+        component: int = 0,
+        stage_index: int = 0,
+        stage_kind: str | None = None,
+        reason: str | None = None,
+        keys: Sequence[str] = (),
+        calls: int = 0,
+        rows: int = 0,
+    ) -> None:
+        """Append one task with its sort key."""
+        template_id, rank = (None, 0) if template is None else template
+        task_id = ":".join(
+            [
+                work.phase,
+                str(work.tier),
+                str(work.level_index),
+                work.level_id,
+                work.node_id,
+                template_id or "-",
+                str(component),
+                stage_kind or "-",
+            ]
+        )
+        order = (
+            work.phase,
+            work.tier,
+            work.level_index,
+            work.node_id,
+            rank,
+            component,
+            stage_index,
+        )
+        outcome = TaskOutcome.model_validate(
+            {
+                "task_id": task_id,
+                "phase": work.phase,
+                "node_id": work.node_id,
+                "template_id": template_id,
+                "level_id": work.level_id,
+                "stage_kind": stage_kind,
+                "status": status,
+                "reason_code": reason,
+                "stage_keys": list(keys),
+                "engine_calls": calls,
+                "rows_created": rows,
+            }
+        )
+        self.tasks.append((order, outcome))
+
+    # recipes --------------------------------------------------------------------------------
+
+    def species_recipe(self, level: BoundLevel, minimizer: GeometricOptimizer) -> Recipe:
+        options = level.optimizer_options if level.optimizer == "geometric" else {}
+        return Recipe(
+            level.level_id,
+            level.engine_stage,
+            minimizer,
+            optimizer_options=options,
+            thermo_config=self.plan.graph.thermo,
+            engine_runtime=dict(level.engine_runtime),
+        )
+
+    def ts_recipe(self, level: BoundLevel) -> TSRecipe:
+        options = level.optimizer_options if level.optimizer == "prfo" else {}
+        return TSRecipe(
+            name=level.level_id,
+            engine_stage=level.engine_stage,
+            ts_optimizer=_ts_optimizer(level),
+            ts_options=options,
+            thermo_config=self.plan.graph.thermo,
+            engine_runtime=dict(level.engine_runtime),
+        )
+
+    # Phase A --------------------------------------------------------------------------------
+
+    def phase_a(self) -> None:
+        tiers = self.bound.tiers
+        for position, node_ids in enumerate(tiers):
+            priority = self.nodes[node_ids[0]].node.priority
+            for level_index, level_id in enumerate(self.plan.opt_level_ids):
+                for node_id in node_ids:
+                    self.run_opt(_Work("A", priority, level_index, level_id, node_id))
+            if self.gate_refine_index is not None:
+                for state in self.refinable(max_priority=priority):
+                    self.run_refine("A", self.gate_refine_index, state)
+            self.gate(priority, last=position == len(tiers) - 1)
+
+    def run_opt(self, work: _Work) -> None:
+        state = self.nodes[work.node_id]
+        if state.status == "pruned":
+            return
+        if work.level_index and self.plan.opt_level_ids[work.level_index - 1] not in state.g:
+            self.add(work, template=None, status="skipped_upstream")
+            return
+        level = self.bound.levels[work.level_id]
+        minimizer = self.groups.use(level)
+        if state.node.kind != "transition_state":
+            self.run_species_node(work, state, self.species_recipe(level, minimizer))
+        elif work.node_id in self.candidates:
+            self.run_candidate_node(work, state, level, minimizer)
+        else:
+            self.run_ts_node(work, state, level, minimizer)
+
+    def fail(self, state: _Node, status: Literal["failed", "stopped"], reason: str) -> None:
+        state.status, state.reason = status, reason
+
+    def succeed(self, state: _Node, level_id: str, template: TemplateGeometry, g: float) -> None:
+        state.status, state.reason, state.template = "computed", None, template
+        state.g[level_id] = g
+
+    def run_species_node(self, work: _Work, state: _Node, recipe: Recipe) -> None:
+        """Walk the node's bound templates by rank, falling through only on the R10 rule."""
+        node = state.node
+        attempts: list[FallbackAttempt] = []
+        for template in sorted(node.templates, key=lambda t: t.rank):
+            items = [b for b in self.bound.species.get(node.id, ()) if b.template_id == template.id]
+            if len(items) != len(template.components):
+                continue
+            total = 0.0
+            failure: _Failure | None = None
+            for item in items:
+                reason: str | None = None
+                falls = False
+                try:
+                    result = run_species(item.spec, recipe, self.store)
+                except EnsembleEmptyError as exc:
+                    reason, falls = _classify(exc.reasons)
+                except OptimizerWorkerDiedError:
+                    reason = _WORKER_DIED
+                else:
+                    total += item.count * result.ensemble.ensemble_gibbs_hartree
+                if reason is not None:
+                    failure = _Failure("failed" if falls else "stopped", reason)
+                self.emit(
+                    work,
+                    self.log.take(),
+                    template=(template.id, template.rank),
+                    component=item.component_index,
+                    failure=failure,
+                )
+                if failure is not None:
+                    break
+            if failure is None:
+                attempts.append(_attempt(template.id, template.rank, "chosen", None))
+                state.fallback = _record(node.id, attempts, template.id, None)
+                self.succeed(state, work.level_id, template, total)
+                return
+            if failure.status == "stopped":
+                attempts.append(_attempt(template.id, template.rank, "stopped", failure.reason))
+                stop = f"stopped:{failure.reason}"
+                state.fallback = _record(node.id, attempts, None, stop)
+                self.fail(state, "stopped", stop)
+                return
+            attempts.append(_attempt(template.id, template.rank, "fell_through", failure.reason))
+        if not attempts:  # the RunPlan validator binds rank 1, so this is unreachable today
+            state.status, state.reason = "unbound", None
+            return
+        state.fallback = _record(node.id, attempts, None, _ALL_FAILED)
+        self.fail(state, "failed", _ALL_FAILED)
+
+    def run_ts_node(
+        self, work: _Work, state: _Node, level: BoundLevel, minimizer: GeometricOptimizer
+    ) -> None:
+        """Walk the node's bound TS templates by rank under ``falls_through``."""
+        node = state.node
+        bound = self.bound.ts[node.id]
+        templates: Sequence[BoundTSTemplate] = bound.templates
+        if not self.plan.ts_fallback_bool:
+            templates = templates[:1]
+        recipe = self.ts_recipe(level)
+        attempts: list[FallbackAttempt] = []
+        for template in templates:
+            reason: str | None = None
+            wall = 0.0
+            try:
+                run = run_ts_ensemble_detailed(
+                    template.spec,
+                    recipe,
+                    self.store,
+                    optimizer=minimizer,
+                    core_indices=template.core_indices,
+                    pathway=node.pathway or node.id,
+                    reactant_key=bound.reactant_key,
+                    options=self.plan.ensemble_options,
+                    member_gates=member_gates_for(level),
+                    expected_face=template.expected_face,
+                    orientation_centers=template.orientation_centers,
+                )
+            except OptimizerWorkerDiedError:
+                reason = _WORKER_DIED
+            else:
+                wall = run.total_pre_relax_wall_time_s
+                reason = run.ensemble.failed_reason or (
+                    None if run.ensemble.members else "no_member"
+                )
+            falls = reason is not None and falls_through(reason)
+            failure = None if reason is None else _Failure("failed" if falls else "stopped", reason)
+            self.emit(
+                work,
+                self.log.take(),
+                template=(template.template_id, template.rank),
+                failure=failure,
+            )
+            if failure is None:
+                attempts.append(_attempt(template.template_id, template.rank, "chosen", None, wall))
+                state.fallback = _record(node.id, attempts, template.template_id, None)
+                chosen = next(t for t in node.templates if t.id == template.template_id)
+                g = run.ensemble.G_pathway_hartree
+                assert g is not None  # an ensemble with members has a pathway free energy
+                state.ensembles[work.level_id] = run.ensemble
+                self.succeed(state, work.level_id, chosen, g)
+                return
+            outcome = "fell_through" if falls else "stopped"
+            attempts.append(
+                _attempt(template.template_id, template.rank, outcome, failure.reason, wall)
+            )
+            if not falls:
+                stop = f"stopped:{failure.reason}"
+                state.fallback = _record(node.id, attempts, None, stop)
+                self.fail(state, "stopped", stop)
+                return
+        state.fallback = _record(node.id, attempts, None, _ALL_FAILED)
+        self.fail(state, "failed", _ALL_FAILED)
+
+    def run_candidate_node(
+        self, work: _Work, state: _Node, level: BoundLevel, minimizer: GeometricOptimizer
+    ) -> None:
+        """Run a candidate's TS node through ``run_ts_with_fallback`` (R60)."""
+        node = state.node
+        candidate = self.plan.candidate
+        assert candidate is not None and candidate.graph is not None
+        if not self.plan.ts_fallback_bool:
+            first = min(node.templates, key=lambda t: t.rank)
+            nodes = [
+                n.model_copy(update={"templates": [first]}) if n.id == node.id else n
+                for n in candidate.graph.nodes
+            ]
+            graph = candidate.graph.model_copy(update={"nodes": nodes})
+            candidate = candidate.model_copy(update={"graph": graph})
+        templates = self.bound.ts[node.id].templates
+        face = templates[0].expected_face
+        assert face is not None  # _check_plan
+        pathway = PathwaySpec(pathway=node.pathway or node.id, node_id=node.id, expected_face=face)
+        recipe = self.ts_recipe(level)
+        gates = member_gates_for(level)
+        record, run = run_ts_with_fallback(
+            candidate,
+            node.id,
+            pathway,
+            recipe,
+            self.store,
+            optimizer=minimizer,
+            options=self.plan.ensemble_options,
+            member_gates=gates,
+            orientation_centers=templates[0].orientation_centers,
+        )
+        events = self.log.take()
+        starts = {
+            a.template_id: h(
+                geometry_payload(
+                    enumerated_pathway_inputs(
+                        candidate, node.id, a.template_id, recipe, gates
+                    ).seed.start
+                )
+            )
+            for a in record.attempts
+        }
+        segments = _split_by_template(
+            events, [starts[a.template_id] for a in record.attempts if a.reason != _CLASH_REASON]
+        )
+        for attempt in record.attempts:
+            part = [] if attempt.reason == _CLASH_REASON else segments.pop(0)
+            failure = None
+            if attempt.outcome != "chosen":
+                status: Literal["failed", "stopped"] = (
+                    "failed" if attempt.outcome == "fell_through" else "stopped"
+                )
+                failure = _Failure(status, attempt.reason or attempt.outcome)
+            self.emit(work, part, template=(attempt.template_id, attempt.rank), failure=failure)
+        state.fallback = record if any(a.outcome != "chosen" for a in record.attempts) else None
+        if record.chosen_template_id is None or run is None:
+            stop = record.stop_reason or _ALL_FAILED
+            self.fail(state, "failed" if stop == _ALL_FAILED else "stopped", stop)
+            return
+        chosen = next(t for t in node.templates if t.id == record.chosen_template_id)
+        g = run.ensemble.G_pathway_hartree
+        assert g is not None  # a chosen template has members
+        state.ensembles[work.level_id] = run.ensemble
+        self.succeed(state, work.level_id, chosen, g)
+
+    # gates ------------------------------------------------------------------------------------
+
+    def valid_pathways(self, priority: int | None) -> dict[str, TSEnsemble]:
+        """The gate level's ensembles with a summed member, of pathways in tiers <= ``priority``."""
+        found: dict[str, TSEnsemble] = {}
+        for label, node in sorted(self.pathways.items()):
+            if priority is not None and node.priority > priority:
+                continue
+            state = self.nodes[node.id]
+            ensemble = state.ensembles.get(self.gate_level_id)
+            if ensemble is not None and ensemble.failed_reason is None and ensemble.members:
+                found[label] = ensemble
+        return found
+
+    def score(self, ensembles: Mapping[str, TSEnsemble]) -> SelectivityResult | None:
+        kind = self.plan.selectivity_kind
+        if kind is None or len(ensembles) < 2:
+            return None
+        return score_selectivity(
+            ensembles, kind=kind, temperature_k=self.plan.graph.thermo.temperature_k
+        )
+
+    def eligible(self, rule: PathwayPruningRule, priority: int, last: bool) -> bool:
+        if any(d.rule_id == rule.id for d in self.decisions):
+            return False
+        nodes = [self.pathways.get(label) for label in rule.pathways]
+        return all(last if n is None else n.priority <= priority for n in nodes)
+
+    def gate(self, priority: int, *, last: bool) -> None:
+        """Evaluate, once, every rule whose pathways all lie in tiers <= ``priority``."""
+        for rule in self.plan.graph.pathway_pruning_rules:
+            if not self.eligible(rule, priority, last):
+                continue
+            valid = self.valid_pathways(priority)
+            without = sorted(
+                label
+                for label, node in self.pathways.items()
+                if node.priority <= priority and label not in valid
+            )
+            decision = evaluate_pathway_pruning(
+                rule, self.score(valid), self.plan.graph.nodes, without_member=without
+            )
+            self.decisions.append(decision)
+            for node_id in decision.pruned_node_ids:
+                state = self.nodes[node_id]
+                if state.status in (None, "pruned"):  # a node already run keeps its result
+                    reasons = [d.rule_id for d in self.decisions if node_id in d.pruned_node_ids]
+                    state.status, state.reason = "pruned", f"pruned_by:{','.join(reasons)}"
+
+    def selectivity(self) -> SelectivityResult | None:
+        """The score of every pathway at the gate level, with the single rule's decision."""
+        score = self.score(self.valid_pathways(None))
+        if score is not None and len(self.decisions) == 1:
+            score = score.model_copy(update={"pruning": self.decisions[0]})
+        return score
+
+    # Phase B ----------------------------------------------------------------------------------
+
+    def refinable(self, max_priority: int | None = None) -> list[_Node]:
+        """The computed, unpruned nodes in (tier, id) order."""
+        found = [
+            s
+            for s in self.nodes.values()
+            if s.status == "computed" and (max_priority is None or s.node.priority <= max_priority)
+        ]
+        return sorted(found, key=lambda s: (s.node.priority, s.node.id))
+
+    def run_refine(self, phase: Literal["A", "B"], index: int, state: _Node) -> None:
+        if (index, state.node.id) in self.refined:
+            return
+        self.refined.add((index, state.node.id))
+        refine_level: RefineLevel = self.plan.refine_levels[index]
+        level = self.bound.levels[refine_level.level_id]
+        work = _Work(
+            phase,
+            state.node.priority,
+            len(self.plan.opt_level_ids) + index,
+            refine_level.level_id,
+            state.node.id,
+        )
+        self.groups.use(level)
+        outcome = refine.run_refinement(self.bound, state.node.id, refine_level, self.store)
+        template = state.template
+        assert template is not None  # a computed node used a template
+        failure = None
+        if outcome.failed_reason is not None or outcome.g_hartree is None:
+            failure = _Failure("failed", outcome.failed_reason or "refinement_failed")
+        self.emit(work, self.log.take(), template=(template.id, template.rank), failure=failure)
+        if failure is not None:
+            self.fail(state, "failed", failure.reason)
+            return
+        assert outcome.g_hartree is not None
+        state.g[refine_level.level_id] = outcome.g_hartree
+        if outcome.ensemble is not None:
+            state.ensembles[refine_level.level_id] = outcome.ensemble
+
+    def phase_b(self) -> None:
+        for index in range(len(self.plan.refine_levels)):
+            for state in self.refinable():
+                self.run_refine("B", index, state)
+
+    # Phase C ----------------------------------------------------------------------------------
+
+    def phase_c(self) -> dict[str, EnergeticSpanResult]:
+        plan = self.plan
+        energy = plan.energy_level_id or (
+            plan.refine_levels[-1].level_id if plan.refine_levels else plan.opt_level_ids[-1]
+        )
+        g_by_node: dict[str, float] = {}
+        composition: dict[str, NodeComposition] = {}
+        for node_id, state in self.nodes.items():
+            if energy in state.g and state.template is not None:
+                g_by_node[node_id] = state.g[energy]
+                composition[node_id] = NodeComposition(
+                    tuple(state.template.element_counts.elements()), state.template.total_charge
+                )
+        thermo = plan.graph.thermo
+        sinks = [n.id for n in plan.graph.nodes if n.kind == "off_cycle_sink"]
+        return {
+            cycle.id: analyze_cycle(
+                cycle,
+                g_by_node,
+                composition_by_node=composition,
+                energy_level_id=energy,
+                temperature_k=thermo.temperature_k,
+                thermo_config=thermo,
+                sink_node_ids=sinks,
+            )
+            for cycle in self.bound.cycles
+        }
+
+
+def _split_by_template(events: Sequence[_Event], starts: Sequence[str]) -> list[list[_Event]]:
+    """Cut a fallback's events into one list per attempted template.
+
+    Each template that is not refused for a clash begins with the pre-relaxation lookup of its own
+    start geometry; the next such lookup of the following start begins the next list.
+    """
+    segments: list[list[_Event]] = [[] for _ in starts]
+    index = 0
+    for event in events:
+        if (
+            index + 1 < len(starts)
+            and segments[index]
+            and event.what == "get"
+            and event.kind == _PRE_RELAX_KIND
+            and event.geometry_hash == starts[index + 1]
+        ):
+            index += 1
+        if segments:
+            segments[index].append(event)
+    return segments
+
+
+def run_plan(
+    plan: RunPlan,
+    store_path: str | Path,
+    *,
+    _engine_factory: EngineFactory | None = None,
+) -> SchedulerRun:
+    """Run a plan serially and return its record.
+
+    The function owns the store's lifetime: it takes the sidecar run lock of ``store_path``
+    *before* it opens the ``ArtifactStore`` there, and releases it after the store closes. The
+    store is the checkpoint: a rerun reads every completed row.
+
+    Args:
+        plan: The plan.
+        store_path: The store file (it need not exist; its directory must).
+        _engine_factory: **Test only** (R44): maps a stage to the ``Engine`` subclass whose
+            ``keying`` keys it and whose ``from_stage`` builds it on a cache miss.
+
+    Returns:
+        The record, with the tasks in scheduler order.
+
+    Raises:
+        PlanBindingError: The plan does not bind.
+        ValueError: A level with ``optimizer_options`` and no optimizer, a gate level that is
+            never run, a pathway with two TS nodes of one priority, or a candidate TS node with
+            no expected face or with templates that disagree on orientation centers; all before the
+            lock and any engine call. Also as the analyzer's and scorer's own refusals.
+        StoreInUseError: Another run holds the store.
+        UnsupportedStoreFilesystemError: The store is on a network filesystem.
+        NotImplementedError: The plan has refinement levels (built in the next slice).
+        eta_rxncat.engines.EngineError: A live engine error propagates unchanged.
+    """
+    bound = bind_plan(plan)
+    _check_plan(bound)
+    start = time.perf_counter()
+    load_start = os.getloadavg()[0]
+    path = Path(store_path)
+    log = _Log()
+    with (
+        acquire(path),
+        _RecordingStore(path, log) as store,
+        _LevelGroups(_engine_factory, log) as groups,
+    ):
+        scheduler = _Scheduler(bound, store, log, groups)
+        scheduler.phase_a()
+        phase_a_wall = time.perf_counter() - start
+        selectivity = scheduler.selectivity()
+        scheduler.phase_b()
+        cycles = scheduler.phase_c()
+    timings = {
+        "wall_time_s": time.perf_counter() - start,
+        "phase_a_wall_time_s": phase_a_wall,
+        "load_average_1m_start": load_start,
+        "load_average_1m_end": os.getloadavg()[0],
+    }
+    assert all(math.isfinite(v) for v in timings.values())
+    return SchedulerRun(
+        schema_version=1,
+        plan_sha256=hashlib.sha256(canonical_json(plan.model_dump(mode="json"))).hexdigest(),
+        eta_version=eta_rxncat.__version__,
+        nodes={node_id: s.result() for node_id, s in sorted(scheduler.nodes.items())},
+        tasks=[task for _, task in sorted(scheduler.tasks, key=lambda p: p[0])],
+        selectivity=selectivity,
+        pruning=scheduler.decisions,
+        cycles=cycles,
+        inert_pruning_rule_ids=[r.id for r in plan.graph.pruning_rules],
+        timings=timings,
+    )
+
+
+__all__ = [
+    "SPECIES_REASONS",
+    "canonical_json",
+    "member_gates_for",
+    "result_projection",
+    "run_plan",
+]
