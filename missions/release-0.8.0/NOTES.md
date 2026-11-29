@@ -26,6 +26,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.7) Raw e2e5 species XYZ and P1b_x files are not in AddHs(smiles) atom order; a graph component bound by a SpeciesBinding must be reordered first (run_plan.smiles_ordered), while seed geometries stay raw. anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.7) t4_mapped_selectivity_pruned.yaml has no start_xyz: the endo start is a per-engine promoted JSON, the exo start is engine-relaxed at run time, and the downstream conformer options (n_embed 10, seed 42) live only in tests/e2e/t4.py. anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.7) tests/e2e/plans.py names engines gfn2|uma but e2e_env and the v0.4.0 start_from_fixture path templates use xtb|uma; callers loading a harness start for gfn2 must pass xtb (slices 13, 14). anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.8) Every runner builds an engine before its first cache lookup (the stage key needs engine.stage and identity), so R47 lazy engines and R9 one-engine-per-group need a seam at species.build_engine and a construction-free keyed identity in engines/ anchors: none
 
 ## Lore capture
 

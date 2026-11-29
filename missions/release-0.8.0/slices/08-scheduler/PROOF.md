@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/08-execute.md - guard NOT-CLEAR: builder evidence only, partial: R53 and run lock committed; pytest 3296, ruff, format oracle, mypy exit 0; scheduler.py blocked on R47
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

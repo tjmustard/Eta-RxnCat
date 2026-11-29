@@ -10,7 +10,7 @@ intent: "Run a bound plan serially and deterministically under a sidecar run loc
 depends_on: [OPR.0.8.0.3, OPR.0.8.0.6, OPR.0.8.0.7]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: blocked
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/_runlock.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/__init__.py, "tests/unit/orchestrator/test_scheduler*.py", src/eta_rxncat/core/run_plan_models.py, "tests/unit/core/test_run_plan_models*.py", src/eta_rxncat/orchestrator/energetic_span.py, "tests/unit/orchestrator/test_energetic_span*.py", spec/compiled/architecture.yml]
@@ -182,8 +182,8 @@ a hook filled by slice 09 and the CLI is slice 11's, which keeps this slice boun
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index.
-- [ ] R53 first: the core field, the analyzer's None returns, their tests.
+- [x] Index.
+- [x] R53 first: the core field, the analyzer's None returns, their tests.
 - [ ] `_runlock.py` and its tests.
 - [ ] `scheduler.py`: phases, order, gates, fallbacks, lifecycle, record, projection.
 - [ ] Golden and variant tests; the R10 enumeration; the G8 oracle.
