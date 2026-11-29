@@ -10,7 +10,7 @@ intent: "Log the v0.8.0 starter as reference only, compress the ledger and add t
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: ["docs/prd/v0.8.0/**", docs/prd/PLAN_DISCREPANCIES.md, README.md, tests/unit/test_references.py, spec/compiled/architecture.yml]
@@ -139,12 +139,12 @@ text; they are marked `(to check)` and routed to TJ, never guessed.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index.
-- [ ] Starter unzip, hash list, ruff gate, DISCREPANCIES, Plan-vs-code section.
-- [ ] Ledger: compress (before/after counts), then the new nodes and file additions; validate.
-- [ ] README References from repo sources and PRIMARY.md; `(to check)` list.
-- [ ] `tests/unit/test_references.py` with the negative case.
-- [ ] Required checks; commit; updater once.
+- [x] Index.
+- [x] Starter unzip, hash list, ruff gate, DISCREPANCIES, Plan-vs-code section.
+- [x] Ledger: compress (before/after counts), then the new nodes and file additions; validate.
+- [x] README References from repo sources and PRIMARY.md; `(to check)` list.
+- [x] `tests/unit/test_references.py` with the negative case.
+- [x] Required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 

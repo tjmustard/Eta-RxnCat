@@ -12,6 +12,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 ## Notes
 
 - 2026-11-29 - mission scaffolded.
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.1) Adding a node with test globs under tests/unit/orchestrator/ needs ensure-node --allow-shared (species_runner owns tests/unit/orchestrator/**); without it ensure-node exits 2. anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.1) Most method papers eta uses have no full citation in repo text; README References marks them (to check). A later slice that confirms one edits that entry, and tests/unit/test_references.py requires every DOI in docs, SOURCES.md, src and e2e/integration tests to be listed there. anchors: none
 
 ## Lore capture
 
