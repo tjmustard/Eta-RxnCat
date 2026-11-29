@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 66
+  ADR: 73
   STORY: 0
   CANON: 0
 nodes:
@@ -3549,3 +3549,326 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.7.1.8
+- id: ADR-0067
+  type: decision
+  title: geomeTRIC runs in a child process under an inactivity watchdog; stalls and
+    worker deaths are not cached (supersedes ADR-0048, ADR-0051, ADR-0024)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0067-geometric-runs-in-a-child-process-under-an-inactivity-watchd.md
+  content_sha256: 39a82199cdc5df4d211f0786779aeebce78ff8f029c2fa7289ad03826c0f1a7a
+  anchors:
+    components:
+    - eta_rxncat_optimize
+    - eta_rxncat_selectivity
+    - eta_rxncat_species_runner
+    files:
+    - src/eta_rxncat/optimize/geometric_impl.py
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    - src/eta_rxncat/orchestrator/_deadline.py
+    - src/eta_rxncat/orchestrator/ts_fallback.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_rxncat/_geometric_worker.py
+  relates_to:
+  - ADR-0066
+  - ADR-0016
+  supersedes:
+  - ADR-0048
+  - ADR-0051
+  - ADR-0024
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-29T02:07:11+00:00'
+    source: OPR.0.8.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-29T02:07:11+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.8.0
+- id: ADR-0068
+  type: decision
+  title: RunPlan beside graph schema 1; the task DAG is not the reaction graph; the
+    store is the checkpoint under a sidecar run lock (supersedes ADR-0002)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0068-runplan-beside-graph-schema-1-the-task-dag-is-not-the-reacti.md
+  content_sha256: 2c0879ea1e087125bbbfc73a5b383c40ff583255e8c419ae20a370c1be02cf5d
+  anchors:
+    components:
+    - eta_rxncat_core
+    - eta_rxncat_store
+    files:
+    - src/eta_rxncat/store/artifact_store.py
+    symbols: []
+  planned:
+    components:
+    - eta_rxncat_scheduler
+    files:
+    - src/eta_rxncat/core/run_plan_models.py
+    - src/eta_rxncat/orchestrator/run_plan.py
+    - src/eta_rxncat/orchestrator/scheduler.py
+    - src/eta_rxncat/orchestrator/_runlock.py
+  relates_to:
+  - ADR-0004
+  - ADR-0052
+  - ADR-0015
+  supersedes:
+  - ADR-0002
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-29T02:07:13+00:00'
+    source: OPR.0.8.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-29T02:07:13+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.8.0
+- id: ADR-0069
+  type: decision
+  title: Scheduler order, gate level, lazy released engines and the species fallback
+    table
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0069-scheduler-order-gate-level-lazy-released-engines-and-the-spe.md
+  content_sha256: edc960a1c7029063f5931a59a05ee0db084ef3b93353a20dfbe650e140c0aed5
+  anchors:
+    components:
+    - eta_rxncat_selectivity
+    - eta_rxncat_species_runner
+    - eta_rxncat_engines
+    files:
+    - src/eta_rxncat/orchestrator/selectivity.py
+    - src/eta_rxncat/orchestrator/species.py
+    symbols: []
+  planned:
+    components:
+    - eta_rxncat_scheduler
+    files:
+    - src/eta_rxncat/orchestrator/scheduler.py
+  relates_to:
+  - ADR-0046
+  - ADR-0050
+  - ADR-0008
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-29T02:07:16+00:00'
+    source: OPR.0.8.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-29T02:07:16+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.8.0
+- id: ADR-0070
+  type: decision
+  title: Energetic-span conventions as published by Kozuch and Shaik, by cycle position;
+    checked mass balance and G_state
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0070-energetic-span-conventions-as-published-by-kozuch-and-shaik.md
+  content_sha256: d57f6f363e95b57180f7c55f64076cb5becaf3529e5de27c6869ab612ee6cd46
+  anchors:
+    components:
+    - eta_rxncat_thermo
+    files:
+    - src/eta_rxncat/thermo/**
+    symbols: []
+  planned:
+    components:
+    - eta_rxncat_energetic_span
+    files:
+    - src/eta_rxncat/orchestrator/energetic_span.py
+    - tests/unit/orchestrator/data/energetic_span/**
+  relates_to:
+  - ADR-0026
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-29T02:07:18+00:00'
+    source: OPR.0.8.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-29T02:07:18+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.8.0
+- id: ADR-0071
+  type: decision
+  title: RunData v1 additive network, cycles and run_summary sections; vendored Cytoscape.js
+    3.35.0 read-only view under the unchanged CSP
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0071-rundata-v1-additive-network-cycles-and-run-summary-sections.md
+  content_sha256: eaedcd51ddfb20588cf5ad9c737b383a83f45bfefc7b0a0fe3b44584cee0e3f1
+  anchors:
+    components:
+    - eta_rxncat_review
+    files:
+    - src/eta_rxncat/review/run_data.py
+    - src/eta_rxncat/review/bundle.py
+    - src/eta_rxncat/review/assets/eta-view.js
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_rxncat/review/assets/cytoscape.min.js
+    - src/eta_rxncat/review/assets/LICENSE-cytoscape.txt
+  relates_to:
+  - ADR-0049
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-29T02:07:20+00:00'
+    source: OPR.0.8.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-29T02:07:20+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.8.0
+- id: ADR-0072
+  type: decision
+  title: The GPU KS Hessian route is keyed on cartesian_basis; a Cartesian-d class
+    is analytic only when recorded
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0072-the-gpu-ks-hessian-route-is-keyed-on-cartesian-basis-a-carte.md
+  content_sha256: e5ef382ade92f0790c51274087e684307e1a8829914ae1dcbbabdccc56010d4f
+  anchors:
+    components:
+    - eta_rxncat_engines
+    files:
+    - src/eta_rxncat/engines/pyscf_gpu_cpu/gpu.py
+    - src/eta_rxncat/engines/pyscf_gpu_cpu/engine.py
+    - docs/prd/v0.2.0/evidence/pyscf-gpu-support.json
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0041
+  - ADR-0018
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-29T02:07:22+00:00'
+    source: OPR.0.8.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-29T02:07:22+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.8.0
+- id: ADR-0073
+  type: decision
+  title: 'DFT refinement in v0.8.0: single point, re-optimisation and lowest-member
+    ts_refine; GFN2-style gates at DFT with windows reported; mixed UMA/DFT plans
+    run as two commands'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0073-dft-refinement-in-v0-8-0-single-point-re-optimisation-and-lo.md
+  content_sha256: 56dbb092b0afeccd23fd95e9d95612ce74e5ba359f0841050df1305da5d21edc
+  anchors:
+    components:
+    - eta_rxncat_optimize
+    - eta_rxncat_species_runner
+    files:
+    - src/eta_rxncat/optimize/prfo.py
+    - src/eta_rxncat/orchestrator/species.py
+    symbols: []
+  planned:
+    components:
+    - eta_rxncat_scheduler
+    files:
+    - src/eta_rxncat/orchestrator/refine.py
+  relates_to:
+  - ADR-0047
+  - ADR-0041
+  - ADR-0044
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-11-29T02:07:25+00:00'
+    source: OPR.0.8.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-11-29T02:07:25+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.8.0
