@@ -123,7 +123,7 @@ def test_a_push_that_fails_drops_the_first_row(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A failed push drops the first row as optimization_failed."""
-    monkeypatch.setattr(species, "_push", lambda *args: None)
+    monkeypatch.setattr(species, "_push", lambda *args: "optimization_failed")
     result = faked(tmp_path, monkeypatch, {2})
     (dropped,) = of_kind(result, "dropped")
     assert dropped.reason == "optimization_failed"

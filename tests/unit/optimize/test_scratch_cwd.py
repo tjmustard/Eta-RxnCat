@@ -1,4 +1,7 @@
-"""geomeTRIC runs in a temporary working directory and the caller's is restored (v0.7.0, R8)."""
+"""Inline geomeTRIC runs in a temporary working directory and the caller's is restored (v0.7.0, R8).
+
+The default worker mode leaves the parent's directory alone, so these name ``process="inline"``.
+"""
 
 import os
 from pathlib import Path
@@ -52,7 +55,7 @@ def assert_restored(caller: Path, engine: CwdSpy) -> None:
 def test_a_run_leaves_the_caller_directory_unchanged(caller: Path) -> None:
     """Engine calls happen under ``TMPDIR``, never in the caller's directory."""
     engine = CwdSpy()
-    GeometricOptimizer().minimize(distorted_water(), engine)
+    GeometricOptimizer(process="inline").minimize(distorted_water(), engine)
     assert_restored(caller, engine)
 
 
@@ -60,7 +63,7 @@ def test_restored_after_an_engine_error(caller: Path) -> None:
     """An exception inside geomeTRIC restores the directory."""
     engine = CwdSpy(error_at=2, error=EngineRuntimeError("fake crash"))
     with pytest.raises(EngineRuntimeError):
-        GeometricOptimizer().minimize(distorted_water(), engine)
+        GeometricOptimizer(process="inline").minimize(distorted_water(), engine)
     assert_restored(caller, engine)
 
 
@@ -68,7 +71,7 @@ def test_restored_after_an_exhausted_ladder(caller: Path) -> None:
     """Every ladder step failing restores the directory."""
     engine = CwdSpy(error=not_converged())
     with pytest.raises(OptimizationFailedError):
-        GeometricOptimizer().minimize(distorted_water(), engine)
+        GeometricOptimizer(process="inline").minimize(distorted_water(), engine)
     assert len(engine.directories) == 3
     assert_restored(caller, engine)
 
@@ -77,6 +80,6 @@ def test_restored_after_a_base_exception(caller: Path) -> None:
     """A deadline-style ``BaseException`` restores the directory and releases the lock."""
     engine = CwdSpy(error=KeyboardInterrupt())
     with pytest.raises(KeyboardInterrupt):
-        GeometricOptimizer().minimize(distorted_water(), engine)
+        GeometricOptimizer(process="inline").minimize(distorted_water(), engine)
     assert_restored(caller, engine)
-    GeometricOptimizer().minimize(distorted_water(), CwdSpy())
+    GeometricOptimizer(process="inline").minimize(distorted_water(), CwdSpy())

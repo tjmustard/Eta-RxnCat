@@ -5,6 +5,26 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Changed
+- **`GeometricOptimizer()` now runs geomeTRIC in a watched worker process** (`process="worker"`,
+  4 BLAS threads); `process="inline"` remains. Converged geometries and energies can differ from
+  v0.7.1's inline runs at the host's BLAS threads: a soft constrained case can reach a different
+  minimum (that dependence existed before, and no key records it). Measured in slice 05's audit,
+  RDKit UFF, a constrained dihedral (T1): inline at 20 threads took 98 engine calls and the
+  4-thread worker 128, final geometries 2.51 Å apart, energy 0.015977 against 0.022438 Eh
+  (6.5 mEh); at equal thread counts the two are byte-equal. Stage keys and caches are unchanged,
+  so a store may hold both kinds of row under one key: `worker_blas_threads` in a result's options
+  marks a worker row and an inline row has none
+  (`test_r56_worker_rows_are_marked_with_their_threads`).
+- **The in-process wall-time guard of the pre-relaxation is removed** (`deadline`,
+  `effective_budget_s`; v0.7.1 known issue R41). The worker's watchdog bounds a stall. A stalled
+  pre-relaxation excludes the sample as `pre_relax_failed:OptimizerStallError`
+  (`TSEnsembleRun.stalls`) and counts toward `max_pre_relax_timeouts` with old
+  `PreRelaxTimeout` rows; a stalled graft pre-relaxation stops the node
+  `graft_pre_relax_stall`; a stalled species optimization drops the conformer `optimizer_stall`;
+  a dead worker stops the node `optimizer_worker_died`. None of these writes a store row, so a
+  rerun retries them. Old cached `PreRelaxTimeout` rows still replay; `PreRelaxTimeout` still
+  imports. `pre_relax_budget_s` is ignored and, when set to anything but its default or `None`,
+  warns `DeprecationWarning`; it will be removed.
 - **GPU KS Hessian routing is keyed on `cartesian_basis`** (`gpu_ks_hessian_class` returns a
   5-tuple). Spherical routes are unchanged. A `cartesian_basis=True` KS Hessian is analytic only
   for the one recorded class (RKS, no solvent, no ECP, grids 3; measured at M06-2X/6-31G(d),

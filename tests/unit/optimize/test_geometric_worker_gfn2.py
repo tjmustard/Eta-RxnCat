@@ -98,7 +98,7 @@ def run(optimizer, case):
 report = {}
 with GeometricOptimizer(process="worker") as worker:
     for case in cases:
-        inline = run(GeometricOptimizer(), case)
+        inline = run(GeometricOptimizer(process="inline"), case)
         child = run(worker, case)
         report[case] = {
             "inline": inline[0],

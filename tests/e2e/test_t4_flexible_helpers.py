@@ -2,7 +2,6 @@
 
 import math
 import re
-import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -15,6 +14,7 @@ from t4_flexible import (
     MAX_ALIGNMENT_RMSD_ANGSTROM,
     SERIES,
     SMILES,
+    STALL_REASON,
     TIMEOUT_REASON,
     bonds_of,
     build_fragment,
@@ -33,6 +33,7 @@ from t4_flexible import (
 
 from eta_rxncat.core import MolecularState, OptimizationResult, OptimizerIdentity
 from eta_rxncat.mapping import perceive_bonds
+from eta_rxncat.optimize import OptimizerStallError
 
 SIZES = {"ethyl": 24, "npropyl": 27, "nbutyl": 30}
 
@@ -141,15 +142,12 @@ def test_each_graft_fits_without_contacts_and_has_the_expected_bonds(r_group: st
 # --- The graft pre-relax guard (requirement 4) ------------------------------------------------
 
 
-class LoopingOptimizer:
-    """A stand-in minimizer that never returns: numpy linear algebra in a Python loop."""
+class StallingOptimizer:
+    """A stand-in minimizer that raises what the worker's watchdog raises on a stall."""
 
     def minimize(self, state: MolecularState, engine: Any, **kwargs: Any) -> OptimizationResult:
-        """Spin forever (no engine call), as the HF-13 stall does."""
-        a = np.random.default_rng(0).random((40, 40))
-        while True:
-            np.linalg.svd(a)
-            np.linalg.eigh(a @ a.T)
+        """Raise ``OptimizerStallError`` at once."""
+        raise OptimizerStallError("inactivity", 90.0, 90.5, {})
 
 
 class QuickOptimizer:
@@ -169,22 +167,20 @@ class QuickOptimizer:
         )
 
 
-def test_a_looping_pre_relax_becomes_graft_pre_relax_timeout() -> None:
-    """Requirement 4: a stub that loops, under a 1 s budget, is a recorded failure, not a hang."""
+def test_a_stalled_pre_relax_becomes_graft_pre_relax_stall() -> None:
+    """Requirement 4: a watchdog stall is a recorded failure, not a hang."""
     fixture = flex()
     product = graft_series(fixture, fixture.get("ethyl")).product
-    start = time.perf_counter()
-    result = guarded_graft_pre_relax(product, None, LoopingOptimizer(), fixture.core, 200, 1.0)  # type: ignore[arg-type]
-    assert result.failed_reason == TIMEOUT_REASON == "graft_pre_relax_timeout"
+    result = guarded_graft_pre_relax(product, None, StallingOptimizer(), fixture.core, 200)  # type: ignore[arg-type]
+    assert result.failed_reason == STALL_REASON == "graft_pre_relax_stall"
     assert result.start is None
-    assert 1.0 <= time.perf_counter() - start < 6.0
 
 
 def test_a_finishing_pre_relax_keeps_the_core_and_reports_its_numbers() -> None:
     """No timeout: the relaxed state carries the active core and the optimizer's counts."""
     fixture = flex()
     product = graft_series(fixture, fixture.get("ethyl")).product
-    result = guarded_graft_pre_relax(product, None, QuickOptimizer(), fixture.core, 200, 5.0)  # type: ignore[arg-type]
+    result = guarded_graft_pre_relax(product, None, QuickOptimizer(), fixture.core, 200)  # type: ignore[arg-type]
     assert result.failed_reason is None and result.start is not None
     assert list(result.start.active_atom_indices) == list(fixture.core)
     assert (result.n_steps, result.n_engine_calls, result.final_energy_hartree) == (3, 4, -1.0)

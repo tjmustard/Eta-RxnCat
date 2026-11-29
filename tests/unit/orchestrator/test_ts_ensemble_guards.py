@@ -8,6 +8,7 @@ from typing import Any
 
 import numpy as np
 import pytest
+from stall_stubs import StallingRelax
 from test_ts_ensemble import (
     CORE,
     FORMING,
@@ -24,27 +25,13 @@ from test_ts_ensemble import (
 )
 
 import eta_rxncat.orchestrator.ts_ensemble as module
-from eta_rxncat.core import MolecularState
 from eta_rxncat.mapping import perceive_bonds
 from eta_rxncat.orchestrator import run_ts_ensemble, run_ts_ensemble_detailed
-from eta_rxncat.orchestrator._deadline import PreRelaxTimeout
 from eta_rxncat.store import ArtifactStore
 
 __all__ = ["tag_engine"]  # the autouse fixture that routes xtb_subprocess to the tag engine
 
-TIMEOUT = "pre_relax_failed:PreRelaxTimeout"
-
-
-class StallingRelax(TagRelax):
-    """A minimizer whose ``pre_timeout`` calls raise the deadline signal at once."""
-
-    def minimize(self, state: MolecularState, engine: Any, **kwargs: Any) -> Any:
-        """Raise ``PreRelaxTimeout`` for a ``pre_timeout`` tag, else behave as ``TagRelax``."""
-        tag = self.script[self.calls] if self.calls < len(self.script) else "A"
-        if tag == "pre_timeout":
-            self.calls += 1
-            raise PreRelaxTimeout
-        return super().minimize(state, engine, **kwargs)
+STALL = "pre_relax_failed:OptimizerStallError"
 
 
 def run(path: Path, relax: TagRelax, *, seed_tag: str = "seed", **kwargs: Any) -> Any:
@@ -83,16 +70,16 @@ def test_another_face_fails_the_pathway_before_sampling(tmp_path: Path) -> None:
 
 # --- R6: the stall cap ---------------------------------------------------------------------------
 
-SCRIPT = ["B", "pre_timeout", "A", "pre_timeout", "B", "pre_timeout"]
+SCRIPT = ["B", "stall", "A", "stall", "B", "stall"]
 
 
-def test_the_cap_stops_sampling_after_two_timeouts(tmp_path: Path) -> None:
-    """US-016: two timeouts stop sampling; the members stay; the run says the cap was reached."""
+def test_the_cap_stops_sampling_after_two_stalls(tmp_path: Path) -> None:
+    """US-016: two stalls stop sampling; the members stay; the run says the cap was reached."""
     relax = StallingRelax(SCRIPT)
     result = run(tmp_path / "s.sqlite", relax, max_pre_relax_timeouts=2)
     assert result.stall_cap_reached_bool
     assert relax.calls == 4
-    assert reasons(result.ensemble) == {2: TIMEOUT, 4: TIMEOUT}
+    assert reasons(result.ensemble) == {2: STALL, 4: STALL}
     assert result.ensemble.failed_reason is None
     assert [m.index for m in result.ensemble.members] == [0, 1]
     assert [s.index for s in result.samples] == [0, 1, 2, 3, 4]  # up to where sampling stopped
@@ -105,18 +92,18 @@ def test_no_cap_samples_everything(tmp_path: Path) -> None:
     result = run(tmp_path / "s.sqlite", relax)
     assert not result.stall_cap_reached_bool
     assert relax.calls == OPTIONS.max_research
-    assert reasons(result.ensemble) == {2: TIMEOUT, 4: TIMEOUT, 6: TIMEOUT}
+    assert reasons(result.ensemble) == {2: STALL, 4: STALL, 6: STALL}
 
 
-def test_a_cached_run_reaches_the_same_cap(tmp_path: Path) -> None:
-    """The cap counts cached timeout rows, so a rerun is equal and free."""
+def test_a_rerun_retries_the_stalls_and_reaches_the_same_cap(tmp_path: Path) -> None:
+    """Stalls are not cached (R32): only the stalled samples run again."""
     path = tmp_path / "s.sqlite"
     first = run(path, StallingRelax(SCRIPT), max_pre_relax_timeouts=2)
-    relax = StallingRelax(SCRIPT)
+    relax = StallingRelax(["stall", "stall"])
     second = run(path, relax, max_pre_relax_timeouts=2)
-    assert relax.calls == 0 and second.stall_cap_reached_bool
-    assert second.ensemble == first.ensemble
-    assert second.total_pre_relax_wall_time_s == first.total_pre_relax_wall_time_s
+    assert relax.calls == 2 and second.stall_cap_reached_bool
+    assert reasons(second.ensemble) == reasons(first.ensemble)
+    assert [m.index for m in second.ensemble.members] == [0, 1]
 
 
 def test_a_cap_below_one_is_refused(tmp_path: Path) -> None:
@@ -142,7 +129,7 @@ def test_the_plain_entry_point_takes_the_guards(tmp_path: Path) -> None:
             max_pre_relax_timeouts=1,
             orientation_centers=(6,),
         )
-    assert reasons(ensemble) == {2: TIMEOUT}
+    assert reasons(ensemble) == {2: STALL}
 
 
 # --- R24: orientation ----------------------------------------------------------------------------

@@ -62,6 +62,7 @@ from eta_rxncat.optimize import (
     OptimizationFailedError,
     Optimizer,
     OptimizerInputError,
+    OptimizerStallError,
     capture_frames,
     constraints_text,
 )
@@ -369,7 +370,11 @@ class _Runner:
         frozen: Sequence[int] = (),
         dihedrals: Sequence[DihedralConstraint] = (),
     ) -> tuple[OptimizationResult | None, str | None, bool, str]:
-        """Return (result or None, failure reason or None, cache_hit, key) of one optimization."""
+        """Return (result or None, failure reason or None, cache_hit, key) of one optimization.
+
+        A stalled geomeTRIC worker gives ``optimizer_stall`` and writes no row, so a rerun
+        retries it (v0.8.0, R32). A dead worker propagates ``OptimizerWorkerDiedError``.
+        """
         text = constraints_text(frozen, dihedrals)
         key = build_stage_key(state, self.opt_stage(text), self.engine.identity)
         with self._timed("geometry_opt"):
@@ -387,6 +392,8 @@ class _Runner:
                         dihedral_constraints=dihedrals,
                         options=self.recipe.optimizer_options,
                     )
+                except OptimizerStallError:
+                    return None, "optimizer_stall", False, key.key
                 except (OptimizationFailedError, ScfConvergenceError) as exc:
                     reason = (
                         "optimization_failed"
@@ -547,10 +554,12 @@ def run_species(
 ) -> SpeciesResult:
     """Run every stage of one species and return its Boltzmann ensemble.
 
-    A conformer is dropped (with its reason) on ``OptimizationFailedError``,
-    ``ScfConvergenceError`` or a persistent imaginary mode after one push (``not_a_minimum``).
-    ``EngineUnavailableError``, ``EngineInputError``, ``EngineRuntimeError`` and
-    ``OptimizerInputError`` propagate.
+    A conformer is dropped (with its reason) on ``OptimizationFailedError``
+    (``optimization_failed``), ``ScfConvergenceError`` (``scf_convergence``), a stalled geomeTRIC
+    worker (``optimizer_stall``, not cached) or a persistent imaginary mode after one push
+    (``not_a_minimum``); the other reasons are ``energy_window``, ``duplicate_after_push`` and the
+    ``mirror_partner``.``EngineUnavailableError``, ``EngineInputError``, ``EngineRuntimeError``,
+    ``OptimizerInputError``, ``OptimizerWorkerDiedError`` and ``OptimizerWorkerError`` propagate.
 
     Args:
         spec: The species.
@@ -720,9 +729,9 @@ def _frequency_and_thermo(
         check_ground_state(thermo)
     except NotAMinimumError:
         pushed = _push(runner, spec, recipe, result, freq[1])
-        if pushed is None:
-            dropped.append((source_ids[0], "optimization_failed"))
-            runner.drop_frequency(key, "optimization_failed")
+        if isinstance(pushed, str):
+            dropped.append((source_ids[0], pushed))
+            runner.drop_frequency(key, pushed)
             return None
         result = pushed
         freq = runner.frequency(result.final_state)
@@ -755,16 +764,23 @@ def _push(
     recipe: Recipe,
     result: OptimizationResult,
     hessian: Any,
-) -> OptimizationResult | None:
-    """Optimize both displacements along the lowest imaginary mode; keep the lower energy."""
+) -> OptimizationResult | str:
+    """Optimize both displacements along the lowest imaginary mode; keep the lower energy.
+
+    Returns the conformer's drop reason instead if either optimization stalled
+    (``optimizer_stall``; which minimum is lower is then unknown) or both failed
+    (``optimization_failed``).
+    """
     plus, minus = _push_directions(result.final_state, hessian, recipe.analysis)
     candidates = []
     for displaced in (plus, minus):
-        pushed, _, _, _ = runner.optimize(displaced)
+        pushed, reason, _, _ = runner.optimize(displaced)
+        if reason == "optimizer_stall":
+            return reason
         if pushed is not None:
             candidates.append(pushed)
     if not candidates:
-        return None
+        return "optimization_failed"
     best = min(candidates, key=lambda r: r.final_energy_hartree)
     runner.metrics.recovery_steps["imag_mode_push"] += 1
     return best.model_copy(

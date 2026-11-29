@@ -10,10 +10,10 @@ intent: "Make the geomeTRIC worker the default, map stalls and worker deaths ont
 depends_on: [OPR.0.8.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_selectivity
 parent: null
-hacf_touches: [src/eta_rxncat/optimize/geometric_impl.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/_deadline.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/species.py, "tests/unit/orchestrator/**", "tests/unit/optimize/**", CHANGELOG.md, spec/compiled/architecture.yml]
+hacf_touches: [src/eta_rxncat/optimize/geometric_impl.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/_deadline.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/species.py, "tests/unit/orchestrator/**", "tests/unit/optimize/**", CHANGELOG.md, spec/compiled/architecture.yml, tests/e2e/t4_flexible.py, tests/e2e/test_t4_flexible_helpers.py, tests/e2e/test_t4_flexible.py]
 hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest]]
 lore_refs: []
 hacf_legacy_source: null
@@ -149,12 +149,12 @@ exists, it adds one and states it.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index.
-- [ ] Default flip; `_PreRelax` changes; fallback mapping; species mapping.
-- [ ] `_deadline.py` reduction; deprecation of `pre_relax_budget_s`; docstrings.
-- [ ] Tests (fake stalling child, old-row replay, cap counting, R41 cases); rewrite or remove the
+- [x] Index.
+- [x] Default flip; `_PreRelax` changes; fallback mapping; species mapping.
+- [x] `_deadline.py` reduction; deprecation of `pre_relax_budget_s`; docstrings.
+- [x] Tests (fake stalling child, old-row replay, cap counting, R41 cases); rewrite or remove the
   deadline tests with reasons.
-- [ ] CHANGELOG `[Unreleased]` R56 entry; the provenance test.
+- [x] CHANGELOG `[Unreleased]` R56 entry; the provenance test.
 - [ ] Required checks; Tier X run (host check as its own call first); commit; updater once.
 
 ## 4. The Negative Space (Constraints)
