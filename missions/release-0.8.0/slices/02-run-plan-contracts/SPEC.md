@@ -10,7 +10,7 @@ intent: "Add the RunPlan, binding, cycle, task and SchedulerRun contracts to cor
 depends_on: [OPR.0.8.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_core
 parent: null
 hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/core/__init__.py, "tests/unit/core/test_run_plan_models*.py", spec/compiled/architecture.yml]
