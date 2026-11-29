@@ -48,8 +48,12 @@ ENGINES = [
 ]
 PLAN_ENGINE = {"xtb": "gfn2", "uma": "uma"}
 KILL_AFTER_PRE_RELAX_ROWS = 4
-"""Kill inside the fifth pre-relaxation of the first ensemble: a geomeTRIC child is mid-job."""
+"""Kill inside the fifth pre-relaxation of the first ensemble: a geomeTRIC child is mid-job.
+
+``v080.KILL_AT_JOB_CALL`` picks the evaluation of that job the kill lands on."""
 CHILD_TIMEOUT_S = 3500.0
+KILL_RUN = "kill_resume_mid_job.xtb"
+"""The run name: its state, scratch and candidate directories."""
 
 
 def _rmsd(a: list[list[float]], b: list[list[float]], keep: list[int]) -> float:
@@ -167,7 +171,7 @@ def test_kill_resume() -> None:
     baseline = SchedulerRun.model_validate_json(baseline_path.read_bytes())
     baseline_calls = json.loads(facts_path.read_text(encoding="utf-8"))["engine_calls_hooked"]
     plan_path = plans.E2E8 / "t4_endo_exo_unmapped.gfn2.plan.yaml"
-    work = state / "kill"
+    work = state / KILL_RUN
     assert not work.exists(), f"{work} exists: the kill-and-resume run needs a fresh store"
     tmp, killed_out, resumed_out = work / "tmp", work / "killed", work / "resumed"
     for path in (tmp, killed_out, resumed_out):
@@ -175,9 +179,9 @@ def test_kill_resume() -> None:
     store = work / "store.sqlite"
     marker = uuid.uuid4().hex
     env = {**os.environ, "TMPDIR": str(tmp), v080.MARKER_VARIABLE: marker}
-    out = v080.candidate_dir("kill_resume.xtb")
+    out = v080.candidate_dir(KILL_RUN)
     started = time.monotonic()
-    with v080.scratch_cwd("kill_resume.xtb") as cwd:
+    with v080.scratch_cwd(KILL_RUN) as cwd:
         killed = subprocess.run(
             v080.child_argv(plan_path, store, KILL_AFTER_PRE_RELAX_ROWS, killed_out),
             env=env,
@@ -215,7 +219,7 @@ def test_kill_resume() -> None:
     calls_killed = len((killed_out / "calls").read_text().splitlines())
     calls_resumed = len((resumed_out / "calls").read_text().splitlines())
     extra = calls_killed + calls_resumed - baseline_calls
-    interrupted = next(t for t in record.tasks if t.engine_calls)
+    interrupted = v080.interrupted_task(baseline, record)
     interrupted_calls = next(
         t.engine_calls for t in baseline.tasks if t.task_id == interrupted.task_id
     )
@@ -255,6 +259,6 @@ def test_kill_resume() -> None:
     v080.dump_json(out / "proof.json", proof)
     print(f"\nkill_resume: {json.dumps(proof, sort_keys=True)}")
     assert projection == expected, "the resumed projection differs"
-    assert 0 <= extra <= interrupted_calls
+    assert 0 < extra <= interrupted_calls, "the job in progress must have repeated calls"
     assert [d for d in dirs_after if f"-{kill['pid']}-" in d] == []
     assert Path(store).is_file()

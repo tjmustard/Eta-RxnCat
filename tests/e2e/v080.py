@@ -43,7 +43,7 @@ from acceptance_record_v060 import (
 from e2e_env import REPO
 from v070 import STALL_REASONS, TIMEOUT_REASONS, stored_row
 
-from eta_rxncat.core import MolecularState, RunPlan, SchedulerRun
+from eta_rxncat.core import MolecularState, RunPlan, SchedulerRun, TaskOutcome
 from eta_rxncat.engines import Engine
 from eta_rxncat.optimize.errors import OptimizerStallError
 from eta_rxncat.optimize.worker_client import WorkerClient, source_root
@@ -63,6 +63,8 @@ STALL_REASON = "pre_relax_failed:OptimizerStallError"
 KILL_SLACK_S = 5.0
 """A stalled child is killed within its budget plus this (mission G6)."""
 PRE_RELAX_KIND = "constrained_preopt"
+KILL_AT_JOB_CALL = 5
+"""The kill lands on this evaluation of the worker job in progress (four have returned)."""
 WORKER_MODULE = "eta_rxncat._geometric_worker"
 MARKER_VARIABLE = "ETA_V080_MARKER"
 
@@ -780,13 +782,32 @@ def worker_dirs(tmpdir: Path, pid: int) -> list[str]:
     return sorted(p.name for p in tmpdir.glob(f"eta-geometric-worker-{pid}-*"))
 
 
+def interrupted_task(baseline: SchedulerRun, resumed: SchedulerRun) -> TaskOutcome:
+    """The task whose geomeTRIC job the kill stopped, as the resume shows it.
+
+    The kill lands inside a worker job, so it is a ``constrained_preopt`` or ``geometry_opt``
+    task, and it is the one such task the resume finished in part: more than no calls and fewer
+    than the uninterrupted run's. (Record order is not execution order, and the TS runner's
+    other stage tasks of that unit are also partly done.)
+    """
+    before = {t.task_id: t.engine_calls for t in baseline.tasks}
+    partial = [
+        t
+        for t in resumed.tasks
+        if t.stage_kind in (PRE_RELAX_KIND, "geometry_opt")
+        and 0 < t.engine_calls < before[t.task_id]
+    ]
+    assert len(partial) == 1, [t.task_id for t in partial]
+    return partial[0]
+
+
 def child_main() -> None:
     """Run a plan in this process: ``<plan> <store> <kill after pre-relax rows|0> <out dir>``.
 
     It appends one line to ``calls`` per engine evaluation that returned. With a kill count ``K``,
-    on entering the first evaluation a geomeTRIC child waits for, once the store holds ``K``
-    pre-relaxation rows, it writes ``kill.json`` and SIGKILLs itself. A run that ends writes
-    ``record.json``.
+    once the store holds ``K`` pre-relaxation rows, on entering the ``KILL_AT_JOB_CALL``-th
+    evaluation a geomeTRIC child waits for (so some of that job's calls must be repeated) it
+    writes ``kill.json`` and SIGKILLs itself. A run that ends writes ``record.json``.
     """
     from eta_rxncat.orchestrator.run_plan import load_run_plan
 
@@ -794,12 +815,15 @@ def child_main() -> None:
     kill_rows, out = int(kill_text), Path(out_text)
     original = Engine.evaluate
     done = [0]
+    job_calls = [0]
     log = (out / "calls").open("a", encoding="ascii")
 
     def counting(self: Engine, state: MolecularState, **kwargs: Any) -> Any:
         if kill_rows and _in_worker_job():
             counts = row_counts(store)
             if counts.get(PRE_RELAX_KIND, 0) >= kill_rows:
+                job_calls[0] += 1
+            if job_calls[0] == KILL_AT_JOB_CALL:
                 me = os.getpid()
                 children = [
                     {"pid": pid, "cmdline": _cmdline(pid)}

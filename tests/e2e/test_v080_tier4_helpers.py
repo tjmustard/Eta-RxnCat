@@ -241,6 +241,22 @@ def test_in_worker_job_is_false_outside_a_worker_run() -> None:
     assert v080._in_worker_job() is False
 
 
+def test_the_interrupted_task_is_the_partly_done_worker_job_task() -> None:
+    """Not the first task in record order, nor a partly done ``ts_opt`` of the same unit."""
+
+    def record(*calls: tuple[str, str, int]) -> Any:
+        tasks = [SimpleNamespace(task_id=i, stage_kind=k, engine_calls=n) for i, k, n in calls]
+        return SimpleNamespace(tasks=tasks)
+
+    before = record(
+        ("a", "ts_opt", 28), ("b", "constrained_preopt", 302), ("c", "geometry_opt", 29)
+    )
+    after = record(("a", "ts_opt", 12), ("b", "constrained_preopt", 240), ("c", "geometry_opt", 29))
+    assert v080.interrupted_task(before, after).task_id == "b"
+    with pytest.raises(AssertionError):
+        v080.interrupted_task(before, before)
+
+
 # --- The unit runner, dry: the offline toy plan on the fake engine ------------------------------
 
 
