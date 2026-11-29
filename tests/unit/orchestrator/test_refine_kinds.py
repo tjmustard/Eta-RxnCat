@@ -154,11 +154,45 @@ def test_ts_refine_never_sums_two_members_of_one_shape(tmp_path: Path) -> None:
         copy = member.model_copy(update={"index": 9, "G_hartree": member.G_hartree + 1e-6})
         run = outcome_run(store, previous)
         merged, merges, flagged = _merge_shapes(
-            previous.ensemble, [(member, run, "a"), (copy, run, "b")]
+            previous.ensemble,
+            [(member, run, "a"), (copy, run, "b")],
+            perceive_bonds(SEED_STATE),
         )
     assert [m.index for m in merged] == [member.index]
     assert [(m.kept_index, m.merged_index) for m in merges] == [(member.index, 9)]
     assert flagged == []
+
+
+def test_ts_refine_merges_on_the_seed_graph_automorphisms(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADR-0044: two H of a CH2 swapped are one shape, though the refined graph unbonds one."""
+    seed_bonds = perceive_bonds(SEED_STATE)
+    carbon, h1, h2 = 6, 14, 15  # a CH2 away from both forming bonds
+    assert {(carbon, h1), (carbon, h2)} <= set(seed_bonds)
+    stretched = test_ts_ensemble.saddle_coordinates("A")
+    stretched[h1] = stretched[carbon] + 2.5 * (stretched[h1] - stretched[carbon])
+    order = np.arange(N_ATOMS)
+    order[[h1, h2]] = order[[h2, h1]]
+
+    with ArtifactStore(tmp_path / "s.sqlite") as store:
+        previous = previous_level(store, ["B"])
+        assert previous.ensemble is not None
+        kept, merged = (m.index for m in previous.ensemble.members)
+        monkeypatch.setattr(
+            test_ts_ensemble,
+            "saddle_coordinates",
+            lambda tag: stretched[order].copy() if tag == "B" else stretched.copy(),
+        )
+        outcome = refine_ts_ensemble(previous, job(), store, only_lowest_bool=False)
+        assert outcome.failed_reason is None and outcome.ensemble is not None
+        assert outcome.geometry is not None
+        for member in previous.ensemble.members:  # both refined geometries perceive another graph
+            _, final = _member_rows(outcome.geometry, member, store)
+            assert sorted(perceive_bonds(final)) != sorted(seed_bonds)
+    assert [m.index for m in outcome.ensemble.members] == [kept]
+    assert [(m.kept_index, m.merged_index) for m in outcome.ensemble.merges] == [(kept, merged)]
+    assert outcome.ensemble.merges[0].rmsd_angstrom == pytest.approx(0.0, abs=1e-6)
 
 
 def outcome_run(store: ArtifactStore, previous: LevelGeometry) -> Any:

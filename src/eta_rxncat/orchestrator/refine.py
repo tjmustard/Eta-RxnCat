@@ -609,7 +609,8 @@ def refine_ts_ensemble(
             pre_relax_wall_time_s=None,
         )
         results.append((refined, run, sample.source))
-    members, merges, flagged = _merge_shapes(source, results)
+    assert bonds is not None  # an ensemble that was not failed has a member to refine
+    members, merges, flagged = _merge_shapes(source, results, bonds)
     ensemble = _summed(source, job, members, merges=merges, flagged=flagged)
     return RefinementOutcome(
         g_hartree=ensemble.G_pathway_hartree,
@@ -620,17 +621,20 @@ def refine_ts_ensemble(
 
 
 def _merge_shapes(
-    source: TSEnsemble, results: Sequence[tuple[TSEnsembleMember, TSRunResult, str]]
+    source: TSEnsemble,
+    results: Sequence[tuple[TSEnsembleMember, TSRunResult, str]],
+    bonds: Sequence[tuple[int, int]],
 ) -> tuple[list[TSEnsembleMember], list[TSEnsembleMerge], list[TSEnsembleMerge]]:
-    """ADR-0044: never sum two members that share a shape; keep the lower G and record it."""
+    """ADR-0044: never sum two members that share a shape; keep the lower G and record it.
+
+    Atoms are matched under the automorphisms of ``bonds``, the seed's perceived graph.
+    """
     if len(results) < 2:
         return [m for m, _, _ in results], [], []
     options = source.options
     assert results[0][1].record is not None
     first = results[0][1].record.state
-    perms = _automorphism_permutations(
-        first.symbols, perceive_bonds(first), options.max_automorphisms
-    )
+    perms = _automorphism_permutations(first.symbols, bonds, options.max_automorphisms)
     everything = np.arange(len(first.symbols), dtype=np.intp)
     kept: list[tuple[TSEnsembleMember, np.ndarray]] = []
     merges: list[TSEnsembleMerge] = []
