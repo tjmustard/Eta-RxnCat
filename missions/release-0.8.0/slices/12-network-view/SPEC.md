@@ -2,7 +2,7 @@
 id: OPR.0.8.0.12
 slice: 12-network-view
 mission: release-0.8.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
@@ -10,7 +10,7 @@ intent: "Draw the reaction network and energetic-span cycles in the review bundl
 depends_on: [OPR.0.8.0.11]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_review
 parent: null
 hacf_touches: ["src/eta_rxncat/review/assets/**", src/eta_rxncat/review/bundle.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/run_data.py, "src/eta_rxncat/review/schema/**", "tests/unit/review/**", pyproject.toml, spec/compiled/architecture.yml]

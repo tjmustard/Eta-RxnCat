@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: eta_rxncat_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -73,8 +73,8 @@ nodes:
   provenance:
     last_slice: OPR.0.8.0.12
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
   spec_refs:
   - OPR.0.2.0.11
@@ -84,7 +84,7 @@ nodes:
   - OPR.0.3.0.6
 - id: eta_rxncat_core
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/core/**
   - tests/unit/core/**
@@ -126,15 +126,15 @@ nodes:
   provenance:
     last_slice: OPR.0.8.0.12
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
   spec_refs:
   - OPR.0.2.0.3
   - OPR.0.3.0.2
 - id: eta_rxncat_store
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/store/**
   - tests/unit/store/**
@@ -184,14 +184,14 @@ nodes:
   provenance:
     last_slice: OPR.0.8.0.12
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
   spec_refs:
   - OPR.0.1.0.9
 - id: eta_rxncat_hw_probe
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/utils/**
   - tests/unit/utils/**
@@ -235,12 +235,12 @@ nodes:
   provenance:
     last_slice: OPR.0.8.0.12
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
 - id: eta_rxncat_cli
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/cli.py
   - src/eta_rxncat/__main__.py
@@ -296,12 +296,12 @@ nodes:
   provenance:
     last_slice: OPR.0.8.0.12
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
-    summary: patched inputs, outputs, edges.depends_on, edges.implements, edges.member_of
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
+    summary: reviewed; nothing patched
 - id: eta_rxncat_engines
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/engines/**
   - tests/unit/engines/**
@@ -360,12 +360,12 @@ nodes:
   provenance:
     last_slice: OPR.0.8.0.12
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
 - id: eta_rxncat_thermo
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/thermo/__init__.py
   files:
   - src/eta_rxncat/thermo/**
@@ -418,12 +418,12 @@ nodes:
   provenance:
     last_slice: OPR.0.8.0.12
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
 - id: eta_rxncat_optimize
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/optimize/base.py
   files:
   - src/eta_rxncat/optimize/**
@@ -469,14 +469,14 @@ nodes:
   spec_refs:
   - OPR.0.3.0.4
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.8.0.12
 - id: eta_rxncat_conformers
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/conformers/generate.py
   files:
   - src/eta_rxncat/conformers/**
@@ -535,14 +535,14 @@ nodes:
   spec_refs:
   - OPR.0.3.0.5
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.8.0.12
 - id: eta_rxncat_species_runner
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/orchestrator/species.py
   files:
   - src/eta_rxncat/orchestrator/species.py
@@ -636,14 +636,14 @@ nodes:
   - OPR.0.3.0.9
   - OPR.0.3.0.10
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.8.0.12
 - id: eta_rxncat_mapping
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/mapping/__init__.py
   files:
   - src/eta_rxncat/mapping/**
@@ -702,14 +702,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.8.0.12
 - id: eta_rxncat_selectivity
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/orchestrator/selectivity.py
   files:
   - src/eta_rxncat/orchestrator/__init__.py
@@ -791,14 +791,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.8.0.12
 - id: eta_rxncat_enumerator
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/mapping/enumerator.py
   - tests/unit/mapping/test_enumerator*.py
@@ -839,14 +839,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.8.0.12
 - id: eta_rxncat_review
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/review/**
   - tests/unit/review/**
@@ -860,21 +860,21 @@ nodes:
     SelectivityResult; gates). RunData v1 strict (schema_version 1, extra=forbid,
     no inf/nan, units in keys): provenance, species, frequencies, trajectories (missing
     may carry missing_reason), candidates, gates, optional network/cycles/run_summary
-    (omitted when None; CycleResult.state_keys = plan state order, omitted when None);
-    refs validated. read_run_data lenient then strict; > 1 raises UnsupportedRunDataVersion.
-    Schema = model_json_schema(), drift test. export.py: export_run_data(record, store,
-    *, trajectory_byte_budget) reads rows by key, no engine; modes and TSIdentity
-    from stored Hessians; one decimation stride (ExportBudgetError). Dispositions,
-    omitted when empty. Canonical sorted, rounded, HTML-safe JSON; inf ratio "Infinity".
-    export_scheduler_run(run, plan, store): refuses plan_sha256 mismatch; one run
-    per TS node and level, merged units; clashing species ids qualified @node[.template.component];
-    pruning codes by gap > threshold; ddG gap on energy-level units only; cache_hits
-    a lower bound. bundle.py: write_review_bundle refuses file/non-empty dir: index.html
-    (CSP, JS-free summary, network/cycle tables when present, embedded data), run_data.json,
-    sha-pinned assets (3Dmol 2.5.5; Cytoscape 3.35.0 only with a network), MANIFEST.sha256;
-    TRAJECTORY_BYTE_BUDGET 10e6. eta-view.js (window.EtaView): refuses schema_version
-    != 1; molecule, mode, trajectory, energy, candidate and network (preset ring/tier
-    layout, eta-node event) components; text nodes only.
+    (omitted when None; CycleResult.state_keys = plan state order via energetic_span._state_keys,
+    omitted when None); refs validated. read_run_data lenient then strict; > 1 raises
+    UnsupportedRunDataVersion. Schema = model_json_schema(), drift test. export.py:
+    export_run_data(record, store, *, trajectory_byte_budget) reads rows by key, no
+    engine; modes and TSIdentity from stored Hessians; one decimation stride (ExportBudgetError).
+    Dispositions, omitted when empty. Canonical sorted, rounded, HTML-safe JSON; inf
+    ratio "Infinity". export_scheduler_run(run, plan, store): refuses plan_sha256
+    mismatch; one run per TS node and level, merged units; clashing species ids qualified
+    @node[.template.component]; pruning codes by gap > threshold; ddG gap on energy-level
+    units only; cache_hits a lower bound. bundle.py: write_review_bundle refuses file/non-empty
+    dir: index.html (CSP, JS-free summary, network/cycle tables when present, embedded
+    data), run_data.json, sha-pinned assets (3Dmol 2.5.5; Cytoscape 3.35.0 only with
+    a network), MANIFEST.sha256; TRAJECTORY_BYTE_BUDGET 10e6. eta-view.js (window.EtaView):
+    refuses schema_version != 1; molecule, mode, trajectory, energy, candidate and
+    network (preset ring/tier layout, eta-node event) components; text nodes only.
   inputs:
   - data_type: run_record_models
     source_id: eta_rxncat_core
@@ -884,6 +884,8 @@ nodes:
     source_id: eta_rxncat_store
   - data_type: bind_plan_and_canonical_plan_json
     source_id: eta_rxncat_scheduler
+  - data_type: cycle_state_key_rule
+    source_id: eta_rxncat_energetic_span
   outputs:
   - data_type: run_data_v1_json_and_schema
     external: review_bundle_reader
@@ -895,17 +897,18 @@ nodes:
     - eta_rxncat_thermo
     - eta_rxncat_store
     - eta_rxncat_scheduler
+    - eta_rxncat_energetic_span
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-11-29T17:22:48+00:00'
+    reviewed_at: '2026-11-29T17:33:17+00:00'
     reviewed_by: audit:OPR.0.8.0.12
-    summary: patched description
+    summary: patched description, inputs, edges.depends_on
   provenance:
     last_slice: OPR.0.8.0.12
 - id: eta_rxncat_integration
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - tests/integration/**
   description: >-
@@ -950,12 +953,12 @@ nodes:
   provenance:
     last_slice: OPR.0.8.0.12
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
 - id: eta_rxncat_energetic_span
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/energetic_span.py
   - tests/unit/orchestrator/test_energetic_span*.py
@@ -993,12 +996,12 @@ nodes:
   provenance:
     last_slice: OPR.0.8.0.12
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
 - id: eta_rxncat_scheduler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/scheduler.py
   - src/eta_rxncat/orchestrator/run_plan.py
@@ -1089,6 +1092,6 @@ nodes:
   provenance:
     last_slice: OPR.0.8.0.12
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
+    reviewed_at: '2026-11-29T17:33:17+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
     summary: reviewed; nothing patched
