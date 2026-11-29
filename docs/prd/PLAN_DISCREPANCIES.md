@@ -61,3 +61,11 @@ Distinct differing copies: 1. Hunks: 14.
 - v0.8.0 keeps general fallback.
 - The review bundle and run-data JSON are TJ additions (rows `…4331bdd0`, `…a8e19bbe`), with the
   plan's item 18 re-placed by placement A (PROPOSED ADR).
+
+## Plan-vs-code (v0.8.0)
+
+- The "priority-ordered DAG scheduler" is a serial task DAG (R2, R7).
+- "Stage-decomposed crash recovery" is store-as-checkpoint plus the lock, proven by kill-and-resume.
+- "Multi-stage refinement" includes the DFT TS refinement of TS1a_n (Q-B3 C).
+- The "sum-over-states analyzer" is the transcribed TOF expression plus X_TOF.
+- The out-of-process optimizer and the network view are TJ additions (Q-B1, Q-B4; placement A).
