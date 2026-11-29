@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/14-execute.md - qa PASS: Tier 4 GFN2 and UMA equal TJ's promoted v0.6.0 results (G10 pass x4); GFN2 SIGKILL resume byte-equal (G4); HF-13 13/13 commands complete, 0 timeouts, 2 stalls killed in budget (G11)
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
