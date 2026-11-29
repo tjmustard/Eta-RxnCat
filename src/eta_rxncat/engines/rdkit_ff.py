@@ -17,7 +17,7 @@ from collections import Counter
 from typing import Any, ClassVar
 
 from eta_rxncat.core import EngineIdentity, MolecularState, StageConfig
-from eta_rxncat.engines.base import Engine, RawResult
+from eta_rxncat.engines.base import Engine, EngineKeying, RawResult
 from eta_rxncat.engines.errors import EngineInputError
 from eta_rxncat.engines.fd import fd_hessian
 from eta_rxncat.engines.identity import library_version
@@ -52,14 +52,26 @@ class RDKitFFEngine(Engine):
                 ``fd_step_bohr``, an unknown option or a runtime argument.
         """
         super().__init__(stage, **runtime)
-        if self.stage.method not in METHODS:
+        self._step_bohr = self._check_stage(self.stage, stage.method)
+
+    @classmethod
+    def _check_stage(cls, resolved: StageConfig, given_method: str) -> float:
+        """Check the method and FD step of a resolved stage; return the step."""
+        if resolved.method not in METHODS:
             raise EngineInputError(
-                f"rdkit_ff: method {stage.method!r} is not one of {list(METHODS)}"
+                f"rdkit_ff: method {given_method!r} is not one of {list(METHODS)}"
             )
-        step = self.stage.options["fd_step_bohr"]
+        step = resolved.options["fd_step_bohr"]
         if not isinstance(step, float) or not step > 0:
             raise EngineInputError(f"rdkit_ff: option 'fd_step_bohr' must be > 0, not {step!r}")
-        self._step_bohr = step
+        return step
+
+    @classmethod
+    def keying(cls, stage: StageConfig, **runtime: Any) -> EngineKeying:
+        """As ``Engine.keying``: the resolved stage and the installed RDKit version."""
+        resolved = cls._base_stage(stage, runtime)
+        cls._check_stage(resolved, stage.method)
+        return EngineKeying(resolved, cls._identity())
 
     @classmethod
     def normalise_stage(cls, stage: StageConfig) -> StageConfig:
@@ -74,6 +86,10 @@ class RDKitFFEngine(Engine):
     @property
     def identity(self) -> EngineIdentity:
         """``rdkit_ff`` at the installed RDKit version; no model weights."""
+        return self._identity()
+
+    @classmethod
+    def _identity(cls) -> EngineIdentity:
         return EngineIdentity(name="rdkit_ff", version=library_version("rdkit"), model=None)
 
     def _refuse(self, state: MolecularState, why: str) -> EngineInputError:

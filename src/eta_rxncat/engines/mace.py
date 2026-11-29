@@ -21,7 +21,7 @@ from typing import Any, ClassVar, Final
 
 from eta_rxncat.core import Device, EngineIdentity, MolecularState, StageConfig
 from eta_rxncat.core.elements import ATOMIC_NUMBERS
-from eta_rxncat.engines.base import Engine, RawResult
+from eta_rxncat.engines.base import Engine, EngineKeying, RawResult
 from eta_rxncat.engines.errors import EngineInputError, EngineRuntimeError, EngineUnavailableError
 from eta_rxncat.engines.fd import fd_hessian
 from eta_rxncat.engines.identity import library_version, sha256_file
@@ -108,11 +108,22 @@ class MACEEngine(Engine):
                 missing, or ``device="cuda"`` without CUDA.
         """
         super().__init__(stage, **runtime)
-        if self.stage.method != MODEL_NAME:
-            raise EngineInputError(f"mace: method {stage.method!r} is not {MODEL_NAME!r}")
-        if self.stage.solvation.model != "none":
+        path, digest, step = self._check_request(self.stage, stage.method, model_path, device)
+        self.model_path = path
+        self._digest = digest
+        self._step_bohr = step
+        self.model, self.device = self._load_model(path, device)
+
+    @classmethod
+    def _check_request(
+        cls, resolved: StageConfig, given_method: str, model_path: str | Path | None, device: str
+    ) -> tuple[Path, str, float]:
+        """Check the stage and device, then hash the weights; return (path, sha256, FD step)."""
+        if resolved.method != MODEL_NAME:
+            raise EngineInputError(f"mace: method {given_method!r} is not {MODEL_NAME!r}")
+        if resolved.solvation.model != "none":
             raise EngineInputError("mace: MACE-MP-0 has no implicit solvation")
-        step = self.stage.options["fd_step_bohr"]
+        step = resolved.options["fd_step_bohr"]
         if not isinstance(step, float) or not step > 0 or not math.isfinite(step):
             raise EngineInputError(f"mace: option 'fd_step_bohr' must be > 0, not {step!r}")
         if device not in ("auto", "cpu", "cuda"):
@@ -128,10 +139,21 @@ class MACEEngine(Engine):
                 f"mace: {path} has sha256 {digest}, not the pinned "
                 f"{EXPECTED_SHA256[MODEL_NAME]} for {MODEL_NAME}; refusing to load it"
             )
-        self.model_path = path
-        self._digest = digest
-        self._step_bohr = step
-        self.model, self.device = self._load_model(path, device)
+        return path, digest, step
+
+    @classmethod
+    def keying(
+        cls,
+        stage: StageConfig,
+        *,
+        model_path: str | Path | None = None,
+        device: str = "auto",
+        **runtime: Any,
+    ) -> EngineKeying:
+        """As ``Engine.keying``: the same checks and pinned hash, without ``torch.load``."""
+        resolved = cls._base_stage(stage, runtime)
+        _, digest, _ = cls._check_request(resolved, stage.method, model_path, device)
+        return EngineKeying(resolved, cls._identity(digest))
 
     def _load_model(self, path: Path, device: str) -> tuple[Any, str]:
         """Load the (already sha-verified) model with torch, in float64, on the device.
@@ -162,10 +184,14 @@ class MACEEngine(Engine):
     @property
     def identity(self) -> EngineIdentity:
         """``mace`` at the installed mace-torch version, model ``mace-mp-0-medium@sha256:<hex>``."""
+        return self._identity(self._digest)
+
+    @classmethod
+    def _identity(cls, digest: str) -> EngineIdentity:
         return EngineIdentity(
             name="mace",
             version=library_version("mace-torch"),
-            model=f"{MODEL_NAME}@sha256:{self._digest}",
+            model=f"{MODEL_NAME}@sha256:{digest}",
         )
 
     def _refuse(self, state: MolecularState) -> None:
