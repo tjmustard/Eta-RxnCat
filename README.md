@@ -511,6 +511,129 @@ Eta-RxnCat is a clean-room rewrite inspired by:
   Discovery Through Automation.* Ph.D. dissertation, Chemistry, Oregon State University, 2015.
   [ScholarsArchive@OSU](https://ir.library.oregonstate.edu/concern/graduate_thesis_or_dissertations/xp68kn058).
 
+### References
+
+The papers behind the methods, parameters and test oracles Eta-RxnCat uses, each with a line on
+what it is used for. A detail not yet confirmed from the repository or the paper itself is marked
+`(to check)`.
+
+#### Core model
+
+- Mustard, T. J. L.; Wender, P. A.; Cheong, P. H.-Y. Title (to check). *ACS Catal.* **2015**, *5*,
+  1758–1763. DOI: [`10.1021/cs501828e`](https://doi.org/10.1021/cs501828e). Used for: the
+  conserved-core transition-state model the mapper builds on.
+
+#### Methods and engines
+
+- GFN2-xTB. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the default
+  tight-binding method of the `xtb_subprocess` engine, its recipes and its fixtures.
+- xtb program package (its version banner names S. Grimme). Authors, title, journal, year,
+  volume, pages and DOI (to check). Used for: the xtb 6.8.0 binary the engine runs.
+- ALPB implicit solvation. Authors, title, journal, year, volume, pages and DOI (to check). Used
+  for: solvation in the `xtb_subprocess` engine.
+- MACE architecture. Authors, title, journal, year, volume, pages and DOI (to check). Used for:
+  the model code behind the `mace` engine.
+- MACE-MP-0 foundation model. Authors, title, journal, year, volume, pages and DOI (to check).
+  Used for: the pinned medium model of the `mace` engine.
+- UMA models. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the `uma-s-1p2p1` model of the `uma_direct` engine.
+- OMol25 dataset. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the
+  `omol` task of the UMA engine and the training data of the eSEN OMol25 model.
+- eSEN. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the
+  `esen_omol25` engine's model architecture.
+- PySCF. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the CPU DFT and
+  Hartree–Fock backend of the `pyscf_gpu_cpu` engine.
+- GPU4PySCF. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the CUDA
+  backend of the `pyscf_gpu_cpu` engine.
+- M06-2X density functional. Authors, title, journal, year, volume, pages and DOI (to check). Used
+  for: the level of theory of the literature transition-state structures and the PySCF check of
+  them.
+- 6-31G(d) and 6-31G(d,p) basis sets. Authors, titles, journals, years, volumes, pages and DOIs
+  (to check). Used for: the literature reference level and the B3LYP reference geometries.
+- def2 basis sets, effective core potentials and fitting bases. Authors, titles, journals, years,
+  volumes, pages and DOIs (to check). Used for: the engine's def2 ECP rule and density fitting,
+  and the ωB97M-V/def2-TZVPD reference single points.
+- ddCOSMO solvation. Authors, title, journal, year, volume, pages and DOI (to check). Used for:
+  implicit solvation in the PySCF engine.
+- C-PCM and IEF-PCM solvation. Authors, titles, journals, years, volumes, pages and DOIs
+  (to check). Used for: implicit solvation in the PySCF engine.
+- Minnesota Solvent Descriptor Database, <https://comp.chem.umn.edu/solvation/mnsddb.pdf>.
+  Authors, title, year and DOI (to check). Used for: the solvent dielectric constants of the PySCF
+  engine.
+- UFF force field. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the
+  `rdkit_ff` engine.
+- MMFF94 force field. Authors, title, journal, year, volume, pages and DOI (to check). Used for:
+  the `rdkit_ff` engine.
+- 3Dmol.js viewer. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the
+  molecular views of the offline review bundle.
+
+#### Optimisation and transition-state search
+
+- geomeTRIC and its TRIC coordinates. Authors, title, journal, year, volume, pages and DOI
+  (to check). Used for: ground-state optimisation, constrained
+  pre-relaxation and the transition-state cross-check.
+- Banerjee, Adams, Simons and Shepard (initials to check). Title (to check). *J. Phys. Chem.*
+  **1985**, *89*, 52. Pages after 52 and DOI (to check). Used for: the partitioned rational-function
+  optimisation of the P-RFO transition-state search.
+- Baker (initials to check). Title (to check). *J. Comput. Chem.* **1986**, *7*, 385. Pages after
+  385 and DOI (to check). Used for: the P-RFO step and mode following.
+- Bofill (initials to check). Title (to check). *J. Comput. Chem.* **1994**, *15*, 1. Pages after
+  1 and DOI (to check). Used for: the Hessian update between exact refreshes.
+
+#### Conformers and alignment
+
+- ETKDG and ETKDGv3 conformer embedding. Authors, titles, journals, years, volumes, pages and DOIs
+  (to check). Used for: conformer search and transition-state sampling through RDKit.
+- Horn (initials to check). Title (to check). *J. Opt. Soc. Am. A* **1987**, *4*, 629. Pages after
+  629 and DOI (to check). Used for: the quaternion superposition of the conserved-core mapper.
+- Kabsch superposition. Authors, title, journal, year, volume, pages and DOI (to check). Used for:
+  RMSD fits in conformer deduplication and transition-state sampling.
+
+#### Thermochemistry
+
+- Grimme (initials to check). Title (to check). *Chem. Eur. J.* **2012**, *18*, 9955. Pages after
+  9955 and DOI (to check). Used for: the quasi-RRHO vibrational entropy.
+- Eckart frame conditions. Authors, title, journal, year, volume, pages and DOI (to check). Used
+  for: projecting rigid motions out of the vibrational analysis.
+- CODATA 2018 recommended physical constants. Authors, title, journal, year, volume, pages and DOI
+  (to check). Used for: the unit conversions and constants of the engines and thermochemistry.
+
+#### Energetic span model
+
+Basis of the v0.8.0 energetic span analyzer, which is in development.
+
+- Kozuch, S.; Shaik, S. How to Conceptualize Catalytic Cycles? The Energetic Span Model. *Acc.
+  Chem. Res.* **2011**, *44*, 101–110. DOI:
+  [`10.1021/ar1000956`](https://doi.org/10.1021/ar1000956). Used for: the turnover-frequency,
+  energetic span and degree-of-TOF-control equations and a worked cycle.
+- Uhe, A.; Kozuch, S.; Shaik, S. Automatic Analysis of Computed Catalytic Cycles. *J. Comput.
+  Chem.* **2011**, *32*, 978–985. DOI: [`10.1002/jcc.21669`](https://doi.org/10.1002/jcc.21669).
+  Used for: the same model in step-paired indexing and two worked cycles.
+- Kozuch, S.; Martin, J. M. L. The Rate-Determining Step is Dead. Long Live the Rate-Determining
+  State! *ChemPhysChem* **2011**, *12*, 1413–1418. DOI:
+  [`10.1002/cphc.201100137`](https://doi.org/10.1002/cphc.201100137). Used for: the three-step
+  energetic span expression.
+- Singh, S.; Sunoj, R. B. Mechanism and Origin of Enantioselectivity in Nickel Catalyzed
+  Alkyl-Alkyl Suzuki Coupling Reaction. *J. Phys. Chem. A* **2019**, volume and pages (to check).
+  DOI: [`10.1021/acs.jpca.9b04284`](https://doi.org/10.1021/acs.jpca.9b04284). Used for: an energetic
+  span cross-check.
+
+#### Test oracles and fixtures
+
+- Liu, F.; Paton, R. S.; Kim, S.; Liang, Y.; Houk, K. N. Diels-Alder Reactivities of Strained and
+  Unstrained Cycloalkenes with Normal and Inverse-Electron-Demand Dienes: Activation Barriers and
+  Distortion/Interaction Analysis. *J. Am. Chem. Soc.* **2013**, *135*, 15642. Pages after 15642
+  (to check). DOI: [`10.1021/ja408437u`](https://doi.org/10.1021/ja408437u). Used for: the Tier 1
+  to 4 Diels–Alder structures, energies and barrier references.
+- Paton, R. S.; Kim, S.; Ross, A. G.; Danishefsky, S. J.; Houk, K. N. Experimental Diels–Alder
+  Reactivities of Cycloalkenones and Cyclic Dienes Explained through Transition-State Distortion
+  Energies. *Angew. Chem. Int. Ed.* **2011**, *50*, 10366. Pages after 10366 (to check). DOI:
+  [`10.1002/anie.201103998`](https://doi.org/10.1002/anie.201103998). Used for: the cyclobutenone
+  structures and the N4 transition-state reference.
+- B3LYP functional. Authors, titles, journals, years, volumes, pages and DOIs (to check). Used for:
+  the geometries and thermal corrections of the v0.3.0 reference values.
+- ωB97M-V functional (with VV10 nonlocal correlation). Authors, titles, journals, years, volumes,
+  pages and DOIs (to check). Used for: the gating single points of the v0.3.0 reference values.
+
 ## 📄 License
 
 The Eta-RxnCat core is released under the MIT licence (see `LICENSE`).
