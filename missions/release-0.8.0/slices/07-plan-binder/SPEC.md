@@ -81,7 +81,8 @@ Context the builder needs:
 - **`plan_from_candidate(candidate, enumeration_plan, base_plan)`** reuses
   `enumerated_pathway_inputs` (`orchestrator/ts_fallback.py:204`) for forming bonds, core and
   expected face; it does not change the `EnumerationPlan` contract (`+` in ids stays deferred).
-- **Harness converter (R26)** `tests/e2e/plans.py`: `harness_to_plan(fixture_path) -> RunPlan` for
+- **Harness converter (R26)** `tests/e2e/plans.py`: `harness_to_plan(fixture_path, engine, *,
+  starts=None, conformer_options=None) -> RunPlan` (signature per mission R58, replan 6) for
   the v0.6.0 Tier 4 YAMLs `tests/e2e/data/e2e5/t4_endo_exo_unmapped.yaml` and
   `t4_mapped_selectivity_pruned.yaml` (`schema: 1`, `fixture:`, `species:` with `seed_xyz` and
   `conformer_options`, `pathways:` with `start_xyz`, `forming_bonds`, `active_atom_indices`; the
@@ -90,14 +91,46 @@ Context the builder needs:
   :575) and the fixture loader it imports (`tests/e2e/fixtures.py`). The converter builds the graph
   (TS templates from `start_xyz` as `TemplateGeometry`; the pruned fixture's typed
   `PathwayPruningRule`) and the plan (GFN2 and UMA levels as in `tests/e2e/e2e_env.py`).
+- **Replan 6 (mission R58): the inputs the YAML does not hold are caller arguments, never
+  converter constants.**
+  - `engine` (`"gfn2"` or `"uma"`) picks the level definitions.
+  - `starts: Mapping[str, MolecularState] | None` holds a TS start per pathway label, for a pathway
+    whose YAML entry has no `start_xyz`. A pathway with neither a `start_xyz` nor a supplied start
+    raises `ValueError` naming it. For the pruned fixture:
+    - The endo start is per engine. The parity test loads it with the harness's own
+      `start_from_fixture` (`tests/fixtures/v0.4.0/m1_relaxed.{xtb|uma}.json`) and passes it in.
+    - The exo start is relaxed on the engine at run time (`t4.py` `grafted_exo_start`), so none
+      exists offline. The parity test passes the **pure graft** (the unrelaxed `start_grafts`
+      state), labelled as a supplied start. Its keys are compared against the harness's keys for
+      that same supplied start, never against a real run. Slice 14 checks the real exo start on the
+      engine.
+  - `conformer_options: Mapping[str, ConformerOptions] | None` holds per-species options for a
+    species whose YAML entry has none. It falls back to the YAML's `conformer_options`, else to
+    eta's default. The P1b_x parity case passes `ConformerOptions(n_embed=10, seed=42)`, the value
+    `t4.py` `run_mapped_pair` hardcodes, in the test, citing that line. Slice 13's committed plans
+    state it as plan data.
+  - No fixture or YAML changes. The converter copies no harness constant.
 - **Parity gate (offline, this slice):** for both YAMLs and both engines' level definitions,
   `bind_plan(harness_to_plan(…))` gives `SpeciesSpec`s and TS inputs equal field by field to what
-  the harness code builds, and the first-stage keys from `store/keys.py:104 build_stage_key` (the
+  the harness code builds, with **one stated exception (R58): `TSSpec.reference` and
+  `reference_map`**. Those are report-only connectivity, unkeyed, and have no plan field (slice 02's
+  `TSBinding` is closed). Assert them equal to `None`/empty on the bound side, and list the
+  exception in the parity table. The first-stage keys from `store/keys.py:104 build_stage_key` (the
   conformer/opt keys of each species from its seeds, the TS pre-relax/ts_opt keys from the start
   geometry) are byte-equal. Use engine identities without constructing engines (the identity the
   harness uses; find how `tests/unit/orchestrator/test_stage_keys_v060.py` does it). A mismatch is
   **stop-and-report** naming the differing payload field — never adjust the converter to hide it.
   (Later-stage keys depend on computed geometry and are slice 14's, within bounds: TJ Q-PM1 A.)
+  The cases: unmapped reactants and TS1a_n/TS1a_x (YAML starts); mapped reactants including P1b_x
+  with its supplied conformer options; endo with the per-engine fixture start; exo with the
+  supplied pure-graft start, labelled. Each case is run for GFN2 and for UMA.
+- **Member gates are not plan data (R58).** The harness's `member_gates(recipe_name)` is a
+  callable (`t4.py:90`, Q-TJ4 A), and `BoundPlan` carries none. Slice 08 builds them. The parity
+  test does not compare gates.
+- **Fix round after the block (lead ruling, replan 6).** Tasks 1-3 are committed (6d6c452,
+  b964b1e), and their updater run is committed too. After the fix round's code commit, run
+  `hypergraph_updater.py --from-diff 5b2764e --apply` **once more, without** `git restore` (the
+  first run is history, not a dirty tree). State that in the proof as a disclosed second run.
 - **Ledger:** scheduler (new, ≤ 1500); species_runner owns `tests/e2e/**` (≤ 1700 after slice 01).
 - **Seat rules (every slice):**
   - Set `TMPDIR=/home/tjmustard/.cache/eta-rxncat-tmp` (never /tmp). Run every framework script with
@@ -142,7 +175,8 @@ the plan model through the lead, not into the converter.
    plan with no engine or store.
 2. `load_run_plan` embeds graph and seeds; no path in the model.
 3. `plan_from_candidate` produces a plan that binds, from a v0.7.0 enumerated candidate.
-4. The converter + binder reproduce both Tier 4 harness specs field by field and their first-stage
+4. The converter + binder reproduce both Tier 4 harness specs field by field (except
+   `reference`/`reference_map`, R58; exo on a supplied start) and their first-stage
    keys byte for byte, for GFN2 and UMA level definitions.
 5. The default suite is green.
 
@@ -167,12 +201,15 @@ the plan model through the lead, not into the converter.
   `ValidationError` agreement tests (requirement 1).
 - [ ] The loader test and a dump showing no path in the model (requirement 2).
 - [ ] The candidate-plan test (requirement 3).
-- [ ] The parity table: per YAML × engine, spec fields equal and key hex equal (requirement 4).
+- [ ] The parity table: per YAML × engine × case, spec fields equal (the R58 exception listed) and
+  key hex equal, with each supplied start or option marked (requirement 4).
+- [ ] The second updater run's command and exit, disclosed (replan 6).
 - [ ] The required checks exit 0 (requirement 5).
 
 ## Source material
 
-- Mission R1, R11, R26, R38, R41, R51, R52, §5 Contracts; red team F1, F13, F17;
+- Mission R1, R11, R26, R38, R41, R51, R52, R58, §5 Contracts; the BLOCKED report
+  `qitem-20261129075121-0bd10515…` and `proof/07-execute.md`; red team F1, F13, F17;
   `tests/e2e/t4.py`; slice 02 audit iteration 1 (items 1, 5).
 
 ## Intent visual
