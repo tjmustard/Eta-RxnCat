@@ -10,7 +10,7 @@ intent: "Prove the store is the checkpoint: a run SIGKILLed at every engine-call
 depends_on: [OPR.0.8.0.8, OPR.0.8.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: ["tests/unit/orchestrator/test_resume*.py", pyproject.toml, spec/compiled/architecture.yml]
@@ -98,11 +98,11 @@ factory seam. Residual: the sweep's wall time, measured first with a stated fall
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index.
-- [ ] The toy plan and fake engine; measure C and the per-k wall.
-- [ ] The kill sweep, orphan and lock checks.
-- [ ] The incremental test.
-- [ ] Required checks; commit; updater once.
+- [x] Index.
+- [x] The toy plan and fake engine; measure C and the per-k wall.
+- [x] The kill sweep, orphan and lock checks.
+- [x] The incremental test.
+- [x] Required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
