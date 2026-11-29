@@ -10,7 +10,7 @@ intent: "Author the v0.8.0 E2E inputs as RunPlans (Tier 4 for both engines, the 
 depends_on: [OPR.0.8.0.7, OPR.0.8.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/e2e8/**", tests/e2e/plans.py, "tests/e2e/test_plans*.py", tests/e2e/v070.py, tests/e2e/t3.py, "tests/e2e/test_v070*.py", "tests/e2e/test_t3*.py", spec/compiled/architecture.yml]
@@ -130,12 +130,12 @@ exact construction from `t4.py`, which the slice reads and reproduces through th
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index.
-- [ ] `tests/e2e/data/e2e8/` plans and `SOURCES.md`; regeneration test.
-- [ ] Offline load/bind/round-trip tests.
-- [ ] The two carry-forward fixes and their tests.
-- [ ] The R57 stall-aware helpers and their tests.
-- [ ] Required checks; commit; updater once.
+- [x] Index.
+- [x] `tests/e2e/data/e2e8/` plans and `SOURCES.md`; regeneration test.
+- [x] Offline load/bind/round-trip tests.
+- [x] The two carry-forward fixes and their tests.
+- [x] The R57 stall-aware helpers and their tests.
+- [x] Required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
