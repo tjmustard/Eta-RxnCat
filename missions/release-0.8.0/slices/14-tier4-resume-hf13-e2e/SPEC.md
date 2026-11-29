@@ -10,7 +10,7 @@ intent: "Run the Tier 4 plans on GFN2 and UMA against v0.6.0's promoted results,
 depends_on: [OPR.0.8.0.10, OPR.0.8.0.11, OPR.0.8.0.13, OPR.0.8.0.20]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/test_v080_tier4*.py", "tests/e2e/v080*.py", tests/e2e/plans.py, "tests/candidate_outputs/v0.8.0/**", spec/compiled/architecture.yml]
