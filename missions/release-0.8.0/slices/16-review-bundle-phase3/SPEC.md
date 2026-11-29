@@ -63,6 +63,12 @@ Context the builder needs:
   - unit names carry the plan's node and, where a node ran at several levels, the level;
   - the network section shows absolute `g_hartree_by_level` (relative energies are per cycle);
   - a stalled sample reads `missing` with its `missing_reason` stall code (R57).
+
+  R63 (replan 11) adds no difference. A TS candidate is one run per node and level, holding every
+  attempted template's samples with fell-through ones labelled, as in v0.7.0. Species ids are
+  unique as in v0.7.0; one reads `<id>@<node>.<template>.<component>` only where the plan reuses an
+  id, and the page shows its label as before. Check this in the dispositions step: no TS node
+  appears twice at one level.
 - **Phase 3 row (one row to `advisor-lead@kernel`, tagged `question-for-tj`, sent by the lead —
   this slice writes the body file and hands it to the lead):** the bundle path and how to open it
   (double-click `index.html`), what to audit (TS imaginary modes and trajectories as in v0.7.0, the

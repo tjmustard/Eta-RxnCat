@@ -61,20 +61,79 @@ Context the builder needs:
   - It builds a `RunRecord` in memory from `run` + `bind_plan(plan)` (pure) and resolves it
     through `export_run_data`'s machinery (`:699`), so the per-node content is v0.7.0's. Mapping:
     - `RecordSpecies`: one per bound species spec (`species_id`, label, state from
-      `bind_plan`) and one per TS spec.
+      `bind_plan`) and one per TS spec (`ts_id`), with ids made unique by the rule below.
+    - **Species ids (mission R63, replan 11, Q2 A).** `species_id` is the node id for every
+      template of a single-component node (`run_plan.py:341-343`), a shared label repeats across
+      components, and a TS `ts_id` is the template id, unique only within its node. So
+      `_index("species_id", …)` (`export.py:258`) can see one id twice.
+      - Keep an id as is when every entry that uses it has an equal `label` and `state`, and emit
+        that entry once.
+      - Otherwise qualify every entry using that id: a species becomes
+        `<species_id>@<node_id>.<template_id>.<component_index>` and a TS becomes
+        `<ts_id>@<node_id>`.
+      - `Code`/`Name` allow `@` and `.` (`run_data.py:50`).
+      - Runs, samples and endpoints use the same resolved id.
+      - The rule depends on the plan only, so the same plan always gives the same ids.
     - `RecordCandidate`: from `plan.candidate` when set, else none.
-    - `RecordRun`: one per `run.ts_units` entry.
+    - **`RecordRun`: one per (TS node, level)** (mission R63, Q1 A), merging that node's
+      `run.ts_units` at that level. The scheduler writes one unit per attempted template, so one
+      run per unit collides on any fall-through (`export.py:737-738`, `duplicate run`).
       - `candidate_id` is `plan.candidate.candidate_id`, else the constant `plan`.
       - `pathway` is the node's `pathway`, else its id.
-      - `engine` and `optimizers` come from the unit, `species_id` is the bound TS spec's
-        `ts_id`, and `analysis`/`validation` come from the bound recipe.
-      - `fallback`, `ensemble`, `stall_cap_reached_bool` and `samples` come from the unit
-        (`SampleKeyRecord` → `RecordSample`).
+      - `engine` comes from the units, which must agree, else `ExportError`. `optimizers` is the
+        sorted, de-duplicated union over the units.
+      - `analysis`/`validation` come from the bound recipe.
+      - `samples` are every unit's samples (`SampleKeyRecord` → `RecordSample`), each with its
+        own `template_id` and its template's resolved TS species id. They are sorted by
+        (fallback rank, sample index). Fell-through samples therefore show as in v0.7.0.
+      - `fallback` is the units' shared `FallbackRecord`. They must be equal (R61), else
+        `ExportError`.
+      - `ensemble` and `stall_cap_reached_bool` come from the chosen template's unit
+        (`fallback.chosen_template_id`). When nothing was chosen, `ensemble` is null and
+        `stall_cap_reached_bool` is true if any unit's is.
+      - `species_id` is the chosen template's TS species id, else the rank-1 attempt's.
       - `endpoints` are the `species_units` of the TS binding's `reactant_node_ids` at that
-        level (`stage_keys["geometry_opt"]` → `opt_keys`, `["frequency"]` → `frequency_keys`,
-        dispositions mapped field by field).
-    - Unit ids follow `_unit_id(candidate_id, pathway, engine)` as today, with the level id
-      appended when a node has units at more than one level.
+        level, from every template of those nodes (`stage_keys["geometry_opt"]` → `opt_keys`,
+        `["frequency"]` → `frequency_keys`, dispositions mapped field by field), each with its
+        resolved species id.
+    - **Run ids.** `_unit_id(candidate_id, pathway, engine)` as today, then `|<node_id>` only when
+      the pathway has more than one TS node with units, then `|<level_id>` only when the node has
+      units at more than one level.
+    - **Tests** (each one reproduces a collision first seen in the BLOCKED report
+      `qitem-20261129152151-2ab567a0`):
+      - the toy plan with `endo=("two_imag","seed")` exports one run for `TSn` at `low`,
+        holding both templates' samples, the chosen ensemble and the two-attempt fallback;
+      - two TS nodes on one pathway get `|<node_id>` ids;
+      - a node with two bound templates gets qualified species ids, while an unchanged plan's
+        ids equal its `species_id`s;
+      - two TS nodes sharing a template id get `<ts_id>@<node_id>`;
+      - units that disagree on fallback or engine raise `ExportError`.
+    - **Rulings on the builder's defaults (R63):**
+      - `run_summary.cache_hits` = the number of stage keys of `cached` tasks. This is a lower
+        bound (a hit inside a task that also computed is not counted), and the schema
+        description and the doc say "lower bound".
+      - `RecordSelectivity`: one entry when `run.selectivity` is set, with `candidate_id` as
+        above, `engine` the identity of the TS units at `energy_level_id`, and `result` the run's
+        selectivity. `RecordRun.dG_dagger_kcal_mol` is null; activation energies live in the
+        cycles.
+      - `PruningDecision.reason` is free text (`orchestrator/selectivity.py:235-266`). Export it
+        as a `Code`: keep `no_valid_member:<pathway>`; otherwise use
+        `ddG_dagger_above_threshold` when nodes were pruned and `ddG_dagger_not_above_threshold`
+        when not. The numbers are already in the decision's own fields. The same mapping applies
+        to `network.pruning` and to `selectivity.result.pruning`.
+      - Network nodes are keyed `id`. Edges carry `source` and `target` only; edge labels are
+        free text and are left out.
+      - `run_summary` stall entries come from `run.stalls`. A graft stall known only from a
+        fallback attempt code (`graft_pre_relax_stall`) is listed with its code and null
+        `budget_kind`, `budget_s` and `last_gap_s`, and the schema allows null there.
+      - `tests/unit/review/test_run_data.py`'s unit walk is tightened, never loosened:
+        - first strip a trailing `_by_level` or `_by_state`;
+        - then require a unit suffix, adding `_k`, `_s` and `_per_s`;
+        - or else membership in `UNITLESS_FLOATS`, which gains only the dimensionless keys these
+          sections add (such as `x_tof` from `x_tof_by_state`), each with its reason in the
+          docstring;
+        - no existing assertion or set member is removed. This edits a v0.7.0 test as an
+          allowed tightening; the proof shows the diff.
   - The three new sections come from `run` and `plan` as above.
   - The v0.7.0 `RunRecord` path is unchanged (its tests stay green byte for byte).
   - The CLI's `--out` passes the loaded plan.
