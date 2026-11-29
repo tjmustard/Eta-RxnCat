@@ -1,3 +1,12 @@
+---
+slice: OPR.0.8.0.3
+candidate_sha: 3b21b10
+artifact_type: guard
+verdict: CLEAR
+money_evidence: "builder evidence only: published examples within printed
+  precision; full pytest 3100 passed; ruff, format oracle, mypy exit 0"
+---
+
 # Execute proof: OPR.0.8.0.03 energetic span analyzer
 
 Builder record, not a QA verdict. Start `b07b8bf`; code commit `3b21b10`.
