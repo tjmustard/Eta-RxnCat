@@ -12,6 +12,7 @@ Browser results, drivers and screenshots are in `proof/m12/`.
 ## Artifacts
 
 - proof/12-execute.md - guard CLEAR: builder evidence only: full pytest 3570 passed; ruff, format oracle, mypy exit 0; M12 Chrome and Firefox 0 CSP violations on stub and real bundle
+- proof/12-qa.md - qa PASS: Pinned Cytoscape 3.35.0 bytes re-verified from npm; M12 0 CSP violations Chrome 158 + Firefox 159; v0.7.0 index.html byte-equal to 303bfaa; pytest 3570 passed
 
 ## Residue / caveats
 
