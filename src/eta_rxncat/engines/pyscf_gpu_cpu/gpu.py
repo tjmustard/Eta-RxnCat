@@ -49,8 +49,10 @@ present and all within their limit (Eh/Bohr^2, grid response on; 1e-4 unless a r
 ``make_gpu_support_v3.py``; ``tests/unit/engines/test_gpu_hessian_record.py`` checks the two
 agree. A GPU KS Hessian outside these classes is FD of GPU analytic gradients.
 
-The one ``cartesian_basis=True`` class (v0.8.0, TJ ``qitem-20261129020245-e7ee95b660331544``)
-was measured at M06-2X/6-31G(d) on one geometry: 1.21e-4 against its approved 2e-4 limit."""
+The one ``cartesian_basis=True`` class (v0.8.0) covers every functional. It was measured twice at
+6-31G(d) on one geometry: M06-2X at 1.21e-4 against its approved 2e-4 limit (TJ
+``qitem-20261129020245-e7ee95b660331544``), and B3LYP at 3.13e-5 within the default 1e-4, with no
+limit of its own (TJ ``qitem-20261129043311-aa53fcfae8eb33c4``, "Measure a 2nd functional")."""
 
 
 def gpu_ks_hessian_class(stage: Any, state: Any) -> HessianClass:

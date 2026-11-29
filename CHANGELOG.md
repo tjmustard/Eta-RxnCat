@@ -31,6 +31,9 @@ All notable changes to this project are documented here. The format follows [Kee
   1.21e-4 Eh/Bohr² against an approved 2e-4 limit) and is otherwise a finite difference of GPU
   analytic gradients. The class does not include the functional or basis set. No stage key changes
   (`tests/unit/engines/test_gpu_hessian_record.py`).
+- **A second functional was measured for the Cartesian-d class**: B3LYP/6-31G(d) on the same
+  geometry differs from FD by 3.13e-5 Eh/Bohr², within the default 1e-4 (no limit of its own). The
+  class stays open to all functionals; the support record holds both measurements.
 
 ### Known issues
 - **eta's finite-difference Hessian takes gradients without grid response** (v0.8.0 resolve PM4):

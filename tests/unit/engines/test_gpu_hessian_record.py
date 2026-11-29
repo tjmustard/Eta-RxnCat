@@ -5,11 +5,16 @@ Default suite, no GPU. The router may choose GPU4PySCF's analytic KS Hessian onl
 ``docs/prd/v0.2.0/evidence/pyscf-gpu-support.json`` are present and each within its limit
 (1e-4 Eh/Bohr^2 unless the row carries its own).
 
-The one Cartesian-d row is M06-2X (Zhao and Truhlar, Theor. Chem. Acc. 2008, 120, 215,
-doi:10.1007/s00214-007-0310-x) with 6-31G(d) (Hehre, Ditchfield and Pople, J. Chem. Phys. 1972,
-56, 2257, doi:10.1063/1.1677527; Hariharan and Pople, Theor. Chim. Acta 1973, 28, 213,
-doi:10.1007/bf00533485) on GPU4PySCF (arXiv:2407.09700; arXiv:2404.09452); its 1.21e-4 is
-eta's own measurement, approved at a 2e-4 limit by TJ (qitem-20261129020245-e7ee95b660331544).
+There are two Cartesian-d rows, both with 6-31G(d) (Hehre, Ditchfield and Pople, J. Chem. Phys.
+1972, 56, 2257, doi:10.1063/1.1677527; Hariharan and Pople, Theor. Chim. Acta 1973, 28, 213,
+doi:10.1007/bf00533485) on GPU4PySCF (arXiv:2407.09700; arXiv:2404.09452), and both are eta's own
+measurements on one geometry. M06-2X (Zhao and Truhlar, Theor. Chem. Acc. 2008, 120, 215,
+doi:10.1007/s00214-007-0310-x): 1.21e-4, approved at a 2e-4 limit by TJ
+(qitem-20261129020245-e7ee95b660331544). B3LYP (Becke, J. Chem. Phys. 1993, 98, 5648,
+doi:10.1063/1.464913; Lee, Yang and Parr, Phys. Rev. B 1988, 37, 785,
+doi:10.1103/physrevb.37.785; Stephens et al., J. Phys. Chem. 1994, 98, 11623,
+doi:10.1021/j100096a001): 3.13e-5, within the default 1e-4, asked for by TJ
+(qitem-20261129043311-aa53fcfae8eb33c4, "Measure a 2nd functional").
 """
 
 import itertools
@@ -77,10 +82,10 @@ def test_routing_constant_equals_record() -> None:
 
 
 def test_only_the_approved_cartesian_row_has_its_own_limit() -> None:
-    """One row is Cartesian, one row has a limit: the same one, at 2e-4, naming TJ's row."""
-    cartesian = [r for r in rows() if "cartesian_basis" in r]
-    assert cartesian == [r for r in rows() if "limit" in r]
-    (row,) = cartesian
+    """One row has a limit: the M06-2X Cartesian one, at 2e-4, naming TJ's row."""
+    limited = [r for r in rows() if "limit" in r]
+    assert limited == [r for r in rows() if "approved_by" in r]
+    (row,) = limited
     assert row_class(row) == ("RKS", "none", False, 3, True)
     assert (row["xc"], row["basis"], row["grid_response"]) == ("m06-2x", "6-31g*", True)
     assert row["limit"] == 2e-4
@@ -89,6 +94,44 @@ def test_only_the_approved_cartesian_row_has_its_own_limit() -> None:
     # Without its approved limit the row fails the default rule.
     bare = {k: v for k, v in row.items() if k != "limit"}
     assert classes_from_record([bare]) == frozenset()
+
+
+def test_the_second_cartesian_row_meets_the_default_limit() -> None:
+    """R55: the Cartesian rows are M06-2X and B3LYP; B3LYP passes 1e-4 on its own."""
+    cartesian = {r["xc"]: r for r in rows() if "cartesian_basis" in r}
+    assert len([r for r in rows() if "cartesian_basis" in r]) == len(cartesian) == 2
+    assert set(cartesian) == {"m06-2x", "b3lyp"}
+    row = cartesian["b3lyp"]
+    assert row_class(row) == ("RKS", "none", False, 3, True)
+    assert (row["case"], row["basis"], row["grid_response"]) == ("ts1a_n", "6-31g*", True)
+    assert row["max_abs_analytic_minus_fd"] == pytest.approx(3.1336725557e-5, abs=1e-12)
+    assert "limit" not in row and "approved_by" not in row
+    assert classes_from_record([row], LIMIT) == {("RKS", "none", False, 3, True)}
+
+
+@pytest.mark.parametrize("method", ["m06-2x", "b3lyp", "pbe0"])
+def test_the_cartesian_class_does_not_depend_on_the_functional(
+    monkeypatch: pytest.MonkeyPatch, water_states: dict[str, MolecularState], method: str
+) -> None:
+    """M06-2X, B3LYP and an unrecorded functional resolve to one cart class and route analytic."""
+    monkeypatch.setattr(engine_module, "gpu_modules", fake_gpu)
+    water = water_states["water"]
+    stage = StageConfig(
+        kind="frequency",
+        engine="pyscf_gpu_cpu",
+        method=method,
+        basis="6-31g*",
+        options={"cartesian_basis": True, "grids_level": 3},
+    )
+    eng = PySCFEngine.from_stage(stage, device="cuda")
+    resolved = eng.resolved_stage_for(water)
+    assert resolved.method.lower() == method
+    assert gpu_ks_hessian_class(resolved, water) == ("RKS", "none", False, 3, True)
+    eng._on_gpu = True
+    try:
+        assert eng._hessian_method(resolved, water) == "analytic"
+    finally:
+        eng._on_gpu = False
 
 
 def test_record_has_the_r44_iefpcm_rows() -> None:
