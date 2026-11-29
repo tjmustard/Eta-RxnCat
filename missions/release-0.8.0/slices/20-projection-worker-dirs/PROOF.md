@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/20-execute.md - guard CLEAR: builder evidence only: full pytest 3648 passed with TMPDIR and ETA_RXNCAT_XTB set; ruff, format oracle, mypy exit 0; fallback projections equal across two stores
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
