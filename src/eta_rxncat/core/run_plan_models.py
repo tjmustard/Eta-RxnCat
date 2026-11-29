@@ -3,13 +3,21 @@
 ``RunPlan`` sits beside ``ReactionGraph`` schema 1 and embeds it. Validators here are cheap and
 chemistry-free: ids resolve, bindings are complete and cycles alternate. They raise pydantic
 ``ValidationError``; the binder's closed refusal codes and its chemistry checks live in
-``orchestrator``. Every float is finite, so each model round-trips through canonical JSON.
+``orchestrator``. Every float is finite, except ``SchedulerRun.selectivity.ratio``, which may be
++inf and is written as ``"Infinity"``; each model round-trips through canonical JSON.
 """
 
 import math
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 
-from pydantic import Field, FiniteFloat, StrictInt, model_validator
+from pydantic import (
+    Field,
+    FiniteFloat,
+    SerializerFunctionWrapHandler,
+    StrictInt,
+    field_serializer,
+    model_validator,
+)
 
 from eta_rxncat.core.enumeration_models import FallbackRecord
 from eta_rxncat.core.graph import ReactionGraph, ReactionNode
@@ -433,9 +441,15 @@ class SchedulerRun(CoreModel):
     inert_pruning_rule_ids: list[str]
     timings: dict[str, FiniteFloat]
 
-    @model_validator(mode="after")
-    def _check_finite_ratio(self) -> Self:
-        # SelectivityResult allows an infinite ratio; this record refuses every non-finite float.
-        if self.selectivity is not None and not math.isfinite(self.selectivity.ratio):
-            raise ValueError("selectivity.ratio is not finite")
-        return self
+    @field_serializer("selectivity", mode="wrap", when_used="json")
+    def _infinite_ratio(
+        self, selectivity: SelectivityResult | None, handler: SerializerFunctionWrapHandler
+    ) -> Any:
+        """Write an infinite ``ratio`` as ``"Infinity"``, which reads back as ``inf``.
+
+        JSON has no infinity and the default writes ``null``, which does not read back.
+        """
+        data = handler(selectivity)
+        if selectivity is not None and math.isinf(selectivity.ratio):
+            data["ratio"] = "Infinity"
+        return data

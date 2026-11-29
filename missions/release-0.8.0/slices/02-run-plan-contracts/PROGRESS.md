@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: audit_failed
+- hacf_status: executing
 - status: active
-- last event: 2026-11-29T03:22:48+00:00 audit_failed
+- last event: 2026-11-29T03:32:19+00:00 executing
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -17,3 +17,4 @@
 - 2026-11-29T03:05:49+00:00 executing - escape_tracking: v1. Start 291b666bdda3fe3c890f6acb0baf758e572f02fa. build-execute, slice 02-run-plan-contracts.
 - 2026-11-29T03:14:17+00:00 executed
 - 2026-11-29T03:22:48+00:00 audit_failed
+- 2026-11-29T03:32:19+00:00 executing - escape_tracking: v1 — fix round 1 (R50)
