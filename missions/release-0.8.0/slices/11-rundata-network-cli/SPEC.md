@@ -62,7 +62,9 @@ Context the builder needs:
   `--out`, `run_data.json` via `canonical_run_data_json` (`export.py:125`). Exit 0 on a completed
   run (some nodes may be pruned/failed/stopped: that is data), non-zero with a code-only message on
   `PlanBindingError`, `StoreInUseError`, `UnsupportedStoreFilesystemError`, or a propagated
-  `EngineError`. Tests on a fake-engine plan via the private factory seam (no engine in the CLI
+  `EngineError`; a pydantic `ValidationError` from `load_run_plan` (a plan defect outside the closed
+  set, mission R51) also exits non-zero, printing only the error locations and types, no input
+  values. Tests on a fake-engine plan via the private factory seam (no engine in the CLI
   test: patch at the seam, not across a module boundary the integration policy guards).
 - **Ledger:** review (≤ 1700 after slice 01), cli (1550).
 - **Seat rules (every slice):**
@@ -136,7 +138,7 @@ per-node content for scheduler nodes — map it from the record, adding only the
 
 ## Source material
 
-- Mission R16, R27; ADR-0049; red team F2.
+- Mission R16, R27, R51, R52; ADR-0049; red team F2.
 
 ## Intent visual
 

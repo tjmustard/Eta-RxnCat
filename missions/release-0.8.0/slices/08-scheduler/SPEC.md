@@ -86,6 +86,9 @@ Context the builder needs:
 - **Record (R24, R28):** `SchedulerRun` (core) serialises canonically; wall times, host load and VRAM
   samples only in `timings`; `plan_sha256` = sha256 of the canonical plan JSON; `eta_version` from
   the package. `result_projection(run)` per mission R28 (status `computed`/`cached` → `done`).
+  A fully selective run's `selectivity.ratio` is +inf (`selectivity.py:142-143`): the record and
+  the projection's canonical JSON write it as `"Infinity"` and it reads back as inf (mission R50,
+  slice 02's serializer); test one such run. Every other float is finite.
 - **Test seam (R44):** `run_plan(plan, store_path, *, _engine_factory=None)`: a private,
   keyword-only hook (underscore, documented test-only, not in `__all__`) that lets tests supply
   fake engines (counting constructor, counting calls, raising on call k). No other test flag.
@@ -170,7 +173,7 @@ a hook filled by slice 09 and the CLI is slice 11's, which keeps this slice boun
 
 ## Source material
 
-- Mission R2, R7–R10, R22, R24, R28, R36, R37, R39, R44, R47; ADR-0046, ADR-0050, ADR-0002 (sidecar
+- Mission R2, R7–R10, R22, R24, R28, R36, R37, R39, R44, R47, R50; ADR-0046, ADR-0050, ADR-0002 (sidecar
   supersede proposal); `~/.hacf/eta-rxncat-hacf/evidence/v080-resolve/PM127.md` (PM7).
 
 ## Intent visual

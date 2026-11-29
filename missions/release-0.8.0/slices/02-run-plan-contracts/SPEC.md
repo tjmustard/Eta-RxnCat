@@ -48,7 +48,7 @@ Context the builder needs:
   name graph nodes/templates; cycle states name graph nodes); `opt_level_ids` and `levels` ≥ 1;
   `CycleSpec.states` ≥ 2, alternating intermediate/TS starting with an intermediate. These raise
   pydantic `ValidationError` here; the **closed refusal codes** (`unbound_node:…` etc.) belong to
-  `bind_plan` (slice 07), which re-checks with codes. Chemistry checks (atom order, composition,
+  slice 07 (`load_run_plan` checks the raw mapping, `bind_plan` the rest; mission R51). Chemistry checks (atom order, composition,
   charge, reactant priority) are slice 07's.
 - **Codes:** every `reason_code`/`refused_reason`/`notes_codes` value must match RunData `Code`
   (`review/run_data.py:50`, `^[A-Za-z0-9_.:+=,@-]+$`). Add a core-side pattern constant with the
@@ -56,8 +56,17 @@ Context the builder needs:
   (the test may import both).
 - **Serialisation:** canonical JSON round trip for every model (`model_dump_json` →
   `model_validate_json` equal); `RunPlan` also round-trips through YAML via eta's existing core IO
-  pattern (`core/io.py`) if one exists, else JSON only and say so. `SchedulerRun` floats follow
-  v0.7.0 R14's float rule (non-finite refused, `allow_inf_nan=False`).
+  pattern (`core/io.py`) if one exists, else JSON only and say so. `SchedulerRun` floats are
+  finite, except `selectivity.ratio`, which may be +inf and is written as `"Infinity"` and read back
+  as inf (v0.7.1 R38, TJ Q-71b A, ADR-0065; mission R50). NaN, −inf and every other non-finite
+  float stay refused.
+- **Fix round 1 (mission R50, audit iteration 1 item 7):** drop `SchedulerRun._check_finite_ratio`;
+  add a JSON serializer on `SchedulerRun.selectivity` like `RecordSelectivity._infinite_ratio`
+  (`review/run_data.py:221-246`; core may not import review, so write it here); add a ratio=inf
+  `model_dump_json` → `model_validate_json` round-trip test (the dump holds `"Infinity"`, the
+  reload equals the original); invert the refusal test at `tests/unit/core/test_run_plan_models.py:436`
+  into an acceptance test, and keep a refusal test for a NaN or −inf float in the record. Nothing
+  else in the slice changes.
 - **Exports:** add the public names to `eta_rxncat.core.__all__`; the core import-isolation test
   (`tests/unit/core/test_core_import_isolation.py`) must still pass (no orchestrator, engines,
   numpy, rdkit imports).
@@ -115,6 +124,8 @@ Context the builder needs:
 - [x] Validators and their tests (`tests/unit/core/test_run_plan_models.py`).
 - [x] Round-trip and regex-equality tests.
 - [x] Required checks; commit; updater once.
+- [ ] Fix round 1 (R50): infinite ratio accepted and round-tripped as `"Infinity"`; tests; required
+  checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -126,13 +137,14 @@ Context the builder needs:
 ## Proof contract
 
 - [ ] A field-by-field table of each class against mission §5 Contracts (requirement 1).
-- [ ] The test ids for validators, round trips and the regex equality (requirements 2–4).
+- [ ] The test ids for validators, round trips and the regex equality (requirements 2–4), including
+  the ratio=inf round trip and the NaN/−inf refusal (R50).
 - [ ] The import-isolation test passing and `git diff --stat src/eta_rxncat/core` (requirement 5).
 - [ ] The required checks exit 0 (requirement 6).
 
 ## Source material
 
-- Mission §5 Contracts, R1, R24, R26, R28; ADR-0003, ADR-0049 (codes).
+- Mission §5 Contracts, R1, R24, R26, R28, R50; ADR-0003, ADR-0049 (codes), ADR-0065.
 
 ## Intent visual
 

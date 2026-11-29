@@ -43,8 +43,34 @@ Context the builder needs:
   ≠ 1), `cycle_not_alternating:<cycle>`, `cycle_unknown_node:<cycle>:<node>`,
   `composition_mismatch:<cycle>:<state>`, `ts_binding_missing_rank1:<node>`,
   `reactant_priority_after_ts:<ts>:<species>` (R38: a reactant node with higher priority than its
-  TS). One test per code; the codes match RunData `Code` (`:` separators, never `/`). Binding is
-  pure (no engine, no store).
+  TS), and from replan 1 (R52) `duplicate_level:<id>`, `duplicate_cycle:<id>`,
+  `duplicate_binding:<node>` (two `TSBinding`s for one node, or two `SpeciesBinding`s for one
+  `(node, template, component)`). The codes match RunData `Code` (`:` separators, never `/`).
+  Binding is pure (no engine, no store).
+- **Where each code is raised (R51).** Slice 02's validated `RunPlan` already refuses five of these
+  defects as a pydantic `ValidationError`, so `bind_plan(RunPlan)` can never see them:
+  - `load_run_plan` raises these five as `PlanBindingError(code)` from the **raw mapping**, after
+    `graph_path`/`seed_xyz` are resolved and embedded and before `RunPlan.model_validate`, in this
+    order, first failure wins: `unknown_level:<id>` (an `opt_level_ids`, `refine_levels[*].level_id`,
+    `gate_level_id` or `energy_level_id` value not in `levels[*].id`); `unbound_node:<id>` (graph
+    node order: a TS node with no `TSBinding`, or a non-TS node whose lowest-rank template has an
+    unbound component, as slice 02 reads §5); `ts_binding_missing_rank1:<node>` (the first bound
+    template is not the node's lowest-rank template, or none is bound); then per cycle in list order
+    `cycle_not_alternating:<cycle>` (fewer than 2 states, or not I, T, … ending on T) and
+    `cycle_unknown_node:<cycle>:<node>` (a state, free-species or overall node not in the graph).
+    Parse the embedded graph with `ReactionGraph.model_validate` first (a bad graph is a
+    `ValidationError`). A raw field of the wrong shape is skipped by the code check and left to
+    `model_validate`. The checks must agree with slice 02's validators: for each of the five
+    defects, `RunPlan.model_validate` on the same mapping raises `ValidationError`.
+  - `bind_plan(RunPlan)` raises the other seven: the three duplicates first (R52), then
+    `binding_atom_order_mismatch`, `charged_run_not_supported_v080`, `composition_mismatch`,
+    `reactant_priority_after_ts`.
+  - Any other plan defect (a wrong type, an unknown template, a binding to a missing node, a
+    rank-order break) stays slice 02's `ValidationError` from `load_run_plan`; it is not a code.
+    Do not add codes beyond the twelve, and do not change slice 02's models.
+  - **One test per code**, through the entry point that raises it: the five via `load_run_plan` on a
+    plan file in `tmp_path`, the seven via `bind_plan` on a validated `RunPlan`. No
+    `model_construct` to reach a code.
 - **Atom order (SpeciesBinding):** `AddHs(smiles)` element order equals the graph component's
   `symbols`, and the perceived bond graph at the declared charge equals the component's
   (RDKit, as eta's conformers module already uses it; find the existing helper rather than writing
@@ -111,7 +137,9 @@ the plan model through the lead, not into the converter.
 
 ## Mini-requirements
 
-1. `bind_plan` refuses each closed code with a test, and binds a valid plan with no engine or store.
+1. Each of the twelve closed codes is refused, with a test, by the entry point R51 assigns it
+   (five by `load_run_plan` from the raw mapping, seven by `bind_plan`); `bind_plan` binds a valid
+   plan with no engine or store.
 2. `load_run_plan` embeds graph and seeds; no path in the model.
 3. `plan_from_candidate` produces a plan that binds, from a v0.7.0 enumerated candidate.
 4. The converter + binder reproduce both Tier 4 harness specs field by field and their first-stage
@@ -135,7 +163,8 @@ the plan model through the lead, not into the converter.
 
 ## Proof contract
 
-- [ ] The refusal test ids, one per code (requirement 1).
+- [ ] The refusal test ids, one per code, each naming its entry point, and the five
+  `ValidationError` agreement tests (requirement 1).
 - [ ] The loader test and a dump showing no path in the model (requirement 2).
 - [ ] The candidate-plan test (requirement 3).
 - [ ] The parity table: per YAML × engine, spec fields equal and key hex equal (requirement 4).
@@ -143,7 +172,8 @@ the plan model through the lead, not into the converter.
 
 ## Source material
 
-- Mission R1, R11, R26, R38, R41, §5 Contracts; red team F1, F13, F17; `tests/e2e/t4.py`.
+- Mission R1, R11, R26, R38, R41, R51, R52, §5 Contracts; red team F1, F13, F17;
+  `tests/e2e/t4.py`; slice 02 audit iteration 1 (items 1, 5).
 
 ## Intent visual
 
