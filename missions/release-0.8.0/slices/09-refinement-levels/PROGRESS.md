@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-11-29T14:30:17+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-11-29T14:41:13+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -22,3 +22,4 @@
 - 2026-11-29T14:10:38+00:00 audit_failed
 - 2026-11-29T14:21:16+00:00 executing - escape_tracking: v1; fix round 2 (U4, ADR-0044 merge automorphisms from the seed graph); Start 2b02cd3, fix on top of ed79e6f
 - 2026-11-29T14:30:17+00:00 executed
+- 2026-11-29T14:41:13+00:00 audited
