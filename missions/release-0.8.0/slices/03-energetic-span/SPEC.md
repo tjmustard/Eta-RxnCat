@@ -2,7 +2,7 @@
 id: OPR.0.8.0.3
 slice: 03-energetic-span
 mission: release-0.8.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
@@ -10,7 +10,7 @@ intent: "Build a pure energetic-span analyzer (delta E, TDI, TDTS, sum-over-stat
 depends_on: [OPR.0.8.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_energetic_span
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/energetic_span.py, "tests/unit/orchestrator/test_energetic_span*.py", "tests/unit/orchestrator/data/energetic_span/**", README.md, spec/compiled/architecture.yml]
