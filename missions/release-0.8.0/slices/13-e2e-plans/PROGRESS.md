@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-11-29T17:48:21+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-11-29T18:09:03+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -16,3 +16,4 @@
 - 2026-11-29T02:06:40+00:00 compiled - created by hyper_scope.py slice create
 - 2026-11-29T17:37:43+00:00 executing - Execute started. Start dc99fd9; branch feature/eta-rxncat-v0.8.0. escape_tracking: v1
 - 2026-11-29T17:48:21+00:00 executed
+- 2026-11-29T18:09:03+00:00 audited
