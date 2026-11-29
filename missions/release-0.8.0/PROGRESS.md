@@ -23,7 +23,7 @@
 | OPR.0.8.0.8 | 08-scheduler | audited | OPR.0.8.0.3, OPR.0.8.0.6, OPR.0.8.0.7 | 2026-11-29T12:28:23+00:00 audited |
 | OPR.0.8.0.9 | 09-refinement-levels | compiled | OPR.0.8.0.4, OPR.0.8.0.8, OPR.0.8.0.18 | 2026-11-29T02:06:13+00:00 compiled |
 | OPR.0.8.0.10 | 10-resume-incremental | compiled | OPR.0.8.0.8, OPR.0.8.0.9 | 2026-11-29T02:06:15+00:00 compiled |
-| OPR.0.8.0.11 | 11-rundata-network-cli | compiled | OPR.0.8.0.8 | 2026-11-29T02:06:35+00:00 compiled |
+| OPR.0.8.0.11 | 11-rundata-network-cli | blocked | OPR.0.8.0.8 | 2026-11-29T12:35:13+00:00 blocked |
 | OPR.0.8.0.12 | 12-network-view | compiled | OPR.0.8.0.11 | 2026-11-29T02:06:37+00:00 compiled |
 | OPR.0.8.0.13 | 13-e2e-plans | compiled | OPR.0.8.0.7, OPR.0.8.0.9 | 2026-11-29T02:06:40+00:00 compiled |
 | OPR.0.8.0.14 | 14-tier4-resume-hf13-e2e | compiled | OPR.0.8.0.10, OPR.0.8.0.11, OPR.0.8.0.13 | 2026-11-29T02:06:43+00:00 compiled |
