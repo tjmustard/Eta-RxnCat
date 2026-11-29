@@ -625,6 +625,11 @@ additions (Q-B1, Q-B4; placement A).
 | OPR.0.8.0.3 | slices/03-energetic-span | Build a pure energetic-span analyzer (delta E, TDI, TDTS, sum-over-states TOF, X_TOF) under the conventions transcribed from the primary Kozuch-Shaik papers, validated on their worked examples within printed precision. |
 | OPR.0.8.0.4 | slices/04-hessian-route-cartesian | Key the GPU analytic KS Hessian route on cartesian_basis so a Cartesian-d stage is analytic only for a class measured at Cartesian d, leaving every spherical route unchanged. |
 | OPR.0.8.0.5 | slices/05-geometric-worker | Run every geomeTRIC call through one code path that executes in-process or in a geomeTRIC-and-numpy-only child answered by the parent over a pipe, with a think-time inactivity watchdog and a closed failure table. |
+| OPR.0.8.0.6 | slices/06-cure-adoption | Make the geomeTRIC worker the default, map stalls and worker deaths onto uncached pre-relax, fallback and species codes with the stall cap counting old and new stalls, and delete the in-process deadline. |
+| OPR.0.8.0.7 | slices/07-plan-binder | Bind and load a RunPlan before any engine call with a closed refusal set, build plans from v0.7.0 candidates, and convert the v0.6.0 Tier 4 harness YAMLs to plans whose bound specs and first-stage keys match the harness byte for byte. |
+| OPR.0.8.0.8 | slices/08-scheduler | Run a bound plan serially and deterministically under a sidecar run lock: optimisation tiers with typed gates and ranked fallbacks, refinement and cycle phases, lazy released engines, a canonical SchedulerRun and its result projection. |
+| OPR.0.8.0.9 | slices/09-refinement-levels | Fill the scheduler's refinement phase with single-point, re-optimisation and DFT TS refinement kinds that record their Hessian route and never fall back silently to a lower level. |
+| OPR.0.8.0.10 | slices/10-resume-incremental | Prove the store is the checkpoint: a run SIGKILLed at every engine-call index resumes to the same result projection with no orphan worker, and an added refinement level computes only its own tasks. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
