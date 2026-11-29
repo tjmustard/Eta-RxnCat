@@ -72,4 +72,5 @@ Describe the project in one sentence.
 - release-0.6.0 (OPR.0.6.0)
 - release-0.7.0 (OPR.0.7.0)
 - release-0.7.1 (OPR.0.7.1)
+- release-0.8.0 (OPR.0.8.0)
 <!-- END HACF GENERATED: missions-index -->

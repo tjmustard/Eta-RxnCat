@@ -1,0 +1,21 @@
+# Progress - release-0.8.0
+
+> Durable acceptance state for this mission. `hyper_spec.py progress` regenerates the slice
+> table below; in-process steps belong in the working agent's todo tool.
+
+## Acceptance
+
+- [ ] Scope complete
+- [ ] Implementation in progress
+- [ ] QA / review pass
+- [ ] Merge / ship
+
+<!-- BEGIN HACF GENERATED: slice-table -->
+| id | slice | hacf_status | depends_on | last event |
+|---|---|---|---|---|
+| OPR.0.8.0.1 | 01-starter-graph-references | compiled |  | 2026-11-29T02:05:32+00:00 compiled |
+| OPR.0.8.0.2 | 02-run-plan-contracts | compiled | OPR.0.8.0.1 | 2026-11-29T02:05:35+00:00 compiled |
+| OPR.0.8.0.3 | 03-energetic-span | compiled | OPR.0.8.0.2 | 2026-11-29T02:05:38+00:00 compiled |
+| OPR.0.8.0.4 | 04-hessian-route-cartesian | compiled | OPR.0.8.0.1 | 2026-11-29T02:05:41+00:00 compiled |
+| OPR.0.8.0.5 | 05-geometric-worker | compiled | OPR.0.8.0.1 | 2026-11-29T02:05:44+00:00 compiled |
+<!-- END HACF GENERATED: slice-table -->
