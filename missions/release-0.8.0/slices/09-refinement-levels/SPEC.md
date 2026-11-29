@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: eta_rxncat_scheduler
 parent: null
-hacf_touches: [src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/scheduler.py, "tests/unit/orchestrator/test_refine*.py", spec/compiled/architecture.yml]
+hacf_touches: [src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/scheduler.py, "tests/unit/orchestrator/test_refine*.py", tests/unit/orchestrator/test_scheduler.py, spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest]]
 lore_refs: []
 hacf_legacy_source: null
@@ -115,9 +115,9 @@ rather than re-implementing it.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index.
-- [ ] `refine.py`: the three kinds and `refine_ts_ensemble`; scheduler hook replaced.
-- [ ] Tests.
+- [x] Index.
+- [x] `refine.py`: the three kinds and `refine_ts_ensemble`; scheduler hook replaced.
+- [x] Tests.
 - [ ] Required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)

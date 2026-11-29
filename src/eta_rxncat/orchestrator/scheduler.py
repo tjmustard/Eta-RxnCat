@@ -9,8 +9,10 @@ phases, one task at a time:
   ``skipped_upstream``. After tier p, at the gate level (default: the last opt level; a refinement
   level is refined for tiers <= p inside Phase A), every typed pruning rule whose pathways lie in
   tiers <= p is evaluated once. A pruned node gets no task.
-* **B**: for each refinement level, every computed, unpruned node in (tier, id) order, through
-  :mod:`eta_rxncat.orchestrator.refine`.
+* **B**: for each refinement level, every computed, unpruned node the kind applies to, in
+  (tier, id) order, through :mod:`eta_rxncat.orchestrator.refine`; a failed refinement fails the
+  node, and no lower level's energy stands in. The refine level gets its own G, review units and
+  tasks. A gate at a refinement level refines every entry naming it inside Phase A.
 * **C**: each cycle through the energetic span analyzer. A cycle has no task of its own.
 
 The task list is sorted by ``(phase, tier, level index, node id, template rank, component index,
@@ -32,6 +34,7 @@ import re
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
+from functools import partial
 from pathlib import Path
 from types import TracebackType
 from typing import Any, Final, Literal, Self
@@ -80,6 +83,7 @@ from eta_rxncat.orchestrator.selectivity import evaluate_pathway_pruning, score_
 from eta_rxncat.orchestrator.species import (
     LazyEngineGroup,
     Recipe,
+    SinglePoint,
     SpeciesResult,
     SpeciesStall,
     run_species,
@@ -175,7 +179,7 @@ def result_projection(run: SchedulerRun) -> dict[str, Any]:
     }
 
 
-def member_gates_for(level: BoundLevel) -> MemberGates:
+def member_gates_for(level: BoundLevel, *, core_only_bool: bool = False) -> MemberGates:
     """The TS member gates of a level's engine (the v0.6.0 Q-TJ4 "A" rule).
 
     ``xtb_subprocess`` (GFN2) gates the mode count, the active core and the identity core (the
@@ -185,11 +189,12 @@ def member_gates_for(level: BoundLevel) -> MemberGates:
 
     Args:
         level: The level.
+        core_only_bool: Gate the GFN2 set whatever the engine (DFT refinement, R35).
 
     Returns:
         ``{check name: passed}`` per TS run; ``{"validation": False}`` without a validation.
     """
-    engine = level.engine_stage.engine
+    core_only_bool = core_only_bool or level.engine_stage.engine == "xtb_subprocess"
 
     def gates(result: TSRunResult) -> dict[str, bool]:
         validation = result.validation
@@ -199,7 +204,7 @@ def member_gates_for(level: BoundLevel) -> MemberGates:
             "mode_count": validation.mode_count_passed_bool,
             "active_core": validation.active_core_passed_bool,
         }
-        if engine != "xtb_subprocess":
+        if not core_only_bool:
             checks["identity"] = validation.identity_passed_bool
         else:
             overlap = validation.forming_stretch_overlap
@@ -340,6 +345,18 @@ class _LevelGroups:
 # --- Run state ---------------------------------------------------------------------------------
 
 
+def _species_geometry(runs: Mapping[int, SpeciesResult]) -> refine.LevelGeometry:
+    """The kept geometries of a species node's component runs."""
+    return refine.LevelGeometry(
+        species={i: tuple(r.state for r in run.ensemble.records) for i, run in runs.items()}
+    )
+
+
+def _ts_geometry(run: TSEnsembleRun) -> refine.LevelGeometry:
+    """A TS node's ensemble and the rows holding its members' geometries."""
+    return refine.LevelGeometry(ensemble=run.ensemble, samples=run.samples)
+
+
 @dataclass
 class _Node:
     """What one graph node has done so far."""
@@ -351,6 +368,22 @@ class _Node:
     fallback: FallbackRecord | None = None
     g: dict[str, float] = field(default_factory=dict)
     ensembles: dict[str, TSEnsemble] = field(default_factory=dict)
+    opt: Callable[[], refine.LevelGeometry] | None = None
+    """Gives the last opt level's geometry; read only when a refinement needs it."""
+    refined: dict[int, refine.LevelGeometry] = field(default_factory=dict)
+    """Per refinement level index, the geometry it left."""
+
+    def previous(self, index: int, kind: str) -> refine.LevelGeometry:
+        """What refinement ``index`` starts from.
+
+        ``single_point`` starts from the last opt level; the other kinds from the latest earlier
+        refinement that left a geometry, else the last opt level.
+        """
+        earlier = [i for i in self.refined if i < index]
+        if kind != "single_point" and earlier:
+            return self.refined[max(earlier)]
+        assert self.opt is not None  # a computed node ran an opt level
+        return self.opt()
 
     def result(self) -> GraphNodeResult:
         return GraphNodeResult(
@@ -459,6 +492,14 @@ def _check_plan(bound: BoundPlan) -> None:
         *(r.level_id for r in plan.refine_levels),
     ]:
         raise ValueError(f"gate_level_id '{gate}' is neither an opt level nor a refine level")
+    refined: dict[str, set[str]] = {}
+    for entry in plan.refine_levels:
+        if entry.level_id in plan.opt_level_ids:
+            raise ValueError(f"refine level '{entry.level_id}' is also an opt level")
+        covered = {k for k in ("intermediate", "transition_state") if refine.applies(entry.kind, k)}
+        if covered & refined.setdefault(entry.level_id, set()):
+            raise ValueError(f"refine level '{entry.level_id}' refines the same nodes twice")
+        refined[entry.level_id] |= covered
     if plan.selectivity_kind is not None:
         for label, nodes in _pathway_nodes(plan).items():
             if len(nodes) > 1:
@@ -497,12 +538,9 @@ class _Scheduler:
         self.decisions: list[PruningDecision] = []
         self.refined: set[tuple[int, str]] = set()
         self.gate_level_id = self.plan.gate_level_id or self.plan.opt_level_ids[-1]
-        refine_ids = [r.level_id for r in self.plan.refine_levels]
-        self.gate_refine_index = (
-            None
-            if self.gate_level_id in self.plan.opt_level_ids
-            else refine_ids.index(self.gate_level_id)
-        )
+        self.gate_refine_indices = [
+            i for i, r in enumerate(self.plan.refine_levels) if r.level_id == self.gate_level_id
+        ]
 
     # tasks ----------------------------------------------------------------------------------
 
@@ -735,9 +773,9 @@ class _Scheduler:
             for level_index, level_id in enumerate(self.plan.opt_level_ids):
                 for node_id in node_ids:
                     self.run_opt(_Work("A", priority, level_index, level_id, node_id))
-            if self.gate_refine_index is not None:
+            for index in self.gate_refine_indices:
                 for state in self.refinable(max_priority=priority):
-                    self.run_refine("A", self.gate_refine_index, state)
+                    self.run_refine("A", index, state)
             self.gate(priority, last=position == len(tiers) - 1)
 
     def run_opt(self, work: _Work) -> None:
@@ -774,6 +812,7 @@ class _Scheduler:
             if len(items) != len(template.components):
                 continue
             total = 0.0
+            runs_by_component: dict[int, SpeciesResult] = {}
             failure: _Failure | None = None
             for item in items:
                 reason: str | None = None
@@ -789,6 +828,7 @@ class _Scheduler:
                     reason = _WORKER_DIED
                 else:
                     total += item.count * ran.ensemble.ensemble_gibbs_hartree
+                    runs_by_component[item.component_index] = ran
                 self.add_species_unit(
                     work,
                     level,
@@ -812,6 +852,7 @@ class _Scheduler:
             if failure is None:
                 attempts.append(_attempt(template.id, template.rank, "chosen", None))
                 state.fallback = _record(node.id, attempts, template.id, None)
+                state.opt = partial(_species_geometry, runs_by_component)
                 self.succeed(state, work.level_id, template, total)
                 return
             if failure.status == "stopped":
@@ -891,6 +932,7 @@ class _Scheduler:
                 g = run.ensemble.G_pathway_hartree
                 assert g is not None  # an ensemble with members has a pathway free energy
                 state.ensembles[work.level_id] = run.ensemble
+                state.opt = partial(_ts_geometry, run)
                 self.succeed(state, work.level_id, chosen, g)
                 return
             outcome = "fell_through" if falls else "stopped"
@@ -977,6 +1019,7 @@ class _Scheduler:
         g = run.ensemble.G_pathway_hartree
         assert g is not None  # a chosen template has members
         state.ensembles[work.level_id] = run.ensemble
+        state.opt = partial(_ts_geometry, run)
         self.succeed(state, work.level_id, chosen, g)
 
     # gates ------------------------------------------------------------------------------------
@@ -1051,6 +1094,8 @@ class _Scheduler:
             return
         self.refined.add((index, state.node.id))
         refine_level: RefineLevel = self.plan.refine_levels[index]
+        if not refine.applies(refine_level.kind, state.node.kind):
+            return
         level = self.bound.levels[refine_level.level_id]
         work = _Work(
             phase,
@@ -1059,14 +1104,42 @@ class _Scheduler:
             refine_level.level_id,
             state.node.id,
         )
-        self.groups.use(level)
-        outcome = refine.run_refinement(self.bound, state.node.id, refine_level, self.store)
+        minimizer = self.groups.use(level)
         template = state.template
         assert template is not None  # a computed node used a template
+        reported: list[str] = []
+        previous = state.previous(index, refine_level.kind)
+        if state.node.kind == "transition_state":
+            ts = self.ts_job(state, template, level)
+            job = refine.RefineJob(previous, ts=ts)
+            outcome = refine.run_refinement(state.node.id, refine_level, self.store, job)
+            optimizers = (
+                [ts.recipe.ts_optimizer.identity] if refine_level.kind == "ts_refine" else []
+            )
+            self.add_refined_ts_unit(work, template, optimizers, outcome)
+        else:
+            # a single point reads the last opt level's runs, so it runs that level's minimizer
+            single = refine_level.kind == "single_point"
+            base = self.bound.levels[self.plan.opt_level_ids[-1]] if single else level
+            own = _minimizer(base) if single else minimizer
+            try:
+                species = self.species_job(
+                    work, template, level, base, own, single_bool=single, reported=reported
+                )
+                job = refine.RefineJob(previous, species=species)
+                outcome = refine.run_refinement(state.node.id, refine_level, self.store, job)
+            finally:
+                if single:
+                    own.close()
         failure = None
         if outcome.failed_reason is not None or outcome.g_hartree is None:
             failure = _Failure("failed", outcome.failed_reason or "refinement_failed")
-        self.emit(work, self.log.take(), template=(template.id, template.rank), failure=failure)
+        self.emit(
+            work,
+            self.log.take(),
+            template=(template.id, template.rank),
+            failure=None if reported else failure,
+        )
         if failure is not None:
             self.fail(state, "failed", failure.reason)
             return
@@ -1074,6 +1147,112 @@ class _Scheduler:
         state.g[refine_level.level_id] = outcome.g_hartree
         if outcome.ensemble is not None:
             state.ensembles[refine_level.level_id] = outcome.ensemble
+        if outcome.geometry is not None:
+            state.refined[index] = outcome.geometry
+
+    def ts_job(self, state: _Node, template: TemplateGeometry, level: BoundLevel) -> refine.TSJob:
+        """The TS refinement inputs of the node's chosen template at ``level``."""
+        bound = next(
+            t for t in self.bound.ts[state.node.id].templates if t.template_id == template.id
+        )
+        return refine.TSJob(
+            template=bound.spec,
+            recipe=self.ts_recipe(level),
+            gates=member_gates_for(
+                level, core_only_bool=level.engine_stage.engine == "pyscf_gpu_cpu"
+            ),
+            identity=self.groups.identity(level),
+        )
+
+    def species_job(
+        self,
+        work: _Work,
+        template: TemplateGeometry,
+        level: BoundLevel,
+        base: BoundLevel,
+        minimizer: GeometricOptimizer,
+        *,
+        single_bool: bool,
+        reported: list[str],
+    ) -> refine.SpeciesJob:
+        """The species refinement inputs; each component's call emits its tasks and units.
+
+        ``base`` is the level whose recipe ``run_species`` runs; ``reported`` gets the reason of
+        a failed call, whose failure its tasks then already carry.
+        """
+        recipe = self.species_recipe(base, minimizer)
+
+        def after(call: refine.SpeciesCall) -> None:
+            stalls: Sequence[SpeciesStall] = getattr(call.error, "species_stalls", ())
+            self.add_species_unit(
+                work,
+                level,
+                minimizer.identity,
+                template.id,
+                call.component_index,
+                call.result,
+                stalls,
+            )
+            failure = None
+            if call.failed_reason is not None:
+                reported.append(call.failed_reason)
+                failure = _Failure("failed", call.failed_reason)
+            self.emit(
+                work,
+                self.log.take(),
+                template=(template.id, template.rank),
+                component=call.component_index,
+                failure=failure,
+            )
+
+        single_point = None
+        if single_bool:
+            single_point = SinglePoint(
+                level.engine_stage, engine_runtime=dict(level.engine_runtime)
+            )
+        return refine.SpeciesJob(
+            items=[b for b in self.bound.species[work.node_id] if b.template_id == template.id],
+            recipe=recipe,
+            single_point=single_point,
+            empty_reason=lambda reasons: _classify(reasons)[0],
+            after=after,
+        )
+
+    def add_refined_ts_unit(
+        self,
+        work: _Work,
+        template: TemplateGeometry,
+        optimizers: Sequence[OptimizerIdentity],
+        outcome: refine.RefinementOutcome,
+    ) -> None:
+        """Record a refined TS unit with its one-attempt fallback record (R61)."""
+        reason = outcome.failed_reason
+        chosen = reason is None
+        record = FallbackRecord(
+            node_id=work.node_id,
+            attempts=[
+                _attempt(
+                    template.id,
+                    template.rank,
+                    "chosen" if chosen else "stopped",
+                    None if reason is None else _code(reason),
+                )
+            ],
+            chosen_template_id=template.id if chosen else None,
+            stop_reason=None if reason is None else f"stopped:{_code(reason)}",
+        )
+        self.ts_units.append(
+            TSUnitRecord(
+                node_id=work.node_id,
+                template_id=template.id,
+                level_id=work.level_id,
+                engine=self.groups.identity(self.bound.levels[work.level_id]),
+                optimizers=list(optimizers),
+                fallback=record,
+                ensemble=outcome.ensemble,
+                samples=[SampleKeyRecord.model_validate(asdict(s)) for s in outcome.samples],
+            )
+        )
 
     def phase_b(self) -> None:
         for index in range(len(self.plan.refine_levels)):
@@ -1157,12 +1336,12 @@ def run_plan(
     Raises:
         PlanBindingError: The plan does not bind.
         ValueError: A level with ``optimizer_options`` and no optimizer, a gate level that is
-            never run, a pathway with two TS nodes of one priority, or a candidate TS node with
+            never run, a refine level that is also an opt level or refines a node kind twice, a
+            pathway with two TS nodes of one priority, or a candidate TS node with
             no expected face or with templates that disagree on orientation centers; all before the
             lock and any engine call. Also as the analyzer's and scorer's own refusals.
         StoreInUseError: Another run holds the store.
         UnsupportedStoreFilesystemError: The store is on a network filesystem.
-        NotImplementedError: The plan has refinement levels (built in the next slice).
         eta_rxncat.engines.EngineError: A live engine error propagates unchanged.
     """
     bound = bind_plan(plan)

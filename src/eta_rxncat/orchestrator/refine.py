@@ -1,14 +1,183 @@
-"""The scheduler's refinement hook (v0.8.0). Slice 09 replaces this stub with the three kinds.
+"""The scheduler's refinement kinds: single point, re-optimisation and TS refinement (v0.8.0).
 
-``run_plan`` calls :func:`run_refinement` only for a plan with ``refine_levels``, once per
-(refinement level, node), inside that level's engine scope and recording store.
+:func:`~eta_rxncat.orchestrator.scheduler.run_plan` calls :func:`run_refinement` once per
+(refinement level, node), inside that level's engine scope and recording store, for the kinds
+that apply to the node (:func:`applies`). The lower level's energy is never used in place of a
+refined one: a failure is a ``failed_reason``.
+
+- ``single_point``: E at the level on the last opt-level geometry, plus the opt level's free
+  energy correction (``G = E_ref + G_corr(opt)``). Species go through ``run_species`` with
+  ``energy_source="single_point"``; a TS ensemble is re-summed with the Boltzmann rule and its
+  members are not re-deduplicated, since no geometry changes.
+- ``reoptimize`` (species only): ``run_species`` at the level seeded with the previous level's
+  kept geometries and nothing else, so the results are deduplicated again after the geometry
+  change.
+- ``ts_refine`` (TS only): P-RFO at the level from the previous level's TS (the lowest member
+  when ``only_lowest_bool``, else every member), seeded with the level's exact Hessian, then a
+  frequency, the gates and thermochemistry. Members that now share a shape are merged
+  (ADR-0044). Each ``ts_opt`` row also carries ``hessian_methods``, one entry per exact Hessian.
+
+A species ignores ``only_lowest_bool``: its ensemble energy needs every kept conformer.
 """
 
-from dataclasses import dataclass
+import dataclasses
+import math
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Final, cast
 
-from eta_rxncat.core import RefineLevel, TSEnsemble
-from eta_rxncat.orchestrator.run_plan import BoundPlan
-from eta_rxncat.store import ArtifactStore
+import numpy as np
+
+from eta_rxncat.conformers import EnsembleEmptyError
+from eta_rxncat.conformers._rmsd import min_rmsds
+from eta_rxncat.conformers.ts_sampler import (
+    FaceDescriptorError,
+    _automorphism_permutations,
+    _digest,
+    forming_bond_configuration,
+)
+from eta_rxncat.core import (
+    EngineIdentity,
+    MolecularState,
+    PotentialResult,
+    RefineLevel,
+    StageConfig,
+    TSEnsemble,
+    TSEnsembleExclusion,
+    TSEnsembleMember,
+    TSEnsembleMerge,
+    TSSearchResult,
+)
+from eta_rxncat.core.models import ScalarValue
+from eta_rxncat.engines import HARTREE_KCAL_MOL, Engine, RawResult, ScfConvergenceError
+from eta_rxncat.mapping import perceive_bonds
+from eta_rxncat.optimize import OptimizerWorkerDiedError, TransitionStateOptimizer
+from eta_rxncat.orchestrator.run_plan import BoundSpecies
+from eta_rxncat.orchestrator.species import (
+    Recipe,
+    SinglePoint,
+    SpeciesResult,
+    build_engine,
+    run_species,
+)
+from eta_rxncat.orchestrator.ts import TSRecipe, TSRunResult, TSSpec, run_transition_state
+from eta_rxncat.orchestrator.ts_ensemble import MemberGates, SampleKeys
+from eta_rxncat.store import (
+    KEY_SCHEMA,
+    ArtifactStatus,
+    ArtifactStore,
+    StageKey,
+    build_stage_key,
+    geometry_payload,
+)
+from eta_rxncat.thermo.boltzmann import boltzmann
+
+TS_REFINE_MAX_WALL_TIME_S: Final = 5000.0
+"""P-RFO's wall-time limit in ``ts_refine`` unless the level names another (R35).
+
+The optimizer's 1800 s default is below a refinement command's 5400 s. It is a resolved TS
+option, so it is keyed and recorded in the ``ts_opt`` row.
+"""
+
+HESSIAN_METHODS_FIELD: Final = "hessian_methods"
+"""The ``ts_opt`` payload field a refinement adds: each exact Hessian's method, in call order."""
+
+_SEEDS_ONLY_RMSD_ANGSTROM: Final = 1.0e6
+"""A pre-dedup radius that swallows every embedding, so only the seeds survive."""
+
+
+def applies(kind: str, node_kind: str) -> bool:
+    """Whether refinement ``kind`` does anything to a node of ``node_kind``."""
+    if kind == "reoptimize":
+        return node_kind != "transition_state"
+    if kind == "ts_refine":
+        return node_kind == "transition_state"
+    return True
+
+
+@dataclass(frozen=True)
+class LevelGeometry:
+    """What one level leaves behind for a later refinement of a node.
+
+    Attributes:
+        ensemble: A TS node's ensemble at the level, else ``None``.
+        samples: The rows that hold the geometry of each ensemble member.
+        species: A species node's kept geometries per component index, else empty.
+    """
+
+    ensemble: TSEnsemble | None = None
+    samples: tuple[SampleKeys, ...] = ()
+    species: Mapping[int, tuple[MolecularState, ...]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class SpeciesCall:
+    """One component's runner call, reported to the scheduler.
+
+    Attributes:
+        component_index: The component.
+        result: The runner's result, or ``None`` if it failed.
+        error: The ``EnsembleEmptyError`` it raised, if any.
+        failed_reason: Why it failed, or ``None``.
+    """
+
+    component_index: int
+    result: SpeciesResult | None
+    error: EnsembleEmptyError | None = None
+    failed_reason: str | None = None
+
+
+@dataclass(frozen=True)
+class SpeciesJob:
+    """The species inputs of one node's refinement.
+
+    Attributes:
+        items: The chosen template's bound components.
+        recipe: The recipe ``run_species`` runs: the refinement level's for ``reoptimize``, the
+            last opt level's for ``single_point``.
+        single_point: The refinement level's single point (``single_point`` only).
+        empty_reason: Maps an empty ensemble's drop reasons to one reason.
+        after: Called after each component's runner call.
+    """
+
+    items: Sequence[BoundSpecies]
+    recipe: Recipe
+    single_point: SinglePoint | None
+    empty_reason: Callable[[Sequence[tuple[int, str]]], str]
+    after: Callable[[SpeciesCall], None]
+
+
+@dataclass(frozen=True)
+class TSJob:
+    """The TS inputs of one node's refinement.
+
+    Attributes:
+        template: The chosen template's TS request (its id and forming bonds).
+        recipe: The refinement level's TS recipe.
+        gates: The level's member gates (``ts_refine``).
+        identity: The refinement level's engine identity.
+    """
+
+    template: TSSpec
+    recipe: TSRecipe
+    gates: MemberGates
+    identity: EngineIdentity
+
+
+@dataclass(frozen=True)
+class RefineJob:
+    """Everything one refinement needs: the node's earlier result and its runner inputs.
+
+    Attributes:
+        previous: The last earlier level's geometry of the node (``single_point`` always gets
+            the last opt level's).
+        species: Set for a species node.
+        ts: Set for a TS node.
+    """
+
+    previous: LevelGeometry
+    species: SpeciesJob | None = None
+    ts: TSJob | None = None
 
 
 @dataclass(frozen=True)
@@ -19,24 +188,477 @@ class RefinementOutcome:
         g_hartree: The node's free energy at the level, or ``None`` if it failed.
         ensemble: A TS node's refined ensemble (used by a gate at this level), else ``None``.
         failed_reason: Why the node failed at the level, or ``None``.
+        geometry: What a later refinement starts from, if the level succeeded.
+        samples: The TS rows of the level's members, failed ones included.
     """
 
     g_hartree: float | None
     ensemble: TSEnsemble | None = None
     failed_reason: str | None = None
+    geometry: LevelGeometry | None = None
+    samples: tuple[SampleKeys, ...] = ()
 
 
 def run_refinement(
-    bound: BoundPlan, node_id: str, refine_level: RefineLevel, store: ArtifactStore
+    node_id: str,
+    refine_level: RefineLevel,
+    store: ArtifactStore,
+    job: RefineJob,
 ) -> RefinementOutcome:
-    """Refine one computed node at one refinement level (not built until slice 09).
+    """Refine one computed node at one refinement level.
+
+    Args:
+        node_id: The node.
+        refine_level: The level and kind.
+        store: The artifact store (the scheduler's recording store).
+        job: The node's earlier geometry and the runner inputs.
+
+    Returns:
+        The refined free energy, or the reason the refinement failed.
 
     Raises:
-        NotImplementedError: Always.
+        ValueError: The kind does not apply to the node.
+        eta_rxncat.engines.EngineError: A live engine error propagates unchanged.
     """
-    raise NotImplementedError(
-        f"refinement ({refine_level.kind} at level '{refine_level.level_id}') is not built yet"
+    kind = refine_level.kind
+    if job.species is not None and applies(kind, "intermediate"):
+        return _refine_species(kind, job.previous, job.species, store)
+    if job.ts is not None and applies(kind, "transition_state"):
+        refine = _single_point_ts if kind == "single_point" else refine_ts_ensemble
+        return refine(job.previous, job.ts, store, only_lowest_bool=refine_level.only_lowest_bool)
+    raise ValueError(f"refinement '{kind}' does not apply to node '{node_id}'")
+
+
+# --- Species ------------------------------------------------------------------------------------
+
+
+def _refine_species(
+    kind: str, previous: LevelGeometry, job: SpeciesJob, store: ArtifactStore
+) -> RefinementOutcome:
+    """Run each component at the level and sum the ensemble free energies."""
+    total = 0.0
+    kept: dict[int, tuple[MolecularState, ...]] = {}
+    for item in job.items:
+        index = item.component_index
+        spec = item.spec
+        single_points: list[SinglePoint] = []
+        if kind == "reoptimize":
+            options = spec.conformer_options.model_copy(
+                update={
+                    "n_embed": 1,
+                    "torsion_free_pass": False,
+                    "pre_dedup_rmsd_angstrom": _SEEDS_ONLY_RMSD_ANGSTROM,
+                }
+            )
+            spec = dataclasses.replace(
+                spec, conformer_options=options, seed_geometries=previous.species[index]
+            )
+        else:
+            assert job.single_point is not None
+            single_points = [job.single_point]
+        result: SpeciesResult | None = None
+        error: EnsembleEmptyError | None = None
+        reason: str | None = None
+        try:
+            result = run_species(
+                spec,
+                job.recipe,
+                store,
+                single_points=single_points,
+                energy_source="single_point" if single_points else "optimization",
+            )
+        except EnsembleEmptyError as exc:
+            error, reason = exc, job.empty_reason(exc.reasons)
+        except ScfConvergenceError:
+            reason = "scf_convergence"
+        except OptimizerWorkerDiedError:
+            reason = "optimizer_worker_died"
+        job.after(SpeciesCall(index, result, error, reason))
+        if result is None:
+            return RefinementOutcome(g_hartree=None, failed_reason=reason)
+        total += item.count * result.ensemble.ensemble_gibbs_hartree
+        kept[index] = tuple(r.state for r in result.ensemble.records)
+    return RefinementOutcome(g_hartree=total, geometry=LevelGeometry(species=kept))
+
+
+# --- Transition states --------------------------------------------------------------------------
+
+
+def _row(store: ArtifactStore, kind: str, key: str) -> dict[str, Any]:
+    """Read an earlier level's row by its key.
+
+    The lookup bypasses the scheduler's recording subclass, so the row is not counted among this
+    level's tasks. The store finds a row by ``StageKey.key`` alone.
+    """
+    payload = ArtifactStore.get(
+        store,
+        StageKey(
+            key_schema=KEY_SCHEMA,
+            geometry_hash="",
+            stage_hash="",
+            key=key,
+            stage_kind=kind,
+            engine="",
+            engine_version="",
+        ),
+    )
+    if payload is None:
+        raise ValueError(f"the store has no {kind} row {key}")
+    return payload
+
+
+def _member_rows(
+    previous: LevelGeometry, member: TSEnsembleMember, store: ArtifactStore
+) -> tuple[SampleKeys, MolecularState]:
+    """The sample keys and converged geometry of one member of the earlier level."""
+    sample = next(s for s in previous.samples if s.index == member.index)
+    assert sample.ts_opt_key is not None  # a summed member was searched
+    row = _row(store, "ts_opt", sample.ts_opt_key)
+    row.pop(HESSIAN_METHODS_FIELD, None)
+    return sample, TSSearchResult.model_validate(row).final_state
+
+
+def _lowest(members: Sequence[TSEnsembleMember]) -> TSEnsembleMember:
+    return min(members, key=lambda m: (m.G_hartree, m.index))
+
+
+def _summed(
+    source: TSEnsemble,
+    job: TSJob,
+    members: Sequence[TSEnsembleMember],
+    *,
+    merges: Sequence[TSEnsembleMerge] = (),
+    flagged: Sequence[TSEnsembleMerge] = (),
+) -> TSEnsemble:
+    """The v0.6.0 sum (ADR-0044): the energy window, then log-sum-exp with degeneracy."""
+    options = source.options
+    lowest = min(m.G_hartree for m in members)
+    inside: list[TSEnsembleMember] = []
+    excluded: list[TSEnsembleExclusion] = []
+    for member in sorted(members, key=lambda m: m.index):
+        if (member.G_hartree - lowest) * HARTREE_KCAL_MOL > options.energy_window_kcal_mol:
+            excluded.append(
+                TSEnsembleExclusion(
+                    index=member.index,
+                    source=member.source,
+                    reason="outside_window",
+                    pre_relax_wall_time_s=None,
+                )
+            )
+        else:
+            inside.append(member)
+    weights, g = boltzmann(
+        [m.G_hartree for m in inside], [m.degeneracy for m in inside], source.temperature_k
+    )
+    return TSEnsemble(
+        pathway=source.pathway,
+        temperature_k=source.temperature_k,
+        reactant_key=source.reactant_key,
+        recipe_identity=job.identity,
+        members=[m.model_copy(update={"weight": w}) for m, w in zip(inside, weights, strict=True)],
+        excluded=excluded,
+        merges=list(merges),
+        flagged_merges=list(flagged),
+        options=options,
+        G_pathway_hartree=g,
     )
 
 
-__all__ = ["RefinementOutcome", "run_refinement"]
+def _failed_ensemble(source: TSEnsemble, job: TSJob, reason: str) -> TSEnsemble:
+    return TSEnsemble(
+        pathway=source.pathway,
+        temperature_k=source.temperature_k,
+        reactant_key=source.reactant_key,
+        recipe_identity=job.identity,
+        options=source.options,
+        failed_reason=reason,
+    )
+
+
+def _chosen(source: TSEnsemble, only_lowest_bool: bool) -> list[TSEnsembleMember]:
+    """The members to refine, in index order."""
+    if only_lowest_bool:
+        return [_lowest(source.members)]
+    return sorted(source.members, key=lambda m: m.index)
+
+
+def _single_point_ts(
+    previous: LevelGeometry, job: TSJob, store: ArtifactStore, *, only_lowest_bool: bool
+) -> RefinementOutcome:
+    """E at the level on each chosen opt-level member, plus that member's opt-level correction."""
+    source = previous.ensemble
+    assert source is not None
+    engine = build_engine(job.recipe.engine_stage, job.recipe.engine_runtime)
+    stage = StageConfig.model_validate({**engine.stage.model_dump(), "kind": "single_point"})
+    members: list[TSEnsembleMember] = []
+    samples: list[SampleKeys] = []
+    for member in _chosen(source, only_lowest_bool):
+        sample, state = _member_rows(previous, member, store)
+        samples.append(sample)
+        assert sample.frequency_key is not None  # a summed member has a Hessian
+        e_opt = float(_row(store, "frequency", sample.frequency_key)["energy_hartree"])
+        key = build_stage_key(state, stage, engine.identity)
+        payload = store.get(key)
+        if payload is None:
+            try:
+                result = engine.evaluate(state, forces=False, hessian=False)
+            except ScfConvergenceError:
+                return RefinementOutcome(
+                    g_hartree=None,
+                    ensemble=_failed_ensemble(source, job, "scf_convergence"),
+                    failed_reason="scf_convergence",
+                    samples=tuple(samples),
+                )
+            payload = {
+                "energy_hartree": result.energy_hartree,
+                "geometry": geometry_payload(state),
+            }
+            store.put(key, ArtifactStatus.COMPLETED, payload)
+        correction = member.G_hartree - e_opt
+        members.append(
+            member.model_copy(
+                update={
+                    "G_hartree": float(payload["energy_hartree"]) + correction,
+                    "pre_relax_wall_time_s": None,
+                }
+            )
+        )
+    ensemble = _summed(source, job, members)
+    return RefinementOutcome(
+        g_hartree=ensemble.G_pathway_hartree,
+        ensemble=ensemble,
+        geometry=LevelGeometry(ensemble=ensemble, samples=previous.samples),
+        samples=tuple(samples),
+    )
+
+
+class _MethodEngine(Engine):
+    """Delegate to ``engine`` and note the method of every exact Hessian."""
+
+    def __init__(self, engine: Engine, methods: list[str]) -> None:
+        self._engine = engine
+        self._methods = methods
+
+    @property
+    def stage(self) -> StageConfig:
+        return self._engine.stage
+
+    @property
+    def identity(self) -> EngineIdentity:
+        return self._engine.identity
+
+    def evaluate(
+        self, state: MolecularState, *, forces: bool = True, hessian: bool = False
+    ) -> PotentialResult:
+        result = self._engine.evaluate(state, forces=forces, hessian=hessian)
+        if hessian:
+            self._methods.append(str(result.hessian_method))
+        return result
+
+    def _evaluate(self, state: MolecularState, *, forces: bool, hessian: bool) -> RawResult:
+        raise NotImplementedError("_MethodEngine delegates evaluate; _evaluate is never used")
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._engine, name)
+
+
+class _MethodOptimizer(TransitionStateOptimizer):
+    """The recipe's TS search, with the exact Hessians' methods collected."""
+
+    def __init__(self, optimizer: TransitionStateOptimizer, methods: list[str]) -> None:
+        self._optimizer = optimizer
+        self._methods = methods
+
+    @property
+    def identity(self) -> Any:
+        return self._optimizer.identity
+
+    def resolved_options(self, options: Mapping[str, ScalarValue] | None) -> dict[str, ScalarValue]:
+        return self._optimizer.resolved_options(options)
+
+    def find_saddle(
+        self,
+        state: MolecularState,
+        engine: Engine,
+        *,
+        forming_bonds: Sequence[tuple[int, int]] = (),
+        options: Mapping[str, ScalarValue] | None = None,
+    ) -> TSSearchResult:
+        self._methods.clear()
+        return self._optimizer.find_saddle(
+            state,
+            _MethodEngine(engine, self._methods),
+            forming_bonds=forming_bonds,
+            options=options,
+        )
+
+
+class _MethodStore:
+    """The store a refined TS search sees: it adds and hides ``hessian_methods``."""
+
+    def __init__(self, store: ArtifactStore, methods: list[str]) -> None:
+        self._store = store
+        self._methods = methods
+
+    def get(self, key: StageKey) -> dict[str, Any] | None:
+        payload = self._store.get(key)
+        if payload is not None:
+            payload.pop(HESSIAN_METHODS_FIELD, None)
+        return payload
+
+    def put(self, key: StageKey, status: ArtifactStatus, payload: Mapping[str, object]) -> None:
+        if key.stage_kind == "ts_opt":
+            payload = {**payload, HESSIAN_METHODS_FIELD: list(self._methods)}
+        self._store.put(key, status, payload)
+
+
+def refine_ts_ensemble(
+    previous: LevelGeometry,
+    job: TSJob,
+    store: ArtifactStore,
+    *,
+    only_lowest_bool: bool,
+) -> RefinementOutcome:
+    """Search each chosen TS again at the level, from the earlier level's geometry.
+
+    Each member runs ``run_transition_state`` (P-RFO from an exact Hessian, a frequency, the
+    validator, thermochemistry), with ``max_wall_time_s`` set (``TS_REFINE_MAX_WALL_TIME_S``
+    unless the level names it). The first member that fails, in index order, fails the node: a
+    search or SCF failure, a failed gate, or an undetermined or changed face (ADR-0042). Members
+    that converge to one shape and face merge into the lower G (ADR-0044) before the sum.
+
+    Args:
+        previous: The earlier level's TS ensemble and its rows.
+        job: The level's recipe, gates, identity and the template's request.
+        store: The artifact store.
+        only_lowest_bool: Refine only the member of lowest G (ties to the lower index).
+
+    Returns:
+        The refined ensemble, or the first member's failure.
+    """
+    source = previous.ensemble
+    assert source is not None
+    methods: list[str] = []
+    recipe = dataclasses.replace(
+        job.recipe,
+        ts_optimizer=_MethodOptimizer(job.recipe.ts_optimizer, methods),
+        ts_options={"max_wall_time_s": TS_REFINE_MAX_WALL_TIME_S, **job.recipe.ts_options},
+    )
+    wrapped = cast(ArtifactStore, _MethodStore(store, methods))
+    samples: list[SampleKeys] = []
+    results: list[tuple[TSEnsembleMember, TSRunResult, str]] = []
+    for member in _chosen(source, only_lowest_bool):
+        sample, start = _member_rows(previous, member, store)
+        methods.clear()
+        spec = TSSpec(
+            ts_id=f"{job.template.ts_id}:refine:{member.index}",
+            start=start,
+            forming_bonds=job.template.forming_bonds,
+        )
+        run = run_transition_state(spec, recipe, wrapped)
+        samples.append(
+            SampleKeys(
+                member.index,
+                sample.source,
+                None,
+                run.keys.get("ts_opt"),
+                run.keys.get("frequency"),
+            )
+        )
+        reason = run.failed_reason
+        if reason is None:
+            reason = next(
+                (f"gate_failed:{name}" for name, ok in job.gates(run).items() if not ok), None
+            )
+        face: tuple[int, ...] = ()
+        if reason is None:
+            assert run.record is not None
+            final = run.record.state
+            try:
+                face = forming_bond_configuration(final, spec.forming_bonds, perceive_bonds(final))
+            except FaceDescriptorError:
+                reason = "face_undetermined"
+            else:
+                if face != tuple(member.face):
+                    reason = "face_mismatch"
+        if reason is not None:
+            return RefinementOutcome(
+                g_hartree=None,
+                ensemble=_failed_ensemble(source, job, reason),
+                failed_reason=reason,
+                samples=tuple(samples),
+            )
+        assert run.record is not None
+        refined = TSEnsembleMember(
+            index=member.index,
+            source=member.source,
+            start_sha256=_digest(start),
+            G_hartree=run.record.thermo.gibbs_free_energy_hartree,
+            degeneracy=run.record.degeneracy,
+            rmsd_to_seed_angstrom=member.rmsd_to_seed_angstrom,
+            face=list(face),
+            validation_passed_bool=run.record.validation.passed_bool,
+            weight=1.0,
+            pre_relax_wall_time_s=None,
+        )
+        results.append((refined, run, sample.source))
+    members, merges, flagged = _merge_shapes(source, results)
+    ensemble = _summed(source, job, members, merges=merges, flagged=flagged)
+    return RefinementOutcome(
+        g_hartree=ensemble.G_pathway_hartree,
+        ensemble=ensemble,
+        geometry=LevelGeometry(ensemble=ensemble, samples=tuple(samples)),
+        samples=tuple(samples),
+    )
+
+
+def _merge_shapes(
+    source: TSEnsemble, results: Sequence[tuple[TSEnsembleMember, TSRunResult, str]]
+) -> tuple[list[TSEnsembleMember], list[TSEnsembleMerge], list[TSEnsembleMerge]]:
+    """ADR-0044: never sum two members that share a shape; keep the lower G and record it."""
+    if len(results) < 2:
+        return [m for m, _, _ in results], [], []
+    options = source.options
+    assert results[0][1].record is not None
+    first = results[0][1].record.state
+    perms = _automorphism_permutations(
+        first.symbols, perceive_bonds(first), options.max_automorphisms
+    )
+    everything = np.arange(len(first.symbols), dtype=np.intp)
+    kept: list[tuple[TSEnsembleMember, np.ndarray]] = []
+    merges: list[TSEnsembleMerge] = []
+    flagged: list[TSEnsembleMerge] = []
+    for member, run, _ in sorted(results, key=lambda r: (r[0].G_hartree, r[0].index)):
+        assert run.record is not None
+        xyz = np.asarray(run.record.state.coordinates, dtype=np.float64)
+        for other, other_xyz in kept:
+            distance = float(min_rmsds(other_xyz, [xyz], perms, everything)[0])
+            if distance < options.rmsd_dedup_angstrom and other.face == member.face:
+                merge = TSEnsembleMerge(
+                    kept_index=other.index,
+                    merged_index=member.index,
+                    dG_kcal_mol=(member.G_hartree - other.G_hartree) * HARTREE_KCAL_MOL,
+                    rmsd_angstrom=distance,
+                )
+                merges.append(merge)
+                if math.fabs(merge.dG_kcal_mol) > options.flag_dG_kcal_mol:
+                    flagged.append(merge)
+                break
+        else:
+            kept.append((member, xyz))
+    return [m for m, _ in kept], merges, flagged
+
+
+__all__ = [
+    "HESSIAN_METHODS_FIELD",
+    "TS_REFINE_MAX_WALL_TIME_S",
+    "LevelGeometry",
+    "RefineJob",
+    "RefinementOutcome",
+    "SpeciesCall",
+    "SpeciesJob",
+    "TSJob",
+    "applies",
+    "refine_ts_ensemble",
+    "run_refinement",
+]
