@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: full pytest 2951 passed; ruff, format oracle, mypy exit 0; ledger validate ok; 35 citations (to check)
+- proof/01-qa.md - qa PASS: MR1-5 met on 215e8c7..6746876; own full suite 2951 passed exit 0; ruff, format oracle, mypy exit 0; ledger validate ok
 
 ## Residue / caveats
 

@@ -13,7 +13,7 @@
 <!-- BEGIN HACF GENERATED: slice-table -->
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
-| OPR.0.8.0.1 | 01-starter-graph-references | executed |  | 2026-11-29T02:41:10+00:00 executed |
+| OPR.0.8.0.1 | 01-starter-graph-references | audited |  | 2026-11-29T02:49:51+00:00 audited |
 | OPR.0.8.0.2 | 02-run-plan-contracts | compiled | OPR.0.8.0.1 | 2026-11-29T02:05:35+00:00 compiled |
 | OPR.0.8.0.3 | 03-energetic-span | compiled | OPR.0.8.0.2 | 2026-11-29T02:05:38+00:00 compiled |
 | OPR.0.8.0.4 | 04-hessian-route-cartesian | compiled | OPR.0.8.0.1 | 2026-11-29T02:05:41+00:00 compiled |
