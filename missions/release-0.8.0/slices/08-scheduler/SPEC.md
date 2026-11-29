@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: blocked
 node_id: eta_rxncat_scheduler
 parent: null
-hacf_touches: [src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/_runlock.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/__init__.py, "tests/unit/orchestrator/test_scheduler*.py", src/eta_rxncat/core/run_plan_models.py, "tests/unit/core/test_run_plan_models*.py", src/eta_rxncat/orchestrator/energetic_span.py, "tests/unit/orchestrator/test_energetic_span*.py", src/eta_rxncat/engines/base.py, src/eta_rxncat/engines/_fairchem_bridge.py, src/eta_rxncat/engines/uma_direct.py, src/eta_rxncat/engines/esen_omol25.py, src/eta_rxncat/engines/mace.py, src/eta_rxncat/engines/rdkit_ff.py, src/eta_rxncat/engines/xtb_subprocess.py, src/eta_rxncat/engines/pyscf_gpu_cpu/engine.py, src/eta_rxncat/orchestrator/species.py, "tests/unit/engines/test_engine_keying*.py", spec/compiled/architecture.yml]
+hacf_touches: [src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/_runlock.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/__init__.py, "tests/unit/orchestrator/test_scheduler*.py", src/eta_rxncat/core/run_plan_models.py, "tests/unit/core/test_run_plan_models*.py", src/eta_rxncat/orchestrator/energetic_span.py, "tests/unit/orchestrator/test_energetic_span*.py", src/eta_rxncat/engines/base.py, src/eta_rxncat/engines/_fairchem_bridge.py, src/eta_rxncat/engines/uma_direct.py, src/eta_rxncat/engines/esen_omol25.py, src/eta_rxncat/engines/mace.py, src/eta_rxncat/engines/rdkit_ff.py, src/eta_rxncat/engines/xtb_subprocess.py, src/eta_rxncat/engines/pyscf_gpu_cpu/engine.py, src/eta_rxncat/orchestrator/species.py, "tests/unit/engines/test_engine_keying*.py", src/eta_rxncat/orchestrator/run_plan.py, "tests/unit/orchestrator/test_run_plan*.py", tests/e2e/plans.py, "tests/e2e/test_plans*.py", spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest]]
 lore_refs: []
 hacf_legacy_source: null
@@ -34,12 +34,56 @@ R37, R39, R44, R47; G3, G4 (lock), G8; US-004).
 Context the builder needs:
 - **Inputs:** a `RunPlan` (core, slice 02) bound by `bind_plan` (slice 07, `BoundPlan`). Species
   nodes run `run_species` (`orchestrator/species.py:540`); TS nodes run the TS ensemble path:
-  plans made by `plan_from_candidate` call `run_ts_with_fallback` (`orchestrator/ts_fallback.py:263`)
-  unchanged; other TS nodes walk their bound templates in rank order, falling through only when
+  each TS node whose templates are a candidate's grafts calls `run_ts_with_fallback`
+  (`orchestrator/ts_fallback.py:263`) unchanged, with `plan.candidate` (mission R60; below); other
+  TS nodes walk their bound templates in rank order, falling through only when
   `falls_through(reason)` (`ts_fallback.py:70`, the v0.7.0 R4 allow-list) is true, recorded as the
   same `FallbackRecord`. The selectivity scoring and the typed rule evaluation reuse
   `score_selectivity` (`selectivity.py:110`) and `evaluate_pathway_pruning` (`:191`) unchanged.
-- **Member gates (mission R58; replan 6).** Every TS ensemble call takes `member_gates`, a
+- **Two plan inputs (mission R60; replan 8).** Both are additive core fields in
+  `core/run_plan_models.py` (already in this slice's touches for R53).
+  - **`RunPlan.candidate: EnumeratedCandidate | None = None`.** `plan_from_candidate`
+    (`orchestrator/run_plan.py:628`) sets it. The RunPlan validator requires, when it is set:
+    - `candidate.status == "ok"`;
+    - `plan.graph`'s node ids, in order, and its edges equal `candidate.graph`'s;
+    - every TS node whose templates all end `__<candidate_id>` equals `candidate.graph`'s node of
+      that id.
+
+    The scheduler hands it to `run_ts_with_fallback` for exactly those nodes. Every other TS node
+    takes the generic rank walk.
+  - **`RunPlan.selectivity_kind: SelectivityKind | None = None`.** It is required when the graph's
+    TS nodes carry ≥ 2 distinct `pathway` labels, and refused (`ValidationError`) otherwise. The
+    scheduler passes it as `score_selectivity(kind=…)`.
+    - `tests/e2e/plans.py` `harness_to_plan` passes the YAML's `selectivity: kind:`.
+    - `plan_from_candidate` keeps `base_plan`'s.
+  - **Tests:**
+    - Each validator, passing and refusing.
+    - JSON and YAML round trips with both fields set.
+    - Every existing plan stays valid with the defaults.
+    - Slice 07's tests (`tests/unit/orchestrator/test_run_plan*.py`, `tests/e2e/test_plans*.py`)
+      still pass. Adjust only a dump comparison that the two new `null` keys change, and say which
+      ones.
+    - A candidate plan's TS node reaches `run_ts_with_fallback`, with a fake recording the call.
+- **Readings settled (mission R60).**
+  - **Energy level:** `energy_level_id=None` with cycles means the last refine level, else the
+    last opt level. It is recorded in `EnergeticSpanResult.energy_level_id`.
+  - **Several opt levels:** each opt level runs from the bound seeds and template starts, **not**
+    from level k−1's geometry. A seeded start is R15's `reoptimize`/`ts_refine`.
+    - A node not computed at level k−1 (failed, stopped, pruned or unbound) is `skipped_upstream`
+      at k.
+    - Each level walks templates by rank on its own.
+    - A golden variant covers two opt levels.
+  - **`optimizer_options`:** they go only to the optimizer the level names (`geometric`: every
+    geomeTRIC call at the level; `prfo`: the P-RFO at the level). They pass through the runners'
+    existing optimizer and recipe arguments, so they enter keys by the existing `opt.` prefix
+    (`species.py:11`, `ts.py:275`). With `optimizer: None`, `optimizer_options` must be empty:
+    `run_plan` raises `ValueError` naming the level before the lock or any engine call.
+  - **Level group:** a maximal run of consecutive tasks at one level. It is released on a level
+    change.
+  - **Per-stage task metrics:** a pass-through `ArtifactStore` subclass records each get/put
+    (stage kind, key) and delegates everything else unchanged. Engine calls are attributed to the
+    last stage looked up. Test: a run with and without the wrapper leaves the same rows, keys and
+    bytes, and each task's `engine_calls` sums to the engine total. Every TS ensemble call takes `member_gates`, a
   callable (`ts_ensemble.py:102`). Production code takes it from the caller, and only the test
   harness builds one (`tests/e2e/t4.py:90`, TJ Q-TJ4 A). `BoundPlan` carries none.
   - Add `member_gates_for(level)` in `scheduler.py`, keyed by the level's engine. For
@@ -237,7 +281,9 @@ a hook filled by slice 09 and the CLI is slice 11's, which keeps this slice boun
 6. `SchedulerRun` is canonical and `result_projection` matches R28; the G8 cycle is exact.
 7. `delta_g_rxn_kcal_mol` is None exactly on the R53 early refusals, in the core model, the
    analyzer and the record; `analyze_cycle` is called with every keyword (R54).
-8. The default suite is green.
+8. `RunPlan.candidate` and `selectivity_kind` exist with their validators; candidate TS nodes reach
+   `run_ts_with_fallback`; the five R60 readings hold as stated, each with a test.
+9. The default suite is green.
 
 ## 3. Implementation Plan (Task List)
 
@@ -247,6 +293,8 @@ a hook filled by slice 09 and the CLI is slice 11's, which keeps this slice boun
 - [ ] `scheduler.py`: phases, order, gates, fallbacks, lifecycle, record, projection.
 - [ ] R59: `Engine.keying` per engine, the `build_engine` provider seam, `LazyEngine`, their
   tests.
+- [ ] R60: the two `RunPlan` fields and validators, `plan_from_candidate` and `harness_to_plan`
+  setting them, the readings, their tests.
 - [ ] Golden and variant tests; the R10 enumeration; the G8 oracle.
 - [ ] Required checks; commit; updater once.
 
@@ -271,12 +319,15 @@ a hook filled by slice 09 and the CLI is slice 11's, which keeps this slice boun
 - [ ] The projection test and the G8 oracle comparison (requirement 6).
 - [ ] The R53 test ids (core and analyzer), the `git diff` of `energetic_span.py` limited to the
   early returns and the docstring sentence, and the Phase C call's keywords (requirement 7).
-- [ ] The required checks exit 0 (requirement 8).
+- [ ] The R60 test ids (validators, round trips, the candidate call, two opt levels, the energy
+  default, empty options, the store wrapper's row/key equality) and any slice 07 dump test
+  adjusted, with the reason (requirement 8).
+- [ ] The required checks exit 0 (requirement 9).
 
 ## Source material
 
-- Mission R2, R7–R10, R22, R24, R28, R36, R37, R39, R44, R47, R50, R53, R54, R58, R59; the BLOCKED report
-  `qitem-20261129081947-025f23c6…`; ADR-0046, ADR-0050, ADR-0002 (sidecar
+- Mission R2, R7–R10, R22, R24, R28, R36, R37, R39, R44, R47, R50, R53, R54, R58, R59, R60; the BLOCKED reports
+  `qitem-20261129081947-025f23c6…` and `qitem-20261129084033-12f80f61…`; ADR-0046, ADR-0050, ADR-0002 (sidecar
   supersede proposal); `~/.hacf/eta-rxncat-hacf/evidence/v080-resolve/PM127.md` (PM7).
 
 ## Intent visual
