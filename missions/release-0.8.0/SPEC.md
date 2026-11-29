@@ -253,7 +253,8 @@ into 14, and lead input 1 adds 04.
 
 R1–R25 are the draft's rows as amended by mediation. R26–R48 are Phase 1 (each names its finding)
 and the compile re-verify. R50–R52 are replan 1 (the slice 02 audit, iteration 1). R53–R54 are
-replan 2 (the slice 03 audit, iteration 1). Each row names its slice.
+replan 2 (the slice 03 audit, iteration 1). R55 is replan 3 (TJ, after the slice 04 audit). Each
+row names its slice.
 
 | # | Item | Decision | Detail |
 |---|---|---|---|
@@ -311,6 +312,7 @@ replan 2 (the slice 03 audit, iteration 1). Each row names its slice.
 | R52 | Replan 1: duplicate ids (slice 02 audit item 5) | resolve | Three closed codes, raised by `bind_plan`, since a validated `RunPlan` admits them: `duplicate_level:<id>` (two `levels[*]` share an id: references become ambiguous), `duplicate_cycle:<id>` (two `cycles[*]` share an id: they collide in `SchedulerRun.cycles: dict`), `duplicate_binding:<node>` (two `TSBinding`s for one node, or two `SpeciesBinding`s for one `(node, template, component)`: `BoundPlan` is keyed per node, so one would be dropped silently). Slices 07, 11. |
 | R53 | Replan 2: ΔG_r on an early refusal (slice 03 audit item 5) | resolve | `EnergeticSpanResult.delta_g_rxn_kcal_mol` becomes `FiniteFloat \| None`. It is None exactly when the analyzer refused before a finite ΔG_r existed: `missing_state:<node>`, and `non_finite_result:<cycle>` from a non-finite input G or a non-finite ΔG_r. Every other result, refused or not, keeps its finite ΔG_r (`composition_mismatch`, `not_exergonic`, and a `non_finite_result` from a relative G after ΔG_r was computed). Core adds a validator: None requires `refused_reason` to be set. Rejected: keeping 0.0 and having readers check `refused_reason` (0.0 is a real value meaning thermoneutral, so the record would carry a false number that every reader of the JSON, the RunData `cycles` section and the view would have to know to ignore). Slice 08 makes the change in core and in slice 03's analyzer (both closed slices' files, inside slice 08's touches); slice 11's `cycles` section carries the null. Slices 08, 11. |
 | R54 | Replan 2: `analyze_cycle` signature (slice 03 audit item 1) | resolve | §5 "Functions" now shows the signature slice 03 built: keyword `composition_by_node`, `energy_level_id`, `temperature_k`, `thermo_config`, `sink_node_ids=()`; `temperature_k` must equal `thermo_config.temperature_k`. Slice 08 passes all of them (NOTES.md field note). Slice 08. |
+| R55 | Replan 3: a second functional for the Cartesian-d class (slice 04 audit residual) | TJ ("Measure a 2nd functional", relayed by the lead on row `qitem-20261129043311-aa53fcfae8eb33c4`); resolve places | Slice 04's one `cartesian_basis=True` class rests on one functional (M06-2X/6-31G(d), 1.21e-4, TJ limit 2e-4) yet routes every functional. Resolve measures B3LYP/6-31G(d) Cartesian d on the same TS and geometry by PM4 step 6b's method (PM4 step 6c, `PM34.md`, under the capped-scope GPU rule). **Keep** if max \|ΔH\| ≤ 2e-4: the record gains the B3LYP row with limit 2e-4 and TJ's approval, and the class is unchanged. **Restrict** otherwise (compiled default for the follow-up TJ row): the row is judged at 1e-4, and `HessianClass` gains a sixth field `xc` (None for every spherical class, whose routes stay unchanged; the lowercase functional for a cart class), so only M06-2X is analytic at Cartesian d. M06-2X stays analytic under either outcome, so slices 09, 13 and 15 are unaffected in method. Placed as an added slice 18 (slices 05–08 do not touch the GPU engine), and slice 09 depends on it. Slice 18. |
 
 ### Lead inputs (placement)
 
@@ -650,6 +652,7 @@ additions (Q-B1, Q-B4; placement A).
 | OPR.0.8.0.15 | slices/15-dft-ts-refinement-e2e | Run TJ's Q-B3 C acceptance: the lowest UMA TS1a_n member refined by P-RFO on DFT Hessians at M06-2X/6-31G(d) Cartesian d, with its DFT frequency, DFT reactants and DFT//DFT barrier, gated and reported, then an all-hit rerun. |
 | OPR.0.8.0.16 | slices/16-review-bundle-phase3 | Bundle every v0.8.0 E2E run with the network view, generate the acceptance record from the candidates, and write TJ's Phase 3 row covering the visual audit and the transcription confirmations. |
 | OPR.0.8.0.17 | slices/17-verdict | Set version 0.8.0, write the CHANGELOG and README in TJ's README standard with the References check rerun, and close the release on a verdict generated from real suite runs and the acceptance record. |
+| OPR.0.8.0.18 | slices/18-cartesian-d-second-functional | Record a second functional's Cartesian-d GPU Hessian measurement and, by its number, keep the Cartesian-d analytic class for every functional or restrict it to the measured functional, before the DFT refinement slices rely on it. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status

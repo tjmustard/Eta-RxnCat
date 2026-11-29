@@ -61,4 +61,7 @@ composition:
     - ref: slices/17-verdict/slice.yaml
       order: 170
       active: true
+    - ref: slices/18-cartesian-d-second-functional/slice.yaml
+      order: 180
+      active: true
 # Optional team and SDLC sections are added here.
