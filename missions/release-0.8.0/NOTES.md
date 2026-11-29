@@ -41,6 +41,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.10) result_projection keeps cached TS pre-relax wall times in nodes[*].fallback.attempts, so a plan with a TS fallback gives different projections in two separate stores (equal in one store); the resume toy plan has only a species fallback (wall 0.0). anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.10) A SIGKILLed run leaves its eta-geometric-worker-* job directory in TMPDIR when the kill lands during an optimization (the parent TemporaryDirectory never unwinds); no process survives. anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.11) SchedulerRun has one TSUnitRecord per attempted template, so one RecordRun per unit repeats _unit_id(candidate, pathway, engine); bound species ids repeat across a node's templates and TS template ids are unique only within a node anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.11) export_run_data requires a RecordCandidate for every run, so a scheduler run without plan.candidate needs an in-memory stand-in (id plan) anchors: none
 
 ## Lore capture
 

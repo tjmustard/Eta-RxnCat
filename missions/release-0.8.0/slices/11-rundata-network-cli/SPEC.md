@@ -10,7 +10,7 @@ intent: "Add optional network, cycles and run_summary sections to RunData v1, ex
 depends_on: [OPR.0.8.0.8, OPR.0.8.0.19]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: eta_rxncat_review
 parent: null
 hacf_touches: [src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/__init__.py, "src/eta_rxncat/review/schema/**", "tests/unit/review/**", src/eta_rxncat/cli.py, "tests/unit/cli/**", spec/compiled/architecture.yml]
@@ -221,12 +221,12 @@ per-node content for scheduler nodes — map it from the record, adding only the
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index.
-- [ ] Models for the three sections; `CHANGES`; schema regeneration.
-- [ ] `export_scheduler_run` and its tests.
-- [ ] The v0.7.0 lenient-reader test.
-- [ ] The CLI subcommand and tests.
-- [ ] Required checks; commit; updater once.
+- [x] Index.
+- [x] Models for the three sections; `CHANGES`; schema regeneration.
+- [x] `export_scheduler_run` and its tests.
+- [x] The v0.7.0 lenient-reader test.
+- [x] The CLI subcommand and tests.
+- [x] Required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
