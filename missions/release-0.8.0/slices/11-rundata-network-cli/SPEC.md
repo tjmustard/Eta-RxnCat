@@ -53,6 +53,19 @@ Context the builder needs:
   `review/export.py`, reusing `export_run_data`'s trajectory/candidate machinery (`:699`) for the
   per-node content and adding the three sections from the record. The v0.7.0 `RunRecord` path is
   unchanged (its tests stay green byte for byte).
+- **A stalled sample's trajectory (mission R57; replan 5).** Slice 06 left a pre-relax stall
+  uncached: the sample keeps its `pre_relax_key` but has no row. So `export.py:285` gives it a
+  plain `TrajectoryMissing`, which reads as lost data.
+  - Add an optional `missing_reason: Code | None = None` to `TrajectoryMissing`. Set it to the
+    record's exclusion or attempt code when that sample, or that graft, was stopped for a stall:
+    `pre_relax_failed:OptimizerStallError`, `graft_pre_relax_stall`, `optimizer_worker_died`.
+  - **Omit it from the JSON when None** (as `run_data.py` already drops `validation`), so every
+    document without a stall, and every v0.7.0 fixture, is byte-unchanged.
+  - This is additive and optional: no Literal gains a member (R27), and the v0.7.0 lenient
+    reader ignores it. Regenerate the schema.
+  - Tests: an export with one stalled sample shows `status: missing` with that `missing_reason`;
+    a missing row without a stall has no `missing_reason`; the v0.7.0 fixtures stay byte-equal.
+  - The v0.8.0 test document of the lenient-reader test includes one such entry.
 - **Lenient-reader test (R27):** a v0.8.0 document containing every new code —
   `pre_relax_failed:OptimizerStallError`, `optimizer_stall`, `graft_pre_relax_stall`,
   `optimizer_worker_died`, `geometric_other:LinAlgError`, every binder code (slice 07), every
@@ -110,7 +123,8 @@ per-node content for scheduler nodes — map it from the record, adding only the
 1. The three sections exist, optional, version 1, schema regenerated with a `CHANGES` entry.
 2. No existing Literal changes; `git diff` of the schema shows only additions.
 3. The v0.7.0 reader (from the tag) loads a v0.8.0 document with every new code.
-4. `export_scheduler_run` is canonical and deterministic; the `RunRecord` path is byte-unchanged.
+4. `export_scheduler_run` is canonical and deterministic; the `RunRecord` path is byte-unchanged;
+   a stalled sample's trajectory carries its `missing_reason` (R57).
 5. `eta-rxncat run` writes `scheduler_run.json` (and `run_data.json` with `--out`) and maps each
    refusal to a non-zero exit with a code.
 6. The default suite is green.
@@ -134,14 +148,14 @@ per-node content for scheduler nodes — map it from the record, adding only the
 
 - [ ] The schema diff (additions only) and the drift test (requirements 1–2).
 - [ ] The v0.7.0-reader load test with the code list (requirement 3).
-- [ ] Exporter determinism (two exports byte-equal) and the RunRecord fixtures byte-equal
-  (requirement 4).
+- [ ] Exporter determinism (two exports byte-equal), the RunRecord fixtures byte-equal and the R57
+  stalled-trajectory test ids (requirement 4).
 - [ ] CLI test ids per exit path (requirement 5).
 - [ ] The required checks exit 0 (requirement 6).
 
 ## Source material
 
-- Mission R16, R27, R51, R52, R53; ADR-0049; red team F2.
+- Mission R16, R27, R51, R52, R53, R57; ADR-0049; red team F2.
 
 ## Intent visual
 

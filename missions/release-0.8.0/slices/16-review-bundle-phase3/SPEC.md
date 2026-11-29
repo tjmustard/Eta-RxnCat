@@ -45,6 +45,17 @@ Context the builder needs:
   `tests/e2e/acceptance_record_v070.py`), fail-closed: G9, G10, G11 gated values and the reported
   values (ΔG‡ vs Liu, the window, HF-13 rate/time lost/max gap), each with its source file; suite
   counts and skips come from the slice 17 verdict, not here.
+- **Stall count (mission R57; replan 5).** `acceptance_record_v070.py:106-107` counts only
+  `pre_relax_failed:PreRelaxTimeout` and `graft_pre_relax_timeout`, so a v0.8.0 stall would report
+  `stall_count` 0.
+  - The v0.7.0 writer is historical and stays byte-unchanged, since it regenerates v0.7.0's
+    record. v0.8.0 gets its own count in `acceptance_record_v080.py`.
+  - The count covers the old timeout codes and the stall codes `pre_relax_failed:OptimizerStallError`,
+    `graft_pre_relax_stall`, `optimizer_worker_died` and `optimizer_stall`, as the record's
+    exclusions and fallback attempts name them. Report them by code as well as in total.
+  - If a v0.7.0 helper is imported, wrap it rather than editing it.
+  - Test: a synthetic v0.8.0 record with one pre-relax stall and one graft stall gives
+    `stall_count` 2, and one with no stall gives 0.
 - **Phase 3 row (one row to `advisor-lead@kernel`, tagged `question-for-tj`, sent by the lead —
   this slice writes the body file and hands it to the lead):** the bundle path and how to open it
   (double-click `index.html`), what to audit (TS imaginary modes and trajectories as in v0.7.0, the
@@ -94,7 +105,8 @@ bundle size with 17+ runs — measured first; decimation follows the v0.7.0 rule
 1. One bundle covers every v0.8.0 E2E run; manifest verifies; size within budget or decimation
    stated; host-data scan clean; every non-kept item labelled.
 2. M12 on the real bundle: 0 CSP violations in both browsers, network rendered.
-3. `ACCEPTANCE_RESULT.json` is generated from candidates only and fails closed.
+3. `ACCEPTANCE_RESULT.json` is generated from candidates only and fails closed; its `stall_count`
+   includes the stall codes (R57).
 4. The Phase 3 row body names the bundle, the audit items and the transcription confirmations.
 
 ## 3. Implementation Plan (Task List)
@@ -114,12 +126,12 @@ bundle size with 17+ runs — measured first; decimation follows the v0.7.0 rule
 
 - [ ] Bundle gates: manifest, size, scan, dispositions (requirement 1).
 - [ ] M12 results on the real bundle (requirement 2).
-- [ ] The record generator test and the record (requirement 3).
+- [ ] The record generator test, the R57 stall-count test and the record (requirement 3).
 - [ ] The Phase 3 body file (requirement 4).
 
 ## Source material
 
-- Mission R18, R34, R40, G14; ADR-0027, ADR-0049; v0.7.0 bundle/record slices.
+- Mission R18, R34, R40, R57, G14; ADR-0027, ADR-0049; v0.7.0 bundle/record slices.
 
 ## Intent visual
 
