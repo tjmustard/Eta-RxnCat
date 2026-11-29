@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/11-execute.md - guard CLEAR: builder evidence only: schema diff additions only, v0.7.0 reader loads the v0.8.0 document, RunRecord export byte-equal; full pytest 3538 passed; ruff, format oracle, mypy exit 0
+- proof/11-qa.md - qa PASS: audit: v0.7.0 and v0.7.1 packages load 6 slice-written v0.8.0 docs; RunRecord export sha-identical vs a9f91c4 (24 cases, incl. no budget); schema 604/0; pytest 3538 passed exit 0
 
 ## Residue / caveats
 

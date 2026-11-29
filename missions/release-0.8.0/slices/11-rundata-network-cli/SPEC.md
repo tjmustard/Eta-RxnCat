@@ -2,7 +2,7 @@
 id: OPR.0.8.0.11
 slice: 11-rundata-network-cli
 mission: release-0.8.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
@@ -10,7 +10,7 @@ intent: "Add optional network, cycles and run_summary sections to RunData v1, ex
 depends_on: [OPR.0.8.0.8, OPR.0.8.0.19]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_review
 parent: null
 hacf_touches: [src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/__init__.py, "src/eta_rxncat/review/schema/**", "tests/unit/review/**", src/eta_rxncat/cli.py, "tests/unit/cli/**", spec/compiled/architecture.yml]
