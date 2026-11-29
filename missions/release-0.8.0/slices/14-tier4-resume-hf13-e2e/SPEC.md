@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
 intent: "Run the Tier 4 plans on GFN2 and UMA against v0.6.0's promoted results, a SIGKILLed GFN2 run that resumes to the same projection, and 13 HF-13 commands under the cure with zero timeouts."
-depends_on: [OPR.0.8.0.10, OPR.0.8.0.11, OPR.0.8.0.13]
+depends_on: [OPR.0.8.0.10, OPR.0.8.0.11, OPR.0.8.0.13, OPR.0.8.0.20]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -73,7 +73,11 @@ Context the builder needs:
   subprocess, SIGKILL it once mid-run (after a fixed number of completed tasks read from the store,
   chosen so a geomeTRIC worker is alive), check no worker child remains and the sidecar lock is
   free, resume on the same store, and compare `result_projection` byte for byte with the
-  uninterrupted run's (canonical JSON). Extra engine calls ≤ the interrupted task's.
+  uninterrupted run's (canonical JSON). Extra engine calls ≤ the interrupted task's. The two
+  runs use separate stores and the plan can fall back, so this relies on slice 20's projection,
+  which leaves attempt wall times out (R62). After the resume, no marked
+  `eta-geometric-worker-<pid>-*` dir of the killed run remains in `$TMPDIR`: the resume's start
+  sweeps it (slice 20). List the dirs before and after in the proof.
 - **Stalls in the reports (mission R57).** A stall has no store row; take it from
   `TSEnsembleRun.stalls` and the run's exclusion and attempt codes. Count the old timeout codes
   and the stall codes (`pre_relax_failed:OptimizerStallError`, `graft_pre_relax_stall`,
@@ -172,4 +176,5 @@ N/A (non-visual slice; its runs are viewed in slice 16's bundle).
 
 ## Dependencies
 
-- OPR.0.8.0.10 (resume harness), OPR.0.8.0.11 (CLI/export), OPR.0.8.0.13 (plans).
+- OPR.0.8.0.10 (resume harness), OPR.0.8.0.11 (CLI/export), OPR.0.8.0.13 (plans),
+  OPR.0.8.0.20 (projection without wall times, stale worker dir sweep; R62).

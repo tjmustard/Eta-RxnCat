@@ -67,4 +67,7 @@ composition:
     - ref: slices/19-scheduler-export-records/slice.yaml
       order: 190
       active: true
+    - ref: slices/20-projection-worker-dirs/slice.yaml
+      order: 200
+      active: true
 # Optional team and SDLC sections are added here.
