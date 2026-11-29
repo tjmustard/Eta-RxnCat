@@ -311,28 +311,29 @@ nodes:
   - src/eta_rxncat/engines/**
   - tests/unit/engines/**
   - tests/acceptance/**
+  - src/eta_rxncat/engines/pyscf_gpu_cpu/gpu.py
+  - src/eta_rxncat/engines/pyscf_gpu_cpu/engine.py
   description: >-
-    eta_rxncat.engines (v0.2.0): pure py at import, no ase in src. base.py Engine
-    ABC (from_stage, evaluate -> PotentialResult), errors, units (CODATA 2018), options
-    (resolved stage), identity, fd. rdkit_ff: UFF/MMFF94, neutral closed-shell only,
-    perception round-trip, fresh force field per geometry. pyscf_gpu_cpu/: DF R/U
-    KS/HF; keyed DF, auxbasis, auto ecp per state, grids, conv_tol, guess, PCM method,
-    small basis, hessian_mode, cartesian_basis (mol.cart, keyed only when True, no
-    atom guess); ladder diis -> level_shift -> soscf -> small-basis projection, then
-    internal stability on lambda_min from PySCF's replayed operator (stability.py,
-    pins 2.15.1/1.9.2): unstable iff lambda_min < -stability_tol (1e-3); lowering
-    E < stability_noise_eh (1e-6) ends stable (ENGINE_IMPL 2); ddCOSMO/PCM; HF analytic,
-    KS FD Hessian on CPU. Unkeyed device: GPU4PySCF same stage, ddCOSMO on cpu, VRAM
-    estimate vs ADR-0008 budget, cpu rerun on 4 CUDA OOMs, GPU KS analytic Hessian
-    only for (RKS|UKS, solvation, ECP, grid) classes recorded <= 1e-4 in pyscf-gpu-support.json
-    (UKS IEF-PCM -> FD), CPU stability below 3 rotations, device_reason on CPU. xtb_subprocess:
-    external xtb 6.8.0, list argv, no shell, --grad always, keyed ALPB state, FD Hessian.
-    mace: MACE-MP-0 medium, sha256-pinned model_path checked before torch.load, float64,
-    neutral closed-shell. _fairchem_bridge + uma_direct (uma-s-1p2p1) + esen_omol25
-    (esen-sm-conserving-all-omol): offline get_predict_unit (cache or checkpoint_path),
-    keyed task omol, inference_settings high-precision, derived keyed atom_refs_sha256/form_elem_refs_sha256,
-    direct-force/allscaip refused, AtomicData with charge/spin, identity <method>@sha256:<hex>,
-    FD Hessian.
+    eta_rxncat.engines: pure py at import, no ase in src. base.py Engine ABC (from_stage,
+    evaluate -> PotentialResult), errors, units (CODATA 2018), options (resolved stage),
+    identity, fd. rdkit_ff: UFF/MMFF94, neutral closed-shell only, perception round-trip,
+    fresh force field per geometry. pyscf_gpu_cpu/: DF R/U KS/HF; keyed DF, auxbasis,
+    auto ecp per state, grids, conv_tol, guess, PCM method, small basis, hessian_mode,
+    cartesian_basis (mol.cart, keyed only when True, no atom guess); ladder diis ->
+    level_shift -> soscf -> small-basis projection, then stability on lambda_min from
+    PySCF's replayed operator (stability.py, pins 2.15.1/1.9.2): unstable iff lambda_min
+    < -stability_tol (1e-3); lowering E < stability_noise_eh (1e-6) ends stable (ENGINE_IMPL
+    2); ddCOSMO/PCM; HF analytic, KS FD Hessian on CPU. Unkeyed device: GPU4PySCF
+    same stage, ddCOSMO on cpu, VRAM estimate vs ADR-0008 budget, cpu rerun on 4 CUDA
+    OOMs, GPU KS analytic Hessian only for (RKS|UKS, solvation, ECP, grid, cart) classes
+    within limit (1e-4 or row's) in pyscf-gpu-support.json, else FD; CPU stability
+    below 3 rotations, device_reason on CPU. xtb_subprocess: external xtb 6.8.0, list
+    argv, no shell, --grad always, keyed ALPB state, FD Hessian. mace: MACE-MP-0 medium,
+    sha256-pinned model_path checked before torch.load, float64, neutral closed-shell.
+    _fairchem_bridge + uma_direct (uma-s-1p2p1) + esen_omol25 (esen-sm-conserving-all-omol):
+    offline get_predict_unit (cache or checkpoint_path), keyed task omol, inference_settings
+    high-precision, derived keyed atom_refs_sha256/form_elem_refs_sha256, direct-force/allscaip
+    refused, AtomicData with charge/spin, identity <method>@sha256:<hex>, FD Hessian.
   inputs:
   - data_type: molecular_state_stage_config_engine_identity
     source_id: eta_rxncat_core
