@@ -14,7 +14,7 @@
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
 | OPR.0.8.0.1 | 01-starter-graph-references | audited |  | 2026-11-29T02:49:51+00:00 audited |
-| OPR.0.8.0.2 | 02-run-plan-contracts | executing | OPR.0.8.0.1 | 2026-11-29T03:32:19+00:00 executing |
+| OPR.0.8.0.2 | 02-run-plan-contracts | executed | OPR.0.8.0.1 | 2026-11-29T03:38:01+00:00 executed |
 | OPR.0.8.0.3 | 03-energetic-span | compiled | OPR.0.8.0.2 | 2026-11-29T02:05:38+00:00 compiled |
 | OPR.0.8.0.4 | 04-hessian-route-cartesian | compiled | OPR.0.8.0.1 | 2026-11-29T02:05:41+00:00 compiled |
 | OPR.0.8.0.5 | 05-geometric-worker | compiled | OPR.0.8.0.1 | 2026-11-29T02:05:44+00:00 compiled |
