@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: eta_rxncat_scheduler
 parent: null
-hacf_touches: [src/eta_rxncat/orchestrator/scheduler.py, tests/unit/orchestrator/test_projection_fallback.py, src/eta_rxncat/optimize/worker_client.py, tests/unit/optimize/test_worker_stale_dirs.py, spec/compiled/architecture.yml]
+hacf_touches: [src/eta_rxncat/orchestrator/scheduler.py, tests/unit/orchestrator/test_projection_fallback.py, src/eta_rxncat/optimize/worker_client.py, tests/unit/optimize/test_worker_stale_dirs.py, src/eta_rxncat/cli.py, tests/unit/cli/test_run_cli.py, spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest]]
 lore_refs: []
 hacf_legacy_source: null
@@ -116,7 +116,28 @@ Context the builder needs:
       unmarked control dir.
     - A clean `run` still leaves no dir.
     - The sweep runs once per process (a counter).
-- **Ledger:** scheduler (`scheduler.py`, test file) and optimize (`worker_client.py`, test file).
+- **Two `eta-rxncat run` fixes from the slice 11 audit (mission R65, replan 13).**
+  - **Optimizer errors exit with a code.**
+    - The problem: `OptimizerError` subclasses (`optimize/errors.py`: `OptimizerWorkerError`,
+      `OptimizerInputError`, `OptimizerWorkerDiedError`, `OptimizerUnavailableError`, and any
+      other) propagate out of `run_plan`, so `run` (`cli.py:151-160`) prints a traceback.
+    - The fix: add `except OptimizerError as exc: return _fail(f"optimizer_error:{type(exc).__name__}")`
+      beside the `EngineError` branch. It is one `error: <code>` line, codes only, never a message
+      (the `run` rule, `cli.py:16-18`), and exit 1.
+    - Update the module docstring's error list.
+    - The record is not written; the store keeps every completed row, so a rerun resumes.
+    - Test (`tests/unit/cli/test_run_cli.py`): for each of the four types, a monkeypatched
+      `run_plan` that raises it gives exactly that line on stderr, no `Traceback`, and exit 1.
+  - **`run --out` decimates like `bundle`.**
+    - The problem: `run --out` calls `export_scheduler_run(record, plan, store)` with no
+      trajectory byte budget (`cli.py:149`), where the v0.7.0 export command passes
+      `TRAJECTORY_BYTE_BUDGET` (`cli.py:111`; `review/bundle.py:47`, 10 000 000).
+    - The fix: pass the same constant, so `run_data.json` is decimated by the same rule and
+      slice 16 bundles it as written.
+    - Test: a stub run whose trajectories exceed the budget writes a decimated `run_data.json`
+      (`decimation_stride` > 1), and a small run is byte-equal to the unbudgeted export.
+- **Ledger:** scheduler (`scheduler.py`, test file) and optimize (`worker_client.py`, test file);
+  cli (`cli.py`, test file).
   Scheduler is at 1906 chars, above the R21 1700 cap (slice 10 audit), so compress it first, with
   the before and after counts in the proof. The recurring `files:` effect (scaffold, core, store,
   hw_probe and cli marked dirty only because they list `architecture.yml`) is left to the auditor.
@@ -166,6 +187,8 @@ read, so the failure mode is a dir left behind, never a live dir removed.
    else.
 4. After a parent SIGKILL, the next start removes that dir. A clean run leaves none.
 5. No model, stage key, row or slice 01–10/18/19 test changes; the default suite is green.
+6. `eta-rxncat run` exits 1 with one `error: optimizer_error:<Type>` line for every
+   `OptimizerError`, and `run --out` writes `run_data.json` under the bundle's byte budget (R65).
 
 ## 3. Implementation Plan (Task List)
 
@@ -188,6 +211,7 @@ read, so the failure mode is a dir left behind, never a live dir removed.
 - [ ] The sweep test ids, one per keep and remove case (requirement 3).
 - [ ] The SIGKILL-then-start test, with the dir listing before and after (requirement 4).
 - [ ] The required checks exit 0 (requirement 5).
+- [ ] The four CLI error-line tests and the budget test (requirement 6).
 
 ## Source material
 

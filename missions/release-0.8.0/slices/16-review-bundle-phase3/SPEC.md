@@ -72,6 +72,17 @@ Context the builder needs:
 
   R64 (replan 12, TJ's refinement chain) adds no page effect, because no v0.8.0 E2E plan puts a
   `single_point` together with a `ts_refine` or `reoptimize` on one node.
+- **Two slice 11 audit notes (mission R65, replan 13), both fixed before this slice.**
+  - **Trajectory byte budget.** `run --out` now passes `TRAJECTORY_BYTE_BUDGET` (slice 20), so each
+    `run_data.json` is decimated by the v0.7.0 rule. Bundle the `run_data.json` files as written,
+    and do not re-export without a budget. The size gate states each run's decimation stride
+    (from `decimation_stride`).
+  - **The ddG‡ gap per level.** Only the energy level's candidate carries the gap (slice 12), even
+    where two levels share one engine identity. The dispositions check confirms that, for every
+    run, a candidate not at `energy_level_id` shows no gap.
+  - **The pruning code** follows the gap against the threshold (slice 12). An "above" decision
+    may prune nothing, and the page shows it as `ddG_dagger_above_threshold` with no pruned
+    node. No page difference from v0.7.0 follows, since v0.7.0 had no network section.
 - **Phase 3 row (one row to `advisor-lead@kernel`, tagged `question-for-tj`, sent by the lead —
   this slice writes the body file and hands it to the lead):** the bundle path and how to open it
   (double-click `index.html`), what to audit (TS imaginary modes and trajectories as in v0.7.0, the
