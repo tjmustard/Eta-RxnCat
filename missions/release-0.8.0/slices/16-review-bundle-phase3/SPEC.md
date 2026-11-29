@@ -69,6 +69,9 @@ Context the builder needs:
   unique as in v0.7.0; one reads `<id>@<node>.<template>.<component>` only where the plan reuses an
   id, and the page shows its label as before. Check this in the dispositions step: no TS node
   appears twice at one level.
+
+  R64 (replan 12, TJ's refinement chain) adds no page effect, because no v0.8.0 E2E plan puts a
+  `single_point` together with a `ts_refine` or `reoptimize` on one node.
 - **Phase 3 row (one row to `advisor-lead@kernel`, tagged `question-for-tj`, sent by the lead —
   this slice writes the body file and hands it to the lead):** the bundle path and how to open it
   (double-click `index.html`), what to audit (TS imaginary modes and trajectories as in v0.7.0, the
