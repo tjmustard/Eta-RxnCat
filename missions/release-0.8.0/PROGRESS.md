@@ -24,7 +24,7 @@
 | OPR.0.8.0.9 | 09-refinement-levels | audited | OPR.0.8.0.4, OPR.0.8.0.8, OPR.0.8.0.18, OPR.0.8.0.19 | 2026-11-29T14:41:13+00:00 audited |
 | OPR.0.8.0.10 | 10-resume-incremental | audited | OPR.0.8.0.8, OPR.0.8.0.9 | 2026-11-29T15:12:13+00:00 audited |
 | OPR.0.8.0.11 | 11-rundata-network-cli | audited | OPR.0.8.0.8, OPR.0.8.0.19 | 2026-11-29T15:54:48+00:00 audited |
-| OPR.0.8.0.12 | 12-network-view | compiled | OPR.0.8.0.11 | 2026-11-29T02:06:37+00:00 compiled |
+| OPR.0.8.0.12 | 12-network-view | blocked | OPR.0.8.0.11 | 2026-11-29T16:20:03+00:00 blocked |
 | OPR.0.8.0.13 | 13-e2e-plans | compiled | OPR.0.8.0.7, OPR.0.8.0.9 | 2026-11-29T02:06:40+00:00 compiled |
 | OPR.0.8.0.14 | 14-tier4-resume-hf13-e2e | compiled | OPR.0.8.0.10, OPR.0.8.0.11, OPR.0.8.0.13, OPR.0.8.0.20 | 2026-11-29T02:06:43+00:00 compiled |
 | OPR.0.8.0.15 | 15-dft-ts-refinement-e2e | compiled | OPR.0.8.0.9, OPR.0.8.0.13, OPR.0.8.0.14, OPR.0.8.0.21 | 2026-11-29T02:06:46+00:00 compiled |
