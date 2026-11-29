@@ -300,6 +300,42 @@ def test_a_gate_at_a_refinement_level_refines_both_entries_in_phase_a(tmp_path: 
     assert all("high" in record.nodes[n].g_hartree_by_level for n in NODES)
 
 
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ("single_point", "ts_refine"),
+        ("single_point", "reoptimize"),
+        ("ts_refine", "single_point"),
+        ("ts_refine", "ts_refine"),
+    ],
+)
+def test_a_gate_refinement_preceded_for_its_node_kind_is_refused_before_the_lock(
+    tmp_path: Path, first: str, second: str
+) -> None:
+    """R8/R15: Phase A would start the gate level from the opt geometry, so the plan is refused."""
+    levels = [{"level_id": "high", "kind": first}, {"level_id": "dft", "kind": second}]
+    base = toy_plan()
+    dft = base.levels[-1].model_copy(update={"id": "dft"})
+    plan = toy_plan(refine_levels=levels, levels=[*base.levels, dft], gate_level_id="dft")
+    with pytest.raises(ValueError, match="gate level 'dft'.*refine level 'high' precedes"):
+        run(plan, tmp_path / "s.sqlite")
+    assert not (tmp_path / "s.sqlite.lock").exists()
+
+
+def test_a_gate_refinement_preceded_only_for_another_node_kind_is_accepted(
+    tmp_path: Path,
+) -> None:
+    """An earlier ``reoptimize`` takes no TS, so a TS gate level may follow it."""
+    base = toy_plan()
+    dft = base.levels[-1].model_copy(update={"id": "dft"})
+    levels = [
+        {"level_id": "high", "kind": "reoptimize"},
+        {"level_id": "dft", "kind": "ts_refine"},
+    ]
+    plan = toy_plan(refine_levels=levels, levels=[*base.levels, dft], gate_level_id="dft")
+    module._check_plan(module.bind_plan(plan))
+
+
 # --- Failures ----------------------------------------------------------------------------------
 
 
@@ -418,3 +454,32 @@ def test_the_dft_refinement_gates_are_the_identity_core(
     result = gates(SimpleNamespace(validation=validation))  # type: ignore[arg-type]
     assert list(result) == names
     assert all(result.values()) is core_only_bool
+
+
+@pytest.mark.parametrize(("engine", "expected"), [("pyscf_gpu_cpu", True), ("uma_direct", False)])
+def test_ts_job_gates_the_identity_core_only_on_the_dft_engine(
+    monkeypatch: pytest.MonkeyPatch, engine: str, expected: bool
+) -> None:
+    """R35: the scheduler's TS refinement job asks for the core gate set on ``pyscf_gpu_cpu``."""
+    from types import SimpleNamespace
+
+    seen: list[bool] = []
+
+    def spy(level: Any, *, core_only_bool: bool = False) -> None:
+        seen.append(core_only_bool)
+
+    monkeypatch.setattr(module, "member_gates_for", spy)
+    monkeypatch.setattr(module.refine, "TSJob", lambda **fields: fields)
+    template = SimpleNamespace(template_id="t1", spec=None)
+    scheduler = SimpleNamespace(
+        bound=SimpleNamespace(ts={"TSn": SimpleNamespace(templates=[template])}),
+        ts_recipe=lambda level: None,
+        groups=SimpleNamespace(identity=lambda level: None),
+    )
+    module._Scheduler.ts_job(
+        scheduler,  # type: ignore[arg-type]
+        SimpleNamespace(node=SimpleNamespace(id="TSn")),  # type: ignore[arg-type]
+        SimpleNamespace(id="t1"),  # type: ignore[arg-type]
+        SimpleNamespace(engine_stage=SimpleNamespace(engine=engine)),  # type: ignore[arg-type]
+    )
+    assert seen == [expected]

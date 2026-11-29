@@ -11,6 +11,7 @@ from typing import Any, ClassVar
 
 import numpy as np
 import pytest
+import test_ts_ensemble
 from orchestrator_helpers import uff_recipe, water, water_state
 from test_refine_scheduler import RefTS, payload
 from test_ts_ensemble import (
@@ -30,6 +31,7 @@ from test_ts_ensemble import (
     tag_engine,  # noqa: F401 - autouse: xtb_subprocess is the tag engine
 )
 
+from eta_rxncat.conformers.ts_sampler import FaceDescriptorError, forming_bond_configuration
 from eta_rxncat.core import (
     EngineIdentity,
     MolecularState,
@@ -38,6 +40,7 @@ from eta_rxncat.core import (
     TSEnsembleOptions,
 )
 from eta_rxncat.engines import BOHR_ANGSTROM, RawResult
+from eta_rxncat.mapping import perceive_bonds
 from eta_rxncat.optimize import PRFOOptimizer
 from eta_rxncat.orchestrator import ENGINE_CLASSES, TSRecipe, TSSpec, run_ts_ensemble_detailed
 from eta_rxncat.orchestrator.refine import (
@@ -189,6 +192,38 @@ def test_a_failed_search_or_gate_fails_the_refinement(
     assert (outcome.g_hartree, outcome.geometry, outcome.failed_reason) == (None, None, reason)
     assert outcome.ensemble is not None and outcome.ensemble.failed_reason == reason
     assert len(outcome.samples) == 1  # the first member that fails ends the refinement
+
+
+def test_the_refined_face_is_judged_on_the_seed_graph(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADR-0042: a refined geometry that perceives another graph keeps the seed's, also chained."""
+    seed_bonds = perceive_bonds(SEED_STATE)
+    real = test_ts_ensemble.saddle_coordinates
+
+    end, partner = FORMING[0]
+    others = sorted({a + b - end for a, b in seed_bonds if end in (a, b)} - {partner})
+    assert len(others) == 3
+
+    def stretched(tag: str) -> Any:
+        xyz = real(tag)
+        for atom in (others[0], others[2]):  # radially from the end: the seed-graph face holds
+            xyz[atom] = xyz[end] + 2.5 * (xyz[atom] - xyz[end])
+        return xyz
+
+    with ArtifactStore(tmp_path / "s.sqlite") as store:
+        previous = previous_level(store, ["B", "far"])
+        monkeypatch.setattr(test_ts_ensemble, "saddle_coordinates", stretched)
+        outcome = refine_ts_ensemble(previous, job(), store, only_lowest_bool=True)
+        assert outcome.failed_reason is None and outcome.geometry is not None
+        assert outcome.geometry.bonds is not None
+        assert sorted(outcome.geometry.bonds) == sorted(seed_bonds)
+        _, final = _member_rows(outcome.geometry, outcome.geometry.ensemble.members[0], store)
+        with pytest.raises(FaceDescriptorError):  # its own graph could not even give a face
+            forming_bond_configuration(final, FORMING, perceive_bonds(final))
+        again = refine_ts_ensemble(outcome.geometry, job(), store, only_lowest_bool=True)
+    assert again.failed_reason is None and again.geometry is not None
+    assert again.geometry.bonds == outcome.geometry.bonds
 
 
 # --- hessian_methods across a forced refresh --------------------------------------------------
