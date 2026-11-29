@@ -43,8 +43,23 @@ Context the builder needs:
   `tests/fixtures/v0.6.0/` (read them; never write): per-pathway ensembles, the selectivity result
   and (pruned fixture) the pruning decisions. First-stage keys byte-equal (R26 parity, already
   gated offline); values within the **promoted regression bounds** the v0.6.0 E2E used (find them
-  in `tests/e2e/regression.py`/`t4.py`; never widen one). Later-stage keys may differ in the last
-  bits under the worker's 4-thread cap (TJ Q-PM1 A) — report how many differ, do not gate on them.
+  in `tests/e2e/regression.py`/`t4.py`; never widen one). Later-stage keys differ wherever an
+  earlier geometry differs under the worker's 4-thread cap (TJ Q-PM1 A) — report how many differ,
+  do not gate on them.
+- **Threads (mission R6, R56; replan 4).** The promoted fixtures were made inline at the parent's
+  host threads; these runs use the default worker (4 BLAS threads for geomeTRIC) with the parent's
+  thread variables (`OPENBLAS_NUM_THREADS`, `OMP_NUM_THREADS`, `MKL_NUM_THREADS`) **unset**, so
+  the engine runs at host threads as in v0.6.0. Record in each run's evidence the parent's three
+  variables (unset or value), `os.cpu_count()`, and that the worker ran at 4.
+- **Attribution of a value outside a promoted bound (R56).** Before calling it a regression,
+  rerun that unit (the one species or pathway, on a fresh store, its own host check, one command
+  at a time) twice with `process="inline"`: (1) the parent at host threads (variables unset),
+  (2) the parent with all three variables set to 4.
+  - (1) within the bound and (2) reproducing the worker value (same minimum; energy within the
+    bound of the worker's): **thread-attributed**. Stop and report the three values and geometries'
+    RMSD to the lead; TJ decides at Phase 3. It is never counted as a pass.
+  - Anything else (for example (1) also outside the bound): a **regression**, stop-and-report.
+  - Never widen a bound, and never rerun until a value passes.
 - **Kill-and-resume E2E (G4, GFN2 only):** run the `t4_endo_exo_unmapped` GFN2 plan in a
   subprocess, SIGKILL it once mid-run (after a fixed number of completed tasks read from the store,
   chosen so a geomeTRIC worker is alive), check no worker child remains and the sidecar lock is
@@ -122,14 +137,15 @@ a shared host, measured per unit with the stop rule.
 
 ## Proof contract
 
-- [ ] The G10 comparison table per input × engine (requirement 1).
+- [ ] The G10 comparison table per input × engine, the parent thread record, and any R56
+  attribution reruns with their three values (requirement 1).
 - [ ] The kill-and-resume projection sha256s, orphan and lock checks (requirement 2).
 - [ ] The HF-13 table (command, wall, stalls, max gap, exit) (requirement 3).
 - [ ] Each command's host check file and the candidates-only commit stat (requirement 4).
 
 ## Source material
 
-- Mission R28, R31, R32, R41, R48, §5 Heavy-run rule; ADR-0027; v0.6.0 promoted fixtures;
+- Mission R6, R28, R31, R32, R41, R48, R56, §5 Heavy-run rule; ADR-0027; v0.6.0 promoted fixtures;
   `~/.hacf/eta-rxncat-hacf/evidence/v080-resolve/PM127.md`.
 
 ## Intent visual

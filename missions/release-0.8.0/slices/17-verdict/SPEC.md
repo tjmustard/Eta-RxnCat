@@ -49,7 +49,10 @@ Context the builder needs:
   multi-site forming bonds; `+` in entry ids; the R14 mace import-order limit; `PLAN_VERSIONS`
   lacks v0.10.x; the red frequency-failure box; `PotentialResult` strictness), and remove the
   v0.7.1 known issues v0.8.0 fixed (HF-13 cure, R41 edge cases, R35 join, the Cartesian-d Hessian
-  routing, the two tests/e2e items). Every claim cites its test or record.
+  routing, the two tests/e2e items). Every claim cites its test or record. Carry slice 06's R56
+  "Changed" entry into `[0.8.0]`: worker-default results can differ from v0.7.1's inline runs at
+  host threads, keys are unchanged, and `worker_blas_threads` marks a worker row. State it once
+  in the README where the geomeTRIC worker is described.
 - **DISCREPANCIES:** mark each DV row of `docs/prd/v0.8.0/DISCREPANCIES.md` with its resolving
   slice.
 - **Verdict:** run `uv run ruff check .`, the format oracle, `uv run mypy`, `uv run pytest` (exit 0),
@@ -122,7 +125,7 @@ from slice 16. Residual: TJ's Phase 3 answer, which gates the slice by construct
 
 ## Source material
 
-- Mission R46, R49, §5 Carry-forwards; TJ README standard (11-27); CHANGELOG [0.7.1].
+- Mission R46, R49, R56, §5 Carry-forwards; TJ README standard (11-27); CHANGELOG [0.7.1].
 
 ## Intent visual
 

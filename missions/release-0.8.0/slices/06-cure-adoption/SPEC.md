@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: eta_rxncat_selectivity
 parent: null
-hacf_touches: [src/eta_rxncat/optimize/geometric_impl.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/_deadline.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/species.py, "tests/unit/orchestrator/**", "tests/unit/optimize/**", spec/compiled/architecture.yml]
+hacf_touches: [src/eta_rxncat/optimize/geometric_impl.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/_deadline.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/species.py, "tests/unit/orchestrator/**", "tests/unit/optimize/**", CHANGELOG.md, spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest]]
 lore_refs: []
 hacf_legacy_source: null
@@ -33,6 +33,19 @@ Context the builder needs:
 - **Default flip:** `GeometricOptimizer()` now means `process="worker"` (slice 05 built both modes).
   Callers keep constructing `GeometricOptimizer()` (`tests/e2e/e2e_env.py:47`, `tests/e2e/t4.py:167,
   543, 662`, `tests/e2e/v070.py:362`); unit tests that need speed may pass `process="inline"`.
+- **The flip changes results (mission R6, R56; replan 4).** At equal BLAS thread counts worker and
+  inline are byte-equal (slice 05), but the worker runs at 4 threads and an inline run at the
+  parent's host threads (20 here), and on a soft constrained case that can converge to a different
+  minimum (slice 05 audit: UFF T1 dihedral, 2.51 Å, 0.015977 vs 0.022438 Eh). This is accepted and
+  documented, never keyed:
+  - Write a CHANGELOG `[Unreleased]` "Changed" entry: the default is now the worker at 4 BLAS
+    threads; converged geometries and energies can differ from v0.7.1's inline runs at host
+    threads (that dependence existed before, unkeyed); keys and caches are unchanged; a store may
+    hold both kinds of row under one key, and `worker_blas_threads` in a result's options marks a
+    worker row (an inline row has none). Cite the slice 05 audit measurement.
+  - Add a unit test that a worker result's recorded options carry `worker_blas_threads == 4` and an
+    inline result's carry no such field, so mixed rows stay readable.
+  - Do not add a thread field to any key or keyed option.
 - **Pre-relax (`orchestrator/ts_ensemble.py`, `_PreRelax.run` :325-370):** today it wraps
   `relax_constrained_core` in `with deadline(budget_s)` and catches `PreRelaxTimeout` →
   `pre_relax_failed:PreRelaxTimeout`, caching a completed failure row with `budget_s`, `load1`,
@@ -131,7 +144,8 @@ exists, it adds one and states it.
 4. A species stall drops the conformer `optimizer_stall` with no row.
 5. The cap counts old timeouts and new stalls together.
 6. Old cached `PreRelaxTimeout` rows replay unchanged; no stage key changes.
-7. The default suite and the Tier X integration suite are green (heavy-run rule, 4 GiB floor).
+7. The CHANGELOG states the R56 result change, and the provenance test passes (R56).
+8. The default suite and the Tier X integration suite are green (heavy-run rule, 4 GiB floor).
 
 ## 3. Implementation Plan (Task List)
 
@@ -140,6 +154,7 @@ exists, it adds one and states it.
 - [ ] `_deadline.py` reduction; deprecation of `pre_relax_budget_s`; docstrings.
 - [ ] Tests (fake stalling child, old-row replay, cap counting, R41 cases); rewrite or remove the
   deadline tests with reasons.
+- [ ] CHANGELOG `[Unreleased]` R56 entry; the provenance test.
 - [ ] Required checks; Tier X run (host check as its own call first); commit; updater once.
 
 ## 4. The Negative Space (Constraints)
@@ -154,12 +169,13 @@ exists, it adds one and states it.
 - [ ] Test ids for requirements 2–6, each failing at the slice start and passing after.
 - [ ] The list of removed deadline tests, each with its reason (requirement 1).
 - [ ] The store row counts before/after a stalled run (no new row) (requirements 2–4).
+- [ ] The CHANGELOG entry and the provenance test id (requirement 7).
 - [ ] The required checks exit 0 and the Tier X junit (0 failed, 0 skipped) with its host check
-  (requirement 7).
+  (requirement 8).
 
 ## Source material
 
-- Mission R5, R30, R32, R33; ADR-0048, ADR-0050, ADR-0051 (superseded by PROPOSED ADR-0067 at compile, pending
+- Mission R5, R6, R30, R32, R33, R56; slice 05 audit (thread finding); ADR-0048, ADR-0050, ADR-0051 (superseded by PROPOSED ADR-0067 at compile, pending
   TJ); CHANGELOG [0.7.1] known issues (HF-13, R41).
 
 ## Intent visual
