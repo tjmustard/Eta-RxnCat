@@ -10,7 +10,7 @@
 
 ## Artifacts
 
-- proof/07-execute.md - guard BLOCKING: builder evidence only: tasks 1-3 pass (pytest 3271, ruff, format oracle, mypy exit 0); requirement 4 (Tier 4 parity) blocked on spec contradictions
+- proof/07-execute.md - guard CLEAR: builder evidence only: Tier 4 parity (both YAMLs, gfn2 and uma) equal except R58 reference/reference_map; test_plans 8 passed; pytest 3279, ruff, format oracle, mypy exit 0
 
 ## Residue / caveats
 
