@@ -8,7 +8,7 @@
 <!-- BEGIN HACF GENERATED: current-state -->
 - hacf_status: blocked
 - status: active
-- last event: 2026-11-29T08:19:28+00:00 blocked
+- last event: 2026-11-29T08:40:02+00:00 blocked
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -16,3 +16,5 @@
 - 2026-11-29T02:06:11+00:00 compiled - created by hyper_scope.py slice create
 - 2026-11-29T08:12:32+00:00 executing - escape_tracking: v1; Start b08e08c; slice 08 scheduler first build
 - 2026-11-29T08:19:28+00:00 blocked - R47 lazy engines unbuildable in the slice's touches: runners construct an engine before the first cache lookup (species.py:297/448, ts.py:255, ts_ensemble.py:329/444); R53 and the run lock are committed (03bbac5)
+- 2026-11-29T08:23:41+00:00 executing - escape_tracking: v1; Start b08e08c; resume after replan 7 (R59)
+- 2026-11-29T08:40:02+00:00 blocked - scheduler.py unbuildable: RunPlan holds no EnumeratedCandidate for run_ts_with_fallback and no selectivity kind for score_selectivity; R59 keying is committed (91aaac7)
