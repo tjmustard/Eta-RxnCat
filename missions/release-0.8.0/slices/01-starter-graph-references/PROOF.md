@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: full pytest 2951 passed; ruff, format oracle, mypy exit 0; ledger validate ok; 35 citations (to check)
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
