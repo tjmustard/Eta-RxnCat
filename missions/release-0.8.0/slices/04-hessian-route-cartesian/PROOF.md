@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/04-execute.md - guard CLEAR: builder evidence only: 24-combination route tests, record diff one row; full pytest 3182 passed; ruff, format oracle, mypy exit 0
+- proof/04-qa.md - qa PASS: cart=True routes analytic only for (RKS,none,noECP,3,True) at TJ-approved 2e-4 (1.21e-4 measured); 12 spherical classes unchanged; pytest 3182 passed exit 0
 
 ## Residue / caveats
 

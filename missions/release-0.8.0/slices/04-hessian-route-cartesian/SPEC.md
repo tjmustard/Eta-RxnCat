@@ -2,7 +2,7 @@
 id: OPR.0.8.0.4
 slice: 04-hessian-route-cartesian
 mission: release-0.8.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
@@ -10,7 +10,7 @@ intent: "Key the GPU analytic KS Hessian route on cartesian_basis so a Cartesian
 depends_on: [OPR.0.8.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_engines
 parent: null
 hacf_touches: [src/eta_rxncat/engines/pyscf_gpu_cpu/gpu.py, src/eta_rxncat/engines/pyscf_gpu_cpu/engine.py, "tests/unit/engines/test_gpu_hessian*.py", docs/prd/v0.2.0/evidence/pyscf-gpu-support.json, CHANGELOG.md, spec/compiled/architecture.yml]
