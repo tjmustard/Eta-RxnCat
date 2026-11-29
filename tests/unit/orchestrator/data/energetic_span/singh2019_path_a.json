@@ -1,0 +1,27 @@
+{
+  "id": "singh2019_path_a",
+  "doi": "10.1021/acs.jpca.9b04284",
+  "where": "accepted manuscript p. 12 (Table 1, path A) and p. 11 (text); SI p. S9 (Table S2)",
+  "temperature_k": 298.15,
+  "temperature_note": "(to check) not taken from the paper; it does not enter the energetic span, the only value compared",
+  "quantity": "relative Gibbs free energies, kcal/mol",
+  "delta_g_r_kcal_mol": "-60.5",
+  "delta_g_r_note": "not printed as dG_r; equals the final state of Table 1, and the SI Table S2 entries for a TDTS before the TDI reproduce only with it",
+  "states": [
+    {"label": "2", "g": "1.8"}, {"label": "TS2-3", "g": "17.3"},
+    {"label": "3", "g": "2.8"}, {"label": "TS3-4", "filled_from": ["3", "4"]},
+    {"label": "4", "g": "4.8"}, {"label": "TS4-5", "g": "9.3"},
+    {"label": "5", "g": "-8.1"}, {"label": "TS5-6", "g": "-7.3"},
+    {"label": "6", "g": "-26.1"}, {"label": "TS6-7", "g": "-15.1"}
+  ],
+  "published": {
+    "tdi": "2",
+    "tdts": "TS2-3",
+    "tdts_before_tdi": false,
+    "energetic_span_kcal_mol": "15.5"
+  },
+  "excluded_si_entries": [
+    {"tdi": "5", "tdts": "TS4-5", "printed": "-42.1", "source_equations_give": "-43.1"},
+    {"tdi": "6", "tdts": "TS6-7", "printed": "-49.5", "source_equations_give": "11.0"}
+  ]
+}

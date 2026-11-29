@@ -1,0 +1,27 @@
+{
+  "id": "jcc2011_tables1_2",
+  "doi": "10.1002/jcc.21669",
+  "where": "p. 980, Tables 1 and 2, and text; p. 979 (cycle of five steps)",
+  "temperature_k": 323.0,
+  "temperature_note": "printed (p. 980)",
+  "quantity": "gas-phase free energies, kcal/mol",
+  "delta_g_r_kcal_mol": "-6.5",
+  "states": [
+    {"label": "I1", "g": "0.0"}, {"label": "T1", "g": "3.7"},
+    {"label": "I2", "g": "3.7"}, {"label": "T2", "g": "18.9"},
+    {"label": "I3", "g": "3.8"}, {"label": "T3", "g": "7.4"},
+    {"label": "I4", "g": "7.4"}, {"label": "T4", "g": "7.4"},
+    {"label": "I5", "g": "6.0"}, {"label": "T5", "g": "20.1"}
+  ],
+  "published": {
+    "tdi": "I1",
+    "tdts": "T5",
+    "tdts_before_tdi": false,
+    "tof_sos_per_h": "5.3e2",
+    "tof_span_per_h": "6.1e2",
+    "x_tof": {
+      "I1": "1.00", "I2": "0.00", "I3": "0.00", "I4": "0.00", "I5": "0.00",
+      "T1": "0.00", "T2": "0.13", "T3": "0.00", "T4": "0.00", "T5": "0.87"
+    }
+  }
+}

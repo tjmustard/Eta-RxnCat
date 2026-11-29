@@ -1,0 +1,31 @@
+{
+  "id": "jcc2011_table3",
+  "doi": "10.1002/jcc.21669",
+  "where": "p. 981, Table 3, text and Figure 3 sequence",
+  "temperature_k": 323.0,
+  "temperature_note": "(to check) not restated for this table; assumed from the Table 1 example (p. 980)",
+  "quantity": "free energies, kcal/mol",
+  "delta_g_r_kcal_mol": "-6.5",
+  "states": [
+    {"label": "I1", "g": "0.0"}, {"label": "T1", "g": "0.0"},
+    {"label": "I2b", "g": "-1.2"}, {"label": "T2b", "g": "3.7"},
+    {"label": "I2", "g": "3.7"}, {"label": "T2", "g": "18.9"},
+    {"label": "I3", "g": "3.8"}, {"label": "T3", "g": "7.4"},
+    {"label": "I4", "g": "7.4"}, {"label": "T4", "g": "7.4"},
+    {"label": "I5c", "g": "-3.8"}, {"label": "T5c", "g": "-1.0"},
+    {"label": "I5b", "g": "-1.0"}, {"label": "T5b", "g": "6.0"},
+    {"label": "I5", "g": "6.0"}, {"label": "T5", "g": "20.1"}
+  ],
+  "published": {
+    "tdi": "I5c",
+    "tdts": "T5",
+    "tdts_before_tdi": false,
+    "tof_sos_per_h": "1.6",
+    "x_tof": {
+      "I1": "0.00", "I2b": "0.02", "I2": "0.00", "I3": "0.00", "I4": "0.00",
+      "I5c": "0.97", "I5b": "0.01", "I5": "0.00",
+      "T1": "0.00", "T2b": "0.00", "T2": "0.00", "T3": "0.00", "T4": "0.00",
+      "T5c": "0.00", "T5b": "0.00", "T5": "1.00"
+    }
+  }
+}

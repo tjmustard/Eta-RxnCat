@@ -962,12 +962,15 @@ nodes:
   - tests/unit/orchestrator/test_energetic_span*.py
   - tests/unit/orchestrator/data/energetic_span/**
   description: >-
-    eta_rxncat.orchestrator.energetic_span (v0.8.0, registered before its code, slice
-    03): the Kozuch-Shaik energetic span model of one catalytic cycle, giving TOF
-    (sum over states and span), TDI, TDTS and degrees of TOF control from state free
-    energies, transcribed from the primary papers cited in README References. Pure
-    analysis over core contracts and thermo constants; runs no engine. Tests and published-cycle
-    data under tests/unit/orchestrator.
+    eta_rxncat.orchestrator.energetic_span (v0.8.0, slice 03): analyze_cycle, the
+    Kozuch-Shaik energetic span model of one catalytic cycle, giving the energetic
+    span, TDI, TDTS, TOF (sum over states and span) and degrees of TOF control from
+    node free energies plus free species, with typed refusal codes (missing state,
+    composition mismatch, not exergonic, non-finite) and off-cycle-sink notes. The
+    delta G' rule is assigned by cycle position; equations transcribed from the primary
+    papers cited in README References. Pure stdlib math over core contracts and thermo
+    constants; imports no numpy, engine or store. Tests and published-cycle data with
+    SOURCES.md under tests/unit/orchestrator.
   inputs: []
   outputs: []
   edges:

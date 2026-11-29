@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | OPR.0.8.0.1 | 01-starter-graph-references | audited |  | 2026-11-29T02:49:51+00:00 audited |
 | OPR.0.8.0.2 | 02-run-plan-contracts | audited | OPR.0.8.0.1 | 2026-11-29T03:48:13+00:00 audited |
-| OPR.0.8.0.3 | 03-energetic-span | compiled | OPR.0.8.0.2 | 2026-11-29T02:05:38+00:00 compiled |
+| OPR.0.8.0.3 | 03-energetic-span | executing | OPR.0.8.0.2 | 2026-11-29T03:52:02+00:00 executing |
 | OPR.0.8.0.4 | 04-hessian-route-cartesian | compiled | OPR.0.8.0.1 | 2026-11-29T02:05:41+00:00 compiled |
 | OPR.0.8.0.5 | 05-geometric-worker | compiled | OPR.0.8.0.1 | 2026-11-29T02:05:44+00:00 compiled |
 | OPR.0.8.0.6 | 06-cure-adoption | compiled | OPR.0.8.0.5 | 2026-11-29T02:06:04+00:00 compiled |
