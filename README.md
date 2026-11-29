@@ -565,6 +565,8 @@ what it is used for. A detail not yet confirmed from the repository or the paper
   the `rdkit_ff` engine.
 - 3Dmol.js viewer. Rego, N.; Koes, D. 3Dmol.js: molecular visualization with WebGL. *Bioinformatics* **2015**, *31*, 1322–1324. DOI: [`10.1093/bioinformatics/btu829`](https://doi.org/10.1093/bioinformatics/btu829). Used for: the
   molecular views of the offline review bundle.
+- Cytoscape.js graph library. Franz, M.; Lopes, C. T.; Huck, G.; Dong, Y.; Sumer, O.; Bader, G. D. Cytoscape.js: a graph theory library for visualisation and analysis. *Bioinformatics* **2016**, *32*, 309–311. DOI: [`10.1093/bioinformatics/btv557`](https://doi.org/10.1093/bioinformatics/btv557); Franz, M.; Lopes, C. T.; Fong, D.; Kucera, M.; Cheung, M.; Siper, M. C.; Huck, G.; Dong, Y.; Sumer, O.; Bader, G. D. Cytoscape.js 2023 update: a graph theory library for visualization and analysis. *Bioinformatics* **2023**, *39*, btad031. DOI: [`10.1093/bioinformatics/btad031`](https://doi.org/10.1093/bioinformatics/btad031). Used for: the
+  reaction-network view of the offline review bundle (vendored Cytoscape.js 3.35.0).
 
 #### Optimisation and transition-state search
 

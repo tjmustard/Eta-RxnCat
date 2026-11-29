@@ -15,7 +15,7 @@ so they are the gated ones. Only allow-listed fields leave a row; its ``message`
 import hashlib
 import json
 from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Final
 
@@ -833,10 +833,12 @@ def _resolve(
     unit_ids: Sequence[str],
     stalls: Sequence[Mapping[tuple[str, int], str]],
     sections: Mapping[str, Any],
+    gap_unit_ids: Collection[str] | None = None,
 ) -> RunData:
     """Resolve ``record``'s rows; ``unit_ids`` and ``stalls`` are aligned with its runs.
 
-    ``sections`` are the optional ``RunData`` sections to add.
+    ``sections`` are the optional ``RunData`` sections to add. With ``gap_unit_ids``, only those
+    units carry the selectivity gap (R65).
     """
     export = _Export(record, store)
     gaps: dict[tuple[str, str, str], float] = {}
@@ -854,6 +856,8 @@ def _resolve(
         if run.candidate_id not in candidates_by_id:
             raise ExportError(f"the record has no candidate {run.candidate_id!r}")
         ddg = gaps.get((run.candidate_id, run.pathway, _engine_id(run.engine)))
+        if gap_unit_ids is not None and unit not in gap_unit_ids:
+            ddg = None
         candidates[unit] = export.candidate(
             run, candidates_by_id[run.candidate_id], ddg, unit, stalled
         )
@@ -1055,10 +1059,15 @@ def _shared_run(
 
 
 def _pruning_code(decision: PruningDecision) -> str:
-    """The reason of a pruning decision as a code (its numbers are in its own fields)."""
+    """The reason of a pruning decision as a code (its numbers are in its own fields).
+
+    The code follows the decision's own branch, the gap against the threshold (R65); "above" may
+    prune nothing, which ``pruned_node_ids`` says.
+    """
     if decision.reason.startswith("no_valid_member:"):
         return decision.reason
-    if decision.pruned_node_ids:
+    gap = decision.ddG_dagger_kcal_mol
+    if gap is not None and gap > decision.threshold_kcal_mol:
         return "ddG_dagger_above_threshold"
     return "ddG_dagger_not_above_threshold"
 
@@ -1098,6 +1107,17 @@ def _network(plan: RunPlan, run: SchedulerRun) -> Network:
             for d in run.pruning
         ],
     )
+
+
+def _cycles(plan: RunPlan, run: SchedulerRun) -> list[CycleResult]:
+    """Each cycle's result with its states in the plan's order, refused or not (R66)."""
+    from eta_rxncat.orchestrator.energetic_span import _state_keys
+
+    states = {c.id: c.states for c in plan.cycles}
+    return [
+        CycleResult.model_validate({**r.model_dump(), "state_keys": _state_keys(states[cycle_id])})
+        for cycle_id, r in sorted(run.cycles.items())
+    ]
 
 
 def _run_summary(run: SchedulerRun) -> RunSummary:
@@ -1213,11 +1233,11 @@ def export_scheduler_run(
         for key in records
     ]
 
+    energy = plan.energy_level_id or (
+        plan.refine_levels[-1].level_id if plan.refine_levels else plan.opt_level_ids[-1]
+    )
     selectivity = []
     if run.selectivity is not None:
-        energy = plan.energy_level_id or (
-            plan.refine_levels[-1].level_id if plan.refine_levels else plan.opt_level_ids[-1]
-        )
         engine = next((u.engine for u in run.ts_units if u.level_id == energy), None)
         if engine is not None:
             result = run.selectivity
@@ -1245,9 +1265,12 @@ def export_scheduler_run(
         stalls=stalls,
         sections={
             "network": _network(plan, run),
-            "cycles": [
-                CycleResult.model_validate(r.model_dump()) for _, r in sorted(run.cycles.items())
-            ],
+            "cycles": _cycles(plan, run),
             "run_summary": _run_summary(run),
+        },
+        gap_unit_ids={
+            unit_id
+            for (_, level_id), unit_id in zip(records, unit_ids, strict=True)
+            if level_id == energy
         },
     )

@@ -1,0 +1,32 @@
+"""M12 (slice 12): write the stub bundle and a real bundle from a toy scheduler run.
+
+Usage: python make_bundles.py <repo> <out_dir>. The real bundle runs the toy graph on the fake
+engine with a cycle R, TSx, R@2, TSn (three distinct nodes; TDI R, TDTS TSx).
+"""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO = Path(sys.argv[1])
+OUT = Path(sys.argv[2])
+sys.path[:0] = [str(REPO / "tests/unit" / d) for d in ("orchestrator", "mapping", "review")]
+
+import test_scheduler as toy  # noqa: E402
+import test_scheduler_export as export_tests  # noqa: E402
+from m12_stub import NETWORK_STUB_PATH  # noqa: E402
+
+from eta_rxncat.review import read_run_data, write_review_bundle  # noqa: E402
+
+stub = read_run_data(NETWORK_STUB_PATH.read_bytes())
+write_review_bundle(stub, OUT / "stub")
+
+with pytest.MonkeyPatch.context() as patch:
+    toy.stubs.__wrapped__(patch)
+    plan = toy.toy_plan(cycles=export_tests.cycle_of("R", "TSx", "R", "TSn"))
+    record, data = export_tests.ran(plan, OUT / "toy.sqlite")
+write_review_bundle(data, OUT / "real")
+(cycle,) = data.cycles
+print("state_keys", cycle.state_keys, "tdi", cycle.tdi_node_id, "tdts", cycle.tdts_node_id)
+print("nodes", [(n.id, n.status) for n in data.network.nodes])

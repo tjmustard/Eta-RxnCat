@@ -1,7 +1,8 @@
 """The stub run-data of the M12 browser smoke, with answers known by construction.
 
-``python tests/unit/review/m12_stub.py`` rewrites ``data/m12_stub_run_data.json``;
-``test_m12_stub.py`` checks that the committed file is what this module builds.
+``python tests/unit/review/m12_stub.py`` rewrites ``data/m12_stub_run_data.json`` (a v0.7.0
+document, without a network) and ``data/m12_network_stub_run_data.json``; ``test_m12_stub.py``
+checks that the committed files are what this module builds.
 
 The first candidate also carries the disposition rows of slice 16: an excluded transition-state
 sample whose identity fails (one imaginary mode, so only the identity raises its banner), a merged
@@ -21,6 +22,7 @@ from review_helpers import HOSTILE
 from eta_rxncat.review import RunData, canonical_run_data_json
 
 STUB_PATH = Path(__file__).with_name("data") / "m12_stub_run_data.json"
+NETWORK_STUB_PATH = STUB_PATH.with_name("m12_network_stub_run_data.json")
 
 SYMBOLS = ["C", "C", "H", "H", "H", "H"]
 COORDINATES = [
@@ -332,10 +334,93 @@ def m12_stub() -> RunData:
     )
 
 
+NETWORK_NODES: list[tuple[str, str, int, str | None, str, dict[str, float]]] = [
+    ("R", "reactant", 1, None, "computed", {"low": -1.0, "high": -1.5}),
+    ("TS1", "transition_state", 1, "endo", "computed", {"low": -0.9}),
+    ("I1", "intermediate", 1, "endo", "computed", {"low": -1.05}),
+    (HOSTILE, "transition_state", 1, HOSTILE, "failed", {}),
+    ("P", "product", 2, "endo", "pruned", {}),
+    ("S", "off_cycle_sink", 2, None, "stopped", {}),
+]
+"""``(id, kind, tier, pathway, status, G by level)`` of the network stub's nodes."""
+
+CYCLE_STATES = ["R", "TS1", "I1", HOSTILE]
+"""The states of the stub cycle ``main`` in plan order, which is not the sorted order."""
+
+
+def m12_network_stub() -> RunData:
+    """Return the stub document with a network and two cycles (v0.8.0).
+
+    Cycle ``main`` runs R, TS1, I1 and the hostile node, with TDI ``I1`` and TDTS ``TS1``; cycle
+    ``refused`` is a refused analysis that still states its order.
+    """
+    data = m12_stub().model_dump(mode="json")
+    nodes = [
+        {
+            "id": node_id,
+            "kind": kind,
+            "tier": tier,
+            "pathway": pathway,
+            "status": status,
+            "template_id_used": "t1" if status == "computed" else None,
+            "g_hartree_by_level": energies,
+        }
+        for node_id, kind, tier, pathway, status, energies in NETWORK_NODES
+    ]
+    ring = [*CYCLE_STATES, "R"]
+    data["network"] = {
+        "nodes": nodes,
+        "edges": [{"source": a, "target": b} for a, b in zip(ring, ring[1:], strict=False)]
+        + [{"source": "TS1", "target": "P"}, {"source": "R", "target": "S"}],
+        "tiers": [
+            {"tier": tier, "node_ids": [n["id"] for n in nodes if n["tier"] == tier]}
+            for tier in (1, 2)
+        ],
+        "pruning": [],
+    }
+    cycle = {
+        "cycle_id": "main",
+        "energy_level_id": "low",
+        "temperature_k": 298.15,
+        "delta_g_rxn_kcal_mol": -3.0,
+        "g_rel_kcal_mol_by_state": {"R": 0.0, "TS1": 12.5, "I1": -2.0, HOSTILE: 3.0},
+        "energetic_span_kcal_mol": 14.5,
+        "tdi_node_id": "I1",
+        "tdts_node_id": "TS1",
+        "tdts_before_tdi_bool": True,
+        "tof_span_per_s": 0.0125,
+        "tof_sos_per_s": 0.012,
+        "x_tof_by_state": {"R": 0.1, "TS1": 0.9, "I1": 0.8, HOSTILE: 0.05},
+        "refused_reason": None,
+        "notes_codes": [],
+        "state_keys": CYCLE_STATES,
+    }
+    data["cycles"] = [
+        cycle,
+        {
+            **cycle,
+            "cycle_id": "refused",
+            "delta_g_rxn_kcal_mol": None,
+            "g_rel_kcal_mol_by_state": {},
+            "energetic_span_kcal_mol": None,
+            "tdi_node_id": None,
+            "tdts_node_id": None,
+            "tdts_before_tdi_bool": None,
+            "tof_span_per_s": None,
+            "tof_sos_per_s": None,
+            "x_tof_by_state": {},
+            "refused_reason": "missing_state:S",
+            "state_keys": ["S", "R"],
+        },
+    ]
+    return RunData.model_validate(data)
+
+
 def main() -> None:
-    """Write the stub file."""
+    """Write the stub files."""
     STUB_PATH.parent.mkdir(exist_ok=True)
     STUB_PATH.write_bytes(canonical_run_data_json(m12_stub()))
+    NETWORK_STUB_PATH.write_bytes(canonical_run_data_json(m12_network_stub()))
 
 
 if __name__ == "__main__":

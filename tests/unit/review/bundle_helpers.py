@@ -18,6 +18,53 @@ def exported(tmp_path: Path, label: str = "endo TS", entry_id: str = "ethyl") ->
         return export_run_data(stub_record(label, entry_id), store)
 
 
+def with_network(run_data: RunData, node_id: str = "TS1") -> RunData:
+    """Return ``run_data`` with a three-node network and one cycle over them."""
+    data: dict[str, Any] = run_data.model_dump(mode="json")
+    nodes = [
+        ("R", "reactant", 1, None, "computed", {"low": -1.25}),
+        (node_id, "transition_state", 1, node_id, "computed", {"high": -1.5, "low": -1.0}),
+        ("P", "product", 2, "endo", "pruned", {}),
+    ]
+    data["network"] = {
+        "nodes": [
+            {
+                "id": i,
+                "kind": kind,
+                "tier": tier,
+                "pathway": pathway,
+                "status": status,
+                "template_id_used": "t1" if status == "computed" else None,
+                "g_hartree_by_level": energies,
+            }
+            for i, kind, tier, pathway, status, energies in nodes
+        ],
+        "edges": [{"source": "R", "target": node_id}, {"source": node_id, "target": "P"}],
+        "tiers": [{"tier": 1, "node_ids": ["R", node_id]}, {"tier": 2, "node_ids": ["P"]}],
+        "pruning": [],
+    }
+    data["cycles"] = [
+        {
+            "cycle_id": "main",
+            "energy_level_id": "low",
+            "temperature_k": 298.15,
+            "delta_g_rxn_kcal_mol": -3.0,
+            "g_rel_kcal_mol_by_state": {"R": 0.0, node_id: 12.5},
+            "energetic_span_kcal_mol": 12.5,
+            "tdi_node_id": "R",
+            "tdts_node_id": node_id,
+            "tdts_before_tdi_bool": False,
+            "tof_span_per_s": 0.0125,
+            "tof_sos_per_s": 0.012,
+            "x_tof_by_state": {"R": 0.25, node_id: 1.0},
+            "refused_reason": None,
+            "notes_codes": [],
+            "state_keys": [node_id, "R"],
+        }
+    ]
+    return RunData.model_validate(data)
+
+
 def hostile(tmp_path: Path) -> RunData:
     """Return the stub document with hostile species, entry and provenance strings."""
     data = exported(tmp_path, label=HOSTILE, entry_id=HOSTILE).model_dump(mode="json")

@@ -7,9 +7,17 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
-from bundle_helpers import exported, hostile, with_modes
+from bundle_helpers import exported, hostile, with_modes, with_network
+from m12_stub import STUB_PATH
+from review_helpers import HOSTILE
 
-from eta_rxncat.review import BundleError, canonical_run_data_json, write_review_bundle
+from eta_rxncat.review import (
+    BundleError,
+    RunData,
+    canonical_run_data_json,
+    read_run_data,
+    write_review_bundle,
+)
 from eta_rxncat.review.bundle import CONTENT_SECURITY_POLICY
 
 LAYOUT = [
@@ -20,6 +28,16 @@ LAYOUT = [
     "index.html",
     "run_data.json",
 ]
+"""The bundle of a document without a network: v0.7.0's file set."""
+
+NETWORK_LAYOUT = sorted(
+    [*LAYOUT, "assets/LICENSE-cytoscape.txt", "assets/cytoscape.min.js"],
+)
+"""The bundle of a document with a network."""
+
+V070_INDEX_SHA256 = "6a57f2c4c3b5d30ba7ecdc02a2db11b45cf687883e93893275251c0af5d5fa17"
+"""``index.html`` of the v0.7.0 stub document as written at this slice's start commit
+(303bfaa), before the network view."""
 
 
 class Page(HTMLParser):
@@ -229,6 +247,118 @@ def test_a_non_empty_directory_is_refused_and_untouched(tmp_path: Path) -> None:
     with pytest.raises(BundleError, match="not empty"):
         write_review_bundle(exported(tmp_path), out)
     assert files_of(out) == ["keep.txt"]
+
+
+def test_a_v070_document_keeps_its_file_set_and_page(tmp_path: Path) -> None:
+    """R66: without a network the files and ``index.html`` bytes are the ones before v0.8.0."""
+    run_data = read_run_data(STUB_PATH.read_bytes())
+    assert run_data.network is None and run_data.cycles is None
+    out = write_review_bundle(run_data, tmp_path / "bundle")
+    assert files_of(out) == LAYOUT
+    assert hashlib.sha256((out / "index.html").read_bytes()).hexdigest() == V070_INDEX_SHA256
+
+
+def test_a_network_bundle_adds_cytoscape_before_the_view(tmp_path: Path) -> None:
+    """With a network: two more files, a manifest of all of them and the script in order."""
+    out = write_review_bundle(with_network(exported(tmp_path)), tmp_path / "bundle")
+    assert files_of(out) == NETWORK_LAYOUT
+    lines = (out / "MANIFEST.sha256").read_text().splitlines()
+    assert [line.split("  ", 1)[1] for line in lines] == NETWORK_LAYOUT[1:]
+    page = page_of(out)
+    assert [a.get("src") for a in page.of("script")[1:]] == [
+        "assets/3Dmol-min.js",
+        "assets/cytoscape.min.js",
+        "assets/eta-view.js",
+    ]
+    assert {"id": "eta-network"} in page.of("div")
+
+
+def rows_of(html: str, heading: str) -> list[list[str]]:
+    """Return the body rows' cells (``<br>`` as ``; ``) of the first table after ``heading``."""
+    table = html.split(f"<h2>{heading}</h2>", 1)[1].split("<tbody>", 1)[1].split("</tbody>")[0]
+    return [
+        re.findall(r"<td>(.*?)</td>", row.replace("<br>", "; "))
+        for row in re.findall(r"<tr>(.*?)</tr>", table)
+    ]
+
+
+def test_the_static_tables_hold_the_network_and_the_cycle(tmp_path: Path) -> None:
+    """R18: both tables are in the page without JavaScript; states keep the plan's order."""
+    out = write_review_bundle(with_network(exported(tmp_path)), tmp_path / "bundle")
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert "<th>G / Eh (high)</th><th>G / Eh (low)</th>" in html
+    assert rows_of(html, "Reaction network") == [
+        ["R", "reactant", "1", "—", "computed", "t1", "—", "-1.25000000"],
+        ["TS1", "transition_state", "1", "TS1", "computed", "t1", "-1.50000000", "-1.00000000"],
+        ["P", "product", "2", "endo", "pruned", "—", "—", "—"],
+    ]
+    assert rows_of(html, "Catalytic cycles") == [
+        [
+            "main (low, 298.15 K)",
+            "TS1 12.50; R 0.00",
+            "12.50",
+            "R",
+            "TS1",
+            "0.0125",
+            "0.012",
+            "TS1 1.000; R 0.250",
+            "—",
+        ]
+    ]
+
+
+def test_a_refused_cycle_shows_its_reason_and_dashes(tmp_path: Path) -> None:
+    """A state without a relative energy shows a dash; the refusal is stated."""
+    data = with_network(exported(tmp_path)).model_dump(mode="json")
+    cycle = data["cycles"][0]
+    cycle.update(
+        g_rel_kcal_mol_by_state={},
+        x_tof_by_state={},
+        energetic_span_kcal_mol=None,
+        tdi_node_id=None,
+        tdts_node_id=None,
+        tdts_before_tdi_bool=None,
+        tof_span_per_s=None,
+        tof_sos_per_s=None,
+        delta_g_rxn_kcal_mol=None,
+        refused_reason="missing_state:TS1",
+    )
+    out = write_review_bundle(RunData.model_validate(data), tmp_path / "bundle")
+    (row,) = rows_of((out / "index.html").read_text(encoding="utf-8"), "Catalytic cycles")
+    assert row[1] == "TS1 —; R —"
+    assert row[2:] == ["—"] * 6 + ["missing_state:TS1"]
+
+
+def test_without_state_keys_the_table_lists_the_stored_keys(tmp_path: Path) -> None:
+    """R66: without an order the relative energies' keys are listed as stored."""
+    data = with_network(exported(tmp_path)).model_dump(mode="json")
+    del data["cycles"][0]["state_keys"]
+    run_data = read_run_data(canonical_run_data_json(RunData.model_validate(data)))
+    assert run_data.cycles is not None and run_data.cycles[0].state_keys is None
+    out = write_review_bundle(run_data, tmp_path / "bundle")
+    (row,) = rows_of((out / "index.html").read_text(encoding="utf-8"), "Catalytic cycles")
+    assert row[1] == "R 0.00; TS1 12.50"
+
+
+def test_cycles_without_a_network_add_only_the_cycle_table(tmp_path: Path) -> None:
+    """The cycle table follows ``cycles``; Cytoscape follows ``network``."""
+    data = with_network(exported(tmp_path)).model_dump(mode="json")
+    del data["network"]
+    out = write_review_bundle(RunData.model_validate(data), tmp_path / "bundle")
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert files_of(out) == LAYOUT
+    assert "<h2>Catalytic cycles</h2>" in html and "Reaction network" not in html
+    assert "cytoscape" not in html
+
+
+def test_hostile_network_strings_are_inert(tmp_path: Path) -> None:
+    """A hostile node id and pathway add no element and show as text."""
+    out = write_review_bundle(with_network(exported(tmp_path), HOSTILE), tmp_path / "bundle")
+    html = (out / "index.html").read_bytes()
+    page = page_of(out)
+    assert b"<img" not in html and not page.of("img")
+    assert len(page.of("script")) == 4
+    assert sum("onerror=alert(1)" in t for t in page.text) >= 4
 
 
 def test_a_file_as_the_output_is_refused(tmp_path: Path) -> None:
