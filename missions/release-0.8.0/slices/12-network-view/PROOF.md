@@ -6,10 +6,14 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+Proof contract items 1 to 8 are mapped one by one in `proof/12-execute.md` ("Proof contract").
+Browser results, drivers and screenshots are in `proof/m12/`.
 
 ## Artifacts
 
+- proof/12-execute.md - guard CLEAR: builder evidence only: full pytest 3570 passed; ruff, format oracle, mypy exit 0; M12 Chrome and Firefox 0 CSP violations on stub and real bundle
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+Headed browsers, hardware WebGL, Safari and large graphs are not covered (Confidence Mandate).
+M12 is a recorded smoke, not a pytest. TJ judges the view at Phase 3 (slice 16).
