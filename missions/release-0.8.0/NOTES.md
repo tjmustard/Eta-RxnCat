@@ -43,6 +43,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.11) SchedulerRun has one TSUnitRecord per attempted template, so one RecordRun per unit repeats _unit_id(candidate, pathway, engine); bound species ids repeat across a node's templates and TS template ids are unique only within a node anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.11) export_run_data requires a RecordCandidate for every run, so a scheduler run without plan.candidate needs an in-memory stand-in (id plan) anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.12) The v0.7.0 M12 driver (slice 09) fails its 'frequency options' check (expects 2, stub has 5 rows since slice 16) at 303bfaa and at 3a2d8ce alike; a toy cycle whose states sum the same species has all g_rel 0, so its TDI/TDTS are ties, not known answers. anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.13) The committed hf13_ts1b_x_graft.uma plan starts TS1b_x from the unrelaxed pure graft; the v0.6.0 runs that stalled started from t4.grafted_exo_start (relaxed on UMA, core [1,2,3,5]), which a plan cannot hold, so slice 14 must relax and rebuild the start if its 13 commands are to repeat that unit. anchors: none
 
 ## Lore capture
 
