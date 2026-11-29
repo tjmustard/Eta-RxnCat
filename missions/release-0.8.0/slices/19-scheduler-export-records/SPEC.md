@@ -10,7 +10,7 @@ intent: "Make SchedulerRun carry the per-node review data the RunData exporter n
 depends_on: [OPR.0.8.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/core/__init__.py, "tests/unit/core/test_run_plan_models*.py", src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/species.py, "tests/unit/orchestrator/test_scheduler*.py", "tests/unit/orchestrator/test_species*.py", spec/compiled/architecture.yml]
