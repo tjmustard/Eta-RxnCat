@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/09-execute.md - guard CLEAR: builder evidence only: three refinement kinds on fake engines, US-007 term test, all-hit rerun builds 0; full pytest 3493 passed 4 skipped; ruff, format oracle, mypy exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
