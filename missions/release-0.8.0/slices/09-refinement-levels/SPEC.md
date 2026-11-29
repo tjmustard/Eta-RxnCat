@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
 intent: "Fill the scheduler's refinement phase with single-point, re-optimisation and DFT TS refinement kinds that record their Hessian route and never fall back silently to a lower level."
-depends_on: [OPR.0.8.0.4, OPR.0.8.0.8, OPR.0.8.0.18]
+depends_on: [OPR.0.8.0.4, OPR.0.8.0.8, OPR.0.8.0.18, OPR.0.8.0.19]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -61,6 +61,13 @@ Context the builder needs:
   member; a fake P-RFO failure marks the node failed with no lower-level fallback; `hessian_method`
   list recorded across a forced refresh; an all-hit rerun of a refined plan makes 0 rows and builds no
   engine (R47); the incremental case (an added refine level creates only its rows) is slice 10's.
+- **Export records (mission R61, slice 19).** Each refinement fills slice 19's `SchedulerRun`
+  records at its refine level, as Phase A does at the opt levels:
+  - `ts_refine` and a TS `single_point`: a `TSUnitRecord` with the refined `TSEnsemble`, its
+    engine identity from keying, the optimizers used, and a one-attempt `fallback`.
+  - `reoptimize` and a species `single_point`: a `SpeciesUnitRecord` with that level's stage keys
+    and frequency dispositions.
+  - A test asserts one unit per refined node and level.
 - **Ledger:** scheduler (`refine.py`, `test_refine*.py`).
 - **Seat rules (every slice):**
   - Set `TMPDIR=/home/tjmustard/.cache/eta-rxncat-tmp` (never /tmp). Run every framework script with
@@ -141,4 +148,4 @@ N/A (non-visual slice).
 ## Dependencies
 
 - OPR.0.8.0.4 (Hessian route), OPR.0.8.0.8 (scheduler hook), OPR.0.8.0.18 (the Cartesian-d
-  class's second functional, mission R55).
+  class's second functional, mission R55), OPR.0.8.0.19 (export records, R61).
