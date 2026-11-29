@@ -1,18 +1,22 @@
-"""The ``eta-rxncat`` command line: ``hardware-check``, ``validate`` and ``review-bundle``.
+"""The ``eta-rxncat`` command line: ``hardware-check``, ``validate``, ``review-bundle``, ``run``.
 
 Exit codes:
 
-======================  ======  ===============================================  =====  =======
-Command                 0       1                                                2      3
-======================  ======  ===============================================  =====  =======
-hardware-check          report  —                                                usage  —
-hardware-check --smoke  pass    fail                                             usage  skipped
-validate <path>         valid   invalid / unreadable / unsupported extension     usage  —
-review-bundle           written record, store or output directory refused        usage  —
-======================  ======  ===============================================  =====  =======
+======================  =========  =============================================  =====  =======
+Command                 0          1                                              2      3
+======================  =========  =============================================  =====  =======
+hardware-check          report     —                                              usage  —
+hardware-check --smoke  pass       fail                                           usage  skipped
+validate <path>         valid      invalid / unreadable / unsupported extension   usage  —
+review-bundle           written    record, store or output directory refused      usage  —
+run <plan>              completed  plan, store or engine refused                  usage  —
+======================  =========  =============================================  =====  =======
 
 Every ``validate`` failure is one ``error: <message>`` line on stderr, with no traceback; every
-``review-bundle`` failure is one ``error: <ErrorType>: <message>`` line.
+``review-bundle`` failure is one ``error: <ErrorType>: <message>`` line. A ``run`` failure holds
+codes only, never a message or an input value: ``error: <code>``, and for an invalid plan one
+``<location>: <type>`` line per error after ``error: invalid_plan``. A run that completes exits 0
+even when nodes were pruned, failed or stopped: that is the run's record.
 """
 
 import argparse
@@ -20,8 +24,12 @@ import sqlite3
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from eta_rxncat.core import GraphValidationError, load_reaction_graph
+
+if TYPE_CHECKING:
+    from eta_rxncat.orchestrator.scheduler import EngineFactory
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -46,6 +54,15 @@ def _build_parser() -> argparse.ArgumentParser:
     bundle.add_argument("--record", type=Path, required=True, help="run record JSON (RunRecord)")
     bundle.add_argument("--store", type=Path, required=True, help="the run's artifact store")
     bundle.add_argument("--out", type=Path, required=True, help="new or empty output directory")
+    run = commands.add_parser("run", help="run a run plan into a store")
+    run.add_argument("plan", type=Path, help="run plan file (.yaml, .yml or .json)")
+    run.add_argument("--store", type=Path, required=True, help="the artifact store (resumable)")
+    run.add_argument(
+        "--out",
+        type=Path,
+        help="directory for scheduler_run.json and run_data.json (default: scheduler_run.json "
+        "beside the store)",
+    )
     return parser
 
 
@@ -101,11 +118,63 @@ def _review_bundle(record_path: Path, store_path: Path, out: Path) -> int:
     return 0
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def _run(
+    plan_path: Path, store_path: Path, out: Path | None, factory: "EngineFactory | None"
+) -> int:
+    """Run the plan and write its record, and with ``out`` its run data (0), or print codes (1)."""
+    from pydantic import ValidationError
+
+    from eta_rxncat.engines import EngineError
+    from eta_rxncat.orchestrator._runlock import StoreInUseError, UnsupportedStoreFilesystemError
+    from eta_rxncat.orchestrator.run_plan import PlanBindingError, load_run_plan
+    from eta_rxncat.orchestrator.scheduler import canonical_json, run_plan
+    from eta_rxncat.review import canonical_run_data_json, export_scheduler_run
+    from eta_rxncat.store import ArtifactStore, StoreBusyError, StoreSchemaError
+
+    try:
+        try:
+            plan = load_run_plan(plan_path)
+        except ValidationError as exc:
+            print("error: invalid_plan", file=sys.stderr)
+            for item in exc.errors(include_url=False, include_input=False, include_context=False):
+                location = ".".join(str(part) for part in item["loc"]) or "plan"
+                print(f"{location}: {item['type']}", file=sys.stderr)
+            return 1
+        target = out if out is not None else store_path.parent
+        target.mkdir(parents=True, exist_ok=True)  # before the run, so a bad directory costs none
+        record = run_plan(plan, store_path, _engine_factory=factory)
+        (target / "scheduler_run.json").write_bytes(canonical_json(record.model_dump(mode="json")))
+        if out is not None:
+            with ArtifactStore(store_path) as store:
+                data = export_scheduler_run(record, plan, store)
+            (out / "run_data.json").write_bytes(canonical_run_data_json(data))
+    except PlanBindingError as exc:
+        return _fail(exc.code)
+    except StoreInUseError:
+        return _fail("store_in_use")
+    except UnsupportedStoreFilesystemError:
+        return _fail("unsupported_store_filesystem")
+    except EngineError as exc:
+        return _fail(f"engine_error:{type(exc).__name__}")
+    except (OSError, ValueError, StoreBusyError, StoreSchemaError, sqlite3.Error) as exc:
+        return _fail(type(exc).__name__)
+    print(f"OK {target}")
+    return 0
+
+
+def _fail(code: str) -> int:
+    print(f"error: {code}", file=sys.stderr)
+    return 1
+
+
+def main(
+    argv: Sequence[str] | None = None, *, _engine_factory: "EngineFactory | None" = None
+) -> int:
     """Run the CLI and return its exit code (2 for a usage error).
 
     Args:
         argv: Arguments without the program name; ``None`` means ``sys.argv[1:]``.
+        _engine_factory: **Test only**: the engine seam of ``run_plan``, for ``run``.
     """
     parser = _build_parser()
     try:
@@ -116,4 +185,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _hardware_check(args.smoke)
     if args.command == "review-bundle":
         return _review_bundle(args.record, args.store, args.out)
+    if args.command == "run":
+        return _run(args.plan, args.store, args.out, _engine_factory)
     return _validate(args.path)

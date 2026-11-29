@@ -25,7 +25,12 @@ UNIT_SUFFIXES = (
     "_hartree",
     "_hartree_per_bohr",
     "_kcal_mol",
+    "_k",
+    "_s",
+    "_per_s",
 )
+MAP_SUFFIXES = ("_by_level", "_by_state")
+"""A map's key suffix, after the unit: ``g_hartree_by_level`` is in ``_hartree``."""
 UNITLESS_FLOATS = {
     "weight_fraction",
     "value",
@@ -33,9 +38,11 @@ UNITLESS_FLOATS = {
     "ratio",
     "forming_overlap",
     "active_core_ke_fraction",
+    "x_tof",
 }
 """A weight is a fraction by name; a gate's value and threshold carry ``unit``; a clash ratio,
-a mode overlap and a kinetic-energy fraction are dimensionless."""
+a mode overlap and a kinetic-energy fraction are dimensionless, and so is ``x_tof``
+(``x_tof_by_state``), the degree of turnover-frequency control."""
 
 
 @pytest.fixture(scope="module")
@@ -131,8 +138,9 @@ def _numbers(schema: dict[str, Any]) -> bool:
     """Whether a property's schema holds a float anywhere (not through a ``$ref``)."""
     if schema.get("type") == "number":
         return True
-    parts = [*schema.get("anyOf", []), schema.get("items", {})]
-    return any(_numbers(p) for p in parts if p)
+    values = schema.get("additionalProperties", {})
+    parts = [*schema.get("anyOf", []), schema.get("items", {}), values]
+    return any(_numbers(p) for p in parts if isinstance(p, dict) and p)
 
 
 def test_every_physical_quantity_carries_its_unit() -> None:
@@ -145,7 +153,11 @@ def test_every_physical_quantity_carries_its_unit() -> None:
         if _numbers(sub)
     }
     assert {"coordinates_angstrom", "energy_hartree", "dG_dagger_kcal_mol"} <= keys
-    unitless = {k for k in keys if not k.endswith(UNIT_SUFFIXES)}
+    assert {"g_hartree_by_level", "x_tof_by_state", "temperature_k", "budget_s"} <= keys
+    stems = set(keys)
+    for suffix in MAP_SUFFIXES:
+        stems = {k.removesuffix(suffix) for k in stems}
+    unitless = {k for k in stems if not k.endswith(UNIT_SUFFIXES)}
     assert unitless == UNITLESS_FLOATS
     gate = schema["$defs"]["Gate"]["properties"]
     assert "unit" in gate

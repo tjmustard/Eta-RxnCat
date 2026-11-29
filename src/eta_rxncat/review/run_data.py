@@ -44,7 +44,14 @@ from eta_rxncat.core import (
 SCHEMA_VERSION = 1
 """The ``RunData`` version this module writes."""
 
-CHANGES: tuple[tuple[int, str], ...] = ((1, "First version (eta-rxncat v0.7.0)."),)
+CHANGES: tuple[tuple[int, str], ...] = (
+    (1, "First version (eta-rxncat v0.7.0)."),
+    (
+        1,
+        "v0.8.0: optional network, cycles and run_summary sections, and a missing "
+        "trajectory's missing_reason.",
+    ),
+)
 """``(schema_version, what changed)``, oldest first."""
 
 Code = Annotated[str, Field(pattern=r"^[A-Za-z0-9_.:+=,@-]+$")]
@@ -65,6 +72,13 @@ TrajectoryKind = Literal["pre_relax", "ts_search", "endpoint_opt"]
 GateUnit = Literal["angstrom", "kcal_mol", "hartree", "cm1", "count", "fraction"]
 SampleKind = Literal["member", "merged", "excluded", "fell_through"]
 EndpointKind = Literal["kept", "superseded_by_push", "dropped", "not_recorded"]
+NetworkNodeKind = Literal[
+    "reactant", "intermediate", "transition_state", "product", "off_cycle_sink"
+]
+NetworkNodeStatus = Literal["computed", "pruned", "failed", "stopped", "unbound"]
+RunTaskStatus = Literal["computed", "cached", "pruned", "failed", "stopped", "skipped_upstream"]
+StallStageKind = Literal["constrained_preopt", "geometry_opt"]
+StallBudgetKind = Literal["startup", "inactivity"]
 
 
 class UnsupportedRunDataVersion(ValueError):
@@ -465,6 +479,21 @@ class TrajectoryMissing(_Strict):
     species_id: Name
     label: Name
     stage_key: StageKeyHex
+    missing_reason: Code | None = Field(
+        default=None,
+        description=(
+            "Set when the run stopped this optimization for a stall, which writes no row "
+            "(pre_relax_failed:OptimizerStallError, graft_pre_relax_stall or "
+            "optimizer_worker_died); without it the row is simply absent. Left out when null."
+        ),
+    )
+
+    @model_serializer(mode="wrap")
+    def _omit_absent(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.missing_reason is None:
+            data.pop("missing_reason", None)
+        return data
 
 
 TrajectoryEntry = Annotated[TrajectoryStored | TrajectoryMissing, Field(discriminator="status")]
@@ -621,6 +650,128 @@ class Gate(_Strict):
     detail_code: Code | None
 
 
+class NetworkNode(_Strict):
+    """One node of the reaction network.
+
+    ``tier`` is the node's priority. ``g_hartree_by_level`` is keyed by level id; there is no
+    network-wide relative energy, because the nodes differ in stoichiometry. Relative energies are
+    the cycles'.
+    """
+
+    id: Name
+    kind: NetworkNodeKind
+    tier: Positive
+    pathway: Name | None
+    status: NetworkNodeStatus
+    template_id_used: Name | None
+    g_hartree_by_level: dict[str, FiniteFloat]
+
+
+class NetworkEdge(_Strict):
+    """A directed edge of the graph, for the view only."""
+
+    source: Name
+    target: Name
+
+
+class NetworkTier(_Strict):
+    """The nodes of one priority tier."""
+
+    tier: Positive
+    node_ids: list[Name]
+
+
+class NetworkPruning(_Strict):
+    """The decision of one pathway pruning rule, with its reason as a code.
+
+    ``reason_code`` is ``no_valid_member:<pathway>``, ``ddG_dagger_above_threshold`` (nodes were
+    pruned) or ``ddG_dagger_not_above_threshold`` (none were).
+    """
+
+    rule_id: Name
+    pathways: list[Name]
+    ddG_dagger_kcal_mol: NonNegative | None
+    signed_ddG_dagger_kcal_mol: dict[str, FiniteFloat]
+    threshold_kcal_mol: FiniteFloat
+    pruned_node_ids: list[Name]
+    reason_code: Code
+
+
+class Network(_Strict):
+    """The reaction network of a run: the graph and each node's outcome."""
+
+    nodes: list[NetworkNode]
+    edges: list[NetworkEdge]
+    tiers: list[NetworkTier]
+    pruning: list[NetworkPruning]
+
+
+class CycleResult(_Strict):
+    """The energetic-span analysis of one catalytic cycle at one level.
+
+    ``delta_g_rxn_kcal_mol`` is the reaction free energy, a finite number, or ``null`` only when
+    the analysis was refused (``refused_reason`` is set) before a finite value existed.
+    ``g_rel_kcal_mol_by_state`` is relative to the first state; ``x_tof_by_state`` is the degree
+    of turnover-frequency control.
+    """
+
+    cycle_id: Name
+    energy_level_id: Name
+    temperature_k: FiniteFloat
+    delta_g_rxn_kcal_mol: FiniteFloat | None
+    g_rel_kcal_mol_by_state: dict[str, FiniteFloat]
+    energetic_span_kcal_mol: FiniteFloat | None
+    tdi_node_id: Name | None
+    tdts_node_id: Name | None
+    tdts_before_tdi_bool: bool | None
+    tof_span_per_s: FiniteFloat | None
+    tof_sos_per_s: FiniteFloat | None
+    x_tof_by_state: dict[str, FiniteFloat]
+    refused_reason: Code | None
+    notes_codes: list[Code]
+
+    @model_validator(mode="after")
+    def _check_delta_g(self) -> Self:
+        if self.delta_g_rxn_kcal_mol is None and self.refused_reason is None:
+            raise ValueError("delta_g_rxn_kcal_mol is null without a refused_reason")
+        return self
+
+
+class StallEntry(_Strict):
+    """One optimization stopped for a stall.
+
+    ``sample_index`` is the transition-state sample index or the conformer id. The budget fields
+    are ``null`` for a graft stall (``graft_pre_relax_stall``), which only its fallback attempt
+    records.
+    """
+
+    node_id: Name
+    template_id: Name | None
+    level_id: Name
+    stage_kind: StallStageKind
+    sample_index: Index | None
+    code: Code
+    budget_kind: StallBudgetKind | None
+    budget_s: FiniteFloat | None
+    last_gap_s: FiniteFloat | None
+
+
+class RunSummary(_Strict):
+    """What the run did, in counts.
+
+    ``task_counts`` holds the tasks of each status that occurs. ``cache_hits`` is the number of
+    stage keys of ``cached`` tasks, a **lower bound**: a hit inside a task that also computed is
+    not counted.
+    """
+
+    task_counts: dict[RunTaskStatus, Count]
+    rows_created: Count
+    cache_hits: Count
+    engine_calls: Count
+    inert_pruning_rule_ids: list[Name]
+    stalls: list[StallEntry]
+
+
 def _require_unique(name: str, ids: Iterable[str]) -> set[str]:
     seen: set[str] = set()
     for item in ids:
@@ -652,6 +803,17 @@ class RunData(_Strict):
     trajectories: list[TrajectoryEntry]
     candidates: list[Candidate]
     gates: list[Gate]
+    network: Network | None = None
+    cycles: list[CycleResult] | None = None
+    run_summary: RunSummary | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_sections(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for name in ("network", "cycles", "run_summary"):
+            if getattr(self, name) is None:
+                data.pop(name, None)
+        return data
 
     @field_validator("schema_version", mode="before")
     @classmethod
@@ -710,6 +872,19 @@ class RunData(_Strict):
             (g.candidate_entry_id for g in self.gates if g.candidate_entry_id),
             candidates,
         )
+        if self.network is not None:
+            nodes = _require_unique("network node id", (n.id for n in self.network.nodes))
+            _require_known(
+                "network node",
+                [
+                    *(e.source for e in self.network.edges),
+                    *(e.target for e in self.network.edges),
+                    *(i for t in self.network.tiers for i in t.node_ids),
+                    *(i for p in self.network.pruning for i in p.pruned_node_ids),
+                ],
+                nodes,
+            )
+        _require_unique("cycle_id", (c.cycle_id for c in self.cycles or []))
         return self
 
 

@@ -10,6 +10,7 @@ from eta_rxncat.review.export import (
     ExportError,
     canonical_run_data_json,
     export_run_data,
+    export_scheduler_run,
 )
 from eta_rxncat.review.run_data import (
     CHANGES,
@@ -32,6 +33,7 @@ __all__ = [
     "UnsupportedRunDataVersion",
     "canonical_run_data_json",
     "export_run_data",
+    "export_scheduler_run",
     "read_run_data",
     "write_review_bundle",
 ]
