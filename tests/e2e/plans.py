@@ -291,13 +291,31 @@ def tier4_mapped_plan(engine: str) -> RunPlan:
     )
 
 
-def hf13_plan() -> RunPlan:
+def hf13_plan(starts: Mapping[str, MolecularState] | None = None) -> RunPlan:
     """The UMA TS1b_x graft ensemble unit: the reactants and TS1b_x of the mapped plan.
 
     The endo pathway, the pruning rule and P1b_x are not part of the unit. The TS start is the
-    pure graft, as in the mapped plan.
+    pure graft, as in the mapped plan, unless ``starts`` gives ``exo`` (mission R67: the start
+    the v0.6.0 replan-3 runs stalled from, relaxed on the engine).
+
+    Args:
+        starts: TS start per pathway label, overriding ``tier4_mapped_plan("uma")``'s (endo is
+            not part of the unit, so only ``exo`` changes the plan).
     """
-    plan = tier4_mapped_plan("uma")
+    if starts:
+        fixture = load_t4_fixture(MAPPED_YAML)
+        defaults = {
+            "endo": fixture.pathway("endo").start_state(ENGINE_NAMES["uma"]),
+            "exo": pure_graft_start(),
+        }
+        plan = harness_to_plan(
+            MAPPED_YAML,
+            "uma",
+            starts={**defaults, **starts},
+            conformer_options={"P1b_x": P1B_OPTIONS},
+        )
+    else:
+        plan = tier4_mapped_plan("uma")
     keep = {node.id for node in plan.graph.nodes if node.kind == "reactant"} | {"TS1b_x"}
     graph = ReactionGraph.model_validate(
         {
