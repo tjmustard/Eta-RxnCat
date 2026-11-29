@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
 intent: "Fill the scheduler's refinement phase with single-point, re-optimisation and DFT TS refinement kinds that record their Hessian route and never fall back silently to a lower level."
-depends_on: [OPR.0.8.0.4, OPR.0.8.0.8]
+depends_on: [OPR.0.8.0.4, OPR.0.8.0.8, OPR.0.8.0.18]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -140,4 +140,5 @@ N/A (non-visual slice).
 
 ## Dependencies
 
-- OPR.0.8.0.4 (Hessian route), OPR.0.8.0.8 (scheduler hook).
+- OPR.0.8.0.4 (Hessian route), OPR.0.8.0.8 (scheduler hook), OPR.0.8.0.18 (the Cartesian-d
+  class's second functional, mission R55).
