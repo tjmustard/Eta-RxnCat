@@ -1,0 +1,221 @@
+"""M12 browser smoke (slice 12): the network view from file:// in Chrome and Firefox.
+
+Usage: python m12_driver.py <bundles_dir> <evidence_dir>   (bundles_dir holds stub/ and real/)
+Throwaway Playwright; bypass_csp is never set, so the page's own policy applies.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+BUNDLES = Path(sys.argv[1]).resolve()
+OUT = Path(sys.argv[2]).resolve()
+INIT = """
+window.__csp = []; window.__events = [];
+document.addEventListener("securitypolicyviolation", function (e) {
+  window.__csp.push(e.violatedDirective + " " + e.blockedURI + " " + e.sourceFile);
+});
+document.addEventListener("eta-node", function (e) { window.__events.push(e.detail.nodeId); });
+"""
+GRAPH = "#eta-network .eta-graph"
+
+
+def clean(text):
+    return text.replace(BUNDLES.as_uri(), "<bundles>").replace(str(BUNDLES), "<bundles>").replace(
+        str(Path.home()), "<home>"
+    )
+
+
+class Check:
+    def __init__(self):
+        self.log = []
+        self.failed = 0
+
+    def __call__(self, name, ok, detail=""):
+        self.failed += not ok
+        self.log.append(f"{'PASS' if ok else 'FAIL'}  {name}" + (f"  [{detail}]" if detail else ""))
+
+
+def node_point(page, node_id):
+    return page.evaluate(
+        """([sel, id]) => {
+          var cy = document.querySelector(sel)._cyreg.cy;
+          var box = document.querySelector(sel).getBoundingClientRect();
+          var p = cy.getElementById(id).renderedPosition();
+          return [box.x + p.x, box.y + p.y];
+        }""",
+        [GRAPH, node_id],
+    )
+
+
+def run(label, browser, name, check):
+    run_data = json.loads((BUNDLES / name / "run_data.json").read_bytes())
+    nodes = run_data["network"]["nodes"]
+    cycle = run_data["cycles"][0]
+    known = {"stub": ("I1", "TS1"), "real": ("R", "TSx")}[name]
+    check(
+        f"{label} {name}: the cycle has the known TDI and TDTS",
+        (cycle["tdi_node_id"], cycle["tdts_node_id"]) == known,
+        f"{cycle['tdi_node_id']} {cycle['tdts_node_id']} {cycle['g_rel_kcal_mol_by_state']}",
+    )
+    context = browser.new_context(viewport={"width": 1400, "height": 1000})
+    context.add_init_script(INIT)
+    page = context.new_page()
+    console, network, dialogs = [], [], []
+    page.on("console", lambda m: console.append(f"console.{m.type}: {m.text}"))
+    page.on("pageerror", lambda e: console.append(f"pageerror: {e}"))
+    page.on("request", lambda r: network.append(r.url))
+    page.on("dialog", lambda d: (dialogs.append(d.message), d.dismiss()))
+    page.goto((BUNDLES / name / "index.html").as_uri(), wait_until="load")
+    page.wait_for_timeout(2000)
+    tag = f"{label} {name}"
+    check(f"{tag}: no load error", page.locator("#eta-load-error").count() == 0)
+    canvases = page.evaluate(
+        "sel => Array.from(document.querySelectorAll(sel + ' canvas')).map(c => {"
+        " var b = c.getBoundingClientRect(); return [b.width, b.height]; })",
+        GRAPH,
+    )
+    check(
+        f"{tag}: non-zero canvas bounding box",
+        bool(canvases) and all(w > 0 and h > 0 for w, h in canvases),
+        str(canvases),
+    )
+    drawn = page.evaluate(
+        """sel => { var cy = document.querySelector(sel)._cyreg.cy;
+          return { n: cy.nodes().length,
+            visible: cy.nodes().filter(function (e) { return e.visible(); }).length,
+            e: cy.edges().length,
+            labels: cy.nodes().map(function (e) { return e.data("label"); }),
+            positions: cy.nodes().map(function (e) {
+              return [e.id(), Math.round(e.position().x), Math.round(e.position().y)]; }) }; }""",
+        GRAPH,
+    )
+    check(
+        f"{tag}: rendered node count = len(network.nodes)",
+        drawn["n"] == drawn["visible"] == len(nodes),
+        f"{drawn['n']} drawn, {drawn['visible']} visible, {len(nodes)} nodes",
+    )
+    check(f"{tag}: edges drawn", drawn["e"] == len(run_data["network"]["edges"]), str(drawn["e"]))
+    labels = drawn["labels"]
+    check(
+        f"{tag}: TDI and TDTS marked",
+        any(t.startswith(cycle["tdi_node_id"] + "\n") and "TDI (" in t for t in labels)
+        and any(t.startswith(cycle["tdts_node_id"] + "\n") and "TDTS (" in t for t in labels),
+        json.dumps(labels),
+    )
+    ring = [k.split("@")[0] for k in cycle["state_keys"]]
+    ring = list(dict.fromkeys(ring))
+    where = {i: (x, y) for i, x, y in drawn["positions"]}
+    top = where[ring[0]]
+    check(
+        f"{tag}: first cycle state at the top of the ring",
+        all(top[1] <= where[i][1] for i in ring[1:]),
+        json.dumps(drawn["positions"]),
+    )
+    # A second mount of the same data places every node identically.
+    again = page.evaluate(
+        """() => { var data = window.EtaView.load(); var el = document.createElement("div");
+          el.style.width = "800px"; document.body.appendChild(el);
+          var h = window.EtaView.networkView(el, data, null);
+          var cy = el.querySelector(".eta-graph")._cyreg.cy;
+          var out = cy.nodes().map(function (e) {
+            return [e.id(), Math.round(e.position().x), Math.round(e.position().y)]; });
+          h.destroy(); var left = el.childNodes.length; el.remove(); return [out, left]; }"""
+    )
+    check(f"{tag}: deterministic layout; destroy empties the element",
+          again == [drawn["positions"], 0], json.dumps(again[1]))
+    page.locator(GRAPH).scroll_into_view_if_needed()
+    page.locator("#eta-network").screenshot(path=str(OUT / f"{label}-{name}-network.png"))
+    # Click a node: event, readout, and the existing components.
+    target = cycle["tdts_node_id"]
+    x, y = node_point(page, target)
+    page.mouse.click(x, y)
+    page.wait_for_timeout(1500)
+    check(f"{tag}: click raises eta-node", page.evaluate("window.__events") == [target],
+          str(page.evaluate("window.__events")))
+    readout = page.locator("#eta-network .eta-node").text_content()
+    check(f"{tag}: readout names the node and its mark",
+          readout.startswith(f"Node {target};") and "TDTS (" in readout, readout)
+    unit = next((c for c in run_data["candidates"] if c["node_id"] == target), None)
+    if unit:
+        check(f"{tag}: a node with candidates routes to its panels", "#c/" in page.url,
+              page.url.split("#")[-1])
+    page.evaluate("window.scrollTo(0, 0)")
+    species_ids = {s["species_id"] for s in run_data["species"]}
+    plain = next((n["id"] for n in nodes if n["id"] in species_ids
+                  and not any(c["node_id"] == n["id"] for c in run_data["candidates"])), None)
+    if plain:
+        page.locator(GRAPH).scroll_into_view_if_needed()
+        x, y = node_point(page, plain)
+        page.mouse.click(x, y)
+        page.wait_for_timeout(1000)
+        check(f"{tag}: a species node shows its structure by id",
+              page.locator("#eta-network .eta-node-detail canvas").count() == 1, plain)
+    # Static tables.
+    rows = page.locator("#eta-network + table tbody tr").count()
+    check(f"{tag}: static network table rows", rows == len(nodes), str(rows))
+    hostile = [n["id"] for n in nodes if "onerror" in n["id"]]
+    if hostile:
+        check(f"{tag}: hostile label is a canvas label",
+              any(t.startswith(hostile[0]) for t in labels))
+        check(f"{tag}: hostile text, no element made",
+              page.evaluate("[document.images.length, document.scripts.length]") == [0, 4],
+              str(page.evaluate("[document.images.length, document.scripts.length]")))
+    violations = page.evaluate("window.__csp")
+    check(f"{tag}: 0 CSP violations", violations == [], str(violations))
+    check(f"{tag}: no dialog", dialogs == [], str(dialogs))
+    bad = [c for c in console if c.startswith(("console.error", "pageerror"))]
+    check(f"{tag}: no console error", bad == [], str(bad))
+    remote = [u for u in network if not u.startswith(("file:", "blob:", "data:"))]
+    check(f"{tag}: no network request", remote == [], str(remote))
+    (OUT / f"{label}-{name}-console.txt").write_text(clean("\n".join(console) or "(none)") + "\n")
+    context.close()
+
+    # JavaScript off: the static floor is readable.
+    context = browser.new_context(java_script_enabled=False, viewport={"width": 1400, "height": 900})
+    page = context.new_page()
+    page.goto((BUNDLES / name / "index.html").as_uri(), wait_until="load")
+    text = page.locator(".eta-network-static").inner_text()
+    check(f"{tag}: tables readable with JavaScript off",
+          all(w in text for w in ("Reaction network", "Catalytic cycles", target)))
+    page.locator(".eta-network-static").screenshot(path=str(OUT / f"{label}-{name}-nojs.png"))
+    context.close()
+
+    # Negative control: the same listener sees a blocked remote image under the page's policy.
+    context = browser.new_context()
+    context.add_init_script(INIT)
+    page = context.new_page()
+    page.goto((BUNDLES / name / "index.html").as_uri(), wait_until="load")
+    page.evaluate("""() => { var i = document.createElement("img");
+      i.src = "http://127.0.0.1:59999/m12-csp-control"; document.body.appendChild(i); }""")
+    page.wait_for_timeout(700)
+    blocked = page.evaluate("window.__csp")
+    check(f"{tag}: control: a remote image is blocked and reported",
+          any(v.startswith("img-src ") for v in blocked), str(blocked))
+    context.close()
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    check = Check()
+    with sync_playwright() as p:
+        for label, launch in (
+            ("chrome", lambda: p.chromium.launch(
+                channel="chrome", args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])),
+            ("firefox", lambda: p.firefox.launch(
+                firefox_user_prefs={"webgl.force-enabled": True})),
+        ):
+            browser = launch()
+            check.log.append(f"== {label} {browser.version}")
+            for name in ("stub", "real"):
+                run(label, browser, name, check)
+            browser.close()
+    report = clean("\n".join(check.log) + f"\ntotal failed: {check.failed}\n")
+    (OUT / "checks.txt").write_text(report)
+    print(report)
+    sys.exit(1 if check.failed else 0)
+
+
+main()

@@ -13,10 +13,15 @@
  *   EtaView.energyPlot(element, runData, id)        id: trajectory id; update(frameIndex)
  *   EtaView.candidateTable(element, runData, id)    id: candidate id to mark, or null;
  *                                                   update(candidateId)
+ *   EtaView.networkView(element, runData, id)       id: network node id to select, or null;
+ *                                                   update(nodeId). Draws runData.network and
+ *                                                   runData.cycles with Cytoscape.js (inert
+ *                                                   without window.cytoscape or a network)
  *
  * Every component returns {update, destroy}, reads only runData and keeps no global state.
  * A user's step in a player or a plot raises a bubbling "eta-step" event from its element,
- * with detail {trajectoryId, step}; update() never raises one.
+ * with detail {trajectoryId, step}; update() never raises one. A click on a network node
+ * raises a bubbling "eta-node" event with detail {nodeId}; update() never raises one.
  *
  * Text reaches the page only as text nodes and attribute values, never as markup.
  */
@@ -895,6 +900,216 @@
     };
   }
 
+  /* --- networkView ---------------------------------------------------------------------- */
+
+  var NETWORK_STYLE = "width:100%;height:520px;outline:1px solid #999;margin:1px";
+  var NODE_SHAPES = {
+    reactant: "ellipse",
+    intermediate: "round-rectangle",
+    transition_state: "diamond",
+    product: "hexagon",
+    off_cycle_sink: "triangle"
+  };
+  var NODE_COLORS = {
+    computed: "#9ec5f0",
+    pruned: "#dddddd",
+    failed: "#f19999",
+    stopped: "#f5c26b",
+    unbound: "#ffffff"
+  };
+  var RING_RADIUS_PER_NODE = 35;
+  var RING_MIN_RADIUS = 120;
+  var COLUMN_WIDTH = 170;
+  var ROW_HEIGHT = 110;
+
+  /* The node a state key names: the key itself, or the key without its "@<position>". */
+  function nodeOfKey(key, nodes) {
+    return nodes[key] ? key : key.replace(/@\d+$/, "");
+  }
+
+  /* The fixed layout: each cycle that states its order puts its not-yet-placed nodes on a ring
+   * (clockwise from the top, in that order), rings side by side in the document's cycle order.
+   * Every other node sits in a row per tier below the rings, ordered by id within a tier. */
+  function networkPositions(network, cycles) {
+    var nodes = Object.create(null);
+    network.nodes.forEach(function (n) { nodes[n.id] = n; });
+    var positions = Object.create(null);
+    var left = 0;
+    var bottom = 0;
+    (cycles || []).forEach(function (cycle) {
+      var ring = [];
+      (cycle.state_keys || []).forEach(function (key) {
+        var id = nodeOfKey(key, nodes);
+        if (nodes[id] && !positions[id] && ring.indexOf(id) === -1) {
+          ring.push(id);
+        }
+      });
+      if (!ring.length) {
+        return;
+      }
+      var radius = Math.max(RING_MIN_RADIUS, ring.length * RING_RADIUS_PER_NODE);
+      ring.forEach(function (id, i) {
+        var angle = 2 * Math.PI * i / ring.length - Math.PI / 2;
+        positions[id] = {
+          x: left + radius + radius * Math.cos(angle),
+          y: radius + radius * Math.sin(angle)
+        };
+      });
+      left += 2 * radius + COLUMN_WIDTH;
+      bottom = Math.max(bottom, 2 * radius);
+    });
+    var tiers = [];
+    network.nodes.forEach(function (n) {
+      if (!positions[n.id] && tiers.indexOf(n.tier) === -1) {
+        tiers.push(n.tier);
+      }
+    });
+    tiers.sort(function (a, b) { return a - b; });
+    var top = bottom ? bottom + ROW_HEIGHT : 0;
+    tiers.forEach(function (tier, row) {
+      network.nodes.filter(function (n) {
+        return n.tier === tier && !positions[n.id];
+      }).map(function (n) {
+        return n.id;
+      }).sort().forEach(function (id, column) {
+        positions[id] = { x: column * COLUMN_WIDTH, y: top + row * ROW_HEIGHT };
+      });
+    });
+    return positions;
+  }
+
+  /* The TDI and TDTS marks of a node over all cycles. */
+  function marksOf(cycles, nodeId) {
+    var marks = [];
+    (cycles || []).forEach(function (c) {
+      if (c.tdi_node_id === nodeId) {
+        marks.push("TDI (" + c.cycle_id + ")");
+      }
+      if (c.tdts_node_id === nodeId) {
+        marks.push("TDTS (" + c.cycle_id + ")");
+      }
+    });
+    return marks;
+  }
+
+  function networkElements(network, cycles) {
+    var positions = networkPositions(network, cycles);
+    var nodes = network.nodes.map(function (n) {
+      var marks = marksOf(cycles, n.id);
+      return {
+        group: "nodes",
+        data: {
+          id: n.id,
+          label: [n.id].concat(marks).join("\n"),
+          kind: n.kind,
+          status: n.status,
+          marked: marks.length ? "yes" : "no"
+        },
+        position: positions[n.id]
+      };
+    });
+    var edges = network.edges.map(function (e, i) {
+      return { group: "edges", data: { id: "eta-edge-" + i, source: e.source, target: e.target } };
+    });
+    return nodes.concat(edges);
+  }
+
+  function networkStyle() {
+    var style = [
+      {
+        selector: "node",
+        style: {
+          label: "data(label)", "text-wrap": "wrap", "text-valign": "bottom",
+          "text-margin-y": 4, "font-size": 12, width: 34, height: 34,
+          "border-width": 1, "border-color": "#333"
+        }
+      },
+      {
+        selector: "edge",
+        style: {
+          width: 1.5, "line-color": "#777", "target-arrow-color": "#777",
+          "target-arrow-shape": "triangle", "curve-style": "bezier"
+        }
+      }
+    ];
+    Object.keys(NODE_SHAPES).forEach(function (kind) {
+      style.push({ selector: 'node[kind = "' + kind + '"]', style: { shape: NODE_SHAPES[kind] } });
+    });
+    Object.keys(NODE_COLORS).forEach(function (status) {
+      style.push({
+        selector: 'node[status = "' + status + '"]',
+        style: { "background-color": NODE_COLORS[status] }
+      });
+    });
+    style.push(
+      { selector: 'node[status = "pruned"]', style: { "border-style": "dashed" } },
+      { selector: 'node[status = "unbound"]', style: { "border-style": "dotted" } },
+      { selector: 'node[marked = "yes"]', style: { "border-width": 5, "font-weight": "bold" } },
+      { selector: "node:selected", style: { "border-color": CURRENT_COLOR, "border-width": 5 } }
+    );
+    return style;
+  }
+
+  function nodeText(network, cycles, nodeId) {
+    var node = find(network.nodes, "id", nodeId);
+    if (!node) {
+      return "No network node " + nodeId + ".";
+    }
+    return ["Node " + node.id, node.kind, node.status, "tier " + node.tier,
+      node.pathway === null ? "no pathway" : "pathway " + node.pathway,
+      node.template_id_used === null ? "no template" : "template " + node.template_id_used
+    ].concat(marksOf(cycles, node.id)).join("; ") + ".";
+  }
+
+  function networkView(element, runData, id) {
+    empty(element);
+    var network = runData.network;
+    if (!window.cytoscape || !network) {
+      return inert(element);
+    }
+    var cycles = runData.cycles;
+    element.appendChild(make("p", "Shape: kind (" + Object.keys(NODE_SHAPES).map(function (k) {
+      return k + " " + NODE_SHAPES[k];
+    }).join(", ") + "). Colour: status (" + Object.keys(NODE_COLORS).join(", ") +
+      "; pruned dashed, unbound dotted). Thick border: TDI or TDTS."));
+    var box = make("div", null, { "class": "eta-graph", style: NETWORK_STYLE });
+    var readout = make("p", null, { "class": "eta-node" });
+    add(element, box, readout);
+    var cy = window.cytoscape({
+      container: box,
+      elements: networkElements(network, cycles),
+      style: networkStyle(),
+      layout: { name: "preset", fit: true, padding: 30 },
+      autoungrabify: true,
+      boxSelectionEnabled: false
+    });
+    function show(nodeId) {
+      cy.nodes().unselect();
+      if (nodeId === null || nodeId === undefined) {
+        readout.textContent = "Select a node.";
+        return;
+      }
+      cy.getElementById(String(nodeId)).select();
+      readout.textContent = nodeText(network, cycles, nodeId);
+    }
+    cy.on("tap", "node", function (event) {
+      var nodeId = event.target.id();
+      show(nodeId);
+      element.dispatchEvent(new CustomEvent("eta-node", {
+        bubbles: true,
+        detail: { nodeId: nodeId }
+      }));
+    });
+    show(id);
+    return {
+      update: show,
+      destroy: function () {
+        cy.destroy();
+        empty(element);
+      }
+    };
+  }
+
   /* --- Loading and the bundle page ------------------------------------------------------ */
 
   function refuse(text) {
@@ -1100,6 +1315,35 @@
     }
     window.addEventListener("hashchange", route);
     route();
+    mountNetwork(runData);
+  }
+
+  /* The network view in its place, if the page has one. A node with candidate units opens that
+   * candidate's panels; another node shows the structure stored under its id. */
+  function mountNetwork(runData) {
+    var holder = document.getElementById("eta-network");
+    if (!holder) {
+      return;
+    }
+    var graph = make("div");
+    var detail = make("div", null, { "class": "eta-node-detail" });
+    add(holder, graph, detail);
+    var shown = null;
+    networkView(graph, runData, null);
+    graph.addEventListener("eta-node", function (event) {
+      var nodeId = event.detail.nodeId;
+      if (shown) {
+        shown.destroy();
+        shown = null;
+      }
+      empty(detail);
+      var unit = find(runData.candidates, "node_id", nodeId);
+      if (unit) {
+        window.location.hash = candidateLink(unit.candidate_id).getAttribute("href");
+        return;
+      }
+      shown = moleculeViewer(detail, runData, nodeId);
+    });
   }
 
   window.EtaView = {
@@ -1108,7 +1352,8 @@
     modeAnimator: modeAnimator,
     trajectoryPlayer: trajectoryPlayer,
     energyPlot: energyPlot,
-    candidateTable: candidateTable
+    candidateTable: candidateTable,
+    networkView: networkView
   };
 
   if (document.getElementById("run-data")) {

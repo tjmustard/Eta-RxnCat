@@ -7,23 +7,33 @@ import socket
 from pathlib import Path
 
 import pytest
-from bundle_helpers import exported, hostile
-from review_helpers import SECRET
-from test_assets import LICENSE_SHA256, MIN_JS_SHA256
+from bundle_helpers import exported, hostile, with_network
+from review_helpers import HOSTILE, SECRET
+from test_assets import (
+    CYTOSCAPE_JS_SHA256,
+    CYTOSCAPE_LICENSE_SHA256,
+    LICENSE_SHA256,
+    MIN_JS_SHA256,
+)
 
 from eta_rxncat.review import RunData, write_review_bundle
 from eta_rxncat.review.bundle import ASSETS_PATH
 
 REPO = Path(__file__).parents[3]
 VENDORED = {"3Dmol-min.js", "cytoscape.min.js"}
-PINNED_SHA256 = frozenset({MIN_JS_SHA256, LICENSE_SHA256})
+PINNED_SHA256 = frozenset(
+    {MIN_JS_SHA256, LICENSE_SHA256, CYTOSCAPE_JS_SHA256, CYTOSCAPE_LICENSE_SHA256}
+)
 """The pin source: the vendored assets' sha256 in ``test_assets.py`` (as in ``assets/SOURCES.md``).
 
 A file with these exact bytes is third-party text eta cannot have written host data into, and a
 short user or host name can match inside it by chance (R40).
 """
-IN_PINNED_ONLY = "Float32Array"
-"""A word of the pinned 3Dmol build that no other bundle file holds."""
+IN_PINNED_ONLY = {
+    "assets/3Dmol-min.js": "GLViewer",
+    "assets/cytoscape.min.js": "__________cytoscape_container",
+}
+"""A word of each pinned build that no other bundle file holds."""
 SINKS = {
     "innerHTML": r"innerHTML",
     "outerHTML": r"outerHTML",
@@ -37,10 +47,16 @@ SINKS = {
 }
 
 
-@pytest.fixture(params=["plain", "hostile"])
+@pytest.fixture(params=["plain", "hostile", "network"])
 def bundle(tmp_path: Path, request: pytest.FixtureRequest) -> Path:
-    """Write the plain and the hostile bundle."""
-    run_data: RunData = exported(tmp_path) if request.param == "plain" else hostile(tmp_path)
+    """Write the plain, the hostile and the network bundle."""
+    run_data: RunData
+    if request.param == "plain":
+        run_data = exported(tmp_path)
+    elif request.param == "hostile":
+        run_data = hostile(tmp_path)
+    else:
+        run_data = with_network(hostile(tmp_path), HOSTILE)
     return write_review_bundle(run_data, tmp_path / "bundle")
 
 
@@ -102,11 +118,14 @@ def stand_in(monkeypatch: pytest.MonkeyPatch, kind: str, name: str) -> None:
 def test_the_host_data_scan_skips_the_pinned_3dmol_file(
     bundle: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
 ) -> None:
-    """A name that only the pinned 3Dmol build happens to contain is not a finding (R40)."""
-    holders = [n for n, c in contents(bundle).items() if IN_PINNED_ONLY.encode() in c]
-    assert holders == ["assets/3Dmol-min.js"]
-    stand_in(monkeypatch, kind, IN_PINNED_ONLY)
-    test_no_host_data_in_any_file(bundle, tmp_path)
+    """A name that only a pinned build happens to contain is not a finding (R40)."""
+    present = {n: w for n, w in IN_PINNED_ONLY.items() if (bundle / n).is_file()}
+    assert "assets/3Dmol-min.js" in present
+    for name, word in present.items():
+        holders = [n for n, c in contents(bundle).items() if word.encode() in c]
+        assert holders == [name]
+        stand_in(monkeypatch, kind, word)
+        test_no_host_data_in_any_file(bundle, tmp_path)
 
 
 @pytest.mark.parametrize("name", ["assets/eta-view.js", "index.html", "assets/3Dmol-min.js"])
@@ -121,6 +140,20 @@ def test_the_host_data_scan_finds_a_planted_name(
         handle.write(planted.encode())
     with pytest.raises(AssertionError, match=planted):
         test_no_host_data_in_any_file(bundle, tmp_path)
+
+
+@pytest.mark.parametrize("kind", ["user", "host"])
+def test_the_host_data_scan_finds_a_name_planted_in_cytoscape(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    """The Cytoscape build is scanned too once its bytes leave the pin."""
+    out = write_review_bundle(with_network(exported(tmp_path)), tmp_path / "bundle")
+    planted = "planted-name-r40"
+    stand_in(monkeypatch, kind, planted)
+    with (out / "assets/cytoscape.min.js").open("ab") as handle:
+        handle.write(planted.encode())
+    with pytest.raises(AssertionError, match=planted):
+        test_no_host_data_in_any_file(out, tmp_path)
 
 
 def test_eta_scripts_use_no_sink(bundle: Path) -> None:

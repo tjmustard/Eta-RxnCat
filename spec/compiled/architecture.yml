@@ -853,24 +853,28 @@ nodes:
   - src/eta_rxncat/review/run_data.py
   - src/eta_rxncat/review/export.py
   - src/eta_rxncat/review/__init__.py
+  - src/eta_rxncat/review/bundle.py
   description: >-
     eta_rxncat.review (v0.7.0; v0.8.0 sections). run_data.py: frozen RunRecord input
     (species; candidates + GraftRecords; one run per candidate x pathway x engine;
     SelectivityResult; gates). RunData v1 strict (schema_version 1, extra=forbid,
     no inf/nan, units in keys): provenance, species, frequencies, trajectories (missing
     may carry missing_reason), candidates, gates, optional network/cycles/run_summary
-    (omitted when None); refs validated. read_run_data lenient then strict; > 1 raises
-    UnsupportedRunDataVersion. Schema = model_json_schema(), drift test. export.py:
-    export_run_data(record, store, *, trajectory_byte_budget) reads rows by key, no
-    engine; modes and TSIdentity from stored Hessians; one decimation stride (ExportBudgetError).
-    Dispositions, omitted when empty. Canonical sorted, rounded, HTML-safe JSON; inf
-    ratio "Infinity". export_scheduler_run(run, plan, store): refuses plan_sha256
-    mismatch; one run per TS node and level, merged units; clashing species ids qualified
-    @node[.template.component]; pruning reasons as codes; cache_hits a lower bound.
-    bundle.py: write_review_bundle refuses file/non-empty dir: index.html (CSP, JS-free
-    summary, embedded data), run_data.json, sha-pinned assets (3Dmol 2.5.5), MANIFEST.sha256;
+    (omitted when None; CycleResult.state_keys = plan state order, omitted when None);
+    refs validated. read_run_data lenient then strict; > 1 raises UnsupportedRunDataVersion.
+    Schema = model_json_schema(), drift test. export.py: export_run_data(record, store,
+    *, trajectory_byte_budget) reads rows by key, no engine; modes and TSIdentity
+    from stored Hessians; one decimation stride (ExportBudgetError). Dispositions,
+    omitted when empty. Canonical sorted, rounded, HTML-safe JSON; inf ratio "Infinity".
+    export_scheduler_run(run, plan, store): refuses plan_sha256 mismatch; one run
+    per TS node and level, merged units; clashing species ids qualified @node[.template.component];
+    pruning codes by gap > threshold; ddG gap on energy-level units only; cache_hits
+    a lower bound. bundle.py: write_review_bundle refuses file/non-empty dir: index.html
+    (CSP, JS-free summary, network/cycle tables when present, embedded data), run_data.json,
+    sha-pinned assets (3Dmol 2.5.5; Cytoscape 3.35.0 only with a network), MANIFEST.sha256;
     TRAJECTORY_BYTE_BUDGET 10e6. eta-view.js (window.EtaView): refuses schema_version
-    != 1; molecule, mode, trajectory, energy, candidate components; text nodes only.
+    != 1; molecule, mode, trajectory, energy, candidate and network (preset ring/tier
+    layout, eta-node event) components; text nodes only.
   inputs:
   - data_type: run_record_models
     source_id: eta_rxncat_core
@@ -894,9 +898,9 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-11-29T15:54:10+00:00'
-    reviewed_by: audit:OPR.0.8.0.11
-    summary: patched inputs, edges.depends_on, edges.implements, edges.member_of
+    reviewed_at: '2026-11-29T17:22:48+00:00'
+    reviewed_by: audit:OPR.0.8.0.12
+    summary: patched description
   provenance:
     last_slice: OPR.0.8.0.11
 - id: eta_rxncat_integration

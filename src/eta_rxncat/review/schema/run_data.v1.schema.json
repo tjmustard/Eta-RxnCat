@@ -351,7 +351,7 @@
     },
     "CycleResult": {
       "additionalProperties": false,
-      "description": "The energetic-span analysis of one catalytic cycle at one level.\n\n``delta_g_rxn_kcal_mol`` is the reaction free energy, a finite number, or ``null`` only when\nthe analysis was refused (``refused_reason`` is set) before a finite value existed.\n``g_rel_kcal_mol_by_state`` is relative to the first state; ``x_tof_by_state`` is the degree\nof turnover-frequency control.",
+      "description": "The energetic-span analysis of one catalytic cycle at one level.\n\n``delta_g_rxn_kcal_mol`` is the reaction free energy, a finite number, or ``null`` only when\nthe analysis was refused (``refused_reason`` is set) before a finite value existed.\n``g_rel_kcal_mol_by_state`` is relative to the first state; ``x_tof_by_state`` is the degree\nof turnover-frequency control. ``state_keys`` are the states in the plan's order, keyed as in\nthe two dicts (the node id, ``@<position>`` on a repeat); it is left out of older documents,\nwhose order is unknown.",
       "properties": {
         "cycle_id": {
           "minLength": 1,
@@ -411,6 +411,22 @@
             }
           ],
           "title": "Refused Reason"
+        },
+        "state_keys": {
+          "anyOf": [
+            {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State Keys"
         },
         "tdi_node_id": {
           "anyOf": [
@@ -1236,7 +1252,7 @@
     },
     "NetworkPruning": {
       "additionalProperties": false,
-      "description": "The decision of one pathway pruning rule, with its reason as a code.\n\n``reason_code`` is ``no_valid_member:<pathway>``, ``ddG_dagger_above_threshold`` (nodes were\npruned) or ``ddG_dagger_not_above_threshold`` (none were).",
+      "description": "The decision of one pathway pruning rule, with its reason as a code.\n\n``reason_code`` is ``no_valid_member:<pathway>``, ``ddG_dagger_above_threshold`` (the gap\nexceeds the threshold; ``pruned_node_ids`` says whether anything was pruned, which may be\nnothing) or ``ddG_dagger_not_above_threshold``.",
       "properties": {
         "ddG_dagger_kcal_mol": {
           "anyOf": [

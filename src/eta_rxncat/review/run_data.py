@@ -684,8 +684,9 @@ class NetworkTier(_Strict):
 class NetworkPruning(_Strict):
     """The decision of one pathway pruning rule, with its reason as a code.
 
-    ``reason_code`` is ``no_valid_member:<pathway>``, ``ddG_dagger_above_threshold`` (nodes were
-    pruned) or ``ddG_dagger_not_above_threshold`` (none were).
+    ``reason_code`` is ``no_valid_member:<pathway>``, ``ddG_dagger_above_threshold`` (the gap
+    exceeds the threshold; ``pruned_node_ids`` says whether anything was pruned, which may be
+    nothing) or ``ddG_dagger_not_above_threshold``.
     """
 
     rule_id: Name
@@ -712,7 +713,9 @@ class CycleResult(_Strict):
     ``delta_g_rxn_kcal_mol`` is the reaction free energy, a finite number, or ``null`` only when
     the analysis was refused (``refused_reason`` is set) before a finite value existed.
     ``g_rel_kcal_mol_by_state`` is relative to the first state; ``x_tof_by_state`` is the degree
-    of turnover-frequency control.
+    of turnover-frequency control. ``state_keys`` are the states in the plan's order, keyed as in
+    the two dicts (the node id, ``@<position>`` on a repeat); it is left out of older documents,
+    whose order is unknown.
     """
 
     cycle_id: Name
@@ -729,11 +732,31 @@ class CycleResult(_Strict):
     x_tof_by_state: dict[str, FiniteFloat]
     refused_reason: Code | None
     notes_codes: list[Code]
+    state_keys: list[Name] | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.state_keys is None:
+            data.pop("state_keys", None)
+        return data
 
     @model_validator(mode="after")
     def _check_delta_g(self) -> Self:
         if self.delta_g_rxn_kcal_mol is None and self.refused_reason is None:
             raise ValueError("delta_g_rxn_kcal_mol is null without a refused_reason")
+        return self
+
+    @model_validator(mode="after")
+    def _check_state_keys(self) -> Self:
+        if self.state_keys is None:
+            return self
+        known = _require_unique("state key", self.state_keys)
+        _require_known(
+            "cycle state",
+            [*self.g_rel_kcal_mol_by_state, *self.x_tof_by_state],
+            known,
+        )
         return self
 
 

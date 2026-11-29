@@ -3,10 +3,14 @@
 import math
 
 from m12_stub import (
+    CYCLE_STATES,
     HOSTILE_CANDIDATE,
     HOSTILE_FILE,
+    NETWORK_NODES,
+    NETWORK_STUB_PATH,
     STUB_PATH,
     TRAJECTORY_C1_X,
+    m12_network_stub,
     m12_stub,
 )
 from review_helpers import HOSTILE
@@ -17,6 +21,20 @@ from eta_rxncat.review import canonical_run_data_json, read_run_data
 def test_the_stub_file_is_the_canonical_bytes() -> None:
     """The committed file is what the helper writes."""
     assert STUB_PATH.read_bytes() == canonical_run_data_json(m12_stub())
+
+
+def test_the_network_stub_holds_the_known_answers() -> None:
+    """The network stub is canonical, states the plan order and marks the known TDI and TDTS."""
+    data = NETWORK_STUB_PATH.read_bytes()
+    assert data == canonical_run_data_json(m12_network_stub())
+    run_data = read_run_data(data)
+    assert run_data.network is not None and run_data.cycles is not None
+    assert len(run_data.network.nodes) == len(NETWORK_NODES) == 6
+    assert HOSTILE in {n.id for n in run_data.network.nodes}
+    main = run_data.cycles[0]
+    assert main.state_keys == CYCLE_STATES != sorted(CYCLE_STATES)
+    assert (main.tdi_node_id, main.tdts_node_id) == ("I1", "TS1")
+    assert run_data.cycles[1].refused_reason == "missing_state:S"
 
 
 def test_the_stretch_moves_only_the_named_bond_in_opposite_directions() -> None:

@@ -10,7 +10,7 @@ intent: "Draw the reaction network and energetic-span cycles in the review bundl
 depends_on: [OPR.0.8.0.11]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executing
 node_id: eta_rxncat_review
 parent: null
 hacf_touches: ["src/eta_rxncat/review/assets/**", src/eta_rxncat/review/bundle.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/run_data.py, "src/eta_rxncat/review/schema/**", "tests/unit/review/**", pyproject.toml, spec/compiled/architecture.yml]
@@ -200,9 +200,9 @@ proven"); the bundle's graphs are small.
 
 - [x] Index.
 - [x] Fetch, verify and vendor the file; licences; `SOURCES.md`; asset tests.
-- [ ] `networkView` in `eta-view.js`; layout rule.
-- [ ] Static tables in `bundle.py`; host-data scan.
-- [ ] M12 extensions.
+- [x] `networkView` in `eta-view.js`; layout rule.
+- [x] Static tables in `bundle.py`; host-data scan.
+- [x] M12 extensions.
 - [ ] Required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)

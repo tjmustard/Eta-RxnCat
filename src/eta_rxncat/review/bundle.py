@@ -2,7 +2,8 @@
 
 The bundle is a folder opened by double-click: no server, no network (mission G11, G12, R14, R15,
 R17, R20). ``index.html`` carries a Python-rendered static summary that needs no JavaScript, and
-the same bytes as ``run_data.json`` in a data ``<script>`` element for the view components.
+the same bytes as ``run_data.json`` in a data ``<script>`` element for the view components. With
+a ``network`` it also holds the Cytoscape.js asset and static network and cycle tables (v0.8.0).
 Every file is a function of ``RunData`` and the vendored assets alone, so two writes of one
 document give the same bytes.
 """
@@ -16,11 +17,13 @@ from urllib.parse import quote
 from eta_rxncat.review.export import canonical_run_data_json
 from eta_rxncat.review.run_data import (
     Candidate,
+    CycleResult,
     EndpointDisposition,
     FrequencyCompleted,
     FrequencyEntry,
     FrequencyFailed,
     Gate,
+    Network,
     RunData,
     SampleDisposition,
     TSIdentity,
@@ -30,7 +33,13 @@ ASSETS_PATH = Path(__file__).with_name("assets")
 """The asset files shipped with the package (see ``assets/SOURCES.md``)."""
 
 BUNDLE_ASSETS: tuple[str, ...] = ("3Dmol-min.js", "LICENSE-3Dmol.txt", "eta-view.js")
-"""The files copied into the bundle's ``assets/`` directory."""
+"""The files copied into every bundle's ``assets/`` directory."""
+
+NETWORK_ASSETS: tuple[str, ...] = ("cytoscape.min.js", "LICENSE-cytoscape.txt")
+"""The files added when the document has a ``network`` (R66): the view's library and licences."""
+
+ABSENT = "—"
+"""The text of a table cell the document holds no value for."""
 
 CONTENT_SECURITY_POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -379,9 +388,102 @@ def _candidate_sections(run_data: RunData) -> str:
     )
 
 
+def _table(headers: Sequence[str], rows: Iterable[Sequence[str]]) -> str:
+    """Return a table of plain header texts and ready-escaped cells."""
+    head = "".join(f"<th>{_text(h)}</th>" for h in headers)
+    body = "".join(f"<tr>{''.join(f'<td>{c}</td>' for c in row)}</tr>" for row in rows)
+    return f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
+
+
+def _optional(value: object) -> str:
+    return ABSENT if value is None else _text(value)
+
+
+def _network_table(network: Network) -> str:
+    """Return the network as a table; energies are absolute, one column per level (R61)."""
+    levels = sorted({level for n in network.nodes for level in n.g_hartree_by_level})
+    headers = ["Node", "Kind", "Tier", "Pathway", "Status", "Template used"]
+    headers += [f"G / Eh ({level})" for level in levels]
+    rows = []
+    for node in network.nodes:
+        row = [
+            _text(node.id),
+            _text(node.kind),
+            _text(node.tier),
+            _optional(node.pathway),
+            _text(node.status),
+            _optional(node.template_id_used),
+        ]
+        for level in levels:
+            g = node.g_hartree_by_level.get(level)
+            row.append(ABSENT if g is None else f"{g:.8f}")
+        rows.append(row)
+    return _table(headers, rows)
+
+
+def _by_state(states: Sequence[str], values: dict[str, float], spec: str) -> str:
+    """Return one ``state value`` line per state, ``—`` where it has none."""
+    return (
+        "<br>".join(
+            f"{_text(s)} {format(values[s], spec) if s in values else ABSENT}" for s in states
+        )
+        or ABSENT
+    )
+
+
+def _cycle_table(cycles: Sequence[CycleResult]) -> str:
+    """Return the energetic-span results, one row per cycle, states in the plan's order (R66).
+
+    A document without ``state_keys`` lists the relative energies' keys as stored.
+    """
+    headers = [
+        "Cycle",
+        "States (G_rel / kcal mol-1)",
+        "δE / kcal mol-1",
+        "TDI",
+        "TDTS",
+        "TOF_span / s-1",
+        "TOF_sos / s-1",
+        "X_TOF",
+        "Refused",
+    ]
+    rows = []
+    for c in cycles:
+        states = list(c.g_rel_kcal_mol_by_state) if c.state_keys is None else list(c.state_keys)
+        span = c.energetic_span_kcal_mol
+        rows.append(
+            [
+                f"{_text(c.cycle_id)} ({_text(c.energy_level_id)}, {c.temperature_k:g} K)",
+                _by_state(states, c.g_rel_kcal_mol_by_state, ".2f"),
+                ABSENT if span is None else f"{span:.2f}",
+                _optional(c.tdi_node_id),
+                _optional(c.tdts_node_id),
+                ABSENT if c.tof_span_per_s is None else f"{c.tof_span_per_s:.3g}",
+                ABSENT if c.tof_sos_per_s is None else f"{c.tof_sos_per_s:.3g}",
+                _by_state(states, c.x_tof_by_state, ".3f") if c.x_tof_by_state else ABSENT,
+                _optional(c.refused_reason),
+            ]
+        )
+    return _table(headers, rows)
+
+
+def _network_section(run_data: RunData) -> str:
+    """Return the network view's mount point and the static tables, or nothing without them."""
+    parts = []
+    if run_data.network is not None:
+        parts.append(
+            '<h2>Reaction network</h2><div id="eta-network"></div>'
+            f"{_network_table(run_data.network)}"
+        )
+    if run_data.cycles is not None:
+        parts.append(f"<h2>Catalytic cycles</h2>{_cycle_table(run_data.cycles)}")
+    return f'<div class="eta-network-static">{"".join(parts)}</div>\n' if parts else ""
+
+
 def _index_html(run_data: RunData, data: bytes) -> bytes:
     provenance = run_data.provenance
-    scripts: Sequence[str] = ("assets/3Dmol-min.js", "assets/eta-view.js")
+    network_script = () if run_data.network is None else ("assets/cytoscape.min.js",)
+    scripts = ("assets/3Dmol-min.js", *network_script, "assets/eta-view.js")
     page = (
         "<!DOCTYPE html>\n"
         '<html lang="en">\n<head>\n<meta charset="utf-8">\n'
@@ -393,6 +495,7 @@ def _index_html(run_data: RunData, data: bytes) -> bytes:
         f"{_text(provenance.store_file_name)}, run-data schema "
         f"{run_data.schema_version}</p>\n"
         f"{_index_table(run_data)}\n"
+        f"{_network_section(run_data)}"
         f"{_candidate_sections(run_data)}\n"
         # The canonical bytes escape <, > and &, so they cannot end this element.
         f'<script type="application/json" id="run-data">{data.decode("ascii")}</script>\n'
@@ -420,10 +523,11 @@ def write_review_bundle(run_data: RunData, out_dir: str | Path) -> Path:
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise BundleError(f"the output directory is not empty: {out}")
     data = canonical_run_data_json(run_data)
+    assets = BUNDLE_ASSETS if run_data.network is None else (*BUNDLE_ASSETS, *NETWORK_ASSETS)
     files = {
         "index.html": _index_html(run_data, data),
         "run_data.json": data,
-        **{f"assets/{name}": (ASSETS_PATH / name).read_bytes() for name in BUNDLE_ASSETS},
+        **{f"assets/{name}": (ASSETS_PATH / name).read_bytes() for name in assets},
     }
     manifest = "".join(
         f"{hashlib.sha256(content).hexdigest()}  {name}\n"

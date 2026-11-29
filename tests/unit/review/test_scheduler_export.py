@@ -41,7 +41,7 @@ from eta_rxncat.review.export import (  # noqa: E402
     _HESSIAN_METHODS_FIELD,
     ExportError,
 )
-from eta_rxncat.review.run_data import TrajectoryMissing  # noqa: E402
+from eta_rxncat.review.run_data import CycleResult, TrajectoryMissing  # noqa: E402
 from eta_rxncat.store import ArtifactStore  # noqa: E402
 
 STALL = "pre_relax_failed:OptimizerStallError"
@@ -159,6 +159,125 @@ def test_a_decision_that_prunes_nothing_says_so(tmp_path: Path) -> None:
     _, data = ran(plan, tmp_path / "s.sqlite")
     assert data.network is not None
     assert [p.reason_code for p in data.network.pruning] == ["ddG_dagger_not_above_threshold"]
+
+
+def test_a_gap_above_the_threshold_with_nothing_to_prune_reads_above(tmp_path: Path) -> None:
+    """R65, the slice 11 audit's repro: without Dx's pathway nothing can be pruned."""
+
+    def change(data: dict[str, Any]) -> None:
+        (dx,) = [n for n in data["graph"]["nodes"] if n["id"] == "Dx"]
+        del dx["pathway"]
+
+    record, data = ran(edited(toy_plan(), change), tmp_path / "s.sqlite")
+    assert data.network is not None
+    (decision,) = data.network.pruning
+    assert decision.ddG_dagger_kcal_mol is not None
+    assert decision.ddG_dagger_kcal_mol > decision.threshold_kcal_mol
+    assert decision.reason_code == "ddG_dagger_above_threshold"
+    assert decision.pruned_node_ids == []
+    assert record.pruning[0].reason.endswith(
+        "pruned the 0 priority>=2 node(s) of minor pathway exo"
+    )
+
+
+def test_only_the_energy_levels_units_carry_the_gap(tmp_path: Path) -> None:
+    """R65: ``high`` and ``extra`` share an engine identity; only ``high`` shows the gap."""
+    extra = level("extra")
+    extra["engine_stage"]["options"] = {"accuracy": 0.25}
+    plan = toy_plan(
+        levels=[level("high"), extra], opt_level_ids=["high", "extra"], energy_level_id="high"
+    )
+    record, data = ran(plan, tmp_path / "s.sqlite")
+    engines = {u.level_id: u.engine for u in record.ts_units}
+    assert set(engines) == {"high", "extra"} and engines["high"] == engines["extra"]
+    assert record.selectivity is not None
+    levels = [c.candidate_entry_id.rsplit("|", 1)[1] for c in data.candidates]
+    assert sorted(levels) == ["extra", "extra", "high", "high"]
+    for level_id, candidate in zip(levels, data.candidates, strict=True):
+        expected = record.selectivity.ddG_dagger_kcal_mol if level_id == "high" else None
+        assert candidate.ddG_dagger_kcal_mol == expected, level_id
+
+
+# --- Cycle state order (R66) --------------------------------------------------------------------
+
+
+def cycle_of(*nodes: str) -> list[dict[str, Any]]:
+    """One cycle over R and the TS nodes, each state one water and one TS-sized species.
+
+    The state ``TSx`` lies about 4 kcal/mol above the others, so it is the TDTS and the first
+    state (before it) the TDI.
+    """
+    partner = {"R": "TSn", "TSn": "R", "TSx": "R"}
+    states = [
+        {
+            "node_id": node,
+            "kind": "intermediate" if position % 2 == 0 else "transition_state",
+            "free_species": [{"node_id": partner[node], "count": 1}],
+        }
+        for position, node in enumerate(nodes)
+    ]
+    return [
+        {
+            "id": "c",
+            "states": states,
+            "overall_reactants": [{"node_id": "TSx", "count": 1}],
+            "overall_products": [{"node_id": "TSn", "count": 1}],
+        }
+    ]
+
+
+def test_state_keys_keep_the_plan_order_through_canonical_bytes(tmp_path: Path) -> None:
+    """The builder's repro: canonical bytes sort the dicts; ``state_keys`` keeps the order."""
+    plan = toy_plan(cycles=cycle_of("R", "TSx", "R", "TSn"))
+    record, data = ran(plan, tmp_path / "s.sqlite")
+    assert data.cycles is not None
+    (cycle,) = data.cycles
+    assert cycle.state_keys == ["R", "TSx", "R@2", "TSn"]
+    assert cycle.refused_reason is None
+    assert (cycle.tdi_node_id, cycle.tdts_node_id) == ("R", "TSx")
+    assert list(cycle.g_rel_kcal_mol_by_state) == cycle.state_keys
+    assert cycle.g_rel_kcal_mol_by_state["TSx"] == pytest.approx(4.0, abs=0.1)
+    assert [cycle.g_rel_kcal_mol_by_state[k] for k in ("R", "R@2")] == [0.0, 0.0]
+    back = read_run_data(canonical_run_data_json(data))
+    assert back.cycles is not None
+    assert back.cycles[0].state_keys == cycle.state_keys
+    assert list(back.cycles[0].g_rel_kcal_mol_by_state) != cycle.state_keys
+
+
+def test_a_refused_cycle_still_has_state_keys(tmp_path: Path) -> None:
+    """The plan always has the states, also when the analysis was refused before ``g_rel``."""
+    plan = toy_plan(cycles=cycle_of("R", "TSx"), exo=("fail",))
+    _, data = ran(plan, tmp_path / "s.sqlite")
+    assert data.cycles is not None
+    (cycle,) = data.cycles
+    assert cycle.refused_reason is not None
+    assert cycle.g_rel_kcal_mol_by_state == {}
+    assert cycle.state_keys == ["R", "TSx"]
+
+
+@pytest.mark.parametrize("name", ["g_rel_kcal_mol_by_state", "x_tof_by_state"])
+def test_a_key_outside_state_keys_is_refused(tmp_path: Path, name: str) -> None:
+    """Every relative energy and degree of control belongs to a stated state."""
+    _, data = ran(toy_plan(cycles=cycle_of("R", "TSx")), tmp_path / "s.sqlite")
+    assert data.cycles is not None
+    entry = data.cycles[0].model_dump(mode="json")
+    entry[name] = {**entry[name], "Z": 1.0}
+    with pytest.raises(ValueError, match="unknown cycle state"):
+        CycleResult.model_validate(entry)
+    entry[name].pop("Z")
+    entry["state_keys"] = ["R", "R"]
+    with pytest.raises(ValueError, match="duplicate state key"):
+        CycleResult.model_validate(entry)
+
+
+def test_a_document_without_state_keys_loads_and_leaves_the_key_out(tmp_path: Path) -> None:
+    """An older document loads; the absent key is not written."""
+    _, data = ran(toy_plan(cycles=cycle_of("R", "TSx")), tmp_path / "s.sqlite")
+    document = data.model_dump(mode="json")
+    del document["cycles"][0]["state_keys"]
+    old = read_run_data(canonical_run_data_json(RunData.model_validate(document)))
+    assert old.cycles is not None and old.cycles[0].state_keys is None
+    assert b'"state_keys"' not in canonical_run_data_json(old)
 
 
 def test_a_mismatched_plan_is_refused(tmp_path: Path) -> None:
