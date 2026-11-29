@@ -17,7 +17,7 @@
 | OPR.0.8.0.2 | 02-run-plan-contracts | audited | OPR.0.8.0.1 | 2026-11-29T03:48:13+00:00 audited |
 | OPR.0.8.0.3 | 03-energetic-span | audited | OPR.0.8.0.2 | 2026-11-29T04:11:46+00:00 audited |
 | OPR.0.8.0.4 | 04-hessian-route-cartesian | audited | OPR.0.8.0.1 | 2026-11-29T04:32:20+00:00 audited |
-| OPR.0.8.0.5 | 05-geometric-worker | executing | OPR.0.8.0.1 | 2026-11-29T04:42:43+00:00 executing |
+| OPR.0.8.0.5 | 05-geometric-worker | executed | OPR.0.8.0.1 | 2026-11-29T04:47:28+00:00 executed |
 | OPR.0.8.0.6 | 06-cure-adoption | compiled | OPR.0.8.0.5 | 2026-11-29T02:06:04+00:00 compiled |
 | OPR.0.8.0.7 | 07-plan-binder | compiled | OPR.0.8.0.2 | 2026-11-29T02:06:07+00:00 compiled |
 | OPR.0.8.0.8 | 08-scheduler | compiled | OPR.0.8.0.3, OPR.0.8.0.6, OPR.0.8.0.7 | 2026-11-29T02:06:11+00:00 compiled |
