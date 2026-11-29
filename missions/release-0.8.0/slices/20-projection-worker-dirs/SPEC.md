@@ -10,7 +10,7 @@ intent: "Leave measured attempt wall times out of result_projection so crash rec
 depends_on: [OPR.0.8.0.10]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/scheduler.py, tests/unit/orchestrator/test_projection_fallback.py, src/eta_rxncat/optimize/worker_client.py, tests/unit/optimize/test_worker_stale_dirs.py, src/eta_rxncat/cli.py, tests/unit/cli/test_run_cli.py, spec/compiled/architecture.yml]
@@ -192,10 +192,10 @@ read, so the failure mode is a dir left behind, never a live dir removed.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index.
-- [ ] `result_projection`: drop attempt wall times; projection tests.
-- [ ] `worker_client.py`: marked scratch root and `sweep_stale_worker_dirs`; tests.
-- [ ] Required checks; commit; updater once.
+- [x] Index.
+- [x] `result_projection`: drop attempt wall times; projection tests.
+- [x] `worker_client.py`: marked scratch root and `sweep_stale_worker_dirs`; tests.
+- [x] Required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 

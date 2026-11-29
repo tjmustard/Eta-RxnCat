@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from eta_rxncat import cli
+from eta_rxncat import cli, review
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "orchestrator"))
 
@@ -21,11 +21,24 @@ from test_scheduler import (  # noqa: E402
 import eta_rxncat.orchestrator.scheduler as module  # noqa: E402
 from eta_rxncat.core import SchedulerRun  # noqa: E402
 from eta_rxncat.engines import EngineUnavailableError  # noqa: E402
+from eta_rxncat.optimize import (  # noqa: E402
+    OptimizerInputError,
+    OptimizerUnavailableError,
+    OptimizerWorkerDiedError,
+    OptimizerWorkerError,
+)
 from eta_rxncat.orchestrator._runlock import (  # noqa: E402
     UnsupportedStoreFilesystemError,
     acquire,
 )
-from eta_rxncat.review import read_run_data  # noqa: E402
+from eta_rxncat.orchestrator.run_plan import load_run_plan  # noqa: E402
+from eta_rxncat.review import (  # noqa: E402
+    canonical_run_data_json,
+    export_scheduler_run,
+    read_run_data,
+)
+from eta_rxncat.review.export import _size  # noqa: E402
+from eta_rxncat.store import ArtifactStore  # noqa: E402
 
 
 def write_plan(tmp_path: Path, data: dict[str, Any] | None = None) -> Path:
@@ -125,6 +138,78 @@ def test_an_engine_error_prints_its_type_only(
     monkeypatch.setattr(SurfaceEngine, "_evaluate", unavailable)
     assert call(write_plan(tmp_path), tmp_path / "s.sqlite") == 1
     assert capsys.readouterr().err == "error: engine_error:EngineUnavailableError\n"
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        OptimizerWorkerError("PRIVATE-VALUE"),
+        OptimizerInputError("PRIVATE-VALUE"),
+        OptimizerWorkerDiedError(-9),
+        OptimizerUnavailableError("PRIVATE-VALUE"),
+    ],
+    ids=lambda error: type(error).__name__,
+)
+def test_an_optimizer_error_prints_its_type_only(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    error: Exception,
+) -> None:
+    """A propagated ``OptimizerError`` (R65): one code line, exit 1, no traceback, no record."""
+
+    def raising(*args: Any, **kwargs: Any) -> Any:
+        raise error
+
+    monkeypatch.setattr(module, "run_plan", raising)
+    assert call(write_plan(tmp_path), tmp_path / "s.sqlite") == 1
+    captured = capsys.readouterr()
+    assert captured == ("", f"error: optimizer_error:{type(error).__name__}\n")
+    assert "Traceback" not in captured.err
+    assert not (tmp_path / "scheduler_run.json").exists()
+
+
+def export_unbudgeted(out: Path, plan: Path, store: Path) -> bytes:
+    """The ``run_data.json`` bytes of the written record with no trajectory budget."""
+    record = SchedulerRun.model_validate_json((out / "scheduler_run.json").read_bytes())
+    with ArtifactStore(store) as opened:
+        data = export_scheduler_run(record, load_run_plan(plan), opened)
+    return canonical_run_data_json(data)
+
+
+def strides(data: Any) -> list[int]:
+    """The decimation stride of every present trajectory."""
+    return [t.decimation_stride for t in data.trajectories if hasattr(t, "decimation_stride")]
+
+
+def test_run_out_under_the_budget_is_the_unbudgeted_export(tmp_path: Path) -> None:
+    """A small run: byte-equal to the export without a budget (R65)."""
+    plan, store, out = write_plan(tmp_path), tmp_path / "s.sqlite", tmp_path / "out"
+    assert call(plan, store, out) == 0
+    written = (out / "run_data.json").read_bytes()
+    assert written == export_unbudgeted(out, plan, store)
+    assert set(strides(read_run_data(written))) == {1}
+
+
+def test_run_out_passes_the_bundle_budget_and_decimates(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Over the budget, ``run_data.json`` keeps every n-th frame (R65).
+
+    The run is a stub too small for 10 MB, so the budget the CLI reads is lowered to one byte
+    under the full trajectories' size.
+    """
+    assert review.TRAJECTORY_BYTE_BUDGET == 10_000_000
+    plan, store, full = write_plan(tmp_path), tmp_path / "s.sqlite", tmp_path / "full"
+    assert call(plan, store, full) == 0
+    whole = read_run_data((full / "run_data.json").read_bytes())
+    size = _size(whole.trajectories)
+    monkeypatch.setattr(review, "TRAJECTORY_BYTE_BUDGET", size - 1)
+    out = tmp_path / "out"
+    assert call(plan, store, out) == 0  # a rerun of the cached rows
+    data = read_run_data((out / "run_data.json").read_bytes())
+    assert max(strides(data)) > 1
+    assert _size(data.trajectories) <= size - 1
 
 
 def test_a_missing_plan_file_prints_its_type_only(

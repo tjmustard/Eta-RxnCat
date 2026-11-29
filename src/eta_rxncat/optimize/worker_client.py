@@ -3,11 +3,19 @@
 The worker's turn is timed from the parent's send (the spawn, a job or a result) to the child's
 next whole message; the parent's engine time is never counted. A child that misses its budget is
 SIGKILLed and reaped before ``OptimizerStallError`` is raised.
+
+Each job has a scratch directory ``$TMPDIR/eta-geometric-worker-<pid>-*`` holding an
+``owner.json`` marker. A parent killed with SIGKILL leaves it behind, so the first ``run`` of a
+process removes the marked directories whose owner process is gone (R62).
 """
 
 import json
+import logging
 import os
+import re
 import select
+import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -34,6 +42,113 @@ BOOTSTRAP = (
 
 _CLOSE_BUDGET_S = 10.0
 """Longest wait for a stopping worker's report before it is killed."""
+
+_PREFIX = "eta-geometric-worker-"
+_MARKED_NAME = re.compile(re.escape(_PREFIX) + r"([0-9]+)-.*", re.DOTALL)
+_MARKER = "owner.json"
+_log = logging.getLogger(__name__)
+_sweep_lock = threading.Lock()
+_swept_bool = False
+
+
+def _boot_id() -> str:
+    return Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
+
+
+def _pid_namespace() -> str:
+    return os.readlink("/proc/self/ns/pid")
+
+
+def _start_ticks(pid: int) -> int:
+    """Field 22 of ``/proc/<pid>/stat``: when the process started, in clock ticks after boot."""
+    text = Path(f"/proc/{pid}/stat").read_bytes()
+    # The command name (field 2) may hold spaces and parentheses: count from its last ")".
+    return int(text.rpartition(b")")[2].split()[19])
+
+
+def _write_owner_marker(root: str) -> None:
+    """Mark ``root`` as this process's; on any failure leave it unmarked, so never swept."""
+    try:
+        pid = os.getpid()
+        owner = {
+            "pid": pid,
+            "boot_id": _boot_id(),
+            "pid_ns": _pid_namespace(),
+            "start_ticks": _start_ticks(pid),
+        }
+        Path(root, _MARKER).write_text(json.dumps(owner), encoding="utf-8")
+    except (OSError, ValueError, IndexError):
+        _log.debug("no owner marker written for a worker scratch directory", exc_info=True)
+
+
+def _is_stale(path: str, pid: int, boot_id: str, pid_namespace: str) -> bool:
+    """Whether ``path`` is this user's marked directory of a process that is gone."""
+    info = os.lstat(path)
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+        return False
+    marker = os.path.join(path, _MARKER)
+    if not stat.S_ISREG(os.lstat(marker).st_mode):
+        return False
+    owner = json.loads(Path(marker).read_bytes())
+    if (
+        not isinstance(owner, dict)
+        or type(owner.get("pid")) is not int
+        or owner["pid"] != pid
+        or owner.get("boot_id") != boot_id
+        or owner.get("pid_ns") != pid_namespace
+        or type(owner.get("start_ticks")) is not int
+    ):
+        return False
+    try:
+        ticks = _start_ticks(pid)
+    except (FileNotFoundError, ProcessLookupError):
+        return True
+    return bool(ticks != owner["start_ticks"])  # otherwise the owner is alive
+
+
+def sweep_stale_worker_dirs(root: str | os.PathLike[str]) -> int:
+    """Remove the scratch directories under ``root`` whose marked owner process is gone.
+
+    Only a direct child of ``root`` named ``eta-geometric-worker-<pid>-*`` is removed, and only
+    when it is a real directory of this user whose ``owner.json`` names that pid, this boot and
+    this pid namespace, and no process with that pid and start time exists. Everything else,
+    including whatever cannot be read, is kept. Without ``/proc`` nothing is removed.
+
+    Args:
+        root: The directory the scratch directories are made in.
+
+    Returns:
+        How many directories were removed. No error is raised.
+    """
+    try:
+        boot_id, pid_namespace = _boot_id(), _pid_namespace()
+        names = os.listdir(root)
+    except (OSError, ValueError):
+        return 0
+    removed = 0
+    for name in names:
+        match = _MARKED_NAME.fullmatch(name)
+        if match is None:
+            continue
+        path = os.path.join(root, name)
+        try:
+            if _is_stale(path, int(match[1]), boot_id, pid_namespace):
+                shutil.rmtree(path)
+                removed += 1
+        except Exception:  # one unreadable or half-removable directory never fails a run
+            _log.debug("kept a worker scratch directory that could not be handled", exc_info=True)
+    return removed
+
+
+def _sweep_once(root: str) -> None:
+    """Sweep ``root`` the first time this process runs a job."""
+    global _swept_bool
+    with _sweep_lock:
+        if _swept_bool:
+            return
+        _swept_bool = True
+        removed = sweep_stale_worker_dirs(root)
+    _log.debug("removed %d stale worker scratch directories", removed)
 
 
 class _ExpiredError(Exception):
@@ -97,13 +212,14 @@ class WorkerClient:
             OptimizerWorkerError: geomeTRIC or numpy raised anything else in the child.
             BaseException: Whatever ``evaluate`` raised, unchanged, after the child was killed.
         """
+        parent = os.environ.get("TMPDIR") or tempfile.gettempdir()
+        _sweep_once(parent)
         with (
             self._lock,
-            tempfile.TemporaryDirectory(
-                prefix="eta-geometric-worker-", dir=os.environ.get("TMPDIR")
-            ) as root,
+            tempfile.TemporaryDirectory(prefix=f"{_PREFIX}{os.getpid()}-", dir=parent) as root,
         ):
             try:
+                _write_owner_marker(root)
                 self._ensure()
                 outcome = self._exchange(
                     {**job, "scratch_root": root, "parent_pid": os.getpid()}, evaluate
