@@ -37,9 +37,11 @@ from eta_rxncat.store import ArtifactStore
 
 CANDIDATES_V050 = REPO / "tests" / "candidate_outputs" / "v0.5.0"
 ENERGY_SOURCE_BOUND_KCAL_MOL = 0.01
-GFN2_REPORT_ONLY_FIXTURE = "e2e5_t3_ts4a_mapped"
 """Lead's slice 08 rule: the TS's frequency-run and gradient-run energies at one geometry may
 move ΔG‡ by at most this much, else stop and report (slice 06's energy-source note)."""
+GFN2_REPORT_ONLY_FIXTURE = "e2e5_t3_ts4a_mapped"
+"""The one Tier 3 fixture GFN2 reports but never gates: GFN2's TS4a is no reaction TS (TJ Q-TJ4 A,
+R32)."""
 REACTANT_STAGES = ("conformer_search", "geometry_opt", "frequency")
 
 
