@@ -225,7 +225,8 @@ def test_distorted_water_converges_like_rdkit() -> None:
     reference = kcal_mol_to_hartree(ff.CalcEnergy())
     assert abs(result.final_energy_hartree - reference) <= 1e-5
     assert result.final_state.charge == 0 and result.final_state.spin_multiplicity == 1
-    assert result.options == GeometricOptimizer().resolved_options(None)
+    resolved = GeometricOptimizer().resolved_options(None)
+    assert result.options == {**resolved, "worker_blas_threads": 4}
     assert "constraints" not in result.options
 
 

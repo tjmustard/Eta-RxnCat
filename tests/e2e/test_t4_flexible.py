@@ -1,7 +1,7 @@
 """Tier 4 flexible-ensemble E2E: an alkyl R-group series on TS1a_n (slice 14).
 
 TJ's amended Q-RES1 B. R = ethyl, n-propyl, n-butyl on the cyclopropene CH2 of TS1a_n, grafted with
-eta's graft, pre-relaxed with the core frozen inside ``deadline(PRE_RELAX_BUDGET_S)`` (TJ's HF-13
+eta's graft, pre-relaxed with the core frozen under the geomeTRIC worker's watchdog (TJ's HF-13
 guard on the grafts), then the v0.6.0 TS ensemble twice in one store. Gated per R: no failed
 reason, at least two distinct members, unit weights, the seed's face (no ``face_mismatch`` or
 ``engine_error``), a second pass of all hits, and no graft pre-relax timeout. Member counts,

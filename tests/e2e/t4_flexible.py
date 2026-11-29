@@ -41,7 +41,7 @@ from eta_rxncat.core import (
 from eta_rxncat.engines import HARTREE_KCAL_MOL
 from eta_rxncat.mapping import graft, perceive_bonds, relax_constrained_core
 from eta_rxncat.mapping.align import superpose
-from eta_rxncat.optimize import GeometricOptimizer, Optimizer
+from eta_rxncat.optimize import GeometricOptimizer, Optimizer, OptimizerStallError
 from eta_rxncat.orchestrator import (
     Recipe,
     SpeciesResult,
@@ -52,7 +52,6 @@ from eta_rxncat.orchestrator import (
     run_species,
     run_ts_ensemble_detailed,
 )
-from eta_rxncat.orchestrator._deadline import PreRelaxTimeout, deadline
 from eta_rxncat.orchestrator.ts_ensemble import PRE_RELAX_BUDGET_S
 from eta_rxncat.store import ArtifactStore
 
@@ -63,6 +62,8 @@ RECIPES = ("xtb", "uma")
 SERIES = ("ethyl", "npropyl", "nbutyl")
 SMILES = {"ethyl": "CCC1C=C1", "npropyl": "CCCC1C=C1", "nbutyl": "CCCCC1C=C1"}
 TIMEOUT_REASON = "graft_pre_relax_timeout"
+"""What v0.6.0 to v0.7.1 records name; nothing writes it now."""
+STALL_REASON = "graft_pre_relax_stall"
 WEIGHT_TOLERANCE = 1e-12
 MIN_DISTINCT_MEMBERS = 2
 MAX_ALIGNMENT_RMSD_ANGSTROM = 0.05
@@ -298,21 +299,19 @@ def guarded_graft_pre_relax(
     optimizer: Optimizer,
     core: Sequence[int],
     maxiter: int,
-    budget_s: float = PRE_RELAX_BUDGET_S,
 ) -> GraftPreRelax:
-    """Pre-relax a graft with the core frozen inside ``deadline(budget_s)`` (TJ's HF-13 guard).
+    """Pre-relax a graft with the core frozen; the worker's watchdog bounds a stall (HF-13).
 
-    A ``PreRelaxTimeout`` gives ``failed_reason == "graft_pre_relax_timeout"`` (recorded, never a
-    hang). The relaxed state keeps the product's active core.
+    An ``OptimizerStallError`` gives ``failed_reason == "graft_pre_relax_stall"`` (recorded, never
+    a hang). The relaxed state keeps the product's active core.
     """
     start = time.perf_counter()
     try:
-        with deadline(budget_s):
-            relaxed = relax_constrained_core(
-                product, engine, optimizer, list(core), options={"maxiter": maxiter}
-            )
-    except PreRelaxTimeout:
-        return GraftPreRelax(None, TIMEOUT_REASON, time.perf_counter() - start)
+        relaxed = relax_constrained_core(
+            product, engine, optimizer, list(core), options={"maxiter": maxiter}
+        )
+    except OptimizerStallError:
+        return GraftPreRelax(None, STALL_REASON, time.perf_counter() - start)
     state = MolecularState.model_validate(
         {
             **relaxed.final_state.model_dump(),

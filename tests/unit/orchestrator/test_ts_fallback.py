@@ -14,6 +14,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "mapping"))
 
+from stall_stubs import StallingRelax
 from test_enumerator_multisite import M_KEEP, m_map, methyl, two_sites
 from test_enumerator_support import (
     MAX_RMSD,
@@ -58,7 +59,6 @@ from eta_rxncat.orchestrator import (
     enumerated_pathway_inputs,
     run_ts_with_fallback,
 )
-from eta_rxncat.orchestrator._deadline import PreRelaxTimeout
 from eta_rxncat.orchestrator.ts import _TSRun
 from eta_rxncat.store import ArtifactStore, build_stage_key
 
@@ -91,17 +91,6 @@ class SpyTS(ReasonTS):
         """Count, then search."""
         type(self).calls += 1
         return super().find_saddle(state, engine, **kwargs)
-
-
-class TimeoutRelax(TagRelax):
-    """A minimizer that raises the deadline signal for a ``pre_timeout`` tag."""
-
-    def minimize(self, state: MolecularState, engine: Any, **kwargs: Any) -> Any:
-        """Raise ``PreRelaxTimeout`` or behave as ``TagRelax``."""
-        if self.calls < len(self.script) and self.script[self.calls] == "pre_timeout":
-            self.calls += 1
-            raise PreRelaxTimeout
-        return super().minimize(state, engine, **kwargs)
 
 
 def stub_recipe(ts: type[TagTS] = ReasonTS) -> TSRecipe:
@@ -244,11 +233,34 @@ def test_an_engine_error_stops_the_node_and_so_does_the_cached_row(tmp_path: Pat
     assert (TagEngine.calls, relax.calls) == (calls, 0)
 
 
-def test_a_graft_pre_relax_timeout_stops(tmp_path: Path) -> None:
-    """A stalled graft pre-relaxation stops the node, never falling through."""
-    record, run = fallback(tmp_path / "s.sqlite", TimeoutRelax(["pre_timeout"]))
-    assert record.stop_reason == "stopped:graft_pre_relax_timeout" and run is None
-    assert outcomes(record) == [(1, "stopped", "graft_pre_relax_timeout")]
+def test_a_graft_pre_relax_stall_stops_and_is_not_cached(tmp_path: Path) -> None:
+    """A stalled graft pre-relaxation stops the node, never falls through and writes no row."""
+    path = tmp_path / "s.sqlite"
+    record, run = fallback(path, StallingRelax(["stall"]))
+    assert record.stop_reason == "stopped:graft_pre_relax_stall" and run is None
+    assert outcomes(record) == [(1, "stopped", "graft_pre_relax_stall")]
+    assert not module.falls_through("graft_pre_relax_stall")
+    with ArtifactStore(path) as store:
+        assert list(store.query("constrained_preopt")) == []
+    again, run = fallback(path, TagRelax())  # a rerun retries the graft
+    assert again.chosen_template_id == f"t1__{CID}" and run is not None
+
+
+@pytest.mark.parametrize("call, rows", [(0, 0), (1, 1)], ids=["graft", "ensemble"])
+def test_a_dead_worker_stops_the_node_and_is_not_cached(
+    tmp_path: Path, call: int, rows: int
+) -> None:
+    """A worker death in the graft or a member's pre-relaxation: ``optimizer_worker_died``."""
+    path = tmp_path / "s.sqlite"
+    relax = StallingRelax([*["A"] * call, "died"])
+    record, run = fallback(path, relax)
+    assert record.stop_reason == "stopped:optimizer_worker_died" and run is None
+    assert outcomes(record) == [(1, "stopped", "optimizer_worker_died")]
+    assert not module.falls_through("optimizer_worker_died")
+    with ArtifactStore(path) as store:
+        assert len(list(store.query("constrained_preopt"))) == rows
+    again, run = fallback(path, TagRelax())
+    assert again.chosen_template_id == f"t1__{CID}" and run is not None
 
 
 @pytest.mark.parametrize(
@@ -423,9 +435,9 @@ def test_a_rerun_repeats_the_record_without_engine_calls(tmp_path: Path) -> None
 
 
 def test_the_fallback_passes_the_stall_cap(tmp_path: Path) -> None:
-    """R6: the fallback stops sampling after two member timeouts, keeping the seed."""
+    """R6: the fallback stops sampling after two member stalls, keeping the seed."""
     options = TSEnsembleOptions(n_perturb=4, max_research=4)
-    relax = TimeoutRelax(["A", "pre_timeout", "pre_timeout", "A", "A"])
+    relax = StallingRelax(["A", "stall", "stall", "A", "A"])
     with ArtifactStore(tmp_path / "s.sqlite") as store:
         record, run = run_ts_with_fallback(
             candidate(1),

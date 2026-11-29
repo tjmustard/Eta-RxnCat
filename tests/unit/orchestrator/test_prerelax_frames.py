@@ -1,6 +1,5 @@
 """Every failure row written around a geomeTRIC run or a TS search carries its frames (R13, R33)."""
 
-import time
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -39,10 +38,7 @@ class Scripted(RDKitFFEngine):
     def _evaluate(self, state: MolecularState, *, forces: bool, hessian: bool) -> RawResult:
         type(self).calls += 1
         action = type(self).script.get(type(self).calls)
-        if action == "stall":
-            for _ in range(600):  # interrupted by the deadline long before this ends
-                time.sleep(0.05)
-        elif action is not None:
+        if action is not None:
             raise action
         return super()._evaluate(state, forces=forces, hessian=hessian)
 
@@ -74,13 +70,11 @@ class Displacing(GeometricOptimizer):
         return result.model_copy(update={"final_state": final})
 
 
-def pre_relax(
-    tmp_path: Path, optimizer: GeometricOptimizer, budget_s: float | None = None
-) -> tuple[str | None, dict[str, Any]]:
+def pre_relax(tmp_path: Path, optimizer: GeometricOptimizer) -> tuple[str | None, dict[str, Any]]:
     """Run one pre-relaxation; return its failure reason and the stored row."""
     recipe = TSRecipe(name="p", engine_stage=STAGE, ts_optimizer=PRFOOptimizer())
     with ArtifactStore(tmp_path / "s.sqlite") as store:
-        relax = _PreRelax(recipe, store, optimizer, [0], budget_s)
+        relax = _PreRelax(recipe, store, optimizer, [0])
         _, reason, _ = relax.run(water())
         payload = store.get(build_stage_key(water(), relax.stage(), relax.engine.identity))
     assert payload is not None
@@ -90,7 +84,6 @@ def pre_relax(
 @pytest.mark.parametrize(
     ("script", "reason", "n_frames"),
     [
-        ({2: "stall"}, "pre_relax_failed:PreRelaxTimeout", 1),
         (
             {2: "fail", 4: "fail", 6: "fail"},
             "pre_relax_failed:OptimizationFailedError",
@@ -107,11 +100,10 @@ def test_pre_relax_failure_rows_carry_frames(
     reason: str,
     n_frames: int,
 ) -> None:
-    """Timeout, optimizer failure, SCF failure and engine crash rows keep the evaluated frames."""
+    """Optimizer failure, SCF failure and engine crash rows keep the evaluated frames."""
     resolved = {k: not_converged() if v == "fail" else v for k, v in script.items()}
     monkeypatch.setattr(Scripted, "script", resolved)
-    budget = 1.0 if "PreRelaxTimeout" in reason else None
-    got, payload = pre_relax(tmp_path, GeometricOptimizer(), budget)
+    got, payload = pre_relax(tmp_path, GeometricOptimizer())
     assert got == reason == payload["failed_reason"]
     assert len(payload["frames"]) == n_frames
     assert payload["frames"][0]["ladder_step"] == "tric"

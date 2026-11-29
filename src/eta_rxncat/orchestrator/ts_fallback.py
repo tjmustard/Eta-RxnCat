@@ -30,12 +30,13 @@ from eta_rxncat.core import (
 )
 from eta_rxncat.mapping import perceive_bonds
 from eta_rxncat.mapping.enumerator import EnumerationError, map_template_indices
-from eta_rxncat.optimize import Optimizer
+from eta_rxncat.optimize import Optimizer, OptimizerWorkerDiedError
 from eta_rxncat.optimize.errors import TSSearchFailureReason
 from eta_rxncat.orchestrator._deadline import PreRelaxTimeout
 from eta_rxncat.orchestrator.selectivity import PathwayInputs
 from eta_rxncat.orchestrator.ts import TSRecipe, TSSpec, _sorted_pairs
 from eta_rxncat.orchestrator.ts_ensemble import (
+    STALL_REASON,
     MemberGates,
     TSEnsembleRun,
     _PreRelax,
@@ -46,6 +47,9 @@ from eta_rxncat.store import ArtifactStore
 
 FALLBACK_MAX_PRE_RELAX_TIMEOUTS = 2
 """The stall cap of the fallback's ensembles (mission R6)."""
+
+_WORKER_DIED_REASON = "optimizer_worker_died"
+"""The stop reason of a node whose geomeTRIC worker died (v0.8.0, R30); never cached."""
 
 FALL_THROUGH_TS_SEARCH: frozenset[TSSearchFailureReason] = frozenset(
     {"max_steps", "too_many_rejections", "mode_lost", "no_reaction_mode"}
@@ -275,13 +279,17 @@ def run_ts_with_fallback(
     """Try a node's templates in rank order until one seeds a TS ensemble.
 
     Per template: a graft record with close contacts is ``seed:seed_clash`` with no engine call;
-    then the cached core-frozen pre-relaxation (a timeout stops the node with
-    ``graft_pre_relax_timeout``); a bond made or broken by it outside the forming bonds is
+    then the cached core-frozen pre-relaxation (a stalled geomeTRIC worker stops the node with
+    ``graft_pre_relax_stall``, not cached, and an old cached timeout row with
+    ``graft_pre_relax_timeout``; a worker that dies, there or in the ensemble, stops it with
+    ``optimizer_worker_died``, not cached); a bond made or broken by it outside the forming bonds is
     ``seed:bond_changed:pre_relax``; the pre-relaxed start's face against the pathway's; then the
     ensemble, with the stall cap and ``seed_checks`` on. A reason on the R4 allow-list falls
     through to the next template; every other reason stops the node (``stopped:<reason>``). An
     attempt's ``wall_time_s`` is the sum of its pre-relaxation wall times as stored in the cache,
-    so a rerun gives the same record.
+    so a rerun gives the same record. Stalls and worker deaths write no row: their record is
+    this run's own (a dead worker's attempt counts only the times already known) and a rerun
+    retries them.
 
     Args:
         candidate: An ``ok`` candidate.
@@ -302,6 +310,7 @@ def run_ts_with_fallback(
         FallbackInputError: As ``enumerated_pathway_inputs``, for any eligible template, before
             the first engine call; or the pathway names another node.
         eta_rxncat.engines.EngineError: A live engine error propagates unchanged.
+        eta_rxncat.optimize.OptimizerWorkerError: geomeTRIC raised anything else in the worker.
     """
     if pathway.node_id != node_id:
         raise FallbackInputError(
@@ -351,11 +360,17 @@ def run_ts_with_fallback(
             note("fell_through", "seed:seed_clash", 0.0, clash)
             continue
         pre_relax = _PreRelax(recipe, store, optimizer, inputs.core_indices)
-        relaxed, reason, wall = pre_relax.run(inputs.seed.start)
+        try:
+            relaxed, reason, wall = pre_relax.run(inputs.seed.start)
+        except OptimizerWorkerDiedError:
+            note("stopped", _WORKER_DIED_REASON, 0.0)
+            return stopped(_WORKER_DIED_REASON)
         seed_pre_relax_key = pre_relax.last_key
         if relaxed is None:
             if reason == f"pre_relax_failed:{PreRelaxTimeout.__name__}":
                 reason = "graft_pre_relax_timeout"
+            elif reason == STALL_REASON:
+                reason = "graft_pre_relax_stall"
             if falls_through(str(reason)):
                 note("fell_through", reason, wall)
                 continue
@@ -377,21 +392,27 @@ def run_ts_with_fallback(
         if face != pathway.expected_face:
             note("fell_through", "seed:face_mismatch_pathway", wall)
             continue
-        run = run_ts_ensemble_detailed(
-            TSSpec(ts_id=inputs.seed.ts_id, start=start, forming_bonds=inputs.seed.forming_bonds),
-            recipe,
-            store,
-            optimizer=optimizer,
-            core_indices=inputs.core_indices,
-            pathway=pathway.pathway,
-            reactant_key=inputs.reactant_key,
-            options=options,
-            member_gates=member_gates,
-            expected_face=pathway.expected_face,
-            max_pre_relax_timeouts=FALLBACK_MAX_PRE_RELAX_TIMEOUTS,
-            orientation_centers=orientation_centers,
-            seed_checks=True,
-        )
+        try:
+            run = run_ts_ensemble_detailed(
+                TSSpec(
+                    ts_id=inputs.seed.ts_id, start=start, forming_bonds=inputs.seed.forming_bonds
+                ),
+                recipe,
+                store,
+                optimizer=optimizer,
+                core_indices=inputs.core_indices,
+                pathway=pathway.pathway,
+                reactant_key=inputs.reactant_key,
+                options=options,
+                member_gates=member_gates,
+                expected_face=pathway.expected_face,
+                max_pre_relax_timeouts=FALLBACK_MAX_PRE_RELAX_TIMEOUTS,
+                orientation_centers=orientation_centers,
+                seed_checks=True,
+            )
+        except OptimizerWorkerDiedError:
+            note("stopped", _WORKER_DIED_REASON, wall)
+            return stopped(_WORKER_DIED_REASON)
         wall += run.total_pre_relax_wall_time_s
         failed = run.ensemble.failed_reason
         if failed is None and run.ensemble.members:

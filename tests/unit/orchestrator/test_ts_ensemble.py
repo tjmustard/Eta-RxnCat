@@ -6,12 +6,11 @@ minimizer and a stub P-RFO decide each sample's fate from a *script* of tags: th
 failure. Tag ``A`` is the seed's own saddle.
 """
 
-import json
-import sqlite3
 import subprocess
 import sys
 import threading
 import time
+import warnings
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, ClassVar
@@ -21,6 +20,7 @@ import pytest
 from numpy.typing import NDArray
 from test_ts_runner import STAGE, FakeEngine, FakeTS
 
+from eta_rxncat import _geometric_worker
 from eta_rxncat.conformers import forming_bond_configuration
 from eta_rxncat.core import (
     MolecularState,
@@ -685,44 +685,12 @@ def test_a_failed_seed_records_only_the_seed(tmp_path: Path) -> None:
     assert [(s.index, s.source) for s in run.samples] == [(0, "seed")]
 
 
-# --- The pre-relax wall budget (slice 13; R28) -------------------------------------------------
-
-
-class SpinRelax(TagRelax):
-    """A stalled core-frozen minimizer: the listed calls loop on numpy, with no engine call."""
-
-    def __init__(self, script: Sequence[str], spin_calls: Sequence[int]) -> None:
-        """``spin_calls`` are the zero-based call numbers that never return."""
-        super().__init__(script)
-        self.spin_calls = set(spin_calls)
-
-    def minimize(
-        self,
-        state: MolecularState,
-        engine: Engine,
-        *,
-        frozen_atom_indices: Sequence[int] = (),
-        dihedral_constraints: Sequence[Any] = (),
-        options: Mapping[str, ScalarValue] | None = None,
-    ) -> OptimizationResult:
-        """Spin on svd/eigh when this call is scripted to stall, else behave as ``TagRelax``."""
-        if self.calls in self.spin_calls:
-            self.calls += 1
-            a = np.random.default_rng(1).random((40, 40))
-            while True:
-                np.linalg.svd(a)
-                np.linalg.eigh(a @ a.T)
-        return super().minimize(
-            state,
-            engine,
-            frozen_atom_indices=frozen_atom_indices,
-            dihedral_constraints=dihedral_constraints,
-            options=options,
-        )
+# --- A stalled pre-relaxation (v0.8.0, slice 06; R5, R32) ---------------------------------------
 
 
 TWO_SAMPLES = TSEnsembleOptions(n_perturb=20, max_research=2)
 BUDGET_S = 2.0
+"""The patched inactivity budget of the real-child stall test."""
 
 
 def _budgeted(path: Path, relax: TagRelax, budget: float | None) -> Any:
@@ -741,17 +709,30 @@ def _budgeted(path: Path, relax: TagRelax, budget: float | None) -> Any:
         )
 
 
-def test_a_stalled_pre_relax_is_excluded_and_the_ensemble_continues(tmp_path: Path) -> None:
-    """R28 requirements 1, 2, 6: the stall is cut and recorded, the next sample still counts."""
+def test_a_stalled_pre_relax_is_excluded_and_the_ensemble_continues(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A real child that stalls is killed at its budget; the next sample still counts."""
+    from stall_stubs import WorkerStallRelax
+
+    relax = WorkerStallRelax(["spin", "B"], [0])
+    monkeypatch.setattr(_geometric_worker, "INACTIVITY_BUDGET_S", BUDGET_S)
+    path = tmp_path / "s.sqlite"
     start = time.perf_counter()
-    run = _budgeted(tmp_path / "s.sqlite", SpinRelax(["spin", "B"], [0]), BUDGET_S)
-    assert time.perf_counter() - start < BUDGET_S + 8.0
+    run, _ = ensemble(path, relax=relax, options=TWO_SAMPLES)
+    assert time.perf_counter() - start < BUDGET_S + 20.0
     assert run.ensemble.failed_reason is None
-    assert reasons(run.ensemble) == {1: "pre_relax_failed:PreRelaxTimeout"}
+    assert reasons(run.ensemble) == {1: "pre_relax_failed:OptimizerStallError"}
     stalled = run.ensemble.excluded[0]
     assert stalled.pre_relax_wall_time_s is not None
-    assert BUDGET_S <= stalled.pre_relax_wall_time_s <= BUDGET_S + 4.0
+    assert BUDGET_S <= stalled.pre_relax_wall_time_s <= BUDGET_S + 8.0
     assert run.max_pre_relax_wall_time_s == stalled.pre_relax_wall_time_s
+    (record,) = run.stalls
+    assert (record.index, record.budget_kind, record.budget_s) == (1, "inactivity", BUDGET_S)
+    assert record.last_gap_s >= BUDGET_S and record.wall_time_s == stalled.pre_relax_wall_time_s
+    (pid,) = relax.stalled_pids
+    assert not Path(f"/proc/{pid}").exists(), "the stalled child is killed and reaped"
+    relax.worker.close()
     baseline, _ = ensemble(tmp_path / "base.sqlite", ["A", "B"], options=TWO_SAMPLES)
     good = [m for m in run.ensemble.members if m.index == 2]
     ref = [m for m in baseline.ensemble.members if m.index == 2]
@@ -759,61 +740,27 @@ def test_a_stalled_pre_relax_is_excluded_and_the_ensemble_continues(tmp_path: Pa
     assert good[0].G_hartree == ref[0].G_hartree  # the engine still evaluates correctly
 
 
-def test_the_cached_timeout_is_a_cache_hit(tmp_path: Path) -> None:
-    """G7, R28 requirement 5: a second call re-runs nothing; the row holds the budget."""
+def test_the_ignored_budget_warns_and_changes_no_row(tmp_path: Path) -> None:
+    """Another budget warns ``DeprecationWarning`` and reuses the rows of the first run."""
     path = tmp_path / "s.sqlite"
-    first = _budgeted(path, SpinRelax(["spin", "B"], [0]), BUDGET_S)
-    calls = TagEngine.calls
-    relax = SpinRelax(["spin", "B"], [0])
-    second = _budgeted(path, relax, BUDGET_S)
-    assert relax.calls == 0
-    assert TagEngine.calls == calls
-    assert second.ensemble == first.ensemble
-    assert second.metrics["constrained_preopt"].rows_created == 0
-    with sqlite3.connect(path) as conn:
-        rows = conn.execute(
-            "SELECT payload_json FROM stage_artifacts WHERE stage_kind = ?", ("constrained_preopt",)
-        ).fetchall()
-    payloads = [json.loads(r[0]) for r in rows]
-    timed = [p for p in payloads if p.get("failed_reason") == "pre_relax_failed:PreRelaxTimeout"]
-    assert len(timed) == 1
-    assert timed[0]["budget_s"] == BUDGET_S
-    assert timed[0]["load1"] == 0.0
-    assert timed[0]["budget_kind"] == "load_scaled_wall"
-
-
-def test_a_loaded_host_records_the_effective_budget(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """R7: at 1.5 loads per CPU the row stores the scaled budget and the load it read."""
-    monkeypatch.setattr("os.getloadavg", lambda: (30.0, 0.0, 0.0))
-    monkeypatch.setattr("os.cpu_count", lambda: 20)
-    path = tmp_path / "s.sqlite"
-    _budgeted(path, SpinRelax(["spin", "B"], [0]), 1.0)
-    with sqlite3.connect(path) as conn:
-        rows = conn.execute(
-            "SELECT payload_json FROM stage_artifacts WHERE stage_kind = ?", ("constrained_preopt",)
-        ).fetchall()
-    (timed,) = [p for r in rows if "budget_s" in (p := json.loads(r[0]))]
-    assert (timed["budget_s"], timed["load1"]) == (1.5, 30.0)
-    assert timed["wall_time_s"] >= 1.5
-
-
-def test_the_budget_is_not_part_of_the_stage_key(tmp_path: Path) -> None:
-    """A run with another budget (or none) reuses the rows of the first."""
-    path = tmp_path / "s.sqlite"
-    first, relax = ensemble(path, ["A", "B"], options=TWO_SAMPLES)
+    first, _ = ensemble(path, ["A", "B"], options=TWO_SAMPLES)
     relax_again = TagRelax(["A", "B"])
-    again = _budgeted(path, relax_again, 123.0)
+    with pytest.warns(DeprecationWarning, match="pre_relax_budget_s"):
+        again = _budgeted(path, relax_again, 123.0)
     assert relax_again.calls == 0
     assert again.ensemble == first.ensemble
 
 
-def test_the_default_budget_and_a_none_budget(tmp_path: Path) -> None:
-    """R28 requirement 7: the default is 600 s; ``None`` starts no watchdog thread."""
+@pytest.mark.parametrize("budget", [None, PRE_RELAX_BUDGET_S])
+def test_the_default_budget_and_a_none_budget_do_not_warn(
+    tmp_path: Path, budget: float | None
+) -> None:
+    """The default (600 s) and ``None`` are accepted silently and start no thread."""
     assert PRE_RELAX_BUDGET_S == 600.0
     before = threading.active_count()
-    run = _budgeted(tmp_path / "s.sqlite", TagRelax(["A", "B"]), None)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        run = _budgeted(tmp_path / "s.sqlite", TagRelax(["A", "B"]), budget)
     assert threading.active_count() == before
     assert run.ensemble.failed_reason is None
 

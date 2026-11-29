@@ -198,7 +198,7 @@ def _evaluator(
         result = engine.evaluate(current, forces=True)
         forces = np.asarray(result.forces_hartree_per_bohr, dtype=np.float64)
         tally.last_energy = result.energy_hartree
-        # Built whole, then appended once: an asynchronous deadline cannot leave half a frame.
+        # Built whole, then appended once: a failure cannot leave half a frame.
         frame = OptimizationFrame(
             coordinates_angstrom=current.coordinates,
             energy_hartree=result.energy_hartree,
@@ -222,15 +222,16 @@ class GeometricOptimizer(Optimizer):
     the previous one raised ``GeomOptNotConvergedError`` (also what reaching ``maxiter`` raises)
     or ``GeomOptStructureError``.
 
-    With ``process="inline"`` (the default), while a step runs the working directory of the whole
-    process is a temporary one. Relative paths used by a host program's own threads resolve there
-    in the meantime, so a threaded host should use absolute paths.
+    With ``process="worker"`` (the default since v0.8.0) geomeTRIC runs in one persistent child
+    per instance, with ``WORKER_BLAS_THREADS`` BLAS threads, and this process keeps its directory
+    and logging. The child is killed on a stall, an engine error or ``close()``, and restarted
+    when next needed. A worker result records ``worker_blas_threads`` among its options (a runtime
+    setting, never keyed); on a soft constrained case a different thread count can converge to a
+    different minimum.
 
-    With ``process="worker"`` geomeTRIC runs in one persistent child per instance, with
-    ``WORKER_BLAS_THREADS`` BLAS threads, and this process keeps its directory and logging. The
-    child is killed on a stall, an engine error or ``close()``, and restarted when next needed.
-    A worker result records ``worker_blas_threads`` among its options (a runtime setting, never
-    keyed).
+    With ``process="inline"``, while a step runs the working directory of the whole process is a
+    temporary one. Relative paths used by a host program's own threads resolve there in the
+    meantime, so a threaded host should use absolute paths. Nothing bounds an inline stall.
 
     In both modes the lock that serialises runs is not reentrant: an engine that calls
     ``minimize`` again from inside ``evaluate`` deadlocks.
@@ -248,7 +249,7 @@ class GeometricOptimizer(Optimizer):
     _test_mode: str | None = None
     """Test-only: makes the worker stand in for geomeTRIC with a stall or a failure."""
 
-    def __init__(self, process: ProcessMode = "inline") -> None:
+    def __init__(self, process: ProcessMode = "worker") -> None:
         """Check that geomeTRIC is importable; no process is started yet.
 
         Args:

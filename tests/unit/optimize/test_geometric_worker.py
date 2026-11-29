@@ -108,13 +108,59 @@ def optimizer() -> Iterator[GeometricOptimizer]:
 # --- construction -------------------------------------------------------------------------------
 
 
-def test_default_process_is_inline_and_starts_nothing() -> None:
-    """Slice 05 keeps ``inline`` as the default (behaviour-neutral)."""
+def test_default_process_is_the_worker_and_starts_nothing_until_used() -> None:
+    """v0.8.0 slice 06: ``GeometricOptimizer()`` means the worker; no child before a job."""
     default = GeometricOptimizer()
-    assert default.process == "inline" and default._worker is None
-    result = default.minimize(distorted_water(), FlakyUFF({}))
-    assert "worker_blas_threads" not in result.options
+    assert default.process == "worker"
+    assert default._worker is not None and default._worker.pid is None
     default.close()
+
+
+@pytest.mark.parametrize(
+    ("process", "recorded"), [("worker", True), ("inline", False)], ids=["worker", "inline"]
+)
+def test_r56_worker_rows_are_marked_with_their_threads(process: str, recorded: bool) -> None:
+    """R56: a worker result records ``worker_blas_threads == 4``; an inline one has no such key."""
+    with GeometricOptimizer(process=process) as optimizer:  # type: ignore[arg-type]
+        result = optimizer.minimize(distorted_water(), FlakyUFF({}))
+    if recorded:
+        assert result.options["worker_blas_threads"] == 4
+    else:
+        assert "worker_blas_threads" not in result.options
+    assert "worker_blas_threads" not in optimizer.resolved_options(None)
+
+
+@pytest.mark.parametrize("mode", ["busy_loop", "sigkill"])
+def test_r41_a_killed_worker_leaves_no_temp_dir_and_complete_frames(
+    mode: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """R41: no leaked directory in the parent's ``TMPDIR``; every answered evaluation's frame."""
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    with GeometricOptimizer() as optimizer:
+        optimizer.minimize(distorted_water(), FlakyUFF({}))
+        monkeypatch.setattr(_geometric_worker, "INACTIVITY_BUDGET_S", BUDGET_S)
+        engine = SpyUFF()
+        if mode == "busy_loop":
+            optimizer._test_mode = mode
+        else:
+
+            def kill() -> None:
+                pid = worker_pid(optimizer)
+                os.kill(pid, signal.SIGKILL)
+                assert gone_within(pid, 5.0)
+
+            engine.hooks[2] = kill
+        error = OptimizerStallError if mode == "busy_loop" else OptimizerWorkerDiedError
+        with capture_frames() as frames, pytest.raises(error):
+            optimizer.minimize(distorted_water(), engine)
+    assert list(tmp_path.iterdir()) == []
+    assert len(engine.geometries) == (1 if mode == "busy_loop" else 2)
+    assert len(frames) == len(engine.geometries)
+    for frame, geometry in zip(frames, engine.geometries, strict=True):
+        assert frame.energy_hartree is not None
+        assert frame.max_gradient_hartree_per_bohr is not None
+        coords = np.asarray(frame.coordinates_angstrom)
+        assert np.allclose(coords, np.frombuffer(geometry).reshape(-1, 3), atol=1e-12)
 
 
 def test_unknown_process_is_refused() -> None:
@@ -276,7 +322,7 @@ def equality_report() -> dict[str, dict[str, Any]]:
         pids: list[int] = []
         for case in CASES:
             name = "plain" if case == "plain_again" else case
-            inline = run_mode(GeometricOptimizer(), name)
+            inline = run_mode(GeometricOptimizer(process="inline"), name)
             worker = run_mode(optimizer, name)
             if case in REUSING:
                 pids.append(worker_pid(optimizer))

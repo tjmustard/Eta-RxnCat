@@ -439,12 +439,12 @@ nodes:
     WorkerError, WorkerDied, Stall. base.py (pure py): Optimizer ABC (identity, OPTIONS
     per ADR-0016, minimize(state, engine, *, frozen_atom_indices, dihedral_constraints,
     options)); DihedralConstraint; check_constraints; constraints_text; capture_frames()
-    sink keeps frames on raise. geometric_impl.py: GeometricOptimizer(process=inline|worker):
-    Engine.evaluate bridge (never catches EngineError), a frame per call (ladder_step;
-    accepted_bool from optim.xyz). _geometric_worker.py: only geomeTRIC calls (temp
-    cwd, logger, seeded RNG). worker_client.py: child over pipes, 4 BLAS threads,
-    60/90 s watchdog. Options coordsys, convergence_set, maxiter, trust, hessian;
-    ladder tric, tric_tight_trust, cartesian|hdlc. ts_base.py: TransitionStateOptimizer
+    sink keeps frames on raise. geometric_impl.py: GeometricOptimizer(process=worker
+    default|inline): Engine.evaluate bridge (never catches EngineError), a frame per
+    call (ladder_step; accepted_bool from optim.xyz). _geometric_worker.py: only geomeTRIC
+    calls (temp cwd, logger, seeded RNG). worker_client.py: child over pipes, 4 BLAS
+    threads, 60/90 s watchdog. Options coordsys, convergence_set, maxiter, trust,
+    hessian; ladder tric, tric_tight_trust, cartesian|hdlc. ts_base.py: TransitionStateOptimizer
     ABC; find_saddle(state, engine, *, forming_bonds, options); refuses constraints.
     prfo.py (numpy): PRFOOptimizer, id prfo src-<sha256(prfo.py)[:16]>. Cartesian
     Bohr, rigid motions projected; exact Hessian at step 0, every 5th accepted step,
@@ -568,23 +568,23 @@ nodes:
     SpeciesSpec, Recipe, SinglePoint, ENGINE_CLASSES; run_species caches (build_stage_key)
     conformer_search, geometry_opt, dedup, window, frequency, push then not_a_minimum,
     re-dedup, ensemble, single points; frequency_dispositions per frequency row in
-    visit order (kept|superseded_by_push->key|dropped:reason). Opt/SCF failures cached;
-    geometry_opt rows may hold frames. run_constrained_point. counting.py: CountingEngine.
-    ts.py: run_transition_state -> TSRunResult: ts_opt (key: engine, TS options, identity,
-    forming bonds), frequency, validate_transition_state, TransitionStateRecord; _RecordingEngine
-    fills TSStep coords; cached failures with frames (ts_search_failed:<reason>, scf_convergence,
+    visit order (kept|superseded_by_push->key|dropped:reason). Opt/SCF failures cached
+    (geometry_opt rows may hold frames); worker stall: optimizer_stall, uncached;
+    death raises. run_constrained_point. counting.py: CountingEngine. ts.py: run_transition_state
+    -> TSRunResult: ts_opt (key: engine, TS options, identity, forming bonds), frequency,
+    validate_transition_state, TransitionStateRecord; _RecordingEngine fills TSStep
+    coords; cached failures with frames (ts_search_failed:<reason>, scf_convergence,
     engine_error; Unavailable/Input uncached); ts_validation_failed keeps validation.
     barrier.py/reaction.py: activation/reaction dG (1 M, 1 atm). report.py: JSON v1.
     tests/e2e: t3 (HF1-HF3), T4/t4_flexible; v070.py (load_enumeration/load_fallback
     -> V070Inputs, TS priority 2; run_unit: run_ts_with_fallback + run_species twice
     in one store, evaluate counted, run.samples keys; gates G7, G8; unit_record/score_pair
-    -> RunRecord, finite ratio; attributed_engine_calls); review_v070.py: one bundle
-    over 4 replan-7 stores (SOURCE_ROOT; per-record sub-bundles via cli, 0 engine
-    calls, root index+MANIFEST, fresh roots refused); review_g15.py: dispositions,
-    TSIdentity+banner, known answers; copies to candidates. acceptance_record_v070.py
-    -> ACCEPTANCE_RESULT.json (SOURCE_ROOT, slice 17 proof, replan_7 vs slice 13,
-    rerun/fixtures VOLATILE-only diffs -> record_verdict); REUSE_STORES=1 reruns copies;
-    reads no candidates.
+    -> RunRecord; attributed_engine_calls); review_v070.py: one bundle over 4 replan-7
+    stores (SOURCE_ROOT; sub-bundles via cli, 0 engine calls, root index+MANIFEST,
+    fresh roots refused); review_g15.py: dispositions, TSIdentity+banner, known answers.
+    acceptance_record_v070.py -> ACCEPTANCE_RESULT.json (SOURCE_ROOT, slice 17 proof,
+    replan_7 vs slice 13, VOLATILE-only diffs -> record_verdict); REUSE_STORES=1 reruns
+    copies; reads no candidates.
   inputs:
   - data_type: species_spec_recipe_and_single_points
     external: eta_rxncat_consumers
@@ -727,22 +727,20 @@ nodes:
     eta_rxncat.orchestrator, selectivity side (v0.6.0; split v0.7.0). __init__: lazy
     exports (R26), species names included. selectivity.py: pure score_selectivity
     (log-sum-exp G_p, ddG, inf ratio on overflow, softmax; R8 ee) and evaluate_pathway_pruning
-    (R7: strict >, priority>=2 of the minor pathway); run_selectivity composes ensembles,
+    (R7: strict >, priority>=2 minor pathway); run_selectivity composes ensembles,
     score, rules, unpruned run_species; import RDKit-free. ts_ensemble.py: run_ts_ensemble(_detailed):
-    seed, samples, cached constrained_preopt (injected optimizer; every failure row
-    carries the capture_frames frames, v0.7.0), re-search, exclusions (R19), dedup,
-    window, weights; samples: tuple[SampleKeys] (v0.7.1 R37: seed then draw order,
-    pre_relax/ts_opt/frequency keys, seed_clash all None; the fallback sets the seed's
-    pre_relax_key); v0.7.0 keywords expected_face (seed:face_mismatch_pathway), max_pre_relax_timeouts
-    (stall_cap_reached_bool), orientation_centers (orientation_mismatch). seed_checks
-    (v0.7.0, on in the fallback): find_clash (seed_clash, no engine call) and bond_changes
-    (bond_changed:pre_relax|ts; seed:*), each with SeedCheckDetail; graft close contacts
-    give seed:seed_clash. _deadline.py: PreRelaxTimeout guard; effective_budget_s
-    scales the 600 s base by load1/n_cpu, cap 1200 (R7). ts_fallback.py: enumerated_pathway_inputs
-    (multi-site seed composed via map_template_indices, derived reactant_key, refuses
-    charged/open-shell, multi_site_seed_atom_deleted) and run_ts_with_fallback (templates
-    in rank order; falls through only on the R4 allow-list; stall cap 2; no own cache
-    rows). Tests: unit/orchestrator selectivity_*, ts_ensemble*, deadline, ts_fallback.
+    seed, samples, cached constrained_preopt (injected optimizer; failure rows carry
+    frames), re-search, exclusions (R19), dedup, window, weights; samples: tuple[SampleKeys]
+    (v0.7.1 R37; fallback sets the seed's pre_relax_key); expected_face, max_pre_relax_timeouts
+    (stall_cap_reached_bool), orientation_centers, seed_checks (seed_clash, bond_changed:*,
+    SeedCheckDetail). v0.8.0: worker stall -> pre_relax_failed:OptimizerStallError,
+    no row, TSEnsembleRun.stalls; cap counts it with old PreRelaxTimeout rows; worker
+    death/other error raise uncached; pre_relax_budget_s ignored (DeprecationWarning).
+    _deadline.py: only PreRelaxTimeout type and validate_budget. ts_fallback.py: enumerated_pathway_inputs
+    (multi-site seed via map_template_indices, derived reactant_key, refuses charged/open-shell,
+    multi_site_seed_atom_deleted); run_ts_with_fallback (rank order, falls through
+    only on R4 allow-list, cap 2, no own rows; stops graft_pre_relax_stall|timeout,
+    optimizer_worker_died).
   inputs:
   - data_type: ts_ensembles_per_pathway
     external: eta_rxncat_consumers

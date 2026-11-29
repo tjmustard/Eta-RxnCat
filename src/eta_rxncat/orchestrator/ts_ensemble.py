@@ -12,6 +12,7 @@ The pre-relaxation optimizer is injected: this module never imports geomeTRIC (G
 
 import math
 import time
+import warnings
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any
@@ -48,14 +49,14 @@ from eta_rxncat.mapping import covalent_radius_angstrom, perceive_bonds
 from eta_rxncat.mapping.errors import CoreDisplacementError
 from eta_rxncat.mapping.graft import CONTACT_FACTOR
 from eta_rxncat.mapping.relax import relax_constrained_core
-from eta_rxncat.optimize import OptimizationFailedError, Optimizer, capture_frames
-from eta_rxncat.orchestrator._deadline import (
-    BUDGET_KIND,
-    PreRelaxTimeout,
-    deadline,
-    effective_budget_s,
-    validate_budget,
+from eta_rxncat.optimize import (
+    OptimizationFailedError,
+    Optimizer,
+    OptimizerStallError,
+    capture_frames,
 )
+from eta_rxncat.optimize.errors import StallBudgetKind
+from eta_rxncat.orchestrator._deadline import PreRelaxTimeout, validate_budget
 from eta_rxncat.orchestrator.counting import CountingEngine
 from eta_rxncat.orchestrator.species import (
     StageMetrics,
@@ -78,14 +79,18 @@ PRE_RELAX_OPTIONS: Mapping[str, ScalarValue] = {"maxiter": 200}
 """The pre-relaxation's optimizer options (mission R24); keyed."""
 
 PRE_RELAX_BUDGET_S: float = 600.0
-"""The base wall budget of one pre-relaxation, in seconds (mission R28, HF-13).
+"""The default of the ignored ``pre_relax_budget_s`` keyword, in seconds.
 
-Since v0.7.0 (R7) the guard scales it by the host load (``effective_budget_s``).
-
-The healthy maximum measured on UMA is 49 s, so this is about 12 times that. A pre-relaxation that
-passes it is interrupted and excluded as ``pre_relax_failed:PreRelaxTimeout``. It is not an
-optimizer option and is not part of the stage key.
+Since v0.8.0 no wall budget bounds a pre-relaxation: the geomeTRIC worker's watchdog budgets are
+module constants (``_geometric_worker.STARTUP_BUDGET_S`` and ``INACTIVITY_BUDGET_S``). The keyword
+is accepted for one version and any other value warns. It was never part of a stage key.
 """
+
+STALL_REASON = f"pre_relax_failed:{OptimizerStallError.__name__}"
+"""A pre-relaxation the worker's watchdog stopped (v0.8.0, R5); never cached."""
+
+_STALL_CAP_REASONS = frozenset({f"pre_relax_failed:{PreRelaxTimeout.__name__}", STALL_REASON})
+"""The exclusion reasons ``max_pre_relax_timeouts`` counts (v0.8.0, R33): old rows and stalls."""
 
 SEED_CLASH_FACTOR = CONTACT_FACTOR
 """A non-bonded pair closer than this times its covalent radii sum clashes (v0.7.0, R35)."""
@@ -118,6 +123,27 @@ class SampleKeys:
 
 
 @dataclass(frozen=True)
+class PreRelaxStall:
+    """A sample the worker's watchdog stopped in its pre-relaxation (v0.8.0, R5, R32).
+
+    No store row records it, so it is held in the run only; a rerun retries the sample.
+
+    Attributes:
+        index: The sample's index, as in ``TSEnsemble.excluded``.
+        budget_kind: The budget missed: ``startup`` or ``inactivity``.
+        budget_s: That budget, in seconds.
+        last_gap_s: Seconds from the parent's last send (or the spawn) to the kill.
+        wall_time_s: The pre-relaxation's wall time.
+    """
+
+    index: int
+    budget_kind: StallBudgetKind
+    budget_s: float
+    last_gap_s: float
+    wall_time_s: float
+
+
+@dataclass(frozen=True)
 class TSEnsembleRun:
     """An ensemble with the per-stage metrics and the seed's own run.
 
@@ -132,9 +158,14 @@ class TSEnsembleRun:
     seed_result: TSRunResult
     max_pre_relax_wall_time_s: float | None = field(default=None)
     stall_cap_reached_bool: bool = False
-    """Sampling stopped at ``max_pre_relax_timeouts`` timed-out pre-relaxations (v0.7.0, R6)."""
+    """Sampling stopped at ``max_pre_relax_timeouts`` stalled pre-relaxations (v0.7.0, R6)."""
     total_pre_relax_wall_time_s: float = 0.0
-    """Sum of the samples' pre-relaxation wall times, as stored in their cached rows."""
+    """Sum of the samples' pre-relaxation wall times, as stored in their cached rows.
+
+    A stalled sample has no row, so its wall time is this run's own (v0.8.0, R32).
+    """
+    stalls: tuple[PreRelaxStall, ...] = ()
+    """The samples stopped as ``pre_relax_failed:OptimizerStallError`` in this run (v0.8.0)."""
     samples: tuple[SampleKeys, ...] = ()
     """The seed, then every sample in draw order up to where sampling stopped (v0.7.1, R37).
 
@@ -291,9 +322,7 @@ class _PreRelax:
         store: ArtifactStore,
         optimizer: Optimizer,
         core: Sequence[int],
-        budget_s: float | None = PRE_RELAX_BUDGET_S,
     ) -> None:
-        self.budget_s = budget_s
         self.store = store
         self.optimizer = optimizer
         self.core = sorted(core)
@@ -301,7 +330,9 @@ class _PreRelax:
         self.engine.kind = PRE_RELAX_KIND
         self.metrics = StageMetrics()
         self.last_key: str | None = None
-        """The key of the row the latest ``run`` read or wrote."""
+        """The key of the latest ``run``'s row; a stalled run has none stored."""
+        self.last_stall: OptimizerStallError | None = None
+        """The stall of the latest ``run``, if its worker stalled."""
 
     def stage(self) -> StageConfig:
         """The keyed stage: engine options, resolved ``opt.`` minimize options, frozen core."""
@@ -316,9 +347,17 @@ class _PreRelax:
         return StageConfig.model_validate(data)
 
     def run(self, state: MolecularState) -> tuple[MolecularState | None, str | None, float]:
-        """Return (relaxed state or None, failure reason or None, wall time of the relaxation)."""
+        """Return (relaxed state or None, failure reason or None, wall time of the relaxation).
+
+        A stalled worker gives ``STALL_REASON``, sets ``last_stall`` and writes no row (R32).
+
+        Raises:
+            eta_rxncat.optimize.OptimizerWorkerDiedError: The worker ended without an answer.
+            eta_rxncat.optimize.OptimizerWorkerError: geomeTRIC raised anything else.
+        """
         key = build_stage_key(state, self.stage(), self.engine.identity)
         self.last_key = key.key
+        self.last_stall = None
         stored = self.store.get(key)
         if stored is not None:
             self.metrics.cache_hits += 1
@@ -330,20 +369,14 @@ class _PreRelax:
         failure: str | None = None
         message = ""
         result = None
-        timed_out = False
-        budget_s, load1 = (
-            (None, 0.0) if self.budget_s is None else effective_budget_s(self.budget_s)
-        )
         with capture_frames() as frames:
             try:
-                with deadline(budget_s):
-                    result = relax_constrained_core(
-                        state, self.engine, self.optimizer, self.core, options=PRE_RELAX_OPTIONS
-                    )
-            except PreRelaxTimeout:
-                timed_out = True
-                failure = f"pre_relax_failed:{PreRelaxTimeout.__name__}"
-                message = f"the pre-relaxation exceeded its {budget_s} s wall budget"
+                result = relax_constrained_core(
+                    state, self.engine, self.optimizer, self.core, options=PRE_RELAX_OPTIONS
+                )
+            except OptimizerStallError as exc:
+                self.last_stall = exc
+                failure = STALL_REASON
             except (CoreDisplacementError, OptimizationFailedError) as exc:
                 failure, message = f"pre_relax_failed:{type(exc).__name__}", str(exc)
             except ScfConvergenceError as exc:
@@ -353,6 +386,8 @@ class _PreRelax:
         wall = time.perf_counter() - start
         self.metrics.wall_time_s += wall
         self.metrics.engine_calls += self.engine.total - calls
+        if self.last_stall is not None:
+            return None, failure, wall
         if result is None:
             payload: dict[str, Any] = {
                 "failed_reason": str(failure),
@@ -360,8 +395,6 @@ class _PreRelax:
                 "wall_time_s": wall,
                 **_frames_entry(frames),
             }
-            if timed_out and budget_s is not None:
-                payload.update(budget_s=budget_s, load1=load1, budget_kind=BUDGET_KIND)
             self.store.put(key, ArtifactStatus.COMPLETED, payload)
             self.metrics.rows_created += 1
             return None, failure, wall
@@ -392,6 +425,13 @@ def run_ts_ensemble_detailed(
     See ``run_ts_ensemble``.
     """
     validate_budget(pre_relax_budget_s)
+    if pre_relax_budget_s not in (None, PRE_RELAX_BUDGET_S):
+        warnings.warn(
+            "pre_relax_budget_s is ignored since v0.8.0 and will be removed: the geomeTRIC "
+            "worker's watchdog budgets bound a stalled pre-relaxation",
+            DeprecationWarning,
+            stacklevel=2,
+        )
     if max_pre_relax_timeouts is not None and max_pre_relax_timeouts < 1:
         raise ValueError(
             f"max_pre_relax_timeouts must be an int >= 1 or None, got {max_pre_relax_timeouts!r}"
@@ -495,8 +535,9 @@ def run_ts_ensemble_detailed(
         )
 
     samples = sample_ts_conformers(seed_final, core_indices, pairs, seed_bonds, options)
-    pre_relax = _PreRelax(recipe, store, optimizer, core_indices, pre_relax_budget_s)
+    pre_relax = _PreRelax(recipe, store, optimizer, core_indices)
     wall_times: list[float] = []
+    stalls: list[PreRelaxStall] = []
     timeouts = 0
     stall_cap_reached = False
     for index, sample in enumerate(samples[: options.max_research], start=1):
@@ -511,7 +552,18 @@ def run_ts_ensemble_detailed(
         wall_times.append(wall)
         if relaxed is None:
             exclude(index, sample.source, str(reason), wall)
-            if reason == f"pre_relax_failed:{PreRelaxTimeout.__name__}":
+            stall = pre_relax.last_stall
+            if stall is not None:
+                stalls.append(
+                    PreRelaxStall(
+                        index=index,
+                        budget_kind=stall.budget_kind,
+                        budget_s=stall.budget_s,
+                        last_gap_s=stall.last_gap_s,
+                        wall_time_s=wall,
+                    )
+                )
+            if reason in _STALL_CAP_REASONS:
                 timeouts += 1
                 if max_pre_relax_timeouts is not None and timeouts >= max_pre_relax_timeouts:
                     stall_cap_reached = True
@@ -653,6 +705,7 @@ def run_ts_ensemble_detailed(
         stall_cap_reached_bool=stall_cap_reached,
         total_pre_relax_wall_time_s=math.fsum(wall_times),
         samples=tuple(sample_keys),
+        stalls=tuple(stalls),
     )
 
 
@@ -695,14 +748,16 @@ def run_ts_ensemble(
         reactant_key: Sorted ``(SMILES, count)`` pairs of the reactants.
         options: The keyed ensemble options.
         member_gates: The recipe's member gates, ``{check name: passed}`` per result.
-        pre_relax_budget_s: The base wall budget of each pre-relaxation in seconds, scaled by the
-            host load up to 1200 s (R7), or ``None`` for no guard. A pre-relaxation past it is
-            excluded as ``pre_relax_failed:PreRelaxTimeout`` (cached, with ``budget_s``, ``load1``
-            and ``budget_kind``) and the ensemble continues. Not part of any stage key.
+        pre_relax_budget_s: Ignored since v0.8.0 and accepted for one version; a value other than
+            ``None`` or the default warns ``DeprecationWarning``. A stalled pre-relaxation is
+            bounded by the worker's watchdog instead: its sample is excluded as
+            ``pre_relax_failed:OptimizerStallError`` with no store row (a rerun retries it) and
+            the ensemble continues. Not part of any stage key.
         expected_face: The pathway's face; a seed with another face fails
             ``seed:face_mismatch_pathway``. ``None`` skips the check (v0.7.0, R2).
-        max_pre_relax_timeouts: Stop sampling after this many timed-out pre-relaxations, keeping
-            the members (``stall_cap_reached_bool``). ``None`` samples them all (v0.7.0, R6).
+        max_pre_relax_timeouts: Stop sampling after this many stalled pre-relaxations (old cached
+            ``PreRelaxTimeout`` rows and new stalls together), keeping the members
+            (``stall_cap_reached_bool``). ``None`` samples them all (v0.7.0, R6).
         orientation_centers: Atoms whose signed volume over their three lowest-index seed
             neighbours must keep the seed's sign, else ``orientation_mismatch`` (v0.7.0, R24).
         seed_checks: Check geometries against the template's bonds (v0.7.0, R35): a sample whose
@@ -719,6 +774,9 @@ def run_ts_ensemble(
             ``max_pre_relax_timeouts`` is below 1, or an orientation centre is out of range or has
             fewer than three neighbours.
         eta_rxncat.optimize.OptimizerInputError: Bad optimizer options or forming bonds.
+        eta_rxncat.optimize.OptimizerWorkerDiedError: The geomeTRIC worker ended without an
+            answer; nothing is cached for that sample.
+        eta_rxncat.optimize.OptimizerWorkerError: geomeTRIC raised anything else in the worker.
         eta_rxncat.thermo.TSValidationInputError: A validator input that cannot be judged.
         eta_rxncat.engines.EngineUnavailableError: A host problem; never cached.
         eta_rxncat.engines.EngineInputError: A bad engine input; never cached.
@@ -748,6 +806,8 @@ __all__ = [
     "PRE_RELAX_BUDGET_S",
     "PRE_RELAX_OPTIONS",
     "SEED_CLASH_FACTOR",
+    "STALL_REASON",
+    "PreRelaxStall",
     "SampleKeys",
     "TSEnsembleRun",
     "bond_changes",
