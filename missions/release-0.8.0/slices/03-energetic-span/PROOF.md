@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/03-qa.md - qa PASS: JCC Tables 1-3, ACR Fig. 1 and Singh path A reproduced within printed precision; independent recompute agrees; 3100 passed
+- proof/03-execute.md - guard CLEAR: builder evidence only: published examples within printed precision; full pytest 3100 passed; ruff, format oracle, mypy exit 0
 
 ## Residue / caveats
 
