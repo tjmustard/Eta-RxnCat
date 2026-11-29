@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/18-execute.md - guard CLEAR: builder evidence only: B3LYP cart-d row 3.13e-5 appended (47 to 48), routes unchanged; full pytest 3430 passed; ruff, format oracle, mypy exit 0
+- proof/18-qa.md - qa PASS: audit PASS: v4 generator reproduces the record, 47 rows byte-equal, B3LYP cart row 3.13e-5 within 1e-4, routes unchanged; pytest 3430 passed exit 0
 
 ## Residue / caveats
 

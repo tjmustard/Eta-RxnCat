@@ -30,6 +30,6 @@
 | OPR.0.8.0.15 | 15-dft-ts-refinement-e2e | compiled | OPR.0.8.0.9, OPR.0.8.0.13, OPR.0.8.0.14 | 2026-11-29T02:06:46+00:00 compiled |
 | OPR.0.8.0.16 | 16-review-bundle-phase3 | compiled | OPR.0.8.0.12, OPR.0.8.0.14, OPR.0.8.0.15 | 2026-11-29T02:07:00+00:00 compiled |
 | OPR.0.8.0.17 | 17-verdict | compiled | OPR.0.8.0.16 | 2026-11-29T02:07:03+00:00 compiled |
-| OPR.0.8.0.18 | 18-cartesian-d-second-functional | executed | OPR.0.8.0.4 | 2026-11-29T12:47:31+00:00 executed |
+| OPR.0.8.0.18 | 18-cartesian-d-second-functional | audited | OPR.0.8.0.4 | 2026-11-29T13:00:03+00:00 audited |
 | OPR.0.8.0.19 | 19-scheduler-export-records | compiled | OPR.0.8.0.8 | 2026-11-29T12:39:10+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->
