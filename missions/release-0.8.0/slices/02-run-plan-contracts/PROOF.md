@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-execute.md - guard CLEAR: builder evidence only: full pytest 3039 passed; ruff, format oracle, mypy exit 0; ledger validate ok
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
