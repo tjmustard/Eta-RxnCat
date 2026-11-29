@@ -1,8 +1,9 @@
 """Geometry optimizers behind one interface (v0.3.0) and the P-RFO TS search (v0.5.0).
 
 Importing this package loads no optimizer library. ``GeometricOptimizer`` imports geomeTRIC (the
-``opt-geometric`` extra) inside its own methods. ``PRFOOptimizer`` is eta's own numpy code (base
-install); ``TransitionStateOptimizer`` is pure Python.
+``opt-geometric`` extra) inside its own methods; its calls live in
+``eta_rxncat._geometric_worker``, run in-process or in a watched child process. ``PRFOOptimizer``
+is eta's own numpy code (base install); ``TransitionStateOptimizer`` is pure Python.
 """
 
 from eta_rxncat.optimize.base import (
@@ -16,7 +17,10 @@ from eta_rxncat.optimize.errors import (
     OptimizationFailedError,
     OptimizerError,
     OptimizerInputError,
+    OptimizerStallError,
     OptimizerUnavailableError,
+    OptimizerWorkerDiedError,
+    OptimizerWorkerError,
     TSSearchFailedError,
 )
 from eta_rxncat.optimize.geometric_impl import GeometricOptimizer
@@ -30,7 +34,10 @@ __all__ = [
     "Optimizer",
     "OptimizerError",
     "OptimizerInputError",
+    "OptimizerStallError",
     "OptimizerUnavailableError",
+    "OptimizerWorkerDiedError",
+    "OptimizerWorkerError",
     "PRFOOptimizer",
     "TSSearchFailedError",
     "TransitionStateOptimizer",

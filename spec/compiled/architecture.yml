@@ -436,25 +436,22 @@ nodes:
   description: >-
     eta_rxncat.optimize: optimizers (v0.3.0), clean-room P-RFO TS search (v0.5.0).
     geomeTRIC: optional extra opt-geometric, never imported by core/base. errors.py:
-    OptimizerError -> OptimizerUnavailableError (names extra), OptimizerInputError,
-    OptimizationFailedError(steps, last_energy_hartree) -> TSSearchFailedError(reason:
-    max_steps|too_many_rejections|mode_lost|no_reaction_mode|wall_time_exceeded).
-    base.py (pure py): Optimizer ABC (identity, OPTIONS per ADR-0016, minimize(state,
-    engine, *, frozen_atom_indices, dihedral_constraints, options) -> OptimizationResult);
-    DihedralConstraint; check_constraints; constraints_text (canonical freeze:/dihedral:);
-    capture_frames() ContextVar sink keeps frames on raise. geometric_impl.py: GeometricOptimizer
-    imports geomeTRIC in functions; optimizeGeometry (tric/cart/dlc/hdlc) bridged
-    to Engine.evaluate (never catches EngineError), an OptimizationFrame per call
-    (ladder_step; accepted_bool from optim.xyz at 1e-6 A, never raises); each step
-    in a locked process-wide temp cwd under TMPDIR; cwd, logger, numpy RNG restored.
-    Options coordsys, convergence_set, maxiter, trust, hessian; ladder tric, tric_tight_trust,
-    cartesian|hdlc. ts_base.py (pure py): TransitionStateOptimizer ABC; find_saddle(state,
-    engine, *, forming_bonds, options) -> TSSearchResult; refuses 'constraints', frozen
-    atoms, dihedrals. prfo.py (numpy): PRFOOptimizer, id prfo src-<sha256(prfo.py)[:16]>.
-    Cartesian Bohr, rigid motions projected; exact Hessian at step 0, every 5th accepted
-    step, after rejection, else Bofill; mode = max forming-stretch overlap, then max
-    overlap with previous; Baker step, trust radius, ratio accept/reject; four convergence
-    criteria; no Hessian after.
+    OptimizerError -> Unavailable (names extra), Input, OptimizationFailedError(steps,
+    last_energy_hartree) -> TSSearchFailedError(reason: max_steps|too_many_rejections|mode_lost|no_reaction_mode|wall_time_exceeded),
+    WorkerError, WorkerDied, Stall. base.py (pure py): Optimizer ABC (identity, OPTIONS
+    per ADR-0016, minimize(state, engine, *, frozen_atom_indices, dihedral_constraints,
+    options)); DihedralConstraint; check_constraints; constraints_text; capture_frames()
+    sink keeps frames on raise. geometric_impl.py: GeometricOptimizer(process=inline|worker):
+    Engine.evaluate bridge (never catches EngineError), a frame per call (ladder_step;
+    accepted_bool from optim.xyz). _geometric_worker.py: only geomeTRIC calls (temp
+    cwd, logger, seeded RNG). worker_client.py: child over pipes, 4 BLAS threads,
+    60/90 s watchdog. Options coordsys, convergence_set, maxiter, trust, hessian;
+    ladder tric, tric_tight_trust, cartesian|hdlc. ts_base.py: TransitionStateOptimizer
+    ABC; find_saddle(state, engine, *, forming_bonds, options); refuses constraints.
+    prfo.py (numpy): PRFOOptimizer, id prfo src-<sha256(prfo.py)[:16]>. Cartesian
+    Bohr, rigid motions projected; exact Hessian at step 0, every 5th accepted step,
+    after rejection, else Bofill; mode = max forming-stretch overlap, then previous;
+    Baker step, trust radius, four convergence criteria.
   inputs:
   - data_type: molecular_state_constraints_and_forming_bonds
     source_id: eta_rxncat_core

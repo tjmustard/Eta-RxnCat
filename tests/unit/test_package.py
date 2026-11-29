@@ -139,10 +139,10 @@ def test_v030_packages_load_no_optimizer_or_engine_library(package: str) -> None
     assert result.stdout.strip() == "[]"
 
 
-GEOMETRIC_HOME = SRC / "optimize" / "geometric_impl.py"
+GEOMETRIC_HOMES = (SRC / "_geometric_worker.py", SRC / "optimize" / "geometric_impl.py")
 
 
-def geometric_imports_outside_functions(root: Path, allowed: Path) -> list[str]:
+def geometric_imports_outside_functions(root: Path, *allowed: Path) -> list[str]:
     """Return ``path:line`` for each ``geometric`` import not inside a function of ``allowed``."""
     hits = []
     for path in sorted(root.rglob("*.py")):
@@ -160,14 +160,14 @@ def geometric_imports_outside_functions(root: Path, allowed: Path) -> list[str]:
                 continue
             if not any(name.split(".")[0] == "geometric" for name in names):
                 continue
-            if path != allowed or id(node) not in inside:
+            if path not in allowed or id(node) not in inside:
                 hits.append(f"{path}:{node.lineno}")
     return hits
 
 
-def test_geometric_imported_only_inside_geometric_impl_functions() -> None:
-    """The geometric package is imported only inside functions of optimize/geometric_impl.py."""
-    assert geometric_imports_outside_functions(SRC, GEOMETRIC_HOME) == []
+def test_geometric_imported_only_inside_geometric_home_functions() -> None:
+    """Imports of geomeTRIC sit only inside functions of its two home modules."""
+    assert geometric_imports_outside_functions(SRC, *GEOMETRIC_HOMES) == []
 
 
 @pytest.mark.parametrize(
