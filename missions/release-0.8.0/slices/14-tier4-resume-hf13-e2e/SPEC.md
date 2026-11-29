@@ -39,6 +39,15 @@ Context the builder needs:
   5400` only if a measured unit exceeds 2400 s — say so). `ETA_RXNCAT_XTB`, `ETA_RXNCAT_ACCEPTANCE=1`,
   `TMPDIR` asserted; `PYTHONFAULTHANDLER=1` for UMA; scratch cwd; no `HT.v_*` left. Order (R48):
   Tier 4 GFN2 → Tier 4 UMA → HF-13 UMA. A timeout is stop-and-report.
+- **The real exo start (mission R58; replan 6).** For each engine, before the pruned-input run:
+  - Relax the exo graft on that engine as the harness does (`tests/e2e/t4.py` `grafted_exo_start`).
+    This is one engine command under the heavy-run rule, on its own store.
+  - Build the run plan with slice 07's
+    `harness_to_plan(t4_mapped_selectivity_pruned.yaml, engine, starts={endo: <fixture start>,
+    exo: <that relaxed state>}, conformer_options={P1b_x: n_embed=10, seed=42})` and write it with
+    the candidates.
+  - Compare that run, not slice 13's pure-graft plan, against the promoted fixture. Report the exo
+    start's RMSD to the pure graft.
 - **G10 (both Tier 4 inputs, each engine):** compare against v0.6.0's **promoted** fixtures under
   `tests/fixtures/v0.6.0/` (read them; never write): per-pathway ensembles, the selectivity result
   and (pruned fixture) the pruning decisions. First-stage keys byte-equal (R26 parity, already

@@ -38,6 +38,13 @@ Context the builder needs:
   `tests/e2e/plans.py` `harness_to_plan` and committed, with a test that regenerating them gives the
   committed bytes. The pruned plan carries the typed rule from the fixture (`pruning_rule:` at :64).
   The levels match `tests/e2e/e2e_env.py` (GFN2 xtb with ALPB as today; UMA as the v0.6.0 E2E used).
+  The plans use slice 07's arguments (mission R58), and `SOURCES.md` records each one:
+  - `engine` per file.
+  - P1b_x carries `ConformerOptions(n_embed=10, seed=42)` as plan data, citing `t4.py`
+    `run_mapped_pair`.
+  - In the pruned plans, the endo start is the per-engine `tests/fixtures/v0.4.0/m1_relaxed.*.json`
+    state. The exo start is the **pure graft**, labelled in `SOURCES.md` as not the harness's
+    run-time-relaxed start.
 - **TS1a_n DFT ladder (G9, R15, R35):** `t3_ts1a_n_dft.plan.yaml`: graph with cyclopentadiene,
   cyclopropene and TS1a_n (start `tests/e2e/data/e2e5/xyz/TS1a_n.xyz`, forming bonds and core from
   `t3_ts1a_n_unmapped.yaml`); opt level UMA (as the v0.5.0/v0.6.0 Tier 3 run); refine levels: a

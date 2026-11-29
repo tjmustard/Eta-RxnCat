@@ -39,6 +39,17 @@ Context the builder needs:
   `falls_through(reason)` (`ts_fallback.py:70`, the v0.7.0 R4 allow-list) is true, recorded as the
   same `FallbackRecord`. The selectivity scoring and the typed rule evaluation reuse
   `score_selectivity` (`selectivity.py:110`) and `evaluate_pathway_pruning` (`:191`) unchanged.
+- **Member gates (mission R58; replan 6).** Every TS ensemble call takes `member_gates`, a
+  callable (`ts_ensemble.py:102`). Production code takes it from the caller, and only the test
+  harness builds one (`tests/e2e/t4.py:90`, TJ Q-TJ4 A). `BoundPlan` carries none.
+  - Add `member_gates_for(level)` in `scheduler.py`, keyed by the level's engine. For
+    `xtb_subprocess` (GFN2): mode count, active core and the identity core (the forming-stretch
+    overlap at the validator's threshold, forming bonds in phase). For `uma_direct` and any other
+    engine: mode count, active core and the full identity. That is `t4.py:90`'s rule exactly; the
+    other engines get the stricter branch, stated in the docstring.
+  - A test asserts it gives the same `{check: passed}` as `t4.member_gates("gfn2"/"uma")` on
+    validation results that pass and fail each check. The scheduler never imports `tests/`; the
+    test may.
 - **Order (R7, normative):** Phase A — for tier p ascending (node `priority`), for level in
   `opt_level_ids`, for node in id order, for template in rank order (only while falling through),
   the node's stages at that level. After tier p, at `gate_level_id` (default: the last opt level),
