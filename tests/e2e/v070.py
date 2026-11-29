@@ -187,6 +187,13 @@ PATHWAYS = ("endo", "exo")
 SELECTIVITY_ID = "endo_exo"
 WEIGHT_TOLERANCE = 1e-12
 TIMEOUT_REASONS = ("pre_relax_failed:PreRelaxTimeout", "graft_pre_relax_timeout")
+STALL_REASONS = (
+    "pre_relax_failed:OptimizerStallError",
+    "graft_pre_relax_stall",
+    "optimizer_worker_died",
+    "optimizer_stall",
+)
+"""The v0.8.0 watchdog's codes (mission R57). A stalled sample has no row (R32)."""
 SAMPLE_STAGES = (PRE_RELAX_KIND, "ts_opt", "frequency")
 REACTANT_CONFORMERS = ConformerOptions(n_embed=10, seed=42)
 """The reactants' conformer settings (v0.6.0's, ``t4_flexible_alkyl.yaml``)."""
@@ -395,26 +402,36 @@ def derive_samples(
     recipe_name: str,
     store: ArtifactStore,
 ) -> tuple[list[RecordSample], list[dict[str, Any]]]:
-    """The stage keys of every sample of the chosen ensemble, and its timeout rows.
+    """The stage keys of every sample of the chosen ensemble, and its timeouts and stalls.
 
     The keys are ``run.samples`` as the runner recorded them (v0.7.1, R37), so a clashed sample
     (v0.7.0, R35) has none, whatever rows an earlier run left in the store. Nothing is computed:
     the timeout rows are read from the store, and the samples are redrawn (no engine) only to
-    check the members' start digests.
+    check the members' start digests. A sample ``run.stalls`` names has a key but no row (v0.8.0,
+    R32, R57): its entry takes its fields from the ``PreRelaxStall``.
 
     Raises:
-        AssertionError: A pre-relaxation row is missing, the samples do not cover the ensemble's
-            members, exclusions and merges, or a member's start digest differs.
+        AssertionError: A pre-relaxation row is missing and ``run.stalls`` does not name the
+            sample, the samples do not cover the ensemble's members, exclusions and merges, or a
+            member's start digest differs.
     """
     timeouts: list[dict[str, Any]] = []
     samples: list[RecordSample] = []
+    stalls = {stall.index: stall for stall in run.stalls}
     for keys in run.samples:
         if keys.pre_relax_key is not None:
-            row = stored_row(store, PRE_RELAX_KIND, keys.pre_relax_key)
-            assert row is not None, f"no pre-relax row for sample {keys.index}"
-            if str(row.get("failed_reason")) == TIMEOUT_REASONS[0]:
-                fields = ("wall_time_s", "budget_s", "load1", "budget_kind")
-                timeouts.append({"sample_index": keys.index, **{k: row.get(k) for k in fields}})
+            stall = stalls.get(keys.index)
+            if stall is not None:
+                fields = ("wall_time_s", "budget_s", "last_gap_s", "budget_kind")
+                timeouts.append(
+                    {"sample_index": keys.index, **{k: getattr(stall, k) for k in fields}}
+                )
+            else:
+                row = stored_row(store, PRE_RELAX_KIND, keys.pre_relax_key)
+                assert row is not None, f"no pre-relax row for sample {keys.index}"
+                if str(row.get("failed_reason")) in (*TIMEOUT_REASONS, *STALL_REASONS):
+                    fields = ("wall_time_s", "budget_s", "load1", "budget_kind")
+                    timeouts.append({"sample_index": keys.index, **{k: row.get(k) for k in fields}})
         samples.append(
             RecordSample(
                 template_id=template_id,
@@ -677,7 +694,7 @@ def reported_unit(unit: Unit) -> dict[str, Any]:
     run = unit.first.run
     reasons = {} if run is None else exclusions_by_reason(run.ensemble)
     attempts = unit.first.record.attempts
-    graft_stalls = [a for a in attempts if a.reason == TIMEOUT_REASONS[1]]
+    graft_stalls = [a for a in attempts if a.reason in (*TIMEOUT_REASONS, *STALL_REASONS)]
     block: dict[str, Any] = {
         "barrier": unit.barrier,
         "barrier_error": unit.barrier_error,
@@ -822,14 +839,16 @@ def export_report(record: RunRecord, store_path: Path) -> dict[str, int]:
 
 
 def checked_record_text(record: RunRecord) -> str:
-    """The record's JSON, refused unless it has finite ratios and reads back equal.
+    """The record's JSON, refused unless it has no NaN ratio and reads back equal.
+
+    An infinite ratio (``exp`` overflowed) is written as ``"Infinity"`` and reads back as ``inf``
+    (v0.7.1 R38, ADR-0065).
 
     Raises:
-        ValueError: A selectivity ratio is not finite (it would be written as ``null``; mission
-            slice 07 audit carry-forward: stop and report).
+        ValueError: A selectivity ratio is NaN: stop and report.
     """
     for scored in record.selectivity:
-        if not math.isfinite(scored.result.ratio):
+        if math.isnan(scored.result.ratio):
             raise ValueError(
                 f"STOP AND REPORT: selectivity ratio of {scored.candidate_id} on "
                 f"{scored.engine.name} is {scored.result.ratio}"
