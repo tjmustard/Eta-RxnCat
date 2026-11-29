@@ -1,0 +1,89 @@
+# README References: source record for each entry
+
+Scope: the `### References` block of `README.md` (41 entries). Checked on 2026-11-29 against the
+Crossref REST API (`api.crossref.org/works/<DOI>`), the arXiv API (`export.arxiv.org/api/query`),
+and the project citation pages named below. The README layout and the "Used for" lines are unchanged.
+
+## Method
+
+- Each field written into the README comes from a fetched record. Nothing is filled from memory.
+- Candidate DOIs and arXiv IDs were proposed from the literature and used only as lookup keys. A
+  candidate was taken only when the fetched record's title and authors matched what the README
+  entry names. Where the README gave no author or title, the match is on the method or paper the
+  entry names, and the record's own authors and title are what the README now shows.
+- Crossref's `issued` date is sometimes the first online date, not the print year. Where the record's
+  year and the README's print year differ, the note says so and the README value is kept or flagged.
+- Crossref records that carry an article number instead of a page range are written as the article
+  number, and the README shows that as the page field.
+- Lists of more than six authors are shortened to the first author followed by "et al." (MACE-MP-0,
+  UMA, OMol25, eSEN, PySCF, Sun et al.). The full list is in the record, given by its URL.
+
+## Summary
+
+| Status | Count | Entries |
+|---|---|---|
+| Confirmed in full (were `(to check)`, now complete) | 32 | rows 1–5, 7, 10, 12–15, 17–19, 21–33, 37–41 |
+| Partly confirmed (journal or DOI still `(to check)`) | 5 | rows 6, 8, 9, 11, 20 |
+| Still `(to check)` in full | 1 | row 16 (RDKit) |
+| Already complete, not edited (checked against Crossref) | 3 | rows 34–36 |
+
+Entries still carrying a mark: 6 (rows 6, 8, 9, 11, 16, 20).
+
+## Rows
+
+| # | Entry (short name) | Status | Fields confirmed from the record | Source URL fetched | Date |
+|---|---|---|---|---|---|
+| 1 | Core model (Mustard, Wender, Cheong 2015) | Full | Title; authors, journal, volume, pages, year, DOI confirmed | https://api.crossref.org/works/10.1021/cs501828e | 2026-11-29 |
+| 2 | GFN2-xTB | Full | Authors, title, J. Chem. Theory Comput. 2019, 15, 1652–1671, DOI | https://api.crossref.org/works/10.1021/acs.jctc.8b01176 | 2026-11-29 |
+| 3 | xtb program package | Full | Software citation named by the xtb README ("for the xtb software"); authors, title, J. Phys. Chem. A 2025, 129, 2667–2682, DOI | https://raw.githubusercontent.com/grimme-lab/xtb/main/README.md ; https://api.crossref.org/works/10.1021/acs.jpca.4c08263 | 2026-11-29 |
+| 4 | ALPB implicit solvation | Full | Authors, title, J. Chem. Theory Comput. 2021, 17, 4250–4261, DOI | https://api.crossref.org/works/10.1021/acs.jctc.1c00471 | 2026-11-29 |
+| 5 | MACE architecture | Full | Authors, title, Adv. Neural Inf. Process. Syst. 35 (2022), 11423–11436, DOI | https://api.crossref.org/works/10.52202/068431-0830 | 2026-11-29 |
+| 6 | MACE-MP-0 foundation model | Partly | Authors (first author et al.), title, arXiv:2401.00096. **Journal and DOI still `(to check)`**: the arXiv record has no journal reference or DOI | http://export.arxiv.org/api/query?id_list=2401.00096 | 2026-11-29 |
+| 7 | UMA models | Full | Title; NeurIPS 2025 proceedings (Adv. Neural Inf. Process. Syst. 38), pages 143528–143564, DOI. Authors shortened to first author et al. (18 listed in the record) | https://api.crossref.org/works/10.52202/085713-4310 | 2026-11-29 |
+| 8 | OMol25 dataset | Partly | Authors (first author et al.), title, arXiv:2505.08762. **Journal and DOI still `(to check)`** | http://export.arxiv.org/api/query?id_list=2505.08762 | 2026-11-29 |
+| 9 | eSEN | Partly | Authors (first author et al.), title, arXiv:2502.12147. **Journal and DOI still `(to check)`** | http://export.arxiv.org/api/query?id_list=2502.12147 | 2026-11-29 |
+| 10 | PySCF | Full | Title; J. Chem. Phys. 2020, 153, article 024109; DOI (authors shortened to Sun, Q. et al.) | https://api.crossref.org/works/10.1063/5.0006074 | 2026-11-29 |
+| 11 | GPU4PySCF | Partly | Both preprints named by the GPU4PySCF README (arXiv:2407.09700 and arXiv:2404.09452): authors, titles, 2024. **Journal and DOI still `(to check)`** | https://raw.githubusercontent.com/pyscf/gpu4pyscf/master/README.md ; http://export.arxiv.org/api/query?id_list=2407.09700,2404.09452 | 2026-11-29 |
+| 12 | M06-2X density functional | Full, year flagged | Title, authors, Theor. Chem. Acc. vol. 120, pages 215–241, DOI. **Year 2007 is the Crossref `issued` (online) date**; the volume is the 2008 issue. README shows the record's 2007; TJ to choose | https://api.crossref.org/works/10.1007/s00214-007-0310-x | 2026-11-29 |
+| 13 | 6-31G(d) and 6-31G(d,p) basis sets | Full | Three papers: Hehre 1972 (J. Chem. Phys. 56, 2257), Hariharan & Pople 1973 (Theor. Chim. Acta 28, 213), Francl et al. 1982 (J. Chem. Phys. 77, 3654); titles, authors, pages, DOIs | https://api.crossref.org/works/10.1063/1.1677527 ; .../10.1007/bf00533485 ; .../10.1063/1.444267 | 2026-11-29 |
+| 14 | def2 basis sets, ECPs and fitting bases | Full | Three papers: Weigend & Ahlrichs 2005 (PCCP 7, 3297); Andrae et al. 1990 (Theor. Chim. Acta 77, 123–141); Weigend 2006 (PCCP 8, 1057); DOIs | https://api.crossref.org/works/10.1039/b508541a ; .../10.1007/bf01114537 ; .../10.1039/b515623h | 2026-11-29 |
+| 15 | Density fitting (RI) | Full | Dunlap, Connolly & Sabin 1979 (J. Chem. Phys. 71, 3396–3402), DOI. Fitting basis points to the def2 entry (Weigend 2006) | https://api.crossref.org/works/10.1063/1.438728 | 2026-11-29 |
+| 16 | RDKit bond perception and covalent radii | **Still `(to check)`** | Not confirmed. The RDKit README (fetched) has only a Zenodo badge and no citation or DOI; no RDKit publication was found in the record or on the README. Left as is for TJ | https://raw.githubusercontent.com/rdkit/rdkit/master/README.md | 2026-11-29 |
+| 17 | SCF internal-stability analysis | Full | Seeger & Pople 1977 (J. Chem. Phys. 66, 3045–3050), title, authors, DOI | https://api.crossref.org/works/10.1063/1.434318 | 2026-11-29 |
+| 18 | ddCOSMO solvation | Full | Lipparini, Stamm, Cancès, Maday & Mennucci 2013 (J. Chem. Theory Comput. 9, 3637–3648), DOI | https://api.crossref.org/works/10.1021/ct400280b | 2026-11-29 |
+| 19 | C-PCM and IEF-PCM solvation | Full | Barone & Cossi 1998 (J. Phys. Chem. A 102, 1995–2001) for C-PCM; Cancès, Mennucci & Tomasi 1997 (J. Chem. Phys. 107, 3032–3041) for IEF-PCM; DOIs | https://api.crossref.org/works/10.1021/jp9716997 ; .../10.1063/1.474659 | 2026-11-29 |
+| 20 | Minnesota Solvent Descriptor Database | Partly | Authors (Winget, Dolney, Giesen, Cramer, Truhlar), title, version date July 9, 1999, updated June 6, 2010, read from the PDF. **DOI still `(to check)`**: the PDF gives no DOI | https://comp.chem.umn.edu/solvation/mnsddb.pdf | 2026-11-29 |
+| 21 | UFF force field | Full | Rappe et al. 1992 (J. Am. Chem. Soc. 114, 10024–10035), DOI | https://api.crossref.org/works/10.1021/ja00051a040 | 2026-11-29 |
+| 22 | MMFF94 force field | Full | Halgren 1996 (J. Comput. Chem. 17, 490–519), DOI | https://api.crossref.org/works/10.1002/(SICI)1096-987X(199604)17:5/6<490::AID-JCC1>3.0.CO;2-P | 2026-11-29 |
+| 23 | 3Dmol.js viewer | Full, year flagged | Rego & Koes (Bioinformatics 31, 1322–1324), DOI. **Year 2014 is the Crossref `issued` (online) date**; the volume is the 2015 issue. README shows the record's 2014; TJ to choose | https://api.crossref.org/works/10.1093/bioinformatics/btu829 | 2026-11-29 |
+| 24 | geomeTRIC and TRIC coordinates | Full | Wang & Song 2016 (J. Chem. Phys. 144, article 214108), DOI | https://api.crossref.org/works/10.1063/1.4952956 | 2026-11-29 |
+| 25 | Banerjee et al. 1985 (P-RFO) | Full | Authors (Banerjee, Adams, Simons, Shepard), title, J. Phys. Chem. 89, 52–57, DOI | https://api.crossref.org/works/10.1021/j100247a015 | 2026-11-29 |
+| 26 | Baker 1986 (P-RFO, mode following) | Full | Title, J. Comput. Chem. 7, 385–395, DOI | https://api.crossref.org/works/10.1002/jcc.540070402 | 2026-11-29 |
+| 27 | Bofill 1994 (Hessian update) | Full | Title, J. Comput. Chem. 15, 1–11, DOI | https://api.crossref.org/works/10.1002/jcc.540150102 | 2026-11-29 |
+| 28 | ETKDG and ETKDGv3 | Full | Riniker & Landrum 2015 (J. Chem. Inf. Model. 55, 2562–2574) and Wang et al. 2020 (60, 2044–2058); DOIs | https://api.crossref.org/works/10.1021/acs.jcim.5b00654 ; .../10.1021/acs.jcim.0c00025 | 2026-11-29 |
+| 29 | Horn 1987 (quaternion alignment) | Full | Title, J. Opt. Soc. Am. A 4, 629 (record page), DOI | https://api.crossref.org/works/10.1364/JOSAA.4.000629 | 2026-11-29 |
+| 30 | Kabsch superposition | Full | Title, Acta Crystallogr. A 32, 922–923, DOI | https://api.crossref.org/works/10.1107/S0567739476001873 | 2026-11-29 |
+| 31 | Grimme 2012 (quasi-RRHO) | Full | Title, Chem. Eur. J. 18, 9955–9964, DOI | https://api.crossref.org/works/10.1002/chem.201200497 | 2026-11-29 |
+| 32 | Eckart frame conditions | Full | Eckart 1935 (Phys. Rev. 47, 552–558), title, DOI | https://api.crossref.org/works/10.1103/PhysRev.47.552 | 2026-11-29 |
+| 33 | CODATA 2018 | Full | Tiesinga et al. (Rev. Mod. Phys. 93, article 025010), DOI | https://api.crossref.org/works/10.1103/RevModPhys.93.025010 | 2026-11-29 |
+| 34 | Kozuch & Shaik 2011 (energetic span) | Unchanged | Already complete. Crossref agrees on DOI, volume and pages. **Crossref `issued` is 2010-11-10 (online); README keeps the print year 2011** | https://api.crossref.org/works/10.1021/ar1000956 | 2026-11-29 |
+| 35 | Uhe, Kozuch & Shaik 2011 | Unchanged | Already complete. Crossref agrees on DOI, volume and pages. **Crossref `issued` is 2010-11-12 (online); README keeps the print year 2011** | https://api.crossref.org/works/10.1002/jcc.21669 | 2026-11-29 |
+| 36 | Kozuch & Martin 2011 | Unchanged | Already complete. Crossref agrees on DOI, volume and pages. **Crossref `issued` is 2011-04-27 (online); README keeps 2011** | https://api.crossref.org/works/10.1002/cphc.201100137 | 2026-11-29 |
+| 37 | Singh & Sunoj 2019 (cross-check) | Full | Volume 123, pages 6701–6710 (year and DOI were already present) | https://api.crossref.org/works/10.1021/acs.jpca.9b04284 | 2026-11-29 |
+| 38 | Liu et al. 2013 (test oracle) | Full | Pages 15642–15649 (authors, title, DOI already present and match) | https://api.crossref.org/works/10.1021/ja408437u | 2026-11-29 |
+| 39 | Paton et al. 2011 (test oracle) | Full | Pages 10366–10368 (authors, title, DOI already present and match) | https://api.crossref.org/works/10.1002/anie.201103998 | 2026-11-29 |
+| 40 | B3LYP functional | Full | Becke 1993 (J. Chem. Phys. 98, 5648–5652), Lee–Yang–Parr 1988 (Phys. Rev. B 37, 785–789), Stephens et al. 1994 (J. Phys. Chem. 98, 11623–11627); DOIs | https://api.crossref.org/works/10.1063/1.464913 ; .../10.1103/PhysRevB.37.785 ; .../10.1021/j100096a001 | 2026-11-29 |
+| 41 | ωB97M-V functional (with VV10) | Full | Mardirossian & Head-Gordon 2016 (J. Chem. Phys. 144, article 214110); Vydrov & Van Voorhis 2010 (J. Chem. Phys. 133, article 244103); DOIs | https://api.crossref.org/works/10.1063/1.4952647 ; .../10.1063/1.3521275 | 2026-11-29 |
+
+## For TJ: entries still marked
+
+1. **RDKit bond perception and covalent radii (row 16).** No publication or citation page for RDKit was found. The RDKit README has only a Zenodo badge.
+2. **MACE-MP-0, OMol25, eSEN (rows 6, 8, 9).** Each is an arXiv preprint with no journal reference on the arXiv record. Journal and DOI remain `(to check)`.
+3. **GPU4PySCF (row 11).** Both named preprints are confirmed. The journal and DOI remain `(to check)`.
+4. **Minnesota Solvent Descriptor Database (row 20).** Authors, title and dates are confirmed from the PDF. It has no DOI, so the DOI remains `(to check)`.
+
+## For TJ: year choices
+
+- Row 12 (M06-2X): the README shows 2007, the record's online date. The volume is the 2008 issue. Print year or online year?
+- Row 23 (3Dmol.js): the README shows 2014, the record's online date. The volume is the 2015 issue. Print year or online year?
+- Rows 34–36 (Kozuch/Uhe/Kozuch-Martin): the README keeps the print years 2011. Crossref's online dates are 2010 and 2011. Left as they were, since this change did not touch them.

@@ -519,92 +519,79 @@ what it is used for. A detail not yet confirmed from the repository or the paper
 
 #### Core model
 
-- Mustard, T. J. L.; Wender, P. A.; Cheong, P. H.-Y. Title (to check). *ACS Catal.* **2015**, *5*,
+- Mustard, T. J. L.; Wender, P. A.; Cheong, P. H.-Y. Catalytic Efficiency Is a Function of How Rhodium(I) (5 + 2) Catalysts Accommodate a Conserved Substrate Transition State Geometry: Induced Fit Model for Explaining Transition Metal Catalysis. *ACS Catal.* **2015**, *5*,
   1758–1763. DOI: [`10.1021/cs501828e`](https://doi.org/10.1021/cs501828e). Used for: the
   conserved-core transition-state model the mapper builds on.
 
 #### Methods and engines
 
-- GFN2-xTB. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the default
+- GFN2-xTB. Bannwarth, C.; Ehlert, S.; Grimme, S. GFN2-xTB—An Accurate and Broadly Parametrized Self-Consistent Tight-Binding Quantum Chemical Method with Multipole Electrostatics and Density-Dependent Dispersion Contributions. *J. Chem. Theory Comput.* **2019**, *15*, 1652–1671. DOI: [`10.1021/acs.jctc.8b01176`](https://doi.org/10.1021/acs.jctc.8b01176). Used for: the default
   tight-binding method of the `xtb_subprocess` engine, its recipes and its fixtures.
-- xtb program package (its version banner names S. Grimme). Authors, title, journal, year,
-  volume, pages and DOI (to check). Used for: the xtb 6.8.0 binary the engine runs.
-- ALPB implicit solvation. Authors, title, journal, year, volume, pages and DOI (to check). Used
+- xtb program package (its version banner names S. Grimme). Katbashev, A.; Stahn, M.; Rose, T.; Alizadeh, V.; Friede, M.; Plett, C.; Steinbach, P.; Ehlert, S. Overview on Building Blocks and Applications of Efficient and Robust Extended Tight Binding. *J. Phys. Chem. A* **2025**, *129*, 2667–2682. DOI: [`10.1021/acs.jpca.4c08263`](https://doi.org/10.1021/acs.jpca.4c08263). Used for: the xtb 6.8.0 binary the engine runs.
+- ALPB implicit solvation. Ehlert, S.; Stahn, M.; Spicher, S.; Grimme, S. Robust and Efficient Implicit Solvation Model for Fast Semiempirical Methods. *J. Chem. Theory Comput.* **2021**, *17*, 4250–4261. DOI: [`10.1021/acs.jctc.1c00471`](https://doi.org/10.1021/acs.jctc.1c00471). Used
   for: solvation in the `xtb_subprocess` engine.
-- MACE architecture. Authors, title, journal, year, volume, pages and DOI (to check). Used for:
+- MACE architecture. Batatia, I.; Kovacs, D. P.; Simm, G.; Ortner, C.; Csanyi, G. MACE: Higher Order Equivariant Message Passing Neural Networks for Fast and Accurate Force Fields. *Adv. Neural Inf. Process. Syst.* **2022**, *35*, 11423–11436. DOI: [`10.52202/068431-0830`](https://doi.org/10.52202/068431-0830). Used for:
   the model code behind the `mace` engine.
-- MACE-MP-0 foundation model. Authors, title, journal, year, volume, pages and DOI (to check).
+- MACE-MP-0 foundation model. Batatia, I. et al. A foundation model for atomistic materials chemistry. arXiv:2401.00096 (arXiv record; no journal reference). Journal and DOI (to check).
   Used for: the pinned medium model of the `mace` engine.
-- UMA models. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the `uma-s-1p2p1` model of the `uma_direct` engine.
-- OMol25 dataset. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the
+- UMA models. Wood, B. et al. UMA: A Family of Universal Models for Atoms. *Adv. Neural Inf. Process. Syst.* **2025**, *38*, 143528–143564. DOI: [`10.52202/085713-4310`](https://doi.org/10.52202/085713-4310). Used for: the `uma-s-1p2p1` model of the `uma_direct` engine.
+- OMol25 dataset. Levine, D. S. et al. The Open Molecules 2025 (OMol25) Dataset, Evaluations, and Models. arXiv:2505.08762 (arXiv record; no journal reference). Journal and DOI (to check). Used for: the
   `omol` task of the UMA engine and the training data of the eSEN OMol25 model.
-- eSEN. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the
+- eSEN. Fu, X. et al. Learning Smooth and Expressive Interatomic Potentials for Physical Property Prediction. arXiv:2502.12147 (arXiv record; no journal reference). Journal and DOI (to check). Used for: the
   `esen_omol25` engine's model architecture.
-- PySCF. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the CPU DFT and
+- PySCF. Sun, Q. et al. Recent developments in the PySCF program package. *J. Chem. Phys.* **2020**, *153*, 024109. DOI: [`10.1063/5.0006074`](https://doi.org/10.1063/5.0006074). Used for: the CPU DFT and
   Hartree–Fock backend of the `pyscf_gpu_cpu` engine.
-- GPU4PySCF. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the CUDA
+- GPU4PySCF. Li, R.; Sun, Q.; Zhang, X.; Chan, G. K.-L. Introducing GPU-acceleration into the Python-based Simulations of Chemistry Framework. arXiv:2407.09700 (2024); Wu, X. et al. Enhancing GPU-acceleration in the Python-based Simulations of Chemistry Framework. arXiv:2404.09452 (2024). Both are listed in the GPU4PySCF README. Journal and DOI (to check). Used for: the CUDA
   backend of the `pyscf_gpu_cpu` engine.
-- M06-2X density functional. Authors, title, journal, year, volume, pages and DOI (to check). Used
+- M06-2X density functional. Zhao, Y.; Truhlar, D. G. The M06 suite of density functionals for main group thermochemistry, thermochemical kinetics, noncovalent interactions, excited states, and transition elements: two new functionals and systematic testing of four M06-class functionals and 12 other functionals. *Theor. Chem. Acc.* **2007**, *120*, 215–241. DOI: [`10.1007/s00214-007-0310-x`](https://doi.org/10.1007/s00214-007-0310-x). Used
   for: the level of theory of the literature transition-state structures and the PySCF check of
   them.
-- 6-31G(d) and 6-31G(d,p) basis sets. Authors, titles, journals, years, volumes, pages and DOIs
-  (to check). Used for: the literature reference level and the B3LYP reference geometries.
-- def2 basis sets, effective core potentials and fitting bases. Authors, titles, journals, years,
-  volumes, pages and DOIs (to check). Used for: the engine's def2 ECP rule and density fitting,
+- 6-31G(d) and 6-31G(d,p) basis sets. Hehre, W. J.; Ditchfield, R.; Pople, J. A. Self-Consistent Molecular Orbital Methods. XII. Further Extensions of Gaussian-Type Basis Sets for Use in Molecular Orbital Studies of Organic Molecules. *J. Chem. Phys.* **1972**, *56*, 2257–2261. DOI: [`10.1063/1.1677527`](https://doi.org/10.1063/1.1677527); Hariharan, P. C.; Pople, J. A. The Influence of Polarization Functions on Molecular Orbital Hydrogenation Energies. *Theor. Chim. Acta* **1973**, *28*, 213–222. DOI: [`10.1007/bf00533485`](https://doi.org/10.1007/bf00533485); Francl, M. M.; Pietro, W. J.; Hehre, W. J.; Binkley, J. S.; Gordon, M. S.; DeFrees, D. J. Self-Consistent Molecular Orbital Methods. XXIII. A Polarization-Type Basis Set for Second-Row Elements. *J. Chem. Phys.* **1982**, *77*, 3654–3665. DOI: [`10.1063/1.444267`](https://doi.org/10.1063/1.444267). Used for: the literature reference level and the B3LYP reference geometries.
+- def2 basis sets, effective core potentials and fitting bases. Weigend, F.; Ahlrichs, R. Balanced Basis Sets of Split Valence, Triple Zeta Valence and Quadruple Zeta Valence Quality for H to Rn: Design and Assessment of Accuracy. *Phys. Chem. Chem. Phys.* **2005**, *7*, 3297. DOI: [`10.1039/b508541a`](https://doi.org/10.1039/b508541a); Andrae, D.; Häußermann, U.; Dolg, M.; Stoll, H.; Preuß, H. Energy-Adjusted ab Initio Pseudopotentials for the Second and Third Row Transition Elements. *Theor. Chim. Acta* **1990**, *77*, 123–141. DOI: [`10.1007/bf01114537`](https://doi.org/10.1007/bf01114537); Weigend, F. Accurate Coulomb-Fitting Basis Sets for H to Rn. *Phys. Chem. Chem. Phys.* **2006**, *8*, 1057. DOI: [`10.1039/b515623h`](https://doi.org/10.1039/b515623h). Used for: the engine's def2 ECP rule and density fitting,
   and the ωB97M-V/def2-TZVPD reference single points.
-- Density fitting (resolution of the identity). Authors, titles, journals, years, volumes, pages
-  and DOIs (to check). Used for: the approximation in the energies of the PySCF engine, on by
+- Density fitting (resolution of the identity). Dunlap, B. I.; Connolly, J. W. D.; Sabin, J. R. On Some Approximations in Applications of Xα Theory. *J. Chem. Phys.* **1979**, *71*, 3396–3402. DOI: [`10.1063/1.438728`](https://doi.org/10.1063/1.438728). The fitting basis is the def2 entry's Weigend (2006) basis. Used for: the approximation in the energies of the PySCF engine, on by
   default (`density_fit`, with a keyed auxiliary basis).
 - RDKit bond perception (`DetermineBonds`, `DetermineConnectivity`) and RDKit covalent radii.
   Authors, titles, journals, years, volumes, pages and DOIs (to check). Used for: bond perception
   in the mapper, conformer search, transition-state sampling and engines, and the covalent radii
   (× 1.3) of the graft close-contact rule and the `seed_clash` gate.
-- SCF internal-stability analysis. Authors, title, journal, year, volume, pages and DOI
-  (to check). Used for: the mandatory stability gate of the PySCF engine after SCF convergence.
-- ddCOSMO solvation. Authors, title, journal, year, volume, pages and DOI (to check). Used for:
+- SCF internal-stability analysis. Seeger, R.; Pople, J. A. Self-Consistent Molecular Orbital Methods. XVIII. Constraints and Stability in Hartree–Fock Theory. *J. Chem. Phys.* **1977**, *66*, 3045–3050. DOI: [`10.1063/1.434318`](https://doi.org/10.1063/1.434318). Used for: the mandatory stability gate of the PySCF engine after SCF convergence.
+- ddCOSMO solvation. Lipparini, F.; Stamm, B.; Cancès, E.; Maday, Y.; Mennucci, B. Fast Domain Decomposition Algorithm for Continuum Solvation Models: Energy and First Derivatives. *J. Chem. Theory Comput.* **2013**, *9*, 3637–3648. DOI: [`10.1021/ct400280b`](https://doi.org/10.1021/ct400280b). Used for:
   implicit solvation in the PySCF engine.
-- C-PCM and IEF-PCM solvation. Authors, titles, journals, years, volumes, pages and DOIs
-  (to check). Used for: implicit solvation in the PySCF engine.
+- C-PCM and IEF-PCM solvation. Barone, V.; Cossi, M. Quantum Calculation of Molecular Energies and Energy Gradients in Solution by a Conductor Solvent Model. *J. Phys. Chem. A* **1998**, *102*, 1995–2001. DOI: [`10.1021/jp9716997`](https://doi.org/10.1021/jp9716997) (C-PCM); Cancès, E.; Mennucci, B.; Tomasi, J. A New Integral Equation Formalism for the Polarizable Continuum Model: Theoretical Background and Applications to Isotropic and Anisotropic Dielectrics. *J. Chem. Phys.* **1997**, *107*, 3032–3041. DOI: [`10.1063/1.474659`](https://doi.org/10.1063/1.474659) (IEF-PCM). Used for: implicit solvation in the PySCF engine.
 - Minnesota Solvent Descriptor Database, <https://comp.chem.umn.edu/solvation/mnsddb.pdf>.
-  Authors, title, year and DOI (to check). Used for: the solvent dielectric constants of the PySCF
+  Winget, P.; Dolney, D. M.; Giesen, D. J.; Cramer, C. J.; Truhlar, D. G. Version date July 9, 1999; updated June 6, 2010 (the PDF's own dates). DOI (to check). Used for: the solvent dielectric constants of the PySCF
   engine.
-- UFF force field. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the
+- UFF force field. Rappe, A. K.; Casewit, C. J.; Colwell, K. S.; Goddard, W. A.; Skiff, W. M. UFF, a full periodic table force field for molecular mechanics and molecular dynamics simulations. *J. Am. Chem. Soc.* **1992**, *114*, 10024–10035. DOI: [`10.1021/ja00051a040`](https://doi.org/10.1021/ja00051a040). Used for: the
   `rdkit_ff` engine.
-- MMFF94 force field. Authors, title, journal, year, volume, pages and DOI (to check). Used for:
+- MMFF94 force field. Halgren, T. A. Merck Molecular Force Field. I. Basis, Form, Scope, Parameterization, and Performance of MMFF94. *J. Comput. Chem.* **1996**, *17*, 490–519. DOI: [`10.1002/(SICI)1096-987X(199604)17:5/6<490::AID-JCC1>3.0.CO;2-P`](https://doi.org/10.1002/%28SICI%291096-987X%28199604%2917%3A5%2F6%3C490%3A%3AAID-JCC1%3E3.0.CO%3B2-P). Used for:
   the `rdkit_ff` engine.
-- 3Dmol.js viewer. Authors, title, journal, year, volume, pages and DOI (to check). Used for: the
+- 3Dmol.js viewer. Rego, N.; Koes, D. 3Dmol.js: molecular visualization with WebGL. *Bioinformatics* **2014**, *31*, 1322–1324. DOI: [`10.1093/bioinformatics/btu829`](https://doi.org/10.1093/bioinformatics/btu829). Used for: the
   molecular views of the offline review bundle.
 
 #### Optimisation and transition-state search
 
-- geomeTRIC and its TRIC coordinates. Authors, title, journal, year, volume, pages and DOI
-  (to check). Used for: ground-state optimisation, constrained
+- geomeTRIC and its TRIC coordinates. Wang, L.-P.; Song, C. Geometry optimization made simple with translation and rotation coordinates. *J. Chem. Phys.* **2016**, *144*, 214108. DOI: [`10.1063/1.4952956`](https://doi.org/10.1063/1.4952956). Used for: ground-state optimisation, constrained
   pre-relaxation and the transition-state cross-check.
-- Banerjee, Adams, Simons and Shepard (initials to check). Title (to check). *J. Phys. Chem.*
-  **1985**, *89*, 52. Pages after 52 and DOI (to check). Used for: the partitioned rational-function
+- Banerjee, A.; Adams, N.; Simons, J.; Shepard, R. Search for stationary points on surfaces. *J. Phys. Chem.*
+  **1985**, *89*, 52–57. DOI: [`10.1021/j100247a015`](https://doi.org/10.1021/j100247a015). Used for: the partitioned rational-function
   optimisation of the P-RFO transition-state search.
-- Baker (initials to check). Title (to check). *J. Comput. Chem.* **1986**, *7*, 385. Pages after
-  385 and DOI (to check). Used for: the P-RFO step and mode following.
-- Bofill (initials to check). Title (to check). *J. Comput. Chem.* **1994**, *15*, 1. Pages after
-  1 and DOI (to check). Used for: the Hessian update between exact refreshes.
+- Baker, J. An algorithm for the location of transition states. *J. Comput. Chem.* **1986**, *7*, 385–395. DOI: [`10.1002/jcc.540070402`](https://doi.org/10.1002/jcc.540070402). Used for: the P-RFO step and mode following.
+- Bofill, J. M. Updated Hessian matrix and the restricted step method for locating transition structures. *J. Comput. Chem.* **1994**, *15*, 1–11. DOI: [`10.1002/jcc.540150102`](https://doi.org/10.1002/jcc.540150102). Used for: the Hessian update between exact refreshes.
 
 #### Conformers and alignment
 
-- ETKDG and ETKDGv3 conformer embedding. Authors, titles, journals, years, volumes, pages and DOIs
-  (to check). Used for: conformer search and transition-state sampling through RDKit.
-- Horn, B. K. P. Title (to check). *J. Opt. Soc. Am. A* **1987**, *4*, 629. Pages after
-  629 and DOI (to check). Used for: the quaternion superposition of the conserved-core mapper.
-- Kabsch superposition. Authors, title, journal, year, volume, pages and DOI (to check). Used for:
+- ETKDG and ETKDGv3 conformer embedding. Riniker, S.; Landrum, G. A. Better Informed Distance Geometry: Using What We Know To Improve Conformation Generation. *J. Chem. Inf. Model.* **2015**, *55*, 2562–2574. DOI: [`10.1021/acs.jcim.5b00654`](https://doi.org/10.1021/acs.jcim.5b00654) (ETKDG); Wang, S.; Witek, J.; Landrum, G. A.; Riniker, S. Improving Conformer Generation for Small Rings and Macrocycles Based on Distance Geometry and Experimental Torsional-Angle Preferences. *J. Chem. Inf. Model.* **2020**, *60*, 2044–2058. DOI: [`10.1021/acs.jcim.0c00025`](https://doi.org/10.1021/acs.jcim.0c00025) (ETKDGv3). Used for: conformer search and transition-state sampling through RDKit.
+- Horn, B. K. P. Closed-form solution of absolute orientation using unit quaternions. *J. Opt. Soc. Am. A* **1987**, *4*, 629. DOI: [`10.1364/josaa.4.000629`](https://doi.org/10.1364/josaa.4.000629). Used for: the quaternion superposition of the conserved-core mapper.
+- Kabsch superposition. Kabsch, W. A solution for the best rotation to relate two sets of vectors. *Acta Crystallogr. A* **1976**, *32*, 922–923. DOI: [`10.1107/s0567739476001873`](https://doi.org/10.1107/s0567739476001873). Used for:
   RMSD fits in conformer deduplication and transition-state sampling.
 
 #### Thermochemistry
 
-- Grimme (initials to check). Title (to check). *Chem. Eur. J.* **2012**, *18*, 9955. Pages after
-  9955 and DOI (to check). Used for: the quasi-RRHO vibrational entropy.
-- Eckart frame conditions. Authors, title, journal, year, volume, pages and DOI (to check). Used
+- Grimme, S. Supramolecular binding thermodynamics by dispersion-corrected density functional theory. *Chem. Eur. J.* **2012**, *18*, 9955–9964. DOI: [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497). Used for: the quasi-RRHO vibrational entropy.
+- Eckart frame conditions. Eckart, C. Some studies concerning rotating axes and polyatomic molecules. *Phys. Rev.* **1935**, *47*, 552–558. DOI: [`10.1103/physrev.47.552`](https://doi.org/10.1103/physrev.47.552). Used
   for: projecting rigid motions out of the vibrational analysis.
-- CODATA 2018 recommended physical constants. Authors, title, journal, year, volume, pages and DOI
-  (to check). Used for: the unit conversions and constants of the engines and thermochemistry.
+- CODATA 2018 recommended physical constants. Tiesinga, E.; Mohr, P. J.; Newell, D. B.; Taylor, B. N. CODATA recommended values of the fundamental physical constants: 2018. *Rev. Mod. Phys.* **2021**, *93*, 025010. DOI: [`10.1103/revmodphys.93.025010`](https://doi.org/10.1103/revmodphys.93.025010). Used for: the unit conversions and constants of the engines and thermochemistry.
 
 #### Energetic span model
 
@@ -622,7 +609,7 @@ Basis of the v0.8.0 energetic span analyzer, which is in development.
   [`10.1002/cphc.201100137`](https://doi.org/10.1002/cphc.201100137). Used for: the three-step
   energetic span expression.
 - Singh, S.; Sunoj, R. B. Mechanism and Origin of Enantioselectivity in Nickel Catalyzed
-  Alkyl-Alkyl Suzuki Coupling Reaction. *J. Phys. Chem. A* **2019**, volume and pages (to check).
+  Alkyl-Alkyl Suzuki Coupling Reaction. *J. Phys. Chem. A* **2019**, *123*, 6701–6710.
   DOI: [`10.1021/acs.jpca.9b04284`](https://doi.org/10.1021/acs.jpca.9b04284). Used for: an energetic
   span cross-check.
 
@@ -630,18 +617,16 @@ Basis of the v0.8.0 energetic span analyzer, which is in development.
 
 - Liu, F.; Paton, R. S.; Kim, S.; Liang, Y.; Houk, K. N. Diels-Alder Reactivities of Strained and
   Unstrained Cycloalkenes with Normal and Inverse-Electron-Demand Dienes: Activation Barriers and
-  Distortion/Interaction Analysis. *J. Am. Chem. Soc.* **2013**, *135*, 15642. Pages after 15642
-  (to check). DOI: [`10.1021/ja408437u`](https://doi.org/10.1021/ja408437u). Used for: the Tier 1
+  Distortion/Interaction Analysis. *J. Am. Chem. Soc.* **2013**, *135*, 15642–15649. DOI: [`10.1021/ja408437u`](https://doi.org/10.1021/ja408437u). Used for: the Tier 1
   to 4 Diels–Alder structures, energies and barrier references.
 - Paton, R. S.; Kim, S.; Ross, A. G.; Danishefsky, S. J.; Houk, K. N. Experimental Diels–Alder
   Reactivities of Cycloalkenones and Cyclic Dienes Explained through Transition-State Distortion
-  Energies. *Angew. Chem. Int. Ed.* **2011**, *50*, 10366. Pages after 10366 (to check). DOI:
+  Energies. *Angew. Chem. Int. Ed.* **2011**, *50*, 10366–10368. DOI:
   [`10.1002/anie.201103998`](https://doi.org/10.1002/anie.201103998). Used for: the cyclobutenone
   structures and the N4 transition-state reference.
-- B3LYP functional. Authors, titles, journals, years, volumes, pages and DOIs (to check). Used for:
+- B3LYP functional. Becke, A. D. Density-functional thermochemistry. III. The role of exact exchange. *J. Chem. Phys.* **1993**, *98*, 5648–5652. DOI: [`10.1063/1.464913`](https://doi.org/10.1063/1.464913); Lee, C.; Yang, W.; Parr, R. G. Development of the Colle-Salvetti correlation-energy formula into a functional of the electron density. *Phys. Rev. B* **1988**, *37*, 785–789. DOI: [`10.1103/physrevb.37.785`](https://doi.org/10.1103/physrevb.37.785); Stephens, P. J.; Devlin, F. J.; Chabalowski, C. F.; Frisch, M. J. Ab initio calculation of vibrational absorption and circular dichroism spectra using density functional force fields. *J. Phys. Chem.* **1994**, *98*, 11623–11627. DOI: [`10.1021/j100096a001`](https://doi.org/10.1021/j100096a001). Used for:
   the geometries and thermal corrections of the v0.3.0 reference values.
-- ωB97M-V functional (with VV10 nonlocal correlation). Authors, titles, journals, years, volumes,
-  pages and DOIs (to check). Used for: the gating single points of the v0.3.0 reference values.
+- ωB97M-V functional (with VV10 nonlocal correlation). Mardirossian, N.; Head-Gordon, M. ωB97M-V: A combinatorially optimized, range-separated hybrid, meta-GGA density functional with VV10 nonlocal correlation. *J. Chem. Phys.* **2016**, *144*, 214110. DOI: [`10.1063/1.4952647`](https://doi.org/10.1063/1.4952647); Vydrov, O. A.; Van Voorhis, T. Nonlocal van der Waals density functional: The simpler the better. *J. Chem. Phys.* **2010**, *133*, 244103. DOI: [`10.1063/1.3521275`](https://doi.org/10.1063/1.3521275). Used for: the gating single points of the v0.3.0 reference values.
 
 ## 📄 License
 
