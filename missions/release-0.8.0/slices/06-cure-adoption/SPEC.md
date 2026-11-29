@@ -10,7 +10,7 @@ intent: "Make the geomeTRIC worker the default, map stalls and worker deaths ont
 depends_on: [OPR.0.8.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_selectivity
 parent: null
 hacf_touches: [src/eta_rxncat/optimize/geometric_impl.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/_deadline.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/species.py, "tests/unit/orchestrator/**", "tests/unit/optimize/**", CHANGELOG.md, spec/compiled/architecture.yml, tests/e2e/t4_flexible.py, tests/e2e/test_t4_flexible_helpers.py, tests/e2e/test_t4_flexible.py]
@@ -155,7 +155,7 @@ exists, it adds one and states it.
 - [x] Tests (fake stalling child, old-row replay, cap counting, R41 cases); rewrite or remove the
   deadline tests with reasons.
 - [x] CHANGELOG `[Unreleased]` R56 entry; the provenance test.
-- [ ] Required checks; Tier X run (host check as its own call first); commit; updater once.
+- [x] Required checks; Tier X run (host check as its own call first); commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
