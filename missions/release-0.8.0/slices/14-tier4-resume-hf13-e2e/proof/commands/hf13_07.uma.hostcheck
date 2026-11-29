@@ -1,0 +1,39 @@
+2026-11-29T22:41:17Z
+== free -g
+               total        used        free      shared  buff/cache   available
+Mem:              30          15           7           0           8          14
+Swap:             26          14          11
+== MemAvailable kB
+MemAvailable:   15628996 kB
+== nvidia-smi
+0 %, 2066 MiB
+4106, /usr/libexec/gnome-remote-desktop-daemon, 130 MiB
+5895, /usr/bin/ptyxis, 69 MiB
+463244, handy, 747 MiB
+2956539, /usr/bin/nautilus, 35 MiB
+1713416, /opt/google/chrome/chrome --type=gpu-process --gpu-recent-crash-count=0 --ozone-platform=wayland --render-node-override=/dev/dri/renderD128 --crashpad-
+1766132, /usr/bin/loupe, 54 MiB
+== heavy processes (any user/rig; nice<10 and >=100% CPU or >=2 GiB RSS)
+
+== all processes >=100% CPU or >=2 GiB RSS, any nice
+== excluded: this check's own ps
+2876910 tjmusta+   0  0.0  5732       00:00 ps              ps -eo pid,user,ni,pcpu,rss,etime,comm,args --sort=-pcpu
+== eta E2E/pytest/xtb
+
+== other rigs (metis, hakf, HACF)
+2874218 tjmusta+   0  9.8 380644      00:30 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+2653781 tjmusta+   0  1.0 365048      30:16 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+ 899235 tjmusta+   0  0.8 408076 2-03:20:27 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+2852555 tjmusta+   0  0.6 343524      10:10 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+ 442351 tjmusta+   0  0.6 318728   02:36:42 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+ 634531 tjmusta+   0  0.6 326652   04:42:40 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+ 804481 tjmusta+   0  0.4 289948 2-03:45:54 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+2628989 tjmusta+   0  0.4 316924 3-03:44:42 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+ 895429 tjmusta+   0  0.4 306396 2-03:21:00 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+2718178 tjmusta+   0  0.3 307900 1-23:56:43 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+2715736 tjmusta+   0  0.3 285332 1-23:56:51 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+ 641269 tjmusta+   0  0.2 290212   04:42:01 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+2720945 tjmusta+   0  0.2 273032 1-23:56:35 claude          /home/tjmustard/.local/bin/claude --dangerously-skip-permissions --settings {"skipDangerousModePermissionPrompt":true,"permissions":{"allow":["Read(//home/tjmus
+NOTE: lead ruling for PM3/PM4 DFT commands: read /home/tjmustard/.hacf/eta-rxncat-hacf/evidence/v080-resolve/LEAD-RULING-PM34.md (6G memory-capped scope, floor 8)
+verdict: avail=14G gpu=0% gpu_apps=0 heavy=0 eta=0 floor=12G
+HOST FREE

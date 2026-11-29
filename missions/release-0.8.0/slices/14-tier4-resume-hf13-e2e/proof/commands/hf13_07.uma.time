@@ -1,0 +1,23 @@
+	Command being timed: ".venv-accept-uma/bin/python -B -X faulthandler -m pytest tests/e2e/test_v080_tier4_hf13.py::test_hf13_unit[07] -m e2e -p no:cacheprovider -s"
+	User time (seconds): 382.86
+	System time (seconds): 8.30
+	Percent of CPU this job got: 354%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:50.30
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 6941272
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 6
+	Minor (reclaiming a frame) page faults: 4527326
+	Voluntary context switches: 13548
+	Involuntary context switches: 21374
+	Swaps: 0
+	File system inputs: 312
+	File system outputs: 20360
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

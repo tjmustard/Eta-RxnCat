@@ -165,13 +165,13 @@ a shared host, measured per unit with the stop rule.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index.
-- [ ] `tests/e2e/test_v080_tier4.py` (and helpers) with the comparisons; offline dry checks.
-- [ ] Tier 4 GFN2 runs (per unit: host check, run, commit).
-- [ ] Kill-and-resume GFN2.
-- [ ] Tier 4 UMA runs.
-- [ ] HF-13 × 13.
-- [ ] Report; candidates-only commit; code commit; updater once.
+- [x] Index.
+- [x] `tests/e2e/test_v080_tier4.py` (and helpers) with the comparisons; offline dry checks.
+- [x] Tier 4 GFN2 runs (per unit: host check, run, commit).
+- [x] Kill-and-resume GFN2.
+- [x] Tier 4 UMA runs.
+- [x] HF-13 × 13.
+- [x] Report; candidates-only commit; code commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 

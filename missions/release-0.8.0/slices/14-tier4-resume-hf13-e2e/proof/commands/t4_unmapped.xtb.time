@@ -1,0 +1,23 @@
+	Command being timed: ".venv-accept-uma/bin/python -B -m pytest tests/e2e/test_v080_tier4.py::test_t4_unmapped[xtb] -m e2e -p no:cacheprovider -s"
+	User time (seconds): 480.20
+	System time (seconds): 37.23
+	Percent of CPU this job got: 312%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:45.55
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 176872
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2
+	Minor (reclaiming a frame) page faults: 14936370
+	Voluntary context switches: 410650
+	Involuntary context switches: 270014
+	Swaps: 0
+	File system inputs: 29416
+	File system outputs: 393576
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
