@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/10-execute.md - guard CLEAR: builder evidence only: C=40, every kill resumed to the byte-equal projection with no orphan; added level adds only single_point rows; full pytest 3507 passed; ruff, format oracle, mypy exit 0
+- proof/10-qa.md - qa PASS: audit rerun: C=40, every kill resumed byte-equal (5397c72d), no orphan, lock free; refusal 0.0008 s; added level only single_point rows; pytest 3507 exit 0
 
 ## Residue / caveats
 
