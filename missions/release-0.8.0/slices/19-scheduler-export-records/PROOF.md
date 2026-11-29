@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/19-execute.md - guard CLEAR: builder evidence only: ts/species units and stalls filled on toy runs, all-hit equality; full pytest 3468 passed; ruff, format oracle, mypy exit 0
+- proof/19-qa.md - qa PASS: audit PASS: units/stalls per SPEC, v0.7.0-equal on candidate nodes; pytest 3468 passed, Tier X 6 passed; ruff/format/mypy exit 0
 
 ## Residue / caveats
 

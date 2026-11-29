@@ -2,7 +2,7 @@
 id: OPR.0.8.0.19
 slice: 19-scheduler-export-records
 mission: release-0.8.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
@@ -10,7 +10,7 @@ intent: "Make SchedulerRun carry the per-node review data the RunData exporter n
 depends_on: [OPR.0.8.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/core/__init__.py, "tests/unit/core/test_run_plan_models*.py", src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/species.py, "tests/unit/orchestrator/test_scheduler*.py", "tests/unit/orchestrator/test_species*.py", spec/compiled/architecture.yml]
