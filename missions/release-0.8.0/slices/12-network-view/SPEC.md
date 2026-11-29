@@ -98,6 +98,51 @@ Context the builder needs:
       `export_run_data` path is unchanged (its byte tests stay green).
     - Test: a plan whose TS has units at `high` and `extra` with one identity shows the gap on
       `high`'s run only.
+- **Two rulings from this slice's BLOCKED report (mission R66, replan 14).**
+  - **Cycle state order is a RunData key.** `CycleResult` (`run_data.py:709`) has no ordered
+    state list. Order survives only as dict insertion order, and canonical JSON sorts it away
+    (`sort_keys=True`): in memory `[I1, T1, I0, T0]`, from bytes `[I0, I1, T0, T1]`.
+    - Add the optional key `state_keys: list[Name] | None = None` to `CycleResult`: the cycle's
+      states in plan order, one unique key each, by the rule `g_rel_kcal_mol_by_state` already
+      uses (`orchestrator/energetic_span.py:90` `_state_keys`: the node id, with `@<position>` on
+      a repeat). Reuse that rule; do not write a second copy that can drift.
+    - `export_scheduler_run` fills it for every cycle from the matching `plan.cycles` spec, on a
+      refused analysis too: the plan always has the states (`CycleSpec.states` has at least 2),
+      even when `g_rel` is empty (`composition_mismatch`, `missing_state`).
+    - Validator, applied only when the key is present: the keys are unique, and every key of
+      `g_rel_kcal_mol_by_state` and `x_tof_by_state` is in `state_keys`.
+    - The schema is regenerated and `schema_version` stays 1. This is an additive optional key
+      (ADR-0049), and the v0.7.x readers ignore it. The `export_run_data` v0.7.0 path never sets it.
+    - **Layout and table.** The ring and the static table's "states" column use `state_keys` order.
+      A state without a `g_rel` shows `—`, and a refused cycle shows its `refused_reason`. When
+      `state_keys` is absent (an older document), the table lists the `g_rel` keys as stored, and
+      `networkView` draws no ring and lays the cycle's nodes out by tier. It never infers order
+      from edges or sorted keys.
+    - Tests:
+      - a round trip through canonical bytes keeps `[I1, T1, I0, T0]` (the builder's repro);
+      - a repeated node gives `X@<position>`;
+      - a refused cycle still has `state_keys`;
+      - the validator rejects a `g_rel` key outside `state_keys`;
+      - a document without the key loads and renders the table without a ring.
+  - **Cytoscape is bundled only with a network.** `tests/e2e/review_v070.py` (`VENDORED`, `:50`;
+    its sink scan near `:604-628`) knows only 3Dmol. Bundling Cytoscape always would fail its
+    network gate and manifest count (2 e2e failures) and change every past bundle's file set.
+    - `write_review_bundle` copies `cytoscape.min.js` and `LICENSE-cytoscape.txt` into `assets/`,
+      and `_index_html` adds the Cytoscape `<script>` tag (before `eta-view.js`), **only when
+      `run_data.network` is present**. The static network and cycle tables appear only with
+      `network` or `cycles`, respectively.
+    - A document without `network` (every v0.7.0 document) gets exactly the v0.7.0 file set (5
+      files plus `MANIFEST.sha256`) and an `index.html` byte-equal to the one at this slice's start
+      commit. `eta-view.js` itself changes (it gains `networkView`). It is read from the package, not
+      pinned, so the v0.7.0 harness gates still apply. A test asserts the file set and `index.html`
+      bytes for a v0.7.0 document.
+    - `networkView` with no `window.cytoscape` or no `runData.network` renders nothing and returns
+      an inert `{update, destroy}`.
+    - Inside the touches, update `tests/unit/review/test_bundle.py` `LAYOUT` (one layout with a
+      network, one without), and `test_bundle_scans.py` `PINNED_SHA256` (adding the two Cytoscape
+      hashes). Also update `IN_PINNED_ONLY`: `"Float32Array"` is in both libraries, so use a
+      3Dmol-only literal (e.g. `"GLViewer"`) for the 3Dmol check, and add a Cytoscape-only one.
+    - `tests/e2e/**` stays outside this slice. Slice 16's harness learns the two files.
 - **Ledger:** review (≤ 1700 after slice 01); scaffold if package data changes.
 - **Seat rules (every slice):**
   - Set `TMPDIR=/home/tjmustard/.cache/eta-rxncat-tmp` (never /tmp). Run every framework script with
@@ -147,6 +192,9 @@ proven"); the bundle's graphs are small.
 6. The default suite is green.
 7. The pruning code follows the gap against the threshold (the audit's repro reads "above"), and
    only energy-level candidates carry the ddG‡ gap (R65).
+8. `CycleResult.state_keys` carries the plan's state order through canonical bytes, and the ring
+   and table use it; without it, the table shows no ring. Cytoscape and its tag are bundled only
+   with a network, and a v0.7.0 document's file set and `index.html` are unchanged (R66).
 
 ## 3. Implementation Plan (Task List)
 
@@ -174,10 +222,13 @@ proven"); the bundle's graphs are small.
 - [ ] The required checks exit 0 (requirement 6).
 - [ ] The pruning-code repro test and the energy-level gap test, plus the schema drift test
   (requirement 7).
+- [ ] The `state_keys` round-trip, repeat, refusal, validator and fallback tests, plus the bundle
+  tests for both layouts, including a v0.7.0 document's unchanged file set and `index.html`
+  (requirement 8).
 
 ## Source material
 
-- Mission R17–R19, R40; ADR-0049; `~/.hacf/eta-rxncat-hacf/evidence/v080-resolve/pm5/`.
+- Mission R17–R19, R40, R65, R66; ADR-0049; `~/.hacf/eta-rxncat-hacf/evidence/v080-resolve/pm5/`.
 
 ## Intent visual
 
