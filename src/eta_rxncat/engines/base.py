@@ -45,6 +45,19 @@ class RawResult:
     recovery_steps: Sequence[str] = field(default_factory=tuple)
 
 
+@dataclass(frozen=True)
+class EngineKeying:
+    """What a stage key needs from an engine, without building it (v0.8.0, mission R59).
+
+    Attributes:
+        stage: The resolved stage a constructed engine holds as ``stage``.
+        identity: The identity a constructed engine holds as ``identity``.
+    """
+
+    stage: StageConfig
+    identity: EngineIdentity
+
+
 def _copy_matrix(rows: Sequence[Sequence[float]] | None) -> list[list[float]] | None:
     """Return a fresh list-of-lists copy of ``rows`` (never aliasing the engine's data)."""
     return None if rows is None else [[float(value) for value in row] for row in rows]
@@ -69,20 +82,38 @@ class Engine(abc.ABC):
             EngineInputError: ``stage.engine`` is not this engine's tag, an option is unknown,
                 mistyped or not allowed, or a runtime argument is unknown.
         """
-        if stage.engine != self.tag:
-            raise EngineInputError(
-                f"{type(self).__name__} runs engine {self.tag!r}, not {stage.engine!r}"
-            )
+        self._stage = self._base_stage(stage, runtime)
+
+    @classmethod
+    def _base_stage(cls, stage: StageConfig, runtime: Mapping[str, Any]) -> StageConfig:
+        """The checks and option resolution shared by ``__init__`` and ``keying``."""
+        if stage.engine != cls.tag:
+            raise EngineInputError(f"{cls.__name__} runs engine {cls.tag!r}, not {stage.engine!r}")
         if runtime:
             raise EngineInputError(
-                f"engine {self.tag!r}: unknown runtime argument(s) {sorted(runtime)}"
+                f"engine {cls.tag!r}: unknown runtime argument(s) {sorted(runtime)}"
             )
-        self._stage = resolved_stage(stage, self.OPTIONS, self.ENGINE_IMPL, self.normalise_stage)
+        return resolved_stage(stage, cls.OPTIONS, cls.ENGINE_IMPL, cls.normalise_stage)
 
     @classmethod
     def from_stage(cls, stage: StageConfig, **runtime: Any) -> Self:
         """Build the engine for ``stage``; runtime arguments go to the constructor only."""
         return cls(stage, **runtime)
+
+    @classmethod
+    def keying(cls, stage: StageConfig, **runtime: Any) -> EngineKeying:
+        """The resolved stage and identity of ``from_stage(stage, **runtime)``, without it.
+
+        Every concrete engine overrides this and never loads a model, imports ``torch`` or
+        ``cupy``, or touches the GPU. Checks that need the loaded model still run at
+        construction. There is no default that builds the engine.
+
+        Raises:
+            NotImplementedError: The engine has no ``keying``.
+            EngineInputError: As the constructor.
+            EngineUnavailableError: As the constructor, for files and versions.
+        """
+        raise NotImplementedError(f"engine class {cls.__name__} has no keying")
 
     @classmethod
     def normalise_stage(cls, stage: StageConfig) -> StageConfig:

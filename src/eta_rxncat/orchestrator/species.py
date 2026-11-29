@@ -14,9 +14,13 @@ always built from the stage without them. Keys use the *requested* optimizer opt
 ones ``OptimizationResult.options`` records.
 """
 
+import gc
+import sys
 import time
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -38,10 +42,12 @@ from eta_rxncat.conformers import (
 from eta_rxncat.core import (
     ConformerEnsemble,
     ConformerRecord,
+    EngineIdentity,
     MolecularState,
     OptimizationFrame,
     OptimizationResult,
     OptimizerIdentity,
+    PotentialResult,
     StageConfig,
     ThermoAnalysisOptions,
     ThermoConfig,
@@ -52,6 +58,7 @@ from eta_rxncat.engines import (
     ESENOMol25Engine,
     MACEEngine,
     PySCFEngine,
+    RawResult,
     RDKitFFEngine,
     ScfConvergenceError,
     UMADirectEngine,
@@ -96,6 +103,120 @@ PUSH_MAX_DISPLACEMENT_ANGSTROM = 0.1
 """Largest atomic displacement of the imaginary-mode push (R15)."""
 
 STAGE_KINDS = ("conformer_search", "geometry_opt", "frequency", "single_point")
+
+
+EngineProvider = Callable[[StageConfig, Mapping[str, Any]], Engine]
+"""What ``build_engine`` calls inside a scope: (stage, runtime) -> engine."""
+
+
+class LazyEngine(Engine):
+    """An engine that answers ``stage``/``identity`` from ``keying`` and builds on first use.
+
+    ``evaluate`` (a cache miss) and any other attribute access construct the wrapped engine.
+    """
+
+    def __init__(
+        self, engine_class: type[Engine], stage: StageConfig, runtime: Mapping[str, Any]
+    ) -> None:
+        """Key ``stage`` with ``engine_class.keying``; construct nothing."""
+        self._class = engine_class
+        self._request = stage
+        self._runtime = dict(runtime)
+        self._keying = engine_class.keying(stage, **self._runtime)
+        self._built: Engine | None = None
+
+    @property
+    def stage(self) -> StageConfig:
+        """The resolved stage, from ``keying``."""
+        return self._keying.stage
+
+    @property
+    def identity(self) -> EngineIdentity:
+        """The identity, from ``keying``."""
+        return self._keying.identity
+
+    @property
+    def built(self) -> Engine | None:
+        """The constructed engine, or ``None`` while nothing has needed it."""
+        return self._built
+
+    def _real(self) -> Engine:
+        if self._built is None:
+            self._built = self._class.from_stage(self._request, **self._runtime)
+        return self._built
+
+    def evaluate(
+        self, state: MolecularState, *, forces: bool = True, hessian: bool = False
+    ) -> PotentialResult:
+        """Evaluate with the wrapped engine, constructing it first if needed."""
+        return self._real().evaluate(state, forces=forces, hessian=hessian)
+
+    def _evaluate(self, state: MolecularState, *, forces: bool, hessian: bool) -> RawResult:
+        raise NotImplementedError("LazyEngine delegates evaluate; _evaluate is never used")
+
+    def release(self) -> None:
+        """Close (if it can) and drop the constructed engine."""
+        engine, self._built = self._built, None
+        close = getattr(engine, "close", None)
+        if close is not None:
+            close()
+
+    def __getattr__(self, name: str) -> Any:
+        """Forward anything else to the constructed engine."""
+        if name.startswith("__") or name in {"_class", "_request", "_runtime", "_built"}:
+            raise AttributeError(name)
+        return getattr(self._real(), name)
+
+
+class LazyEngineGroup:
+    """One level group's engines: shared per (stage, runtime), lazy, released together (R9).
+
+    Attributes:
+        engines: The group's lazy engines, by request.
+    """
+
+    def __init__(self, engine_class: Callable[[StageConfig], type[Engine]] | None = None) -> None:
+        """Use ``engine_class(stage)`` for each engine's class (default ``ENGINE_CLASSES``)."""
+        self._engine_class = engine_class
+        self.engines: dict[tuple[str, str], LazyEngine] = {}
+
+    def __call__(self, stage: StageConfig, runtime: Mapping[str, Any]) -> LazyEngine:
+        """Return the group's engine for exactly this request, creating it (unbuilt) once."""
+        request = (stage.model_dump_json(), repr(sorted(runtime.items())))
+        engine = self.engines.get(request)
+        if engine is None:
+            engine_class = (
+                ENGINE_CLASSES[stage.engine]
+                if self._engine_class is None
+                else self._engine_class(stage)
+            )
+            engine = self.engines[request] = LazyEngine(engine_class, stage, runtime)
+        return engine
+
+    @contextmanager
+    def scope(self) -> Iterator["LazyEngineGroup"]:
+        """Route ``build_engine`` to this group, and release its engines on leaving."""
+        token = _ENGINE_PROVIDER.set(self)
+        try:
+            yield self
+        finally:
+            _ENGINE_PROVIDER.reset(token)
+            self.release()
+
+    def release(self) -> None:
+        """Close and drop every engine, then free the host and GPU memory pools (R9)."""
+        engines, self.engines = list(self.engines.values()), {}
+        for engine in engines:
+            engine.release()
+        engines.clear()
+        gc.collect()
+        torch = sys.modules.get("torch")
+        if torch is not None:
+            torch.cuda.empty_cache()
+        cupy = sys.modules.get("cupy")
+        if cupy is not None:
+            cupy.get_default_memory_pool().free_all_blocks()
+            cupy.get_default_pinned_memory_pool().free_all_blocks()
 
 
 @dataclass(frozen=True)
@@ -267,8 +388,20 @@ class ConstrainedPoint:
     metrics: RunMetrics
 
 
+_ENGINE_PROVIDER: ContextVar[EngineProvider | None] = ContextVar(
+    "eta_rxncat_engine_provider", default=None
+)
+"""The scheduler's scoped engine source (mission R59); unset everywhere else."""
+
+
 def build_engine(stage: StageConfig, runtime: Mapping[str, Any]) -> Engine:
-    """Build the engine for ``stage`` from ``ENGINE_CLASSES``."""
+    """Build the engine for ``stage`` from ``ENGINE_CLASSES``.
+
+    Inside a ``LazyEngineGroup.scope`` the group supplies a shared, unbuilt engine instead.
+    """
+    provider = _ENGINE_PROVIDER.get()
+    if provider is not None:
+        return provider(stage, runtime)
     return ENGINE_CLASSES[stage.engine].from_stage(stage, **dict(runtime))
 
 

@@ -29,14 +29,16 @@ printed or recorded here: ``huggingface_hub`` resolves cached files by itself.
 """
 
 import importlib
+import json
 import math
 from collections.abc import Mapping
+from importlib import resources
 from pathlib import Path
 from typing import Any, ClassVar
 
 from eta_rxncat.core import Device, EngineIdentity, MolecularState, StageConfig
 from eta_rxncat.core.elements import ATOMIC_NUMBERS
-from eta_rxncat.engines.base import Engine, RawResult
+from eta_rxncat.engines.base import Engine, EngineKeying, RawResult
 from eta_rxncat.engines.errors import EngineInputError, EngineRuntimeError, EngineUnavailableError
 from eta_rxncat.engines.fd import fd_hessian
 from eta_rxncat.engines.identity import library_version, sha256_file
@@ -56,17 +58,23 @@ NO_REFS = "none"
 
 
 def _registry(name: str) -> Mapping[str, Any]:
-    """Fairchem's registry entry for ``name`` (repo_id, subfolder, filename, revision, refs)."""
-    pretrained = importlib.import_module("fairchem.core.calculate.pretrained_mlip")
-    entry = pretrained._MODEL_CKPTS.checkpoints[name]
+    """Fairchem's registry entry for ``name`` (repo_id, subfolder, filename, revision, refs).
+
+    Read from the package's ``calculate/pretrained_models.json`` and ``_config.CACHE_DIR``, the
+    sources fairchem's ``pretrained_mlip`` builds its registry from. That module itself imports
+    ``torch``, which ``keying`` must not (mission R59).
+    """
+    config = importlib.import_module("fairchem.core._config")
+    registry = resources.files("fairchem.core") / "calculate" / "pretrained_models.json"
+    entry = json.loads(registry.read_text(encoding="utf-8"))[name]
     return {
-        "repo_id": entry.repo_id,
-        "subfolder": entry.subfolder,
-        "filename": entry.filename,
-        "revision": entry.revision,
-        "atom_refs": entry.atom_refs,
-        "form_elem_refs": entry.form_elem_refs,
-        "cache_dir": pretrained.CACHE_DIR,
+        "repo_id": entry["repo_id"],
+        "subfolder": entry.get("subfolder"),
+        "filename": entry["filename"],
+        "revision": entry.get("revision"),
+        "atom_refs": entry.get("atom_refs"),
+        "form_elem_refs": entry.get("form_elem_refs"),
+        "cache_dir": config.CACHE_DIR,
     }
 
 
@@ -132,29 +140,73 @@ class FairchemEngine(Engine):
             EngineUnavailableError: no weights (route A cache or ``checkpoint_path``), the
                 ``mlip-uma`` extra missing, or ``device="cuda"`` without CUDA.
         """
-        for key in DERIVED_KEYS:
-            if key in stage.options:
-                raise EngineInputError(f"{self.tag}: option {key!r} is derived by the engine")
+        self._refuse_derived(stage)
         super().__init__(stage, **runtime)
-        self.check_method(self.stage.method)
-        if self.stage.solvation.model != "none":
-            raise EngineInputError(f"{self.tag}: no implicit solvation")
-        step = self.stage.options["fd_step_bohr"]
-        if not isinstance(step, float) or not step > 0 or not math.isfinite(step):
-            raise EngineInputError(f"{self.tag}: option 'fd_step_bohr' must be > 0, not {step!r}")
-        if device not in ("auto", "cpu", "cuda"):
-            raise EngineInputError(f"{self.tag}: device {device!r} not in auto|cpu|cuda")
-        self._step_bohr = step
+        self._step_bohr = self._check_stage(self.stage, device)
         checkpoint, atom_refs, form_refs = self._resolve(
             checkpoint_path, atom_refs_path, form_elem_refs_path
         )
         self.checkpoint_path = checkpoint
-        self._digest = sha256_file(checkpoint)
-        data = self.stage.model_dump()
+        self._stage, self._digest = self._pin(self.stage, checkpoint, atom_refs, form_refs)
+        self.predict_unit, self.device = self._load(checkpoint, atom_refs, form_refs, device)
+
+    @classmethod
+    def _refuse_derived(cls, stage: StageConfig) -> None:
+        for key in DERIVED_KEYS:
+            if key in stage.options:
+                raise EngineInputError(f"{cls.tag}: option {key!r} is derived by the engine")
+
+    @classmethod
+    def _check_stage(cls, resolved: StageConfig, device: str) -> float:
+        """Check the method, solvation, FD step and device; return the step."""
+        cls.check_method(resolved.method)
+        if resolved.solvation.model != "none":
+            raise EngineInputError(f"{cls.tag}: no implicit solvation")
+        step = resolved.options["fd_step_bohr"]
+        if not isinstance(step, float) or not step > 0 or not math.isfinite(step):
+            raise EngineInputError(f"{cls.tag}: option 'fd_step_bohr' must be > 0, not {step!r}")
+        if device not in ("auto", "cpu", "cuda"):
+            raise EngineInputError(f"{cls.tag}: device {device!r} not in auto|cpu|cuda")
+        return step
+
+    @classmethod
+    def _pin(
+        cls,
+        resolved: StageConfig,
+        checkpoint: Path,
+        atom_refs: Path | None,
+        form_refs: Path | None,
+    ) -> tuple[StageConfig, str]:
+        """Hash the files (never loading them); return the keyed stage and the weights' sha256."""
+        digest = sha256_file(checkpoint)
+        data = resolved.model_dump()
         data["options"]["atom_refs_sha256"] = sha256_file(atom_refs) if atom_refs else NO_REFS
         data["options"]["form_elem_refs_sha256"] = sha256_file(form_refs) if form_refs else NO_REFS
-        self._stage = StageConfig.model_validate(data)
-        self.predict_unit, self.device = self._load(checkpoint, atom_refs, form_refs, device)
+        return StageConfig.model_validate(data), digest
+
+    @classmethod
+    def keying(
+        cls,
+        stage: StageConfig,
+        *,
+        checkpoint_path: str | Path | None = None,
+        device: str = "auto",
+        atom_refs_path: str | Path | None = None,
+        form_elem_refs_path: str | Path | None = None,
+        **runtime: Any,
+    ) -> EngineKeying:
+        """As ``Engine.keying``: the same checks and file hashes, without loading the model.
+
+        The loaded-model checks (direct forces, a missing task, a load error) run at
+        construction. ``device`` is checked for its spelling only: no CUDA query.
+        """
+        cls._refuse_derived(stage)
+        resolved = cls._base_stage(stage, runtime)
+        cls._check_stage(resolved, device)
+        # ``_resolve`` reads class attributes only, so it runs on an unconstructed instance.
+        files = cls.__new__(cls)._resolve(checkpoint_path, atom_refs_path, form_elem_refs_path)
+        keyed, digest = cls._pin(resolved, *files)
+        return EngineKeying(keyed, cls._identity(digest))
 
     def _resolve(
         self,
@@ -257,10 +309,14 @@ class FairchemEngine(Engine):
     @property
     def identity(self) -> EngineIdentity:
         """``<tag>`` at the installed fairchem-core version; model ``<method>@sha256:<hex>``."""
+        return self._identity(self._digest)
+
+    @classmethod
+    def _identity(cls, digest: str) -> EngineIdentity:
         return EngineIdentity(
-            name=self.tag,
+            name=cls.tag,
             version=library_version("fairchem-core"),
-            model=f"{self.METHOD}@sha256:{self._digest}",
+            model=f"{cls.METHOD}@sha256:{digest}",
         )
 
     def batch_fields(

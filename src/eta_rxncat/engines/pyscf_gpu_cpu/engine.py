@@ -15,7 +15,7 @@ from typing import Any, ClassVar
 
 from eta_rxncat.core import Device, EngineIdentity, MolecularState, StageConfig
 from eta_rxncat.core.elements import ATOMIC_NUMBERS
-from eta_rxncat.engines.base import Engine, RawResult
+from eta_rxncat.engines.base import Engine, EngineKeying, RawResult
 from eta_rxncat.engines.errors import (
     EngineInputError,
     EngineRuntimeError,
@@ -182,25 +182,8 @@ class PySCFEngine(Engine):
             EngineUnavailableError: ``device="cuda"`` without the ``gpu`` extra or a CUDA device.
         """
         super().__init__(stage, **runtime)
-        if self._stage.options["ladder_small_basis"] == AUTO and self._stage.basis:
-            # Rule 5 (R37) depends on the basis only, so it is resolved into the keyed stage.
-            data = self._stage.model_dump()
-            data["options"]["ladder_small_basis"] = default_small_basis(self._stage.basis)
-            self._stage = StageConfig.model_validate(data)
-        if self._stage.options.get("cartesian_basis") is False:
-            # R30, ADR-0041: absent means spherical. A False value (default or explicit) is not
-            # keyed, so every pre-v0.5.0 resolved stage and cache key stays byte-identical.
-            data = self._stage.model_dump()
-            del data["options"]["cartesian_basis"]
-            self._stage = StageConfig.model_validate(data)
-        if self.cartesian_basis and self._stage.options["init_guess"] == "atom":
-            # GPU4PySCF 1.9.2's atom guess asserts on a Cartesian basis; refused on both devices
-            # so one resolved stage never behaves differently by device (ADR-0018).
-            raise EngineInputError(
-                "pyscf_gpu_cpu: cartesian_basis=True is not supported with init_guess='atom'"
-            )
-        if device not in ("auto", "cpu", "cuda"):
-            raise EngineInputError(f"pyscf_gpu_cpu: device {device!r} not in auto|cpu|cuda")
+        self._stage = self._keyed_stage(self._stage)
+        self._check_device(device)
         self.requested_device = device
         self._gpu = gpu_modules() if device in ("auto", "cuda") else None
         if device == "cuda" and self._gpu is None:
@@ -214,6 +197,43 @@ class PySCFEngine(Engine):
             total = int(self._gpu.cupy.cuda.runtime.memGetInfo()[1])
             self.vram_budget_bytes = vram_budget_bytes(total)
         self._on_gpu = False
+        self._check_limits(max_memory_mb, ladder_max_cycle)
+        self.max_memory_mb = max_memory_mb
+        self.ladder_max_cycle = ladder_max_cycle
+        self._dielectric = self._check_resolved(self.stage)
+
+    @classmethod
+    def _keyed_stage(cls, resolved: StageConfig) -> StageConfig:
+        """The basis-derived option rules applied to a resolved stage."""
+        if resolved.options["ladder_small_basis"] == AUTO and resolved.basis:
+            # Rule 5 (R37) depends on the basis only, so it is resolved into the keyed stage.
+            data = resolved.model_dump()
+            data["options"]["ladder_small_basis"] = default_small_basis(resolved.basis)
+            resolved = StageConfig.model_validate(data)
+        if resolved.options.get("cartesian_basis") is False:
+            # R30, ADR-0041: absent means spherical. A False value (default or explicit) is not
+            # keyed, so every pre-v0.5.0 resolved stage and cache key stays byte-identical.
+            data = resolved.model_dump()
+            del data["options"]["cartesian_basis"]
+            resolved = StageConfig.model_validate(data)
+        if (
+            resolved.options.get("cartesian_basis") is True
+            and resolved.options["init_guess"] == "atom"
+        ):
+            # GPU4PySCF 1.9.2's atom guess asserts on a Cartesian basis; refused on both devices
+            # so one resolved stage never behaves differently by device (ADR-0018).
+            raise EngineInputError(
+                "pyscf_gpu_cpu: cartesian_basis=True is not supported with init_guess='atom'"
+            )
+        return resolved
+
+    @classmethod
+    def _check_device(cls, device: str) -> None:
+        if device not in ("auto", "cpu", "cuda"):
+            raise EngineInputError(f"pyscf_gpu_cpu: device {device!r} not in auto|cpu|cuda")
+
+    @classmethod
+    def _check_limits(cls, max_memory_mb: int | None, ladder_max_cycle: int) -> None:
         for name, limit in (
             ("max_memory_mb", max_memory_mb),
             ("ladder_max_cycle", ladder_max_cycle),
@@ -222,9 +242,11 @@ class PySCFEngine(Engine):
                 isinstance(limit, bool) or not isinstance(limit, int) or limit < 1
             ):
                 raise EngineInputError(f"pyscf_gpu_cpu: {name} must be an int >= 1, not {limit!r}")
-        self.max_memory_mb = max_memory_mb
-        self.ladder_max_cycle = ladder_max_cycle
-        options = self.stage.options
+
+    @classmethod
+    def _check_resolved(cls, stage: StageConfig) -> float | None:
+        """Check the options, solvation, functional and Hessian mode; return the dielectric."""
+        options = stage.options
         for key in ("conv_tol", "fd_step_bohr", "stability_tol", "stability_noise_eh"):
             value = options[key]
             if not isinstance(value, float) or not value > 0:
@@ -234,18 +256,40 @@ class PySCFEngine(Engine):
             raise EngineInputError(
                 f"pyscf_gpu_cpu: option 'grids_level' must be 0..9, not {level!r}"
             )
-        if self.stage.solvation.model == "alpb":
+        if stage.solvation.model == "alpb":
             raise EngineInputError("pyscf_gpu_cpu: solvation 'alpb' is xtb's, not PySCF's")
-        if self.stage.method != "hf":
+        if stage.method != "hf":
             pyscf = _pyscf()
             try:
-                pyscf.dft.libxc.parse_xc(self.stage.method)
+                pyscf.dft.libxc.parse_xc(stage.method)
             except KeyError as exc:
                 raise EngineInputError(
-                    f"pyscf_gpu_cpu: unknown xc functional {self.stage.method!r}"
+                    f"pyscf_gpu_cpu: unknown xc functional {stage.method!r}"
                 ) from exc
-        self._dielectric = self._resolve_dielectric()
-        hessian_method_for(self.stage)  # refuses an unreliable explicit "analytic" up front
+        dielectric = cls._resolve_dielectric(stage)
+        hessian_method_for(stage)  # refuses an unreliable explicit "analytic" up front
+        return dielectric
+
+    @classmethod
+    def keying(
+        cls,
+        stage: StageConfig,
+        *,
+        device: str = "auto",
+        max_memory_mb: int | None = None,
+        ladder_max_cycle: int = 100,
+        **runtime: Any,
+    ) -> EngineKeying:
+        """As ``Engine.keying``: ``__init__``'s stage, option and xc rules, with no GPU query.
+
+        The keyed stage carries ``ecp="auto"`` as the constructed engine's does; the per-state
+        ECP stays ``resolved_stage_for``'s.
+        """
+        resolved = cls._keyed_stage(cls._base_stage(stage, runtime))
+        cls._check_device(device)
+        cls._check_limits(max_memory_mb, ladder_max_cycle)
+        cls._check_resolved(resolved)
+        return EngineKeying(resolved, cls._identity())
 
     @property
     def cartesian_basis(self) -> bool:
@@ -265,13 +309,18 @@ class PySCFEngine(Engine):
     @property
     def identity(self) -> EngineIdentity:
         """``pyscf_gpu_cpu`` at the installed PySCF version; no model weights."""
+        return self._identity()
+
+    @classmethod
+    def _identity(cls) -> EngineIdentity:
         return EngineIdentity(name="pyscf_gpu_cpu", version=library_version("pyscf"), model=None)
 
     # ------------------------------------------------------------------ resolution
 
-    def _resolve_dielectric(self) -> float | None:
+    @classmethod
+    def _resolve_dielectric(cls, stage: StageConfig) -> float | None:
         """ε for ddCOSMO/PCM: the explicit dielectric wins, else the solvent-name table."""
-        solvation = self.stage.solvation
+        solvation = stage.solvation
         if solvation.model == "none":
             return None
         if solvation.dielectric is not None:

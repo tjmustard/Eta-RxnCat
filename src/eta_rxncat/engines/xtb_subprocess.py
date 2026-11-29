@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, ClassVar
 
 from eta_rxncat.core import EngineIdentity, MolecularState, StageConfig
-from eta_rxncat.engines.base import Engine, RawResult
+from eta_rxncat.engines.base import Engine, EngineKeying, RawResult
 from eta_rxncat.engines.errors import EngineInputError, EngineRuntimeError, EngineUnavailableError
 from eta_rxncat.engines.fd import fd_hessian
 from eta_rxncat.engines.options import OptionSpec
@@ -156,9 +156,28 @@ class XTBSubprocessEngine(Engine):
             EngineUnavailableError: no xtb binary.
         """
         super().__init__(stage, **runtime)
-        if self.stage.method != "gfn2":
-            raise EngineInputError(f"xtb_subprocess: method {stage.method!r} is not 'gfn2'")
-        solvation = self.stage.solvation
+        self._check_request(self.stage, stage.method, threads, timeout_s, omp_stacksize)
+        self.binary = resolve_binary(binary)
+        self.threads = threads
+        self.timeout_s = float(timeout_s)
+        self.omp_stacksize = omp_stacksize
+        self.keep_failed = keep_failed
+        self.calls: list[list[str]] = []
+        self._version: str | None = None
+
+    @classmethod
+    def _check_request(
+        cls,
+        resolved: StageConfig,
+        given_method: str,
+        threads: int,
+        timeout_s: float,
+        omp_stacksize: str,
+    ) -> None:
+        """Check the resolved stage's method, solvation and options, and the runtime values."""
+        if resolved.method != "gfn2":
+            raise EngineInputError(f"xtb_subprocess: method {given_method!r} is not 'gfn2'")
+        solvation = resolved.solvation
         if solvation.model not in ("none", "alpb"):
             raise EngineInputError(
                 f"xtb_subprocess: solvation {solvation.model!r} is not 'none' or 'alpb'"
@@ -168,7 +187,7 @@ class XTBSubprocessEngine(Engine):
                 "xtb_subprocess: ALPB needs a solvent name; a dielectric alone is not supported"
             )
         for key in ("accuracy", "etemp_k", "fd_step_bohr"):
-            value = self.stage.options[key]
+            value = resolved.options[key]
             if not isinstance(value, float) or not value > 0 or not math.isfinite(value):
                 raise EngineInputError(f"xtb_subprocess: option {key!r} must be > 0, not {value!r}")
         if isinstance(threads, bool) or not isinstance(threads, int) or threads < 1:
@@ -181,27 +200,48 @@ class XTBSubprocessEngine(Engine):
             raise EngineInputError(f"xtb_subprocess: timeout_s must be > 0, not {timeout_s!r}")
         if not isinstance(omp_stacksize, str) or not re.fullmatch(r"\d+[KMGkmg]?", omp_stacksize):
             raise EngineInputError(f"xtb_subprocess: bad omp_stacksize {omp_stacksize!r}")
-        self.binary = resolve_binary(binary)
-        self.threads = threads
-        self.timeout_s = float(timeout_s)
-        self.omp_stacksize = omp_stacksize
-        self.keep_failed = keep_failed
-        self.calls: list[list[str]] = []
-        self._version: str | None = None
+
+    @classmethod
+    def keying(
+        cls,
+        stage: StageConfig,
+        *,
+        binary: str | os.PathLike[str] | None = None,
+        threads: int = 1,
+        timeout_s: float = 3600.0,
+        omp_stacksize: str = "1G",
+        keep_failed: bool = False,
+        **runtime: Any,
+    ) -> EngineKeying:
+        """As ``Engine.keying``: the same checks, and the binary's ``--version`` run."""
+        resolved = cls._base_stage(stage, runtime)
+        cls._check_request(resolved, stage.method, threads, timeout_s, omp_stacksize)
+        path = resolve_binary(binary)
+        env = cls._env_for(threads, omp_stacksize)
+        proc = cls._run_binary([str(path), "--version"], None, env, float(timeout_s))
+        return EngineKeying(resolved, cls._identity(cls._version_from(proc)))
+
+    @staticmethod
+    def _version_from(proc: subprocess.CompletedProcess[str]) -> str:
+        try:
+            return parse_version(proc.stdout)
+        except ValueError as exc:
+            raise EngineRuntimeError(
+                "xtb_subprocess: cannot read the xtb version",
+                tail=_tail(proc.stdout, proc.stderr),
+            ) from exc
+
+    @staticmethod
+    def _identity(version: str) -> EngineIdentity:
+        return EngineIdentity(name="xtb_subprocess", version=version, model=None)
 
     @property
     def identity(self) -> EngineIdentity:
         """``xtb_subprocess`` at ``"xtb <x.y.z>"`` from the binary's ``--version``."""
         if self._version is None:
             proc = self._run([str(self.binary), "--version"], cwd=None)
-            try:
-                self._version = parse_version(proc.stdout)
-            except ValueError as exc:
-                raise EngineRuntimeError(
-                    "xtb_subprocess: cannot read the xtb version",
-                    tail=_tail(proc.stdout, proc.stderr),
-                ) from exc
-        return EngineIdentity(name="xtb_subprocess", version=self._version, model=None)
+            self._version = self._version_from(proc)
+        return self._identity(self._version)
 
     def argv(self, state: MolecularState, mode: str) -> list[str]:
         """The xtb argv for ``state``; ``mode`` is ``--grad`` or ``--hess``."""
@@ -226,32 +266,41 @@ class XTBSubprocessEngine(Engine):
             argv += ["--alpb", solvation.solvent, str(options["alpb_state"])]
         return [*argv, mode]
 
-    def _env(self) -> dict[str, str]:
+    @staticmethod
+    def _env_for(threads: int, omp_stacksize: str) -> dict[str, str]:
         env = dict(os.environ)
-        threads = str(self.threads)
         env.update(
             {
-                "OMP_NUM_THREADS": threads,
-                "MKL_NUM_THREADS": threads,
-                "OMP_STACKSIZE": self.omp_stacksize,
+                "OMP_NUM_THREADS": str(threads),
+                "MKL_NUM_THREADS": str(threads),
+                "OMP_STACKSIZE": omp_stacksize,
             }
         )
         return env
 
+    def _env(self) -> dict[str, str]:
+        return self._env_for(self.threads, self.omp_stacksize)
+
     def _run(self, argv: Sequence[str], cwd: Path | None) -> subprocess.CompletedProcess[str]:
+        return self._run_binary(argv, cwd, self._env(), self.timeout_s)
+
+    @staticmethod
+    def _run_binary(
+        argv: Sequence[str], cwd: Path | None, env: dict[str, str], timeout_s: float
+    ) -> subprocess.CompletedProcess[str]:
         try:
             proc = subprocess.run(
                 list(argv),
                 cwd=cwd,
-                env=self._env(),
+                env=env,
                 capture_output=True,
                 text=True,
-                timeout=self.timeout_s,
+                timeout=timeout_s,
                 check=False,
             )
         except subprocess.TimeoutExpired as exc:
             raise EngineRuntimeError(
-                f"xtb_subprocess: xtb timed out after {self.timeout_s} s",
+                f"xtb_subprocess: xtb timed out after {timeout_s} s",
                 tail=_tail(exc.stdout, exc.stderr),
             ) from exc
         except OSError as exc:
