@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: eta_rxncat_review
 parent: null
-hacf_touches: ["src/eta_rxncat/review/assets/**", src/eta_rxncat/review/bundle.py, "tests/unit/review/**", pyproject.toml, spec/compiled/architecture.yml]
+hacf_touches: ["src/eta_rxncat/review/assets/**", src/eta_rxncat/review/bundle.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/run_data.py, "src/eta_rxncat/review/schema/**", "tests/unit/review/**", pyproject.toml, spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest]]
 lore_refs: []
 hacf_legacy_source: null
@@ -70,6 +70,34 @@ Context the builder needs:
   from a 3-node toy cycle with known TDI/TDTS; assert a non-zero canvas bounding box, rendered node
   count = `len(network.nodes)`, and that a hostile label string (`<img src=x onerror=…>`) renders as
   text (no element created). Run browsers niced; no network.
+- **Two export fixes from the slice 11 audit (mission R65, replan 13).** These are
+  `review/export.py` code from slice 11 (closed), and the network view reads both.
+  - **Pruning code from the gap alone.** `_pruning_code` (`export.py:1057-1063`) says "above"
+    only when nodes were pruned. In the audit's repro (the toy plan with Dx's pathway removed:
+    gap 3.9998 > threshold 1.5, nothing prunable, own reason "> threshold … pruned the 0") it
+    exports `ddG_dagger_not_above_threshold`. The new rule follows the decision's own branch
+    (`orchestrator/selectivity.py:248`):
+    - `no_valid_member:<p>` is kept as is;
+    - otherwise, `ddG_dagger_above_threshold` when `ddG_dagger_kcal_mol > threshold_kcal_mol`, else
+      `ddG_dagger_not_above_threshold`.
+    - Whether anything was pruned is `pruned_node_ids`, which can be empty under "above".
+    - **No new code value.** `reason_code` is a `Code` pattern string, not an enum
+      (`run_data.py:508`), and the shipped v0.7.0/v0.7.1 readers ignore the whole optional
+      `network` key (`extra="ignore"`, the slice 11 audit's loader check). So ADR-0049's version
+      rule is not engaged.
+    - Update the `NetworkPruning` docstring at `run_data.py:684-689` to this rule ("above" may
+      prune nothing), regenerate the schema, and keep the drift test green.
+    - Test: the audit's repro gives `ddG_dagger_above_threshold` with `pruned_node_ids == []`.
+      A pruning case and a below-threshold case keep their codes.
+  - **The gap only on the energy level.** `export_run_data` matches a candidate's ddG‡ by
+    `(candidate, pathway, engine identity)` (`export.py:845-848`). Two levels whose TS units share
+    the energy level's identity (they differ only in options, as the toy `high` and `extra` do)
+    would both show it.
+    - `export_scheduler_run` clears the gap on every candidate whose run is not at
+      `energy_level_id`, and builds `RecordSelectivity` for that level only. The v0.7.0
+      `export_run_data` path is unchanged (its byte tests stay green).
+    - Test: a plan whose TS has units at `high` and `extra` with one identity shows the gap on
+      `high`'s run only.
 - **Ledger:** review (≤ 1700 after slice 01); scaffold if package data changes.
 - **Seat rules (every slice):**
   - Set `TMPDIR=/home/tjmustard/.cache/eta-rxncat-tmp` (never /tmp). Run every framework script with
@@ -117,6 +145,8 @@ proven"); the bundle's graphs are small.
 5. M12 shows 0 CSP violations in Chrome and Firefox on stubs and the real bundle, a non-zero canvas,
    the right node count, and an inert hostile label.
 6. The default suite is green.
+7. The pruning code follows the gap against the threshold (the audit's repro reads "above"), and
+   only energy-level candidates carry the ddG‡ gap (R65).
 
 ## 3. Implementation Plan (Task List)
 
@@ -142,6 +172,8 @@ proven"); the bundle's graphs are small.
 - [ ] M12 results per browser × input (violations, canvas box, node count, hostile label)
   (requirement 5).
 - [ ] The required checks exit 0 (requirement 6).
+- [ ] The pruning-code repro test and the energy-level gap test, plus the schema drift test
+  (requirement 7).
 
 ## Source material
 
