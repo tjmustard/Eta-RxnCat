@@ -10,7 +10,7 @@ intent: "Record a second functional's Cartesian-d GPU Hessian measurement and, b
 depends_on: [OPR.0.8.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_engines
 parent: null
 hacf_touches: [src/eta_rxncat/engines/pyscf_gpu_cpu/gpu.py, "tests/unit/engines/test_gpu_hessian*.py", docs/prd/v0.2.0/evidence/pyscf-gpu-support.json, CHANGELOG.md, spec/compiled/architecture.yml]
@@ -134,10 +134,10 @@ Restrict, TJ may answer the follow-up row differently, which the lead replans.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; record the 6c number and the outcome.
-- [ ] `make_gpu_support_v4.py`; the record row; the class change if Restrict.
-- [ ] Tests.
-- [ ] CHANGELOG line; required checks; commit; updater once.
+- [x] Index; record the 6c number and the outcome.
+- [x] `make_gpu_support_v4.py`; the record row; the class change if Restrict.
+- [x] Tests.
+- [x] CHANGELOG line; required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 

@@ -302,6 +302,7 @@ nodes:
   - src/eta_rxncat/engines/**
   - tests/unit/engines/**
   - tests/acceptance/**
+  - src/eta_rxncat/engines/pyscf_gpu_cpu/gpu.py
   description: >-
     eta_rxncat.engines: pure py at import, no ase. base.py Engine ABC (from_stage,
     evaluate -> PotentialResult), errors, units (CODATA 2018), options, identity,
