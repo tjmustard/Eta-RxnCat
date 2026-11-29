@@ -10,7 +10,7 @@ intent: "Key the GPU analytic KS Hessian route on cartesian_basis so a Cartesian
 depends_on: [OPR.0.8.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_engines
 parent: null
 hacf_touches: [src/eta_rxncat/engines/pyscf_gpu_cpu/gpu.py, src/eta_rxncat/engines/pyscf_gpu_cpu/engine.py, "tests/unit/engines/test_gpu_hessian*.py", docs/prd/v0.2.0/evidence/pyscf-gpu-support.json, CHANGELOG.md, spec/compiled/architecture.yml]
@@ -110,10 +110,10 @@ B would need a lead ruling on the engine identity before building.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; record TJ's answer.
-- [ ] `gpu.py` class and router; record row (A) via the generator path.
-- [ ] Tests.
-- [ ] Known issue entry (A); required checks; commit; updater once.
+- [x] Index; record TJ's answer.
+- [x] `gpu.py` class and router; record row (A) via the generator path.
+- [x] Tests.
+- [x] Known issue entry (A); required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 

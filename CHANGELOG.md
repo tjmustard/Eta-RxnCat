@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- **GPU KS Hessian routing is keyed on `cartesian_basis`** (`gpu_ks_hessian_class` returns a
+  5-tuple). Spherical routes are unchanged. A `cartesian_basis=True` KS Hessian is analytic only
+  for the one recorded class (RKS, no solvent, no ECP, grids 3; measured at M06-2X/6-31G(d),
+  1.21e-4 Eh/Bohr² against an approved 2e-4 limit) and is otherwise a finite difference of GPU
+  analytic gradients. The class does not include the functional or basis set. No stage key changes
+  (`tests/unit/engines/test_gpu_hessian_record.py`).
+
+### Known issues
+- **eta's finite-difference Hessian takes gradients without grid response** (v0.8.0 resolve PM4):
+  at M06-2X/6-31G(d) Cartesian d it differs from the analytic Hessian by 2.5e-3 Eh/Bohr² and the
+  imaginary frequency by 5.3 cm⁻¹. This path is used for every Cartesian-d class that is not
+  recorded.
+
 ## [0.7.1] - 2026-11-27
 
 A quality point release: no new features, CPU only (RDKit UFF and GFN2 xtb in the new tests; no

@@ -6,11 +6,12 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: compiled
+- hacf_status: executing
 - status: active
-- last event: 2026-11-29T02:05:41+00:00 compiled
+- last event: 2026-11-29T04:18:25+00:00 executing
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
 
 - 2026-11-29T02:05:41+00:00 compiled - created by hyper_scope.py slice create
+- 2026-11-29T04:18:25+00:00 executing - executing, Start bd5ffe8; escape_tracking: v1. TJ Q-PM4H recorded first: row qitem-20261129020245-e7ee95b660331544 resolution "TJ: A: analytic, 2e-4 limit (Recommended) - relayed"; option A built.

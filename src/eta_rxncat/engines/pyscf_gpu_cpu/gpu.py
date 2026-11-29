@@ -22,29 +22,35 @@ Mini-req 4, with the overhead term; a test checks both constants equal the recor
 GPU_KS_HESSIAN_GRID_RESPONSE: Final = True
 """The Hessian ``grid_response`` setting every analytic class below was measured with (R41)."""
 
-HessianClass = tuple[str, str, bool, int]
-"""``(scf_type RKS|UKS, solvation none|C-PCM|IEF-PCM, ecp yes/no, grids_level)``."""
+HessianClass = tuple[str, str, bool, int, bool]
+"""``(scf_type RKS|UKS, solvation none|C-PCM|IEF-PCM, ecp yes/no, grids_level,
+cartesian_basis yes/no)``. Functional and basis set are not part of the class."""
 
 GPU_ANALYTIC_KS_HESSIAN_CLASSES: Final[frozenset[HessianClass]] = frozenset(
     {
-        ("RKS", "C-PCM", False, 3),
-        ("RKS", "IEF-PCM", False, 3),
-        ("RKS", "IEF-PCM", False, 9),
-        ("RKS", "IEF-PCM", True, 3),
-        ("RKS", "IEF-PCM", True, 9),
-        ("RKS", "none", False, 3),
-        ("RKS", "none", False, 9),
-        ("RKS", "none", True, 3),
-        ("RKS", "none", True, 9),
-        ("UKS", "IEF-PCM", True, 3),
-        ("UKS", "IEF-PCM", True, 9),
-        ("UKS", "none", False, 3),
+        ("RKS", "C-PCM", False, 3, False),
+        ("RKS", "IEF-PCM", False, 3, False),
+        ("RKS", "IEF-PCM", False, 9, False),
+        ("RKS", "IEF-PCM", True, 3, False),
+        ("RKS", "IEF-PCM", True, 9, False),
+        ("RKS", "none", False, 3, False),
+        ("RKS", "none", False, 3, True),
+        ("RKS", "none", False, 9, False),
+        ("RKS", "none", True, 3, False),
+        ("RKS", "none", True, 9, False),
+        ("UKS", "IEF-PCM", True, 3, False),
+        ("UKS", "IEF-PCM", True, 9, False),
+        ("UKS", "none", False, 3, False),
     }
 )
-"""R44: the KS classes whose rows in ``docs/prd/v0.2.0/evidence/pyscf-gpu-support.json`` are
-present and all <= 1e-4 Eh/Bohr^2 (grid response on). Generated from that record by the seat
-command ``make_gpu_support_v2.py``; ``tests/unit/engines/test_gpu_hessian_record.py`` checks the two
-agree. A GPU KS Hessian outside these classes is FD of GPU analytic gradients."""
+"""R44/R45: the KS classes whose rows in ``docs/prd/v0.2.0/evidence/pyscf-gpu-support.json`` are
+present and all within their limit (Eh/Bohr^2, grid response on; 1e-4 unless a row carries its own
+``limit``). Generated from that record by the seat commands ``make_gpu_support_v2.py`` and
+``make_gpu_support_v3.py``; ``tests/unit/engines/test_gpu_hessian_record.py`` checks the two
+agree. A GPU KS Hessian outside these classes is FD of GPU analytic gradients.
+
+The one ``cartesian_basis=True`` class (v0.8.0, TJ ``qitem-20261129020245-e7ee95b660331544``)
+was measured at M06-2X/6-31G(d) on one geometry: 1.21e-4 against its approved 2e-4 limit."""
 
 
 def gpu_ks_hessian_class(stage: Any, state: Any) -> HessianClass:
@@ -54,12 +60,20 @@ def gpu_ks_hessian_class(stage: Any, state: Any) -> HessianClass:
     if stage.solvation.model not in ("none", "pcm"):
         solvation = stage.solvation.model
     scf_type = "UKS" if state.spin_multiplicity != 1 else "RKS"
-    return (scf_type, solvation, str(options["ecp"]).lower() != "none", int(options["grids_level"]))
+    ecp = str(options["ecp"]).lower() != "none"
+    # cartesian_basis is dropped from a resolved stage's options when False (ADR-0041).
+    cart = options.get("cartesian_basis") is True
+    return (scf_type, solvation, ecp, int(options["grids_level"]), cart)
 
 
 def classes_from_record(rows: list[dict[str, Any]], limit: float = 1e-4) -> frozenset[HessianClass]:
-    """Analytic-eligible classes of a GPU record: present, grid response on, all <= limit."""
-    groups: dict[HessianClass, list[float]] = {}
+    """Analytic-eligible classes of a GPU record.
+
+    A class is eligible when rows are present with grid response on and every one is within its
+    own ``limit`` (the argument ``limit`` when a row has none). A row without
+    ``cartesian_basis`` is spherical.
+    """
+    groups: dict[HessianClass, list[bool]] = {}
     for row in rows:
         if row.get("xc") == "hf" or not row.get("grid_response"):
             continue
@@ -68,9 +82,11 @@ def classes_from_record(rows: list[dict[str, Any]], limit: float = 1e-4) -> froz
             str(row["solvation"]),
             bool(row["ecp_present"]),
             int(row["grid"]),
+            row.get("cartesian_basis") is True,
         )
-        groups.setdefault(klass, []).append(float(row.get("max_abs_analytic_minus_fd", math.inf)))
-    return frozenset(k for k, errors in groups.items() if errors and max(errors) <= limit)
+        error = float(row.get("max_abs_analytic_minus_fd", math.inf))
+        groups.setdefault(klass, []).append(error <= float(row.get("limit", limit)))
+    return frozenset(k for k, within in groups.items() if all(within))
 
 
 GPU_STABILITY_MIN_ROTATIONS: Final = 3
