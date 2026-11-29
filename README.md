@@ -532,16 +532,16 @@ what it is used for. A detail not yet confirmed from the repository or the paper
   for: solvation in the `xtb_subprocess` engine.
 - MACE architecture. Batatia, I.; Kovacs, D. P.; Simm, G.; Ortner, C.; Csanyi, G. MACE: Higher Order Equivariant Message Passing Neural Networks for Fast and Accurate Force Fields. *Adv. Neural Inf. Process. Syst.* **2022**, *35*, 11423–11436. DOI: [`10.52202/068431-0830`](https://doi.org/10.52202/068431-0830). Used for:
   the model code behind the `mace` engine.
-- MACE-MP-0 foundation model. Batatia, I. et al. A foundation model for atomistic materials chemistry. arXiv:[2401.00096](https://arxiv.org/abs/2401.00096) (2023; arXiv record; no journal reference). Journal and DOI (to check).
+- MACE-MP-0 foundation model. Batatia, I. et al. A foundation model for atomistic materials chemistry. arXiv:[2401.00096](https://arxiv.org/abs/2401.00096) (2023; preprint, no journal reference).
   Used for: the pinned medium model of the `mace` engine.
 - UMA models. Wood, B. et al. UMA: A Family of Universal Models for Atoms. *Adv. Neural Inf. Process. Syst.* **2025**, *38*, 143528–143564. DOI: [`10.52202/085713-4310`](https://doi.org/10.52202/085713-4310). Used for: the `uma-s-1p2p1` model of the `uma_direct` engine.
-- OMol25 dataset. Levine, D. S. et al. The Open Molecules 2025 (OMol25) Dataset, Evaluations, and Models. arXiv:[2505.08762](https://arxiv.org/abs/2505.08762) (2025; arXiv record; no journal reference). Journal and DOI (to check). Used for: the
+- OMol25 dataset. Levine, D. S. et al. The Open Molecules 2025 (OMol25) Dataset, Evaluations, and Models. arXiv:[2505.08762](https://arxiv.org/abs/2505.08762) (2025; preprint, no journal reference). Used for: the
   `omol` task of the UMA engine and the training data of the eSEN OMol25 model.
-- eSEN. Fu, X. et al. Learning Smooth and Expressive Interatomic Potentials for Physical Property Prediction. arXiv:[2502.12147](https://arxiv.org/abs/2502.12147) (2025; arXiv record; no journal reference). Journal and DOI (to check). Used for: the
+- eSEN. Fu, X. et al. Learning Smooth and Expressive Interatomic Potentials for Physical Property Prediction. arXiv:[2502.12147](https://arxiv.org/abs/2502.12147) (2025; preprint, no journal reference). Used for: the
   `esen_omol25` engine's model architecture.
 - PySCF. Sun, Q. et al. Recent developments in the PySCF program package. *J. Chem. Phys.* **2020**, *153*, 024109. DOI: [`10.1063/5.0006074`](https://doi.org/10.1063/5.0006074). Used for: the CPU DFT and
   Hartree–Fock backend of the `pyscf_gpu_cpu` engine.
-- GPU4PySCF. Li, R.; Sun, Q.; Zhang, X.; Chan, G. K.-L. Introducing GPU-acceleration into the Python-based Simulations of Chemistry Framework. arXiv:[2407.09700](https://arxiv.org/abs/2407.09700) (2024); Wu, X. et al. Enhancing GPU-acceleration in the Python-based Simulations of Chemistry Framework. arXiv:[2404.09452](https://arxiv.org/abs/2404.09452) (2024). Both are listed in the GPU4PySCF README. Journal and DOI (to check). Used for: the CUDA
+- GPU4PySCF. Li, R.; Sun, Q.; Zhang, X.; Chan, G. K.-L. Introducing GPU-acceleration into the Python-based Simulations of Chemistry Framework. arXiv:[2407.09700](https://arxiv.org/abs/2407.09700) (2024); Wu, X. et al. Enhancing GPU-acceleration in the Python-based Simulations of Chemistry Framework. arXiv:[2404.09452](https://arxiv.org/abs/2404.09452) (2024). Both are preprints, listed in the GPU4PySCF README, with no journal reference. Used for: the CUDA
   backend of the `pyscf_gpu_cpu` engine.
 - M06-2X density functional. Zhao, Y.; Truhlar, D. G. The M06 suite of density functionals for main group thermochemistry, thermochemical kinetics, noncovalent interactions, excited states, and transition elements: two new functionals and systematic testing of four M06-class functionals and 12 other functionals. *Theor. Chem. Acc.* **2008**, *120*, 215–241. DOI: [`10.1007/s00214-007-0310-x`](https://doi.org/10.1007/s00214-007-0310-x). Used
   for: the level of theory of the literature transition-state structures and the PySCF check of
@@ -557,7 +557,7 @@ what it is used for. A detail not yet confirmed from the repository or the paper
   implicit solvation in the PySCF engine.
 - C-PCM and IEF-PCM solvation. Barone, V.; Cossi, M. Quantum Calculation of Molecular Energies and Energy Gradients in Solution by a Conductor Solvent Model. *J. Phys. Chem. A* **1998**, *102*, 1995–2001. DOI: [`10.1021/jp9716997`](https://doi.org/10.1021/jp9716997) (C-PCM); Cancès, E.; Mennucci, B.; Tomasi, J. A New Integral Equation Formalism for the Polarizable Continuum Model: Theoretical Background and Applications to Isotropic and Anisotropic Dielectrics. *J. Chem. Phys.* **1997**, *107*, 3032–3041. DOI: [`10.1063/1.474659`](https://doi.org/10.1063/1.474659) (IEF-PCM). Used for: implicit solvation in the PySCF engine.
 - Minnesota Solvent Descriptor Database, <https://comp.chem.umn.edu/solvation/mnsddb.pdf>.
-  Winget, P.; Dolney, D. M.; Giesen, D. J.; Cramer, C. J.; Truhlar, D. G. Version date July 9, 1999; updated June 6, 2010, May 22, 2021 (DMSO) and January 6, 2026 (water), as stated on the PDF's first page. The PDF gives no DOI: DOI (to check). Used for: the solvent dielectric constants of the PySCF
+  Winget, P.; Dolney, D. M.; Giesen, D. J.; Cramer, C. J.; Truhlar, D. G. Version date July 9, 1999; updated June 6, 2010, May 22, 2021 (DMSO) and January 6, 2026 (water), as stated on the PDF's first page; cited by URL and version. Used for: the solvent dielectric constants of the PySCF
   engine.
 - UFF force field. Rappe, A. K.; Casewit, C. J.; Colwell, K. S.; Goddard, W. A.; Skiff, W. M. UFF, a full periodic table force field for molecular mechanics and molecular dynamics simulations. *J. Am. Chem. Soc.* **1992**, *114*, 10024–10035. DOI: [`10.1021/ja00051a040`](https://doi.org/10.1021/ja00051a040). Used for: the
   `rdkit_ff` engine.
