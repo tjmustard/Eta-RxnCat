@@ -1,5 +1,9 @@
 """Export a run from the artifact store, and serialise it canonically (v0.7.0, slice 07).
 
+``export_scheduler_run`` (v0.8.0, mission R61, R63) builds the ``RunRecord`` of a ``SchedulerRun``
+in memory, resolves it through the same machinery, and adds the ``network``, ``cycles`` and
+``run_summary`` sections.
+
 The exporter resolves each stage key of a ``RunRecord`` to its cached row. It never runs an engine
 and never recomputes a result: a row the store does not hold is exported as ``missing``. The two
 derivations from a stored Hessian are its normal modes (``thermo.normal_modes``) and a transition
@@ -8,10 +12,12 @@ so they are the gated ones. Only allow-listed fields leave a row; its ``message`
 (mission R15).
 """
 
+import hashlib
 import json
-from collections.abc import Iterable, Sequence
+from collections import Counter
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import numpy as np
 
@@ -19,9 +25,13 @@ import eta_rxncat
 from eta_rxncat.core import (
     EngineIdentity,
     OptimizationFrame,
+    PruningDecision,
+    RunPlan,
+    SchedulerRun,
     SeedCheckDetail,
     ThermoAnalysisOptions,
     TSSearchResult,
+    TSUnitRecord,
     TSValidationOptions,
 )
 from eta_rxncat.review.run_data import (
@@ -29,6 +39,7 @@ from eta_rxncat.review.run_data import (
     Candidate,
     Clash,
     Convergence,
+    CycleResult,
     EndpointDisposition,
     EngineEntry,
     FallbackAttemptCode,
@@ -42,19 +53,28 @@ from eta_rxncat.review.run_data import (
     GraftRefusal,
     ImaginaryMode,
     Member,
+    Network,
+    NetworkEdge,
+    NetworkNode,
+    NetworkPruning,
+    NetworkTier,
     OptimizerEntry,
     Provenance,
     RecordCandidate,
     RecordEndpoint,
+    RecordFrequencyDisposition,
     RecordRun,
     RecordSample,
+    RecordSelectivity,
     RecordSpecies,
     RecordUnitRef,
     RunData,
     RunRecord,
+    RunSummary,
     SampleDisposition,
     Species,
     StageKeyEntry,
+    StallEntry,
     ThermoOptionsEntry,
     TrajectoryEntry,
     TrajectoryKind,
@@ -77,6 +97,18 @@ _DEFAULT_DIGITS = 12
 """Digits of a float whose key names no unit family (fractions, gate values)."""
 
 _HTML_ESCAPES = (("<", "\\u003c"), (">", "\\u003e"), ("&", "\\u0026"))
+
+_HESSIAN_METHODS_FIELD: Final = "hessian_methods"
+"""The key a refined ``ts_opt`` row carries beside the search result (``refine``)."""
+
+_GRAFT_STALL: Final = "graft_pre_relax_stall"
+_STALL_CODES: Final = frozenset(
+    {"pre_relax_failed:OptimizerStallError", _GRAFT_STALL, "optimizer_worker_died"}
+)
+"""The codes of an optimization stopped for a stall, which writes no row (mission R57)."""
+
+_NO_CANDIDATE: Final = "plan"
+"""The candidate id of the runs of a plan built from no enumerated candidate."""
 
 
 class ExportError(ValueError):
@@ -174,6 +206,13 @@ class _Rows:
         )
 
 
+def _search_result(row: dict[str, Any]) -> TSSearchResult:
+    """Validate a ``ts_opt`` row; a refined row's extra ``hessian_methods`` is not part of it."""
+    return TSSearchResult.model_validate(
+        {k: v for k, v in row.items() if k != _HESSIAN_METHODS_FIELD}
+    )
+
+
 def _final_coordinates(row: dict[str, Any]) -> list[list[float]] | None:
     """Return the converged geometry of an optimization row, or ``None``."""
     if "failed_reason" in row:
@@ -213,7 +252,7 @@ def _trajectory_content(
         frames = [_frame(OptimizationFrame.model_validate(f)) for f in row.get("frames", [])]
         return frames, _failed_convergence(str(row["failed_reason"]))
     if kind == "ts_search":
-        search = TSSearchResult.model_validate(row)
+        search = _search_result(row)
         frames = [
             Frame(
                 coordinates_angstrom=step.coordinates_angstrom,
@@ -266,7 +305,15 @@ class _Export:
             raise ExportError(f"the record has no species {species_id!r}")
         return self.species[species_id]
 
-    def trajectory(self, kind: TrajectoryKind, species_id: str, label: str, key: str) -> str:
+    def trajectory(
+        self,
+        kind: TrajectoryKind,
+        species_id: str,
+        label: str,
+        key: str,
+        missing_reason: str | None = None,
+    ) -> str:
+        """Add the trajectory of ``key``; ``missing_reason`` says why an absent row is absent."""
         spec = self.spec(species_id)
         stage_kind = {
             "pre_relax": "constrained_preopt",
@@ -283,7 +330,9 @@ class _Export:
             "stage_key": key,
         }
         if row is None:
-            entry: TrajectoryEntry = TrajectoryMissing(status="missing", **identity)
+            entry: TrajectoryEntry = TrajectoryMissing(
+                status="missing", missing_reason=missing_reason, **identity
+            )
         else:
             frames, convergence = _trajectory_content(kind, row)
             n_atoms = len(spec.state.symbols)
@@ -297,7 +346,13 @@ class _Export:
                 convergence=convergence,
                 **identity,
             )
-        self.trajectories.setdefault(trajectory_id, entry)
+        known = self.trajectories.get(trajectory_id)
+        if known is None or (
+            missing_reason is not None
+            and isinstance(known, TrajectoryMissing)
+            and known.missing_reason is None
+        ):
+            self.trajectories[trajectory_id] = entry
         return trajectory_id
 
     def frequency(
@@ -384,7 +439,7 @@ class _Export:
         row = self.rows.get("ts_opt", sample.ts_opt_key)
         if row is None or "failed_reason" in row:
             return None
-        search = TSSearchResult.model_validate(row)
+        search = _search_result(row)
         hessian = self.rows.get("frequency", entry.stage_key)
         assert hessian is not None  # the entry is completed
         verdict = validate_transition_state(
@@ -461,8 +516,19 @@ class _Export:
             **found,
         )
 
-    def candidate(self, run: RecordRun, candidate: RecordCandidate, ddg: float | None) -> Candidate:
-        """Resolve one run's rows and return its candidate entry."""
+    def candidate(
+        self,
+        run: RecordRun,
+        candidate: RecordCandidate,
+        ddg: float | None,
+        entry_id: str,
+        stalls: Mapping[tuple[str, int], str],
+    ) -> Candidate:
+        """Resolve one run's rows and return its candidate entry ``entry_id``.
+
+        ``stalls`` gives the stall code of a (template, sample index) whose pre-relaxation was
+        stopped; the record's own exclusions and attempts add to it.
+        """
         state = self.spec(run.species_id).state
         samples: dict[tuple[str, int], tuple[str | None, list[str]]] = {}
         frequency_ids: list[str] = []
@@ -476,7 +542,13 @@ class _Export:
             own: list[str] = []
             if sample.pre_relax_key is not None:
                 own.append(
-                    self.trajectory("pre_relax", sample.species_id, label, sample.pre_relax_key)
+                    self.trajectory(
+                        "pre_relax",
+                        sample.species_id,
+                        label,
+                        sample.pre_relax_key,
+                        stalls.get(where) or _stall_code(run, sample),
+                    )
                 )
             if sample.ts_opt_key is not None:
                 own.append(
@@ -544,7 +616,7 @@ class _Export:
             and r.alignment_rmsd_angstrom is not None
         ]
         return Candidate(
-            candidate_entry_id=_unit_id(run.candidate_id, run.pathway, run.engine),
+            candidate_entry_id=entry_id,
             candidate_id=run.candidate_id,
             entry_ids_by_site=candidate.entry_ids_by_site,
             pathway=run.pathway,
@@ -588,6 +660,25 @@ class _Export:
             sample_dispositions=sample_dispositions,
             endpoint_dispositions=list(endpoint_dispositions.values()),
         )
+
+
+def _stall_code(run: RecordRun, sample: RecordSample) -> str | None:
+    """The stall code the record gives for a sample's pre-relaxation, if it stalled (R57).
+
+    A sample of the chosen template takes its ensemble exclusion; a sample of another template
+    takes that template's attempt.
+    """
+    fallback = run.fallback
+    reason: str | None = None
+    if sample.template_id != fallback.chosen_template_id:
+        reason = next(
+            (a.reason for a in fallback.attempts if a.template_id == sample.template_id), None
+        )
+    elif run.ensemble is not None:
+        reason = next(
+            (e.reason for e in run.ensemble.excluded if e.index == sample.sample_index), None
+        )
+    return reason if reason in _STALL_CODES else None
 
 
 def _endpoint_dispositions(
@@ -721,8 +812,33 @@ def export_run_data(
         ValueError: A value the contract refuses (``pydantic.ValidationError``), such as a reason
             that is not a code.
     """
-    export = _Export(record, store)
     candidates_by_id = _index("candidate_id", ((c.candidate_id, c) for c in record.candidates))
+    return _resolve(
+        record,
+        store,
+        trajectory_byte_budget,
+        candidates_by_id,
+        unit_ids=[_unit_id(r.candidate_id, r.pathway, r.engine) for r in record.runs],
+        stalls=[{} for _ in record.runs],
+        sections={},
+    )
+
+
+def _resolve(
+    record: RunRecord,
+    store: ArtifactStore,
+    trajectory_byte_budget: int | None,
+    candidates_by_id: Mapping[str, RecordCandidate],
+    *,
+    unit_ids: Sequence[str],
+    stalls: Sequence[Mapping[tuple[str, int], str]],
+    sections: Mapping[str, Any],
+) -> RunData:
+    """Resolve ``record``'s rows; ``unit_ids`` and ``stalls`` are aligned with its runs.
+
+    ``sections`` are the optional ``RunData`` sections to add.
+    """
+    export = _Export(record, store)
     gaps: dict[tuple[str, str, str], float] = {}
     for scored in record.selectivity:
         for pathway in scored.result.per_pathway:
@@ -732,14 +848,15 @@ def export_run_data(
             gaps[where] = scored.result.ddG_dagger_kcal_mol
 
     candidates: dict[str, Candidate] = {}
-    for run in record.runs:
-        unit = _unit_id(run.candidate_id, run.pathway, run.engine)
+    for run, unit, stalled in zip(record.runs, unit_ids, stalls, strict=True):
         if unit in candidates:
             raise ExportError(f"duplicate run {unit!r} in the record")
         if run.candidate_id not in candidates_by_id:
             raise ExportError(f"the record has no candidate {run.candidate_id!r}")
         ddg = gaps.get((run.candidate_id, run.pathway, _engine_id(run.engine)))
-        candidates[unit] = export.candidate(run, candidates_by_id[run.candidate_id], ddg)
+        candidates[unit] = export.candidate(
+            run, candidates_by_id[run.candidate_id], ddg, unit, stalled
+        )
 
     def unit_of(ref: RecordUnitRef | None) -> str | None:
         return None if ref is None else _unit_id(ref.candidate_id, ref.pathway, ref.engine)
@@ -805,4 +922,332 @@ def export_run_data(
         trajectories=trajectories,
         candidates=[candidates[k] for k in sorted(candidates)],
         gates=[gates[k] for k in sorted(gates)],
+        **sections,
+    )
+
+
+# --- The scheduler exporter (v0.8.0) ---------------------------------------------------------
+
+_Slot = tuple[str, str, int | None]
+"""A species of a plan: node, template, and component index (``None`` for a TS template)."""
+
+
+def _plan_species(plan: RunPlan) -> tuple[dict[_Slot, str], list[RecordSpecies]]:
+    """Return each plan species' record id, and the record's species (R63).
+
+    An id used with one label and state everywhere is kept and emitted once. Otherwise every use is
+    qualified, a species as ``<id>@<node>.<template>.<component>`` and a transition state as
+    ``<ts_id>@<node>``. The rule reads the plan only.
+    """
+    from eta_rxncat.orchestrator.run_plan import bind_plan
+
+    bound = bind_plan(plan)
+    nodes = {node.id: node for node in plan.graph.nodes}
+    uses: dict[str, list[tuple[_Slot, str, RecordSpecies]]] = {}
+    for node_id, items in bound.species.items():
+        templates = {t.id: t for t in nodes[node_id].templates}
+        for item in items:
+            species_id = item.spec.species_id
+            state = templates[item.template_id].components[item.component_index].state
+            uses.setdefault(species_id, []).append(
+                (
+                    (node_id, item.template_id, item.component_index),
+                    f"{species_id}@{node_id}.{item.template_id}.{item.component_index}",
+                    RecordSpecies(species_id=species_id, label=species_id, state=state),
+                )
+            )
+    for node_id, ts in bound.ts.items():
+        for template in ts.templates:
+            ts_id = template.spec.ts_id
+            uses.setdefault(ts_id, []).append(
+                (
+                    (node_id, template.template_id, None),
+                    f"{ts_id}@{node_id}",
+                    RecordSpecies(species_id=ts_id, label=ts_id, state=template.spec.start),
+                )
+            )
+    ids: dict[_Slot, str] = {}
+    species: list[RecordSpecies] = []
+    for species_id, entries in uses.items():
+        first = entries[0][2]
+        if all(e[2] == first for e in entries):
+            species.append(first)
+            ids.update({slot: species_id for slot, _, _ in entries})
+            continue
+        for slot, qualified, entry in entries:
+            ids[slot] = qualified
+            species.append(entry.model_copy(update={"species_id": qualified}))
+    return ids, sorted(species, key=lambda s: s.species_id)
+
+
+def _shared_run(
+    plan: RunPlan,
+    run: SchedulerRun,
+    node_id: str,
+    level_id: str,
+    units: Sequence[TSUnitRecord],
+    ids: Mapping[_Slot, str],
+    candidate_id: str,
+) -> RecordRun:
+    """One ``RecordRun`` for a TS node at a level, merging its units (R63, Q1 A)."""
+    fallback = units[0].fallback
+    engine = units[0].engine
+    if any(u.engine != engine for u in units):
+        raise ExportError(f"the units of node {node_id!r} at {level_id!r} disagree on the engine")
+    if any(u.fallback != fallback for u in units):
+        raise ExportError(f"the units of node {node_id!r} at {level_id!r} disagree on the fallback")
+    ranks = {a.template_id: a.rank for a in fallback.attempts}
+    missing = sorted(u.template_id for u in units if u.template_id not in ranks)
+    if missing:
+        raise ExportError(f"node {node_id!r}: the fallback has no attempt for {missing}")
+    ordered = sorted(units, key=lambda u: ranks[u.template_id])
+    chosen_id = fallback.chosen_template_id
+    chosen = next((u for u in ordered if u.template_id == chosen_id), None)
+    first = chosen_id or min(fallback.attempts, key=lambda a: a.rank).template_id
+    optimizers = {(o.name, o.version): o for u in units for o in u.optimizers}
+    samples = [
+        RecordSample(
+            template_id=unit.template_id,
+            sample_index=s.index,
+            source=s.source,
+            species_id=ids[(node_id, unit.template_id, None)],
+            pre_relax_key=s.pre_relax_key,
+            ts_opt_key=s.ts_opt_key,
+            frequency_key=s.frequency_key,
+        )
+        for unit in ordered
+        for s in sorted(unit.samples, key=lambda s: s.index)
+    ]
+    node = next(n for n in plan.graph.nodes if n.id == node_id)
+    binding = next(t for t in plan.ts if t.node_id == node_id)
+    endpoints = [
+        RecordEndpoint(
+            species_id=ids[(u.node_id, u.template_id, u.component_index)],
+            opt_keys=u.stage_keys.get("geometry_opt", []),
+            frequency_keys=u.stage_keys.get("frequency", []),
+            frequency_dispositions=[
+                RecordFrequencyDisposition.model_validate(d.model_dump())
+                for d in u.frequency_dispositions
+            ],
+        )
+        for reactant in dict.fromkeys(binding.reactant_node_ids)
+        for u in run.species_units
+        if u.node_id == reactant and u.level_id == level_id
+    ]
+    return RecordRun(
+        candidate_id=candidate_id,
+        pathway=node.pathway or node.id,
+        engine=engine,
+        optimizers=[optimizers[k] for k in sorted(optimizers)],
+        species_id=ids[(node_id, first, None)],
+        # the scheduler's recipes leave the analysis and validation options at their defaults
+        analysis=ThermoAnalysisOptions(),
+        fallback=fallback,
+        ensemble=None if chosen is None else chosen.ensemble,
+        stall_cap_reached_bool=(
+            any(u.stall_cap_reached_bool for u in units)
+            if chosen is None
+            else chosen.stall_cap_reached_bool
+        ),
+        samples=samples,
+        endpoints=endpoints,
+    )
+
+
+def _pruning_code(decision: PruningDecision) -> str:
+    """The reason of a pruning decision as a code (its numbers are in its own fields)."""
+    if decision.reason.startswith("no_valid_member:"):
+        return decision.reason
+    if decision.pruned_node_ids:
+        return "ddG_dagger_above_threshold"
+    return "ddG_dagger_not_above_threshold"
+
+
+def _network(plan: RunPlan, run: SchedulerRun) -> Network:
+    from eta_rxncat.orchestrator.run_plan import bind_plan
+
+    priority = {n.id: n.priority for n in plan.graph.nodes}
+    return Network(
+        nodes=[
+            NetworkNode(
+                id=n.id,
+                kind=n.kind,
+                tier=n.priority,
+                pathway=n.pathway,
+                status=run.nodes[n.id].status,
+                template_id_used=run.nodes[n.id].template_id_used,
+                g_hartree_by_level=run.nodes[n.id].g_hartree_by_level,
+            )
+            for n in sorted(plan.graph.nodes, key=lambda n: n.id)
+        ],
+        edges=[NetworkEdge(source=e.source, target=e.target) for e in plan.graph.edges],
+        tiers=[
+            NetworkTier(tier=priority[node_ids[0]], node_ids=list(node_ids))
+            for node_ids in bind_plan(plan).tiers
+        ],
+        pruning=[
+            NetworkPruning(
+                rule_id=d.rule_id,
+                pathways=list(d.pathways),
+                ddG_dagger_kcal_mol=d.ddG_dagger_kcal_mol,
+                signed_ddG_dagger_kcal_mol=d.signed_ddG_dagger_kcal_mol,
+                threshold_kcal_mol=d.threshold_kcal_mol,
+                pruned_node_ids=d.pruned_node_ids,
+                reason_code=_pruning_code(d),
+            )
+            for d in run.pruning
+        ],
+    )
+
+
+def _run_summary(run: SchedulerRun) -> RunSummary:
+    counts = Counter(t.status for t in run.tasks)
+    stalls = [StallEntry.model_validate(s.model_dump(exclude={"wall_time_s"})) for s in run.stalls]
+    # A graft stall leaves no stall record, only its fallback attempt's code.
+    stalls += [
+        StallEntry(
+            node_id=u.node_id,
+            template_id=u.template_id,
+            level_id=u.level_id,
+            stage_kind="constrained_preopt",
+            sample_index=None,
+            code=_GRAFT_STALL,
+            budget_kind=None,
+            budget_s=None,
+            last_gap_s=None,
+        )
+        for u in run.ts_units
+        if any(
+            a.template_id == u.template_id and a.reason == _GRAFT_STALL for a in u.fallback.attempts
+        )
+    ]
+    return RunSummary(
+        task_counts={status: counts[status] for status in sorted(counts)},
+        rows_created=sum(t.rows_created for t in run.tasks),
+        cache_hits=sum(len(t.stage_keys) for t in run.tasks if t.status == "cached"),
+        engine_calls=sum(t.engine_calls for t in run.tasks),
+        inert_pruning_rule_ids=run.inert_pruning_rule_ids,
+        stalls=sorted(
+            stalls,
+            key=lambda s: (
+                s.node_id,
+                s.level_id,
+                s.stage_kind,
+                -1 if s.sample_index is None else s.sample_index,
+                s.template_id or "",
+            ),
+        ),
+    )
+
+
+def export_scheduler_run(
+    run: SchedulerRun,
+    plan: RunPlan,
+    store: ArtifactStore,
+    *,
+    trajectory_byte_budget: int | None = None,
+) -> RunData:
+    """Export a scheduler run: v0.7.0's per-node content and the network, cycles and summary.
+
+    A ``RunRecord`` is built from ``run`` and ``plan`` and resolved from ``store`` as
+    ``export_run_data`` resolves one (mission R61). It holds one run per transition-state node and
+    level (R63). Its id is the usual unit id, followed by ``|<node_id>`` when the pathway has more
+    than one such node and by ``|<level_id>`` when the node has units at more than one level.
+
+    Args:
+        run: The scheduler's record.
+        plan: The plan it ran.
+        store: The store holding the rows.
+        trajectory_byte_budget: As ``export_run_data``.
+
+    Returns:
+        The document, with the ``network``, ``cycles`` and ``run_summary`` sections.
+
+    Raises:
+        ExportError: ``plan`` is not the plan ``run`` ran, or the units of a node disagree on the
+            engine or fallback; otherwise as ``export_run_data``.
+        ExportBudgetError: No decimation fits the budget.
+        PlanBindingError: The plan does not bind.
+    """
+    from eta_rxncat.orchestrator.scheduler import canonical_json
+
+    digest = hashlib.sha256(canonical_json(plan.model_dump(mode="json"))).hexdigest()
+    if digest != run.plan_sha256:
+        raise ExportError("the plan is not the one the run ran (plan_sha256 differs)")
+    ids, species = _plan_species(plan)
+    candidate = plan.candidate
+    candidate_id = _NO_CANDIDATE if candidate is None else candidate.candidate_id
+    record_candidate = RecordCandidate(
+        candidate_id=candidate_id,
+        entry_ids_by_site={} if candidate is None else candidate.entry_ids_by_site,
+        records=[] if candidate is None else candidate.records,
+    )
+
+    grouped: dict[tuple[str, str], list[TSUnitRecord]] = {}
+    for unit in run.ts_units:
+        grouped.setdefault((unit.node_id, unit.level_id), []).append(unit)
+    records = {
+        key: _shared_run(plan, run, *key, units, ids, candidate_id)
+        for key, units in sorted(grouped.items())
+    }
+    nodes_of: dict[str, set[str]] = {}
+    levels_of: dict[str, set[str]] = {}
+    for (node_id, level_id), record_run in records.items():
+        nodes_of.setdefault(record_run.pathway, set()).add(node_id)
+        levels_of.setdefault(node_id, set()).add(level_id)
+    unit_ids = []
+    for (node_id, level_id), record_run in records.items():
+        unit_id = _unit_id(candidate_id, record_run.pathway, record_run.engine)
+        if len(nodes_of[record_run.pathway]) > 1:
+            unit_id += f"|{node_id}"
+        if len(levels_of[node_id]) > 1:
+            unit_id += f"|{level_id}"
+        unit_ids.append(unit_id)
+    stalls = [
+        {
+            (s.template_id or "", s.sample_index): s.code
+            for s in run.stalls
+            if (s.node_id, s.level_id, s.stage_kind) == (*key, "constrained_preopt")
+            and s.sample_index is not None
+        }
+        for key in records
+    ]
+
+    selectivity = []
+    if run.selectivity is not None:
+        energy = plan.energy_level_id or (
+            plan.refine_levels[-1].level_id if plan.refine_levels else plan.opt_level_ids[-1]
+        )
+        engine = next((u.engine for u in run.ts_units if u.level_id == energy), None)
+        if engine is not None:
+            result = run.selectivity
+            if result.pruning is not None:
+                pruning = result.pruning.model_copy(
+                    update={"reason": _pruning_code(result.pruning)}
+                )
+                result = result.model_copy(update={"pruning": pruning})
+            selectivity.append(
+                RecordSelectivity(candidate_id=candidate_id, engine=engine, result=result)
+            )
+
+    record = RunRecord(
+        species=species,
+        candidates=[] if candidate is None else [record_candidate],
+        runs=list(records.values()),
+        selectivity=selectivity,
+    )
+    return _resolve(
+        record,
+        store,
+        trajectory_byte_budget,
+        {candidate_id: record_candidate},
+        unit_ids=unit_ids,
+        stalls=stalls,
+        sections={
+            "network": _network(plan, run),
+            "cycles": [
+                CycleResult.model_validate(r.model_dump()) for _, r in sorted(run.cycles.items())
+            ],
+            "run_summary": _run_summary(run),
+        },
     )

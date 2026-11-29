@@ -349,6 +349,157 @@
       "title": "Convergence",
       "type": "object"
     },
+    "CycleResult": {
+      "additionalProperties": false,
+      "description": "The energetic-span analysis of one catalytic cycle at one level.\n\n``delta_g_rxn_kcal_mol`` is the reaction free energy, a finite number, or ``null`` only when\nthe analysis was refused (``refused_reason`` is set) before a finite value existed.\n``g_rel_kcal_mol_by_state`` is relative to the first state; ``x_tof_by_state`` is the degree\nof turnover-frequency control.",
+      "properties": {
+        "cycle_id": {
+          "minLength": 1,
+          "title": "Cycle Id",
+          "type": "string"
+        },
+        "delta_g_rxn_kcal_mol": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Delta G Rxn Kcal Mol"
+        },
+        "energetic_span_kcal_mol": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Energetic Span Kcal Mol"
+        },
+        "energy_level_id": {
+          "minLength": 1,
+          "title": "Energy Level Id",
+          "type": "string"
+        },
+        "g_rel_kcal_mol_by_state": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "G Rel Kcal Mol By State",
+          "type": "object"
+        },
+        "notes_codes": {
+          "items": {
+            "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+            "type": "string"
+          },
+          "title": "Notes Codes",
+          "type": "array"
+        },
+        "refused_reason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Refused Reason"
+        },
+        "tdi_node_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tdi Node Id"
+        },
+        "tdts_before_tdi_bool": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tdts Before Tdi Bool"
+        },
+        "tdts_node_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tdts Node Id"
+        },
+        "temperature_k": {
+          "title": "Temperature K",
+          "type": "number"
+        },
+        "tof_sos_per_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tof Sos Per S"
+        },
+        "tof_span_per_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tof Span Per S"
+        },
+        "x_tof_by_state": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "X Tof By State",
+          "type": "object"
+        }
+      },
+      "required": [
+        "cycle_id",
+        "energy_level_id",
+        "temperature_k",
+        "delta_g_rxn_kcal_mol",
+        "g_rel_kcal_mol_by_state",
+        "energetic_span_kcal_mol",
+        "tdi_node_id",
+        "tdts_node_id",
+        "tdts_before_tdi_bool",
+        "tof_span_per_s",
+        "tof_sos_per_s",
+        "x_tof_by_state",
+        "refused_reason",
+        "notes_codes"
+      ],
+      "title": "CycleResult",
+      "type": "object"
+    },
     "EndpointDisposition": {
       "additionalProperties": false,
       "description": "Whether one minimum's frequency row fed the result; ``not_recorded`` in older records.",
@@ -939,6 +1090,241 @@
       "title": "Member",
       "type": "object"
     },
+    "Network": {
+      "additionalProperties": false,
+      "description": "The reaction network of a run: the graph and each node's outcome.",
+      "properties": {
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/NetworkEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/NetworkNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "pruning": {
+          "items": {
+            "$ref": "#/$defs/NetworkPruning"
+          },
+          "title": "Pruning",
+          "type": "array"
+        },
+        "tiers": {
+          "items": {
+            "$ref": "#/$defs/NetworkTier"
+          },
+          "title": "Tiers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "nodes",
+        "edges",
+        "tiers",
+        "pruning"
+      ],
+      "title": "Network",
+      "type": "object"
+    },
+    "NetworkEdge": {
+      "additionalProperties": false,
+      "description": "A directed edge of the graph, for the view only.",
+      "properties": {
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "minLength": 1,
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target"
+      ],
+      "title": "NetworkEdge",
+      "type": "object"
+    },
+    "NetworkNode": {
+      "additionalProperties": false,
+      "description": "One node of the reaction network.\n\n``tier`` is the node's priority. ``g_hartree_by_level`` is keyed by level id; there is no\nnetwork-wide relative energy, because the nodes differ in stoichiometry. Relative energies are\nthe cycles'.",
+      "properties": {
+        "g_hartree_by_level": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "G Hartree By Level",
+          "type": "object"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "reactant",
+            "intermediate",
+            "transition_state",
+            "product",
+            "off_cycle_sink"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "pathway": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pathway"
+        },
+        "status": {
+          "enum": [
+            "computed",
+            "pruned",
+            "failed",
+            "stopped",
+            "unbound"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "template_id_used": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Template Id Used"
+        },
+        "tier": {
+          "minimum": 1,
+          "title": "Tier",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "tier",
+        "pathway",
+        "status",
+        "template_id_used",
+        "g_hartree_by_level"
+      ],
+      "title": "NetworkNode",
+      "type": "object"
+    },
+    "NetworkPruning": {
+      "additionalProperties": false,
+      "description": "The decision of one pathway pruning rule, with its reason as a code.\n\n``reason_code`` is ``no_valid_member:<pathway>``, ``ddG_dagger_above_threshold`` (nodes were\npruned) or ``ddG_dagger_not_above_threshold`` (none were).",
+      "properties": {
+        "ddG_dagger_kcal_mol": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ddg Dagger Kcal Mol"
+        },
+        "pathways": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Pathways",
+          "type": "array"
+        },
+        "pruned_node_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Pruned Node Ids",
+          "type": "array"
+        },
+        "reason_code": {
+          "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "rule_id": {
+          "minLength": 1,
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "signed_ddG_dagger_kcal_mol": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Signed Ddg Dagger Kcal Mol",
+          "type": "object"
+        },
+        "threshold_kcal_mol": {
+          "title": "Threshold Kcal Mol",
+          "type": "number"
+        }
+      },
+      "required": [
+        "rule_id",
+        "pathways",
+        "ddG_dagger_kcal_mol",
+        "signed_ddG_dagger_kcal_mol",
+        "threshold_kcal_mol",
+        "pruned_node_ids",
+        "reason_code"
+      ],
+      "title": "NetworkPruning",
+      "type": "object"
+    },
+    "NetworkTier": {
+      "additionalProperties": false,
+      "description": "The nodes of one priority tier.",
+      "properties": {
+        "node_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "tier": {
+          "minimum": 1,
+          "title": "Tier",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "tier",
+        "node_ids"
+      ],
+      "title": "NetworkTier",
+      "type": "object"
+    },
     "OptimizerEntry": {
       "additionalProperties": false,
       "description": "An optimizer identity.",
@@ -1014,6 +1400,70 @@
         "stage_keys"
       ],
       "title": "Provenance",
+      "type": "object"
+    },
+    "RunSummary": {
+      "additionalProperties": false,
+      "description": "What the run did, in counts.\n\n``task_counts`` holds the tasks of each status that occurs. ``cache_hits`` is the number of\nstage keys of ``cached`` tasks, a **lower bound**: a hit inside a task that also computed is\nnot counted.",
+      "properties": {
+        "cache_hits": {
+          "minimum": 0,
+          "title": "Cache Hits",
+          "type": "integer"
+        },
+        "engine_calls": {
+          "minimum": 0,
+          "title": "Engine Calls",
+          "type": "integer"
+        },
+        "inert_pruning_rule_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Inert Pruning Rule Ids",
+          "type": "array"
+        },
+        "rows_created": {
+          "minimum": 0,
+          "title": "Rows Created",
+          "type": "integer"
+        },
+        "stalls": {
+          "items": {
+            "$ref": "#/$defs/StallEntry"
+          },
+          "title": "Stalls",
+          "type": "array"
+        },
+        "task_counts": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "enum": [
+              "computed",
+              "cached",
+              "pruned",
+              "failed",
+              "stopped",
+              "skipped_upstream"
+            ]
+          },
+          "title": "Task Counts",
+          "type": "object"
+        }
+      },
+      "required": [
+        "task_counts",
+        "rows_created",
+        "cache_hits",
+        "engine_calls",
+        "inert_pruning_rule_ids",
+        "stalls"
+      ],
+      "title": "RunSummary",
       "type": "object"
     },
     "SampleDisposition": {
@@ -1273,6 +1723,109 @@
       "title": "StageKeyEntry",
       "type": "object"
     },
+    "StallEntry": {
+      "additionalProperties": false,
+      "description": "One optimization stopped for a stall.\n\n``sample_index`` is the transition-state sample index or the conformer id. The budget fields\nare ``null`` for a graft stall (``graft_pre_relax_stall``), which only its fallback attempt\nrecords.",
+      "properties": {
+        "budget_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "startup",
+                "inactivity"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Budget Kind"
+        },
+        "budget_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Budget S"
+        },
+        "code": {
+          "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+          "title": "Code",
+          "type": "string"
+        },
+        "last_gap_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Gap S"
+        },
+        "level_id": {
+          "minLength": 1,
+          "title": "Level Id",
+          "type": "string"
+        },
+        "node_id": {
+          "minLength": 1,
+          "title": "Node Id",
+          "type": "string"
+        },
+        "sample_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sample Index"
+        },
+        "stage_kind": {
+          "enum": [
+            "constrained_preopt",
+            "geometry_opt"
+          ],
+          "title": "Stage Kind",
+          "type": "string"
+        },
+        "template_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Template Id"
+        }
+      },
+      "required": [
+        "node_id",
+        "template_id",
+        "level_id",
+        "stage_kind",
+        "sample_index",
+        "code",
+        "budget_kind",
+        "budget_s",
+        "last_gap_s"
+      ],
+      "title": "StallEntry",
+      "type": "object"
+    },
     "TSIdentity": {
       "additionalProperties": false,
       "description": "The validator's verdict on one stored Hessian, recomputed with the run's own options.\n\n``imaginary_frequency_cm1``, ``forming_overlap``, ``active_core_ke_fraction`` and\n``in_phase_bool`` are ``None`` without an imaginary mode.",
@@ -1419,6 +1972,20 @@
           "title": "Label",
           "type": "string"
         },
+        "missing_reason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Set when the run stopped this optimization for a stall, which writes no row (pre_relax_failed:OptimizerStallError, graft_pre_relax_stall or optimizer_worker_died); without it the row is simply absent. Left out when null.",
+          "title": "Missing Reason"
+        },
         "species_id": {
           "minLength": 1,
           "title": "Species Id",
@@ -1536,6 +2103,21 @@
       "title": "Candidates",
       "type": "array"
     },
+    "cycles": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/CycleResult"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cycles"
+    },
     "frequencies": {
       "items": {
         "discriminator": {
@@ -1568,8 +2150,30 @@
       "title": "Gates",
       "type": "array"
     },
+    "network": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Network"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "provenance": {
       "$ref": "#/$defs/Provenance"
+    },
+    "run_summary": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RunSummary"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "schema_version": {
       "const": 1,
