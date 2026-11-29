@@ -73,6 +73,7 @@ from eta_rxncat.optimize import (
     capture_frames,
     constraints_text,
 )
+from eta_rxncat.optimize.errors import StallBudgetKind
 from eta_rxncat.orchestrator.counting import CountingEngine
 from eta_rxncat.store import (
     ArtifactStatus,
@@ -367,6 +368,42 @@ class FrequencyDisposition:
 
 
 @dataclass(frozen=True)
+class SpeciesStall:
+    """A conformer's optimization the geomeTRIC watchdog stopped (v0.8.0, R61).
+
+    No store row records it, so it is held in the run only; a rerun retries it.
+
+    Attributes:
+        conformer_id: The conformer's source id.
+        budget_kind: The budget missed: ``startup`` or ``inactivity``.
+        budget_s: That budget, in seconds.
+        last_gap_s: Seconds from the parent's last send (or the spawn) to the kill.
+    """
+
+    conformer_id: int
+    budget_kind: StallBudgetKind
+    budget_s: float
+    last_gap_s: float
+
+
+class SpeciesEnsembleEmptyError(EnsembleEmptyError):
+    """``run_species``'s ``EnsembleEmptyError``, carrying the run's stalls.
+
+    Attributes:
+        species_stalls: The stalls of the run (v0.8.0, R61).
+    """
+
+    species_stalls: tuple[SpeciesStall, ...] = ()
+
+    def __init__(
+        self, reasons: Sequence[tuple[int, str]], species_stalls: Sequence[SpeciesStall] = ()
+    ) -> None:
+        """Record the drop reasons and the stalls."""
+        super().__init__(reasons)
+        self.species_stalls = tuple(species_stalls)
+
+
+@dataclass(frozen=True)
 class SpeciesResult:
     """The result of ``run_species``.
 
@@ -378,6 +415,7 @@ class SpeciesResult:
         metrics: Per-stage metrics.
         keys: Every stage key the run used, by kind, in visit order.
         frequency_dispositions: One entry per ``frequency`` row the run used, in visit order.
+        stalls: The conformers dropped as ``optimizer_stall`` in this run (v0.8.0, R61).
     """
 
     ensemble: ConformerEnsemble
@@ -386,6 +424,7 @@ class SpeciesResult:
     metrics: RunMetrics
     keys: dict[str, tuple[str, ...]]
     frequency_dispositions: tuple[FrequencyDisposition, ...] = ()
+    stalls: tuple[SpeciesStall, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -452,8 +491,18 @@ class _Runner:
         self.metrics = RunMetrics()
         self.keys: dict[str, list[str]] = {k: [] for k in STAGE_KINDS}
         self.fates: dict[str, FrequencyDisposition] = {}
+        self.stalls: list[SpeciesStall] = []
+        self.last_stall: OptimizerStallError | None = None
 
     # stage plumbing -------------------------------------------------------------------------
+
+    def note_stall(self, conformer_id: int) -> None:
+        """Record the latest optimization's stall against ``conformer_id``."""
+        stall = self.last_stall
+        assert stall is not None  # the caller saw the stall reason
+        self.stalls.append(
+            SpeciesStall(conformer_id, stall.budget_kind, stall.budget_s, stall.last_gap_s)
+        )
 
     def drop_frequency(self, key: str, reason: str) -> None:
         """Record the ``frequency`` row ``key`` as dropped for ``reason``."""
@@ -546,7 +595,8 @@ class _Runner:
                         dihedral_constraints=dihedrals,
                         options=self.recipe.optimizer_options,
                     )
-                except OptimizerStallError:
+                except OptimizerStallError as exc:
+                    self.last_stall = exc
                     return None, "optimizer_stall", False, key.key
                 except (OptimizationFailedError, ScfConvergenceError) as exc:
                     reason = (
@@ -731,7 +781,10 @@ def run_species(
     sps = [s if isinstance(s, SinglePoint) else SinglePoint(stage=s) for s in single_points]
     if energy_source == "single_point" and not sps:
         raise ThermoInputError('energy_source="single_point" needs at least one single point')
-    pool = runner.conformer_search()
+    try:
+        pool = runner.conformer_search()
+    except EnsembleEmptyError as exc:
+        raise SpeciesEnsembleEmptyError(exc.reasons) from exc
 
     # geometry_opt per survivor
     survivors: list[PoolMember] = list(pool.survivors())
@@ -740,6 +793,8 @@ def run_species(
     for member in survivors:
         result, reason, _, _ = runner.optimize(member.state)
         if result is None:
+            if reason == "optimizer_stall":
+                runner.note_stall(member.source_id)
             dropped.append((member.source_id, str(reason)))
         else:
             optimized.append((member, result))
@@ -770,7 +825,7 @@ def run_species(
     for index, reason in mirrored:
         dropped.append((records[index].source_ids[0], reason))
     if not kept_records:
-        raise EnsembleEmptyError(sorted(dropped))
+        raise SpeciesEnsembleEmptyError(sorted(dropped), runner.stalls)
     # a record dropped after the frequencies; a kept record on the same row overrides it below
     reasons = dict(dropped)
     final = {tuple(r.source_ids) for r in kept_records}
@@ -815,6 +870,7 @@ def run_species(
         frequency_dispositions=tuple(
             runner.fates[k] for k in dict.fromkeys(runner.keys["frequency"])
         ),
+        stalls=tuple(runner.stalls),
     )
 
 
@@ -884,6 +940,8 @@ def _frequency_and_thermo(
     except NotAMinimumError:
         pushed = _push(runner, spec, recipe, result, freq[1])
         if isinstance(pushed, str):
+            if pushed == "optimizer_stall":
+                runner.note_stall(source_ids[0])
             dropped.append((source_ids[0], pushed))
             runner.drop_frequency(key, pushed)
             return None
@@ -1004,8 +1062,10 @@ __all__ = [
     "Recipe",
     "RunMetrics",
     "SinglePoint",
+    "SpeciesEnsembleEmptyError",
     "SpeciesResult",
     "SpeciesSpec",
+    "SpeciesStall",
     "StageMetrics",
     "build_engine",
     "run_constrained_point",

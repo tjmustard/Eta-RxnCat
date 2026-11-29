@@ -10,7 +10,7 @@ intent: "Make SchedulerRun carry the per-node review data the RunData exporter n
 depends_on: [OPR.0.8.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/core/__init__.py, "tests/unit/core/test_run_plan_models*.py", src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/species.py, "tests/unit/orchestrator/test_scheduler*.py", "tests/unit/orchestrator/test_species*.py", spec/compiled/architecture.yml]
@@ -156,11 +156,11 @@ large ensembles (measured in the proof; not gated).
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index.
-- [ ] Core models and validators; exports.
-- [ ] `species.py` stall fields; scheduler filling the lists.
-- [ ] Tests.
-- [ ] Required checks; commit; updater once.
+- [x] Index.
+- [x] Core models and validators; exports.
+- [x] `species.py` stall fields; scheduler filling the lists.
+- [x] Tests.
+- [x] Required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 

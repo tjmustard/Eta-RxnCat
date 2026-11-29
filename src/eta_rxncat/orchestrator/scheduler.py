@@ -31,7 +31,7 @@ import os
 import re
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from types import TracebackType
 from typing import Any, Final, Literal, Self
@@ -40,23 +40,31 @@ import eta_rxncat
 from eta_rxncat.conformers import EnsembleEmptyError
 from eta_rxncat.core import (
     EnergeticSpanResult,
+    EngineIdentity,
     FallbackAttempt,
     FallbackRecord,
+    FrequencyDispositionRecord,
     GraphNodeResult,
+    OptimizerIdentity,
     PathwayPruningRule,
     PathwaySpec,
     PruningDecision,
     ReactionNode,
     RefineLevel,
     RunPlan,
+    SampleKeyRecord,
     SchedulerRun,
     SelectivityResult,
+    SpeciesUnitRecord,
     StageConfig,
+    StallRecord,
     TaskOutcome,
     TemplateGeometry,
     TSEnsemble,
+    TSUnitRecord,
 )
 from eta_rxncat.core.models import ScalarValue
+from eta_rxncat.core.run_plan_models import species_unit_order, stall_order, ts_unit_order
 from eta_rxncat.engines import Engine
 from eta_rxncat.optimize import (
     GeometricOptimizer,
@@ -69,9 +77,20 @@ from eta_rxncat.orchestrator._runlock import acquire
 from eta_rxncat.orchestrator.energetic_span import NodeComposition, analyze_cycle
 from eta_rxncat.orchestrator.run_plan import BoundLevel, BoundPlan, BoundTSTemplate, bind_plan
 from eta_rxncat.orchestrator.selectivity import evaluate_pathway_pruning, score_selectivity
-from eta_rxncat.orchestrator.species import LazyEngineGroup, Recipe, run_species
+from eta_rxncat.orchestrator.species import (
+    LazyEngineGroup,
+    Recipe,
+    SpeciesResult,
+    SpeciesStall,
+    run_species,
+)
 from eta_rxncat.orchestrator.ts import TSRecipe, TSRunResult
-from eta_rxncat.orchestrator.ts_ensemble import MemberGates, run_ts_ensemble_detailed
+from eta_rxncat.orchestrator.ts_ensemble import (
+    STALL_REASON,
+    MemberGates,
+    TSEnsembleRun,
+    run_ts_ensemble_detailed,
+)
 from eta_rxncat.orchestrator.ts_fallback import (
     enumerated_pathway_inputs,
     falls_through,
@@ -130,8 +149,9 @@ def result_projection(run: SchedulerRun) -> dict[str, Any]:
     """The part of a run that equal runs share (mission R28).
 
     Nodes, selectivity, pruning, cycles and, per task, its identity, status, reason and stage keys.
-    ``computed`` and ``cached`` both become ``done``; calls, rows and timings are left out. An
-    infinite selectivity ratio is the string ``"Infinity"``.
+    ``computed`` and ``cached`` both become ``done``; calls, rows, timings and the review lists
+    (``ts_units``, ``species_units``, ``stalls``) are left out. An infinite selectivity ratio is
+    the string ``"Infinity"``.
 
     Args:
         run: The record.
@@ -271,8 +291,14 @@ class _LevelGroups:
         self._factory = factory
         self._log = log
         self._level_id: str | None = None
+        self._group: LazyEngineGroup | None = None
         self._scope: Any = None
         self._minimizer: GeometricOptimizer | None = None
+
+    def identity(self, level: BoundLevel) -> EngineIdentity:
+        """The current group's engine identity for ``level``, from ``keying`` alone (R59)."""
+        assert self._group is not None and level.level_id == self._level_id
+        return self._group(level.engine_stage, level.engine_runtime).identity
 
     def use(self, level: BoundLevel) -> GeometricOptimizer:
         """Enter ``level``'s group (releasing another's) and return its minimizer."""
@@ -281,6 +307,7 @@ class _LevelGroups:
             group = LazyEngineGroup(self._factory, self._log.call)
             self._scope = group.scope()
             self._scope.__enter__()
+            self._group = group
             self._level_id = level.level_id
             self._minimizer = _minimizer(level)
         return self._minimizer
@@ -289,6 +316,7 @@ class _LevelGroups:
         """Stop the minimizer's worker and release the group's engines."""
         minimizer, self._minimizer = self._minimizer, None
         scope, self._scope = self._scope, None
+        self._group = None
         self._level_id = None
         try:
             if minimizer is not None:
@@ -461,6 +489,9 @@ class _Scheduler:
         self.groups = groups
         self.nodes = {n.id: _Node(n) for n in self.plan.graph.nodes}
         self.tasks: list[tuple[tuple[Any, ...], TaskOutcome]] = []
+        self.ts_units: list[TSUnitRecord] = []
+        self.species_units: list[SpeciesUnitRecord] = []
+        self.stalls: list[StallRecord] = []
         self.candidates = set(_candidate_nodes(self.plan))
         self.pathways = {label: nodes[0] for label, nodes in _pathway_nodes(self.plan).items()}
         self.decisions: list[PruningDecision] = []
@@ -575,6 +606,102 @@ class _Scheduler:
         )
         self.tasks.append((order, outcome))
 
+    # review units (R61) ---------------------------------------------------------------------
+
+    def add_species_unit(
+        self,
+        work: _Work,
+        level: BoundLevel,
+        optimizer: OptimizerIdentity,
+        template_id: str,
+        component: int,
+        result: object,
+        stalls: Sequence[SpeciesStall],
+    ) -> None:
+        """Record one component run; ``result`` has no keys when the run raised."""
+        keys: dict[str, list[str]] = {}
+        dispositions: list[FrequencyDispositionRecord] = []
+        if isinstance(result, SpeciesResult):
+            keys = {kind: list(found) for kind, found in result.keys.items()}
+            dispositions = [
+                FrequencyDispositionRecord.model_validate(asdict(item))
+                for item in result.frequency_dispositions
+            ]
+            stalls = result.stalls
+        self.species_units.append(
+            SpeciesUnitRecord(
+                node_id=work.node_id,
+                template_id=template_id,
+                component_index=component,
+                level_id=work.level_id,
+                engine=self.groups.identity(level),
+                optimizers=[optimizer],
+                stage_keys=keys,
+                frequency_dispositions=dispositions,
+            )
+        )
+        self.stalls.extend(
+            StallRecord(
+                node_id=work.node_id,
+                template_id=template_id,
+                level_id=work.level_id,
+                stage_kind="geometry_opt",
+                sample_index=stall.conformer_id,
+                code="optimizer_stall",
+                budget_kind=stall.budget_kind,
+                budget_s=stall.budget_s,
+                last_gap_s=stall.last_gap_s,
+                wall_time_s=None,
+            )
+            for stall in stalls
+        )
+
+    def add_ts_units(
+        self,
+        work: _Work,
+        level: BoundLevel,
+        optimizers: Sequence[OptimizerIdentity],
+        fallback: FallbackRecord,
+        runs: Mapping[str, object],
+    ) -> None:
+        """Record one unit per attempted template; ``runs`` maps a template to its run."""
+        for attempt in fallback.attempts:
+            run = runs.get(attempt.template_id)
+            ensemble: TSEnsemble | None = None
+            samples: list[SampleKeyRecord] = []
+            capped = False
+            if isinstance(run, TSEnsembleRun):
+                ensemble, capped = run.ensemble, run.stall_cap_reached_bool
+                samples = [SampleKeyRecord.model_validate(asdict(s)) for s in run.samples]
+                self.stalls.extend(
+                    StallRecord(
+                        node_id=work.node_id,
+                        template_id=attempt.template_id,
+                        level_id=work.level_id,
+                        stage_kind="constrained_preopt",
+                        sample_index=stall.index,
+                        code=STALL_REASON,
+                        budget_kind=stall.budget_kind,
+                        budget_s=stall.budget_s,
+                        last_gap_s=stall.last_gap_s,
+                        wall_time_s=stall.wall_time_s,
+                    )
+                    for stall in run.stalls
+                )
+            self.ts_units.append(
+                TSUnitRecord(
+                    node_id=work.node_id,
+                    template_id=attempt.template_id,
+                    level_id=work.level_id,
+                    engine=self.groups.identity(level),
+                    optimizers=list(optimizers),
+                    fallback=fallback,
+                    ensemble=ensemble,
+                    samples=samples,
+                    stall_cap_reached_bool=capped,
+                )
+            )
+
     # recipes --------------------------------------------------------------------------------
 
     def species_recipe(self, level: BoundLevel, minimizer: GeometricOptimizer) -> Recipe:
@@ -623,7 +750,7 @@ class _Scheduler:
         level = self.bound.levels[work.level_id]
         minimizer = self.groups.use(level)
         if state.node.kind != "transition_state":
-            self.run_species_node(work, state, self.species_recipe(level, minimizer))
+            self.run_species_node(work, state, level, self.species_recipe(level, minimizer))
         elif work.node_id in self.candidates:
             self.run_candidate_node(work, state, level, minimizer)
         else:
@@ -636,7 +763,9 @@ class _Scheduler:
         state.status, state.reason, state.template = "computed", None, template
         state.g[level_id] = g
 
-    def run_species_node(self, work: _Work, state: _Node, recipe: Recipe) -> None:
+    def run_species_node(
+        self, work: _Work, state: _Node, level: BoundLevel, recipe: Recipe
+    ) -> None:
         """Walk the node's bound templates by rank, falling through only on the R10 rule."""
         node = state.node
         attempts: list[FallbackAttempt] = []
@@ -649,14 +778,26 @@ class _Scheduler:
             for item in items:
                 reason: str | None = None
                 falls = False
+                result: object = None
+                stalls: Sequence[SpeciesStall] = ()
                 try:
-                    result = run_species(item.spec, recipe, self.store)
+                    result = ran = run_species(item.spec, recipe, self.store)
                 except EnsembleEmptyError as exc:
                     reason, falls = _classify(exc.reasons)
+                    stalls = getattr(exc, "species_stalls", ())
                 except OptimizerWorkerDiedError:
                     reason = _WORKER_DIED
                 else:
-                    total += item.count * result.ensemble.ensemble_gibbs_hartree
+                    total += item.count * ran.ensemble.ensemble_gibbs_hartree
+                self.add_species_unit(
+                    work,
+                    level,
+                    recipe.optimizer.identity,
+                    template.id,
+                    item.component_index,
+                    result,
+                    stalls,
+                )
                 if reason is not None:
                     failure = _Failure("failed" if falls else "stopped", reason)
                 self.emit(
@@ -696,7 +837,20 @@ class _Scheduler:
         if not self.plan.ts_fallback_bool:
             templates = templates[:1]
         recipe = self.ts_recipe(level)
+        optimizers = [minimizer.identity, recipe.ts_optimizer.identity]
         attempts: list[FallbackAttempt] = []
+        runs: dict[str, object] = {}
+
+        def finish(chosen: str | None, stop: str | None) -> None:
+            state.fallback = _record(node.id, attempts, chosen, stop)
+            full = FallbackRecord(
+                node_id=node.id,
+                attempts=list(attempts),
+                chosen_template_id=chosen,
+                stop_reason=stop,
+            )
+            self.add_ts_units(work, level, optimizers, full, runs)
+
         for template in templates:
             reason: str | None = None
             wall = 0.0
@@ -717,6 +871,7 @@ class _Scheduler:
             except OptimizerWorkerDiedError:
                 reason = _WORKER_DIED
             else:
+                runs[template.template_id] = run
                 wall = run.total_pre_relax_wall_time_s
                 reason = run.ensemble.failed_reason or (
                     None if run.ensemble.members else "no_member"
@@ -731,7 +886,7 @@ class _Scheduler:
             )
             if failure is None:
                 attempts.append(_attempt(template.template_id, template.rank, "chosen", None, wall))
-                state.fallback = _record(node.id, attempts, template.template_id, None)
+                finish(template.template_id, None)
                 chosen = next(t for t in node.templates if t.id == template.template_id)
                 g = run.ensemble.G_pathway_hartree
                 assert g is not None  # an ensemble with members has a pathway free energy
@@ -744,10 +899,10 @@ class _Scheduler:
             )
             if not falls:
                 stop = f"stopped:{failure.reason}"
-                state.fallback = _record(node.id, attempts, None, stop)
+                finish(None, stop)
                 self.fail(state, "stopped", stop)
                 return
-        state.fallback = _record(node.id, attempts, None, _ALL_FAILED)
+        finish(None, _ALL_FAILED)
         self.fail(state, "failed", _ALL_FAILED)
 
     def run_candidate_node(
@@ -806,6 +961,14 @@ class _Scheduler:
                 failure = _Failure(status, attempt.reason or attempt.outcome)
             self.emit(work, part, template=(attempt.template_id, attempt.rank), failure=failure)
         state.fallback = record if any(a.outcome != "chosen" for a in record.attempts) else None
+        chosen_id = record.chosen_template_id
+        self.add_ts_units(
+            work,
+            level,
+            [minimizer.identity, recipe.ts_optimizer.identity],
+            record,
+            {} if chosen_id is None else {chosen_id: run},
+        )
         if record.chosen_template_id is None or run is None:
             stop = record.stop_reason or _ALL_FAILED
             self.fail(state, "failed" if stop == _ALL_FAILED else "stopped", stop)
@@ -1037,6 +1200,9 @@ def run_plan(
         cycles=cycles,
         inert_pruning_rule_ids=[r.id for r in plan.graph.pruning_rules],
         timings=timings,
+        ts_units=sorted(scheduler.ts_units, key=ts_unit_order),
+        species_units=sorted(scheduler.species_units, key=species_unit_order),
+        stalls=sorted(scheduler.stalls, key=stall_order),
     )
 
 
