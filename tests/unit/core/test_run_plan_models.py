@@ -1,5 +1,6 @@
 """Run-plan and scheduler contracts (v0.8.0, slice 02): validators, round trips, codes."""
 
+import json
 import math
 from typing import Any, get_args
 
@@ -273,6 +274,19 @@ def test_json_round_trip(model: type[BaseModel], data: dict[str, Any]) -> None:
     assert model.__name__ in core.__all__
 
 
+def test_infinite_ratio_round_trip() -> None:
+    """An infinite selectivity ratio is accepted, dumped as "Infinity" and read back as inf."""
+    parsed = SchedulerRun.model_validate(
+        scheduler_run(selectivity={**SELECTIVITY, "ratio": math.inf})
+    )
+    text = parsed.model_dump_json()
+    assert json.loads(text)["selectivity"]["ratio"] == "Infinity"
+    reloaded = SchedulerRun.model_validate_json(text)
+    assert reloaded == parsed
+    assert reloaded.selectivity is not None
+    assert reloaded.selectivity.ratio == math.inf
+
+
 def test_run_plan_yaml_round_trip() -> None:
     """A plan survives a YAML dump and a safe load."""
     parsed = RunPlan.model_validate(plan())
@@ -433,7 +447,9 @@ def test_cycle_refused(states: list[dict[str, str]]) -> None:
         (EnergeticSpanResult, span(x_tof_by_state={"I0": math.nan})),
         (EnergeticSpanResult, span(g_rel_kcal_mol_by_state={"I0": math.inf})),
         (SchedulerRun, scheduler_run(timings={"wall_s": math.inf})),
-        (SchedulerRun, scheduler_run(selectivity={**SELECTIVITY, "ratio": math.inf})),
+        (SchedulerRun, scheduler_run(timings={"wall_s": -math.inf})),
+        (SchedulerRun, scheduler_run(selectivity={**SELECTIVITY, "ratio": math.nan})),
+        (SchedulerRun, scheduler_run(selectivity={**SELECTIVITY, "ratio": -math.inf})),
     ],
 )
 def test_field_refusals(model: type[BaseModel], data: dict[str, Any]) -> None:

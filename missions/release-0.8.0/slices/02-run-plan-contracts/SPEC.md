@@ -10,7 +10,7 @@ intent: "Add the RunPlan, binding, cycle, task and SchedulerRun contracts to cor
 depends_on: [OPR.0.8.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: audit_failed
+hacf_status: executing
 node_id: eta_rxncat_core
 parent: null
 hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/core/__init__.py, "tests/unit/core/test_run_plan_models*.py", spec/compiled/architecture.yml]
@@ -124,7 +124,7 @@ Context the builder needs:
 - [x] Validators and their tests (`tests/unit/core/test_run_plan_models.py`).
 - [x] Round-trip and regex-equality tests.
 - [x] Required checks; commit; updater once.
-- [ ] Fix round 1 (R50): infinite ratio accepted and round-tripped as `"Infinity"`; tests; required
+- [x] Fix round 1 (R50): infinite ratio accepted and round-tripped as `"Infinity"`; tests; required
   checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
