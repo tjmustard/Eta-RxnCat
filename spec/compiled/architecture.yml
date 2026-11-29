@@ -92,6 +92,8 @@ nodes:
   - tests/data/**
   - docs/prd/v0.1.0/DISCREPANCIES.md
   - spec/compiled/architecture.yml
+  - src/eta_rxncat/core/run_plan_models.py
+  - src/eta_rxncat/core/__init__.py
   description: >-
     eta_rxncat.core: frozen, strict, extra=forbid Pydantic v2 contracts + ReactionGraph
     loader. elements (Z 1-118). models: MolecularState (symbols, Angstrom, charge,
@@ -111,8 +113,9 @@ nodes:
     LibraryEntry (>=1 unique fragment_orders), PathwaySpec (expected_face +-1), SelectivitySet,
     EnumerationPlan (unique ids, refs into reference_graph), GraftRecord (closed GraftRefusalReason),
     EnumeratedCandidate (graph iff ok), EnumerationResult, FallbackAttempt, FallbackRecord
-    (chosen xor stop; ranks increase). io: YAML/JSON load, JSON dump. Stdlib, pydantic,
-    yaml only (no numpy/RDKit).
+    (chosen xor stop; ranks increase). run_plan_models: RunPlan (ids resolve, nodes
+    bound), bindings, CycleSpec, TaskOutcome, SchedulerRun (finite floats). io: YAML/JSON
+    load, JSON dump. Stdlib, pydantic, yaml only (no numpy/RDKit).
   inputs:
   - data_type: reaction_graph_file_yaml_or_json
     external: graph_files
