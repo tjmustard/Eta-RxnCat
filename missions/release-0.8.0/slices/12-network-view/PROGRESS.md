@@ -6,11 +6,13 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: compiled
+- hacf_status: blocked
 - status: active
-- last event: 2026-11-29T02:06:37+00:00 compiled
+- last event: 2026-11-29T16:20:03+00:00 blocked
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
 
 - 2026-11-29T02:06:37+00:00 compiled - created by hyper_scope.py slice create
+- 2026-11-29T15:59:15+00:00 executing - escape_tracking: v1; Start 303bfaadd9cd30a658cba03cd2cf611184d93e50; confidence 9/10
+- 2026-11-29T16:20:03+00:00 blocked - CycleResult carries no cycle state order after canonical JSON (sorted keys), so "cycle states on a ring in cycle order" and an ordered states column cannot be built; also bundling cytoscape.min.js fails tests/e2e/test_review_v070_helpers.py outside the slice touches

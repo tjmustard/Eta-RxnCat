@@ -15,7 +15,7 @@ from eta_rxncat.review import RunData, write_review_bundle
 from eta_rxncat.review.bundle import ASSETS_PATH
 
 REPO = Path(__file__).parents[3]
-VENDORED = {"3Dmol-min.js"}
+VENDORED = {"3Dmol-min.js", "cytoscape.min.js"}
 PINNED_SHA256 = frozenset({MIN_JS_SHA256, LICENSE_SHA256})
 """The pin source: the vendored assets' sha256 in ``test_assets.py`` (as in ``assets/SOURCES.md``).
 
