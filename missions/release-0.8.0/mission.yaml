@@ -25,4 +25,19 @@ composition:
     - ref: slices/05-geometric-worker/slice.yaml
       order: 50
       active: true
+    - ref: slices/06-cure-adoption/slice.yaml
+      order: 60
+      active: true
+    - ref: slices/07-plan-binder/slice.yaml
+      order: 70
+      active: true
+    - ref: slices/08-scheduler/slice.yaml
+      order: 80
+      active: true
+    - ref: slices/09-refinement-levels/slice.yaml
+      order: 90
+      active: true
+    - ref: slices/10-resume-incremental/slice.yaml
+      order: 100
+      active: true
 # Optional team and SDLC sections are added here.

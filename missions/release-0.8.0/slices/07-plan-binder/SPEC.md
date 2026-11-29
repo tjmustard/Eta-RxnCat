@@ -1,0 +1,158 @@
+---
+id: OPR.0.8.0.7
+slice: 07-plan-binder
+mission: release-0.8.0
+status: active
+stage: wip
+verified: "2026-11-29 against scaffold (hyper_scope slice create)"
+created: "2026-11-29"
+intent: "Bind and load a RunPlan before any engine call with a closed refusal set, build plans from v0.7.0 candidates, and convert the v0.6.0 Tier 4 harness YAMLs to plans whose bound specs and first-stage keys match the harness byte for byte."
+depends_on: [OPR.0.8.0.2]
+hacf_schema: 1
+hacf_type: MiniPRD
+hacf_status: compiled
+node_id: eta_rxncat_scheduler
+parent: null
+hacf_touches: [src/eta_rxncat/orchestrator/run_plan.py, "tests/unit/orchestrator/test_run_plan*.py", tests/e2e/plans.py, "tests/e2e/test_plans*.py", spec/compiled/architecture.yml]
+hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest]]
+lore_refs: []
+hacf_legacy_source: null
+hacf_legacy_order: null
+---
+
+# MiniPRD: Plan binder, plan loader and v0.6.0 key parity
+
+## Intent
+
+Add `bind_plan`, `load_run_plan` and `plan_from_candidate` in `orchestrator/run_plan.py`, which
+validate a `RunPlan` before any engine call and refuse from a closed code set, plus a tested
+converter from the v0.6.0 Tier 4 harness YAMLs to graph + plan whose bound specs reproduce the
+harness's `SpeciesSpec`/`TSSpec` and stage keys byte for byte, offline (mission R1, R11, R26, R38,
+R41; G2; US-003).
+
+Context the builder needs:
+- **Contracts** are slice 02's (`eta_rxncat.core` run-plan models; mission §5 "Contracts").
+  `BoundPlan` is this slice's frozen dataclass (not a core model): per node the resolved
+  `SpeciesSpec` (`orchestrator/species.py:101`) or TS inputs (`TSSpec`, `orchestrator/ts.py:59`;
+  `PathwayInputs`, `orchestrator/selectivity.py:269`), per level the resolved `StageConfig` with
+  `kind` set by stage, tiers by node priority, and the cycle specs. Choose its fields to be exactly
+  what slices 08–09 need to run; document each.
+- **Closed refusal set** (mission §5, `PlanBindingError(code)`): `unbound_node:<id>`,
+  `unknown_level:<id>`, `binding_atom_order_mismatch:<node>:<template>:<i>`,
+  `charged_run_not_supported_v080:<node>` (R11: any template component charge ≠ 0 or multiplicity
+  ≠ 1), `cycle_not_alternating:<cycle>`, `cycle_unknown_node:<cycle>:<node>`,
+  `composition_mismatch:<cycle>:<state>`, `ts_binding_missing_rank1:<node>`,
+  `reactant_priority_after_ts:<ts>:<species>` (R38: a reactant node with higher priority than its
+  TS). One test per code; the codes match RunData `Code` (`:` separators, never `/`). Binding is
+  pure (no engine, no store).
+- **Atom order (SpeciesBinding):** `AddHs(smiles)` element order equals the graph component's
+  `symbols`, and the perceived bond graph at the declared charge equals the component's
+  (RDKit, as eta's conformers module already uses it; find the existing helper rather than writing
+  a new perception).
+- **Loader:** `load_run_plan(path)` reads YAML or JSON; `graph_path` and every `seed_xyz` are
+  resolved relative to the plan file and **embedded** (`RunPlan.graph`,
+  `SpeciesBinding.seed_geometries`); no path survives into the model or any record (R1, R26).
+- **`plan_from_candidate(candidate, enumeration_plan, base_plan)`** reuses
+  `enumerated_pathway_inputs` (`orchestrator/ts_fallback.py:204`) for forming bonds, core and
+  expected face; it does not change the `EnumerationPlan` contract (`+` in ids stays deferred).
+- **Harness converter (R26)** `tests/e2e/plans.py`: `harness_to_plan(fixture_path) -> RunPlan` for
+  the v0.6.0 Tier 4 YAMLs `tests/e2e/data/e2e5/t4_endo_exo_unmapped.yaml` and
+  `t4_mapped_selectivity_pruned.yaml` (`schema: 1`, `fixture:`, `species:` with `seed_xyz` and
+  `conformer_options`, `pathways:` with `start_xyz`, `forming_bonds`, `active_atom_indices`; the
+  pruned one adds `pruning_rule:` at :64). Read how the harness builds its specs today:
+  `tests/e2e/t4.py` (`run_pair` :142, `mapped_graph` :579, `run_mapped_pair` :613, `_template`
+  :575) and the fixture loader it imports (`tests/e2e/fixtures.py`). The converter builds the graph
+  (TS templates from `start_xyz` as `TemplateGeometry`; the pruned fixture's typed
+  `PathwayPruningRule`) and the plan (GFN2 and UMA levels as in `tests/e2e/e2e_env.py`).
+- **Parity gate (offline, this slice):** for both YAMLs and both engines' level definitions,
+  `bind_plan(harness_to_plan(…))` gives `SpeciesSpec`s and TS inputs equal field by field to what
+  the harness code builds, and the first-stage keys from `store/keys.py:104 build_stage_key` (the
+  conformer/opt keys of each species from its seeds, the TS pre-relax/ts_opt keys from the start
+  geometry) are byte-equal. Use engine identities without constructing engines (the identity the
+  harness uses; find how `tests/unit/orchestrator/test_stage_keys_v060.py` does it). A mismatch is
+  **stop-and-report** naming the differing payload field — never adjust the converter to hide it.
+  (Later-stage keys depend on computed geometry and are slice 14's, within bounds: TJ Q-PM1 A.)
+- **Ledger:** scheduler (new, ≤ 1500); species_runner owns `tests/e2e/**` (≤ 1700 after slice 01).
+- **Seat rules (every slice):**
+  - Set `TMPDIR=/home/tjmustard/.cache/eta-rxncat-tmp` (never /tmp). Run every framework script with
+    `python3`.
+  - Task 1 is `python3 .agents/scripts/hyper_codegraph.py index`, which must print `index: ok`.
+  - Run `hypergraph_updater.py --from-diff <Start> --apply` **once** after the commit, re-indexing
+    first. A rerun needs `git restore spec/compiled/architecture.yml` first and a disclosure.
+  - Never edit `spec/compiled/architecture.yml` by hand. Never read `spec/archive/` or
+    `tests/candidate_outputs/` (slices 14–16 write candidates there; they never read other seats'
+    candidates).
+  - The ruff format oracle is only
+    `uv run ruff format --check . --extend-exclude spec/archive --extend-exclude spec/process`.
+  - Commit under this machine's git identity, ending with exactly
+    `Agentic-Assistant: OpenRig (Claude Code harness) · model <model-id>` and
+    `Agentic-Framework: HACF v<version> (OpenRig)`, the version read from
+    `.agents/hacf-manifest.json` at commit time. No co-author trailer, never `--no-verify`.
+  - Stage named files only. No push, tag or promote. Never touch `missions/release-0.7.1/`, older
+    missions or `PRDs/`. Plain literal `rm -f` only, and never `rm -rf` on a computed path.
+  - Ledger caps (mission R21): a description word in a node above 1700 chars is compressed for
+    first, with the before and after counts in the proof. `apply-review` refuses over 2000.
+  - Citations (mission R49): a paper this slice relies on for a number, equation or oracle that is
+    not yet in README `### References` is added in this slice, and `tests/unit/test_references.py`
+    stays green (from slice 01 on).
+- **Clean room (hard rule):** never open, clone, fetch or search Eta_Scripts or nMAP. Read no
+  TS-optimizer or conformer-search source (the installed `geometric` package, Sella, pysisyphus).
+  geomeTRIC runs only as a black box through eta's own wrapper, making only the calls eta makes
+  today (ADR-0024).
+- **Licence:** no new Python or JS dependency (Cytoscape.js 3.35.0 is a vendored output asset, slice
+  12); the core stays MIT/BSD.
+
+## 1. The Confidence Mandate
+
+**Score: 9/10.** F1 (Critical) is answered by embedding seed geometries, and the parity is gated
+offline against the harness's own builders before any E2E. Residual: the harness may build a field
+the plan does not carry (e.g. a conformer option default); the gate names it and the fix goes to
+the plan model through the lead, not into the converter.
+
+## Mini-requirements
+
+1. `bind_plan` refuses each closed code with a test, and binds a valid plan with no engine or store.
+2. `load_run_plan` embeds graph and seeds; no path in the model.
+3. `plan_from_candidate` produces a plan that binds, from a v0.7.0 enumerated candidate.
+4. The converter + binder reproduce both Tier 4 harness specs field by field and their first-stage
+   keys byte for byte, for GFN2 and UMA level definitions.
+5. The default suite is green.
+
+## 3. Implementation Plan (Task List)
+
+- [ ] Index.
+- [ ] `orchestrator/run_plan.py`: `BoundPlan`, `bind_plan`, `load_run_plan`, `plan_from_candidate`.
+- [ ] Refusal tests (`tests/unit/orchestrator/test_run_plan*.py`).
+- [ ] `tests/e2e/plans.py` converter and the offline parity test.
+- [ ] Required checks; commit; updater once.
+
+## 4. The Negative Space (Constraints)
+
+- **DO NOT** construct an engine or open a store in `bind_plan`.
+- **DO NOT** change `ReactionGraph` schema 1, `EnumerationPlan`, any key builder or any fixture.
+- **DO NOT** make parity pass by editing the converter to copy harness internals; it builds from the
+  YAML as a user would.
+
+## Proof contract
+
+- [ ] The refusal test ids, one per code (requirement 1).
+- [ ] The loader test and a dump showing no path in the model (requirement 2).
+- [ ] The candidate-plan test (requirement 3).
+- [ ] The parity table: per YAML × engine, spec fields equal and key hex equal (requirement 4).
+- [ ] The required checks exit 0 (requirement 5).
+
+## Source material
+
+- Mission R1, R11, R26, R38, R41, §5 Contracts; red team F1, F13, F17; `tests/e2e/t4.py`.
+
+## Intent visual
+
+N/A (non-visual slice).
+
+## Status
+
+- compiled
+
+## Dependencies
+
+- OPR.0.8.0.2 (contracts).
