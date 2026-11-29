@@ -83,10 +83,10 @@ eta v0.8.0 runs a whole `ReactionGraph` as a graph.
 | Q-PM1 = A | `qitem-20261128075818-7d579100eb11e28e` (advisor relay 07:58Z 11-28) | "A: cap at 4 threads (Recommended)" | R6/R31: the geomeTRIC child runs with 4 BLAS threads (child env only), optimizer identity kept, the cap recorded as a runtime setting, watchdog 90 s / 60 s; Tier 4 compares first-stage keys byte-for-byte and values within the promoted bounds (G10). |
 
 **Lore:** 51 CANON nodes bind this mission, plus PROPOSED ADR-0054..0066 (`binding: true`; ADR-0066
-supersedes ADR-0053 and awaits TJ). Every PROPOSED decision here refines a CANON node except three
-**supersede proposals TJ approves at a pane**: ADR-A supersedes ADR-0048, ADR-0051 (its stall cap
-restated) and ADR-0024 (its lower-level-API rule restated with process wording) — Q-B1 A's own
-words. ADR-B supersedes ADR-0002, restating it with one change: a run creates and flocks `<store>.lock` beside the store (PM7, R22/R39). The 52 nodes with `lore_decision_needed` are TJ's version-end batch, not this
+supersedes ADR-0053 and awaits TJ). Every PROPOSED decision here (ADR-0067..0073) refines a CANON node
+except two **supersede proposals TJ approves at a pane**: ADR-0067 supersedes ADR-0048, ADR-0051 (its
+stall cap restated) and ADR-0024 (its lower-level-API rule restated with process wording) — Q-B1 A's
+own words. ADR-0068 supersedes ADR-0002, restating it with one change: a run creates and flocks `<store>.lock` beside the store (PM7, R22/R39). The 52 nodes with `lore_decision_needed` are TJ's version-end batch, not this
 mission's.
 
 ## 1. Introduction & Goals
@@ -277,7 +277,7 @@ and the compile re-verify. Each row names its slice.
 | R19 | CSP | draft; PM5 | **Unchanged** (byte-equal to v0.7.0's string in `review/bundle.py`). PM5: 0 violations in Chrome 158 and Firefox 159 under it; Cytoscape inserts one `<style>` element that v0.7.0's `style-src 'unsafe-inline'` already allows (recorded; tightening it is a later change). `'unsafe-eval'` would be stop-and-report; none needed. Slice 12. |
 | R20 | Graph | draft, amended by R21 | New `eta_rxncat_scheduler`: `src/eta_rxncat/orchestrator/{scheduler.py,run_plan.py,_runlock.py,refine.py}`, `tests/unit/orchestrator/test_{scheduler,run_plan,refine,resume}*.py`; `depends_on` core, store, selectivity, species_runner, optimize, engines, thermo, mapping, enumerator, energetic_span. New `eta_rxncat_energetic_span`: `src/eta_rxncat/orchestrator/energetic_span.py`, `tests/unit/orchestrator/test_energetic_span*.py`, `tests/unit/orchestrator/data/energetic_span/**`; `depends_on` core, thermo. optimize gains `src/eta_rxncat/_geometric_worker.py`. The species_runner glob `tests/unit/orchestrator/**` overlaps the new test globs (recorded, as v0.7.0 R19). Slice 01. |
 | R21 | Ledger caps | draft, re-measured | At `9bc070c`: optimize 1997, enumerator 1997, integration 1993, engines 1991, review 1988, species_runner 1983, scaffold 1979, core 1973, store 1961, thermo 1934, mapping 1865, conformers 1841, hw_probe 1732, selectivity 1616, cli 1550. Slice 01 compresses every node this mission touches or flags — optimize, enumerator, integration, engines, review, species_runner, scaffold, core, selectivity, cli, mapping — to ≤ 1700 with `--description-file` before any slice adds text (store untouched). New nodes ≤ 1500. `apply-review` caps at 2000. |
-| R22 | Run lock | draft; PM7, R39 (F7) | **Sidecar lock** `<store>.lock` (PM7 → R39): `_runlock.acquire(store_path)` opens `<store>.lock` (`O_CREAT\|O_RDWR\|O_CLOEXEC`, never in `pass_fds`) and takes `fcntl.flock(LOCK_EX\|LOCK_NB)` for the run's lifetime, else `StoreInUseError` at once (no wait). The lock is taken **before** `ArtifactStore` opens (an open behind another connection's write transaction blocks `open_timeout_s` then raises `StoreBusyError`, PM7 side finding) and released after it closes. The file is left in place (only the flock means anything). A killed holder releases with its fd (PM7: ≤ 0.2 ms, 600/600). Network filesystems are refused: `/proc/self/mountinfo` fstype in {nfs, nfs4, cifs, smb3, fuse.sshfs} → `UnsupportedStoreFilesystemError`. `ArtifactStore`'s API is unchanged; a direct open still follows ADR-0015. This amends ADR-0002's "nothing else is created" → a supersede proposal (ADR-B) TJ approves at a pane. Slice 08. |
+| R22 | Run lock | draft; PM7, R39 (F7) | **Sidecar lock** `<store>.lock` (PM7 → R39): `_runlock.acquire(store_path)` opens `<store>.lock` (`O_CREAT\|O_RDWR\|O_CLOEXEC`, never in `pass_fds`) and takes `fcntl.flock(LOCK_EX\|LOCK_NB)` for the run's lifetime, else `StoreInUseError` at once (no wait). The lock is taken **before** `ArtifactStore` opens (an open behind another connection's write transaction blocks `open_timeout_s` then raises `StoreBusyError`, PM7 side finding) and released after it closes. The file is left in place (only the flock means anything). A killed holder releases with its fd (PM7: ≤ 0.2 ms, 600/600). Network filesystems are refused: `/proc/self/mountinfo` fstype in {nfs, nfs4, cifs, smb3, fuse.sshfs} → `UnsupportedStoreFilesystemError`. `ArtifactStore`'s API is unchanged; a direct open still follows ADR-0015. This amends ADR-0002's "nothing else is created" → a supersede proposal (ADR-0068) TJ approves at a pane. Slice 08. |
 | R23 | Store carry-forward | draft; v0.7.1 | `open_timeout_s=inf` is delivered by v0.7.1 (ADR-0059) — dropped. An open waiting behind an active writer is answered by R22: a second *run* is refused before it opens the store. |
 | R24 | Determinism and the record | draft, amended by R28 | `SchedulerRun` serialises canonically (sorted keys, v0.7.0 R14's float rule). Wall times, host load and VRAM samples live in `SchedulerRun.timings`. `plan_sha256` = sha256 of the canonical plan JSON. Equality across runs is on `result_projection` (R28). Slice 08. |
 | R25 | Starter | draft | Reference only; DV rows below; nothing copied. Slice 01. |
@@ -334,21 +334,21 @@ and the compile re-verify. Each row names its slice.
 
 ### PROPOSED lore (registered at compile; TJ approves with `/hyper-lore-approve`)
 
-- **ADR-A** (supersedes ADR-0048, ADR-0051, ADR-0024): geomeTRIC runs in a child process driven
+- **ADR-0067** (supersedes ADR-0048, ADR-0051, ADR-0024): geomeTRIC runs in a child process driven
   through the same lower-level API, under an inactivity watchdog; stalls and worker deaths are not
   cached; the stall cap stays (k = 2, reports) and counts stalls and old timeouts. R3–R6, R29–R33.
-- **ADR-B:** `RunPlan` beside schema 1; the task DAG is not the reaction graph; the store is the
+- **ADR-0068:** `RunPlan` beside schema 1; the task DAG is not the reaction graph; the store is the
   checkpoint; result projection; the run lock. R1, R2, R22, R24, R26, R28, R39. Supersedes ADR-0002 (restated; only the sidecar lock file is new).
-- **ADR-C:** scheduler order, gate level, engine lifecycle (lazy, released incl. CuPy), species
+- **ADR-0069:** scheduler order, gate level, engine lifecycle (lazy, released incl. CuPy), species
   fallback table. R7–R10, R36, R47.
-- **ADR-D:** energetic-span conventions as transcribed, mass balance, G_state, off-cycle reporting.
+- **ADR-0070:** energetic-span conventions as transcribed, mass balance, G_state, off-cycle reporting.
   R12–R14, R34, R37.
-- **ADR-E:** RunData v1 additive network/cycles/run_summary sections and the vendored Cytoscape.js
+- **ADR-0071:** RunData v1 additive network/cycles/run_summary sections and the vendored Cytoscape.js
   3.35.0 read-only view under the unchanged CSP (refines ADR-0049, which named Cytoscape.js a
   candidate). R16–R19, R27, R40.
-- **ADR-F:** the GPU KS Hessian route is keyed on `cartesian_basis` (refines ADR-0041 and the
+- **ADR-0072:** the GPU KS Hessian route is keyed on `cartesian_basis` (refines ADR-0041 and the
   ADR-0018 support record). R45.
-- **ADR-G:** DFT refinement in v0.8.0: lowest-member `ts_refine`, GFN2-style gates at DFT with
+- **ADR-0073:** DFT refinement in v0.8.0: lowest-member `ts_refine`, GFN2-style gates at DFT with
   windows reported, `hessian_method` per call. R15, R35.
 
 **Proposed master-plan changes** (recorded in the PROPOSED nodes; `PRDs/` untouched): v0.7.1 (new
@@ -635,6 +635,8 @@ additions (Q-B1, Q-B4; placement A).
 | OPR.0.8.0.13 | slices/13-e2e-plans | Author the v0.8.0 E2E inputs as RunPlans (Tier 4 for both engines, the TS1a_n DFT ladder, the HF-13 repro), each checked offline to bind, and fix the two tests/e2e known issues v0.7.1 carried. |
 | OPR.0.8.0.14 | slices/14-tier4-resume-hf13-e2e | Run the Tier 4 plans on GFN2 and UMA against v0.6.0's promoted results, a SIGKILLed GFN2 run that resumes to the same projection, and 13 HF-13 commands under the cure with zero timeouts. |
 | OPR.0.8.0.15 | slices/15-dft-ts-refinement-e2e | Run TJ's Q-B3 C acceptance: the lowest UMA TS1a_n member refined by P-RFO on DFT Hessians at M06-2X/6-31G(d) Cartesian d, with its DFT frequency, DFT reactants and DFT//DFT barrier, gated and reported, then an all-hit rerun. |
+| OPR.0.8.0.16 | slices/16-review-bundle-phase3 | Bundle every v0.8.0 E2E run with the network view, generate the acceptance record from the candidates, and write TJ's Phase 3 row covering the visual audit and the transcription confirmations. |
+| OPR.0.8.0.17 | slices/17-verdict | Set version 0.8.0, write the CHANGELOG and README in TJ's README standard with the References check rerun, and close the release on a verdict generated from real suite runs and the acceptance record. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status

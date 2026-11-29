@@ -159,7 +159,7 @@ exists, it adds one and states it.
 
 ## Source material
 
-- Mission R5, R30, R32, R33; ADR-0048, ADR-0050, ADR-0051 (superseded by ADR-A at compile, pending
+- Mission R5, R30, R32, R33; ADR-0048, ADR-0050, ADR-0051 (superseded by PROPOSED ADR-0067 at compile, pending
   TJ); CHANGELOG [0.7.1] known issues (HF-13, R41).
 
 ## Intent visual
