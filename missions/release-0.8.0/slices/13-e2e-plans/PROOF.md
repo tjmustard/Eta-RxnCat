@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/13-execute.md - guard CLEAR: builder evidence only: full pytest 3611 passed with TMPDIR and ETA_RXNCAT_XTB set; ruff, format oracle, mypy exit 0; 6 plans bind and regenerate byte-identically
+- proof/13-qa.md - qa PASS: six e2e8 plans bind and regenerate byte-identically; 15 v0.7.0 records byte-identical; pytest 3611 passed
 
 ## Residue / caveats
 

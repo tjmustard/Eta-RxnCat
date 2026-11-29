@@ -2,7 +2,7 @@
 id: OPR.0.8.0.13
 slice: 13-e2e-plans
 mission: release-0.8.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
@@ -10,7 +10,7 @@ intent: "Author the v0.8.0 E2E inputs as RunPlans (Tier 4 for both engines, the 
 depends_on: [OPR.0.8.0.7, OPR.0.8.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/e2e8/**", tests/e2e/plans.py, "tests/e2e/test_plans*.py", tests/e2e/v070.py, tests/e2e/t3.py, "tests/e2e/test_v070*.py", "tests/e2e/test_t3*.py", spec/compiled/architecture.yml]
