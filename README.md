@@ -552,6 +552,15 @@ what it is used for. A detail not yet confirmed from the repository or the paper
 - def2 basis sets, effective core potentials and fitting bases. Authors, titles, journals, years,
   volumes, pages and DOIs (to check). Used for: the engine's def2 ECP rule and density fitting,
   and the ωB97M-V/def2-TZVPD reference single points.
+- Density fitting (resolution of the identity). Authors, titles, journals, years, volumes, pages
+  and DOIs (to check). Used for: the approximation in the energies of the PySCF engine, on by
+  default (`density_fit`, with a keyed auxiliary basis).
+- RDKit bond perception (`DetermineBonds`, `DetermineConnectivity`) and RDKit covalent radii.
+  Authors, titles, journals, years, volumes, pages and DOIs (to check). Used for: bond perception
+  in the mapper, conformer search, transition-state sampling and engines, and the covalent radii
+  (× 1.3) of the graft close-contact rule and the `seed_clash` gate.
+- SCF internal-stability analysis. Authors, title, journal, year, volume, pages and DOI
+  (to check). Used for: the mandatory stability gate of the PySCF engine after SCF convergence.
 - ddCOSMO solvation. Authors, title, journal, year, volume, pages and DOI (to check). Used for:
   implicit solvation in the PySCF engine.
 - C-PCM and IEF-PCM solvation. Authors, titles, journals, years, volumes, pages and DOIs
@@ -583,7 +592,7 @@ what it is used for. A detail not yet confirmed from the repository or the paper
 
 - ETKDG and ETKDGv3 conformer embedding. Authors, titles, journals, years, volumes, pages and DOIs
   (to check). Used for: conformer search and transition-state sampling through RDKit.
-- Horn (initials to check). Title (to check). *J. Opt. Soc. Am. A* **1987**, *4*, 629. Pages after
+- Horn, B. K. P. Title (to check). *J. Opt. Soc. Am. A* **1987**, *4*, 629. Pages after
   629 and DOI (to check). Used for: the quaternion superposition of the conserved-core mapper.
 - Kabsch superposition. Authors, title, journal, year, volume, pages and DOI (to check). Used for:
   RMSD fits in conformer deduplication and transition-state sampling.
