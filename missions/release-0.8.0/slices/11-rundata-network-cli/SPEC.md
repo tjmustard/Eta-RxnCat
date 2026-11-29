@@ -1,0 +1,151 @@
+---
+id: OPR.0.8.0.11
+slice: 11-rundata-network-cli
+mission: release-0.8.0
+status: active
+stage: wip
+verified: "2026-11-29 against scaffold (hyper_scope slice create)"
+created: "2026-11-29"
+intent: "Add optional network, cycles and run_summary sections to RunData v1, export them from a SchedulerRun, prove the shipped v0.7.0 reader still loads a v0.8.0 document, and add the eta-rxncat run command."
+depends_on: [OPR.0.8.0.8]
+hacf_schema: 1
+hacf_type: MiniPRD
+hacf_status: compiled
+node_id: eta_rxncat_review
+parent: null
+hacf_touches: [src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/__init__.py, "src/eta_rxncat/review/schema/**", "tests/unit/review/**", src/eta_rxncat/cli.py, "tests/unit/cli/**", spec/compiled/architecture.yml]
+hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest]]
+lore_refs: []
+hacf_legacy_source: null
+hacf_legacy_order: null
+---
+
+# MiniPRD: RunData network, cycles and run_summary sections; export_scheduler_run; `eta-rxncat run`
+
+## Intent
+
+Add the additive optional `network`, `cycles` and `run_summary` sections to RunData v1 under
+ADR-0049's version rule, an exporter from `SchedulerRun`, and the `eta-rxncat run` command, and
+prove the v0.7.0 lenient reader still loads a v0.8.0 document carrying every new code (mission R16,
+R27; G12; US-004, US-010).
+
+Context the builder needs:
+- **RunData today:** `review/run_data.py` — strict writer models (`_Record`/`_Strict`,
+  `extra="forbid"`, `allow_inf_nan=False`), `Code` (:50, `^[A-Za-z0-9_.:+=,@-]+$`), the lenient
+  reader built at :748-770 (`extra="ignore"`, refuses a higher version), `CHANGES` (:47). The JSON
+  Schema `review/schema/run_data.v1.schema.json` is generated (`python -m eta_rxncat.review.schema`)
+  and drift-tested (`tests/unit/review/test_run_data.py`).
+- **New sections (R16),** all optional top-level keys, version stays 1:
+  - `network`: `nodes` (id, kind, tier, pathway, status, template_id_used, `g_rel_kcal_mol_by_level`),
+    `edges` (from the graph, for the view only), `tiers`, `pruning` (the `PruningDecision`s);
+  - `cycles`: one entry per `EnergeticSpanResult` (fields as core's, slice 02);
+  - `run_summary`: task counts by status, rows created, cache hits, engine calls,
+    `inert_pruning_rule_ids`, the stall records (budget kind, budget, last gap — codes and numbers
+    only).
+  New enums live only inside these new keys; **no existing Literal gains a member** (R27). Codes are
+  `Code`; no messages, paths, timestamps, user or host names.
+- `CHANGES` gains `(1, "v0.8.0: optional network, cycles and run_summary sections.")` (or the
+  file's existing wording style); regenerate the schema; the drift test passes.
+- **Exporter:** `export_scheduler_run(run: SchedulerRun, store: ArtifactStore) -> RunData` in
+  `review/export.py`, reusing `export_run_data`'s trajectory/candidate machinery (`:699`) for the
+  per-node content and adding the three sections from the record. The v0.7.0 `RunRecord` path is
+  unchanged (its tests stay green byte for byte).
+- **Lenient-reader test (R27):** a v0.8.0 document containing every new code —
+  `pre_relax_failed:OptimizerStallError`, `optimizer_stall`, `graft_pre_relax_stall`,
+  `optimizer_worker_died`, `geometric_other:LinAlgError`, every binder code (slice 07), every
+  analyzer code (slice 03), `no_valid_member:<p>` — loads through the **v0.7.0** lenient reader.
+  Get that reader from git: write `review/run_data.py` at tag `v0.7.0` (`git show
+  v0.7.0:src/eta_rxncat/review/run_data.py`) into `tmp_path` and import it there (this tests the
+  shipped reader, not a copy that might drift).
+- **CLI:** `eta-rxncat run PLAN --store PATH [--out DIR]` in `cli.py` (subparser beside `bundle`):
+  `load_run_plan` → `run_plan` (slices 07–08) → writes `scheduler_run.json` (canonical) and, with
+  `--out`, `run_data.json` via `canonical_run_data_json` (`export.py:125`). Exit 0 on a completed
+  run (some nodes may be pruned/failed/stopped: that is data), non-zero with a code-only message on
+  `PlanBindingError`, `StoreInUseError`, `UnsupportedStoreFilesystemError`, or a propagated
+  `EngineError`. Tests on a fake-engine plan via the private factory seam (no engine in the CLI
+  test: patch at the seam, not across a module boundary the integration policy guards).
+- **Ledger:** review (≤ 1700 after slice 01), cli (1550).
+- **Seat rules (every slice):**
+  - Set `TMPDIR=/home/tjmustard/.cache/eta-rxncat-tmp` (never /tmp). Run every framework script with
+    `python3`.
+  - Task 1 is `python3 .agents/scripts/hyper_codegraph.py index`, which must print `index: ok`.
+  - Run `hypergraph_updater.py --from-diff <Start> --apply` **once** after the commit, re-indexing
+    first. A rerun needs `git restore spec/compiled/architecture.yml` first and a disclosure.
+  - Never edit `spec/compiled/architecture.yml` by hand. Never read `spec/archive/` or
+    `tests/candidate_outputs/` (slices 14–16 write candidates there; they never read other seats'
+    candidates).
+  - The ruff format oracle is only
+    `uv run ruff format --check . --extend-exclude spec/archive --extend-exclude spec/process`.
+  - Commit under this machine's git identity, ending with exactly
+    `Agentic-Assistant: OpenRig (Claude Code harness) · model <model-id>` and
+    `Agentic-Framework: HACF v<version> (OpenRig)`, the version read from
+    `.agents/hacf-manifest.json` at commit time. No co-author trailer, never `--no-verify`.
+  - Stage named files only. No push, tag or promote. Never touch `missions/release-0.7.1/`, older
+    missions or `PRDs/`. Plain literal `rm -f` only, and never `rm -rf` on a computed path.
+  - Ledger caps (mission R21): a description word in a node above 1700 chars is compressed for
+    first, with the before and after counts in the proof. `apply-review` refuses over 2000.
+  - Citations (mission R49): a paper this slice relies on for a number, equation or oracle that is
+    not yet in README `### References` is added in this slice, and `tests/unit/test_references.py`
+    stays green (from slice 01 on).
+- **Clean room (hard rule):** never open, clone, fetch or search Eta_Scripts or nMAP. Read no
+  TS-optimizer or conformer-search source (the installed `geometric` package, Sella, pysisyphus).
+  geomeTRIC runs only as a black box through eta's own wrapper, making only the calls eta makes
+  today (ADR-0024).
+- **Licence:** no new Python or JS dependency (Cytoscape.js 3.35.0 is a vendored output asset, slice
+  12); the core stays MIT/BSD.
+
+## 1. The Confidence Mandate
+
+**Score: 9/10.** The `Code` typing makes every new reason additive (verified at `9bc070c`); the
+lenient reader is tested from the shipped tag, not a copy. Residual: the exporter's reuse of
+per-node content for scheduler nodes — map it from the record, adding only the three sections.
+
+## Mini-requirements
+
+1. The three sections exist, optional, version 1, schema regenerated with a `CHANGES` entry.
+2. No existing Literal changes; `git diff` of the schema shows only additions.
+3. The v0.7.0 reader (from the tag) loads a v0.8.0 document with every new code.
+4. `export_scheduler_run` is canonical and deterministic; the `RunRecord` path is byte-unchanged.
+5. `eta-rxncat run` writes `scheduler_run.json` (and `run_data.json` with `--out`) and maps each
+   refusal to a non-zero exit with a code.
+6. The default suite is green.
+
+## 3. Implementation Plan (Task List)
+
+- [ ] Index.
+- [ ] Models for the three sections; `CHANGES`; schema regeneration.
+- [ ] `export_scheduler_run` and its tests.
+- [ ] The v0.7.0 lenient-reader test.
+- [ ] The CLI subcommand and tests.
+- [ ] Required checks; commit; updater once.
+
+## 4. The Negative Space (Constraints)
+
+- **DO NOT** add a member to an existing Literal, rename or retype a key, or bump `schema_version`.
+- **DO NOT** put a message, path, timestamp, user or host name in RunData.
+- **DO NOT** change the `RunRecord` export or any v0.7.0 fixture.
+
+## Proof contract
+
+- [ ] The schema diff (additions only) and the drift test (requirements 1–2).
+- [ ] The v0.7.0-reader load test with the code list (requirement 3).
+- [ ] Exporter determinism (two exports byte-equal) and the RunRecord fixtures byte-equal
+  (requirement 4).
+- [ ] CLI test ids per exit path (requirement 5).
+- [ ] The required checks exit 0 (requirement 6).
+
+## Source material
+
+- Mission R16, R27; ADR-0049; red team F2.
+
+## Intent visual
+
+N/A (non-visual slice).
+
+## Status
+
+- compiled
+
+## Dependencies
+
+- OPR.0.8.0.8 (scheduler record).

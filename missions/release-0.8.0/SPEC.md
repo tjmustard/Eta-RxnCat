@@ -630,6 +630,11 @@ additions (Q-B1, Q-B4; placement A).
 | OPR.0.8.0.8 | slices/08-scheduler | Run a bound plan serially and deterministically under a sidecar run lock: optimisation tiers with typed gates and ranked fallbacks, refinement and cycle phases, lazy released engines, a canonical SchedulerRun and its result projection. |
 | OPR.0.8.0.9 | slices/09-refinement-levels | Fill the scheduler's refinement phase with single-point, re-optimisation and DFT TS refinement kinds that record their Hessian route and never fall back silently to a lower level. |
 | OPR.0.8.0.10 | slices/10-resume-incremental | Prove the store is the checkpoint: a run SIGKILLed at every engine-call index resumes to the same result projection with no orphan worker, and an added refinement level computes only its own tasks. |
+| OPR.0.8.0.11 | slices/11-rundata-network-cli | Add optional network, cycles and run_summary sections to RunData v1, export them from a SchedulerRun, prove the shipped v0.7.0 reader still loads a v0.8.0 document, and add the eta-rxncat run command. |
+| OPR.0.8.0.12 | slices/12-network-view | Draw the reaction network and energetic-span cycles in the review bundle with vendored, pinned Cytoscape.js 3.35.0 under the unchanged CSP, with a Python-rendered static network and cycle table as the audit floor. |
+| OPR.0.8.0.13 | slices/13-e2e-plans | Author the v0.8.0 E2E inputs as RunPlans (Tier 4 for both engines, the TS1a_n DFT ladder, the HF-13 repro), each checked offline to bind, and fix the two tests/e2e known issues v0.7.1 carried. |
+| OPR.0.8.0.14 | slices/14-tier4-resume-hf13-e2e | Run the Tier 4 plans on GFN2 and UMA against v0.6.0's promoted results, a SIGKILLed GFN2 run that resumes to the same projection, and 13 HF-13 commands under the cure with zero timeouts. |
+| OPR.0.8.0.15 | slices/15-dft-ts-refinement-e2e | Run TJ's Q-B3 C acceptance: the lowest UMA TS1a_n member refined by P-RFO on DFT Hessians at M06-2X/6-31G(d) Cartesian d, with its DFT frequency, DFT reactants and DFT//DFT barrier, gated and reported, then an all-hit rerun. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status

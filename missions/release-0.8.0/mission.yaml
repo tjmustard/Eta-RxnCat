@@ -40,4 +40,19 @@ composition:
     - ref: slices/10-resume-incremental/slice.yaml
       order: 100
       active: true
+    - ref: slices/11-rundata-network-cli/slice.yaml
+      order: 110
+      active: true
+    - ref: slices/12-network-view/slice.yaml
+      order: 120
+      active: true
+    - ref: slices/13-e2e-plans/slice.yaml
+      order: 130
+      active: true
+    - ref: slices/14-tier4-resume-hf13-e2e/slice.yaml
+      order: 140
+      active: true
+    - ref: slices/15-dft-ts-refinement-e2e/slice.yaml
+      order: 150
+      active: true
 # Optional team and SDLC sections are added here.
