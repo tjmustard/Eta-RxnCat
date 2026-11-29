@@ -18,6 +18,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.3) analyze_cycle takes keyword composition_by_node, energy_level_id and sink_node_ids; slice 08 must pass them, and its temperature_k must equal thermo_config.temperature_k or it raises ValueError anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.3) EnergeticSpanResult.delta_g_rxn_kcal_mol is not optional, so a refusal before dG_r is known stores 0.0; read it only when refused_reason is None, not_exergonic or composition_mismatch anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.3) Singh path A gives dE 15.5 only with SI Table S2 state set 2 to 6; ACR Figure 1 has no TS for three association steps, filled by the JCC p. 979 higher-neighbour rule anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.4) GPU KS HessianClass is a 5-tuple (cart last); functional and basis are not in the class, so any cart=True RKS/gas/no-ECP/grid-3 KS functional routes analytic on the one M06-2X/6-31G(d) measurement; slices 09/15 should read that scope. anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.4) README engines bullet (near line 109) still says the GPU analytic-Hessian class does not include cartesian_basis; outside slice 04 touches, for the v0.8.0 doc refresh (slice 17). anchors: none
 
 ## Lore capture
 

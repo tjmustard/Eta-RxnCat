@@ -10,7 +10,7 @@ intent: "Key the GPU analytic KS Hessian route on cartesian_basis so a Cartesian
 depends_on: [OPR.0.8.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_engines
 parent: null
 hacf_touches: [src/eta_rxncat/engines/pyscf_gpu_cpu/gpu.py, src/eta_rxncat/engines/pyscf_gpu_cpu/engine.py, "tests/unit/engines/test_gpu_hessian*.py", docs/prd/v0.2.0/evidence/pyscf-gpu-support.json, CHANGELOG.md, spec/compiled/architecture.yml]
