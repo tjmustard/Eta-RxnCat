@@ -385,7 +385,8 @@ class EnergeticSpanResult(CoreModel):
         cycle_id: The cycle.
         energy_level_id: The level of the energies.
         temperature_k: Temperature (K).
-        delta_g_rxn_kcal_mol: Reaction free energy (kcal/mol); negative is exergonic.
+        delta_g_rxn_kcal_mol: Reaction free energy (kcal/mol); negative is exergonic. ``None``
+            only when the analysis refused before a finite value existed (v0.8.0, R53).
         g_rel_kcal_mol_by_state: Free energy relative to the first state, keyed by state.
         energetic_span_kcal_mol: The energetic span.
         tdi_node_id: The turnover-determining intermediate.
@@ -401,7 +402,7 @@ class EnergeticSpanResult(CoreModel):
     cycle_id: str
     energy_level_id: str
     temperature_k: FiniteFloat
-    delta_g_rxn_kcal_mol: FiniteFloat
+    delta_g_rxn_kcal_mol: FiniteFloat | None
     g_rel_kcal_mol_by_state: dict[str, FiniteFloat]
     energetic_span_kcal_mol: FiniteFloat | None
     tdi_node_id: str | None
@@ -412,6 +413,12 @@ class EnergeticSpanResult(CoreModel):
     x_tof_by_state: dict[str, FiniteFloat]
     refused_reason: _Code | None
     notes_codes: list[_Code]
+
+    @model_validator(mode="after")
+    def _check_delta_g(self) -> Self:
+        if self.delta_g_rxn_kcal_mol is None and self.refused_reason is None:
+            raise ValueError("delta_g_rxn_kcal_mol is None without a refused_reason")
+        return self
 
 
 class SchedulerRun(CoreModel):

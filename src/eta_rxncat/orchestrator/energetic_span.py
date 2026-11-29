@@ -27,8 +27,8 @@ papers index the same rule one step apart (ACR eq 7 prints ``i > j``, JCC eq 2 `
 
 Result keys. States are keyed by node id; a node that appears again in the same cycle is keyed
 ``<node>@<position>``. A refused result carries one ``refused_reason`` code and no analysis;
-``delta_g_rxn_kcal_mol`` is then 0.0 if it could not be computed, because the field is not
-optional. ``not_exergonic`` keeps the state energies and the reaction free energy.
+``delta_g_rxn_kcal_mol`` is then None if it could not be computed.
+``not_exergonic`` keeps the state energies and the reaction free energy.
 """
 
 import math
@@ -186,7 +186,7 @@ def analyze_cycle(
 
     def result(
         refused: str | None,
-        dg_r: float = 0.0,
+        dg_r: float | None = None,
         g_rel: Mapping[str, float] | None = None,
     ) -> EnergeticSpanResult:
         return EnergeticSpanResult(
