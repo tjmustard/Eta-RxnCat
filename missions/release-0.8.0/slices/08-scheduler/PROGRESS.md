@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executing
+- hacf_status: executed
 - status: active
-- last event: 2026-11-29T08:49:12+00:00 executing
+- last event: 2026-11-29T12:14:10+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -19,3 +19,4 @@
 - 2026-11-29T08:23:41+00:00 executing - escape_tracking: v1; Start b08e08c; resume after replan 7 (R59)
 - 2026-11-29T08:40:02+00:00 blocked - scheduler.py unbuildable: RunPlan holds no EnumeratedCandidate for run_ts_with_fallback and no selectivity kind for score_selectivity; R59 keying is committed (91aaac7)
 - 2026-11-29T08:49:12+00:00 executing - escape_tracking: v1; Start b08e08c; resume 2 after replan 8 (R60)
+- 2026-11-29T12:14:10+00:00 executed

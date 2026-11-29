@@ -28,6 +28,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.7) tests/e2e/plans.py names engines gfn2|uma but e2e_env and the v0.4.0 start_from_fixture path templates use xtb|uma; callers loading a harness start for gfn2 must pass xtb (slices 13, 14). anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.8) Every runner builds an engine before its first cache lookup (the stage key needs engine.stage and identity), so R47 lazy engines and R9 one-engine-per-group need a seam at species.build_engine and a construction-free keyed identity in engines/ anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.8) fairchem's pretrained_mlip imports torch; eta reads its pretrained_models.json and _config.CACHE_DIR directly so Engine.keying stays torch-free (91aaac7) anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.8) conformer_search keys omit engine options, so a second opt level hits the first level pool row anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.8) FOR SLICES 09-11: import run_plan from eta_rxncat.orchestrator.scheduler (package name run_plan is the binder submodule); refine.run_refinement returns RefinementOutcome anchors: none
 
 ## Lore capture
 
