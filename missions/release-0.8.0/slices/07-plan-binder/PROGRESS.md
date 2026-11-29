@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-11-29T08:02:08+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-11-29T08:11:10+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -18,3 +18,4 @@
 - 2026-11-29T07:50:32+00:00 blocked - Tasks 1-3 committed (6d6c452); Tier 4 converter and parity blocked: no plan field for TSSpec.reference/reference_map, mapped fixture starts are not start_xyz (exo needs an engine), harness downstream conformer options are not in the YAML.
 - 2026-11-29T07:57:09+00:00 executing - OPR.0.8.0.7 resume after replan 6 (R58), start 5b2764e; escape_tracking: v1; note: recorded after plans.py and test_plans.py were first written, before checks and commit
 - 2026-11-29T08:02:08+00:00 executed
+- 2026-11-29T08:11:10+00:00 audited
