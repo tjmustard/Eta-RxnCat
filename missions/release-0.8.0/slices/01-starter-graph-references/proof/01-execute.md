@@ -117,3 +117,43 @@ SPEC task ticks; the targeted rerun covers the README. No engine, GPU or E2E run
    paper in repo text), SCF stability analysis/SOSCF, density fitting, MPtrj-type training sets.
 5. Two tests beyond the SPEC's three: a case-insensitive pass case and the scan-scope table.
 6. Three commits (code, blast radius, proof), the v0.7.1 pattern.
+
+## Fix round 1
+
+The audit failed iteration 1 on MR3 only (`qitem-20261129023522-b0ad8173`). This round changes
+`README.md`, this section and the progress records. Row `qitem-20261129023541-ba455108139785e3`.
+
+- Three `### References` entries added under "Methods and engines", all fields `(to check)`, each
+  with a use line from repo text:
+  - Density fitting: `engines/pyscf_gpu_cpu/engine.py:150,392-393`.
+  - RDKit bond perception and covalent radii: `mapping/report.py`, `mapping/graft.py:17-21`,
+    `orchestrator/ts_ensemble.py:91,171-184`, `conformers/generate.py:159`,
+    `conformers/ts_sampler.py:220`, `engines/rdkit_ff.py:104`.
+  - SCF internal-stability analysis: `engines/pyscf_gpu_cpu/stability.py`, `engine.py:497`.
+- Horn's initials filled in: "Horn, B. K. P." (`missions/release-0.4.0/slices/03-align/SPEC.md:241`).
+- The section now has 41 entries: 3 complete, 38 carrying `(to check)`.
+
+### (to check) list, changes from section 3
+
+- Added, everything: density fitting; RDKit bond perception and covalent radii; SCF
+  internal-stability analysis.
+- Horn 1987: initials removed from the list; title, later pages and DOI remain.
+
+### Checks
+
+| command | exit |
+|---|---|
+| `uv run pytest tests/unit/test_references.py tests/unit/test_identity.py -q -p no:cacheprovider` | 0: 132 passed |
+| `timeout 3600 uv run pytest -q -p no:cacheprovider` (host check before: 8 GiB available, no test job in the top processes) | 0: 2951 passed, 202 deselected, 280 s |
+| `uv run ruff check .` | 0 |
+| `uv run ruff format --check . --extend-exclude spec/archive --extend-exclude spec/process` | 0 (950 files) |
+| `uv run mypy` | 0 (93 source files) |
+
+No engine, GPU or E2E run.
+
+### Deviations
+
+1. `hyper_spec.py progress --event executed` exited 4 from `audit_failed` (only `executing` is
+   allowed). `executing` was then recorded, late, followed by `executed`.
+2. The blast-radius updater was not rerun: the spec asks for one run, and this round changes only
+   documentation.
