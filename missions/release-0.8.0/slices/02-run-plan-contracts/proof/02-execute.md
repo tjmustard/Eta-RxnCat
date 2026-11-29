@@ -1,10 +1,10 @@
 ---
 slice: OPR.0.8.0.2
-candidate_sha: e88c347f30c3b14a008e6ffeceb5e1430651b498
+candidate_sha: 7670fdd35baf9ab2d98cb59807fd803d9c5fb7f9
 artifact_type: guard
 verdict: CLEAR
-money_evidence: "builder evidence only: full pytest 3039 passed; ruff, format
-  oracle, mypy exit 0; ledger validate ok"
+money_evidence: "builder evidence only, fix round 1: full pytest 3046 passed;
+  ruff, format oracle, mypy exit 0; ledger validate ok"
 ---
 
 # Slice 02 builder evidence (not a QA verdict)
@@ -122,3 +122,39 @@ No paper is relied on, so README References is unchanged.
    `NodeStatus` are module-level aliases, not exported.
 10. The last task box was ticked just before the commit and the single updater run.
 11. Three commits (code, blast radius, proof), as in slice 01.
+
+## Fix round 1 (mission R50, audit iteration 1 item 7)
+
+Code commit `0e0c5d1`, progress commit `7670fdd`. Supersedes deviation 7 and, for
+`selectivity.ratio` only, the "Floats refuse NaN and infinity" line in section 1.
+
+- `SchedulerRun._check_finite_ratio` is dropped. `SchedulerRun._infinite_ratio`, a JSON-only
+  wrap serializer on `selectivity`, writes an infinite ratio as `"Infinity"`. The module
+  docstring states the exception. No field, type or default changed.
+- Round trip: `test_infinite_ratio_round_trip` (the dump holds `"Infinity"`; the reload equals
+  the original, ratio inf).
+- Refusals: the ratio=inf case left `test_field_refusals`; it now refuses ratio NaN, ratio −inf
+  and `timings` −inf, beside the existing `timings` +inf.
+- Isolation: `uv run pytest tests/unit/core/test_run_plan_models.py
+  tests/unit/core/test_core_import_isolation.py -q -p no:cacheprovider`: exit 0, 92 passed.
+- `git diff --stat 291b666 7670fdd -- src/eta_rxncat/core`: `__init__.py` +30,
+  `run_plan_models.py` +455; no other core file.
+
+| command | exit |
+|---|---|
+| `uv run pytest tests/unit/core -q -p no:cacheprovider` | 0: 654 passed |
+| `uv run ruff check .` | 0 |
+| `uv run ruff format --check . --extend-exclude spec/archive --extend-exclude spec/process` | 0 (954 files) |
+| `uv run mypy` | 0 (94 source files) |
+| `timeout 3600 uv run pytest -p no:cacheprovider -q` (TMPDIR and ETA_RXNCAT_XTB set) | 0: 3046 passed, 202 deselected, 293 s |
+
+The full run was made on the tree committed as `0e0c5d1`, before the SPEC task tick. Host before
+it: 9 GiB available, no engine or E2E process of this rig. No engine, GPU or E2E command.
+
+Ledger: `hyper_codegraph.py index --if-stale` exit 0. The updater (`--from-diff 291b666
+--apply`) ran twice. The first run used the wrong id, `--slice OPR.0.8.0.02`, and changed only
+`last_slice` on 17 nodes. It was undone with `git restore spec/compiled/architecture.yml`, and
+the run with `--slice OPR.0.8.0.2` reported "no change" with identical JSON output: the same five
+dirty nodes as round 1, already committed in `e88c347`. The ledger has no diff in this round.
+`hyper_ledger.py validate`: ok. `ensure-node` was not rerun (no new file; description
+unchanged). `progress --event executing` and `executed`: exit 0.
