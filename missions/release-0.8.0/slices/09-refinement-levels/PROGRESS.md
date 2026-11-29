@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: audit_failed
+- hacf_status: executed
 - status: active
-- last event: 2026-11-29T13:51:27+00:00 audit_failed
+- last event: 2026-11-29T14:05:08+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -17,3 +17,5 @@
 - 2026-11-29T13:44:39+00:00 executing - escape_tracking: v1 (recorded at hand-back; build ran from Start 2b02cd3 to commit 9e1dcad)
 - 2026-11-29T13:44:39+00:00 executed
 - 2026-11-29T13:51:27+00:00 audit_failed
+- 2026-11-29T13:56:27+00:00 executing - escape_tracking: v1; fix round 1 (audit FAIL iteration 1, U1 and U2); Start 2b02cd3, on top of 1297cd3
+- 2026-11-29T14:05:08+00:00 executed

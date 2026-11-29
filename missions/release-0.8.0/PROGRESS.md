@@ -21,7 +21,7 @@
 | OPR.0.8.0.6 | 06-cure-adoption | audited | OPR.0.8.0.5 | 2026-11-29T07:35:39+00:00 audited |
 | OPR.0.8.0.7 | 07-plan-binder | audited | OPR.0.8.0.2 | 2026-11-29T08:11:10+00:00 audited |
 | OPR.0.8.0.8 | 08-scheduler | audited | OPR.0.8.0.3, OPR.0.8.0.6, OPR.0.8.0.7 | 2026-11-29T12:28:23+00:00 audited |
-| OPR.0.8.0.9 | 09-refinement-levels | audit_failed | OPR.0.8.0.4, OPR.0.8.0.8, OPR.0.8.0.18, OPR.0.8.0.19 | 2026-11-29T13:51:27+00:00 audit_failed |
+| OPR.0.8.0.9 | 09-refinement-levels | executed | OPR.0.8.0.4, OPR.0.8.0.8, OPR.0.8.0.18, OPR.0.8.0.19 | 2026-11-29T14:05:08+00:00 executed |
 | OPR.0.8.0.10 | 10-resume-incremental | compiled | OPR.0.8.0.8, OPR.0.8.0.9 | 2026-11-29T02:06:15+00:00 compiled |
 | OPR.0.8.0.11 | 11-rundata-network-cli | blocked | OPR.0.8.0.8, OPR.0.8.0.19 | 2026-11-29T12:35:13+00:00 blocked |
 | OPR.0.8.0.12 | 12-network-view | compiled | OPR.0.8.0.11 | 2026-11-29T02:06:37+00:00 compiled |

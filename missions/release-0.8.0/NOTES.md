@@ -36,6 +36,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.19) tests set ImaginaryUFF.imaginary_calls on the class and never restore it; a test using it must set it itself anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.9) FOR SLICE 11: a refined ts_opt row carries an extra hessian_methods field, so review/export.py TSSearchResult.model_validate(row) (lines ~216 and ~387) refuses it unless the exporter drops the field first anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.9) FOR SLICES 13/15: reoptimize and ts_refine may share one refine level id (they cover different node kinds); a refine level equal to an opt level, or covering a node kind twice, is refused before the lock anchors: none
+- 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.9) A later TS refinement judges faces on the seed graph carried in LevelGeometry.bonds; a single_point entry between two refinements resets the geometry the later one starts from to the opt level (not changed in slice 09). anchors: none
 
 ## Lore capture
 
