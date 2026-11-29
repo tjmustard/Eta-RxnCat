@@ -103,11 +103,15 @@ class LevelGeometry:
         ensemble: A TS node's ensemble at the level, else ``None``.
         samples: The rows that hold the geometry of each ensemble member.
         species: A species node's kept geometries per component index, else empty.
+        bonds: A TS node's seed graph, which every face is judged on (ADR-0042), as a
+            ``ts_refine`` passes it on. ``None`` while the members' geometries are still the opt
+            level's, whose graph is the seed's.
     """
 
     ensemble: TSEnsemble | None = None
     samples: tuple[SampleKeys, ...] = ()
     species: Mapping[int, tuple[MolecularState, ...]] = field(default_factory=dict)
+    bonds: tuple[tuple[int, int], ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -547,8 +551,11 @@ def refine_ts_ensemble(
     wrapped = cast(ArtifactStore, _MethodStore(store, methods))
     samples: list[SampleKeys] = []
     results: list[tuple[TSEnsembleMember, TSRunResult, str]] = []
+    bonds = previous.bonds
     for member in _chosen(source, only_lowest_bool):
         sample, start = _member_rows(previous, member, store)
+        if bonds is None:  # an opt-level member: its connectivity gate gave it the seed's graph
+            bonds = tuple(perceive_bonds(start))
         methods.clear()
         spec = TSSpec(
             ts_id=f"{job.template.ts_id}:refine:{member.index}",
@@ -575,7 +582,7 @@ def refine_ts_ensemble(
             assert run.record is not None
             final = run.record.state
             try:
-                face = forming_bond_configuration(final, spec.forming_bonds, perceive_bonds(final))
+                face = forming_bond_configuration(final, spec.forming_bonds, bonds)
             except FaceDescriptorError:
                 reason = "face_undetermined"
             else:
@@ -607,7 +614,7 @@ def refine_ts_ensemble(
     return RefinementOutcome(
         g_hartree=ensemble.G_pathway_hartree,
         ensemble=ensemble,
-        geometry=LevelGeometry(ensemble=ensemble, samples=tuple(samples)),
+        geometry=LevelGeometry(ensemble=ensemble, samples=tuple(samples), bonds=bonds),
         samples=tuple(samples),
     )
 

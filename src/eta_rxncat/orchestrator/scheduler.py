@@ -12,7 +12,8 @@ phases, one task at a time:
 * **B**: for each refinement level, every computed, unpruned node the kind applies to, in
   (tier, id) order, through :mod:`eta_rxncat.orchestrator.refine`; a failed refinement fails the
   node, and no lower level's energy stands in. The refine level gets its own G, review units and
-  tasks. A gate at a refinement level refines every entry naming it inside Phase A.
+  tasks. A gate at a refinement level refines every entry naming it inside Phase A; it must be the
+  first refinement of its node kinds (a plan with an earlier one is refused).
 * **C**: each cycle through the energetic span analyzer. A cycle has no task of its own.
 
 The task list is sorted by ``(phase, tier, level index, node id, template rank, component index,
@@ -493,6 +494,7 @@ def _check_plan(bound: BoundPlan) -> None:
     ]:
         raise ValueError(f"gate_level_id '{gate}' is neither an opt level nor a refine level")
     refined: dict[str, set[str]] = {}
+    first: dict[str, str] = {}  # node kind -> level id of its first refine entry
     for entry in plan.refine_levels:
         if entry.level_id in plan.opt_level_ids:
             raise ValueError(f"refine level '{entry.level_id}' is also an opt level")
@@ -500,6 +502,15 @@ def _check_plan(bound: BoundPlan) -> None:
         if covered & refined.setdefault(entry.level_id, set()):
             raise ValueError(f"refine level '{entry.level_id}' refines the same nodes twice")
         refined[entry.level_id] |= covered
+        # Phase A runs only the gate level's entries, so nothing may come before them
+        earlier = sorted({first[k] for k in covered if k in first})
+        if entry.level_id == gate and earlier:
+            raise ValueError(
+                f"gate level '{gate}' must be the first refinement of its nodes: refine level "
+                f"'{earlier[0]}' precedes it in refine_levels for the same node kind"
+            )
+        for node_kind in covered:
+            first.setdefault(node_kind, entry.level_id)
     if plan.selectivity_kind is not None:
         for label, nodes in _pathway_nodes(plan).items():
             if len(nodes) > 1:
@@ -1337,7 +1348,8 @@ def run_plan(
         PlanBindingError: The plan does not bind.
         ValueError: A level with ``optimizer_options`` and no optimizer, a gate level that is
             never run, a refine level that is also an opt level or refines a node kind twice, a
-            pathway with two TS nodes of one priority, or a candidate TS node with
+            gate refine level preceded in ``refine_levels`` by a refinement of the same node kind,
+            a pathway with two TS nodes of one priority, or a candidate TS node with
             no expected face or with templates that disagree on orientation centers; all before the
             lock and any engine call. Also as the analyzer's and scorer's own refusals.
         StoreInUseError: Another run holds the store.
