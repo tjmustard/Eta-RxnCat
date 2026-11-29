@@ -10,7 +10,7 @@ intent: "Build a pure energetic-span analyzer (delta E, TDI, TDTS, sum-over-stat
 depends_on: [OPR.0.8.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_energetic_span
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/energetic_span.py, "tests/unit/orchestrator/test_energetic_span*.py", "tests/unit/orchestrator/data/energetic_span/**", README.md, spec/compiled/architecture.yml]
@@ -129,11 +129,11 @@ the tolerance rule absorbs by construction.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index. Confirm the PDFs are present (else stop and report).
-- [ ] Transcribe the four examples from PRIMARY.md, checking each value against the PDF; write the
+- [x] Index. Confirm the PDFs are present (else stop and report).
+- [x] Transcribe the four examples from PRIMARY.md, checking each value against the PDF; write the
   JSON inputs and `SOURCES.md`.
-- [ ] `orchestrator/energetic_span.py`.
-- [ ] Example tests with the tolerance rule; identity and refusal tests.
+- [x] `orchestrator/energetic_span.py`.
+- [x] Example tests with the tolerance rule; identity and refusal tests.
 - [ ] Required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
