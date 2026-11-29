@@ -2,7 +2,7 @@
 id: OPR.0.8.0.1
 slice: 01-starter-graph-references
 mission: release-0.8.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
@@ -10,7 +10,7 @@ intent: "Log the v0.8.0 starter as reference only, compress the ledger and add t
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: ["docs/prd/v0.8.0/**", docs/prd/PLAN_DISCREPANCIES.md, README.md, tests/unit/test_references.py, spec/compiled/architecture.yml]
