@@ -1,0 +1,288 @@
+{
+ "codes": {
+  "old_timeout_codes": {
+   "graft_pre_relax_timeout": 0,
+   "pre_relax_failed:PreRelaxTimeout": 0
+  },
+  "stall_codes": {
+   "graft_pre_relax_stall": 0,
+   "optimizer_stall": 0,
+   "optimizer_worker_died": 0,
+   "pre_relax_failed:OptimizerStallError": 0
+  }
+ },
+ "engine_calls_hooked": 728,
+ "engine_calls_in_tasks": 728,
+ "engines": [
+  "{\"name\":\"uma_direct\",\"version\":\"2.26.0\",\"model\":\"uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce\"}"
+ ],
+ "environment": {
+  "load_average": [
+   4.0048828125,
+   4.18994140625,
+   3.91796875
+  ],
+  "os_cpu_count": 20,
+  "parent_thread_variables": {
+   "MKL_NUM_THREADS": "unset",
+   "OMP_NUM_THREADS": "unset",
+   "OPENBLAS_NUM_THREADS": "unset"
+  },
+  "pythonfaulthandler": "1",
+  "tmpdir": "/home/tjmustard/.cache/eta-rxncat-tmp",
+  "worker_blas_threads": 4,
+  "xtb": "/home/tjmustard/.local/share/eta-rxncat/xtb/6.8.0/stage/bin/xtb"
+ },
+ "exo_start_rmsd_to_pure_graft": {
+  "all_atom_angstrom": 0.5563166768637942,
+  "heavy_atom_angstrom": 0.3996160876612477
+ },
+ "g10": {
+  "bounds": {
+   "abs_delta_ddG_dagger_kcal_mol": 0.75,
+   "abs_delta_ts_energy_hartree": 1e-05,
+   "heavy_rmsd_angstrom": 0.01
+  },
+  "compare_pair": {
+   "abs_delta_ddG_dagger_kcal_mol": 8.727012126175104e-05,
+   "abs_delta_ts_energy_hartree": 2.6088628146681003e-08,
+   "bounds": {
+    "abs_delta_ddG_dagger_kcal_mol": 0.75,
+    "abs_delta_ts_energy_hartree": 1e-05,
+    "heavy_rmsd_angstrom": 0.01
+   },
+   "fixture": "tests/fixtures/v0.6.0/t4_mapped.uma.json",
+   "heavy_rmsd_angstrom": 1.519533319617731e-07,
+   "mismatches": [],
+   "per_pathway": {
+    "endo": {
+     "abs_delta_ts_energy_hartree": 2.6088628146681003e-08,
+     "difference_explained_by_timeout": false,
+     "heavy_rmsd_angstrom": 1.519533319617731e-07,
+     "member_count_differs": false,
+     "n_members": [
+      1,
+      1
+     ],
+     "pre_relax_timeouts": [
+      0,
+      0
+     ]
+    },
+    "exo": {
+     "abs_delta_ts_energy_hartree": 7.532605650339974e-09,
+     "difference_explained_by_timeout": false,
+     "heavy_rmsd_angstrom": 1.141996802744391e-07,
+     "member_count_differs": false,
+     "n_members": [
+      1,
+      1
+     ],
+     "pre_relax_timeouts": [
+      0,
+      0
+     ]
+    }
+   },
+   "pruning_branch": [
+    "computed",
+    "computed"
+   ],
+   "status": "pass"
+  },
+  "ensembles": {
+   "endo": {
+    "abs_delta_G_pathway": {
+     "abs_delta": 1.935529780894285e-08,
+     "bound": 1e-05,
+     "within_bool": true
+    },
+    "difference_explained_by_timeout_or_stall_bool": false,
+    "exclusions_by_reason": {
+     "promoted": {},
+     "run": {}
+    },
+    "max_abs_delta_member_G": {
+     "abs_delta": 1.935529780894285e-08,
+     "bound": 1e-05,
+     "within_bool": true
+    },
+    "member_G_hartree": {
+     "promoted": [
+      -349.84668814835936
+     ],
+     "run": [
+      -349.84668816771466
+     ]
+    },
+    "n_members": [
+     1,
+     1
+    ],
+    "n_merges": [
+     10,
+     10
+    ],
+    "unmatched_member_G_hartree": {
+     "promoted": [],
+     "run": []
+    }
+   },
+   "exo": {
+    "abs_delta_G_pathway": {
+     "abs_delta": 1.1971849289693637e-07,
+     "bound": 1e-05,
+     "within_bool": true
+    },
+    "difference_explained_by_timeout_or_stall_bool": false,
+    "exclusions_by_reason": {
+     "promoted": {},
+     "run": {}
+    },
+    "max_abs_delta_member_G": {
+     "abs_delta": 1.1971849289693637e-07,
+     "bound": 1e-05,
+     "within_bool": true
+    },
+    "member_G_hartree": {
+     "promoted": [
+      -349.84444090144484
+     ],
+     "run": [
+      -349.84444078172635
+     ]
+    },
+    "n_members": [
+     1,
+     1
+    ],
+    "n_merges": [
+     10,
+     10
+    ],
+    "unmatched_member_G_hartree": {
+     "promoted": [],
+     "run": []
+    }
+   }
+  },
+  "excused_member_count_differences": [],
+  "fixture": "tests/fixtures/v0.6.0/t4_mapped.uma.json",
+  "mismatches": [],
+  "pruning": {
+   "decisions": [
+    {
+     "abs_delta_ddG_dagger": {
+      "abs_delta": 8.727012126175104e-05,
+      "bound": 0.75,
+      "within_bool": true
+     },
+     "ddG_dagger_kcal_mol": [
+      1.4102559995424995,
+      1.4101687294212377
+     ],
+     "pruned_node_ids": [
+      [],
+      []
+     ],
+     "rule_id": [
+      "endo_exo_ddG",
+      "endo_exo_ddG"
+     ],
+     "threshold_kcal_mol": [
+      1.5,
+      1.5
+     ]
+    }
+   ],
+   "nodes": {
+    "downstream_exo_minor": {
+     "abs_delta_G": {
+      "abs_delta": 4.87334602894407e-07,
+      "bound": 1e-05,
+      "within_bool": true
+     },
+     "status": [
+      "computed",
+      "computed"
+     ]
+    }
+   }
+  },
+  "reactants_reported": {
+   "cyclobutene": {
+    "abs_delta_G_hartree": 1.533246347662498e-07,
+    "energy_bound_hartree_reported": 1e-05
+   },
+   "cyclopentadiene": {
+    "abs_delta_G_hartree": 1.2920239100822073e-07,
+    "energy_bound_hartree_reported": 1e-05
+   }
+  },
+  "score": {
+   "abs_delta_ddG_dagger": {
+    "abs_delta": 8.727012126175104e-05,
+    "bound": 0.75,
+    "within_bool": true
+   },
+   "ddG_dagger_kcal_mol": [
+    1.4102559995424995,
+    1.4101687294212377
+   ],
+   "kind": [
+    "de",
+    "de"
+   ],
+   "major_pathway": [
+    "endo",
+    "endo"
+   ],
+   "temperature_k": [
+    298.15,
+    298.15
+   ]
+  },
+  "stage_keys": {
+   "all_gated_equal_bool": true,
+   "first_stage_seed_ts_opt_byte_equal": {
+    "endo": true
+   },
+   "later_stage_compared": {
+    "member_start_sha256": 1,
+    "seed_frequency": 2,
+    "seed_ts_opt": 1
+   },
+   "later_stage_differences": {
+    "member_start_sha256": [],
+    "seed_frequency": [],
+    "seed_ts_opt": [
+     "exo"
+    ]
+   }
+  },
+  "status": "pass"
+ },
+ "node_statuses": {
+  "TS1b_n": "computed",
+  "TS1b_x": "computed",
+  "cyclobutene": "computed",
+  "cyclopentadiene": "computed",
+  "downstream_exo_minor": "computed"
+ },
+ "plan_sha256": "65f778f2a81f59dc458518a77a111d46116cc8f11cbbab7cbb6b38f86584e76a",
+ "result_projection_sha256": "07a25e7f93a0d84f70412f3579e1e970a9da7c13b130d58e6003cc1f97cdbd81",
+ "run": "t4_pruned.uma",
+ "task_statuses": {
+  "computed": 15
+ },
+ "timings": {
+  "load_average_1m_end": 3.6728515625,
+  "load_average_1m_start": 4.0048828125,
+  "phase_a_wall_time_s": 208.91142209991813,
+  "wall_time_s": 209.2121913637966
+ },
+ "wall_time_s": 209.21402273490094,
+ "worker_blas_threads_recorded": [
+  4
+ ]
+}
