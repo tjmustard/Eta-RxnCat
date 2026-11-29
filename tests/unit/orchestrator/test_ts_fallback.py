@@ -60,7 +60,7 @@ from eta_rxncat.orchestrator import (
     run_ts_with_fallback,
 )
 from eta_rxncat.orchestrator.ts import _TSRun
-from eta_rxncat.store import ArtifactStore, build_stage_key
+from eta_rxncat.store import ArtifactStatus, ArtifactStore, build_stage_key
 
 __all__ = ["tag_engine"]  # the autouse fixture that routes xtb_subprocess to the tag engine
 
@@ -244,6 +244,24 @@ def test_a_graft_pre_relax_stall_stops_and_is_not_cached(tmp_path: Path) -> None
         assert list(store.query("constrained_preopt")) == []
     again, run = fallback(path, TagRelax())  # a rerun retries the graft
     assert again.chosen_template_id == f"t1__{CID}" and run is not None
+
+
+def test_an_old_graft_timeout_row_still_stops_the_node(tmp_path: Path) -> None:
+    """A v0.7.1 cached timeout of the graft replays: ``graft_pre_relax_timeout``, no run."""
+    path = tmp_path / "s.sqlite"
+    built = candidate()
+    recipe = stub_recipe()
+    inputs = enumerated_pathway_inputs(built, "ts", f"t1__{CID}", recipe, gates)
+    with ArtifactStore(path) as store:
+        pre = ensemble_module._PreRelax(recipe, store, TagRelax(), inputs.core_indices)
+        key = build_stage_key(inputs.seed.start, pre.stage(), pre.engine.identity)
+        row = {"failed_reason": "pre_relax_failed:PreRelaxTimeout", "wall_time_s": 600.5}
+        store.put(key, ArtifactStatus.COMPLETED, row)
+    relax = TagRelax()
+    record, run = fallback(path, relax, built)
+    assert record.stop_reason == "stopped:graft_pre_relax_timeout" and run is None
+    assert outcomes(record) == [(1, "stopped", "graft_pre_relax_timeout")]
+    assert record.attempts[0].wall_time_s == 600.5 and relax.calls == 0
 
 
 @pytest.mark.parametrize("call, rows", [(0, 0), (1, 1)], ids=["graft", "ensemble"])
