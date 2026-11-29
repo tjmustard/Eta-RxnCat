@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
 intent: "Run TJ's Q-B3 C acceptance: the lowest UMA TS1a_n member refined by P-RFO on DFT Hessians at M06-2X/6-31G(d) Cartesian d, with its DFT frequency, DFT reactants and DFT//DFT barrier, gated and reported, then an all-hit rerun."
-depends_on: [OPR.0.8.0.9, OPR.0.8.0.13, OPR.0.8.0.14]
+depends_on: [OPR.0.8.0.9, OPR.0.8.0.13, OPR.0.8.0.14, OPR.0.8.0.21]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -140,4 +140,7 @@ N/A (non-visual slice; the run is viewed in slice 16's bundle).
 
 ## Dependencies
 
-- OPR.0.8.0.9 (refinement), OPR.0.8.0.13 (plan), OPR.0.8.0.14 (UMA runs first, R48).
+- OPR.0.8.0.9 (refinement), OPR.0.8.0.13 (plan), OPR.0.8.0.14 (UMA runs first, R48),
+  OPR.0.8.0.21 (the refinement chain, R64). The ladder has one kind per node and no
+  `single_point`, so R64 leaves its keys and numbers unchanged. The candidate still comes from
+  the final chaining code.
