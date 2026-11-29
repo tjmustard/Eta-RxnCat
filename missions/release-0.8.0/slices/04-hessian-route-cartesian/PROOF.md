@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/04-execute.md - guard CLEAR: builder evidence only: 24-combination route tests, record diff one row; full pytest 3182 passed; ruff, format oracle, mypy exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
