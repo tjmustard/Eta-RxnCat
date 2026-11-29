@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/19-execute.md - guard CLEAR: builder evidence only: ts/species units and stalls filled on toy runs, all-hit equality; full pytest 3468 passed; ruff, format oracle, mypy exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
