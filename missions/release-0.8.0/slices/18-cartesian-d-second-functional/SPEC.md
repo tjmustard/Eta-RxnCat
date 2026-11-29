@@ -40,8 +40,12 @@ Context the builder needs:
   `~/.cache/eta-rxncat-tmp/v080dft2/pm4_s6c_b3lyp.py`, write-up in `PM34.md` §"Step 6c") and the
   **Outcome** line below, and record both in the proof. If the file is missing or the Outcome line
   says pending, stop and tell the lead.
-- **Outcome:** pending resolve's PM4 step 6c (resolve replaces this line with the number and
-  "applies: Keep" or "applies: Restrict").
+- **Outcome: applies: Keep.** PM4 step 6c measured max |ΔH| = 3.1336725557e-5 Eh/Bohr² (0 elements
+  > 1e-4; ν_imag −447.29 analytic vs −447.13 FD, max |Δν| 0.18 cm⁻¹; `pm4b_s6c_b3lyp.json`, rc 0,
+  wall 3:56.6, VRAM peak 3698 MiB). It meets the default 1e-4, so under Keep the B3LYP row carries
+  **no** own `limit` and no `approved_by` (the default judges it). The :79 test stays as is (only
+  the M06-2X row has its own limit), and the docstring names both measurements. Ignore the
+  Restrict bullet.
 - **Today** (slice 04, `engines/pyscf_gpu_cpu/gpu.py`): `HessianClass = tuple[str, str, bool, int,
   bool]` (:25, scf_type, solvation, ecp, grids_level, cartesian_basis; "Functional and basis set are
   not part of the class"); `GPU_ANALYTIC_KS_HESSIAN_CLASSES` (:29-45) holds one cart class
