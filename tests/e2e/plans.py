@@ -159,6 +159,7 @@ def harness_to_plan(
             "species": bindings,
             "ts": ts,
             "ensemble_options": TSEnsembleOptions(),
+            "selectivity_kind": data["selectivity"]["kind"] if "selectivity" in data else None,
         }
     )
 

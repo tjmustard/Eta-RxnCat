@@ -630,7 +630,8 @@ def plan_from_candidate(
 ) -> RunPlan:
     """Build the plan of one ``ok`` candidate from a plan of the reference graph.
 
-    Levels, refinements, cycles and ensemble options are ``base_plan``'s. So are the nodes the
+    Levels, refinements, cycles, ensemble options and the selectivity kind are ``base_plan``'s,
+    and the plan carries ``candidate`` (R60). So are the nodes the
     candidate leaves unchanged, with their bindings (the base plan's graph holds them in the atom
     order its bindings need). For every node the enumeration substituted:
 
@@ -676,7 +677,15 @@ def plan_from_candidate(
             nodes.append(node)
             species += bound
     graph = ReactionGraph.model_validate({**dict(candidate.graph), "nodes": nodes})
-    return RunPlan.model_validate({**dict(base_plan), "graph": graph, "species": species, "ts": ts})
+    return RunPlan.model_validate(
+        {
+            **dict(base_plan),
+            "graph": graph,
+            "species": species,
+            "ts": ts,
+            "candidate": candidate,
+        }
+    )
 
 
 def _candidate_ts(

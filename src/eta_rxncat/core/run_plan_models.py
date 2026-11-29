@@ -19,7 +19,7 @@ from pydantic import (
     model_validator,
 )
 
-from eta_rxncat.core.enumeration_models import FallbackRecord
+from eta_rxncat.core.enumeration_models import EnumeratedCandidate, FallbackRecord
 from eta_rxncat.core.graph import ReactionGraph, ReactionNode
 from eta_rxncat.core.models import (
     CoreModel,
@@ -32,6 +32,7 @@ from eta_rxncat.core.models import (
 )
 from eta_rxncat.core.selectivity_models import (
     PruningDecision,
+    SelectivityKind,
     SelectivityResult,
     TSEnsembleOptions,
 )
@@ -219,6 +220,11 @@ class RunPlan(CoreModel):
         ensemble_options: TS conformer-search settings.
         ts_fallback_bool: Whether TS templates fall back by rank.
         cycles: Catalytic cycles to analyse.
+        candidate: The enumerated candidate the plan was built from, if any (v0.8.0, R60). Its
+            graph's node ids, order and edges are the plan graph's, and every TS node whose
+            templates are all its grafts equals the candidate's node.
+        selectivity_kind: What selectivity to score; required exactly when the graph's TS nodes
+            carry two or more distinct ``pathway`` labels (R60).
     """
 
     schema_version: Literal[1]
@@ -233,6 +239,8 @@ class RunPlan(CoreModel):
     ensemble_options: TSEnsembleOptions
     ts_fallback_bool: bool = True
     cycles: list[CycleSpec] = Field(default_factory=list)
+    candidate: EnumeratedCandidate | None = None
+    selectivity_kind: SelectivityKind | None = None
 
     @model_validator(mode="after")
     def _check_plan(self) -> Self:
@@ -242,7 +250,50 @@ class RunPlan(CoreModel):
         self._check_ts(nodes)
         self._check_cycle_nodes(nodes)
         self._check_every_node_bound()
+        self._check_candidate(nodes)
+        self._check_selectivity_kind()
         return self
+
+    def _check_candidate(self, nodes: dict[str, ReactionNode]) -> None:
+        """The candidate is ``ok`` and the plan graph is its graph (R60)."""
+        candidate = self.candidate
+        if candidate is None:
+            return
+        graph = candidate.graph
+        if candidate.status != "ok" or graph is None:
+            raise ValueError(f"candidate '{candidate.candidate_id}' is not 'ok'")
+        if [n.id for n in self.graph.nodes] != [n.id for n in graph.nodes]:
+            raise ValueError(
+                f"candidate '{candidate.candidate_id}': the plan graph's node ids differ"
+            )
+        if self.graph.edges != graph.edges:
+            raise ValueError(f"candidate '{candidate.candidate_id}': the plan graph's edges differ")
+        suffix = f"__{candidate.candidate_id}"
+        for node in graph.nodes:
+            if node.kind != "transition_state":
+                continue
+            planned = nodes[node.id]
+            if all(t.id.endswith(suffix) for t in planned.templates) and planned != node:
+                raise ValueError(
+                    f"candidate '{candidate.candidate_id}': TS node '{node.id}' differs from the "
+                    "candidate's"
+                )
+
+    def _check_selectivity_kind(self) -> None:
+        """``selectivity_kind`` is set exactly when two or more TS pathways compete (R60)."""
+        labels = sorted(
+            {
+                node.pathway
+                for node in self.graph.nodes
+                if node.kind == "transition_state" and node.pathway is not None
+            }
+        )
+        if len(labels) >= 2 and self.selectivity_kind is None:
+            raise ValueError(f"selectivity_kind is required: TS pathways {labels} compete")
+        if len(labels) < 2 and self.selectivity_kind is not None:
+            raise ValueError(
+                f"selectivity_kind needs two or more TS pathway labels, the graph has {labels}"
+            )
 
     def _check_level_ids(self) -> None:
         known = {level.id for level in self.levels}

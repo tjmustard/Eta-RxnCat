@@ -10,7 +10,7 @@ intent: "Run a bound plan serially and deterministically under a sidecar run loc
 depends_on: [OPR.0.8.0.3, OPR.0.8.0.6, OPR.0.8.0.7]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executing
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/_runlock.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/__init__.py, "tests/unit/orchestrator/test_scheduler*.py", src/eta_rxncat/core/run_plan_models.py, "tests/unit/core/test_run_plan_models*.py", src/eta_rxncat/orchestrator/energetic_span.py, "tests/unit/orchestrator/test_energetic_span*.py", src/eta_rxncat/engines/base.py, src/eta_rxncat/engines/_fairchem_bridge.py, src/eta_rxncat/engines/uma_direct.py, src/eta_rxncat/engines/esen_omol25.py, src/eta_rxncat/engines/mace.py, src/eta_rxncat/engines/rdkit_ff.py, src/eta_rxncat/engines/xtb_subprocess.py, src/eta_rxncat/engines/pyscf_gpu_cpu/engine.py, src/eta_rxncat/orchestrator/species.py, "tests/unit/engines/test_engine_keying*.py", src/eta_rxncat/orchestrator/run_plan.py, "tests/unit/orchestrator/test_run_plan*.py", tests/e2e/plans.py, "tests/e2e/test_plans*.py", spec/compiled/architecture.yml]

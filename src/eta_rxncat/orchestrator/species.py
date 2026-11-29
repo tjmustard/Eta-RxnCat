@@ -116,9 +116,17 @@ class LazyEngine(Engine):
     """
 
     def __init__(
-        self, engine_class: type[Engine], stage: StageConfig, runtime: Mapping[str, Any]
+        self,
+        engine_class: type[Engine],
+        stage: StageConfig,
+        runtime: Mapping[str, Any],
+        on_evaluate: Callable[[], None] | None = None,
     ) -> None:
-        """Key ``stage`` with ``engine_class.keying``; construct nothing."""
+        """Key ``stage`` with ``engine_class.keying``; construct nothing.
+
+        ``on_evaluate`` is called before every evaluation (the scheduler's call counter).
+        """
+        self._on_evaluate = on_evaluate
         self._class = engine_class
         self._request = stage
         self._runtime = dict(runtime)
@@ -149,6 +157,8 @@ class LazyEngine(Engine):
         self, state: MolecularState, *, forces: bool = True, hessian: bool = False
     ) -> PotentialResult:
         """Evaluate with the wrapped engine, constructing it first if needed."""
+        if self._on_evaluate is not None:
+            self._on_evaluate()
         return self._real().evaluate(state, forces=forces, hessian=hessian)
 
     def _evaluate(self, state: MolecularState, *, forces: bool, hessian: bool) -> RawResult:
@@ -163,7 +173,8 @@ class LazyEngine(Engine):
 
     def __getattr__(self, name: str) -> Any:
         """Forward anything else to the constructed engine."""
-        if name.startswith("__") or name in {"_class", "_request", "_runtime", "_built"}:
+        own = {"_class", "_request", "_runtime", "_built", "_on_evaluate"}
+        if name.startswith("__") or name in own:
             raise AttributeError(name)
         return getattr(self._real(), name)
 
@@ -175,8 +186,16 @@ class LazyEngineGroup:
         engines: The group's lazy engines, by request.
     """
 
-    def __init__(self, engine_class: Callable[[StageConfig], type[Engine]] | None = None) -> None:
-        """Use ``engine_class(stage)`` for each engine's class (default ``ENGINE_CLASSES``)."""
+    def __init__(
+        self,
+        engine_class: Callable[[StageConfig], type[Engine]] | None = None,
+        on_evaluate: Callable[[], None] | None = None,
+    ) -> None:
+        """Use ``engine_class(stage)`` for each engine's class (default ``ENGINE_CLASSES``).
+
+        ``on_evaluate`` is passed to every engine of the group.
+        """
+        self._on_evaluate = on_evaluate
         self._engine_class = engine_class
         self.engines: dict[tuple[str, str], LazyEngine] = {}
 
@@ -190,7 +209,9 @@ class LazyEngineGroup:
                 if self._engine_class is None
                 else self._engine_class(stage)
             )
-            engine = self.engines[request] = LazyEngine(engine_class, stage, runtime)
+            engine = self.engines[request] = LazyEngine(
+                engine_class, stage, runtime, self._on_evaluate
+            )
         return engine
 
     @contextmanager

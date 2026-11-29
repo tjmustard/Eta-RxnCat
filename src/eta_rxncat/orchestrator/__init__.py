@@ -1,6 +1,8 @@
 """The species runner, reactions and reports (v0.3.0); the TS runner and barrier (v0.5.0).
 
-The v0.8.0 DAG comes later.
+v0.8.0 adds the serial scheduler: ``run_plan`` is imported from
+``eta_rxncat.orchestrator.scheduler`` (the package name ``run_plan`` is the binder's submodule);
+its record projection, member gates and lock errors are exported here.
 
 TJ Q4 "C": the incremental-solvation test runs on this small runner.
 
@@ -13,6 +15,7 @@ import importlib
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from eta_rxncat.orchestrator._runlock import StoreInUseError, UnsupportedStoreFilesystemError
     from eta_rxncat.orchestrator.barrier import BarrierEnergies, BarrierSpec, activation_free_energy
     from eta_rxncat.orchestrator.counting import CountingEngine
     from eta_rxncat.orchestrator.reaction import (
@@ -22,6 +25,7 @@ if TYPE_CHECKING:
         standard_state_shift_kcal_mol,
     )
     from eta_rxncat.orchestrator.report import ensemble_to_payload, report_text, write_report
+    from eta_rxncat.orchestrator.scheduler import member_gates_for, result_projection
     from eta_rxncat.orchestrator.selectivity import (
         DownstreamNode,
         NodeOutcome,
@@ -58,6 +62,10 @@ if TYPE_CHECKING:
     )
 
 _LAZY: dict[str, str] = {
+    "StoreInUseError": "_runlock",
+    "UnsupportedStoreFilesystemError": "_runlock",
+    "member_gates_for": "scheduler",
+    "result_projection": "scheduler",
     "DownstreamNode": "selectivity",
     "NodeOutcome": "selectivity",
     "PathwayInputs": "selectivity",
@@ -113,6 +121,10 @@ def __getattr__(name: str) -> Any:
 
 
 __all__ = [
+    "StoreInUseError",
+    "UnsupportedStoreFilesystemError",
+    "member_gates_for",
+    "result_projection",
     "DownstreamNode",
     "NodeOutcome",
     "PathwayInputs",

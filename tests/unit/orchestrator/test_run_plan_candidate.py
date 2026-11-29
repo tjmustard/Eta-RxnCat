@@ -70,6 +70,8 @@ def base_plan(plan: EnumerationPlan) -> RunPlan:
     ]
     return RunPlan(
         schema_version=1,
+        # The v0.7.0 endo/exo pathways are scored as % de (CHANGELOG [0.7.0]); lead ruling A.
+        selectivity_kind="de",
         graph=graph,
         levels=[
             {
@@ -102,6 +104,8 @@ def test_plan_from_candidate_binds(inputs: tuple[EnumerationPlan, EnumeratedCand
     base = base_plan(enumeration_plan)
     plan = plan_from_candidate(candidate, enumeration_plan, base)
     assert (plan.levels, plan.ensemble_options) == (base.levels, base.ensemble_options)
+    assert plan.candidate == candidate
+    assert plan.selectivity_kind == base.selectivity_kind
     bound = bind_plan(plan)
     for node_id, face in (("TS1a_n", (1, 1)), ("TS1a_x", (-1, -1))):
         template = bound.ts[node_id].templates[0]
