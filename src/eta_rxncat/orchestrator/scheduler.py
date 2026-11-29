@@ -155,8 +155,9 @@ def result_projection(run: SchedulerRun) -> dict[str, Any]:
 
     Nodes, selectivity, pruning, cycles and, per task, its identity, status, reason and stage keys.
     ``computed`` and ``cached`` both become ``done``; calls, rows, timings and the review lists
-    (``ts_units``, ``species_units``, ``stalls``) are left out. An infinite selectivity ratio is
-    the string ``"Infinity"``.
+    (``ts_units``, ``species_units``, ``stalls``) are left out. A node's fallback attempts keep
+    every field but the measured ``wall_time_s`` (R62). An infinite selectivity ratio is the
+    string ``"Infinity"``.
 
     Args:
         run: The record.
@@ -171,6 +172,9 @@ def result_projection(run: SchedulerRun) -> dict[str, Any]:
         if projected["status"] in ("computed", "cached"):
             projected["status"] = "done"
         tasks.append(projected)
+    for node in data["nodes"].values():
+        for attempt in (node.get("fallback") or {}).get("attempts", ()):
+            attempt.pop("wall_time_s", None)
     return {
         "nodes": data["nodes"],
         "selectivity": data["selectivity"],

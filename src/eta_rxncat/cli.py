@@ -15,8 +15,11 @@ run <plan>              completed  plan, store or engine refused                
 Every ``validate`` failure is one ``error: <message>`` line on stderr, with no traceback; every
 ``review-bundle`` failure is one ``error: <ErrorType>: <message>`` line. A ``run`` failure holds
 codes only, never a message or an input value: ``error: <code>``, and for an invalid plan one
-``<location>: <type>`` line per error after ``error: invalid_plan``. A run that completes exits 0
-even when nodes were pruned, failed or stopped: that is the run's record.
+``<location>: <type>`` line per error after ``error: invalid_plan``. The codes include
+``engine_error:<Type>`` and ``optimizer_error:<Type>`` for an error the engine or optimizer
+raised; no record is written then, and the store keeps every completed row, so a rerun resumes.
+A run that completes exits 0 even when nodes were pruned, failed or stopped: that is the run's
+record.
 """
 
 import argparse
@@ -125,10 +128,15 @@ def _run(
     from pydantic import ValidationError
 
     from eta_rxncat.engines import EngineError
+    from eta_rxncat.optimize import OptimizerError
     from eta_rxncat.orchestrator._runlock import StoreInUseError, UnsupportedStoreFilesystemError
     from eta_rxncat.orchestrator.run_plan import PlanBindingError, load_run_plan
     from eta_rxncat.orchestrator.scheduler import canonical_json, run_plan
-    from eta_rxncat.review import canonical_run_data_json, export_scheduler_run
+    from eta_rxncat.review import (
+        TRAJECTORY_BYTE_BUDGET,
+        canonical_run_data_json,
+        export_scheduler_run,
+    )
     from eta_rxncat.store import ArtifactStore, StoreBusyError, StoreSchemaError
 
     try:
@@ -146,7 +154,9 @@ def _run(
         (target / "scheduler_run.json").write_bytes(canonical_json(record.model_dump(mode="json")))
         if out is not None:
             with ArtifactStore(store_path) as store:
-                data = export_scheduler_run(record, plan, store)
+                data = export_scheduler_run(
+                    record, plan, store, trajectory_byte_budget=TRAJECTORY_BYTE_BUDGET
+                )
             (out / "run_data.json").write_bytes(canonical_run_data_json(data))
     except PlanBindingError as exc:
         return _fail(exc.code)
@@ -156,6 +166,8 @@ def _run(
         return _fail("unsupported_store_filesystem")
     except EngineError as exc:
         return _fail(f"engine_error:{type(exc).__name__}")
+    except OptimizerError as exc:
+        return _fail(f"optimizer_error:{type(exc).__name__}")
     except (OSError, ValueError, StoreBusyError, StoreSchemaError, sqlite3.Error) as exc:
         return _fail(type(exc).__name__)
     print(f"OK {target}")
