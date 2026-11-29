@@ -10,7 +10,7 @@ intent: "Bind and load a RunPlan before any engine call with a closed refusal se
 depends_on: [OPR.0.8.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executing
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/run_plan.py, "tests/unit/orchestrator/test_run_plan*.py", tests/e2e/plans.py, "tests/e2e/test_plans*.py", spec/compiled/architecture.yml]
@@ -185,8 +185,8 @@ the plan model through the lead, not into the converter.
 - [x] Index.
 - [x] `orchestrator/run_plan.py`: `BoundPlan`, `bind_plan`, `load_run_plan`, `plan_from_candidate`.
 - [x] Refusal tests (`tests/unit/orchestrator/test_run_plan*.py`).
-- [ ] `tests/e2e/plans.py` converter and the offline parity test.
-- [ ] Required checks; commit; updater once.
+- [x] `tests/e2e/plans.py` converter and the offline parity test.
+- [x] Required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
