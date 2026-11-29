@@ -107,7 +107,9 @@ Context the builder needs:
   Singh & Sunoj exclusions. Options A (promote all) / B (promote listed) / C (hold, with reasons).
   Only TJ promotes (ADR-0027).
 - **Citations (R49):** the bundle's science pages and the record cite the papers whose numbers they
-  check (DOIs already in README References).
+  check (DOIs already in README References). Wherever the bundle, the record or the Phase 3 body
+  shows a ΔG, ΔG‡ or ΔΔG‡, it re-cites the quasi-RRHO treatment behind it: Grimme 2012, *Chem. Eur.
+  J.* 18, 9955, DOI `10.1002/chem.201200497` (README References; TJ's citation rule; mission R67).
 - **Seat rules (every slice):**
   - Set `TMPDIR=/home/tjmustard/.cache/eta-rxncat-tmp` (never /tmp). Run every framework script with
     `python3`.

@@ -42,7 +42,9 @@ Context the builder needs:
   and their order. The HACF v0.6.9 shared README checker is not installed: do not adopt it.
 - **References (R49):** rerun `tests/unit/test_references.py`; every paper slices 01–16 relied on is
   in `### References`; any `(to check)` entry still open is listed in the handoff (the lead files one
-  `question-for-tj` row).
+  `question-for-tj` row). Wherever the verdict, the CHANGELOG or the README reports a ΔG, ΔG‡ or
+  ΔΔG‡, it re-cites the quasi-RRHO treatment behind it: Grimme 2012, DOI `10.1002/chem.201200497`
+  (README References; TJ's citation rule; mission R67).
 - **CHANGELOG `[0.8.0]`:** added/changed/fixed per slice, the TJ decisions (Q-B1…Q-B4, Q-PM1,
   Q-PM6, the citation rule), the Phase 3 answer, and **Known issues** carried: the deferred rows
   of mission §5 "Carry-forwards" (R44 scanner residuals; `_ts_recipe`/`_member_gates` home;
