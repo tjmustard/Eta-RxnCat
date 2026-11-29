@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/02-execute.md - guard CLEAR: builder evidence only: full pytest 3039 passed; ruff, format oracle, mypy exit 0; ledger validate ok
+- proof/02-qa.md - qa PASS: ratio=+inf dumps "Infinity" and reloads as inf; NaN/-inf refused; full pytest 3046 passed exit 0 at cab3143
 
 ## Residue / caveats
 
