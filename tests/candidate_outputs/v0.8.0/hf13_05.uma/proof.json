@@ -1,0 +1,95 @@
+{
+ "codes": {
+  "old_timeout_codes": {
+   "graft_pre_relax_timeout": 0,
+   "pre_relax_failed:PreRelaxTimeout": 0
+  },
+  "stall_codes": {
+   "graft_pre_relax_stall": 0,
+   "optimizer_stall": 0,
+   "optimizer_worker_died": 0,
+   "pre_relax_failed:OptimizerStallError": 0
+  }
+ },
+ "engine_calls_hooked": 369,
+ "engine_calls_in_tasks": 369,
+ "engines": [
+  "{\"name\":\"uma_direct\",\"version\":\"2.26.0\",\"model\":\"uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce\"}"
+ ],
+ "environment": {
+  "load_average": [
+   3.1630859375,
+   3.82470703125,
+   3.958984375
+  ],
+  "os_cpu_count": 20,
+  "parent_thread_variables": {
+   "MKL_NUM_THREADS": "unset",
+   "OMP_NUM_THREADS": "unset",
+   "OPENBLAS_NUM_THREADS": "unset"
+  },
+  "pythonfaulthandler": "1",
+  "tmpdir": "/home/tjmustard/.cache/eta-rxncat-tmp",
+  "worker_blas_threads": 4,
+  "xtb": "/home/tjmustard/.local/share/eta-rxncat/xtb/6.8.0/stage/bin/xtb"
+ },
+ "exo_start_rmsd_to_pure_graft": {
+  "all_atom_angstrom": 0.5563166768637942,
+  "heavy_atom_angstrom": 0.3996160876612477
+ },
+ "hf13": {
+  "codes": {
+   "old_timeout_codes": {
+    "graft_pre_relax_timeout": 0,
+    "pre_relax_failed:PreRelaxTimeout": 0
+   },
+   "stall_codes": {
+    "graft_pre_relax_stall": 0,
+    "optimizer_stall": 0,
+    "optimizer_worker_died": 0,
+    "pre_relax_failed:OptimizerStallError": 0
+   }
+  },
+  "gap_source": "harness WorkerObserver, not a product record (lead ruling A)",
+  "max_think_gap_s_harness_measured": {
+   "inactivity": 4.1984,
+   "startup": 0.3763
+  },
+  "n_stalls": 0,
+  "problems": [],
+  "samples": {
+   "TS1b_x": {
+    "exclusions_by_reason": {},
+    "failed_reason": null,
+    "n_drawn": 11,
+    "n_judged": 11,
+    "n_members": 1,
+    "stall_cap_reached_bool": false
+   }
+  },
+  "stalls": [],
+  "status": "pass",
+  "time_lost_to_stalls_s": 0.0
+ },
+ "node_statuses": {
+  "TS1b_x": "computed",
+  "cyclobutene": "computed",
+  "cyclopentadiene": "computed"
+ },
+ "plan_sha256": "c1a8ceed856a59affa1dba9d10dcacaf8ae96c225e7a4b8b1d89b6aadebc7731",
+ "result_projection_sha256": "565e251d5e20c8b1630689d2d5f244171ad130a83c7584c5ec46b143d2ae1a74",
+ "run": "hf13_05.uma",
+ "task_statuses": {
+  "computed": 9
+ },
+ "timings": {
+  "load_average_1m_end": 3.7705078125,
+  "load_average_1m_start": 3.1630859375,
+  "phase_a_wall_time_s": 125.58913132082671,
+  "wall_time_s": 125.89903144584969
+ },
+ "wall_time_s": 125.90011429809965,
+ "worker_blas_threads_recorded": [
+  4
+ ]
+}
