@@ -4,7 +4,7 @@
     <h3><em>Priority-gated reaction-graph workflows for homogeneous catalysis, built on a permissively licensed core.</em></h3>
 </div>
 
-<p align="center"><img src="./media/banner/banner-1024x573.webp" alt="Eta-RxnCat banner" width="100%"/></p>
+<p align="center"><img src="./media/banner/flagship/banner-flagship-1024x572.webp" alt="Eta-RxnCat banner" width="100%"/></p>
 
 <p align="center">
     <strong>Eta-RxnCat is a computational-chemistry library for mapping organometallic and organocatalytic reaction mechanisms. A reaction is written once as a graph of states and transition states, every molecule carries an explicit charge and spin multiplicity, and each computational stage is cached on its own so a run can resume and extend. It covers the path from a reaction graph to a selectivity answer:</strong>

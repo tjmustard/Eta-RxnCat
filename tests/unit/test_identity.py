@@ -383,7 +383,10 @@ def test_readme_header_and_banner() -> None:
     assert re.fullmatch(r"<h3><em>[^<]+</em></h3>", lines[3].strip())
     assert lines[4] == "</div>"
     following = [line for line in lines[5:] if line.strip()][0]
-    banner = '<img src="./media/banner/banner-1024x573.webp" alt="Eta-RxnCat banner" width="100%"/>'
+    banner = (
+        '<img src="./media/banner/flagship/banner-flagship-1024x572.webp"'
+        ' alt="Eta-RxnCat banner" width="100%"/>'
+    )
     assert following == f'<p align="center">{banner}</p>'
 
 
