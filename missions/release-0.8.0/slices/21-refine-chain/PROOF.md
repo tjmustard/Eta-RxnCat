@@ -16,6 +16,7 @@ All four are builder evidence in `proof/21-execute.md`, awaiting audit.
 ## Artifacts
 
 - proof/21-execute.md - guard CLEAR: builder evidence only: full pytest 3820 passed with TMPDIR and ETA_RXNCAT_XTB set; ruff, format oracle, mypy exit 0; unchanged plan shapes digest-equal to Start
+- proof/21-qa.md - qa PASS: audit PASS iter 1: full pytest 3820 passed; ruff, format oracle, mypy, publish_scrub exit 0; 11 unchanged plan shapes byte-equal Start vs HEAD; chain tests fail on Start
 
 ## Residue / caveats
 
