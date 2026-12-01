@@ -486,8 +486,14 @@ python3 tools/publish_scrub.py baseline --write             # lower the ratchet 
 bash tools/install_publish_hook.sh                          # opt in: check every push
 ```
 
-`baseline --write` refuses a higher total unless `--allow-raise "<reason>"` records why. The
-installer keeps the existing pre-push hook, runs it first and then the gate.
+`baseline --write` refuses a higher total unless `--allow-raise "<reason>"` records why. A
+baseline that raises any file's count without a new recorded reason, however it was edited, fails
+the check, the range check and the pre-push check. The installer keeps the existing pre-push
+hook, runs it first and then the gate.
+
+**Limits:** commit and tag messages are not scanned; `baseline --write` itself refuses only a
+higher total (a count moved between files is written, then fails the checks until
+`--allow-raise` records why).
 
 ## 🧭 Roadmap
 

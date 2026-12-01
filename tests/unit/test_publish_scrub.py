@@ -33,6 +33,9 @@ HF = "h" + "f_" + "Zz9" * 11
 AWS = "AK" + "IA" + "ZZPLANT123456789"
 BEARER = "Bear" + "er " + "zzplant9" * 6
 KEY_HEADER = "-----BEGIN " + "OPENSSH PRIVATE" + " KEY-----"
+PROJECT_KEY = "sk-" + "proj-" + "zzplant_" * 8
+SLACK = "xo" + "xb-" + "123456789012-" + "zzplant9" * 4
+GOOGLE = "AI" + "za" + "zzplant" * 5
 
 RATCHETED = {
     "home_path": HOME,
@@ -41,7 +44,18 @@ RATCHETED = {
     "private_planning": PLANNING,
     "email": EMAIL,
 }
-SECRETS = [ANTHROPIC, GITHUB, GITHUB_PAT, HF, AWS, BEARER, KEY_HEADER]
+SECRETS = [
+    ANTHROPIC,
+    GITHUB,
+    GITHUB_PAT,
+    HF,
+    AWS,
+    BEARER,
+    KEY_HEADER,
+    PROJECT_KEY,
+    SLACK,
+    GOOGLE,
+]
 PLANTED = [HOME, TILDE, RIG, KERNEL, QUEUE, PLANNING, EMAIL, *SECRETS]
 FRAGMENTS = ["zzplant", "ZZPLANT", "Zz9Zz9"]
 
@@ -305,6 +319,12 @@ def test_ratcheted_category_fails_then_baselines(repo: Path, category: str) -> N
         ("rig_address", KERNEL),
         ("rig_address", "zzplant" + "@exter" + "nal."),
         ("rig_address", "(@zzplant-" + "hacf)"),
+        ("home_path", "~" + "/PROJ" + "ECTS/zzplant"),
+        ("home_path", "$" + "HOME/zzplant"),
+        ("home_path", "${" + "HOME}/zzplant"),
+        ("home_path", "/Us" + "ers/zzplantuser/work"),
+        ("home_path", "projects/" + "-ho" + "me-zzplantuser-work/memory"),
+        ("home_path", "-ho" + "me-zzplantuser-"),
     ],
 )
 def test_other_forms_are_hits(repo: Path, category: str, value: str) -> None:
@@ -328,6 +348,8 @@ def test_other_forms_are_hits(repo: Path, category: str, value: str) -> None:
         "/usr/local/home/x and https://host.example.com/home/page\n",
         "~/.config and the qitem table, nMap and Eta_Scripts are referenced here\n",
         "<seat>" + "@<rig> <home>/work <planning> <email> <queue-item>\n",
+        "$HOME $HOMEDIR/x ${HOME} take-home-message- --home-dir-x -home- /users/42\n",
+        "sk-proj-short xoxb-1234-example AIza-short ~" + "/PROJECTS-old\n",
     ],
 )
 def test_ordinary_text_passes(repo: Path, text: str) -> None:
@@ -503,6 +525,138 @@ def test_baseline_is_stable_and_sorted(repo: Path) -> None:
     passes(repo, "baseline", "--write")
     assert path.read_bytes() == first
     assert list(baseline(repo)["files"]) == ["b.md", "z.md"]
+
+
+BASELINE_NAME = "tools/publish_scrub_baseline.json"
+
+
+@pytest.fixture
+def ratcheted(repo: Path) -> Path:
+    """A repository with one grandfathered hit and a committed baseline."""
+    commit(repo, {"b.md": HOME})
+    passes(repo, "baseline", "--write")
+    git(repo, "add", BASELINE_NAME)
+    git(repo, "commit", "-qm", "baseline")
+    return repo
+
+
+def hand_raise(repo: Path, *entries: object) -> str:
+    """Add ``c.md`` with one hit, raise the baseline by hand and return the new file text."""
+    write(repo, "c.md", HOME)
+    git(repo, "add", "c.md")
+    data = baseline(repo)
+    data["files"]["c.md"] = {"home_path": 1}
+    data["totals"]["home_path"] += 1
+    data["raises"] += entries
+    text = json.dumps(data)
+    write(repo, BASELINE_NAME, text)
+    return text
+
+
+def entry(reason: str = "proof log", count: int = 1, category: str = "home_path") -> dict:
+    """A ``raises`` entry."""
+    return {"date": "2099-01-01", "reason": reason, "increase": {category: count}}
+
+
+@pytest.mark.parametrize(
+    "entries",
+    [
+        (),
+        (entry(reason="  "),),
+        (entry(count=0),),
+        (entry(category="email"),),
+        ({"reason": "no increase"},),
+        ("text",),
+    ],
+)
+def test_hand_raise_without_a_matching_entry_fails_everywhere(
+    ratcheted: Path, entries: tuple[object, ...]
+) -> None:
+    """A raise by editing the file fails check, --range and --pre-push."""
+    old = git(ratcheted, "rev-parse", "HEAD")
+    text = hand_raise(ratcheted, *entries)
+    wanted = f"FAIL {BASELINE_NAME} unrecorded_raise:home_path 1 (recorded 0)"
+    assert wanted in fails(ratcheted)
+    new = commit(ratcheted, {BASELINE_NAME: text})
+    assert wanted in fails(ratcheted, "--range", f"{old}..{new}")
+    assert wanted in fails(ratcheted, "--pre-push", stdin=push_line(new, old))
+
+
+def test_hand_raise_with_an_entry_passes_everywhere(ratcheted: Path) -> None:
+    """The same edit with a reasoned entry covering the rise passes all three."""
+    old = git(ratcheted, "rev-parse", "HEAD")
+    text = hand_raise(ratcheted, entry())
+    passes(ratcheted)
+    new = commit(ratcheted, {BASELINE_NAME: text})
+    passes(ratcheted, "--range", f"{old}..{new}")
+    passes(ratcheted, "--pre-push", stdin=push_line(new, old))
+
+
+def test_an_old_entry_does_not_cover_a_new_raise(ratcheted: Path) -> None:
+    """The entry must be added by the commit that raises."""
+    data = baseline(ratcheted)
+    data["raises"] = [entry()]
+    commit(ratcheted, {BASELINE_NAME: json.dumps(data)})
+    hand_raise(ratcheted)
+    assert "unrecorded_raise:home_path" in fails(ratcheted)
+    hand_raise(ratcheted, entry())
+    passes(ratcheted)
+
+
+def test_a_raise_beyond_the_recorded_amount_fails(ratcheted: Path) -> None:
+    """The entry's increase must cover the whole rise."""
+    data = baseline(ratcheted)
+    data["files"]["b.md"]["home_path"] = 9
+    data["raises"] = [entry(count=2)]
+    write(ratcheted, BASELINE_NAME, json.dumps(data))
+    assert "unrecorded_raise:home_path 8 (recorded 2)" in fails(ratcheted)
+
+
+def test_a_deleted_then_raised_baseline_still_fails(ratcheted: Path) -> None:
+    """Deleting the file in one commit does not make the next one a first baseline."""
+    old = git(ratcheted, "rev-parse", "HEAD")
+    text = (ratcheted / BASELINE_NAME).read_text(encoding="utf-8")
+    git(ratcheted, "rm", "-q", BASELINE_NAME)
+    git(ratcheted, "commit", "-qm", "remove")
+    data = json.loads(text)
+    data["files"]["c.md"] = {"home_path": 1}
+    write(ratcheted, "c.md", HOME)
+    git(ratcheted, "add", "c.md")
+    write(ratcheted, BASELINE_NAME, json.dumps(data))
+    assert "unrecorded_raise:home_path" in fails(ratcheted)
+    new = commit(ratcheted, {BASELINE_NAME: json.dumps(data)})
+    out = fails(ratcheted, "--range", f"{old}..{new}")
+    assert f"unrecorded_raise:home_path 1 (recorded 0) in {new[:12]}" in out
+
+
+def test_a_moved_hit_needs_a_recorded_reason(ratcheted: Path) -> None:
+    """--write keeps its totals rule and says so; --allow-raise then records the move."""
+    old = git(ratcheted, "rev-parse", "HEAD")
+    git(ratcheted, "mv", "b.md", "moved.md")
+    assert "note: a file count rose" in passes(ratcheted, "baseline", "--write")
+    assert "unrecorded_raise:home_path" in fails(ratcheted)
+    out = passes(ratcheted, "baseline", "--write", "--allow-raise", "renamed")
+    assert "a file count rose" not in out
+    passes(ratcheted)
+    [record] = baseline(ratcheted)["raises"]
+    assert record["increase"] == {"home_path": 1}
+    git(ratcheted, "add", BASELINE_NAME)
+    git(ratcheted, "commit", "-qm", "move")
+    passes(ratcheted, "--range", f"{old}..HEAD")
+
+
+def test_merging_a_recorded_raise_passes(ratcheted: Path) -> None:
+    """A merge that brings in the other side's counts and entries adds no new raise."""
+    old = git(ratcheted, "rev-parse", "HEAD")
+    git(ratcheted, "checkout", "-qb", "side")
+    commit(ratcheted, {"side.md": "s\n"})
+    git(ratcheted, "checkout", "-q", "main")
+    text = hand_raise(ratcheted, entry())
+    commit(ratcheted, {BASELINE_NAME: text})
+    git(ratcheted, "checkout", "-q", "side")
+    git(ratcheted, "merge", "-q", "--no-ff", "-m", "merge", "main")
+    passes(ratcheted)
+    passes(ratcheted, "--range", f"{old}..HEAD")
 
 
 def test_malformed_baseline_is_an_error(repo: Path) -> None:

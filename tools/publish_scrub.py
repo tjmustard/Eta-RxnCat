@@ -10,7 +10,9 @@ Run from inside the repository::
 
 Categories (one definition each, in ``CONTENT`` and ``PATHS``):
 
-- ``home_path``: a user's home directory, or the tool and download folders under a ``~``.
+- ``home_path``: a user's home directory (Linux, macOS, a ``HOME`` variable followed by a
+  slash, or the dash-encoded form in a tool's folder names), or the tool, download and
+  projects folders under a ``~``.
 - ``rig_address``: an agent seat or rig address.
 - ``queue_id``: an agent queue item id.
 - ``private_planning``: a path into the private planning folders.
@@ -27,6 +29,11 @@ baseline records for it (a file not listed: none), so old public material stays 
 material is refused. ``secret``, ``pdf`` and ``nmap_file`` always fail and are never
 baselined. ``baseline --write`` refuses a higher total in any category unless
 ``--allow-raise`` gives a reason, which the baseline file records.
+
+Editing the baseline by hand does not get around that. Wherever it raises a file's count, it
+must also gain a ``raises`` entry with a reason whose ``increase`` covers the rise: ``check``
+compares the work tree's baseline with ``HEAD``'s, and ``--range`` and ``--pre-push`` compare
+each commit's with its parents'. Deleting the baseline does not reset the comparison.
 
 ``--range`` and ``--pre-push`` read each commit's changed files from git (not the work tree),
 because every commit of a push is published. A file of a commit is allowed the higher of that
@@ -47,6 +54,7 @@ import os
 import re
 import subprocess
 import sys
+from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -73,11 +81,16 @@ CONTENT: Mapping[str, re.Pattern[str]] = {
         r"(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}(?![A-Za-z0-9-])"
     ),
     "home_path": re.compile(
-        rf"{_NEVER_WORD}/home/[\w-]+(?:\.[\w-]+)*"
-        r"|~/(?:\.(?:hacf|cache|openrig|claude)|Documents|Downloads)(?![\w-])"
+        rf"{_NEVER_WORD}/(?:home|Users)/[\w-]+(?:\.[\w-]+)*"
+        r"|~/(?:\.(?:hacf|cache|openrig|claude)|Documents|Downloads|PROJECTS)(?![\w-])"
+        r"|\$(?:HOME(?![\w])|\{HOME\})(?=/)"
+        r"|(?<![A-Za-z0-9-])-home-[A-Za-z0-9_]+-"
     ),
     "secret": re.compile(
         r"sk-ant-[A-Za-z0-9_-]{20,}"
+        r"|(?<![A-Za-z0-9])sk-proj-[A-Za-z0-9_-]{40,}"
+        r"|(?<![A-Za-z0-9])xox[abprs]-[A-Za-z0-9-]{30,}"
+        r"|(?<![A-Za-z0-9_-])AIza[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])"
         r"|gh[pousr]_[A-Za-z0-9]{30,}"
         r"|github_pat_[A-Za-z0-9_]{30,}"
         r"|(?<![A-Za-z0-9])hf_[A-Za-z0-9]{30,}"
@@ -229,6 +242,8 @@ def scrub(text: str) -> str:
             value = match.group(0)
             if not _is_hit(category, value, ""):
                 return value
+            if category == "home_path" and value.startswith("-"):
+                return f"-{_PLACEHOLDERS[category]}-"
             tail = value[1:] if category == "home_path" and value.startswith("~") else ""
             return _PLACEHOLDERS[category] + tail
 
@@ -262,8 +277,9 @@ class Violation:
     def line(self) -> str:
         """Return the report line: a scrubbed path, the category and the counts."""
         where = f" in {self.commit[:12]}" if self.commit else ""
+        limit = "recorded" if self.category.startswith("unrecorded_raise") else "baseline"
         return (
-            f"FAIL {scrub(self.path)} {self.category} {self.count} (baseline {self.allowed}){where}"
+            f"FAIL {scrub(self.path)} {self.category} {self.count} ({limit} {self.allowed}){where}"
         )
 
 
@@ -402,6 +418,68 @@ def changed_files(root: Path, commit: str, parents: Sequence[str]) -> list[tuple
     return files
 
 
+def rises(new: Baseline, old: Baseline) -> dict[str, int]:
+    """Return, per category, how much the file counts of ``new`` rise above those of ``old``."""
+    found = {
+        c: sum(
+            max(0, counts.get(c, 0) - old.get(path, {}).get(c, 0)) for path, counts in new.items()
+        )
+        for c in RATCHETED
+    }
+    return {category: n for category, n in found.items() if n}
+
+
+def earlier_baselines(root: Path, commits: Sequence[str]) -> list[tuple[Baseline, list[object]]]:
+    """Return the parsed baselines of ``commits``.
+
+    When none of them has one, the last one their history held is returned instead, so that
+    deleting the file does not reset the comparison. Empty when there never was one.
+    """
+    found = [data for c in commits if (data := commit_baseline(root, c)) is not None]
+    if not found and commits:
+        last = git(
+            root, "log", "-1", "--format=%H", "--diff-filter=AM", *commits, "--", BASELINE
+        ).decode()
+        found = [data for c in last.split() if (data := commit_baseline(root, c)) is not None]
+    return [parse_baseline(data) for data in found]
+
+
+def unrecorded_raises(
+    root: Path, data: bytes, parents: Sequence[str], commit: str = ""
+) -> list[Violation]:
+    """Return the rises of the baseline ``data`` over ``parents`` that no new entry records.
+
+    An entry counts when no parent has it, it has a non-blank ``reason`` and its ``increase``
+    gives a number for the category; the new entries together must cover the rise. A first
+    baseline, with none before it, needs no entry.
+    """
+    earlier = earlier_baselines(root, parents)
+    if not earlier:
+        return []
+    files, raises = parse_baseline(data)
+    old: Baseline = {}
+    seen: Counter[str] = Counter()
+    for old_files, old_raises in earlier:
+        old = higher(old, old_files)
+        seen |= Counter(json.dumps(entry, sort_keys=True) for entry in old_raises)
+    covered: Counter[str] = Counter()
+    for entry in raises:
+        key = json.dumps(entry, sort_keys=True)
+        if seen[key]:
+            seen[key] -= 1
+            continue
+        if not isinstance(entry, dict):
+            continue
+        reason, increase = entry.get("reason"), entry.get("increase")
+        if isinstance(reason, str) and reason.strip() and isinstance(increase, dict):
+            covered.update({c: n for c, n in increase.items() if isinstance(n, int) and n > 0})
+    return [
+        Violation(BASELINE, f"unrecorded_raise:{c}", n, covered[c], commit)
+        for c, n in rises(files, old).items()
+        if covered[c] < n
+    ]
+
+
 def check_commits(root: Path, tip: str, excluded: Sequence[str]) -> list[Violation]:
     """Judge every commit reachable from ``tip`` and from none of ``excluded``."""
     listing = git(root, "rev-list", "--reverse", "--parents", tip, "--not", *excluded, "--")
@@ -415,6 +493,8 @@ def check_commits(root: Path, tip: str, excluded: Sequence[str]) -> list[Violati
         baseline = fallback if own is None else higher(parse_baseline(own)[0], fallback)
         for path, data in changed_files(root, commit, parents):
             found += judge(path, data, baseline, author, commit)
+            if path == BASELINE:
+                found += unrecorded_raises(root, data, parents, commit)
     return found
 
 
@@ -445,6 +525,9 @@ def run_check(root: Path) -> int:
     files = tree_files(root)
     author = configured_email(root)
     found = [v for path, data in files for v in judge(path, data, baseline, author)]
+    target = root / BASELINE
+    if target.is_file() and (head := resolve(root, "HEAD")) is not None:
+        found += unrecorded_raises(root, target.read_bytes(), [head])
     return report(found, f"{len(files)} tracked files")
 
 
@@ -516,15 +599,26 @@ def write_baseline(root: Path, reason: str | None) -> int:
             print(f"REFUSE {category} total {old[category]} -> {new[category]}")
         print('baseline not written; a raise needs --allow-raise "<reason>"')
         return 1
-    if increase and reason is not None:
-        today = datetime.datetime.now(datetime.UTC).date().isoformat()
-        raises = [*raises, {"date": today, "reason": reason.strip(), "increase": increase}]
+    head = resolve(root, "HEAD")
+    heads = [head] if head is not None else []
+    if reason is not None:
+        # Record the rise over the file being replaced or over the committed one, if larger.
+        rose = Counter(rises(files, old_files))
+        for committed, _ in earlier_baselines(root, heads):
+            rose |= Counter(rises(files, committed))
+        if rose:
+            today = datetime.datetime.now(datetime.UTC).date().isoformat()
+            entry = {"date": today, "reason": reason.strip(), "increase": dict(rose)}
+            raises = [*raises, entry]
     document = {"files": files, "raises": raises, "totals": new, "version": 1}
+    content = json.dumps(document, indent=2, sort_keys=True) + "\n"
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    target.write_text(content, encoding="utf-8")
     for category in RATCHETED:
         print(f"{category} {new[category]}")
     print(f"baseline written: {len(files)} files")
+    if unrecorded_raises(root, content.encode("utf-8"), heads):
+        print('note: a file count rose; check fails until --allow-raise "<reason>" records why')
     return 0
 
 

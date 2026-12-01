@@ -3,6 +3,9 @@
     ".agents/config/orchestration.yml": {
       "home_path": 3
     },
+    ".agents/scripts/hyper_codegraph.py": {
+      "home_path": 1
+    },
     ".agents/scripts/hyper_engine.py": {
       "home_path": 2
     },
@@ -62,7 +65,7 @@
       "queue_id": 28
     },
     "docs/prd/v0.4.0/ACCEPTANCE_RESULT.json": {
-      "home_path": 4,
+      "home_path": 5,
       "private_planning": 2,
       "queue_id": 2
     },
@@ -72,7 +75,7 @@
       "queue_id": 41
     },
     "docs/prd/v0.5.0/ACCEPTANCE_RESULT.json": {
-      "home_path": 13,
+      "home_path": 26,
       "queue_id": 1,
       "rig_address": 1
     },
@@ -362,7 +365,7 @@
       "private_planning": 1
     },
     "missions/release-0.4.0/slices/08-acceptance-verdict/SPEC.md": {
-      "home_path": 2,
+      "home_path": 3,
       "private_planning": 1,
       "queue_id": 4
     },
@@ -370,61 +373,61 @@
       "queue_id": 2
     },
     "missions/release-0.5.0/SPEC.md": {
-      "home_path": 2,
+      "home_path": 4,
       "private_planning": 2,
       "queue_id": 14,
       "rig_address": 2
     },
     "missions/release-0.5.0/slices/01-starter/SPEC.md": {
-      "home_path": 2,
+      "home_path": 3,
       "queue_id": 2
     },
     "missions/release-0.5.0/slices/02-ts-contracts/SPEC.md": {
-      "home_path": 2
+      "home_path": 3
     },
     "missions/release-0.5.0/slices/03-prfo/SPEC.md": {
-      "home_path": 2
+      "home_path": 3
     },
     "missions/release-0.5.0/slices/04-ts-validator/SPEC.md": {
-      "home_path": 2
+      "home_path": 3
     },
     "missions/release-0.5.0/slices/05-ts-runner/SPEC.md": {
-      "home_path": 2
+      "home_path": 3
     },
     "missions/release-0.5.0/slices/06-barrier/SPEC.md": {
-      "home_path": 2
+      "home_path": 3
     },
     "missions/release-0.5.0/slices/07-tier3-inputs/SPEC.md": {
-      "home_path": 5,
+      "home_path": 6,
       "private_planning": 3
     },
     "missions/release-0.5.0/slices/08-e2e-diels-alder/SPEC.md": {
-      "home_path": 2
+      "home_path": 3
     },
     "missions/release-0.5.0/slices/09-e2e-tetrazine/SPEC.md": {
-      "home_path": 2
+      "home_path": 3
     },
     "missions/release-0.5.0/slices/10-e2e-cyclobutenone/SPEC.md": {
-      "home_path": 2
+      "home_path": 3
     },
     "missions/release-0.5.0/slices/11-geometric-crosscheck/SPEC.md": {
-      "home_path": 2
+      "home_path": 3
     },
     "missions/release-0.5.0/slices/12-acceptance-record/SPEC.md": {
-      "home_path": 2
+      "home_path": 3
     },
     "missions/release-0.5.0/slices/13-acceptance-verdict/SPEC.md": {
-      "home_path": 2
+      "home_path": 3
     },
     "missions/release-0.5.0/slices/13-acceptance-verdict/proof/01-qa.md": {
       "home_path": 1
     },
     "missions/release-0.5.0/slices/14-bofill-guard/SPEC.md": {
-      "home_path": 2,
+      "home_path": 3,
       "queue_id": 2
     },
     "missions/release-0.5.0/slices/15-pyscf-cartesian-basis/SPEC.md": {
-      "home_path": 2,
+      "home_path": 3,
       "queue_id": 2
     },
     "missions/release-0.6.0/SPEC.md": {
@@ -891,10 +894,18 @@
       "home_path": 1
     }
   },
-  "raises": [],
+  "raises": [
+    {
+      "date": "2026-12-01",
+      "increase": {
+        "home_path": 33
+      },
+      "reason": "fix 2: new home_path shapes"
+    }
+  ],
   "totals": {
     "email": 0,
-    "home_path": 651,
+    "home_path": 684,
     "private_planning": 143,
     "queue_id": 296,
     "rig_address": 33
