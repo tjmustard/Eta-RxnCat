@@ -1,7 +1,7 @@
 # Red Team Report: Eta-RxnCat v0.6.0 (Selectivity Branching & Competing TS Screening, Tier 4)
 
 **Judged:** `spec/active/Draft_PRD.md`, revision 2, sha256 `cbf0131250ed2ef91e25a4680a024bb7958f662416bf3e74e22220ee5fd63440` (496 lines). Base main `d94b9c9` (HACF 0.6.6 per `.agents/hacf-manifest.json`).
-**Seat:** <seat>, row `<queue-item>`.
+**Seat:** `<seat>`, row `<queue-item>`.
 **Purpose:** the input to `/hyper-resolve`. Every finding has a stable id, a severity and a concrete fix. Findings marked *unverified* rest on reading, not on a run.
 
 **Inputs read:**
@@ -165,7 +165,7 @@ I did not read `spec/archive/` or `tests/candidate_outputs/`.
 ### Questions only TJ can answer
 None are filed. All 15 findings are technical and resolvable by resolve, or by the measurements that are already routed to TJ (M2 one-member, pre-build window misses).
 
-The only candidate was F10, the exact wording of the "memory rule". The run record already holds TJ's selected rule text, so resolve can quote it without asking. If the lead wants it confirmed, it is one row to <seat>. **No `question-for-tj` rows were created.**
+The only candidate was F10, the exact wording of the "memory rule". The run record already holds TJ's selected rule text, so resolve can quote it without asking. If the lead wants it confirmed, it is one row to `<seat>`. **No `question-for-tj` rows were created.**
 
 ### Verified and sound
 

@@ -1,6 +1,6 @@
 # Red Team Report: Eta-RxnCat v0.3.0 (Conformers, GS optimization, qRRHO thermochemistry, Boltzmann; HF1–2)
 
-- **Seat:** <seat>. **Row:** `<queue-item>`. **Date:** 2026-11-23.
+- **Seat:** `<seat>`. **Row:** `<queue-item>`. **Date:** 2026-11-23.
 - **Draft judged:** `spec/active/Draft_PRD.md`, sha256 `45bcec7f609547bac8cf1fe18851c41ca1e8e148613067b3edc29cd8aad2d48d` (672 lines).
 - **Repo state:** branch `main` at `6523be1` (v0.2.0 released). Installed stack in `.venv`: geomeTRIC 1.1.1, RDKit 2026.9.2, numpy 2.5.5; xtb 6.8.0 at `~/.local/share/eta-rxncat/xtb/6.8.0/stage/bin/xtb`.
 - **For:** `/hyper-resolve`. Resolve triages these findings into the v0.3.0 mission and slices. TJ's decisions Q1–Q5 are taken as given. Findings challenge the design around them, not the decisions.
