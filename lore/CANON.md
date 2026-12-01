@@ -224,9 +224,6 @@ Chosen: a small core Literal change (slice 03), with existing tags and keys unch
 <!-- lore:ADR-0023 -->
 TJ v0.3.0 Q3 "Q3. A": geometry optimization sits behind an `Optimizer` interface (`eta_rxncat.optimize`). geomeTRIC 1.1.1 is one implementation, `GeometricOptimizer`, shipped in the optional extra `opt-geometric = ["geometric==1.1.1"]` and also in the dev dependency group so the default test suite exercises it (mission R5). It leaves `[project].dependencies`; the base runtime closure loses geometric, networkx and six (R14). The licence-gate exemption (BSD 3-clause Non-AI, ADR-0011) follows the package: removed from `base`, pinned in a new `opt-geometric` profile, kept in `gpu`/`mlip-mace`/`mlip-uma` because `gpu4pyscf-cuda12x` pulls geomeTRIC in when CI syncs those profiles with `--extra gpu`. This amends ADR-0011's "required dependency" scope; the exemption's terms are unchanged. Source: missions/release-0.3.0 R5, R14, R38; slice 04.
 <!-- /lore:ADR-0023 -->
-<!-- lore:ADR-0024 -->
-Never call `geometric.optimize.run_optimizer`: it calls `logging.config.fileConfig` on every run, which closes every existing host logging handler (red team F2, measured), and no snapshot/restore can reopen them. `GeometricOptimizer` drives geomeTRIC's lower-level API (`OptParams`, `Molecule`, `CoordSysDict`, `Optimizer(...).optimizeGeometry()`) inside a fresh temporary directory, gives the `geometric` logger a temp-dir handler with `propagate=False` for the call and restores it after. The root logger is never touched. A three-step ladder (tric, tric_tight_trust, cartesian) is recorded in `OptimizationResult.recovery_steps`; engine errors propagate. Source: missions/release-0.3.0 R2; slice 04.
-<!-- /lore:ADR-0024 -->
 <!-- lore:ADR-0025 -->
 Conformer pools come from two ETKDGv3 passes: the standard one and a second with `useExpTorsionAnglePrefs=False` (keyed `torsion_free_pass`, default true), because the experimental torsion preferences never sample the s-cis-side class of conjugated dienes (0/40 for 1,3-dimethoxybutadiene, 0/50 for butadiene; the second pass gives 24/40 and 26/50, measured by resolve, and the class survives GFN2 optimization). Deduplication is the project's own (proper-rotation Kabsch over graph automorphisms with H, never `pruneRmsThresh`, never a reflection). Mirror degeneracy is a property of each conformer: g = 2 iff the molecule is graph-achiral and the conformer is chiral; a mirror partner record is dropped. Seed geometries must match the SMILES's connectivity and stereo (`useChirality=True` plus canonical isomeric SMILES equality) and are never removed by pre-dedup. Source: missions/release-0.3.0 R3, R21, R24, R28; slice 05.
 <!-- /lore:ADR-0025 -->
@@ -307,35 +304,6 @@ Decision (mission release-0.6.0 R7, R23): a typed PathwayPruningRule(id, metric 
 Context: ADR-0037 records TJ Q-TJ3 (GFN2 gates convergence and the mode count only). TJ later chose v0.5.0 Q-TJ4 "A (Recommended)", which also gates the identity core on GFN2; ADR-0037 is stale (red team F14).
 Decision (supersedes ADR-0037; mission release-0.6.0 R14, from release-0.5.0 R32): on GFN2 a TS is gated on convergence, exactly one imaginary mode below the A2 cutoff, the active-core KE fraction ≥ 0.60, a forming-stretch overlap ≥ 0.50 and in-phase forming bonds; the full identity (including the distance window), connectivity and numeric ΔG‡/ΔΔG‡ windows are reported, not gated. On UMA all of them are gated, plus the windows. GFN2 sign/ordering checks are gated per pair only where measured to reproduce (TJ v0.6.0 Q3 A); a pair TJ marks report-only (v0.5.0 TS4a) stays report-only.
 <!-- /lore:ADR-0047 -->
-<!-- lore:ADR-0048 -->
-## Context
-
-The UMA TS1b_x(graft) ensemble pre-relaxation stalled in 3 of 13 runs at the same inputs (mission
-HF-13). Six faulthandler dumps, filtered to eta frames plus a count of geomeTRIC frames, show a live
-loop inside the injected geomeTRIC black box. The loop runs numpy eigh/svd between engine calls,
-with no engine frame and an idle GPU. eta's `maxiter` does not bound it, and eta seeds geomeTRIC's
-RNG, so the trigger is run-to-run engine noise. The optimizer runs in-process (ADR-0024).
-
-## Decision
-
-The ensemble pre-relaxation runs under an in-process wall-time budget (default 600 s, about 12× the
-healthy maximum).
-- A watchdog thread raises `PreRelaxTimeout`, a `BaseException`, into the calling thread with
-  `PyThreadState_SetAsyncExc`. It re-sends every second until the guarded call exits and clears
-  any pending exception on exit.
-- The member is excluded as `pre_relax_failed:PreRelaxTimeout` with its wall time, the failure row
-  is cached, and the ensemble continues.
-- The optimizer stays in-process; ADR-0024 is unchanged. P-RFO is not guarded.
-
-## Consequences
-
-- A stall costs at most the budget and can no longer hang an E2E, acceptance or verdict run.
-- The cause stays inside the black box. A cached timeout persists in that store; a fresh store
-  retries.
-- The mechanism is CPython-specific and stdlib-only, and it can only interrupt Python-level
-  progress. A stall inside one native call would need an out-of-process optimizer, which is a new
-  decision against ADR-0024.
-<!-- /lore:ADR-0048 -->
 <!-- lore:ADR-0049 -->
 ## Context
 
@@ -424,46 +392,6 @@ a host fault as a template result. At the v0.6.0 release sha the seed strings ar
 - The fallback adds no cache rows: its record is re-derived from the cached pre-relax, TS and
   frequency rows, so a rerun is all hits.
 <!-- /lore:ADR-0050 -->
-<!-- lore:ADR-0051 -->
-## Context
-
-ADR-0048 bounds one ensemble pre-relax at 600 s of wall time and lets the ensemble continue. In
-v0.7.0 two things changed:
-- **Worst case.** An ensemble guards up to one graft pre-relax plus `max_research` (10) sample
-  pre-relaxes, so its worst-case stall is about 6600 s, beyond the 3600 s command timeout (red team
-  F4).
-- **Load.** The v0.6.0 slice-12 audit found the guard host-load sensitive: deterministic GFN2
-  pre-relaxes timed out at 1.8–3.7× their healthy wall time on a loaded host.
-
-Resolve measured GFN2 xtb using about 14 cores (3333 s CPU in 234 s wall), so a process-CPU budget
-would fire about 14× early. TJ's Q-A2 A keeps the 600 s guard and ADR-0024 unchanged, keeps the E2E
-small, and reports the stall rate and time lost.
-
-## Decision
-
-- **Stall cap.** `max_pre_relax_timeouts` (k) is a keyword on `run_ts_ensemble_detailed`. It is not
-  an options field, so v0.6.0 records are unchanged. `None` keeps v0.6.0 behaviour; the v0.7.0
-  fallback runner passes 2. After k timeouts the ensemble stops sampling and keeps its members, and
-  `stall_cap_reached_bool` is recorded. That **reports, not stops**: the seed is already a member.
-  A timeout of the graft pre-relax, before any seed exists, still stops the node.
-- **Load-scaled budget (amends ADR-0048's budget).**
-  - The effective budget is `min(1200, 600 × max(1, load1 / n_cpu))`, read once at guard entry.
-  - Each timeout row records `budget_s`, `load1` and `budget_kind`.
-  - The 600 s base, the in-process watchdog and ADR-0024 are unchanged.
-- **Measure first.** The slice that implements this measures healthy pre-relax wall against
-  `load1` first, idle and loaded, and stops if the scaled budget still cuts a healthy run.
-
-## Consequences
-
-- The worst case per (R × pathway × engine) command is bounded: healthy maximum + one graft budget
-  + k × budget. Measured (v0.7.0 HF-3): the healthy maximum command is 1170 s, so the bound is
-  2970 s at the 600 s base, inside `timeout 3600`, and 5355 s at the 1200 s cap. The E2E unit
-  commands therefore run under `timeout 5400`.
-- A loaded host gets proportionally more time. The guard still catches a true stall, which makes no
-  progress at any load.
-- A capped ensemble can have fewer members than an uncapped one. The record says so, and ΔΔG‡ is
-  reported only.
-<!-- /lore:ADR-0051 -->
 <!-- lore:ADR-0052 -->
 ## Context
 
@@ -502,13 +430,16 @@ fragment.
 - A direct `score_selectivity` caller with a hand-built key keeps v0.6.0's behaviour. That is a
   stated limit.
 <!-- /lore:ADR-0052 -->
-<!-- lore:ADR-0053 -->
+<!-- lore:ADR-0066 -->
 ## Context
 
 TJ's Phase 3 audit needs every optimization's path (v0.7.0 Q-A3). eta's stage keys (ADR-0016) are
 the cache contract, and geomeTRIC is a black box run in-process (ADR-0024). The clean room forbids
 reading its source. geomeTRIC writes mode files (`HT.v_*.txt`) into the process cwd: 14 landed in
-the repo root during the v0.6.0 verdict.
+the repo root during the v0.6.0 verdict. ADR-0053 said a v0.6.0 reader refuses every v0.7.0 row.
+A probe measured less: on a v0.7.0 replan-7 store copy, a v0.6.0 reader refused 87 of 87
+successful `ts_opt` rows, because `TSStep` gained `coordinates_angstrom`, while its geometry_opt
+rebuild picks known payload keys. TJ chose to narrow the claim to what was proved (v0.7.1 R45).
 
 ## Decision
 
@@ -519,8 +450,9 @@ the repo root during the v0.6.0 verdict.
   labelled only from geomeTRIC's output file (`xyzout`); otherwise the list is labelled as engine
   evaluations including trial points.
 - **Keys unchanged.** Stage keys are unchanged, and frames never alter a result.
-- **Forward-only stores.** A v0.6.0 reader refuses v0.7.0 rows. A v0.6.0 row read by v0.7.0 shows
-  "no trajectory stored".
+- **Forward-only stores, as measured.** A v0.6.0 reader refuses v0.7.0 transition-state search
+  (`ts_opt`) rows. Nothing is claimed for other v0.7.0 rows read by v0.6.0, so a v0.7.0 store is
+  not supported under v0.6.0. A v0.6.0 row read by v0.7.0 shows "no trajectory stored".
 - **Temp cwd.** Each geomeTRIC call runs with a per-run temporary directory as cwd, restored in
   `finally` under a lock.
 
@@ -528,7 +460,56 @@ the repo root during the v0.6.0 verdict.
 
 - No recomputation and no cache invalidation. The cost is store size, which is measured and
   decimated in the run-data, never in the store.
-- Mixing versions in one store is loud, not silent. The v0.7.0 Phase 3 bundle gates that every
-  trajectory has frames, so a reused old store cannot pass it.
+- Using a v0.7.0 store under v0.6.0 is unsupported, and its TS-search rows fail loudly. The v0.7.0
+  Phase 3 bundle gates that every trajectory has frames, so a reused old store cannot pass it.
 - The repo and any caller's cwd stay clean of geomeTRIC files.
-<!-- /lore:ADR-0053 -->
+- Supersedes ADR-0053, whose reader claim was wider than its evidence.
+<!-- /lore:ADR-0066 -->
+<!-- lore:ADR-0067 -->
+## Context
+
+HF-13: geomeTRIC's pre-relaxation can loop in numpy between engine calls (3 of 13 UMA TS1b_x graft
+runs in v0.6.0). ADR-0048 bounded it with an in-process wall budget interrupted by
+`PyThreadState_SetAsyncExc`, ADR-0051 load-scaled that budget and added a stall cap, and ADR-0024
+kept geomeTRIC in-process on its lower-level API. The in-process guard depends on host load, cannot
+stop a stall inside one native call, and left two edge cases (a leaked temp dir, a partly marked
+step). TJ chose Q-B1 A: "geomeTRIC in a child process; the engine stays in the parent over a pipe; an
+inactivity watchdog. A new ADR supersedes ADR-0048/0051's budget and amends ADR-0024's in-process
+wording. Measure byte-identity before the build."
+
+Resolve measured (v0.8.0 PM1/PM2): GFN2 results in a child are byte-identical to in-process at the
+same BLAS thread count; the child's default 20-thread OpenBLAS makes think gaps between engine calls
+grow 14-26x under load (the HF-13 signature), while 4 threads keep the max gap at 4.5 s idle or
+loaded. TJ chose Q-PM1 A: cap the child at 4 threads.
+
+## Decision
+
+- **Lower-level API (restates ADR-0024).** geomeTRIC is driven only through `OptParams`,
+  `Molecule`, `CoordSysDict` and `Optimizer(...).optimizeGeometry()`, never `run_optimizer`; the
+  three-step ladder is recorded in `recovery_steps`; engine errors propagate.
+- **Out of process.** That code runs in a child (`eta_rxncat._geometric_worker`), launched with
+  `subprocess` and `-I`, importing only stdlib, numpy and geomeTRIC; the engine stays in the parent
+  and answers over a pipe as raw float64. The child has its own temp cwd and logging, so the
+  parent's handlers and cwd are never touched. `inline` mode runs the same code in-process for
+  tests. The child's BLAS threads are capped at 4 (child env only, a recorded runtime setting); the
+  optimizer identity and stage keys are unchanged.
+- **Inactivity watchdog (supersedes ADR-0048 and ADR-0051's budget).** No wall budget. The timer
+  runs only on the child's turn: 60 s to the first message, 90 s for each later turn. On expiry the
+  child is SIGKILLed and `OptimizerStallError` records the budget, the last gap and the last request.
+- **Not cached.** A stall or a worker death writes no store row (both are host or noise events); a
+  rerun retries. A pre-relax stall excludes the member `pre_relax_failed:OptimizerStallError`; a
+  graft pre-relax stall stops the node `graft_pre_relax_stall`; a species stall drops the conformer
+  `optimizer_stall`; a worker death stops the node `stopped:optimizer_worker_died`.
+- **Stall cap (restates ADR-0051's).** `max_pre_relax_timeouts` (k = 2 in the fallback runner)
+  reports, not stops, and counts old `PreRelaxTimeout` rows and new stalls together.
+- **No orphans.** PDEATHSIG, a parent-pid re-check and pipe EOF end the child with its parent.
+
+## Consequences
+
+- A stall costs at most 90 s and is independent of host load at the capped thread count; a native
+  stall is killed too.
+- Results under the cap differ from 20-thread results in the last bits (about 1e-15 Å); existing
+  caches stay valid because keys hash inputs.
+- Old cached `PreRelaxTimeout` rows still load and replay; `PreRelaxTimeout` stays importable.
+- Supersedes ADR-0048, ADR-0051 and ADR-0024 (their surviving clauses are restated above).
+<!-- /lore:ADR-0067 -->

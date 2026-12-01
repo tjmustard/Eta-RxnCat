@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 73
+  ADR: 76
   STORY: 0
   CANON: 0
 nodes:
@@ -1295,7 +1295,7 @@ nodes:
   type: decision
   title: GeometricOptimizer uses geomeTRIC's lower-level API, never run_optimizer,
     to keep host logging intact
-  status: CANON
+  status: SUPERSEDED
   origin: agent
   context: null
   pointer:
@@ -1312,9 +1312,9 @@ nodes:
     files: []
   relates_to: []
   supersedes: []
-  superseded_by: null
-  stale: true
-  stale_reason: impact
+  superseded_by: ADR-0067
+  stale: false
+  stale_reason: null
   legacy: null
   provenance:
     created_by: agent
@@ -1345,6 +1345,12 @@ nodes:
     warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
       built and as I intend them.
     ref: approve nonce f44df8c6b0ce1b09984023eea999c08c
+  - at: '2026-12-01T20:25:35+00:00'
+    from: CANON
+    to: SUPERSEDED
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: null
+    ref: ADR-0067
 - id: ADR-0025
   type: decision
   title: Two-pass ETKDGv3, own proper-rotation dedup and per-conformer mirror degeneracy
@@ -2651,7 +2657,7 @@ nodes:
 - id: ADR-0048
   type: decision
   title: Ensemble pre-relaxation runs under an in-process wall-time budget (HF-13)
-  status: CANON
+  status: SUPERSEDED
   origin: agent
   context: null
   pointer:
@@ -2671,9 +2677,9 @@ nodes:
   - ADR-0024
   - ADR-0045
   supersedes: []
-  superseded_by: null
-  stale: true
-  stale_reason: impact
+  superseded_by: ADR-0067
+  stale: false
+  stale_reason: null
   legacy: null
   provenance:
     created_by: agent
@@ -2704,6 +2710,12 @@ nodes:
     warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
       built and as I intend them.
     ref: approve nonce 8127755f0ebed9fcaf604fc0dbfdc988
+  - at: '2026-12-01T20:25:35+00:00'
+    from: CANON
+    to: SUPERSEDED
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: null
+    ref: ADR-0067
 - id: ADR-0049
   type: decision
   title: Run-data JSON v1 is eta's single view contract; the UI track starts with
@@ -2827,7 +2839,7 @@ nodes:
   type: decision
   title: The per-ensemble stall cap reports, and the pre-relax budget is load-scaled
     wall time
-  status: CANON
+  status: SUPERSEDED
   origin: agent
   context: null
   pointer:
@@ -2848,9 +2860,9 @@ nodes:
   - ADR-0048
   - ADR-0024
   supersedes: []
-  superseded_by: null
-  stale: true
-  stale_reason: impact
+  superseded_by: ADR-0067
+  stale: false
+  stale_reason: null
   legacy: null
   provenance:
     created_by: agent
@@ -2881,6 +2893,12 @@ nodes:
     warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
       built and as I intend them.
     ref: approve nonce 3d292fd67fba6390fa9876e7972d70f6
+  - at: '2026-12-01T20:25:35+00:00'
+    from: CANON
+    to: SUPERSEDED
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: null
+    ref: ADR-0067
 - id: ADR-0052
   type: decision
   title: Enumeration input is an EnumerationPlan beside ReactionGraph schema 1; declared
@@ -2945,7 +2963,7 @@ nodes:
   type: decision
   title: Optimization frames are payload-only, stores are forward-only, and geomeTRIC
     runs in a per-run temp cwd
-  status: CANON
+  status: SUPERSEDED
   origin: agent
   context: null
   pointer:
@@ -2968,9 +2986,9 @@ nodes:
   - ADR-0016
   - ADR-0024
   supersedes: []
-  superseded_by: null
-  stale: true
-  stale_reason: impact
+  superseded_by: ADR-0066
+  stale: false
+  stale_reason: null
   legacy: null
   provenance:
     created_by: agent
@@ -3001,6 +3019,12 @@ nodes:
     warrant: Reviewed on the lore review page 2026-11-26; matches the decisions as
       built and as I intend them.
     ref: approve nonce bd02cdaa101f9f6fc91b45c0b7716506
+  - at: '2026-12-01T20:24:44+00:00'
+    from: CANON
+    to: SUPERSEDED
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: null
+    ref: ADR-0066
 - id: ADR-0054
   type: decision
   title: Integration tests read the v0.7.0 enumeration plan through a copied loader
@@ -3507,7 +3531,7 @@ nodes:
   type: decision
   title: Optimization frames are payload-only, a v0.6.0 reader refuses v0.7.0 TS-search
     rows, and geomeTRIC runs in a per-run temp cwd
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -3541,7 +3565,15 @@ nodes:
     source: OPR.0.7.1.8
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-01T20:24:44+00:00'
+    warrant: I reviewed the hashed body and anchors and approve ADR-0066 as written,
+      superseding ADR-0053.
+    warrant_sha256: bcab941ce0f194d72efaece3580b0b74ab0575bce983f82f1442158cabdf5f36
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 15a35266a927411605d3919d7f6aac12ccac68a494f82a42693acf6a82bfd0a3
+    nonce: a0f0daeffe18f441ef8cdb892145beff
   history:
   - at: '2026-11-28T00:18:57+00:00'
     from: null
@@ -3549,11 +3581,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.7.1.8
+  - at: '2026-12-01T20:24:44+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: I reviewed the hashed body and anchors and approve ADR-0066 as written,
+      superseding ADR-0053.
+    ref: approve nonce a0f0daeffe18f441ef8cdb892145beff
 - id: ADR-0067
   type: decision
   title: geomeTRIC runs in a child process under an inactivity watchdog; stalls and
     worker deaths are not cached (supersedes ADR-0048, ADR-0051, ADR-0024)
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -3591,7 +3630,15 @@ nodes:
     source: OPR.0.8.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-01T20:25:35+00:00'
+    warrant: I reviewed the hashed body and anchors and approve ADR-0067 as written,
+      superseding ADR-0048, ADR-0051 and ADR-0024.
+    warrant_sha256: 2da7bb0e106b75f0451549b1b508b101b4229ac9fc1ec7f8e7e64ffe3ad56666
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 39a82199cdc5df4d211f0786779aeebce78ff8f029c2fa7289ad03826c0f1a7a
+    nonce: c41a1ce14c34b14d6b9d8af1ae75ccc4
   history:
   - at: '2026-11-29T02:07:11+00:00'
     from: null
@@ -3599,6 +3646,13 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.8.0
+  - at: '2026-12-01T20:25:35+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: I reviewed the hashed body and anchors and approve ADR-0067 as written,
+      superseding ADR-0048, ADR-0051 and ADR-0024.
+    ref: approve nonce c41a1ce14c34b14d6b9d8af1ae75ccc4
 - id: ADR-0068
   type: decision
   title: RunPlan beside graph schema 1; the task DAG is not the reaction graph; the
@@ -3872,3 +3926,133 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.8.0
+- id: ADR-0074
+  type: decision
+  title: 'Topology audit: one perceiver, minima gated per member vs the SMILES graph
+    before dedup, TS record-only, digest-neutral plan fields'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0074-topology-audit-one-perceiver-minima-gated-per-member-vs-the.md
+  content_sha256: d02cd0292e70b5975f5ceb038b686cff6539a6cc71c8ddb758e243063aeafa9e
+  anchors:
+    components:
+    - eta_rxncat_species_runner
+    - eta_rxncat_scheduler
+    - eta_rxncat_core
+    - eta_rxncat_mapping
+    files:
+    - src/eta_rxncat/orchestrator/species.py
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    - src/eta_rxncat/orchestrator/refine.py
+    - src/eta_rxncat/core/run_plan_models.py
+    symbols: []
+  planned:
+    components:
+    - eta_rxncat_topology_audit
+    files:
+    - src/eta_rxncat/orchestrator/topology_audit.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-01T20:27:29+00:00'
+    source: OPR.0.9.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-01T20:27:29+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.9.0
+- id: ADR-0075
+  type: decision
+  title: Summary reports derive only from scheduler_run.json plus plan, paired by
+    recomputed plan_sha256, schema 1 with fixed CSV columns and a stated ranking key
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0075-summary-reports-derive-only-from-scheduler-run-json-plus-pla.md
+  content_sha256: 363cef916f170a4aa315ca2af0484cccf0320f123c9306899b0be270c5411e5b
+  anchors:
+    components:
+    - eta_rxncat_cli
+    - eta_rxncat_scheduler
+    - eta_rxncat_core
+    files:
+    - src/eta_rxncat/cli.py
+    - src/eta_rxncat/orchestrator/report.py
+    symbols: []
+  planned:
+    components:
+    - eta_rxncat_reporting
+    files:
+    - src/eta_rxncat/orchestrator/reporting.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-01T20:27:33+00:00'
+    source: OPR.0.9.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-01T20:27:33+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.9.0
+- id: ADR-0076
+  type: decision
+  title: Frequency view is a mode table only until eta stores IR intensities
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0076-frequency-view-is-a-mode-table-only-until-eta-stores-ir-inte.md
+  content_sha256: b7ce047cdbeb61719adfab6a85f454545f80d9b16d72d40eca4722039265f6f3
+  anchors:
+    components:
+    - eta_rxncat_review
+    files:
+    - src/eta_rxncat/review/run_data.py
+    - src/eta_rxncat/review/bundle.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: true
+  stale_reason: impact
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-01T20:27:36+00:00'
+    source: OPR.0.9.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-01T20:27:36+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.9.0
