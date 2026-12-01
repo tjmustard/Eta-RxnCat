@@ -10,7 +10,7 @@ intent: "Re-transcribe the nine Tier 5 structures from the Cheong and Houk 2004 
 depends_on: [OPR.0.9.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: ["tests/e2e/data/e2e9/**", tests/e2e/test_e2e9_tier5_data.py, "tests/unit/**", README.md, spec/compiled/architecture.yml]
@@ -114,11 +114,11 @@ free-species bookkeeping under the v0.8.0 `CycleSpec` (proven offline here, repl
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; SI sha256 check; scratch re-transcription; byte compare to pins.
-- [ ] Copy into `tests/e2e/data/e2e9/xyz/`; checker test.
-- [ ] SOURCES; README References.
-- [ ] Plans; binding test; fake-energy cycle test.
-- [ ] TJ row body; required checks; commit; updater once.
+- [x] Index; SI sha256 check; scratch re-transcription; byte compare to pins.
+- [x] Copy into `tests/e2e/data/e2e9/xyz/`; checker test.
+- [x] SOURCES; README References.
+- [x] Plans; binding test; fake-energy cycle test.
+- [x] TJ row body; required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -130,10 +130,10 @@ free-species bookkeeping under the v0.8.0 `CycleSpec` (proven offline here, repl
 
 ## Proof contract
 
-- [ ] sha256 table: transcribed vs pinned (requirement 1).
-- [ ] Checker and reference test outcomes (requirements 2–3).
-- [ ] Plan binding and cycle mass-balance outcomes (requirement 4).
-- [ ] The TJ row body (requirement 5).
+- [x] sha256 table: transcribed vs pinned (requirement 1).
+- [x] Checker and reference test outcomes (requirements 2–3).
+- [x] Plan binding and cycle mass-balance outcomes (requirement 4).
+- [x] The TJ row body (requirement 5).
 
 ## Source material
 

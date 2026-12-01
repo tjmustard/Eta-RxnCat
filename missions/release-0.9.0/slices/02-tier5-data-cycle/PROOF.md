@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: full pytest 3971 passed 4 skipped; ruff, format oracle, mypy, publish_scrub, ledger validate exit 0; 9 of 9 files byte-equal to pins
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
