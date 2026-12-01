@@ -244,6 +244,7 @@ What stays open, and where it is caught:
 | T10 | Slices | 7: six offline + one heavy (06) | M-5 split; one audit pass each. |
 | T11 | Ranking key (replan of slice 03, lead ruling A, 12-01) | `ddG_dagger_kcal_mol` descending, then `candidate_id`; the second key (the major pathway's `dG_dagger_kcal_mol`) is dropped | `SchedulerRun.selectivity.per_pathway` holds `PathwaySelectivity` (`core/selectivity_models.py:316`: `G_pathway_hartree`, `n_members`, `n_excluded`, `fraction`), with no ΔG‡; ΔG‡ exists only in the review export, which reads the store (`review/export.py:651`), and deriving it needs a reference energy R9 forbids. TJ's Q-C6 A asked only for a declared key. Seed change: slice 03 Intent "Ranking" bullet and requirement 4. |
 | T12 | Conformer data source (replan of slice 04, lead ruling A, 12-01) | Record at the source: new `SchedulerRun.species_conformers` (Contracts), digest-neutral and outside `result_projection`; slice 04's export reads it | The runner's `ConformerEnsemble` was discarded after `run_species` (`SchedulerRun`/`SpeciesUnitRecord` hold no G or weight), so the view had no source. Re-deriving in the exporter (B) would duplicate the runner without its inputs and could disagree with the run; narrowing the view (C) would cut US-007. Records written before the change read as "weights not recorded". Seed change: slice 04 Intent, touches, requirements, proof. |
+| T13 | Contract sweep of slices 05–07 (replan, lead addendum, 12-01) | Mechanical fixes: derived ΔG‡/ΔG_r computed by the harness from `g_hartree_by_level` (no new record field); T2 cache rows read task `status` and `len(stage_keys)`; windows labelled 1 M never re-converted; TDTS by node id + `template_id_used`; both TOFs; stall budget/cap are code constants; slice 05 depends on 04; R27's N1 fix is already in; R28 points at `README.md:312` | The sweep checked every name slices 05–07 cite against the code at `e43705d`. Design choices it found (T2 ΔG_r/solvated ΔG source, T2's solvation level since UMA refuses solvation, T1 imaginary-mode source, structures for excluded members, what counts as a CSP violation) go to the lead and are not decided here. Seed change: slice 05 depends_on, harness context, results location; slice 07 R27/R28 text. |
 
 ### Requirements
 
@@ -346,19 +347,34 @@ What stays open, and where it is caught:
 **Harness (slice 05)**
 
 - **R17 Tier table.** `tests/e2e/five_tier.py`: one `TierCase` per tier; each assertion a named row
-  (target, op, bound, unit, engine scope, source). Bounds are TJ's windows converted 1 atm → 1 M
-  (Δn·RT ln 24.46 at 298.15 K) where Δn ≠ 0, conversion written in the row.
+  (target, op, bound, unit, engine scope, source). Bounds are TJ's windows; a bound stated at 1 atm is
+  converted to 1 M (Δn·RT ln 24.46 at 298.15 K) where Δn ≠ 0, conversion written in the row. A window
+  the committed data already labels 1 M (e.g. `window_dG_r_1M_kcal_mol`, `window_dG_dagger_1M_kcal_mol`
+  in `tests/e2e/data/e2e5/*.yaml`) is used as-is and **never converted again** (T13).
 - **R18 Plans.** `tests/e2e/data/e2e9/`: `t1`, `t2` (gas then solvation SP), `t3` (TS1a_n unmapped +
   TS1b_n mapped), `t4` (the e2e8 Tier 4 plans by reference, not copy), `t5` (slice 02). Tier 3's
-  tetrazine and N4 cases stay in their v0.5.0 tests. Stall budget/cap as v0.8.0 (M-8a).
+  tetrazine and N4 cases stay in their v0.5.0 tests. Stall budget and cap are v0.8.0's code constants
+  (`_geometric_worker.py:61,64`; `FALLBACK_MAX_PRE_RELAX_TIMEOUTS`, `orchestrator/ts_fallback.py:48`),
+  unchanged; the harness counts stalls from `SchedulerRun.stalls` (M-8a).
+- **Derived values (T13).** A ΔG‡ or ΔG_r the record does not hold as a field is computed by the
+  harness, never stored: G(node) from `GraphNodeResult.g_hartree_by_level[level]` (1 M quasi-RRHO,
+  Grimme 2012), ΔG‡ = G(TS node) − Σ G(its reactant nodes), × 627.5094740631. The proline gap is
+  `SelectivityResult.signed_ddG_dagger_kcal_mol` (the pathway-labelled pair); the dimethylamine gap,
+  whose TSs carry no pathway label (one selectivity per plan), is G(N-14′ TS node) − G(O-13 TS node)
+  at the energy level.
 - **R19 Assertions per tier.**
-  - T1: ≥ 2 conformers; 0 imaginary modes at the lowest; weights sum to 1 (±1e-12); G_BA ≤ G_low;
-    topology intact for every kept member.
-  - T2: ΔG_r present; second run: gas stages all cache hits per node (per-member counts beside them),
-    solvation SP stages all misses; solvated ΔG beside gas ΔG; UMA window −42…−20 at 1 atm converted
-    to 1 M.
-  - T3: TS gates pass (ADR-0047); ΔG‡ windows on UMA; topology record present with allowed changes =
-    forming bonds.
+  - T1: ≥ 2 conformers; 0 imaginary modes at the lowest; weights sum to 1 (±1e-12); G_BA ≤ G_low
+    (G_BA = `SpeciesConformerRecord.ensemble_gibbs_hartree`, G_low = `members[lowest_index].g_hartree`,
+    slice 04); topology intact for every kept member (join the audit's `member_index`, a source id, to
+    `ConformerMemberRecord.source_ids`).
+  - T2: ΔG_r present; second run (gas-only plan first, then the gas + SP plan on the same store): every
+    gas-level task of every node has `status: cached` (0 engine calls, 0 rows; `scheduler.py:629`),
+    with `len(stage_keys)` reported beside it as the per-task hit count (the record has no per-member
+    counter); every SP task has `status: computed` with `rows_created` > 0; gas-stage replays under the
+    SP level id also show `cached` and are expected (`scheduler.py:1219-1233`); solvated ΔG beside gas
+    ΔG; UMA window [−42, −20] kcal/mol, already at 1 M (`t2_cp_cyclopropene.yaml:32`, no conversion).
+  - T3: TS gates pass (ADR-0047); ΔG‡ windows on UMA (`window_dG_dagger_1M_kcal_mol`, already 1 M;
+    ΔG‡ derived per T13); topology record present with allowed changes = forming bonds.
   - T4: as v0.8.0 slice 14 (major = endo; ΔΔG‡ > 0.5; `downstream_exo_minor` pruning when the rule
     fires).
   - T5 physics: both proline TSs and both dimethylamine TSs pass their gates; spectator rings intact;
@@ -367,8 +383,10 @@ What stays open, and where it is caught:
     either gap inside the 1 kcal/mol margin (Q-R1 A), direction only** (O-major proline, N-major
     dimethylamine; sizes reported beside literature 2.5 and −3.7, Grimme 2012 cited). The form is
     fixed from PM1's recorded verdict before slice 05 starts.
-  - T5 wiring checks (labelled so): TDI = enamine state, TDTS = O-Anti-10, TOF > 0, ΔG_r finite on
-    UMA; on GFN2 a `not_exergonic` refusal is reported, not failed (M-1).
+  - T5 wiring checks (labelled so): TDI = the enamine state's node, TDTS = node `TS_proline_O` with
+    `GraphNodeResult.template_id_used == "O_Anti_10"`, `tof_span_per_s` > 0 and `tof_sos_per_s` > 0,
+    `delta_g_rxn_kcal_mol` finite on UMA; on GFN2 a `not_exergonic` refusal is reported, not failed
+    (M-1).
 - **R20 Summary in the harness.** Each tier writes `summary.json`/CSVs via `eta-rxncat summary` and
   asserts its row from them.
 - **R21 Offline proof.** `tests/unit/test_five_tier_harness.py`: on a fake-engine plan each assertion
@@ -401,14 +419,13 @@ What stays open, and where it is caught:
   (H-4c) and Known issues; DISCREPANCIES rows marked; verdict block from real suite runs (counts,
   skips; E2E skips = 0).
 - **R27 Design export.** `python3 tools/publish_scrub.py export SRC DEST` twice (one file per call)
-  for the archived Draft_PRD and RedTeam_Report into `docs/prd/v0.9.0/design/`. If v0.8.0's verdict
-  has not landed the exporter's N1 placeholder fix (GitHub-safe placeholders instead of bare
-  `<seat>`/`<home>`/`<queue-item>`, `tools/publish_scrub.py:167-174` at `35175bb`), slice 07 checks
-  after the merge and, only if still missing, stops and asks the lead (the fix belongs to the tools
-  owner, not this mission). Gate exit 0.
+  for the archived Draft_PRD and RedTeam_Report into `docs/prd/v0.9.0/design/`. v0.8.0's N1
+  placeholder fix arrived with the merge (`github_safe`, `tools/publish_scrub.py:265`, used by `export`
+  at `:688`); slice 07 confirms the exported files carry no bare `<seat>`/`<home>`/`<queue-item>`, and
+  stops and asks the lead only if they do (the tool belongs to its owner, not this mission). Gate
+  exit 0.
 - **R28 Amendment 3 (doc only).** Where the refinement chain is documented after the merge (the README
-  section v0.8.0's verdict writes; else the README Features subsection for v0.8.0's orchestrator),
-  add a short note: after a `reoptimize` level, a conformer whose re-optimisation stalled is retried by
+  passage on refinement levels, `README.md:312` after `d14af12`), add a short note: after a `reoptimize` level, a conformer whose re-optimisation stalled is retried by
   a later `single_point` level, because stalls are not cached (eta's existing retry rule; TJ kept it).
   CHANGELOG `[0.9.0]` Documentation entry. No code change.
 
@@ -566,7 +583,7 @@ New nodes (added at compile with `hyper_ledger.py ensure-node`): `eta_rxncat_top
 | 02 | tier5-data-cycle | no | 01 | early row R31 (non-blocking) |
 | 03 | summary-reports | no | 01 | — |
 | 04 | bundle-views | no | 01 | — |
-| 05 | five-tier-harness | no | 02, 03, PM1 verdict | PM1 fail only |
+| 05 | five-tier-harness | no | 02, 03, 04 (T1 reads `species_conformers`), PM1 verdict | PM1 fail only |
 | 06 | five-tier-e2e-phase3 | **yes** (only heavy slice) | 04, 05, PM2, PM3 | writes the Phase 3 row body |
 | 07 | verdict | no | 06 + TJ Phase 3 + v0.8.0 merged | Phase 3 |
 
