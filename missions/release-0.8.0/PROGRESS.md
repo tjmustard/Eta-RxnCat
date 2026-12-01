@@ -28,7 +28,7 @@
 | OPR.0.8.0.13 | 13-e2e-plans | audited | OPR.0.8.0.7, OPR.0.8.0.9 | 2026-11-29T18:09:03+00:00 audited |
 | OPR.0.8.0.14 | 14-tier4-resume-hf13-e2e | audited | OPR.0.8.0.10, OPR.0.8.0.11, OPR.0.8.0.13, OPR.0.8.0.20 | 2026-11-29T23:21:53+00:00 audited |
 | OPR.0.8.0.15 | 15-dft-ts-refinement-e2e | audited | OPR.0.8.0.9, OPR.0.8.0.13, OPR.0.8.0.14, OPR.0.8.0.21 | 2026-12-01T18:57:04+00:00 audited |
-| OPR.0.8.0.16 | 16-review-bundle-phase3 | executed | OPR.0.8.0.12, OPR.0.8.0.14, OPR.0.8.0.15 | 2026-12-01T19:41:23+00:00 executed |
+| OPR.0.8.0.16 | 16-review-bundle-phase3 | audit_failed | OPR.0.8.0.12, OPR.0.8.0.14, OPR.0.8.0.15 | 2026-12-01T19:47:22+00:00 audit_failed |
 | OPR.0.8.0.17 | 17-verdict | compiled | OPR.0.8.0.16 | 2026-11-29T02:07:03+00:00 compiled |
 | OPR.0.8.0.18 | 18-cartesian-d-second-functional | audited | OPR.0.8.0.4 | 2026-11-29T13:00:03+00:00 audited |
 | OPR.0.8.0.19 | 19-scheduler-export-records | audited | OPR.0.8.0.8 | 2026-11-29T13:26:24+00:00 audited |

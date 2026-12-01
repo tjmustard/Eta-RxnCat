@@ -10,7 +10,7 @@ intent: "Bundle every v0.8.0 E2E run with the network view, generate the accepta
 depends_on: [OPR.0.8.0.12, OPR.0.8.0.14, OPR.0.8.0.15]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audit_failed
 node_id: eta_rxncat_review
 parent: null
 hacf_touches: ["tests/candidate_outputs/v0.8.0/review/**", tests/e2e/acceptance_record_v080.py, tests/e2e/test_acceptance_record_v080.py, tests/e2e/review_v080.py, docs/prd/v0.8.0/ACCEPTANCE_RESULT.json, spec/compiled/architecture.yml]
