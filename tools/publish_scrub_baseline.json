@@ -1,0 +1,1265 @@
+{
+  "files": {
+    ".agents/config/orchestration.yml": {
+      "home_path": 3
+    },
+    ".agents/scripts/hyper_codegraph.py": {
+      "home_path": 1
+    },
+    ".agents/scripts/hyper_engine.py": {
+      "home_path": 2
+    },
+    ".agents/scripts/hyper_executors.py": {
+      "home_path": 1
+    },
+    ".agents/scripts/hyper_openrig.py": {
+      "home_path": 1
+    },
+    "HACF-uninstall.sh": {
+      "home_path": 2
+    },
+    "docs/licence-inventory.md": {
+      "home_path": 2,
+      "queue_id": 1
+    },
+    "docs/prd/PLAN_DISCREPANCIES.md": {
+      "queue_id": 6
+    },
+    "docs/prd/v0.1.0/GPU_SMOKE_RESULT.json": {
+      "home_path": 4
+    },
+    "docs/prd/v0.2.0/DISCREPANCIES.md": {
+      "home_path": 1,
+      "queue_id": 2
+    },
+    "docs/prd/v0.2.0/GPU_SMOKE_RESULT.json": {
+      "home_path": 23,
+      "private_planning": 1
+    },
+    "docs/prd/v0.2.0/evidence/pyscf-cpu-support.json": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "docs/prd/v0.2.0/evidence/pyscf-gpu-support.json": {
+      "home_path": 1,
+      "private_planning": 1,
+      "queue_id": 1
+    },
+    "docs/prd/v0.2.0/evidence/pyscf-gpu-tests.log": {
+      "home_path": 4
+    },
+    "docs/prd/v0.2.0/evidence/pyscf-stability-noise.json": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "docs/prd/v0.2.0/evidence/stack-cu129.json": {
+      "home_path": 31,
+      "private_planning": 2
+    },
+    "docs/prd/v0.2.0/evidence/xtb-hessian-convention.json": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "docs/prd/v0.3.0/DISCREPANCIES.md": {
+      "home_path": 1,
+      "private_planning": 1,
+      "queue_id": 28
+    },
+    "docs/prd/v0.4.0/ACCEPTANCE_RESULT.json": {
+      "home_path": 5,
+      "private_planning": 2,
+      "queue_id": 2
+    },
+    "docs/prd/v0.4.0/DISCREPANCIES.md": {
+      "home_path": 1,
+      "private_planning": 1,
+      "queue_id": 41
+    },
+    "docs/prd/v0.5.0/ACCEPTANCE_RESULT.json": {
+      "home_path": 26,
+      "queue_id": 1,
+      "rig_address": 1
+    },
+    "docs/prd/v0.5.0/DISCREPANCIES.md": {
+      "queue_id": 8
+    },
+    "docs/prd/v0.6.0/ACCEPTANCE_RESULT.json": {
+      "home_path": 7,
+      "queue_id": 2,
+      "rig_address": 2
+    },
+    "docs/prd/v0.7.0/ACCEPTANCE_RESULT.json": {
+      "queue_id": 1
+    },
+    "docs/prd/v0.7.0/DISCREPANCIES.md": {
+      "queue_id": 1
+    },
+    "docs/prd/v0.8.0/REFERENCES_SOURCES.md": {
+      "queue_id": 1
+    },
+    "lore/ADRs/ADR-0010-optional-extras-gpu-mlip-mace-mlip-uma-per-extra-licence-gat.md": {
+      "queue_id": 1
+    },
+    "lore/ADRs/ADR-0011-licence-gate-exception-geometric-1-1-1-bsd-3-clause-non-ai-m.md": {
+      "queue_id": 1
+    },
+    "lore/ADRs/ADR-0012-store-open-order-version-check-before-wal-bounded-wal-retry.md": {
+      "queue_id": 1
+    },
+    "lore/ADRs/ADR-0014-copyleft-off-list-licences-allowed-only-as-unmodified-transi.md": {
+      "queue_id": 1
+    },
+    "lore/ADRs/ADR-0020-gpu-mlip-stack-on-torch-2-13-cu129-with-fairchem-2-22-for-na.md": {
+      "queue_id": 1
+    },
+    "lore/ADRs/ADR-0021-xtb-6-8-0-binary-lgpl-3-0-bundled-mkl-ifx-accepted-as-a-user.md": {
+      "queue_id": 1
+    },
+    "lore/ADRs/ADR-0049-run-data-json-v1-is-eta-s-single-view-contract-the-ui-track.md": {
+      "queue_id": 3
+    },
+    "lore/ADRs/ADR-0060-quality-result-json-is-generated-from-junit-and-committed-se.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "lore/ADRs/ADR-0064-tsensemblerun-exposes-each-sample-s-stage-keys-as-samplekeys.md": {
+      "queue_id": 1
+    },
+    "lore/ADRs/ADR-0065-run-records-write-an-infinite-selectivity-ratio-as-infinity.md": {
+      "queue_id": 1
+    },
+    "lore/ADRs/ADR-0072-the-gpu-ks-hessian-route-is-keyed-on-cartesian-basis-a-carte.md": {
+      "queue_id": 1
+    },
+    "lore/CANON.md": {
+      "queue_id": 8
+    },
+    "lore/canon/ADR-0010.md": {
+      "queue_id": 1
+    },
+    "lore/canon/ADR-0011.md": {
+      "queue_id": 1
+    },
+    "lore/canon/ADR-0012.md": {
+      "queue_id": 1
+    },
+    "lore/canon/ADR-0014.md": {
+      "queue_id": 1
+    },
+    "lore/canon/ADR-0020.md": {
+      "queue_id": 1
+    },
+    "lore/canon/ADR-0021.md": {
+      "queue_id": 1
+    },
+    "lore/canon/ADR-0049.md": {
+      "queue_id": 3
+    },
+    "missions/release-0.1.0/SPEC.md": {
+      "home_path": 1,
+      "private_planning": 1,
+      "queue_id": 6,
+      "rig_address": 2
+    },
+    "missions/release-0.1.0/slices/01-scaffold/PROGRESS.md": {
+      "queue_id": 1
+    },
+    "missions/release-0.1.0/slices/06-optional-extras/PROGRESS.md": {
+      "home_path": 1,
+      "private_planning": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.1.0/slices/06-optional-extras/SPEC.md": {
+      "home_path": 1,
+      "private_planning": 1,
+      "queue_id": 2
+    },
+    "missions/release-0.1.0/slices/06-optional-extras/proof/01-qa.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.1.0/slices/07-gpu-acceptance/proof/01-qa.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.1.0/slices/08-repo-identity/SPEC.md": {
+      "home_path": 5,
+      "private_planning": 2,
+      "queue_id": 2,
+      "rig_address": 1
+    },
+    "missions/release-0.1.0/slices/08-repo-identity/proof/01-qa.md": {
+      "home_path": 3,
+      "private_planning": 2
+    },
+    "missions/release-0.1.0/slices/09-store-first-open/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 2,
+      "queue_id": 2
+    },
+    "missions/release-0.1.0/slices/09-store-first-open/proof/01-qa.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.1.0/slices/10-logo-webp/SPEC.md": {
+      "home_path": 1,
+      "private_planning": 1,
+      "rig_address": 1
+    },
+    "missions/release-0.1.0/slices/10-logo-webp/proof/01-qa.md": {
+      "home_path": 1
+    },
+    "missions/release-0.1.0/slices/11-readme-gpu-claim/proof/01-qa.md": {
+      "home_path": 1
+    },
+    "missions/release-0.2.0/SPEC.md": {
+      "home_path": 5,
+      "private_planning": 3,
+      "queue_id": 2
+    },
+    "missions/release-0.2.0/slices/01-reference-and-test-policy/SPEC.md": {
+      "queue_id": 1
+    },
+    "missions/release-0.2.0/slices/01-reference-and-test-policy/proof/01-qa.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.2.0/slices/02-gpu-stack-cu129/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 2,
+      "queue_id": 1
+    },
+    "missions/release-0.2.0/slices/02-gpu-stack-cu129/proof/01-qa.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.2.0/slices/03-potential-result/proof/01-qa.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.2.0/slices/04-engines-base/SPEC.md": {
+      "home_path": 1,
+      "private_planning": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.2.0/slices/05-rdkit-ff/proof/01-qa.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.2.0/slices/06-pyscf-cpu/SPEC.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.2.0/slices/06-pyscf-cpu/proof/01-qa.md": {
+      "home_path": 2,
+      "private_planning": 2
+    },
+    "missions/release-0.2.0/slices/07-pyscf-gpu/proof/01-qa.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.2.0/slices/08-xtb-subprocess/SPEC.md": {
+      "home_path": 1,
+      "private_planning": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.2.0/slices/09-mace/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.2.0/slices/10-uma-direct/SPEC.md": {
+      "home_path": 3,
+      "private_planning": 2
+    },
+    "missions/release-0.2.0/slices/10-uma-direct/proof/01-qa.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.2.0/slices/11-acceptance/SPEC.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.2.0/slices/11-acceptance/proof/01-qa.md": {
+      "home_path": 2,
+      "private_planning": 2
+    },
+    "missions/release-0.3.0/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 2,
+      "queue_id": 30
+    },
+    "missions/release-0.3.0/slices/01-starter/SPEC.md": {
+      "home_path": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.3.0/slices/01-starter/proof/01-qa.md": {
+      "queue_id": 1
+    },
+    "missions/release-0.3.0/slices/02-core-contracts/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.3.0/slices/03-thermo/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.3.0/slices/04-optimizer/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.3.0/slices/05-conformers/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.3.0/slices/06-species-runner/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.3.0/slices/07-human-fixtures/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.3.0/slices/08-e2e5-tiers/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.3.0/slices/09-acceptance-record/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.3.0/slices/10-acceptance-verdict/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.3.0/slices/11-push-rededup/SPEC.md": {
+      "home_path": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.3.0/slices/12-t1-order-free/SPEC.md": {
+      "home_path": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.4.0/SPEC.md": {
+      "home_path": 4,
+      "private_planning": 4,
+      "queue_id": 11
+    },
+    "missions/release-0.4.0/slices/01-starter/SPEC.md": {
+      "home_path": 3,
+      "private_planning": 2,
+      "queue_id": 1
+    },
+    "missions/release-0.4.0/slices/02-graft-contracts/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.4.0/slices/03-align/SPEC.md": {
+      "home_path": 5,
+      "private_planning": 4
+    },
+    "missions/release-0.4.0/slices/03-align/proof/01-qa.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.4.0/slices/04-graft/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.4.0/slices/05-constrained-relax/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.4.0/slices/06-m1-fixture/SPEC.md": {
+      "home_path": 4,
+      "private_planning": 3
+    },
+    "missions/release-0.4.0/slices/07-acceptance-record/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.4.0/slices/08-acceptance-verdict/SPEC.md": {
+      "home_path": 3,
+      "private_planning": 1,
+      "queue_id": 4
+    },
+    "missions/release-0.4.0/slices/08-acceptance-verdict/proof/01-qa.md": {
+      "queue_id": 2
+    },
+    "missions/release-0.5.0/SPEC.md": {
+      "home_path": 4,
+      "private_planning": 2,
+      "queue_id": 14,
+      "rig_address": 2
+    },
+    "missions/release-0.5.0/slices/01-starter/SPEC.md": {
+      "home_path": 3,
+      "queue_id": 2
+    },
+    "missions/release-0.5.0/slices/02-ts-contracts/SPEC.md": {
+      "home_path": 3
+    },
+    "missions/release-0.5.0/slices/03-prfo/SPEC.md": {
+      "home_path": 3
+    },
+    "missions/release-0.5.0/slices/04-ts-validator/SPEC.md": {
+      "home_path": 3
+    },
+    "missions/release-0.5.0/slices/05-ts-runner/SPEC.md": {
+      "home_path": 3
+    },
+    "missions/release-0.5.0/slices/06-barrier/SPEC.md": {
+      "home_path": 3
+    },
+    "missions/release-0.5.0/slices/07-tier3-inputs/SPEC.md": {
+      "home_path": 6,
+      "private_planning": 3
+    },
+    "missions/release-0.5.0/slices/08-e2e-diels-alder/SPEC.md": {
+      "home_path": 3
+    },
+    "missions/release-0.5.0/slices/09-e2e-tetrazine/SPEC.md": {
+      "home_path": 3
+    },
+    "missions/release-0.5.0/slices/10-e2e-cyclobutenone/SPEC.md": {
+      "home_path": 3
+    },
+    "missions/release-0.5.0/slices/11-geometric-crosscheck/SPEC.md": {
+      "home_path": 3
+    },
+    "missions/release-0.5.0/slices/12-acceptance-record/SPEC.md": {
+      "home_path": 3
+    },
+    "missions/release-0.5.0/slices/13-acceptance-verdict/SPEC.md": {
+      "home_path": 3
+    },
+    "missions/release-0.5.0/slices/13-acceptance-verdict/proof/01-qa.md": {
+      "home_path": 1
+    },
+    "missions/release-0.5.0/slices/14-bofill-guard/SPEC.md": {
+      "home_path": 3,
+      "queue_id": 2
+    },
+    "missions/release-0.5.0/slices/15-pyscf-cartesian-basis/SPEC.md": {
+      "home_path": 3,
+      "queue_id": 2
+    },
+    "missions/release-0.6.0/SPEC.md": {
+      "home_path": 4,
+      "private_planning": 4,
+      "queue_id": 14,
+      "rig_address": 5
+    },
+    "missions/release-0.6.0/slices/01-starter/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.6.0/slices/02-core-contracts/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.6.0/slices/03-engine-error/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.6.0/slices/04-scorer/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.6.0/slices/05-ts-sampler/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.6.0/slices/06-ts-ensemble/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.6.0/slices/07-selectivity-runner/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.6.0/slices/08-tier4-inputs/SPEC.md": {
+      "home_path": 3,
+      "private_planning": 2
+    },
+    "missions/release-0.6.0/slices/09-e2e-unmapped/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.6.0/slices/09-e2e-unmapped/proof/01-qa.md": {
+      "rig_address": 1
+    },
+    "missions/release-0.6.0/slices/10-e2e-mapped-pruning/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.6.0/slices/10-e2e-mapped-pruning/proof/01-qa.md": {
+      "queue_id": 1,
+      "rig_address": 1
+    },
+    "missions/release-0.6.0/slices/11-acceptance-record/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.6.0/slices/11-acceptance-record/proof/01-qa.md": {
+      "rig_address": 1
+    },
+    "missions/release-0.6.0/slices/12-acceptance-verdict/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.6.0/slices/12-acceptance-verdict/proof/01-qa.md": {
+      "rig_address": 1
+    },
+    "missions/release-0.6.0/slices/13-hf13-pre-relax-guard/SPEC.md": {
+      "home_path": 3,
+      "private_planning": 2
+    },
+    "missions/release-0.6.0/slices/13-hf13-pre-relax-guard/proof/01-qa.md": {
+      "rig_address": 1
+    },
+    "missions/release-0.6.0/slices/14-flexible-ensemble-e2e/SPEC.md": {
+      "home_path": 3,
+      "private_planning": 2,
+      "queue_id": 2
+    },
+    "missions/release-0.6.0/slices/14-flexible-ensemble-e2e/proof/01-qa.md": {
+      "rig_address": 1
+    },
+    "missions/release-0.7.0/NOTES.md": {
+      "queue_id": 1
+    },
+    "missions/release-0.7.0/SPEC.md": {
+      "home_path": 6,
+      "private_planning": 5,
+      "queue_id": 15,
+      "rig_address": 1
+    },
+    "missions/release-0.7.0/slices/01-starter-graph-split/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.0/slices/02-core-contracts/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.0/slices/03-single-site-enumerator/SPEC.md": {
+      "home_path": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.7.0/slices/03-single-site-enumerator/proof/03-qa.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.0/slices/04-multi-site-product/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.0/slices/04-multi-site-product/proof/04-qa.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.0/slices/05-ts-seed-fallback/SPEC.md": {
+      "home_path": 2
+    },
+    "missions/release-0.7.0/slices/05-ts-seed-fallback/proof/gfn2-smoke-env.txt": {
+      "home_path": 2
+    },
+    "missions/release-0.7.0/slices/05-ts-seed-fallback/proof/gfn2-smoke-hostcheck.txt": {
+      "home_path": 11
+    },
+    "missions/release-0.7.0/slices/05-ts-seed-fallback/proof/gfn2-smoke-time.txt": {
+      "home_path": 4
+    },
+    "missions/release-0.7.0/slices/05-ts-seed-fallback/proof/gfn2-smoke.py": {
+      "home_path": 1
+    },
+    "missions/release-0.7.0/slices/05-ts-seed-fallback/proof/m13-idle-env.txt": {
+      "home_path": 2
+    },
+    "missions/release-0.7.0/slices/05-ts-seed-fallback/proof/m13-idle-hostcheck.txt": {
+      "home_path": 15
+    },
+    "missions/release-0.7.0/slices/05-ts-seed-fallback/proof/m13-idle-time.txt": {
+      "home_path": 4
+    },
+    "missions/release-0.7.0/slices/05-ts-seed-fallback/proof/m13-idle.log": {
+      "home_path": 1
+    },
+    "missions/release-0.7.0/slices/05-ts-seed-fallback/proof/m13-loaded-env.txt": {
+      "home_path": 2
+    },
+    "missions/release-0.7.0/slices/05-ts-seed-fallback/proof/m13-loaded-hostcheck.txt": {
+      "home_path": 2
+    },
+    "missions/release-0.7.0/slices/05-ts-seed-fallback/proof/m13-loaded-time.txt": {
+      "home_path": 4
+    },
+    "missions/release-0.7.0/slices/05-ts-seed-fallback/proof/m13-loaded.log": {
+      "home_path": 1
+    },
+    "missions/release-0.7.0/slices/05-ts-seed-fallback/proof/m13-table.txt": {
+      "home_path": 2
+    },
+    "missions/release-0.7.0/slices/06-frame-capture/SPEC.md": {
+      "home_path": 3,
+      "private_planning": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.7.0/slices/06-frame-capture/proof/gfn2-prerelax-cwd.txt": {
+      "home_path": 13,
+      "private_planning": 2
+    },
+    "missions/release-0.7.0/slices/06-frame-capture/proof/m11-table.txt": {
+      "home_path": 26,
+      "private_planning": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.7.0/slices/07-run-data-contract/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.0/slices/07-run-data-contract/proof/required-checks.txt": {
+      "home_path": 2
+    },
+    "missions/release-0.7.0/slices/08-bundle-writer/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.0/slices/08-bundle-writer/proof/m10-bundle-size.txt": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.7.0/slices/08-bundle-writer/proof/required-checks.txt": {
+      "home_path": 1
+    },
+    "missions/release-0.7.0/slices/09-view-components/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.0/slices/09-view-components/proof/required-checks.txt": {
+      "home_path": 1
+    },
+    "missions/release-0.7.0/slices/10-e2e-inputs/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.0/slices/11-enumeration-e2e/SPEC.md": {
+      "home_path": 2
+    },
+    "missions/release-0.7.0/slices/11-enumeration-e2e/proof/11-qa.md": {
+      "home_path": 4,
+      "private_planning": 2
+    },
+    "missions/release-0.7.0/slices/12-fallback-e2e/PROOF.md": {
+      "queue_id": 1
+    },
+    "missions/release-0.7.0/slices/12-fallback-e2e/SPEC.md": {
+      "home_path": 2
+    },
+    "missions/release-0.7.0/slices/12-fallback-e2e/proof/12-execute.md": {
+      "home_path": 5,
+      "private_planning": 3,
+      "queue_id": 1
+    },
+    "missions/release-0.7.0/slices/12-fallback-e2e/proof/12-qa.md": {
+      "home_path": 1,
+      "private_planning": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.7.0/slices/13-review-bundle-and-record/SPEC.md": {
+      "home_path": 5,
+      "private_planning": 3,
+      "queue_id": 1,
+      "rig_address": 2
+    },
+    "missions/release-0.7.0/slices/13-review-bundle-and-record/proof/13-execute.md": {
+      "home_path": 4,
+      "private_planning": 1,
+      "queue_id": 3,
+      "rig_address": 1
+    },
+    "missions/release-0.7.0/slices/13-review-bundle-and-record/proof/13-qa.md": {
+      "rig_address": 1
+    },
+    "missions/release-0.7.0/slices/14-acceptance-verdict/SPEC.md": {
+      "home_path": 2
+    },
+    "missions/release-0.7.0/slices/14-acceptance-verdict/proof/14-execute.md": {
+      "home_path": 4,
+      "private_planning": 1
+    },
+    "missions/release-0.7.0/slices/14-acceptance-verdict/proof/14-qa.md": {
+      "queue_id": 1
+    },
+    "missions/release-0.7.0/slices/15-seed-geometry-checks/SPEC.md": {
+      "home_path": 3,
+      "private_planning": 2
+    },
+    "missions/release-0.7.0/slices/15-seed-geometry-checks/proof/15-execute.md": {
+      "home_path": 3,
+      "private_planning": 1
+    },
+    "missions/release-0.7.0/slices/15-seed-geometry-checks/proof/15-qa.md": {
+      "home_path": 1,
+      "private_planning": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.7.0/slices/16-review-dispositions/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.7.0/slices/17-rerun-units/PROGRESS.md": {
+      "queue_id": 1
+    },
+    "missions/release-0.7.0/slices/17-rerun-units/SPEC.md": {
+      "home_path": 5,
+      "private_planning": 3
+    },
+    "missions/release-0.7.0/slices/17-rerun-units/proof/17-execute.md": {
+      "home_path": 2,
+      "private_planning": 1,
+      "queue_id": 3
+    },
+    "missions/release-0.7.0/slices/17-rerun-units/proof/17-qa.md": {
+      "queue_id": 1
+    },
+    "missions/release-0.7.0/slices/18-rereview-bundle/SPEC.md": {
+      "home_path": 4,
+      "private_planning": 2,
+      "rig_address": 1
+    },
+    "missions/release-0.7.0/slices/18-rereview-bundle/proof/18-execute.md": {
+      "home_path": 3,
+      "private_planning": 1,
+      "queue_id": 1,
+      "rig_address": 1
+    },
+    "missions/release-0.7.1/SPEC.md": {
+      "home_path": 7,
+      "private_planning": 3,
+      "queue_id": 7,
+      "rig_address": 1
+    },
+    "missions/release-0.7.1/slices/01-integration-harness/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.1/slices/01-integration-harness/proof/01-execute.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.7.1/slices/01-integration-harness/proof/01-qa.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.1/slices/02-tier-o-seams/PROGRESS.md": {
+      "rig_address": 1
+    },
+    "missions/release-0.7.1/slices/02-tier-o-seams/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.1/slices/02-tier-o-seams/proof/02-execute.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.7.1/slices/02-tier-o-seams/proof/02-qa.md": {
+      "home_path": 3
+    },
+    "missions/release-0.7.1/slices/02-tier-o-seams/seam_breaks.json": {
+      "home_path": 28
+    },
+    "missions/release-0.7.1/slices/03-ensemble-sample-keys/SPEC.md": {
+      "home_path": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.7.1/slices/03-ensemble-sample-keys/proof/03-execute.md": {
+      "home_path": 2,
+      "private_planning": 1,
+      "queue_id": 3
+    },
+    "missions/release-0.7.1/slices/03-ensemble-sample-keys/proof/03-qa.md": {
+      "home_path": 1,
+      "private_planning": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.7.1/slices/04-tier-x-ts-seams/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.7.1/slices/04-tier-x-ts-seams/proof/04-execute.md": {
+      "home_path": 5,
+      "private_planning": 1,
+      "queue_id": 2
+    },
+    "missions/release-0.7.1/slices/04-tier-x-ts-seams/proof/04-qa.md": {
+      "home_path": 1,
+      "private_planning": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.7.1/slices/04-tier-x-ts-seams/seam_breaks.json": {
+      "home_path": 57
+    },
+    "missions/release-0.7.1/slices/05-tier-x-selectivity-review/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.1/slices/05-tier-x-selectivity-review/proof/05-execute.md": {
+      "home_path": 5,
+      "private_planning": 1,
+      "queue_id": 2
+    },
+    "missions/release-0.7.1/slices/05-tier-x-selectivity-review/proof/05-qa.md": {
+      "home_path": 2,
+      "private_planning": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.7.1/slices/05-tier-x-selectivity-review/seam_breaks.json": {
+      "home_path": 36
+    },
+    "missions/release-0.7.1/slices/06-known-issues-tooling/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.1/slices/06-known-issues-tooling/proof/06-execute.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.7.1/slices/06-known-issues-tooling/proof/06-qa.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.1/slices/07-known-issues-runtime/SPEC.md": {
+      "home_path": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.7.1/slices/07-known-issues-runtime/proof/07-execute.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.7.1/slices/07-known-issues-runtime/proof/07-qa.md": {
+      "home_path": 1
+    },
+    "missions/release-0.7.1/slices/08-dead-code-and-doc-refs/SPEC.md": {
+      "home_path": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.7.1/slices/08-dead-code-and-doc-refs/proof/08-execute.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.7.1/slices/09-verdict/SPEC.md": {
+      "home_path": 3,
+      "private_planning": 2,
+      "queue_id": 2,
+      "rig_address": 1
+    },
+    "missions/release-0.7.1/slices/09-verdict/proof/09-execute.md": {
+      "home_path": 4,
+      "private_planning": 3,
+      "queue_id": 1
+    },
+    "missions/release-0.7.1/slices/09-verdict/proof/09-qa.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/NOTES.md": {
+      "queue_id": 1
+    },
+    "missions/release-0.8.0/SPEC.md": {
+      "home_path": 5,
+      "private_planning": 3,
+      "queue_id": 21
+    },
+    "missions/release-0.8.0/slices/01-starter-graph-references/PROGRESS.md": {
+      "queue_id": 2
+    },
+    "missions/release-0.8.0/slices/01-starter-graph-references/SPEC.md": {
+      "home_path": 4,
+      "private_planning": 3,
+      "queue_id": 1
+    },
+    "missions/release-0.8.0/slices/01-starter-graph-references/proof/01-execute.md": {
+      "home_path": 1,
+      "private_planning": 1,
+      "queue_id": 2
+    },
+    "missions/release-0.8.0/slices/02-run-plan-contracts/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.8.0/slices/03-energetic-span/SPEC.md": {
+      "home_path": 5,
+      "private_planning": 4
+    },
+    "missions/release-0.8.0/slices/04-hessian-route-cartesian/PROGRESS.md": {
+      "queue_id": 1
+    },
+    "missions/release-0.8.0/slices/04-hessian-route-cartesian/SPEC.md": {
+      "home_path": 3,
+      "private_planning": 2,
+      "queue_id": 2
+    },
+    "missions/release-0.8.0/slices/04-hessian-route-cartesian/proof/04-execute.md": {
+      "home_path": 1,
+      "private_planning": 1,
+      "queue_id": 1,
+      "rig_address": 1
+    },
+    "missions/release-0.8.0/slices/04-hessian-route-cartesian/proof/04-qa.md": {
+      "home_path": 1,
+      "queue_id": 2
+    },
+    "missions/release-0.8.0/slices/05-geometric-worker/SPEC.md": {
+      "home_path": 3,
+      "private_planning": 2
+    },
+    "missions/release-0.8.0/slices/06-cure-adoption/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.8.0/slices/06-cure-adoption/proof/06-execute.md": {
+      "queue_id": 1
+    },
+    "missions/release-0.8.0/slices/06-cure-adoption/proof/06-qa.md": {
+      "queue_id": 1
+    },
+    "missions/release-0.8.0/slices/07-plan-binder/SPEC.md": {
+      "home_path": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.8.0/slices/07-plan-binder/proof/07-execute.md": {
+      "home_path": 1
+    },
+    "missions/release-0.8.0/slices/08-scheduler/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1,
+      "queue_id": 2
+    },
+    "missions/release-0.8.0/slices/08-scheduler/proof/08-execute.md": {
+      "home_path": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.8.0/slices/09-refinement-levels/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/09-refinement-levels/proof/09-execute-fix1.md": {
+      "queue_id": 2
+    },
+    "missions/release-0.8.0/slices/09-refinement-levels/proof/09-execute.md": {
+      "queue_id": 1
+    },
+    "missions/release-0.8.0/slices/10-resume-incremental/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.8.0/slices/11-rundata-network-cli/SPEC.md": {
+      "home_path": 1,
+      "queue_id": 2
+    },
+    "missions/release-0.8.0/slices/11-rundata-network-cli/proof/11-execute.md": {
+      "home_path": 2
+    },
+    "missions/release-0.8.0/slices/11-rundata-network-cli/proof/11-qa.md": {
+      "home_path": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.8.0/slices/12-network-view/SPEC.md": {
+      "home_path": 3,
+      "private_planning": 2
+    },
+    "missions/release-0.8.0/slices/12-network-view/proof/12-qa.md": {
+      "queue_id": 1
+    },
+    "missions/release-0.8.0/slices/13-e2e-plans/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/13-e2e-plans/proof/13-qa.md": {
+      "home_path": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/SPEC.md": {
+      "home_path": 3,
+      "private_planning": 2
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/14-execute.md": {
+      "home_path": 2,
+      "private_planning": 1,
+      "queue_id": 5
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/exo_start.uma.hostcheck": {
+      "home_path": 31,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/exo_start.xtb.hostcheck": {
+      "home_path": 31,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/hf13_01.uma.hostcheck": {
+      "home_path": 23,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/hf13_02.uma.hostcheck": {
+      "home_path": 23,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/hf13_03.uma.hostcheck": {
+      "home_path": 29,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/hf13_04.uma.hostcheck": {
+      "home_path": 27,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/hf13_05.uma.hostcheck": {
+      "home_path": 27,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/hf13_06.uma.hostcheck": {
+      "home_path": 27,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/hf13_07.uma.hostcheck": {
+      "home_path": 27,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/hf13_08.uma.hostcheck": {
+      "home_path": 27,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/hf13_09.uma.hostcheck": {
+      "home_path": 27,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/hf13_10.uma.hostcheck": {
+      "home_path": 27,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/hf13_11.uma.hostcheck": {
+      "home_path": 27,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/hf13_12.uma.hostcheck": {
+      "home_path": 29,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/hf13_13.uma.hostcheck": {
+      "home_path": 27,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/kill_resume.xtb.hostcheck": {
+      "home_path": 27,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/kill_resume_mid_job.xtb.hostcheck": {
+      "home_path": 31,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/run_gfn2.sh": {
+      "home_path": 5
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/run_uma.sh": {
+      "home_path": 5
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/t4_pruned.uma.hostcheck": {
+      "home_path": 23,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/t4_pruned.xtb.hostcheck": {
+      "home_path": 31,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/t4_unmapped.uma.hostcheck": {
+      "home_path": 29,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/14-tier4-resume-hf13-e2e/proof/commands/t4_unmapped.xtb.hostcheck": {
+      "home_path": 31,
+      "private_planning": 1
+    },
+    "missions/release-0.8.0/slices/15-dft-ts-refinement-e2e/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1,
+      "queue_id": 1
+    },
+    "missions/release-0.8.0/slices/16-review-bundle-phase3/SPEC.md": {
+      "home_path": 1,
+      "rig_address": 1
+    },
+    "missions/release-0.8.0/slices/17-verdict/SPEC.md": {
+      "home_path": 1
+    },
+    "missions/release-0.8.0/slices/18-cartesian-d-second-functional/SPEC.md": {
+      "home_path": 6,
+      "private_planning": 4,
+      "queue_id": 6
+    },
+    "missions/release-0.8.0/slices/18-cartesian-d-second-functional/proof/18-execute.md": {
+      "email": 1,
+      "home_path": 3,
+      "private_planning": 2,
+      "queue_id": 1
+    },
+    "missions/release-0.8.0/slices/18-cartesian-d-second-functional/proof/18-qa.md": {
+      "home_path": 2,
+      "private_planning": 2
+    },
+    "missions/release-0.8.0/slices/19-scheduler-export-records/SPEC.md": {
+      "home_path": 1,
+      "queue_id": 2
+    },
+    "missions/release-0.8.0/slices/20-projection-worker-dirs/SPEC.md": {
+      "home_path": 1,
+      "queue_id": 2
+    },
+    "missions/release-0.8.0/slices/20-projection-worker-dirs/proof/20-execute.md": {
+      "home_path": 1
+    },
+    "missions/release-0.8.0/slices/20-projection-worker-dirs/proof/20-qa.md": {
+      "home_path": 1
+    },
+    "missions/release-0.8.0/slices/21-refine-chain/SPEC.md": {
+      "home_path": 2,
+      "private_planning": 1,
+      "queue_id": 4
+    },
+    "pyproject.toml": {
+      "queue_id": 1
+    },
+    "src/eta_rxncat/engines/mace.py": {
+      "home_path": 1
+    },
+    "src/eta_rxncat/engines/pyscf_gpu_cpu/gpu.py": {
+      "queue_id": 2
+    },
+    "tests/candidate_outputs/v0.5.0/t3_cross_check.json": {
+      "home_path": 20
+    },
+    "tests/candidate_outputs/v0.6.0/t4_flexible_ethyl.xtb.json": {
+      "home_path": 1
+    },
+    "tests/candidate_outputs/v0.6.0/t4_flexible_nbutyl.xtb.json": {
+      "home_path": 1
+    },
+    "tests/candidate_outputs/v0.6.0/t4_flexible_npropyl.xtb.json": {
+      "home_path": 1
+    },
+    "tests/candidate_outputs/v0.8.0/exo_start.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/exo_start.xtb/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/hf13_01.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/hf13_02.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/hf13_03.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/hf13_04.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/hf13_05.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/hf13_06.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/hf13_07.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/hf13_08.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/hf13_09.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/hf13_10.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/hf13_11.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/hf13_12.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/hf13_13.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/kill_resume.xtb/proof.json": {
+      "home_path": 5
+    },
+    "tests/candidate_outputs/v0.8.0/kill_resume_mid_job.xtb/proof.json": {
+      "home_path": 5
+    },
+    "tests/candidate_outputs/v0.8.0/t4_pruned.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/t4_pruned.xtb/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/t4_unmapped.uma/proof.json": {
+      "home_path": 2
+    },
+    "tests/candidate_outputs/v0.8.0/t4_unmapped.xtb/proof.json": {
+      "home_path": 2
+    },
+    "tests/e2e/acceptance_record_v040.py": {
+      "queue_id": 2
+    },
+    "tests/e2e/acceptance_record_v050.py": {
+      "queue_id": 1,
+      "rig_address": 1
+    },
+    "tests/e2e/acceptance_record_v060.py": {
+      "queue_id": 2,
+      "rig_address": 2
+    },
+    "tests/e2e/data/e2e5/SOURCES.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "tests/e2e/data/reference/tj-reference-b3lyp-20261123/SOURCES.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "tests/e2e/review_v070.py": {
+      "queue_id": 1
+    },
+    "tests/e2e/test_acceptance_record_v070.py": {
+      "queue_id": 1
+    },
+    "tests/e2e/test_review_v070_helpers.py": {
+      "home_path": 1
+    },
+    "tests/fixtures/v0.5.0/t3_cross_check.json": {
+      "home_path": 20
+    },
+    "tests/fixtures/v0.6.0/t4_flexible_ethyl.xtb.json": {
+      "home_path": 1
+    },
+    "tests/fixtures/v0.6.0/t4_flexible_nbutyl.xtb.json": {
+      "home_path": 1
+    },
+    "tests/fixtures/v0.6.0/t4_flexible_npropyl.xtb.json": {
+      "home_path": 1
+    },
+    "tests/unit/engines/test_engine_keying.py": {
+      "home_path": 1
+    },
+    "tests/unit/engines/test_gpu_hessian_record.py": {
+      "queue_id": 3
+    },
+    "tests/unit/engines/test_mace.py": {
+      "home_path": 1
+    },
+    "tests/unit/mapping/data/cleanroom_nmap/PROVENANCE.md": {
+      "home_path": 1,
+      "private_planning": 1
+    },
+    "tests/unit/review/review_helpers.py": {
+      "home_path": 1
+    },
+    "tests/unit/test_references.py": {
+      "queue_id": 2
+    }
+  },
+  "raises": [
+    {
+      "date": "2026-12-01",
+      "increase": {
+        "home_path": 33
+      },
+      "reason": "fix 2: new home_path shapes"
+    },
+    {
+      "date": "2026-12-01",
+      "increase": {
+        "email": 1,
+        "home_path": 709,
+        "private_planning": 55,
+        "queue_id": 77,
+        "rig_address": 2
+      },
+      "reason": "v0.8.0 slices 01-14, 18-20 committed before the scrub gate (resume merge, TJ 12-01); one email is TJ's kept author address in a slice 18 proof"
+    }
+  ],
+  "totals": {
+    "email": 1,
+    "home_path": 1393,
+    "private_planning": 198,
+    "queue_id": 373,
+    "rig_address": 35
+  },
+  "version": 1
+}

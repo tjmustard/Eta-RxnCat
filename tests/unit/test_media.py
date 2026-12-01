@@ -3,6 +3,11 @@
 Stdlib only (no Pillow), pure filesystem, no git. TJ: "Make all image files names the exact size
 of the image inside 128 for 128px. Make multiple sizes of the logo and banner. Only imbed the next
 size up for the documents."
+
+Banner families (TJ, 11-30: "Save both to the repo (media) but use the first for the github
+readme"): ``banner`` (the v0.1.0 banner), ``banner-flagship`` (the README banner) and
+``banner-minimal`` (kept for later). TJ's original JPEGs are kept byte for byte under
+``media/masters/`` as size-named ``banner-<family>-<W>x<H>.jpg``; masters are never embedded.
 """
 
 import re
@@ -27,11 +32,22 @@ EXPECTED_MEDIA = {
     "banner/banner-1280x716.webp",
     "banner/banner-1920x1073.webp",
     "banner/banner-2576x1439.webp",
+    *(
+        f"banner/{family}/banner-{family}-{size}.webp"
+        for family in ("flagship", "minimal")
+        for size in ("640x358", "1024x572", "1280x715", "1920x1072", "2752x1536")
+    ),
+    "masters/banner-flagship-2752x1536.jpg",
+    "masters/banner-minimal-2752x1536.jpg",
 }
 STARTER_COPY = "docs/prd/v0.1.0/Eta-RxnCat-v0.1.0"
+MASTERS = "masters"
+"""``media/`` subfolder of original JPEG masters: size-named, never embedded."""
 
 _SQUARE = re.compile(r"(icon)-([1-9][0-9]*)\.webp")
-_BANNER = re.compile(r"(banner)-([1-9][0-9]*)x([1-9][0-9]*)\.webp")
+_BANNER = re.compile(r"(banner(?:-[a-z]+)?)-([1-9][0-9]*)x([1-9][0-9]*)\.webp")
+_MASTER = re.compile(r"(banner(?:-[a-z]+)?)-([1-9][0-9]*)x([1-9][0-9]*)\.jpg")
+_JPEG_SOF = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
 _IMG = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
 _MD_IMG = re.compile(r"!\[[^\]]*\]\(\s*(?:\./)?(media/[^)\s]+)")
 
@@ -62,6 +78,45 @@ def webp_size(path: Path) -> tuple[int, int]:
         height = struct.unpack("<H", data[28:30])[0] & 0x3FFF
         return width, height
     raise ValueError(f"{path}: unsupported WebP chunk {chunk!r}")
+
+
+def jpeg_size(path: Path) -> tuple[int, int]:
+    """Return ``(width, height)`` from a JPEG file's first SOF segment.
+
+    Raises:
+        ValueError: If the file is not a JPEG or has no SOF segment.
+    """
+    data = path.read_bytes()
+    if data[:2] != b"\xff\xd8":
+        raise ValueError(f"{path}: not a JPEG file")
+    pos = 2
+    while pos + 4 <= len(data):
+        if data[pos] != 0xFF:
+            raise ValueError(f"{path}: bad JPEG marker at byte {pos}")
+        marker = data[pos + 1]
+        if marker == 0xFF:
+            pos += 1
+            continue
+        length = struct.unpack(">H", data[pos + 2 : pos + 4])[0]
+        if marker in _JPEG_SOF:
+            if pos + 9 > len(data):
+                break
+            height, width = struct.unpack(">HH", data[pos + 5 : pos + 9])
+            return width, height
+        pos += 2 + length
+    raise ValueError(f"{path}: no JPEG SOF segment")
+
+
+def parse_master_name(name: str) -> tuple[str, int, int]:
+    """Return ``(family, width, height)`` from a master's name, ``banner-<family>-<W>x<H>.jpg``.
+
+    Raises:
+        ValueError: If the name does not match.
+    """
+    master = _MASTER.fullmatch(name)
+    if master:
+        return master.group(1), int(master.group(2)), int(master.group(3))
+    raise ValueError(f"{name!r} is not a size-named master (banner-<family>-<W>x<H>.jpg)")
 
 
 def parse_media_name(name: str) -> tuple[str, int, int]:
@@ -162,9 +217,14 @@ def naming_violations(root: Path) -> list[str]:
     problems = []
     for path in media_files(root):
         rel = path.relative_to(root).as_posix()
+        is_master = path.parent == root / "media" / MASTERS
         try:
-            _, w, h = parse_media_name(path.name)
-            actual = webp_size(path)
+            if is_master:
+                _, w, h = parse_master_name(path.name)
+                actual = jpeg_size(path)
+            else:
+                _, w, h = parse_media_name(path.name)
+                actual = webp_size(path)
         except ValueError as exc:
             problems.append(f"{rel}: {exc}")
             continue
@@ -207,8 +267,8 @@ def embed_violations(root: Path, docs: Iterable[Path]) -> list[str]:
 # ---- the real repository ----
 
 
-def test_media_set_is_exactly_the_ten_files() -> None:
-    """media/ holds exactly the ten size-named WebP files, at any depth."""
+def test_media_set_is_exactly_the_expected_files() -> None:
+    """media/ holds exactly the size-named WebP files and the two JPEG masters, at any depth."""
     assert {p.relative_to(REPO / "media").as_posix() for p in media_files(REPO)} == EXPECTED_MEDIA
 
 
@@ -223,11 +283,11 @@ def test_every_embed_uses_the_next_size_up() -> None:
 
 
 def test_readme_embeds_exactly_icon_256_and_banner_1024() -> None:
-    """The README embeds icon-256 (shown at 200 px) and banner-1024x573 (shown at 100%)."""
+    """The README embeds icon-256 (200 px) and the flagship banner-1024x572 (100%)."""
     embeds = find_embeds((REPO / "README.md").read_text(encoding="utf-8"))
     assert embeds == [
         ("media/icons/web/icon-256.webp", 200, 200),
-        ("media/banner/banner-1024x573.webp", README_COLUMN_PX, None),
+        ("media/banner/flagship/banner-flagship-1024x572.webp", README_COLUMN_PX, None),
     ]
 
 
@@ -442,3 +502,51 @@ def test_parse_media_name_rejects(name: str) -> None:
     """Unsized or foreign names raise ValueError."""
     with pytest.raises(ValueError):
         parse_media_name(name)
+
+
+def jpeg(width: int, height: int) -> bytes:
+    """Return a minimal JPEG header: SOI, an APP0 segment, then SOF0 for ``width`` x ``height``."""
+    app0 = b"\xff\xe0" + struct.pack(">H", 16) + b"JFIF\x00" + b"\x01\x01\x00" + b"\x00" * 6
+    sof0 = b"\xff\xc0" + struct.pack(">HBHHB", 11, 8, height, width, 1) + b"\x01\x11\x00"
+    return b"\xff\xd8" + app0 + sof0
+
+
+def test_jpeg_size_reads_sof() -> None:
+    """jpeg_size skips earlier segments and reads the SOF width and height."""
+    path = Path(REPO / "media" / MASTERS / "banner-flagship-2752x1536.jpg")
+    assert jpeg_size(path) == (2752, 1536)
+
+
+def test_jpeg_size_synthetic_and_rejects(tmp_path: Path) -> None:
+    """A synthetic header parses; a non-JPEG raises ValueError."""
+    good = tmp_path / "a.jpg"
+    good.write_bytes(jpeg(300, 17))
+    assert jpeg_size(good) == (300, 17)
+    bad = tmp_path / "b.jpg"
+    bad.write_bytes(b"\x89PNG" + b"\x00" * 40)
+    with pytest.raises(ValueError):
+        jpeg_size(bad)
+
+
+def test_banner_families_parse() -> None:
+    """``banner``, ``banner-flagship`` and ``banner-minimal`` are separate families."""
+    assert parse_media_name("banner-1024x573.webp") == ("banner", 1024, 573)
+    assert parse_media_name("banner-flagship-1024x572.webp") == ("banner-flagship", 1024, 572)
+    assert parse_media_name("banner-minimal-640x358.webp") == ("banner-minimal", 640, 358)
+
+
+def test_masters_checked_and_never_embedded(tmp_path: Path) -> None:
+    """A master named for the wrong size fails; a master is not an embeddable file."""
+    root = make_repo(
+        tmp_path,
+        {
+            "masters/banner-flagship-2752x1536.jpg": jpeg(2752, 1536),
+            "masters/banner-minimal-2752x1536.jpg": jpeg(2752, 1535),
+        },
+        img("masters/banner-flagship-2752x1536.jpg", "100%"),
+    )
+    assert naming_violations(root) == [
+        "media/masters/banner-minimal-2752x1536.jpg: named 2752x1536 but the header says 2752x1535"
+    ]
+    problems = embed_violations(root, scanned_docs(root))
+    assert len(problems) == 1 and "not a size-named media file" in problems[0]

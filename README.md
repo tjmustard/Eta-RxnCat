@@ -4,7 +4,7 @@
     <h3><em>Priority-gated reaction-graph workflows for homogeneous catalysis, built on a permissively licensed core.</em></h3>
 </div>
 
-<p align="center"><img src="./media/banner/banner-1024x573.webp" alt="Eta-RxnCat banner" width="100%"/></p>
+<p align="center"><img src="./media/banner/flagship/banner-flagship-1024x572.webp" alt="Eta-RxnCat banner" width="100%"/></p>
 
 <p align="center">
     <strong>Eta-RxnCat is a computational-chemistry library for mapping organometallic and organocatalytic reaction mechanisms. A reaction is written once as a graph of states and transition states, every molecule carries an explicit charge and spin multiplicity, and each computational stage is cached on its own so a run can resume and extend. It covers the path from a reaction graph to a selectivity answer:</strong>
@@ -457,6 +457,44 @@ behind the `gpu` marker and are skipped by default, as are the end-to-end fixtur
 `tests/e2e/` (`e2e` marker). Contributor and agent rules are in
 `AGENTS.md`.
 
+### Publishing and the scrub gate
+
+This repository is public. `tools/publish_scrub.py` refuses new private material in tracked
+files:
+
+- **Ratcheted:** home-directory paths, agent seat addresses, queue item ids, private planning
+  paths and email addresses (reserved, placeholder and GitHub noreply addresses are allowed; commit
+  author metadata is not read). A file may not hold more matches than
+  `tools/publish_scrub_baseline.json` records for it, so material already public stays and new
+  material is refused.
+- **Always refused:** secret-shaped tokens and private keys, PDF files, and files or folders named
+  after nMap or Eta_Scripts (the listed clean-room test vectors excepted; mentions in text are
+  allowed).
+
+The report names the file, the category and a count, never the matched text.
+
+The lore graph (`lore_hypergraph.yml`) records who approved each decision, so there, and only
+there, your configured `git config user.email` is allowed as the value of a `by` or
+`approved_by` key. With no email configured nothing is allowed. CI configures none, so its test
+run accepts that one file's email findings: the local gate and the pre-push check cover them.
+
+```bash
+python3 tools/publish_scrub.py                              # check the tracked files
+python3 tools/publish_scrub.py --range origin/main..HEAD    # check each commit of a range
+python3 tools/publish_scrub.py export SOURCE DESTINATION    # write a scrubbed copy
+python3 tools/publish_scrub.py baseline --write             # lower the ratchet after a cleanup
+bash tools/install_publish_hook.sh                          # opt in: check every push
+```
+
+`baseline --write` refuses a higher total unless `--allow-raise "<reason>"` records why. A
+baseline that raises any file's count without a new recorded reason, however it was edited, fails
+the check, the range check and the pre-push check. The installer keeps the existing pre-push
+hook, runs it first and then the gate.
+
+**Limits:** commit and tag messages are not scanned; `baseline --write` itself refuses only a
+higher total (a count moved between files is written, then fails the checks until
+`--allow-raise` records why).
+
 ## 🧭 Roadmap
 
 ### Built
@@ -481,15 +519,21 @@ The full plan is `PRDs/Eta-RxnCat_Living_Master_Plan.md`.
 
 - **v0.8.0**: the catalytic-cycle orchestrator and the energetic span model: a priority-ordered scheduler with crash recovery and incremental stages, refinement from xTB or ML potentials to DFT (including DFT transition-state refinement), the energetic span model (TOF, TDI, TDTS), geomeTRIC moved into its own process, and a read-only reaction-network view on the review page.
 - **v0.9.0**: covalent topology audit, CSV/JSON summary reports and the five-tier human-fixture E2E harness.
-- **v0.10.x**: catalyst-family case studies, one point release per family, each with a tutorial, an E2E that runs the tutorial, and a review page:
-  - **v0.10.1**: organocatalysis, plus the case-study harness and the literature-value policy;
-  - **v0.10.2**: NHC;
-  - **v0.10.3**: Ru;
-  - **v0.10.4**: Pd, where charged-species support lands;
-  - **v0.10.5**: Rh/Ir;
-  - **v0.10.6**: Ni (stretch).
+- **v0.10.x**: catalyst-family case studies, one point release per family, each with a tutorial, an E2E that runs the tutorial, and a review page. Each family's case is chosen at planning from these published studies:
+  - **v0.10.1**: organocatalysis, plus the case-study harness and the literature-value policy: Wang, J. et al. *Nat. Commun.* **2020**, *11*, 5527, DOI: [`10.1038/s41467-020-19294-8`](https://doi.org/10.1038/s41467-020-19294-8); Falcone, B. N.; Grayson, M. N. *Org. Biomol. Chem.* **2021**, *19*, 3656–3664, DOI: [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a);
+  - **v0.10.2**: NHC: Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. *J. Org. Chem.* **2020**, *85*, 8437–8446, DOI: [`10.1021/acs.joc.0c00769`](https://doi.org/10.1021/acs.joc.0c00769); Yu, Y. et al. *J. Phys. Chem. A* **2025**, *129*, 10507–10515, DOI: [`10.1021/acs.jpca.5c06433`](https://doi.org/10.1021/acs.jpca.5c06433);
+  - **v0.10.3**: Ru: Peschek, N.; Wannowius, K.-J.; Plenio, H. *ACS Catal.* **2019**, *9*, 951–959, DOI: [`10.1021/acscatal.8b03445`](https://doi.org/10.1021/acscatal.8b03445); Martínez, J. P.; Trzaskowski, B. *J. Phys. Chem. A* **2022**, *126*, 720–732, DOI: [`10.1021/acs.jpca.1c09336`](https://doi.org/10.1021/acs.jpca.1c09336);
+  - **v0.10.4**: Pd, where charged-species support lands: Melvin, P. R. et al. *Organometallics* **2017**, *36*, 3664–3675, DOI: [`10.1021/acs.organomet.7b00642`](https://doi.org/10.1021/acs.organomet.7b00642); and, as a reference only, with no data taken from it, Kim, S.-T.; Kim, S.; Baik, M.-H. *Chem. Sci.* **2020**, *11*, 1017–1025, DOI: [`10.1039/c9sc03095f`](https://doi.org/10.1039/c9sc03095f);
+  - **v0.10.5**: Rh/Ir: Faiges, J. et al. *Organometallics* **2021**, *40*, 3424–3435, DOI: [`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450); Borràs, C. et al. *Organometallics* **2015**, *34*, 5321–5334, DOI: [`10.1021/acs.organomet.5b00790`](https://doi.org/10.1021/acs.organomet.5b00790);
+  - **v0.10.6**: Ni (stretch): Singh, S.; Sunoj, R. B. *J. Phys. Chem. A* **2019**, *123*, 6701–6710, DOI: [`10.1021/acs.jpca.9b04284`](https://doi.org/10.1021/acs.jpca.9b04284); Zhang, C.-S. et al. *Chem. Sci.* **2022**, *13*, 3728–3739, DOI: [`10.1039/d1sc05605k`](https://doi.org/10.1039/d1sc05605k).
 - **v1.0.0**: the production command line (`run`, `validate`, `enumerate`, `hardware-check`, `cache-status`), a unified engine registry and API documentation.
-- **v1.1.0+**: an interactive GUI: a 3D builder for picking the keep, delete and alignment atoms, and an interactive viewer for reaction networks, Boltzmann distributions and imaginary modes.
+- **v1.1.x**: an interactive GUI: a 3D builder for picking the keep, delete and alignment atoms, and an interactive viewer for reaction networks, Boltzmann distributions and imaginary modes.
+- **v1.2.x–v1.6.x**: the HTE/C module (high-throughput experimentation and computation): automated reaction discovery and priority-gated catalyst and substrate library screening, built on the conserved-core mapper, the engines and the v0.8.0 energetic span code. One minor version per stage:
+  - **v1.2.x**: a `SuccessCriteria` schema that turns experimental targets (TOF, ee, dr) into energy cut-offs through the Eyring and Curtin–Hammett relations; energetic span priority nodes (TDI, TDTS, SDTS; Kozuch, S.; Shaik, S. *Acc. Chem. Res.* **2011**, *44*, 101–110, DOI: [`10.1021/ar1000956`](https://doi.org/10.1021/ar1000956)); a deduplicating reaction-graph store;
+  - **v1.3.x**: a reaction-chemistry classifier, then transition-state guesses routed by chemistry: generative models for organic steps, GoFlow (Galustian, L. et al. *Digital Discovery* **2025**, *4*, 3492–3501, DOI: [`10.1039/d5dd00283d`](https://doi.org/10.1039/d5dd00283d)) and React-OT (Duan, C. et al. *Nat. Mach. Intell.* **2025**, *7*, 615–626, DOI: [`10.1038/s42256-025-01010-0`](https://doi.org/10.1038/s42256-025-01010-0)); and, for transition-metal and organocatalytic steps, the freezing string method (Behn, A. et al. *J. Chem. Phys.* **2011**, *135*, 224108, DOI: [`10.1063/1.3664901`](https://doi.org/10.1063/1.3664901)) and CI-NEB (Henkelman, G.; Uberuaga, B. P.; Jónsson, H. *J. Chem. Phys.* **2000**, *113*, 9901–9904, DOI: [`10.1063/1.1329672`](https://doi.org/10.1063/1.1329672)) on ML potentials, seeded from the conserved core; all behind separate-process adapters;
+  - **v1.4.x**: transition-state confirmation with the Sella saddle-point optimiser (Hermes, E. D. et al. *J. Chem. Theory Comput.* **2022**, *18*, 6974–6988, DOI: [`10.1021/acs.jctc.2c00395`](https://doi.org/10.1021/acs.jctc.2c00395)), active-vector mode validation, eigenmode nudging and bidirectional IRC (Fukui, K. *J. Phys. Chem.* **1970**, *74*, 4161–4163, DOI: [`10.1021/j100717a029`](https://doi.org/10.1021/j100717a029); Gonzalez, C.; Schlegel, H. B. *J. Chem. Phys.* **1989**, *90*, 2154–2161, DOI: [`10.1063/1.456010`](https://doi.org/10.1063/1.456010)), closed into a loop that builds the multi-step reaction graph;
+  - **v1.5.x**: library grafting onto the priority-node geometries, a fail-fast screening scheduler with VRAM-aware batching, and DFT promotion of the top candidates;
+  - **v1.6.x**: end-to-end benchmarks, one for organocatalysis and one for transition-metal catalysis.
 
 Point releases (`v0.x.y`) are cut when hardware quirks or edge cases need a patch before the next milestone.
 
