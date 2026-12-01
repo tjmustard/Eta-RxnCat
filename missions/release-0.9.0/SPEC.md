@@ -243,6 +243,7 @@ What stays open, and where it is caught:
 | T9 | Tier 5 transcription | Dual, pinned (H-2) | v0.5.0 HF-1 precedent. |
 | T10 | Slices | 7: six offline + one heavy (06) | M-5 split; one audit pass each. |
 | T11 | Ranking key (replan of slice 03, lead ruling A, 12-01) | `ddG_dagger_kcal_mol` descending, then `candidate_id`; the second key (the major pathway's `dG_dagger_kcal_mol`) is dropped | `SchedulerRun.selectivity.per_pathway` holds `PathwaySelectivity` (`core/selectivity_models.py:316`: `G_pathway_hartree`, `n_members`, `n_excluded`, `fraction`), with no ΔG‡; ΔG‡ exists only in the review export, which reads the store (`review/export.py:651`), and deriving it needs a reference energy R9 forbids. TJ's Q-C6 A asked only for a declared key. Seed change: slice 03 Intent "Ranking" bullet and requirement 4. |
+| T12 | Conformer data source (replan of slice 04, lead ruling A, 12-01) | Record at the source: new `SchedulerRun.species_conformers` (Contracts), digest-neutral and outside `result_projection`; slice 04's export reads it | The runner's `ConformerEnsemble` was discarded after `run_species` (`SchedulerRun`/`SpeciesUnitRecord` hold no G or weight), so the view had no source. Re-deriving in the exporter (B) would duplicate the runner without its inputs and could disagree with the run; narrowing the view (C) would cut US-007. Records written before the change read as "weights not recorded". Seed change: slice 04 Intent, touches, requirements, proof. |
 
 ### Requirements
 
@@ -449,10 +450,30 @@ What stays open, and where it is caught:
   - `topology.csv`: `plan_sha256, node_id, template_id, component_index, level_id, stage_kind,
     member_index, check, role, intact_bool, n_changes, change_kinds, disposition, reason_code`.
   - `candidates.csv`: `rank, plan_sha256, candidate_id, ranking_value_kcal_mol, status`.
+- **`SchedulerRun.species_conformers`** (T12; `core/run_plan_models.py`, slice 04):
+  `list[SpeciesConformerRecord]`, default empty, **omitted when empty** (added to
+  `_omit_empty_review_lists`), **outside `result_projection`**, sorted by `(node_id, template_id,
+  component_index, level_id)`. One record per `SpeciesUnitRecord` (same key), written by the scheduler
+  where it appends that unit (`orchestrator/scheduler.py:744`) from the `SpeciesResult` that
+  `run_species` already returns (`ensemble`, `dropped`); no re-derivation anywhere.
+  - **`SpeciesConformerRecord`**: `node_id`, `template_id`, `component_index`, `level_id`,
+    `temperature_k` (the ensemble's), `ensemble_gibbs_hartree`, `lowest_index`, `members`
+    (list[`ConformerMemberRecord`], in ensemble order), `dropped` (list[`DroppedConformerRecord`],
+    sorted by `source_id`).
+  - **`ConformerMemberRecord`** (kept conformers): `member_index` (index in the ensemble),
+    `source_ids` (sorted), `g_hartree`, `g_rel_kcal_mol` (vs the ensemble's lowest member, ×
+    627.5094740631), `degeneracy` (1 | 2), `boltzmann_weight`.
+  - **`DroppedConformerRecord`**: `source_id`, `reason_code` (the runner's code verbatim:
+    `energy_window`, `duplicate_after_push`, `mirror_partner`, `not_a_minimum`, `optimizer_stall`,
+    `topology_changed:<kind>`, …). "Superseded by push" stays on `SpeciesUnitRecord.frequency_dispositions`.
 - **RunData additions** (optional): `topology: list[TopologyEntry]` (record fields, atoms named
-  symbol+index), `conformers: list[ConformerSet]` (`species_id`, members: `member_index`,
-  `g_rel_kcal_mol`, `boltzmann_weight`, `disposition`). The mode table reads `FrequencyCompleted`
-  (no new field).
+  symbol+index), `conformers: list[ConformerSet]` (`species_id`, `level_id`, `temperature_k`,
+  `weights_recorded_bool`, members: `member_index`, `g_rel_kcal_mol`, `boltzmann_weight`,
+  `disposition` (`kept` or the dropped `reason_code`)). Filled only from
+  `SchedulerRun.species_conformers`; a record without it (v0.8.0 and earlier) gives
+  `weights_recorded_bool: false` and members from the frequency dispositions with
+  `g_rel_kcal_mol`/`boltzmann_weight` null, shown as "weights not recorded", never an error. The mode
+  table reads `FrequencyCompleted` (no new field).
 - **`TierCase`** (`tests/e2e/five_tier.py`): `tier`, `plan_paths` (per engine), `engines`,
   `assertions` (list of `TierAssertion`: `id`, `target`, `op`, `bound`, `unit`, `engine_scope`
   (`all|uma`), `kind` (`physics|wiring`), `source`).

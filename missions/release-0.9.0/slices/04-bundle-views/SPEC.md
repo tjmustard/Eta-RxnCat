@@ -10,10 +10,10 @@ intent: "Add optional topology and conformer sections to RunData v1 and render t
 depends_on: [OPR.0.9.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: blocked
 node_id: eta_rxncat_review
 parent: null
-hacf_touches: [src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/bundle.py, "src/eta_rxncat/review/templates/**", "tests/unit/**", spec/compiled/architecture.yml]
+hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/bundle.py, "src/eta_rxncat/review/templates/**", "tests/unit/**", spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest], [python3, tools/publish_scrub.py]]
 lore_refs: []
 hacf_legacy_source: null
@@ -33,12 +33,29 @@ Context the builder needs:
 - **RunData (R11, ADR-0049):** optional `topology: list[TopologyEntry]` and `conformers:
   list[ConformerSet]` per mission §5 Contracts; `SCHEMA_VERSION` stays 1 (`review/run_data.py:44`);
   `read_run_data` (`:953`, lenient via `_lenient_model` `:933`) reads committed v0.7.0 and v0.8.0
-  documents unchanged (tests on real committed documents). Export fills them from
-  `SchedulerRun.topology_audits` and the species ensembles in `review/export.py`.
+  documents unchanged (tests on real committed documents). Export fills `topology` from
+  `SchedulerRun.topology_audits` and `conformers` **only** from the new
+  `SchedulerRun.species_conformers` (below); the exporter never re-derives thermochemistry.
+- **Record at the source (replan, mission T12, lead ruling A):** add `SchedulerRun.species_conformers`
+  with `SpeciesConformerRecord`, `ConformerMemberRecord` and `DroppedConformerRecord` exactly as mission
+  §5 Contracts names them, in `core/run_plan_models.py`. The scheduler writes one record per
+  `SpeciesUnitRecord`, where it appends that unit (`orchestrator/scheduler.py:744`), from the
+  `SpeciesResult` `run_species` already returns (`ensemble`: records, `boltzmann_weights`,
+  `lowest_index`, `ensemble_gibbs_hartree`, `temperature_k`; `dropped`: `(source_id, reason)`).
+  `orchestrator/species.py` needs no change. Digest and projection neutrality (mission R29, C-1): add
+  the field to `_omit_empty_review_lists` (`core/run_plan_models.py:867-872`); it stays out of
+  `result_projection` (`orchestrator/scheduler.py:156-161`, an allowlist). Tests: every pinned e2e8
+  `plan_sha256` unchanged (slice 01's pin test stays green); a fake-engine run's `result_projection` is
+  byte-equal with and without the new field; a record without the field round-trips byte-equal; the
+  recorded weights equal the runner's `ConformerEnsemble.boltzmann_weights` for the same run.
 - **Topology view:** per structure, changed bonds named by symbol+index with kind and distances;
   allowed changes marked; intact structures summarised in one line each.
-- **Conformer view:** per species, members with `g_rel_kcal_mol`, `boltzmann_weight`, disposition
-  (incl. `topology_changed:*` drops). Any ΔG shown cites Grimme 2012 on the page.
+- **Conformer view:** per species and level, members with `g_rel_kcal_mol`, `boltzmann_weight` and
+  disposition (`kept`, or the dropped `reason_code` incl. `topology_changed:*`), at the recorded
+  `temperature_k`. These are quasi-RRHO free energies: the page cites Grimme 2012, DOI
+  10.1002/chem.201200497, wherever g_rel or weights appear. A record written before this change
+  (the v0.8.0 fixtures) has no `species_conformers`: the view shows "weights not recorded" for it,
+  never an error, and the RunData section sets `weights_recorded_bool: false`.
 - **Frequency mode table (Q-R2 C, H-5):** columns index, frequency (cm⁻¹), imaginary yes/no, and a
   link to the existing v0.7.0 mode animation (`review/assets/eta-view.js:495`); built from
   `FrequencyCompleted.frequencies_cm1` (`review/run_data.py:402`, `FrequencyEntry` alias `:427`); for
@@ -80,8 +97,10 @@ Context the builder needs:
 
 ## 1. The Confidence Mandate
 
-**Score: 9/10.** The data the tables need already exists in RunData or the records; the views are
-Python-rendered like the existing tables. Residual: export budget on the largest bundle (measured).
+**Score: 9/10.** Topology and mode data already exist in the records. The conformer data is
+recorded at its source (mission T12) from a `ConformerEnsemble` the runner already builds, using slice
+01's omit-when-empty pattern. The views are Python-rendered like the existing tables. Residual: export
+budget on the largest bundle (measured).
 
 ## Mini-requirements
 
@@ -90,11 +109,15 @@ Python-rendered like the existing tables. Residual: export budget on the largest
    member per species and chosen TSs; no plot.
 3. CSP string unchanged; no new JS; render check 0 violations.
 4. Export stays within budget on the largest committed record.
+5. `SchedulerRun.species_conformers` recorded by the scheduler from the runner's ensemble; omitted
+   when empty; outside `result_projection`; pinned plan digests and fake-run projections unchanged;
+   recorded weights equal the runner's; a pre-change record shows "weights not recorded".
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; RunData models + reader compatibility tests.
-- [ ] Export fill from records.
+- [ ] Index; `species_conformers` models + scheduler write + neutrality tests (requirement 5).
+- [ ] RunData models + reader compatibility tests.
+- [ ] Export fill from records (conformers only from `species_conformers`).
 - [ ] Three views + render check.
 - [ ] Budget check; required checks; commit; updater once.
 
@@ -103,6 +126,8 @@ Python-rendered like the existing tables. Residual: export budget on the largest
 - **DO NOT** plot a spectrum or stick plot, or show intensities.
 - **DO NOT** change the CSP or add JS or a charting library.
 - **DO NOT** bump RunData's schema version.
+- **DO NOT** re-derive thermochemistry or weights in the exporter (mission T12, option B rejected).
+- **DO NOT** change `orchestrator/species.py`'s results, any plan digest or any `result_projection`.
 
 ## Proof contract
 
@@ -110,6 +135,8 @@ Python-rendered like the existing tables. Residual: export budget on the largest
 - [ ] Rendered table excerpts from a fake-engine bundle (requirement 2).
 - [ ] CSP diff (none) and render check output (requirement 3).
 - [ ] Budget measurement (requirement 4).
+- [ ] Neutrality and fidelity tests for `species_conformers`, plus the "weights not recorded"
+      rendering of a v0.8.0 fixture (requirement 5).
 
 ## Source material
 
