@@ -6,10 +6,19 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+All four are builder evidence in `proof/21-execute.md`, awaiting audit.
+
+- Inverted 3a test and single-point-after-`ts_refine` term test: "Requirements 1-3".
+- Species chain test with 0 new opt rows: "Requirements 1-3".
+- Unchanged-shape key and projection comparison, slice 09's tests unedited: "Requirement 4".
+- All-hit counts and required checks exit 0: "Requirements 1-3" (reruns) and "Requirement 5".
 
 ## Artifacts
 
+- proof/21-execute.md - guard CLEAR: builder evidence only: full pytest 3820 passed with TMPDIR and ETA_RXNCAT_XTB set; ruff, format oracle, mypy exit 0; unchanged plan shapes digest-equal to Start
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+- A conformer that stalled during a `reoptimize` wrote no row, so a following species
+  `single_point` replay retries it (as a replay of the opt level does). Not tested; in the
+  mission `NOTES.md`.
