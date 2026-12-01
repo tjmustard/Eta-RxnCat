@@ -457,6 +457,33 @@ behind the `gpu` marker and are skipped by default, as are the end-to-end fixtur
 `tests/e2e/` (`e2e` marker). Contributor and agent rules are in
 `AGENTS.md`.
 
+### Publishing and the scrub gate
+
+This repository is public. `tools/publish_scrub.py` refuses new private material in tracked
+files:
+
+- **Ratcheted:** home-directory paths, agent seat addresses, queue item ids, private planning
+  paths and email addresses (reserved, placeholder and GitHub noreply addresses are allowed; commit
+  author metadata is not read). A file may not hold more matches than
+  `tools/publish_scrub_baseline.json` records for it, so material already public stays and new
+  material is refused.
+- **Always refused:** secret-shaped tokens and private keys, PDF files, and files or folders named
+  after nMap or Eta_Scripts (the listed clean-room test vectors excepted; mentions in text are
+  allowed).
+
+The report names the file, the category and a count, never the matched text.
+
+```bash
+python3 tools/publish_scrub.py                              # check the tracked files
+python3 tools/publish_scrub.py --range origin/main..HEAD    # check each commit of a range
+python3 tools/publish_scrub.py export SOURCE DESTINATION    # write a scrubbed copy
+python3 tools/publish_scrub.py baseline --write             # lower the ratchet after a cleanup
+bash tools/install_publish_hook.sh                          # opt in: check every push
+```
+
+`baseline --write` refuses a higher total unless `--allow-raise "<reason>"` records why. The
+installer keeps the existing pre-push hook, runs it first and then the gate.
+
 ## 🧭 Roadmap
 
 ### Built
