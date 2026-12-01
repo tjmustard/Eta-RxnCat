@@ -1,4 +1,4 @@
-"""The ``eta-rxncat`` command line: ``hardware-check``, ``validate``, ``review-bundle``, ``run``.
+"""The ``eta-rxncat`` command line: hardware-check, validate, review-bundle, run, summary.
 
 Exit codes:
 
@@ -10,6 +10,7 @@ hardware-check --smoke  pass       fail                                         
 validate <path>         valid      invalid / unreadable / unsupported extension   usage  —
 review-bundle           written    record, store or output directory refused      usage  —
 run <plan>              completed  plan, store or engine refused                  usage  —
+summary <run>...        written    run, plan or pairing refused                   usage  —
 ======================  =========  =============================================  =====  =======
 
 Every ``validate`` failure is one ``error: <message>`` line on stderr, with no traceback; every
@@ -18,6 +19,9 @@ codes only, never a message or an input value: ``error: <code>``, and for an inv
 ``<location>: <type>`` line per error after ``error: invalid_plan``. The codes include
 ``engine_error:<Type>`` and ``optimizer_error:<Type>`` for an error the engine or optimizer
 raised; no record is written then, and the store keeps every completed row, so a rerun resumes.
+A ``summary`` failure is also one code: ``unmatched_run:<sha>``, ``unmatched_plan:<sha>``,
+``duplicate_plan:<sha>``, ``duplicate_run:<sha>``, ``invalid_run_or_plan``, a plan binding code,
+or the name of the error that stopped it; nothing is written for a refused pairing.
 A run that completes exits 0 even when nodes were pruned, failed or stopped: that is the run's
 record.
 """
@@ -66,6 +70,21 @@ def _build_parser() -> argparse.ArgumentParser:
         help="directory for scheduler_run.json and run_data.json (default: scheduler_run.json "
         "beside the store)",
     )
+    summary = commands.add_parser(
+        "summary",
+        help="write summary.json and fixed-column CSVs from scheduler_run.json files and plans",
+    )
+    summary.add_argument(
+        "runs", type=Path, nargs="+", metavar="RUN_JSON", help="scheduler_run.json"
+    )
+    summary.add_argument(
+        "--plan",
+        type=Path,
+        action="append",
+        required=True,
+        help="the plan of a run (repeat once per plan); paired by the plan's recomputed digest",
+    )
+    summary.add_argument("--out", type=Path, required=True, help="output directory (created)")
     return parser
 
 
@@ -174,6 +193,32 @@ def _run(
     return 0
 
 
+def _summary(run_paths: list[Path], plan_paths: list[Path], out: Path) -> int:
+    """Write the summary of the runs (0), or print one code (1); never reads a store."""
+    from pydantic import ValidationError
+
+    from eta_rxncat.orchestrator.reporting import (
+        SummaryError,
+        load_pairs,
+        summarize,
+        write_summary,
+    )
+    from eta_rxncat.orchestrator.run_plan import PlanBindingError
+
+    try:
+        write_summary(summarize(load_pairs(run_paths, plan_paths)), out)
+    except SummaryError as exc:
+        return _fail(exc.code)
+    except PlanBindingError as exc:
+        return _fail(exc.code)
+    except ValidationError:
+        return _fail("invalid_run_or_plan")
+    except (OSError, ValueError) as exc:
+        return _fail(type(exc).__name__)
+    print(f"OK {out}")
+    return 0
+
+
 def _fail(code: str) -> int:
     print(f"error: {code}", file=sys.stderr)
     return 1
@@ -199,4 +244,6 @@ def main(
         return _review_bundle(args.record, args.store, args.out)
     if args.command == "run":
         return _run(args.plan, args.store, args.out, _engine_factory)
+    if args.command == "summary":
+        return _summary(args.runs, args.plan, args.out)
     return _validate(args.path)
