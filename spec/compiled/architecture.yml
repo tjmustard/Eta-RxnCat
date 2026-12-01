@@ -1101,3 +1101,54 @@ nodes:
     reviewed_at: '2026-12-01T20:12:22+00:00'
     reviewed_by: audit:OPR.0.8.0.16
     summary: reviewed; nothing patched
+- id: eta_rxncat_topology_audit
+  dimension: Module
+  status: dirty
+  files:
+  - src/eta_rxncat/orchestrator/topology_audit.py
+  description: >-
+    eta_rxncat.orchestrator.topology_audit (v0.9.0, slice 01; planned at compile):
+    audit_structure diffs the covalent graph of an optimized structure, perceived
+    with mapping.report.perceive_bonds (RDKit DetermineConnectivity, covFactor 1.3;
+    the one perceiver), against a reference graph: the declared SMILES graph for species
+    members (right after optimize and after each imaginary-mode push, before dedup
+    and the energy window) or the seed graph for TS samples (record only). Classifies
+    each change as spectator/active broken/formed (active when an atom is in the active
+    set), checks declared spectator rings, counts fragments. TopologyAudit/BondChange
+    models; minima excluded as topology_changed:<kind> under the gate policy; no TS
+    gate changes. Pure RDKit + core; no engine or store.
+  inputs: []
+  outputs: []
+  edges:
+    depends_on:
+    - eta_rxncat_core
+    - eta_rxncat_mapping
+    implements: []
+    member_of: []
+  spec_refs:
+  - OPR.0.9.0
+- id: eta_rxncat_reporting
+  dimension: Module
+  status: dirty
+  files:
+  - src/eta_rxncat/orchestrator/reporting.py
+  - tests/unit/test_reporting*.py
+  description: >-
+    eta_rxncat.orchestrator.reporting (v0.9.0, slice 03; planned at compile): summarize
+    and write_summary derive a canonical summary.json (SUMMARY_SCHEMA 1, csv_columns,
+    references, ranking_key) and fixed-column CSV tables (nodes, cycles, selectivity,
+    topology, candidates) from one or more scheduler_run.json files paired with their
+    RunPlans by recomputed plan_sha256, never from the store. Stdlib csv/json only;
+    byte-deterministic, unit-suffixed headers, NaN refused, Infinity as the SchedulerRun
+    serializer writes it; candidates ranked by ddG_dagger then the major pathway dG_dagger
+    then candidate_id. Backs the eta-rxncat summary command.
+  inputs: []
+  outputs: []
+  edges:
+    depends_on:
+    - eta_rxncat_core
+    - eta_rxncat_thermo
+    implements: []
+    member_of: []
+  spec_refs:
+  - OPR.0.9.0
