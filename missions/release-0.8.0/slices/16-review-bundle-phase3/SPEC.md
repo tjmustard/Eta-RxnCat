@@ -10,7 +10,7 @@ intent: "Bundle every v0.8.0 E2E run with the network view, generate the accepta
 depends_on: [OPR.0.8.0.12, OPR.0.8.0.14, OPR.0.8.0.15]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_review
 parent: null
 hacf_touches: ["tests/candidate_outputs/v0.8.0/review/**", tests/e2e/acceptance_record_v080.py, tests/e2e/test_acceptance_record_v080.py, tests/e2e/review_v080.py, docs/prd/v0.8.0/ACCEPTANCE_RESULT.json, spec/compiled/architecture.yml]
@@ -155,10 +155,10 @@ bundle size with 17+ runs — measured first; decimation follows the v0.7.0 rule
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index.
-- [ ] Dispositions check; build the bundle; manifest, size, scan, M12.
-- [ ] `acceptance_record_v080.py` and the record.
-- [ ] Phase 3 row body; candidates-only commit; code commit; updater once; hand the body to the lead.
+- [x] Index.
+- [x] Dispositions check; build the bundle; manifest, size, scan, M12.
+- [x] `acceptance_record_v080.py` and the record.
+- [x] Phase 3 row body; candidates-only commit; code commit; updater once; hand the body to the lead.
 
 ## 4. The Negative Space (Constraints)
 
@@ -168,10 +168,10 @@ bundle size with 17+ runs — measured first; decimation follows the v0.7.0 rule
 
 ## Proof contract
 
-- [ ] Bundle gates: manifest, size, scan, dispositions (requirement 1).
-- [ ] M12 results on the real bundle (requirement 2).
-- [ ] The record generator test, the R57 stall-count test and the record (requirement 3).
-- [ ] The Phase 3 body file (requirement 4).
+- [x] Bundle gates: manifest, size, scan, dispositions (requirement 1).
+- [x] M12 results on the real bundle (requirement 2).
+- [x] The record generator test, the R57 stall-count test and the record (requirement 3).
+- [x] The Phase 3 body file (requirement 4).
 
 ## Source material
 
