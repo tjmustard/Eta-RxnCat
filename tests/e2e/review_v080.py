@@ -212,6 +212,10 @@ def disposition_gate(
 ) -> dict[str, Any]:
     """The dispositions check of one run (slice 16): labels, levels, gaps, stalls and cycles.
 
+    Each cycle's own table row must list its ``state_keys`` in order and show its refusal. The
+    cycle ring is drawn by ``eta-view.js`` in the browser; this check does not read it, and
+    nothing else compares the ring with ``state_keys``.
+
     Returns:
         The run's non-kept items by label, its candidates' levels and gaps, and its cycles.
 
@@ -246,9 +250,13 @@ def disposition_gate(
         keys = cycle.get("state_keys")
         if keys is None:
             raise ReviewError(f"cycle {cycle['cycle_id']} has no state_keys")
-        if cycle["refused_reason"] and cycle["refused_reason"] not in page:
+        table = page.split("<h2>Catalytic cycles</h2>", 1)[1].split("</table>", 1)[0]
+        rows = [r for r in table.split("<tr>") if f"<td>{cycle['cycle_id']} (" in r]
+        if len(rows) != 1:
+            raise ReviewError(f"cycle {cycle['cycle_id']}: {len(rows)} rows in the table, not 1")
+        row = rows[0]
+        if cycle["refused_reason"] and cycle["refused_reason"] not in row:
             raise ReviewError(f"cycle {cycle['cycle_id']}: the refusal is not shown")
-        row = page.split("<h2>Catalytic cycles</h2>", 1)[1]
         at = [row.find(f"{key} ") for key in keys]
         if -1 in at or at != sorted(at):
             raise ReviewError(f"cycle {cycle['cycle_id']}: the table is not in state_keys order")
