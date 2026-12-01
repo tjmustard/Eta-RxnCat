@@ -1,0 +1,14 @@
+{
+ "age_at_start_s": 1.9,
+ "free_g": [
+  "               total        used        free      shared  buff/cache   available",
+  "Mem:              30          16           5           0           8          13",
+  "Swap:             26          13          12"
+ ],
+ "gpu_util_and_memory": "0 %, 1897 MiB",
+ "host_free_bool": true,
+ "n_engine_gpu_apps": 0,
+ "n_gpu_compute_apps_listed": 7,
+ "utc": "2026-12-01T18:29:09Z",
+ "verdict": "verdict: avail=13G gpu=0% gpu_apps=0 heavy=0 eta=0 floor=8G"
+}

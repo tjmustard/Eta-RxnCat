@@ -1,0 +1,14 @@
+{
+ "G_hartree": -310.5473992661699,
+ "G_pathway_hartree": -310.5473992661699,
+ "degeneracy": 1,
+ "exclusions_by_reason": {
+  "ts_search_failed:no_reaction_mode": 1
+ },
+ "index": 10,
+ "member_G_hartree": {
+  "10": -310.5473992661699
+ },
+ "n_members": 1,
+ "source": "perturb:8"
+}
