@@ -10,7 +10,7 @@ intent: "Set version 0.8.0, write the CHANGELOG and README in TJ's README standa
 depends_on: [OPR.0.8.0.16]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, src/eta_rxncat/__init__.py, README.md, CHANGELOG.md, tests/unit/test_identity.py, tests/unit/test_references.py, tests/e2e/acceptance_record_v080.py, docs/prd/v0.8.0/ACCEPTANCE_RESULT.json, docs/prd/v0.8.0/DISCREPANCIES.md, spec/compiled/architecture.yml]
@@ -108,10 +108,10 @@ from slice 16. Residual: TJ's Phase 3 answer, which gates the slice by construct
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; record TJ's Phase 3 answer.
-- [ ] Version bump; README; CHANGELOG; DISCREPANCIES marks.
-- [ ] Suite runs (heavy-run rule for Tier X/E2E); verdict generation.
-- [ ] Required checks; commit; updater once.
+- [x] Index; record TJ's Phase 3 answer.
+- [x] Version bump; README; CHANGELOG; DISCREPANCIES marks.
+- [x] Suite runs (heavy-run rule for Tier X/E2E); verdict generation.
+- [x] Required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -121,9 +121,9 @@ from slice 16. Residual: TJ's Phase 3 answer, which gates the slice by construct
 
 ## Proof contract
 
-- [ ] `test_identity.py` and `test_references.py` passing (requirements 1–3).
-- [ ] The CHANGELOG diff with citations (requirement 4).
-- [ ] The suite counts, skips and the generated verdict (requirement 5).
+- [x] `test_identity.py` and `test_references.py` passing (requirements 1–3).
+- [x] The CHANGELOG diff with citations (requirement 4).
+- [x] The suite counts, skips and the generated verdict (requirement 5).
 
 ## Source material
 

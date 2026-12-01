@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/17-execute.md - guard CLEAR: builder evidence only: ruff, format oracle, mypy exit 0; default pytest 3873 passed; Tier X 6 passed; E2E acceptance 0 skips; verdict generated
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
