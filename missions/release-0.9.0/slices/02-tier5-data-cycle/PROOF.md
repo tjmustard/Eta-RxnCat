@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: full pytest 3971 passed 4 skipped; ruff, format oracle, mypy, publish_scrub, ledger validate exit 0; 9 of 9 files byte-equal to pins
+- proof/02-qa.md - qa PASS: independent: 9/9 files equal pins and found once in own SI crops with SI header energies; 3 mutations caught; full pytest 3971 passed at 6b9c6ec; one apply-review for slices 01+02 (12 nodes)
 
 ## Residue / caveats
 
