@@ -1,7 +1,7 @@
 # Red Team Report: Eta-RxnCat v0.7.0 (Combinatorial Library Enumeration & Multi-Template Fallback)
 
 **Judged:** `spec/active/Draft_PRD.md`, sha256 `d9480e8bae45b9dbd7c3bd124f8088507d7fbd7ea6dc64fbf532eefc5fc218cb` (474 lines). I judged it against `feature/eta-rxncat-v0.6.0` HEAD `097fa2a`; the mission base is the v0.6.0 release sha, still TBD.
-**Seat:** <seat>, row `<queue-item>`.
+**Seat:** `<seat>`, row `<queue-item>`.
 **Purpose:** the input to `/hyper-resolve`. Every finding has a stable id, a severity and a concrete fix. Findings marked *unverified* rest on reading, not on a run.
 
 **Inputs read:**

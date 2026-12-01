@@ -42,7 +42,7 @@ Plan (`PRDs/Eta-RxnCat_Living_Master_Plan.md` l.49–51, authoritative per TJ Q1
 
 ### TJ decisions (verbatim; binding)
 
-**v0.6.0 answers.** All three were relayed by <seat> on 2026-11-25; TJ chose through
+**v0.6.0 answers.** All three were relayed by `<seat>` on 2026-11-25; TJ chose through
 the advisor.
 
 | # | Question (row) | TJ, verbatim | Meaning here |

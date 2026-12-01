@@ -8,7 +8,7 @@ lore_refs: [ADR-0001, ADR-0003, ADR-0007, ADR-0010, ADR-0011, ADR-0013, ADR-0014
 
 # Draft PRD: Eta-RxnCat v0.3.0, Conformer Generation, GS Optimization & Boltzmann Ensemble Gate (Human Fixture Tier 1 & 2)
 
-- **Author:** <seat>. The decisions are TJ's (Thomas J. L. Mustard Ph.D.), quoted verbatim.
+- **Author:** `<seat>`. The decisions are TJ's (Thomas J. L. Mustard Ph.D.), quoted verbatim.
 - **Row:** `<queue-item>` (revision 1); revision 2 is `<queue-item>` (TJ added T1/T2 and his E2E answers; red team findings are left to resolve).
 - **Date:** 2026-11-23.
 - **Base:** v0.2.0 at `6523be1` (`feature/eta-rxncat-v0.2.0`). Base is PENDING TJ's decision on fast-forwarding main (`<queue-item>`).

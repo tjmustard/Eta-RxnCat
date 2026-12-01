@@ -403,7 +403,7 @@ day one. Any version pin that differs from the starter goes in the register.
   copies. At draft time that is 14 entries, each listing v0.1.0–v0.6.0 and v0.8.0.
 
 ## Interview log
-Questions go to TJ one at a time, through <seat>. Answers are recorded verbatim.
+Questions go to TJ one at a time, through `<seat>`. Answers are recorded verbatim.
 
 - Q1 (Master Plan authority), row `<queue-item>`: "A". Resolution as
   relayed: "TJ: A. The PRDs/ copy is authoritative for v0.1.0 and later. The zip copy is
@@ -412,7 +412,7 @@ Questions go to TJ one at a time, through <seat>. Answers are recorded verbatim.
   `<queue-item>`: "B use it as reference only. Keep a list of the
   discrepancies so that if needed, we can go through each of them and fix any issues that
   arise."
-- Unprompted, relayed by <seat> at 07:45Z: "Also want to build a list of
+- Unprompted, relayed by `<seat>` at 07:45Z: "Also want to build a list of
   discrepancies between the master plan and the ziped files. Example the 60 atom test for
   v0.1.0". The operator's gloss, which is not TJ's words: cover all ten zips, give both texts
   and say which one the build follows, and later architect passes add to the list.
@@ -420,8 +420,8 @@ Questions go to TJ one at a time, through <seat>. Answers are recorded verbatim.
   `<queue-item>`: "A". Resolution as relayed: "Opt-in smoke test
   (hardware-check --smoke + @pytest.mark.gpu: H2O/STO-3G GPU4PySCF SCF + PyTorch CUDA op). TJ
   runs it once on the RTX 5060. v0.1.0 is accepted only after it passes and its output is
-  recorded." The operator added: route the run request to TJ through <seat>.
-- Q3 amendment, relayed by <seat> at 07:52Z, verbatim: "Build, install, and run
+  recorded." The operator added: route the run request to TJ through `<seat>`.
+- Q3 amendment, relayed by `<seat>` at 07:52Z, verbatim: "Build, install, and run
   these autonomously as to move on to the next step/question." This supersedes "TJ runs it
   once" and the routing of the run request to TJ.
 

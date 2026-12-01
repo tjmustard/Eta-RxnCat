@@ -103,7 +103,7 @@ ADR-0008). CPU-only hosts, CI included, are supported.
   - The codegraph backend is `unsupported` (backend `none`), so code locations below come
     from grep.
 
-**Decided by TJ, asked one at a time through <seat>, depth-first:**
+**Decided by TJ, asked one at a time through `<seat>`, depth-first:**
 1. **DECIDED: what counts as done (PD-006).** TJ: "C both". Row
    `<queue-item>`. The rest is the operator's restatement, not TJ's
    words: adopt the zip copy's three done criteria (#4, #5, #6) **and** the internal checks
@@ -390,7 +390,7 @@ Expected collisions:
 - `python -c "import eta_rxncat.engines"` succeeds on the base install with no extras.
 
 ## Interview log
-Questions go to TJ one at a time through <seat>. Answers are recorded verbatim.
+Questions go to TJ one at a time through `<seat>`. Answers are recorded verbatim.
 
 - Q1 (what counts as done; PD-006), row `<queue-item>`: "C both".
   Resolution as relayed: "Adopt the zip copy's three done criteria (#4, #5, #6) AND the internal
@@ -405,7 +405,7 @@ Questions go to TJ one at a time through <seat>. Answers are recorded verbatim.
   accepted on neutral closed-shell cases plus a refusal proof."
 - Q3 (UMA weights access), row `<queue-item>`: "A If that fails we can
   do B". Resolution as relayed: "TJ requests facebook/UMA access and puts a read token at
-  <home>/.cache/huggingface/token (outside the repo; never committed or logged). The team builds now;
+  `<home>`/.cache/huggingface/token (outside the repo; never committed or logged). The team builds now;
   v0.2.0 is not accepted until the UMA run passes. Fallback B: TJ downloads uma-s-1p2p1.pt to a
   local path outside the repo, and the engine loads it from there. Build the engine to support
   both."
