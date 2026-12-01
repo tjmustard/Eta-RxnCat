@@ -10,7 +10,7 @@ intent: "Add orchestrator/reporting.py and eta-rxncat summary to derive a canoni
 depends_on: [OPR.0.9.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: blocked
 node_id: eta_rxncat_reporting
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/reporting.py, src/eta_rxncat/cli.py, "tests/unit/**", spec/compiled/architecture.yml]
@@ -31,18 +31,20 @@ M-6).
 
 Context the builder needs:
 - **Contracts:** mission §5 Contracts (`summary.json`, CSV columns) exactly; `SUMMARY_SCHEMA = 1`.
-- **Input:** only `scheduler_run.json` + the plan (T6), never the store. Pair runs and plans by
-  recomputing `plan_sha256` the way `orchestrator/scheduler.py:1391` does; refuse an unmatched run,
+- **Input:** only `scheduler_run.json` + the plan (mission trade-off log T6), never the store. Pair
+  runs and plans by recomputing `plan_sha256` the way `orchestrator/scheduler.py:1500` does (after the
+  v0.8.0 merge; `:1391` at `35175bb`); refuse an unmatched run,
   an unmatched plan or a duplicate pair with a clear error (M-4b). Sort runs by `(plan_sha256,
   eta_version, run_file_sha256)` so argument order never changes bytes (M-4a).
-- **Determinism (T7):** stdlib `csv` with `lineterminator="\n"`, fixed column order, floats by the same
+- **Determinism (mission trade-off log T7):** stdlib `csv` with `lineterminator="\n"`, fixed column order, floats by the same
   rule `report_text` uses; JSON canonical (sorted keys), NaN refused, `Infinity` written as the
   `SchedulerRun` serializer writes it (cite that code; ADR-0065 is only PROPOSED) (M-4f). Lists in a
   cell are sorted and `;`-joined (M-4g). `summary.json` records `csv_columns` per table (M-4h) and
   `references` (Grimme 2012, DOI 10.1002/chem.201200497, whenever a ΔG column is written; M-6).
-- **Ranking (R10, M-4d/e):** `ddG_dagger_kcal_mol` descending, then the major pathway's
-  `per_pathway[major].dG_dagger_kcal_mol` ascending, then `candidate_id`; column
-  `ranking_value_kcal_mol`; key and direction stated. No committed plan carries a candidate (every
+- **Ranking (R10, M-4d/e; replanned, mission T11):** `ddG_dagger_kcal_mol` descending, then
+  `candidate_id`; column `ranking_value_kcal_mol`; `ranking_key` and `ranking_direction` state exactly
+  that. There is no second energy key: `per_pathway` values are `PathwaySelectivity`
+  (`core/selectivity_models.py:316`) and hold no ΔG‡, and deriving one needs a reference R9 forbids. No committed plan carries a candidate (every
   e2e8 plan has `candidate: null`), so ranking is proven on synthetic multi-run records (M-4c).
 - **Topology table:** reads `SchedulerRun.topology_audits` (slice 01); empty table with its header
   when a run has none.
@@ -90,7 +92,8 @@ Context the builder needs:
 1. `summarize`/`write_summary` produce the contract's JSON and five CSVs with unit-suffixed headers.
 2. Byte-identical output across two writes and any argument order.
 3. Pairing by recomputed digest; unmatched/duplicate refused.
-4. Ranking by the stated key on synthetic records, ties by `candidate_id`.
+4. Ranking by `ddG_dagger_kcal_mol` descending on synthetic records, ties by `candidate_id`
+   (mission T11).
 5. NaN refused; `Infinity` as the serializer writes it; `references` present with a ΔG column.
 6. `eta-rxncat summary` works end to end on real records.
 

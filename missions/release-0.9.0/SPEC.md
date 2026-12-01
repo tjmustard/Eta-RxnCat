@@ -65,7 +65,7 @@ the literature TS), ADR-0047 (GFN2 gates convergence/modes/identity; UMA also th
 | Q-C3 = A | `<queue-item>` | "A: Run unmapped (Recommended)" | Dimethylamine enamine + TS O-13/N-14 in Tier 5, unmapped; Tier 5 also asserts the N-major inversion (UMA only). |
 | Q-C4 = A | `<queue-item>` (advisor, delegated) | A | Minima gated per conformer member (R3). |
 | Q-C5 = B | `<queue-item>` | "B: All three" | Topology, conformer **and** frequency views; narrowed by Q-R2. |
-| Q-C6 = A | `<queue-item>` (advisor, delegated) | A | Ranking by declared objective (R10, defined per M-4d). |
+| Q-C6 = A | `<queue-item>` (advisor, delegated) | A | Ranking by declared objective (R10, defined per M-4d and T11). |
 | Q-C7 = A | `<queue-item>` | "A: GFN2 + UMA, all 5 (Recommended)" | Ten tier × engine runs (R18, R19, R23). |
 | Q-R1 = A | `<queue-item>` | "A: Check direction only (Recommended)" | If PM1 projects a gap inside the margin, the UMA row asserts only the direction (O-major proline, N-major dimethylamine); sizes reported beside literature 2.5 and −3.7, ungated, Grimme 2012 cited. If PM1 clears the margin, the window stands (R19). |
 | Q-R2 = C | `<queue-item>` | "C: Table only for now" | **Mode table only**; no spectrum or stick plot in v0.9.0 (eta stores no intensities). |
@@ -128,7 +128,7 @@ harness instead of five loaders).
 ## 2. Confidence Mandate
 
 **Score: 9/10** (mission). Raised from the draft's 7 by: the C-1 digest-neutral contract (verified:
-`scheduler.py:1391` digests `plan.model_dump(mode="json")` with defaults, and `export.py:1194-1196`
+`scheduler.py:1391` at `35175bb`, `:1500` after the v0.8.0 merge, digests `plan.model_dump(mode="json")` with defaults, and `export.py:1194-1196`
 refuses a mismatch); a runnable M1 against the declared graph (H-3); the audit's insertion point fixed
 at `species.py:794` before `dedup`/`energy_window` (`:805-808`) (H-4); the Tier 5 transcription done
 and pinned by resolve (H-2, §5 Tier 5 pins); TJ's Q-R1/Q-R2 answers folding both fallbacks in.
@@ -194,7 +194,7 @@ What stays open, and where it is caught:
 | US-003 | As a maintainer, I want v0.8.0 plans and runs to stay readable. | R29 (C-1): every committed plan's `plan_sha256` unchanged; `export` accepts a v0.8.0 run + plan pair; `topology_audits` omitted when empty and outside `result_projection`. | P0 | 01 |
 | US-004 | As TJ, I want Tier 5 built from complete, cited, independently transcribed structures. | R13–R16, H-2: nine files byte-equal to the pins; checker asserts pinned sha256s, SI energies, formula, connectivity, TJ indices, the transferring H in each TS active set; SOURCES with verified DOI; early TJ confirmation row body. | P0 | 02 |
 | US-005 | As TJ, I want a CSV I can sort and a JSON I can diff. | R9 + M-4: `eta-rxncat summary RUN_JSON... --plan PLAN... --out DIR`; byte-equal across two writes and across argument order; pairing by recomputed `plan_sha256`; unit-suffixed headers; `Infinity` per the `SchedulerRun` serializer; `csv_columns` + `references` in `summary.json`. | P0 | 03 |
-| US-006 | As TJ, I want enumerated candidates ranked by a stated objective. | R10: key `ddG_dagger_kcal_mol` desc, then the major pathway's `dG_dagger_kcal_mol` asc, then `candidate_id`; stated in `summary.json`; proven by unit tests on synthetic multi-run records (no committed plan carries a candidate). | P1 | 03 |
+| US-006 | As TJ, I want enumerated candidates ranked by a stated objective. | R10: key `ddG_dagger_kcal_mol` desc, then `candidate_id` (T11); stated in `summary.json`; proven by unit tests on synthetic multi-run records (no committed plan carries a candidate). | P1 | 03 |
 | US-007 | As TJ, I want to see which bonds changed, which conformers carry the weight, and each structure's modes. | R11, R12: RunData `topology` + `conformers`; three Python-rendered tables (topology, conformer, frequency mode table for the lowest member per species and each chosen TS, linking the v0.7.0 animation); 0 CSP violations; v0.7.0/v0.8.0 documents read unchanged. | P1 | 04 |
 | US-008 | As a builder, I want all five tiers driven by one harness. | R17–R22: one parametrized E2E over the tier table; table-driven rows; offline proof that each row and one physics mutation per tier fails. | P0 | 05 |
 | US-009 | As TJ, I want Tier 5's minimal one-pair cycle computed by eta. | R15, R19 T5: span gated (UMA, converted to 1 M), gaps per Q-R1, topology intact; TDI/TDTS/TOF rows labelled wiring checks; GFN2 `not_exergonic` reported, not failed. | P0 | 05, 06 |
@@ -242,6 +242,7 @@ What stays open, and where it is caught:
 | T8 | Frequency view | Mode table only (Q-R2 C) | No intensities exist. |
 | T9 | Tier 5 transcription | Dual, pinned (H-2) | v0.5.0 HF-1 precedent. |
 | T10 | Slices | 7: six offline + one heavy (06) | M-5 split; one audit pass each. |
+| T11 | Ranking key (replan of slice 03, lead ruling A, 12-01) | `ddG_dagger_kcal_mol` descending, then `candidate_id`; the second key (the major pathway's `dG_dagger_kcal_mol`) is dropped | `SchedulerRun.selectivity.per_pathway` holds `PathwaySelectivity` (`core/selectivity_models.py:316`: `G_pathway_hartree`, `n_members`, `n_excluded`, `fraction`), with no ΔG‡; ΔG‡ exists only in the review export, which reads the store (`review/export.py:651`), and deriving it needs a reference energy R9 forbids. TJ's Q-C6 A asked only for a declared key. Seed change: slice 03 Intent "Ranking" bullet and requirement 4. |
 
 ### Requirements
 
@@ -327,8 +328,8 @@ What stays open, and where it is caught:
   Relative energies only as the records hold them (per-cycle `g_rel`, selectivity ΔG‡/ΔΔG‡); no new
   network-wide reference.
 - **R10 Ranking.** `candidates.csv`: one row per (run, candidate) with `rank`; key
-  `ddG_dagger_kcal_mol` descending, then `per_pathway[major].dG_dagger_kcal_mol` ascending, then
-  `candidate_id`; `ranking_key`/`ranking_direction` in `summary.json`. Runs without a candidate
+  `ddG_dagger_kcal_mol` descending, then `candidate_id` (T11; the earlier second key is dropped);
+  `ranking_key`/`ranking_direction` in `summary.json`. Runs without a candidate
   contribute no row.
 
 **Views (slice 04)**
