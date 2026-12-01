@@ -2,7 +2,7 @@
 id: OPR.0.8.0.15
 slice: 15-dft-ts-refinement-e2e
 mission: release-0.8.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
@@ -10,7 +10,7 @@ intent: "Run TJ's Q-B3 C acceptance: the lowest UMA TS1a_n member refined by P-R
 depends_on: [OPR.0.8.0.9, OPR.0.8.0.13, OPR.0.8.0.14, OPR.0.8.0.21]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/test_v080_dft*.py", "tests/e2e/v080*.py", "tests/candidate_outputs/v0.8.0/**", spec/compiled/architecture.yml]
