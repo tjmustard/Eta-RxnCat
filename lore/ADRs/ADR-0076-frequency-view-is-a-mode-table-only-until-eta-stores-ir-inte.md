@@ -1,0 +1,3 @@
+eta v0.9.0 frequency view scope (TJ Q-C5 "B: All three", narrowed by Q-R2 "C: Table only for now"; red team H-5).
+
+eta stores no IR intensities (the frequency stage keeps energies and the Hessian; UMA has no dipole). The v0.9.0 bundle therefore shows a frequency **mode table only** (index, frequency in cm-1, imaginary yes/no, a link to the v0.7.0 mode animation) for the lowest member of each species and each chosen TS, built from the existing RunData frequency entries with no new field, no JS and no CSP change. No spectrum or stick plot until eta stores intensities; a later version that adds them needs its own decision.
