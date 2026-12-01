@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-01 against scaffold (hyper_scope slice create)"
 created: "2026-12-01"
 intent: "Build one parametrized five-tier E2E harness over a table of named assertion rows with plans for every tier and engine, each tier asserting physics, topology and its summary row, proven offline to fail on mutated records."
-depends_on: [OPR.0.9.0.2, OPR.0.9.0.3, OPR.0.9.0.4]
+depends_on: [OPR.0.9.0.2, OPR.0.9.0.3, OPR.0.9.0.4, OPR.0.9.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -152,4 +152,7 @@ N/A (non-visual slice).
 ## Dependencies
 
 - OPR.0.9.0.2 (Tier 5 data and plans), OPR.0.9.0.3 (`eta-rxncat summary`), OPR.0.9.0.4
-  (`SchedulerRun.species_conformers`, read by T1), and PM1's verdict.
+  (`SchedulerRun.species_conformers`, read by T1), OPR.0.9.0.8 (the per-pair forming-distance window,
+  so the Tier 5 C–N/C–O TSs can pass identity), PM1's verdict (FAIL, mission T14) and TJ's Tier 5
+  Decision 1 (open), which fixes the proline rows. This slice also writes N-14 into the t5 plans as a
+  fifth TS node, reported only (TJ's early row "C: Run both"); slice 06 runs it.

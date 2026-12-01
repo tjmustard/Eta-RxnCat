@@ -70,6 +70,8 @@ the literature TS), ADR-0047 (GFN2 gates convergence/modes/identity; UMA also th
 | Q-R1 = A | `<queue-item>` | "A: Check direction only (Recommended)" | If PM1 projects a gap inside the margin, the UMA row asserts only the direction (O-major proline, N-major dimethylamine); sizes reported beside literature 2.5 and −3.7, ungated, Grimme 2012 cited. If PM1 clears the margin, the window stands (R19). |
 | Q-R2 = C | `<queue-item>` | "C: Table only for now" | **Mode table only**; no spectrum or stick plot in v0.9.0 (eta stores no intensities). |
 | Part C (amendment 3) | v0.8.0 batch, `<queue-item>` | "A: Keep it (Recommended)" | Keep the stalled-conformer retry (a conformer whose `reoptimize` stalled is retried by a later `single_point` level; stalls are not cached); **doc note only**, slice 07 (R28). |
+| Tier 5 early row | `<queue-item>` (12-01) | Decision 1 "C: Run both"; Decision 2 "A: All correct (Rec)" | N-14 runs as a fifth TS node, reported only; N-14′ stays the N pathway. Slice 05 writes it into the t5 plans; slice 06 runs it. Transcription, active sets, forming bonds, the H 34 → 36 remap and the 37-atom O-Anti file are confirmed (R31 closed). |
+| Tier 5 PM1, Decision 2 | `<queue-item>` (12-01) | "A: Default per element pair (Rec)" | Slice 08: a core default forming-distance window per forming-bond element pair (T14). Decision 1 (proline on UMA) is **open**: TJ is inspecting the structures. |
 | Citations | standing | cite every paper in README References and again in the integration/E2E docs and tutorials; verified DOIs only; any ΔG shown cites Grimme 2012 (DOI 10.1002/chem.201200497) | R16, R26, SR-6. |
 | Publish rule | 12-01 | committed files pass `python3 tools/publish_scrub.py` (exit 0, no baseline raise without a lead ruling); proofs use `<home>`/`<seat>`/`<queue-item>`/`<planning>`; commit messages carry no queue ids, seat addresses or home paths; the verdict exports a scrubbed Draft_PRD + RedTeam_Report into `docs/prd/v0.9.0/design/` | SR-1, R27. |
 | Heavy-run rule | standing + 12-01 | blocking host check in its own call; UMA 12 GiB floor; GFN2 `MemoryMax=3G`, 6 GiB floor; DFT `MemoryMax=6G`, 8 GiB floor; a cap kill is stop-and-report; never lower a floor; eta gets the host first; announce each heavy run | SR-2. No DFT in this release. |
@@ -245,6 +247,7 @@ What stays open, and where it is caught:
 | T11 | Ranking key (replan of slice 03, lead ruling A, 12-01) | `ddG_dagger_kcal_mol` descending, then `candidate_id`; the second key (the major pathway's `dG_dagger_kcal_mol`) is dropped | `SchedulerRun.selectivity.per_pathway` holds `PathwaySelectivity` (`core/selectivity_models.py:316`: `G_pathway_hartree`, `n_members`, `n_excluded`, `fraction`), with no ΔG‡; ΔG‡ exists only in the review export, which reads the store (`review/export.py:651`), and deriving it needs a reference energy R9 forbids. TJ's Q-C6 A asked only for a declared key. Seed change: slice 03 Intent "Ranking" bullet and requirement 4. |
 | T12 | Conformer data source (replan of slice 04, lead ruling A, 12-01) | Record at the source: new `SchedulerRun.species_conformers` (Contracts), digest-neutral and outside `result_projection`; slice 04's export reads it | The runner's `ConformerEnsemble` was discarded after `run_species` (`SchedulerRun`/`SpeciesUnitRecord` hold no G or weight), so the view had no source. Re-deriving in the exporter (B) would duplicate the runner without its inputs and could disagree with the run; narrowing the view (C) would cut US-007. Records written before the change read as "weights not recorded". Seed change: slice 04 Intent, touches, requirements, proof. |
 | T13 | Contract sweep of slices 05–07 (replan, lead addendum, 12-01) | Mechanical fixes: derived ΔG‡/ΔG_r computed by the harness from `g_hartree_by_level` (no new record field); T2 cache rows read task `status` and `len(stage_keys)`; windows labelled 1 M never re-converted; TDTS by node id + `template_id_used`; both TOFs; stall budget/cap are code constants; slice 05 depends on 04; R27's N1 fix is already in; R28 points at `README.md:312` | The sweep checked every name slices 05–07 cite against the code at `e43705d`. Design choices it found (T2 ΔG_r/solvated ΔG source, T2's solvation level since UMA refuses solvation, T1 imaginary-mode source, structures for excluded members, what counts as a CSP violation) go to the lead and are not decided here. Seed change: slice 05 depends_on, harness context, results location; slice 07 R27/R28 text. Lead ruled D1–D5 = A (12-01 23:09Z): T2 ΔG_r and solvated ΔG derived from node G at both levels (D1); T2's SP level is xtb GFN2 ALPB(dioxane) in both plans, per TJ's Tier 2 spec (D2); T1's imaginary-mode check reads the kept frequency disposition (D3); excluded-member structures from slice 06's scratch store (D4); render check = `csp_gate` + the M12 smoke (D5). Seed change: R18, R19 T1/T2, R24, R25; slices 05 and 06. |
+| T14 | Tier 5 PM1 and the forming-distance window (replan, TJ Decision 2 A, 12-01) | PM1 FAILS: UMA puts the proline gap at −3.10 kcal/mol (wrong sign; literature +2.5), A2 fails at O-Anti-10/O-Syn-11 (−34/−36 cm⁻¹), and UMA P-RFO from O-Anti-10 stops `no_reaction_mode`. N-Anti-12 converges on UMA (−422.8 cm⁻¹). The span (24.76) and the dimethylamine gap (−6.75) clear their margins. Q-R1's direction-only fallback fails too (wrong sign). New slice 08: a core default window per forming-bond element pair (C–N/C–O [1.55, 2.55] Å, pending TJ's confirmation; C–C unchanged; X–H left to v0.10.5, which measures it) | Tier 5's forming C–N/C–O bonds (1.68–1.83 Å) fail the 1.90 Å identity minimum, which no plan can change. TJ chose a core default per element pair over a per-template field. Every committed plan **outside Tier 5** forms only C–C bonds (64 bonds measured; v0.5.0 cases C–C per HF-2), so no existing validation changes. Distance only: it does not fix the proline sign or the soft O-TS modes. TJ's Decision 1 (proline on UMA) is open; slice 05 waits for it. Seed change: new slice 08; slice 05 depends on 08. |
 
 ### Requirements
 
@@ -460,6 +463,13 @@ What stays open, and where it is caught:
   at its default**. **`SpeciesBinding.spectator_rings`**, **`TSTemplateBinding.spectator_rings`**:
   `list[list[int]]`, default empty, **omitted at default**. Every committed plan's `plan_sha256` is
   unchanged (R29).
+- **`FORMING_DISTANCE_WINDOWS_ANGSTROM`** (T14; `core/ts_models.py`, slice 08): sorted element pair →
+  `(min, max)` Å; ships C–N (1.55, 2.55) and C–O (1.55, 2.55), pending TJ's confirmation; no C–C entry
+  (the global default [1.90, 2.90] applies); X–H added by v0.10.5. Envelope: min ≥ 1.0, max ≤ 3.5,
+  max − min ≤ 1.0. `validate_transition_state` checks each forming bond against its pair's entry, else
+  the options' default. **`TSValidation`** gains `forming_windows_angstrom` (`"i-j"` → (min, max)) and
+  `forming_window_sources` (`"i-j"` → `default|element_pair`), both omitted when every bond used the
+  default.
 - **Reason codes:** `topology_changed:spectator_broken`, `topology_changed:spectator_formed`,
   `topology_changed:active_broken`, `topology_changed:active_formed` (snake_case like the existing
   `dropped` codes, `species.py:792`).
@@ -595,12 +605,14 @@ New nodes (added at compile with `hyper_ledger.py ensure-node`): `eta_rxncat_top
 | 02 | tier5-data-cycle | no | 01 | early row R31 (non-blocking) |
 | 03 | summary-reports | no | 01 | — |
 | 04 | bundle-views | no | 01 | — |
-| 05 | five-tier-harness | no | 02, 03, 04 (T1 reads `species_conformers`), PM1 verdict | PM1 fail only |
+| 08 | pair-forming-window | no | 01 | C–N/C–O values pending TJ's confirmation |
+| 05 | five-tier-harness | no | 02, 03, 04 (T1 reads `species_conformers`), 08, PM1 verdict + TJ's Tier 5 Decision 1 | Decision 1 |
 | 06 | five-tier-e2e-phase3 | **yes** (only heavy slice) | 04, 05, PM2, PM3 | writes the Phase 3 row body |
 | 07 | verdict | no | 06 + TJ Phase 3 + v0.8.0 merged | Phase 3 |
 
-**Critical path:** compile → 01 → 02 → 03 → 05 → 06 → TJ Phase 3 (+ v0.8.0 merge) → 07; slice 04
-builds between 03 and 05 (06 needs it). PM1 must land before 05 starts.
+**Critical path:** compile → 01 → 02 → 03 → 04 → 08 → 05 → 06 → TJ Phase 3 (+ v0.8.0 merge) → 07
+(slice 08 added in replan, T14; it builds before 05). PM1 has landed (FAIL on the proline sign, T14);
+slice 05 starts only after TJ's Tier 5 Decision 1.
 
 ### Slice rules (every slice SPEC carries these)
 
@@ -735,6 +747,7 @@ scheduler, RunPlan, `analyze_cycle`, RunData v1 + network/cycles sections, the r
 | OPR.0.9.0.5 | slices/05-five-tier-harness | Build one parametrized five-tier E2E harness over a table of named assertion rows with plans for every tier and engine, each tier asserting physics, topology and its summary row, proven offline to fail on mutated records. |
 | OPR.0.9.0.6 | slices/06-five-tier-e2e-phase3 | Run the five-tier harness on GFN2 and UMA as the release's only heavy slice, commit candidates alone, build the review bundle, generate the acceptance record fail-closed, write the cited E2E doc and the Phase 3 row body from this slice's own outputs. |
 | OPR.0.9.0.7 | slices/07-verdict | After TJ's Phase 3 answer and the v0.8.0 merge, set version 0.9.0, write the CHANGELOG and README with the stalled-conformer retry note, export the scrubbed design documents and close on a verdict from real suite runs. |
+| OPR.0.9.0.8 | slices/08-pair-forming-window | Make the TS validator's forming-distance identity check use a measured default window per forming-bond element pair (C-C unchanged; C-N and C-O pending TJ's confirmation), with no plan field, the window used recorded per bond, guards against widening, and every existing plan's validation and digest unchanged. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
