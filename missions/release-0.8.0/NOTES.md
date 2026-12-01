@@ -46,6 +46,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.13) The committed hf13_ts1b_x_graft.uma plan starts TS1b_x from the unrelaxed pure graft; the v0.6.0 runs that stalled started from t4.grafted_exo_start (relaxed on UMA, core [1,2,3,5]), which a plan cannot hold, so slice 14 must relax and rebuild the start if its 13 commands are to repeat that unit. anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.20) The geomeTRIC worker's stale-dir sweep runs on the first WorkerClient.run of every process, so ordinary tests and runs also sweep the real TMPDIR; it removes only owner.json-marked dirs whose owner pid is gone. anchors: none
 - 2026-11-29 [field-note] (agent:hyper-execute, slice OPR.0.8.0.14) hypergraph_updater --from-diff marks scaffold/core/store/hw_probe/cli dirty whenever ensure-node edited architecture.yml first, because that file is owned by those nodes; SchedulerRun.tasks is sorted by task id, not execution order, so find an interrupted task by partial engine_calls, not by position. anchors: none
+- 2026-12-01 [field-note] (agent:hyper-execute, slice OPR.0.8.0.21) A species single_point after a reoptimize replays that level spec and recipe; a conformer that stalled there wrote no row, so the replay retries it (as a replay of the opt level already did). anchors: none
 
 ## Lore capture
 
