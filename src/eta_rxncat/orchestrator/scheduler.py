@@ -376,16 +376,16 @@ class _Node:
     opt: Callable[[], refine.LevelGeometry] | None = None
     """Gives the last opt level's geometry; read only when a refinement needs it."""
     refined: dict[int, refine.LevelGeometry] = field(default_factory=dict)
-    """Per refinement level index, the geometry it left."""
+    """Per refinement level index that changed the geometry, what it left."""
 
     def previous(self, index: int, kind: str) -> refine.LevelGeometry:
-        """What refinement ``index`` starts from.
+        """What refinement ``index`` starts from, for every ``kind`` (R64).
 
-        ``single_point`` starts from the last opt level; the other kinds from the latest earlier
-        refinement that left a geometry, else the last opt level.
+        The latest earlier refinement that changed the geometry (``reoptimize`` or
+        ``ts_refine``), else the last opt level. A ``single_point`` leaves no geometry.
         """
         earlier = [i for i in self.refined if i < index]
-        if kind != "single_point" and earlier:
+        if earlier:
             return self.refined[max(earlier)]
         assert self.opt is not None  # a computed node ran an opt level
         return self.opt()
@@ -1133,9 +1133,11 @@ class _Scheduler:
             )
             self.add_refined_ts_unit(work, template, optimizers, outcome)
         else:
-            # a single point reads the last opt level's runs, so it runs that level's minimizer
+            # a single point reads the runs that made its start geometry (the last opt level's,
+            # or a reoptimize's), so it runs that level's recipe and minimizer
             single = refine_level.kind == "single_point"
-            base = self.bound.levels[self.plan.opt_level_ids[-1]] if single else level
+            source_id = previous.level_id or self.plan.opt_level_ids[-1]
+            base = self.bound.levels[source_id] if single else level
             own = _minimizer(base) if single else minimizer
             try:
                 species = self.species_job(

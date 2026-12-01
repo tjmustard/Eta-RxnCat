@@ -1021,7 +1021,7 @@ nodes:
   - tests/unit/orchestrator/test_refine*.py
   - tests/unit/orchestrator/test_resume*.py
   description: >-
-    eta_rxncat.orchestrator scheduler side (v0.8.0, slices 07-10, 20). run_plan.py:
+    eta_rxncat.orchestrator scheduler side (v0.8.0, slices 07-10, 20, 21). run_plan.py:
     bind_plan -> BoundPlan (twelve refusal codes), load_run_plan, plan_from_candidate
     (sets candidate, keeps selectivity_kind); tests/e2e/plans.py (species_runner's)
     maps Tier 4 YAMLs. scheduler.py: run_plan(plan, store_path, *, _engine_factory
@@ -1031,15 +1031,16 @@ nodes:
     network filesystems refused) before opening the store. Phase A tier/level/node/template
     from bound seeds, typed pruning gates once per rule (default last opt level),
     species fallback SPECIES_REASONS (R10), TS falls_through walk or run_ts_with_fallback
-    for candidates; Phase B refine.py (R15/R35): single_point, reoptimize (species),
-    ts_refine (TS), only_lowest_bool or all members, from the latest refinement leaving
-    a geometry else last opt level; refined TS face judged and merged under seed bonds
-    (ADR-0042/0044); a failed refinement fails the node. Phase C analyze_cycle (R54).
-    Engines lazy per level group (species.LazyEngineGroup), released; recording ArtifactStore
-    derives one task per stage kind. Returns canonical SchedulerRun with ts_units/species_units/stalls
-    (R61); result_projection omits them and fallback attempt wall times, keeping other
-    fields (R62); member_gates_for per engine. Import run_plan from scheduler (package
-    name is the binder).
+    for candidates; Phase B refine.py (R15/R35/R64): single_point, reoptimize (species),
+    ts_refine (TS), only_lowest_bool or all members; each starts from the latest earlier
+    reoptimize/ts_refine geometry else last opt level; single_point leaves none, uses
+    that level's G correction (species replays its spec and recipe); refined TS face
+    judged and merged under seed bonds (ADR-0042/0044); a failed refinement fails
+    the node. Phase C analyze_cycle (R54). Engines lazy per level group (species.LazyEngineGroup),
+    released; recording ArtifactStore derives one task per stage kind. Returns canonical
+    SchedulerRun with ts_units/species_units/stalls (R61); result_projection omits
+    them and fallback attempt wall times, keeping other fields (R62); member_gates_for
+    per engine. Import run_plan from scheduler (package name is the binder).
   inputs:
   - data_type: run_plan_file_yaml_or_json_with_graph_and_seed_paths
     external: run_plan_author
