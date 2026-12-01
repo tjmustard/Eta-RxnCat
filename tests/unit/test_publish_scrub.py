@@ -810,13 +810,37 @@ def test_export_replaces_every_match(repo: Path, tmp_path: Path) -> None:
     out = passes(repo, "export", str(source), "docs/design/out.md")
     text = (repo / "docs" / "design" / "out.md").read_text(encoding="utf-8")
     assert text == (
-        "<home>/work/x.txt\n<home>/.cache/zzplantdir\n<seat> <seat>\n`<queue-item>`\n"
-        "<planning>\n<email>\nkeep me\n"
+        "`<home>`/work/x.txt\n`<home>`/.cache/zzplantdir\n`<seat>` `<seat>`\n`<queue-item>`\n"
+        "`<planning>`\n`<email>`\nkeep me\n"
     )
     assert not any(value in text for value in PLANTED)
     assert "rig_address 2" in out and "docs/design" not in out
     git(repo, "add", "docs/design/out.md")
     passes(repo)
+
+
+def test_export_puts_every_bare_placeholder_in_a_code_span(repo: Path, tmp_path: Path) -> None:
+    """GitHub drops a bare ``<seat>`` as a tag: bare ones are wrapped, code ones left alone.
+
+    A placeholder already in an inline span or a fenced block is not wrapped a second time, and
+    a source's own bare placeholder is wrapped like one the scrub made.
+    """
+    source = write(
+        tmp_path,
+        "source.md",
+        f"bare <seat> and <queue-item> and {HOME}\n"
+        f"span `at <home>` and `` <planning> `` then <seat>\n"
+        f"```\nfenced <seat> {RIG}\n```\n"
+        f"after fence <home>\n",
+    )
+    passes(repo, "export", str(source), "docs/design/out.md")
+    text = (repo / "docs" / "design" / "out.md").read_text(encoding="utf-8")
+    assert text == (
+        "bare `<seat>` and `<queue-item>` and `<home>`/work/x.txt\n"
+        "span `at <home>` and `` <planning> `` then `<seat>`\n"
+        "```\nfenced <seat> <seat>\n```\n"
+        "after fence `<home>`\n"
+    )
 
 
 @pytest.mark.parametrize("secret", SECRETS)

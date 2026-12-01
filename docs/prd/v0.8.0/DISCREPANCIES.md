@@ -22,9 +22,10 @@ The rows of mission `missions/release-0.8.0/SPEC.md` §5 "Starter discrepancies"
 relative to `docs/prd/v0.8.0/Eta-RxnCat-v0.8.0/`. R-, G- and PD-numbers cite the mission SPEC and
 `docs/prd/PLAN_DISCREPANCIES.md`.
 
-**Status.** `open` means the row is logged and no audit has yet named it as satisfied. The Slice column
-names the implementing slice or slices. An audit lists a row in its PASS handoff when its slice
-satisfies it, and the scribe closes it at v0.8.0 docs time.
+**Status.** `resolved (slice N)` names the slice or slices that satisfy the row, as marked at the
+v0.8.0 verdict (slice 17, mission R46); every implementing slice passed its audit. The Slice
+column names the implementing slice or slices. DV-12 is resolved in part by design: the version
+bump is adopted and the starter's `ruff>=0.8.0` pin is not.
 
 **Files.** Against the v0.7.0 starter, the zip adds `src/eta_rxncat/orchestrator/energetic_span.py`,
 `src/eta_rxncat/orchestrator/scheduler.py` and `tests/integration/test_v080_orchestrator.py`; drops
@@ -79,15 +80,15 @@ fff8b525139897cb6d84b8539093cb3d13de9fd8d6e9dad6630892d088455d3d  Eta-RxnCat-v0.
 
 | Row | Starter | Starter does | eta v0.8.0 | Slice | Status |
 |---|---|---|---|---|---|
-| DV-01 | plan copy | `ad092dff…` (the older copy), puts Tier 5 in v0.8.0, numbers PRs 14/15 | PD-011/PD-012 cover it; T5 stays v0.9.0 | 01 | open |
-| DV-02 | `mapping/enumerator.py` | absent | eta keeps v0.7.0's enumerator; `plan_from_candidate` consumes it | 07 | open |
-| DV-03 | `compute_energetic_span` inputs | Hartree lists in two parallel arrays; no alternation, length or mass-balance check | `CycleSpec`, R12, R13 | 02, 03 | open |
-| DV-04 | sum-over-states TOF | numerator `1 − exp(−ΔG_r/RT)`, negative for exergonic, then `max(…, 0)` → 0 for every exergonic cycle | the transcribed form (R12, R34), tied to the R34 test cycle | 03 | open |
-| DV-05 | exponent clamp | `min(x, 500)` caps the span and sums | log-space, refuse non-finite (R12), tied to the R34 cycle | 03 | open |
-| DV-06 | ES outputs | no X_TOF, no TDTS-before-TDI flag, no refusals | `EnergeticSpanResult` | 02, 03 | open |
-| DV-07 | `GraphOrchestrator._run_node` | rank-1 only; `RuntimeError` on TS failure | R10 fallbacks | 08 | open |
-| DV-08 | free energy | G = E_elec without a Hessian | G only from thermo; `missing_state` | 03, 08 | open |
-| DV-09 | single point | replaces energies wholesale | R15 `single_point` | 09 | open |
-| DV-10 | gating | `evaluate_pruning_rules` aborts all later tiers | typed per-pathway pruning (ADR-0046), R7 | 08 | open |
-| DV-11 | resume / lock / determinism | counters only; default store; no lock | R22, R24, R28, G4 | 08, 10 | open |
-| DV-12 | `pyproject.toml` | `version = "0.8.0"`, `ruff>=0.8.0` | bump in slice 17; ruff pin not adopted | 17 | open |
+| DV-01 | plan copy | `ad092dff…` (the older copy), puts Tier 5 in v0.8.0, numbers PRs 14/15 | PD-011/PD-012 cover it; T5 stays v0.9.0 | 01 | resolved (slice 01) |
+| DV-02 | `mapping/enumerator.py` | absent | eta keeps v0.7.0's enumerator; `plan_from_candidate` consumes it | 07 | resolved (slice 07) |
+| DV-03 | `compute_energetic_span` inputs | Hartree lists in two parallel arrays; no alternation, length or mass-balance check | `CycleSpec`, R12, R13 | 02, 03 | resolved (slices 02, 03) |
+| DV-04 | sum-over-states TOF | numerator `1 − exp(−ΔG_r/RT)`, negative for exergonic, then `max(…, 0)` → 0 for every exergonic cycle | the transcribed form (R12, R34), tied to the R34 test cycle | 03 | resolved (slice 03) |
+| DV-05 | exponent clamp | `min(x, 500)` caps the span and sums | log-space, refuse non-finite (R12), tied to the R34 cycle | 03 | resolved (slice 03) |
+| DV-06 | ES outputs | no X_TOF, no TDTS-before-TDI flag, no refusals | `EnergeticSpanResult` | 02, 03 | resolved (slices 02, 03) |
+| DV-07 | `GraphOrchestrator._run_node` | rank-1 only; `RuntimeError` on TS failure | R10 fallbacks | 08 | resolved (slice 08) |
+| DV-08 | free energy | G = E_elec without a Hessian | G only from thermo; `missing_state` | 03, 08 | resolved (slices 03, 08) |
+| DV-09 | single point | replaces energies wholesale | R15 `single_point` | 09 | resolved (slice 09) |
+| DV-10 | gating | `evaluate_pruning_rules` aborts all later tiers | typed per-pathway pruning (ADR-0046), R7 | 08 | resolved (slice 08) |
+| DV-11 | resume / lock / determinism | counters only; default store; no lock | R22, R24, R28, G4 | 08, 10 | resolved (slices 08, 10) |
+| DV-12 | `pyproject.toml` | `version = "0.8.0"`, `ruff>=0.8.0` | bump in slice 17; ruff pin not adopted | 17 | resolved (slice 17) |
