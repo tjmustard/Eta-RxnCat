@@ -32,6 +32,8 @@ from acceptance_record_v080 import (  # noqa: E402
     projection_sha256,
     run_stalls,
     stall_block,
+    verdict_block,
+    write_verdict,
 )
 from review_v070 import ReviewError  # noqa: E402
 from review_v080 import (  # noqa: E402
@@ -471,3 +473,103 @@ def test_a_missing_trajectory_needs_a_stall_code(tmp_path: Path, toy: Any) -> No
         else:
             with pytest.raises(ReviewError, match="stall code"):
                 data_gate(tmp_path, ["s"], require_frames=False)
+
+
+SHA = "0123456789abcdef0123456789abcdef01234567"
+
+
+def verdict_evidence(
+    root: Path, *, e2e_skipped: int = 0, default_exit: int = 0, junit_passed: int = 3
+) -> Path:
+    """A complete evidence directory for ``verdict_block`` under ``root``."""
+    root.mkdir()
+    (root / "verdict_run_sha").write_text(SHA + "\n", encoding="utf-8")
+    for name, seen in (("ruff_check", "All checks passed!"), ("ruff_format", "9 files formatted")):
+        (root / f"{name}.exit").write_text("0\n", encoding="utf-8")
+        (root / f"{name}.log").write_text(seen + "\n", encoding="utf-8")
+    (root / "mypy.exit").write_text("0\n", encoding="utf-8")
+    (root / "mypy.log").write_text("Success: no issues found in 5 source files\n", encoding="utf-8")
+    for name in ("default", "integration_x", "e2e_acceptance"):
+        skipped = e2e_skipped if name == "e2e_acceptance" else 0
+        total = 3 + skipped
+        (root / f"{name}.exit").write_text(f"{default_exit if name == 'default' else 0}\n")
+        (root / f"{name}.xml").write_text(
+            f'<testsuites><testsuite tests="{total}" failures="0" errors="0" '
+            f'skipped="{skipped}" time="1.5"><testcase classname="t" name="a"/></testsuite>'
+            "</testsuites>",
+            encoding="utf-8",
+        )
+        tail = f", {skipped} skipped" if skipped else ""
+        passed = junit_passed if name == "default" else 3
+        (root / f"{name}.log").write_text(
+            f"{passed} passed{tail}, 2 deselected in 1.50s\n", encoding="utf-8"
+        )
+    return root
+
+
+def test_verdict_block_reads_counts_from_the_evidence(tmp_path: Path) -> None:
+    """Counts, exits and the run sha come from the evidence files; the skip count is 0."""
+    block = verdict_block(verdict_evidence(tmp_path / "e"))
+    assert block["status"] == "pass"
+    assert block["verdict_run_sha"] == SHA
+    assert block["suites"]["default"] == {
+        "passed": 3,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 2,
+        "wall_s": 1.5,
+        "exit": 0,
+    }
+    assert block["e2e_skips"] == 0
+    assert block["checks"]["mypy"] == {
+        "exit": 0,
+        "seen": "Success: no issues found in 5 source files",
+    }
+    assert (
+        block["inputs"]["verdict/default.xml"]
+        == hashlib.sha256((tmp_path / "e" / "default.xml").read_bytes()).hexdigest()
+    )
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [
+        ({"e2e_skipped": 1}, "e2e_acceptance: 1 skipped, not 0"),
+        ({"default_exit": 1}, "default exited 1, not 0"),
+        ({"junit_passed": 4}, "default.log and default.xml disagree"),
+    ],
+)
+def test_verdict_refuses_and_writes_nothing(
+    tmp_path: Path, kwargs: dict[str, int], message: str
+) -> None:
+    """A skip in the E2E run, a non-zero exit or a junit/log mismatch refuses the verdict."""
+    record = tmp_path / "record.json"
+    record.write_text(json.dumps({"version": "0.8.0"}), encoding="utf-8")
+    before = record.read_bytes()
+    evidence = verdict_evidence(tmp_path / "e", **kwargs)
+    with pytest.raises(RecordError, match=message):
+        write_verdict(record, evidence)
+    assert record.read_bytes() == before
+
+
+def test_verdict_refuses_a_missing_file_and_a_foreign_record(tmp_path: Path) -> None:
+    """A missing evidence file and a record of another version are refused."""
+    evidence = verdict_evidence(tmp_path / "e")
+    (evidence / "mypy.log").unlink()
+    with pytest.raises(RecordError, match="missing verdict evidence mypy.log"):
+        verdict_block(evidence)
+    record = tmp_path / "record.json"
+    record.write_text(json.dumps({"version": "0.7.1"}), encoding="utf-8")
+    with pytest.raises(RecordError, match="not a v0.8.0 record"):
+        write_verdict(record, evidence)
+
+
+def test_verdict_main_writes_the_block(tmp_path: Path) -> None:
+    """The ``verdict`` command adds the block, keeps the other keys, and exits 0."""
+    record = tmp_path / "record.json"
+    record.write_text(json.dumps({"version": "0.8.0", "g9": {"x": 1}}), encoding="utf-8")
+    assert main(["verdict", str(record), str(verdict_evidence(tmp_path / "e"))]) == 0
+    written = json.loads(record.read_text(encoding="utf-8"))
+    assert written["g9"] == {"x": 1} and written["verdict"]["status"] == "pass"
+    assert main(["verdict", str(record), str(tmp_path / "none")]) == 1

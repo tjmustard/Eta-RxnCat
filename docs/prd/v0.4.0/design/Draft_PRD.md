@@ -8,7 +8,7 @@ lore_refs: [ADR-0003, ADR-0004, ADR-0005, ADR-0007, ADR-0019, ADR-0023, ADR-0027
 
 # Draft PRD: Eta-RxnCat v0.4.0, Conserved-Core Structure Mapper (nMap Clean-Room Rewrite)
 
-- **Author:** <seat> (model claude-opus-5-5). The decisions are TJ's (Thomas J. L. Mustard Ph.D.), quoted verbatim.
+- **Author:** `<seat>` (model claude-opus-5-5). The decisions are TJ's (Thomas J. L. Mustard Ph.D.), quoted verbatim.
 - **Row:** `<queue-item>`. **Date:** 2026-11-23.
 - **Base:** provisional `c3506e6` (local main: v0.3.0 release `18c1d1c`, pushed and tagged, plus the HACF v0.6.2 upgrade). The lead's mission commit on main becomes Base.
 - **Status of this draft:** COMPLETE for red team. TJ answered all six questions (`<queue-item>`, via operator rows `<queue-item>` and `<queue-item>`).

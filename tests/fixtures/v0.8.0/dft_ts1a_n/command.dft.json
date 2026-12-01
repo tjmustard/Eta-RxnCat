@@ -1,0 +1,639 @@
+{
+ "codes": {
+  "old_timeout_codes": {
+   "graft_pre_relax_timeout": 0,
+   "pre_relax_failed:PreRelaxTimeout": 0
+  },
+  "stall_codes": {
+   "graft_pre_relax_stall": 0,
+   "optimizer_stall": 0,
+   "optimizer_worker_died": 0,
+   "pre_relax_failed:OptimizerStallError": 0
+  }
+ },
+ "command": "dft",
+ "engine_calls_hooked": 19,
+ "engine_calls_in_tasks": 19,
+ "engine_vram_budgets_bytes": [
+  6979321856
+ ],
+ "engines_constructed": {
+  "PySCFEngine": 1
+ },
+ "environment": {
+  "load_average": [
+   9.2041015625,
+   10.2744140625,
+   9.31640625
+  ],
+  "os_cpu_count": 20,
+  "parent_thread_variables": {
+   "MKL_NUM_THREADS": "unset",
+   "OMP_NUM_THREADS": "unset",
+   "OPENBLAS_NUM_THREADS": "unset"
+  },
+  "pythonfaulthandler": "1",
+  "tmpdir": "<home>/.cache/eta-rxncat-tmp",
+  "worker_blas_threads": 4,
+  "xtb": "<home>/.local/share/eta-rxncat/xtb/6.8.0/stage/bin/xtb"
+ },
+ "evaluations": [
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": false,
+   "level": "m062x",
+   "node": "cyclopentadiene",
+   "wall_time_s": 6.114464051090181
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": false,
+   "level": "m062x",
+   "node": "cyclopentadiene",
+   "wall_time_s": 4.780033905990422
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": false,
+   "level": "m062x",
+   "node": "cyclopentadiene",
+   "wall_time_s": 4.879498853813857
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": false,
+   "level": "m062x",
+   "node": "cyclopentadiene",
+   "wall_time_s": 4.823736932128668
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": false,
+   "level": "m062x",
+   "node": "cyclopentadiene",
+   "wall_time_s": 4.593687304994091
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": false,
+   "level": "m062x",
+   "node": "cyclopentadiene",
+   "wall_time_s": 4.708320971112698
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": false,
+   "level": "m062x",
+   "node": "cyclopentadiene",
+   "wall_time_s": 4.603194138035178
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": true,
+   "hessian_method": "analytic",
+   "in_saddle_search_bool": false,
+   "level": "m062x",
+   "node": "cyclopentadiene",
+   "wall_time_s": 16.959407899994403
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": false,
+   "level": "m062x",
+   "node": "cyclopropene",
+   "wall_time_s": 2.2186715719290078
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": false,
+   "level": "m062x",
+   "node": "cyclopropene",
+   "wall_time_s": 1.3369252569973469
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": false,
+   "level": "m062x",
+   "node": "cyclopropene",
+   "wall_time_s": 1.4449603899847716
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": false,
+   "level": "m062x",
+   "node": "cyclopropene",
+   "wall_time_s": 1.3604527260176837
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": true,
+   "hessian_method": "analytic",
+   "in_saddle_search_bool": false,
+   "level": "m062x",
+   "node": "cyclopropene",
+   "wall_time_s": 4.771322664804757
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": true,
+   "hessian_method": "analytic",
+   "in_saddle_search_bool": true,
+   "level": "m062x",
+   "node": "TS1a_n",
+   "wall_time_s": 78.06883526709862
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": true,
+   "level": "m062x",
+   "node": "TS1a_n",
+   "wall_time_s": 37.554220074089244
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": true,
+   "level": "m062x",
+   "node": "TS1a_n",
+   "wall_time_s": 39.089670115849
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": true,
+   "level": "m062x",
+   "node": "TS1a_n",
+   "wall_time_s": 39.32210145215504
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": false,
+   "hessian_method": null,
+   "in_saddle_search_bool": true,
+   "level": "m062x",
+   "node": "TS1a_n",
+   "wall_time_s": 38.851635864935815
+  },
+  {
+   "device": "cuda",
+   "device_reason": "gpu4pyscf 1.9.2",
+   "engine": "PySCFEngine",
+   "hessian_bool": true,
+   "hessian_method": "analytic",
+   "in_saddle_search_bool": false,
+   "level": "m062x",
+   "node": "TS1a_n",
+   "wall_time_s": 85.09205925907008
+  }
+ ],
+ "host_check": {
+  "age_at_start_s": 2.1,
+  "free_g": [
+   "               total        used        free      shared  buff/cache   available",
+   "Mem:              30          16           6           0           8          13",
+   "Swap:             26          13          12"
+  ],
+  "gpu_util_and_memory": "0 %, 1909 MiB",
+  "host_free_bool": true,
+  "n_engine_gpu_apps": 0,
+  "n_gpu_compute_apps_listed": 7,
+  "utc": "2026-12-01T18:12:31Z",
+  "verdict": "verdict: avail=13G gpu=0% gpu_apps=0 heavy=0 eta=0 floor=8G"
+ },
+ "node_reasons": {},
+ "node_statuses": {
+  "TS1a_n": "computed",
+  "cyclopentadiene": "computed",
+  "cyclopropene": "computed"
+ },
+ "plan_sha256": "78af1daad63ebc1afd7fa5db1639413c5c57df5d13d2f2ce373dbaa9bca89404",
+ "refinements": [
+  {
+   "kind": "reoptimize",
+   "level": "m062x",
+   "node": "cyclopentadiene",
+   "wall_time_s": 52.54028696101159
+  },
+  {
+   "kind": "reoptimize",
+   "level": "m062x",
+   "node": "cyclopropene",
+   "wall_time_s": 11.186407339060679
+  },
+  {
+   "kind": "ts_refine",
+   "level": "m062x",
+   "node": "TS1a_n",
+   "wall_time_s": 318.03399749984965
+  }
+ ],
+ "resources": {
+  "cgroup": {
+   "memory_max_bytes": 6442450944,
+   "memory_peak_bytes": 2086084608,
+   "oom_kill": 0
+  },
+  "device_used_peak_bytes": 3792699392,
+  "max_child_rss_bytes": 396705792,
+  "max_rss_bytes": 1868488704,
+  "n_app_samples": 6123,
+  "other_compute_pids_peak_mib": {
+   "1214192": 36,
+   "1713416": 243,
+   "2956539": 58,
+   "4106": 130,
+   "463244": 747,
+   "5895": 51,
+   "742440": 32
+  },
+  "other_engine_compute_pids": {},
+  "own_peak_bytes": 1998585856,
+  "vram_before_mib": {
+   "free": 5792,
+   "total": 8151,
+   "used": 1909
+  },
+  "vram_budget_bytes": 6979321856,
+  "wall_time_s": 383.58182819513604
+ },
+ "result_projection_sha256": "27b30c553a8b50d15ddfd8ace4dd38ebb9ffca0fd4d9305b29fb021b3ada4daa",
+ "row_counts_after": {
+  "conformer_search": 4,
+  "constrained_preopt": 10,
+  "frequency": 15,
+  "geometry_opt": 6,
+  "ts_opt": 12
+ },
+ "row_counts_before": {
+  "conformer_search": 2,
+  "constrained_preopt": 10,
+  "frequency": 12,
+  "geometry_opt": 4,
+  "ts_opt": 11
+ },
+ "rows_created": 8,
+ "saddle_searches": [
+  {
+   "level": "m062x",
+   "node": "TS1a_n",
+   "wall_time_s": 232.9170935419388
+  }
+ ],
+ "task_statuses": {
+  "cached": 9,
+  "computed": 8
+ },
+ "tasks": [
+  {
+   "engine_calls": 0,
+   "level_id": "uma",
+   "node_id": "TS1a_n",
+   "phase": "A",
+   "reason_code": null,
+   "rows_created": 0,
+   "stage_keys": [
+    "ee49ff59c60d3b53b421c8d41deee3a7214ae64521159443e32a0dee56b8a9a7",
+    "a824f93bc5f9acb62a3b1adcc892efbae93469c2c22f3d7babda8dd46b55ee8b",
+    "0247136317ac983ea71d5d21ed4de6ecaf86e7e033eb4c37bdb2721a454cbd90",
+    "0874ff7981c18e251aea5f94f918d3334579c2707200dabe119cfaf0b7ccd7c0",
+    "5130e5822f83bfe6026735980dbe1b639fc59e4289a3813e048ade9f1c4bcbaa",
+    "9e3b7ee08f7fba2c80ad45f36394f45954b4d1e53b6d60596286b7c20143730d",
+    "77e2539d3bcc0a1a655a169be50b61efca41d3f8d26a49ebbce28ef296fc7d24",
+    "99c78f74ed2e62f8dcffe06f8b03f39fd04f18f5c0c2856cf66fb5860b88e93a",
+    "a2e0370686d138fc10c66bc5574131a14c77a05303a4091f8c64d8b18bf5e925",
+    "211ea659ed9e7ef640e8aa54d5897f7a7e65f6274a6b55304f908d44e5e6d540",
+    "476cc7c898a09874c2b243087dd378953abb117cee2447de128cd3cf46288d58"
+   ],
+   "stage_kind": "ts_opt",
+   "status": "cached",
+   "task_id": "A:1:0:uma:TS1a_n:TS1a_n:0:ts_opt",
+   "template_id": "TS1a_n"
+  },
+  {
+   "engine_calls": 0,
+   "level_id": "uma",
+   "node_id": "TS1a_n",
+   "phase": "A",
+   "reason_code": null,
+   "rows_created": 0,
+   "stage_keys": [
+    "b2057dcf610e76163658cd36fdb548147c6e7254484b5c2dbdfb88276d5c57c8",
+    "06f732be0cf816bc7115ff18edeefdfb8f20261525cf36b004e11b23c1caf031",
+    "7ada61e2293cad44334382cf6ceb646f0dbe4acbfafdd924ce476a13fe4290ed",
+    "28ab3d21d7dcc986dda6149e69ec258a73631a6a630cc8c0acde2a833faa6c25",
+    "785450013130250aca095d2ef469a1986c5cee5297f2b6ead763d06f379f6f22",
+    "5a7a2748066f5ad70c78242914dbf0f619936fed8df284666ad09d4e874aab09",
+    "971f38ce605012f6126e239f2da44f4d4dfaebf906bea37c9739122e00f30861",
+    "12586f8a640cbacb9aef47707ab86712b32e92c5d26438756ac4ad28335eb28d",
+    "c44b9e964002b0f133762ec0e13a34318321ad70b1654a08d7ce3bb1ca5ee45c",
+    "71883b79b4b1171deb3ef1188b46a69fb3f7c182f9608802db3cb381105bd988"
+   ],
+   "stage_kind": "frequency",
+   "status": "cached",
+   "task_id": "A:1:0:uma:TS1a_n:TS1a_n:0:frequency",
+   "template_id": "TS1a_n"
+  },
+  {
+   "engine_calls": 0,
+   "level_id": "uma",
+   "node_id": "TS1a_n",
+   "phase": "A",
+   "reason_code": null,
+   "rows_created": 0,
+   "stage_keys": [
+    "4c00512df07eec2bfbf3d569dab7aef3cdcd1185922b133672a05f4e73c98274",
+    "d36dddf1b6af628609e67b7175315c8817573ae44c30e8d711f74bd1072ef66f",
+    "e3f7d7cfbec1da04878bfd7b575ab232569b4c171af5ff6150d81d8bcdff1f71",
+    "ee7af8c176fdbb56742045ddf0b00ae2d5676c64a235e3cbf955e66ef63c2914",
+    "7da487222ca12c9cd90c328c3d48e4ea38a9fe523fa7176d5fd9e605cb75dde7",
+    "57d288293dcc6b785ed0adf8351f79d27f7093b2a446b2c9993655a353a2e2ed",
+    "76141e8d897d7afd015536258fb958d6e3a77ebe6b8e41d788ffd81f41ae61fd",
+    "14aeefd6c05596e3bea93d78d8331e6c9ae6bc184bad3f3e768b8597dfd772b4",
+    "72f8ea8a72761b8dbe52a2afc4d24dff5af1f1adbbe4e3adcdab2628b73c078d",
+    "f8d36072dae9b19e96959c8a8708f43130920567ef1126a0e90ddd7a32a6084a"
+   ],
+   "stage_kind": "constrained_preopt",
+   "status": "cached",
+   "task_id": "A:1:0:uma:TS1a_n:TS1a_n:0:constrained_preopt",
+   "template_id": "TS1a_n"
+  },
+  {
+   "engine_calls": 0,
+   "level_id": "uma",
+   "node_id": "cyclopentadiene",
+   "phase": "A",
+   "reason_code": null,
+   "rows_created": 0,
+   "stage_keys": [
+    "16bed0f391f14ae7aafc681a79e5977cff62d0a8cbc0d982ce76c45ec7fbbb22"
+   ],
+   "stage_kind": "conformer_search",
+   "status": "cached",
+   "task_id": "A:1:0:uma:cyclopentadiene:t1:0:conformer_search",
+   "template_id": "t1"
+  },
+  {
+   "engine_calls": 0,
+   "level_id": "uma",
+   "node_id": "cyclopentadiene",
+   "phase": "A",
+   "reason_code": null,
+   "rows_created": 0,
+   "stage_keys": [
+    "8c1ccc3c959b111c5e100144ee46b43bacf0586ae0acdc89c035b214f852d543",
+    "afeffd47e64f1fc3ff33850dd2f31856e152745c8d3e51e36f9549a29826a474",
+    "def29c4a5db29a0b67f61d3abb652826262dbecfcb0bcc7fb6f3cfef33652bce"
+   ],
+   "stage_kind": "geometry_opt",
+   "status": "cached",
+   "task_id": "A:1:0:uma:cyclopentadiene:t1:0:geometry_opt",
+   "template_id": "t1"
+  },
+  {
+   "engine_calls": 0,
+   "level_id": "uma",
+   "node_id": "cyclopentadiene",
+   "phase": "A",
+   "reason_code": null,
+   "rows_created": 0,
+   "stage_keys": [
+    "db257024f01185a325791ba57bd6b42f3981a5a0678014f532709997038edd9a"
+   ],
+   "stage_kind": "frequency",
+   "status": "cached",
+   "task_id": "A:1:0:uma:cyclopentadiene:t1:0:frequency",
+   "template_id": "t1"
+  },
+  {
+   "engine_calls": 0,
+   "level_id": "uma",
+   "node_id": "cyclopropene",
+   "phase": "A",
+   "reason_code": null,
+   "rows_created": 0,
+   "stage_keys": [
+    "357d44a0e34514c015a363e34041e2a9c38ab1586bce48adba3db7153012b9e4"
+   ],
+   "stage_kind": "conformer_search",
+   "status": "cached",
+   "task_id": "A:1:0:uma:cyclopropene:t1:0:conformer_search",
+   "template_id": "t1"
+  },
+  {
+   "engine_calls": 0,
+   "level_id": "uma",
+   "node_id": "cyclopropene",
+   "phase": "A",
+   "reason_code": null,
+   "rows_created": 0,
+   "stage_keys": [
+    "56bfa20b32d94071efa62ca5609cfe34c20d8a25ab5432204401925e99e78093"
+   ],
+   "stage_kind": "geometry_opt",
+   "status": "cached",
+   "task_id": "A:1:0:uma:cyclopropene:t1:0:geometry_opt",
+   "template_id": "t1"
+  },
+  {
+   "engine_calls": 0,
+   "level_id": "uma",
+   "node_id": "cyclopropene",
+   "phase": "A",
+   "reason_code": null,
+   "rows_created": 0,
+   "stage_keys": [
+    "9f3d2a7f9a3f3b2fbd36276006d1b9a175a81d0962170f4a21645e25e1a892ff"
+   ],
+   "stage_kind": "frequency",
+   "status": "cached",
+   "task_id": "A:1:0:uma:cyclopropene:t1:0:frequency",
+   "template_id": "t1"
+  },
+  {
+   "engine_calls": 0,
+   "level_id": "m062x",
+   "node_id": "cyclopentadiene",
+   "phase": "B",
+   "reason_code": null,
+   "rows_created": 1,
+   "stage_keys": [
+    "5e9de554381c54e6a722382ac52cd10aaac4244f0f45e85581ec5b5affdfa64f"
+   ],
+   "stage_kind": "conformer_search",
+   "status": "computed",
+   "task_id": "B:1:1:m062x:cyclopentadiene:t1:0:conformer_search",
+   "template_id": "t1"
+  },
+  {
+   "engine_calls": 7,
+   "level_id": "m062x",
+   "node_id": "cyclopentadiene",
+   "phase": "B",
+   "reason_code": null,
+   "rows_created": 1,
+   "stage_keys": [
+    "44fe2e6b618df09122377015ed6adb113a4b07f7029bbe489ae4e8e4adbb1c9e"
+   ],
+   "stage_kind": "geometry_opt",
+   "status": "computed",
+   "task_id": "B:1:1:m062x:cyclopentadiene:t1:0:geometry_opt",
+   "template_id": "t1"
+  },
+  {
+   "engine_calls": 1,
+   "level_id": "m062x",
+   "node_id": "cyclopentadiene",
+   "phase": "B",
+   "reason_code": null,
+   "rows_created": 1,
+   "stage_keys": [
+    "29b749ce523063ae60dac61f8ec612df239fa3876df4c89498a1dccac660b2ff"
+   ],
+   "stage_kind": "frequency",
+   "status": "computed",
+   "task_id": "B:1:1:m062x:cyclopentadiene:t1:0:frequency",
+   "template_id": "t1"
+  },
+  {
+   "engine_calls": 0,
+   "level_id": "m062x",
+   "node_id": "cyclopropene",
+   "phase": "B",
+   "reason_code": null,
+   "rows_created": 1,
+   "stage_keys": [
+    "a3a99e394d5c1b949575467e9aa03b076af3561a26ee6a79c505145c8ad3798d"
+   ],
+   "stage_kind": "conformer_search",
+   "status": "computed",
+   "task_id": "B:1:1:m062x:cyclopropene:t1:0:conformer_search",
+   "template_id": "t1"
+  },
+  {
+   "engine_calls": 4,
+   "level_id": "m062x",
+   "node_id": "cyclopropene",
+   "phase": "B",
+   "reason_code": null,
+   "rows_created": 1,
+   "stage_keys": [
+    "e2e946acf4191865eabccd7353137db44a0679d5be59c6c09997e76d832330a8"
+   ],
+   "stage_kind": "geometry_opt",
+   "status": "computed",
+   "task_id": "B:1:1:m062x:cyclopropene:t1:0:geometry_opt",
+   "template_id": "t1"
+  },
+  {
+   "engine_calls": 1,
+   "level_id": "m062x",
+   "node_id": "cyclopropene",
+   "phase": "B",
+   "reason_code": null,
+   "rows_created": 1,
+   "stage_keys": [
+    "2a36d6c3889e0bd95b5eeafa34bd84235ec1a461210fcfa8c57ef410b2eaa706"
+   ],
+   "stage_kind": "frequency",
+   "status": "computed",
+   "task_id": "B:1:1:m062x:cyclopropene:t1:0:frequency",
+   "template_id": "t1"
+  },
+  {
+   "engine_calls": 5,
+   "level_id": "m062x",
+   "node_id": "TS1a_n",
+   "phase": "B",
+   "reason_code": null,
+   "rows_created": 1,
+   "stage_keys": [
+    "ab67340ad131de4dfaa11aabbd3244aee4f0e15d05f4a23f7640a14f53a04874"
+   ],
+   "stage_kind": "ts_opt",
+   "status": "computed",
+   "task_id": "B:1:2:m062x:TS1a_n:TS1a_n:0:ts_opt",
+   "template_id": "TS1a_n"
+  },
+  {
+   "engine_calls": 1,
+   "level_id": "m062x",
+   "node_id": "TS1a_n",
+   "phase": "B",
+   "reason_code": null,
+   "rows_created": 1,
+   "stage_keys": [
+    "731c71cbf6e435c1aa07f36906e691f482b3705932a31661deee153273471a22"
+   ],
+   "stage_kind": "frequency",
+   "status": "computed",
+   "task_id": "B:1:2:m062x:TS1a_n:TS1a_n:0:frequency",
+   "template_id": "TS1a_n"
+  }
+ ],
+ "worker": {
+  "inactivity": 0.0216,
+  "startup": 0.3309
+ }
+}
