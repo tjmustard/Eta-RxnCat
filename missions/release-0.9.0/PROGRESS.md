@@ -14,7 +14,7 @@
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
 | OPR.0.9.0.1 | 01-starter-topology-audit | audited |  | 2026-12-01T23:03:29+00:00 audited |
-| OPR.0.9.0.2 | 02-tier5-data-cycle | executed | OPR.0.9.0.1 | 2026-12-01T22:53:05+00:00 executed |
+| OPR.0.9.0.2 | 02-tier5-data-cycle | audited | OPR.0.9.0.1 | 2026-12-01T23:40:14+00:00 audited |
 | OPR.0.9.0.3 | 03-summary-reports | executed | OPR.0.9.0.1 | 2026-12-01T23:30:36+00:00 executed |
 | OPR.0.9.0.4 | 04-bundle-views | blocked | OPR.0.9.0.1 | 2026-12-01T22:59:31+00:00 blocked |
 | OPR.0.9.0.5 | 05-five-tier-harness | compiled | OPR.0.9.0.2, OPR.0.9.0.3, OPR.0.9.0.4 | 2026-12-01T20:26:56+00:00 compiled |

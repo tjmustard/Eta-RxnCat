@@ -2,7 +2,7 @@
 id: OPR.0.9.0.2
 slice: 02-tier5-data-cycle
 mission: release-0.9.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-01 against scaffold (hyper_scope slice create)"
 created: "2026-12-01"
@@ -10,7 +10,7 @@ intent: "Re-transcribe the nine Tier 5 structures from the Cheong and Houk 2004 
 depends_on: [OPR.0.9.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: ["tests/e2e/data/e2e9/**", tests/e2e/test_e2e9_tier5_data.py, "tests/unit/**", README.md, spec/compiled/architecture.yml]
