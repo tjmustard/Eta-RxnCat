@@ -10,7 +10,7 @@ intent: "Add orchestrator/reporting.py and eta-rxncat summary to derive a canoni
 depends_on: [OPR.0.9.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: eta_rxncat_reporting
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/reporting.py, src/eta_rxncat/cli.py, "tests/unit/**", spec/compiled/architecture.yml]
@@ -99,10 +99,10 @@ Context the builder needs:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; models and `summarize`.
-- [ ] Writers (JSON, CSV) and determinism tests.
-- [ ] Pairing/refusal tests; ranking tests.
-- [ ] CLI + end-to-end test on real records; required checks; commit; updater once.
+- [x] Index; models and `summarize`.
+- [x] Writers (JSON, CSV) and determinism tests.
+- [x] Pairing/refusal tests; ranking tests.
+- [x] CLI + end-to-end test on real records; required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -112,9 +112,9 @@ Context the builder needs:
 
 ## Proof contract
 
-- [ ] Determinism: two writes and two orders, sha256s equal (requirement 2).
-- [ ] Contract, pairing, ranking and non-finite tests (requirements 1, 3–5).
-- [ ] The CLI run on real records with its output listing (requirement 6).
+- [x] Determinism: two writes and two orders, sha256s equal (requirement 2).
+- [x] Contract, pairing, ranking and non-finite tests (requirements 1, 3–5).
+- [x] The CLI run on real records with its output listing (requirement 6).
 
 ## Source material
 

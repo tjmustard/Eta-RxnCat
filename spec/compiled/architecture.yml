@@ -74,7 +74,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.9.0.2
+    last_slice: OPR.0.9.0.3
   review:
     reviewed_at: '2026-12-01T22:21:50+00:00'
     reviewed_by: audit:OPR.0.8.0.17
@@ -127,7 +127,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.9.0.1
+    last_slice: OPR.0.9.0.3
   review:
     reviewed_at: '2026-12-01T22:21:50+00:00'
     reviewed_by: audit:OPR.0.8.0.17
@@ -185,7 +185,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.9.0.1
+    last_slice: OPR.0.9.0.3
   review:
     reviewed_at: '2026-12-01T22:21:50+00:00'
     reviewed_by: audit:OPR.0.8.0.17
@@ -236,14 +236,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.9.0.1
+    last_slice: OPR.0.9.0.3
   review:
     reviewed_at: '2026-12-01T22:21:50+00:00'
     reviewed_by: audit:OPR.0.8.0.17
     summary: reviewed; nothing patched
 - id: eta_rxncat_cli
   dimension: Module
-  status: needs_review
+  status: dirty
   files:
   - src/eta_rxncat/cli.py
   - src/eta_rxncat/__main__.py
@@ -300,7 +300,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.9.0.2
+    last_slice: OPR.0.9.0.3
   review:
     reviewed_at: '2026-12-01T22:21:50+00:00'
     reviewed_by: audit:OPR.0.8.0.17
@@ -364,7 +364,7 @@ nodes:
   - OPR.0.2.0.10
   - OPR.0.2.0.11
   provenance:
-    last_slice: OPR.0.9.0.1
+    last_slice: OPR.0.9.0.3
   review:
     reviewed_at: '2026-12-01T22:21:50+00:00'
     reviewed_by: audit:OPR.0.8.0.17
@@ -422,7 +422,7 @@ nodes:
   spec_refs:
   - OPR.0.3.0.3
   provenance:
-    last_slice: OPR.0.9.0.1
+    last_slice: OPR.0.9.0.3
   review:
     reviewed_at: '2026-12-01T22:21:50+00:00'
     reviewed_by: audit:OPR.0.8.0.17
@@ -483,7 +483,7 @@ nodes:
     reviewed_by: audit:OPR.0.8.0.17
     summary: reviewed; nothing patched
   provenance:
-    last_slice: OPR.0.9.0.1
+    last_slice: OPR.0.9.0.3
 - id: eta_rxncat_conformers
   dimension: Module
   status: needs_review
@@ -549,7 +549,7 @@ nodes:
     reviewed_by: audit:OPR.0.8.0.17
     summary: reviewed; nothing patched
   provenance:
-    last_slice: OPR.0.9.0.1
+    last_slice: OPR.0.9.0.3
 - id: eta_rxncat_species_runner
   dimension: Module
   status: dirty
@@ -655,10 +655,10 @@ nodes:
     reviewed_by: audit:OPR.0.8.0.17
     summary: patched description, files
   provenance:
-    last_slice: OPR.0.9.0.2
+    last_slice: OPR.0.9.0.3
 - id: eta_rxncat_mapping
   dimension: Module
-  status: dirty
+  status: needs_review
   associated_file: src/eta_rxncat/mapping/__init__.py
   files:
   - src/eta_rxncat/mapping/**
@@ -721,7 +721,7 @@ nodes:
     reviewed_by: audit:OPR.0.8.0.17
     summary: reviewed; nothing patched
   provenance:
-    last_slice: OPR.0.9.0.1
+    last_slice: OPR.0.9.0.3
 - id: eta_rxncat_selectivity
   dimension: Module
   status: needs_review
@@ -811,7 +811,7 @@ nodes:
     reviewed_by: audit:OPR.0.8.0.17
     summary: reviewed; nothing patched
   provenance:
-    last_slice: OPR.0.9.0.2
+    last_slice: OPR.0.9.0.3
 - id: eta_rxncat_enumerator
   dimension: Module
   status: needs_review
@@ -859,7 +859,7 @@ nodes:
     reviewed_by: audit:OPR.0.8.0.17
     summary: reviewed; nothing patched
   provenance:
-    last_slice: OPR.0.9.0.1
+    last_slice: OPR.0.9.0.3
 - id: eta_rxncat_review
   dimension: Module
   status: needs_review
@@ -921,7 +921,7 @@ nodes:
     reviewed_by: audit:OPR.0.8.0.17
     summary: reviewed; nothing patched
   provenance:
-    last_slice: OPR.0.9.0.2
+    last_slice: OPR.0.9.0.3
 - id: eta_rxncat_integration
   dimension: Module
   status: needs_review
@@ -967,7 +967,7 @@ nodes:
   spec_refs:
   - OPR.0.7.1.1
   provenance:
-    last_slice: OPR.0.9.0.2
+    last_slice: OPR.0.9.0.3
   review:
     reviewed_at: '2026-12-01T22:21:50+00:00'
     reviewed_by: audit:OPR.0.8.0.17
@@ -1010,7 +1010,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.9.0.1
+    last_slice: OPR.0.9.0.3
   review:
     reviewed_at: '2026-12-01T22:21:50+00:00'
     reviewed_by: audit:OPR.0.8.0.17
@@ -1103,14 +1103,14 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.9.0.2
+    last_slice: OPR.0.9.0.3
   review:
     reviewed_at: '2026-12-01T22:21:50+00:00'
     reviewed_by: audit:OPR.0.8.0.17
     summary: reviewed; nothing patched
 - id: eta_rxncat_topology_audit
   dimension: Module
-  status: dirty
+  status: needs_review
   files:
   - src/eta_rxncat/orchestrator/topology_audit.py
   description: >-
@@ -1140,31 +1140,36 @@ nodes:
   spec_refs:
   - OPR.0.9.0
   provenance:
-    last_slice: OPR.0.9.0.1
+    last_slice: OPR.0.9.0.3
 - id: eta_rxncat_reporting
   dimension: Module
-  status: needs_review
+  status: dirty
   files:
   - src/eta_rxncat/orchestrator/reporting.py
   - tests/unit/test_reporting*.py
   description: >-
-    eta_rxncat.orchestrator.reporting (v0.9.0, slice 03; planned at compile): summarize
-    and write_summary derive a canonical summary.json (SUMMARY_SCHEMA 1, csv_columns,
-    references, ranking_key) and fixed-column CSV tables (nodes, cycles, selectivity,
-    topology, candidates) from one or more scheduler_run.json files paired with their
-    RunPlans by recomputed plan_sha256, never from the store. Stdlib csv/json only;
-    byte-deterministic, unit-suffixed headers, NaN refused, Infinity as the SchedulerRun
-    serializer writes it; candidates ranked by ddG_dagger then the major pathway dG_dagger
-    then candidate_id. Backs the eta-rxncat summary command.
+    eta_rxncat.orchestrator.reporting (v0.9.0, slice 03): summarize and write_summary
+    derive a canonical summary.json (SUMMARY_SCHEMA 1, csv_columns, references, ranking_key,
+    ranking_direction) and five fixed-column CSV tables (nodes, cycles, selectivity,
+    topology, candidates) from scheduler_run.json files paired with their RunPlans
+    by the recomputed plan_sha256 (never by position, never from the store); an unmatched
+    run, an unmatched plan or a duplicate is a SummaryError code. Stdlib csv/json
+    only; byte-deterministic (runs sorted by plan_sha256, eta_version, run file sha256;
+    floats by repr as report_text writes them; lists and mappings sorted and ';'-joined;
+    LF), NaN refused, an infinite ratio as the SchedulerRun serializer writes it ("Infinity").
+    Candidates are ranked by ddG_dagger_kcal_mol descending, then candidate_id (mission
+    T11). Backs the eta-rxncat summary command (cli.py).
   inputs: []
   outputs: []
   edges:
     depends_on:
     - eta_rxncat_core
     - eta_rxncat_thermo
+    - eta_rxncat_scheduler
+    - eta_rxncat_species_runner
     implements: []
     member_of: []
   spec_refs:
   - OPR.0.9.0
   provenance:
-    last_slice: OPR.0.9.0.1
+    last_slice: OPR.0.9.0.3

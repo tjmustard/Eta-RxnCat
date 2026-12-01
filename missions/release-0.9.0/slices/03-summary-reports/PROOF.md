@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: full pytest 4000 passed 4 skipped; ruff, format oracle, mypy, publish_scrub, ledger validate exit 0; summary byte-identical across 4 orders on real records
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
