@@ -2,7 +2,7 @@
 id: OPR.0.8.0.21
 slice: 21-refine-chain
 mission: release-0.8.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
@@ -10,7 +10,7 @@ intent: "Start every refinement of a node from its latest earlier geometry-chang
 depends_on: [OPR.0.8.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/refine.py, tests/unit/orchestrator/test_refine_chain.py, spec/compiled/architecture.yml]
