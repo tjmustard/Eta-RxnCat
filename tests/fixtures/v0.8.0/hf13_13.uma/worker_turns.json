@@ -1,0 +1,13 @@
+{
+ "completed_turns": 344,
+ "max_gap_s_by_budget_kind": {
+  "inactivity": 4.2003,
+  "startup": 0.2212
+ },
+ "measured_by": "tests/e2e/v080.py WorkerObserver (harness; no product record)",
+ "stalls": [],
+ "turns_by_budget_kind": {
+  "inactivity": 343,
+  "startup": 1
+ }
+}

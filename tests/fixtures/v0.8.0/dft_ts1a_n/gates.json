@@ -1,0 +1,134 @@
+{
+ "items": {
+  "all_hit_rerun": {
+   "evidence": {
+    "engine_calls_hooked": 0,
+    "engine_calls_in_tasks": 0,
+    "engines_constructed": {},
+    "projection_byte_equal_bool": true,
+    "rows_created": 0,
+    "store_rows_unchanged_bool": true,
+    "task_statuses": {
+     "cached": 17
+    }
+   },
+   "passed_bool": true
+  },
+  "exactly_one_imaginary_mode": {
+   "evidence": {
+    "imaginary_frequency_cm1": -380.4239645244926,
+    "n_imaginary": 1
+   },
+   "passed_bool": true
+  },
+  "hessian_method_recorded_per_call": {
+   "evidence": {
+    "every_hessian_evaluation": [
+     "analytic",
+     "analytic",
+     "analytic",
+     "analytic"
+    ],
+    "reactant_frequencies": [
+     "analytic",
+     "analytic"
+    ],
+    "ts_frequency": "analytic",
+    "ts_opt_hessian_methods": [
+     "analytic"
+    ],
+    "ts_opt_n_hessian_calls": 1
+   },
+   "passed_bool": true
+  },
+  "one_dft_hessian_job_on_host": {
+   "evidence": {
+    "all_other_compute_pids_peak_mib": {
+     "1214192": 36,
+     "1713416": 243,
+     "2956539": 58,
+     "4106": 130,
+     "463244": 747,
+     "5895": 51,
+     "742440": 32
+    },
+    "host_check_verdict": "verdict: avail=13G gpu=0% gpu_apps=0 heavy=0 eta=0 floor=8G",
+    "other_engine_compute_pids_during_run": {}
+   },
+   "passed_bool": true
+  },
+  "ts_converged": {
+   "evidence": {
+    "failed_reason": null,
+    "n_steps": 4
+   },
+   "passed_bool": true
+  },
+  "ts_identity_core": {
+   "evidence": {
+    "active_core_ke_fraction": 0.9066917968126657,
+    "checks": {
+     "active_core": true,
+     "forming_in_phase": true,
+     "forming_overlap": true,
+     "mode_count": true
+    },
+    "forming_stretch_overlap": 0.7308848783982964,
+    "identity_passed_bool_reported": true,
+    "threshold": 0.5
+   },
+   "passed_bool": true
+  },
+  "uma_all_cache_hits": {
+   "evidence": {
+    "engine_calls": 0,
+    "n_not_cached": 0,
+    "n_uma_tasks": 9,
+    "rows_created": 0,
+    "uma_engines_constructed": 0
+   },
+   "passed_bool": true
+  },
+  "vram_within_budget_or_recorded_cpu_fallback": {
+   "evidence": {
+    "budget_bytes": 6979321856,
+    "cpu_fallbacks": {},
+    "devices": {
+     "cuda:gpu4pyscf 1.9.2": 19
+    },
+    "engine_budgets_bytes": [
+     6979321856
+    ],
+    "own_peak_bytes": 1998585856
+   },
+   "passed_bool": true
+  }
+ },
+ "status": "pass",
+ "step_walls_vs_pm4": {
+  "cyclopentadiene_opt_freq": {
+   "limit_s": 72.0,
+   "over_limit_bool": false,
+   "pm4_wall_time_s": 24.0,
+   "wall_time_s": 52.54028696101159
+  },
+  "cyclopropene_opt_freq": {
+   "limit_s": 24.0,
+   "over_limit_bool": false,
+   "pm4_wall_time_s": 8.0,
+   "wall_time_s": 11.186407339060679
+  },
+  "prfo": {
+   "limit_s": 654.0,
+   "over_limit_bool": false,
+   "pm4_wall_time_s": 218.0,
+   "wall_time_s": 232.9170935419388
+  },
+  "ts_frequency": {
+   "limit_s": 264.0,
+   "over_limit_bool": false,
+   "pm4_wall_time_s": 88.0,
+   "wall_time_s": 85.09205925907008
+  }
+ }
+}
