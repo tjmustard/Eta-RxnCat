@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 76
+  ADR: 77
   STORY: 0
   CANON: 0
 nodes:
@@ -4051,6 +4051,51 @@ nodes:
   approval: null
   history:
   - at: '2026-12-01T20:27:36+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.9.0
+- id: ADR-0077
+  type: decision
+  title: TS identity forming-distance window is a measured default per forming-bond
+    element pair (amends ADR-0035)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0077-ts-identity-forming-distance-window-is-a-measured-default-pe.md
+  content_sha256: 2ab8285893003e4440b4ea87f6b55d05370d04b58fb6036710219017c8faaa91
+  anchors:
+    components:
+    - eta_rxncat_thermo
+    - eta_rxncat_core
+    - eta_rxncat_review
+    files:
+    - src/eta_rxncat/thermo/ts.py
+    - src/eta_rxncat/core/ts_models.py
+    - src/eta_rxncat/review/export.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0035
+  - ADR-0047
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-01T23:36:28+00:00'
+    source: OPR.0.9.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-01T23:36:28+00:00'
     from: null
     to: PROPOSED
     by: agent
