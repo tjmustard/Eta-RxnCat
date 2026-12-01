@@ -40,8 +40,9 @@ Context the builder needs:
   `### … (v0.9.0)` Features subsection (topology audit, `eta-rxncat summary`, bundle views, Tier 5 and
   the five-tier harness); Built line; the `##` sections and their order unchanged. References: the
   Cheong & Houk 2004 entry (DOI 10.1021/ja0464746) is present (slice 02); rerun `test_references`.
-- **Amendment 3 (R28, doc only):** where the README describes v0.8.0's refinement chain (after the
-  merge), add a short note: after a `reoptimize` level, a conformer whose re-optimisation stalled is
+- **Amendment 3 (R28, doc only):** where the README describes v0.8.0's refinement chain (the
+  refinement-levels passage at `README.md:312` after the merge `d14af12`; re-derive if it moved), add
+  a short note: after a `reoptimize` level, a conformer whose re-optimisation stalled is
   retried by a later `single_point` level, because stalls are not cached (eta's existing retry rule,
   kept by TJ). If no such passage exists, put it in the v0.8.0 orchestrator Features subsection.
   CHANGELOG `[0.9.0]` gets a Documentation entry. No code change.
@@ -53,11 +54,10 @@ Context the builder needs:
 - **Design export (R27):** `python3 tools/publish_scrub.py export <archived Draft_PRD>
   docs/prd/v0.9.0/design/Draft_PRD.md` and the same for the RedTeam_Report (one file per call; the
   archive path is the one `archive_specs.py` printed at compile, given in the brief — the export reads
-  it as a source; no stage work reads the archive). Before exporting, check whether the merged
-  exporter writes GitHub-safe placeholders (v0.8.0's N1 fix; at `35175bb`
-  `tools/publish_scrub.py:167-174` still writes bare `<seat>`/`<home>`/`<queue-item>`). If the fix is
-  missing after the merge, stop and ask the lead (the tools owner fixes it); do not patch the tool in
-  this slice.
+  it as a source; no stage work reads the archive). v0.8.0's N1 fix (GitHub-safe placeholders) arrived
+  with the merge: `github_safe` at `tools/publish_scrub.py:265`, used by `export` at `:688` (mission
+  T13). Confirm the two exported files contain no bare `<seat>`/`<home>`/`<queue-item>`; if they do,
+  stop and ask the lead (the tools owner fixes it); do not patch the tool in this slice.
 - **Verdict:** `uv run ruff check .`, the format oracle, `uv run mypy`, `uv run pytest` (exit 0), and
   the E2E skip check under `ETA_RXNCAT_ACCEPTANCE=1` (skips = 0) — any engine command under SR-2;
   write the counts into `docs/prd/v0.9.0/ACCEPTANCE_RESULT.json`'s verdict block via slice 06's

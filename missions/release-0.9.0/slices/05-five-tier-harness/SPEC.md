@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-01 against scaffold (hyper_scope slice create)"
 created: "2026-12-01"
 intent: "Build one parametrized five-tier E2E harness over a table of named assertion rows with plans for every tier and engine, each tier asserting physics, topology and its summary row, proven offline to fail on mutated records."
-depends_on: [OPR.0.9.0.2, OPR.0.9.0.3]
+depends_on: [OPR.0.9.0.2, OPR.0.9.0.3, OPR.0.9.0.4]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -48,8 +48,21 @@ Context the builder needs:
 - **Summary (R20):** each tier runs `eta-rxncat summary` on its run and asserts its row from the
   written files.
 - **Test:** `tests/e2e/test_e2e9_five_tier.py`, parametrized tier × engine, markers `e2e` + `slow` +
-  `xtb`/`mlip_uma`; under `ETA_RXNCAT_ACCEPTANCE=1` a skip fails. Results and walls go where
-  slice 06's acceptance record generator reads them.
+  `xtb`/`mlip_uma`; under `ETA_RXNCAT_ACCEPTANCE=1` a skip fails. Each tier × engine writes its
+  `scheduler_run.json`, `plan.json`, `summary/` (from `eta-rxncat summary`) and a `walls.json`
+  (per command and per node wall, stall count) under the candidate directory the e2e conftest
+  resolves (`ETA_RXNCAT_CANDIDATE_DIR` overrides it, `tests/e2e/conftest.py:43-46`), at
+  `<dir>/v0.9.0/<tier>.<engine>/`; slice 06's generator reads exactly that layout.
+- **Contract facts (mission T13, from the 05–07 sweep):** values the record does not hold are derived
+  by the harness as mission "Derived values (T13)" states (ΔG‡ and ΔG_r from
+  `GraphNodeResult.g_hartree_by_level`; proline gap = `SelectivityResult.signed_ddG_dagger_kcal_mol`;
+  dimethylamine gap = G(N-14′ TS node) − G(O-13 TS node)); windows already labelled 1 M in
+  `tests/e2e/data/e2e5/*.yaml` are never re-converted; T2's cache rows read task `status` and
+  `len(stage_keys)`; TDTS is node `TS_proline_O` with `template_id_used == "O_Anti_10"`; T1 reads
+  slice 04's `species_conformers` (hence the dependency on 04). Stall budget and cap are code
+  constants; count stalls from `SchedulerRun.stalls`. Rows still open with the lead (T2's ΔG_r and
+  solvated-ΔG source, T2's solvation level, T1's imaginary-mode source) are fixed in this slice's
+  brief before it starts.
 - **Offline proof (R21):** `tests/unit/test_five_tier_harness.py` drives the harness machinery on a
   fake-engine plan: every assertion row fails on one mutated record, plus one physics mutation per
   tier (e.g. swapped O/N TS energies flip the T5 gap sign; a dropped conformer weight breaks T1's sum).
@@ -133,4 +146,5 @@ N/A (non-visual slice).
 
 ## Dependencies
 
-- OPR.0.9.0.2 (Tier 5 data and plans), OPR.0.9.0.3 (`eta-rxncat summary`), and PM1's verdict.
+- OPR.0.9.0.2 (Tier 5 data and plans), OPR.0.9.0.3 (`eta-rxncat summary`), OPR.0.9.0.4
+  (`SchedulerRun.species_conformers`, read by T1), and PM1's verdict.
