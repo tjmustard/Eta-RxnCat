@@ -52,8 +52,11 @@ Root manifest sha256 `721fb84b706cbfbbe3a2360c39de0be70c26cb5d01664da3868bf4fa2f
 - Dispositions (every run, in `review_report.json` kept on the host): each excluded, merged,
   pruned, stopped, failed or missing item has a code and the root page lists them; no TS node twice
   at one level; the gap is shown on the energy level's candidate only (the DFT run has two levels);
-  no run declares a cycle, so the `state_keys` check had nothing to check on real data (it is
-  tested on stubs).
+  no run declares a cycle, so the `state_keys` check had nothing to check on real data. Fix round
+  1: its cycle branch is now tested on stub cycles (an in-order pass, an out-of-order refusal, a
+  refusal reason missing from the row, a key found only in another cycle's row), and the key search
+  is scoped to that cycle's own table row. Nothing checks the cycle ring, which the browser draws,
+  against `state_keys`.
 
 ## M12 on the real bundle (requirement 2)
 
@@ -62,7 +65,9 @@ console error, no request but `file:`, `blob:` or `data:`, no dialog; negative c
 blocked image, a console error and a request. Per browser: 68 network nodes drawn, equal to
 `len(network.nodes)` in all 20 documents; non-zero canvases; static tables readable with
 JavaScript off; 280 of 280 TS modes animate; 678 of 678 trajectories play (4 rows have no frames).
-Driver `proof/m12/m12_driver.py.txt`. **40 failures are the driver's "frequency options" check,
+Driver `proof/m12/m12_driver.py.txt`. The run's `checks.txt` was not kept: its scratch directory
+was removed after the run, and it was not rerun for this (fix round 1). The counts above are from
+that run's output as recorded then. **40 failures are the driver's "frequency options" check,
 which compares the option list with the record's order; the counts are equal and the view lists
 used rows first (the same failure as the v0.7.0 driver in slice 12). The driver was not changed
 and not rerun.**
@@ -78,7 +83,8 @@ graft stall give 2, none gives 0, and a graft attempt listed in the node and the
 
 ## Phase 3 body (requirement 4)
 
-`proof/phase3-body.md`: 8 numbered items with paths, what TJ accepts and a Recommended option, the
+`PHASE3-BODY.md` (in the slice directory, outside `proof/`, so TJ reads it without frontmatter;
+fix round 1): 8 numbered items with paths, what TJ accepts and a Recommended option, the
 DFT result (ΔG‡(1 M) 16.997 against Liu's 17.742, the window, member 10 against PM4's 0), the HF-13
 report and the transcription confirmations with both `(to check)` temperatures. Placeholders only.
 Not sent; the lead adds the lore list and sends it.

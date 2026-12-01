@@ -50,7 +50,8 @@ from eta_rxncat.review import (  # noqa: E402
     canonical_run_data_json,
     export_scheduler_run,
 )
-from eta_rxncat.review.bundle import ASSETS_PATH  # noqa: E402
+from eta_rxncat.review.bundle import ASSETS_PATH, _cycle_table  # noqa: E402
+from eta_rxncat.review.run_data import CycleResult  # noqa: E402
 from eta_rxncat.store import ArtifactStore  # noqa: E402
 
 STALL = "pre_relax_failed:OptimizerStallError"
@@ -374,6 +375,75 @@ def test_an_unlabelled_exclusion_or_a_gap_off_the_energy_level_is_refused(toy: A
     data = json.loads(raw)
     data["candidates"].append(data["candidates"][0])
     with pytest.raises(ReviewError, match="are not the levels"):
+        disposition_gate(data, record, plan, page)
+
+
+def cycle_result(cycle_id: str, keys: list[str], refused: str | None = None) -> CycleResult:
+    """A stub cycle: ``keys`` in order, a refusal when ``refused`` is given."""
+    return CycleResult(
+        cycle_id=cycle_id,
+        energy_level_id="lvl",
+        temperature_k=298.15,
+        delta_g_rxn_kcal_mol=None if refused else -1.0,
+        g_rel_kcal_mol_by_state={k: float(i) for i, k in enumerate(keys)},
+        energetic_span_kcal_mol=None if refused else 2.0,
+        tdi_node_id=None,
+        tdts_node_id=None,
+        tdts_before_tdi_bool=None,
+        tof_span_per_s=None,
+        tof_sos_per_s=None,
+        x_tof_by_state={},
+        refused_reason=refused,
+        notes_codes=[],
+        state_keys=keys,
+    )
+
+
+def cycle_page(cycles: list[CycleResult], page: str) -> str:
+    """``page`` with the bundle's own cycle table appended under its heading."""
+    return f"{page}<h2>Catalytic cycles</h2>{_cycle_table(cycles)}"
+
+
+def test_the_cycle_check_passes_in_order_and_refuses_what_the_row_lacks(toy: Any) -> None:
+    """A cycle row in ``state_keys`` order passes; a wrong order, a wrong row or no reason fails."""
+    record, raw, plan = toy
+    keys = ["a", "b", "c"]
+    good = cycle_result("c1", keys)
+    refused = cycle_result("c2", keys, refused="span_refused")
+    data = json.loads(raw)
+    data["cycles"] = [c.model_dump(mode="json") for c in (good, refused)]
+    page = cycle_page([good, refused], raw.decode())
+    found = disposition_gate(data, record, plan, page)
+    assert [c["cycle_id"] for c in found["cycles"]] == ["c1", "c2"]
+    assert found["cycles"][1]["refused_reason"] == "span_refused"
+
+    swapped = cycle_result("c1", ["c", "a", "b"])
+    with pytest.raises(ReviewError, match="not in state_keys order"):
+        disposition_gate(data, record, plan, cycle_page([swapped, refused], raw.decode()))
+
+    no_reason = cycle_result("c2", keys, refused="other_reason")
+    with pytest.raises(ReviewError, match="the refusal is not shown"):
+        disposition_gate(data, record, plan, cycle_page([good, no_reason], raw.decode()))
+
+    with pytest.raises(ReviewError, match="0 rows in the table"):
+        disposition_gate(data, record, plan, cycle_page([good], raw.decode()))
+
+    data["cycles"][0].pop("state_keys")
+    with pytest.raises(ReviewError, match="has no state_keys"):
+        disposition_gate(data, record, plan, page)
+
+
+def test_a_cycle_key_in_another_cycles_row_does_not_count(toy: Any) -> None:
+    """The key search is scoped to the cycle's own row, not to what follows the heading."""
+    record, raw, plan = toy
+    first = cycle_result("c1", ["a", "b"])
+    second = cycle_result("c2", ["b", "a"])
+    data = json.loads(raw)
+    data["cycles"] = [first.model_dump(mode="json")]
+    # c1 shows only "a"; "b" appears after it, but in c2's row.
+    short = cycle_result("c1", ["a"])
+    page = cycle_page([short, second], raw.decode())
+    with pytest.raises(ReviewError, match="not in state_keys order"):
         disposition_gate(data, record, plan, page)
 
 

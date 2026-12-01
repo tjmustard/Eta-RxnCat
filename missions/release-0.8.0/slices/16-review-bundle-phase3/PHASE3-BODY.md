@@ -25,7 +25,8 @@ Three things differ from the v0.7.0 page, one line each:
 has one imaginary mode that moves the forming bonds, each optimization path is sensible, and the
 network view reads right. Static tables show all 20 runs; no run declares a catalytic cycle, so the
 cycle ring and table are shown only on slice 12's stub and toy runs, not on real data (the computed
-cycle waits for v0.9.0).
+cycle waits for v0.9.0). Nothing checks the ring against the cycle's state order: the bundle check
+reads the cycle table's rows (tested on stub cycles), and the ring is drawn in the browser.
 - A. The audit holds. **Recommended** if your visual check finds nothing.
 - B. Findings: list run and TS or trajectory; nothing is promoted.
 - C. Hold, with reasons.
@@ -78,12 +79,12 @@ Each reproduced within printed precision and recomputed independently by the aud
 - Kozuch & Shaik, *Acc. Chem. Res.* 2011, 44, 101, DOI 10.1021/ar1000956: Figure 1, n = 6 and n = 3 (pp. 102, 104). **Temperature 298.15 K is `(to check)`** ("room temperature").
 - Uhe, Kozuch & Shaik, *J. Comput. Chem.* 2011, 32, 978, DOI 10.1002/jcc.21669: Tables 1 to 3 (pp. 980 to 981). **Temperature 323 K for Table 3 is `(to check)`**: not restated there; its own TOF (1.6 per hour) supports 323 K (298.15 K gives 0.066).
 - Kozuch & Martin, *ChemPhysChem* 2011, 12, 1413, DOI 10.1002/cphc.201100137: three-step δE (p. 1417).
-- Singh & Sunoj, *J. Phys. Chem. A* 2019, 123, 6701, DOI 10.1021/acs.jpca.9b04284: path A, SI Table S2. Two entries are excluded (TDI 5 and TDI 6): the recomputed values differ from the printed ones (-43.1 against -42.1; 11.0 against -49.5). Its temperature is not used by δE.
+- Singh & Sunoj, *J. Phys. Chem. A* 2019, 123, 6701, DOI 10.1021/acs.jpca.9b04284: path A, Table 1, p. 12 (accepted manuscript); SI Table S2, p. S9. Two entries are excluded (TDI 5 and TDI 6): the recomputed values differ from the printed ones (-43.1 against -42.1; 11.0 against -49.5). Its temperature is not used by δE.
 - A. Confirm all, both temperatures included. **Recommended**.
 - B. Confirm the ones you list; say which temperature differs.
 - C. Hold.
 
-**8. Bundle size.** Total 40.1 MB over 20 sub-bundles; the largest is 2.8 MB, so every sub-bundle is far
+**8. Bundle size** (`tests/candidate_outputs/v0.8.0/review/`, listed in its `MANIFEST.sha256`). Total 40.1 MB over 20 sub-bundles; the largest is 2.8 MB, so every sub-bundle is far
 under the 25 MB ceiling. No trajectory is decimated (every stride is 1). About 1 MB of each
 sub-bundle is the vendored 3Dmol and Cytoscape files, repeated per run.
 - A. Accept (v0.7.0's per-sub-bundle rule). **Recommended**.
