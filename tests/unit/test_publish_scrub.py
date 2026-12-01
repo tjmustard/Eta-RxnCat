@@ -425,8 +425,22 @@ def test_range_finds_a_value_removed_by_a_later_commit(repo: Path) -> None:
     assert f"FAIL b.md secret 1 (baseline 0) in {bad[:12]}" in out
 
 
+def test_range_accepts_a_raise_recorded_later(repo: Path) -> None:
+    """A match added before the commit that records the raise passes once the tip lists it."""
+    passes(repo, "baseline", "--write")
+    git(repo, "add", "tools/publish_scrub_baseline.json")
+    git(repo, "commit", "-qm", "baseline")
+    old = git(repo, "rev-parse", "HEAD")
+    added = commit(repo, {"b.md": HOME})
+    assert "b.md home_path 1" in fails(repo, "--range", f"{old}..{added}")
+    passes(repo, "baseline", "--write", "--allow-raise", "proof log")
+    git(repo, "add", "tools/publish_scrub_baseline.json")
+    git(repo, "commit", "-qm", "raise")
+    passes(repo, "--range", f"{old}..HEAD")
+
+
 def test_range_uses_each_commits_own_baseline(repo: Path) -> None:
-    """A commit is judged by the baseline it carries, even if a later one lowers it."""
+    """A commit may use the baseline it carries, even if a later one lowers it."""
     commit(repo, {"b.md": HOME})
     passes(repo, "baseline", "--write")
     git(repo, "add", "tools/publish_scrub_baseline.json")
