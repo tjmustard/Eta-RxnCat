@@ -39,7 +39,9 @@ Context the builder needs:
 - **Candidates:** to `tests/candidate_outputs/v0.9.0/`, committed alone (check with `git show
   --stat`); never read afterwards (SR-3, ADR-0027).
 - **Before the candidates commit (M-7):** from this slice's own scratch outputs, build the bundle
-  (topology, conformer, mode-table views live), run the render check (0 CSP violations), generate
+  (topology, conformer, mode-table views live), run the render check (lead D5 A: `review_v070.csp_gate`
+  passing, `tests/e2e/review_v070.py:636` as `review_v080.py:612` uses it, plus the M12 browser smoke
+  as v0.8.0 slice 16 ran it, console errors = 0, recorded), generate
   `docs/prd/v0.9.0/ACCEPTANCE_RESULT.json` with `tests/e2e/acceptance_record_v090.py` (new, extend the
   v0.8.0 generator pattern; fail-closed; stalls counted), and draft the Phase 3 body. Say so in the
   proof.
@@ -51,7 +53,9 @@ Context the builder needs:
 - **Phase 3 row body (R25):** for the lead to send to TJ: Tier 5 transcription confirmations still
   open after slice 02's early row; the "minimal one-pair cycle" numbers vs literature (span, both
   gaps, beside 22.2, 2.5 and −3.7, ungated where PM1 said direction-only); GFN2 reported misses;
-  **every member the `gate` policy excluded across Tiers 1–5, with structures** (L-6, H-4c); v0.8.0
+  **every member the `gate` policy excluded across Tiers 1–5, with structures** (L-6, H-4c; lead D4 A:
+  take each structure from this slice's own scratch store through the run's optimisation stage keys
+  for that node, level and source id, since `TopologyAuditRecord` carries no geometry); v0.8.0
   Phase 3 notes this run can answer. ΔG values re-cite Grimme 2012.
 - **Seat rules (every slice; mission §5 Slice rules SR-1…SR-7 are normative):**
   - **SR-1 Publish:** `python3 tools/publish_scrub.py` exits 0 before each commit; no baseline raise
@@ -92,7 +96,7 @@ Residual: host contention and UMA stalls (stop-and-report, stall cap kept).
 
 1. Ten tier × engine runs, skips = 0, each with its host check and announcements in the proof.
 2. Candidates committed alone.
-3. Bundle with the three views; render check 0 CSP violations.
+3. Bundle with the three views; `csp_gate` passes and the M12 smoke records 0 console errors.
 4. `ACCEPTANCE_RESULT.json` generated fail-closed from the runs.
 5. `E2E_FIVE_TIER.md` with verified citations; `test_references` green.
 6. Phase 3 row body in the proof, derived before the candidates commit.

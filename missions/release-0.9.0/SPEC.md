@@ -244,7 +244,7 @@ What stays open, and where it is caught:
 | T10 | Slices | 7: six offline + one heavy (06) | M-5 split; one audit pass each. |
 | T11 | Ranking key (replan of slice 03, lead ruling A, 12-01) | `ddG_dagger_kcal_mol` descending, then `candidate_id`; the second key (the major pathway's `dG_dagger_kcal_mol`) is dropped | `SchedulerRun.selectivity.per_pathway` holds `PathwaySelectivity` (`core/selectivity_models.py:316`: `G_pathway_hartree`, `n_members`, `n_excluded`, `fraction`), with no ΔG‡; ΔG‡ exists only in the review export, which reads the store (`review/export.py:651`), and deriving it needs a reference energy R9 forbids. TJ's Q-C6 A asked only for a declared key. Seed change: slice 03 Intent "Ranking" bullet and requirement 4. |
 | T12 | Conformer data source (replan of slice 04, lead ruling A, 12-01) | Record at the source: new `SchedulerRun.species_conformers` (Contracts), digest-neutral and outside `result_projection`; slice 04's export reads it | The runner's `ConformerEnsemble` was discarded after `run_species` (`SchedulerRun`/`SpeciesUnitRecord` hold no G or weight), so the view had no source. Re-deriving in the exporter (B) would duplicate the runner without its inputs and could disagree with the run; narrowing the view (C) would cut US-007. Records written before the change read as "weights not recorded". Seed change: slice 04 Intent, touches, requirements, proof. |
-| T13 | Contract sweep of slices 05–07 (replan, lead addendum, 12-01) | Mechanical fixes: derived ΔG‡/ΔG_r computed by the harness from `g_hartree_by_level` (no new record field); T2 cache rows read task `status` and `len(stage_keys)`; windows labelled 1 M never re-converted; TDTS by node id + `template_id_used`; both TOFs; stall budget/cap are code constants; slice 05 depends on 04; R27's N1 fix is already in; R28 points at `README.md:312` | The sweep checked every name slices 05–07 cite against the code at `e43705d`. Design choices it found (T2 ΔG_r/solvated ΔG source, T2's solvation level since UMA refuses solvation, T1 imaginary-mode source, structures for excluded members, what counts as a CSP violation) go to the lead and are not decided here. Seed change: slice 05 depends_on, harness context, results location; slice 07 R27/R28 text. |
+| T13 | Contract sweep of slices 05–07 (replan, lead addendum, 12-01) | Mechanical fixes: derived ΔG‡/ΔG_r computed by the harness from `g_hartree_by_level` (no new record field); T2 cache rows read task `status` and `len(stage_keys)`; windows labelled 1 M never re-converted; TDTS by node id + `template_id_used`; both TOFs; stall budget/cap are code constants; slice 05 depends on 04; R27's N1 fix is already in; R28 points at `README.md:312` | The sweep checked every name slices 05–07 cite against the code at `e43705d`. Design choices it found (T2 ΔG_r/solvated ΔG source, T2's solvation level since UMA refuses solvation, T1 imaginary-mode source, structures for excluded members, what counts as a CSP violation) go to the lead and are not decided here. Seed change: slice 05 depends_on, harness context, results location; slice 07 R27/R28 text. Lead ruled D1–D5 = A (12-01 23:09Z): T2 ΔG_r and solvated ΔG derived from node G at both levels (D1); T2's SP level is xtb GFN2 ALPB(dioxane) in both plans, per TJ's Tier 2 spec (D2); T1's imaginary-mode check reads the kept frequency disposition (D3); excluded-member structures from slice 06's scratch store (D4); render check = `csp_gate` + the M12 smoke (D5). Seed change: R18, R19 T1/T2, R24, R25; slices 05 and 06. |
 
 ### Requirements
 
@@ -351,7 +351,9 @@ What stays open, and where it is caught:
   converted to 1 M (Δn·RT ln 24.46 at 298.15 K) where Δn ≠ 0, conversion written in the row. A window
   the committed data already labels 1 M (e.g. `window_dG_r_1M_kcal_mol`, `window_dG_dagger_1M_kcal_mol`
   in `tests/e2e/data/e2e5/*.yaml`) is used as-is and **never converted again** (T13).
-- **R18 Plans.** `tests/e2e/data/e2e9/`: `t1`, `t2` (gas then solvation SP), `t3` (TS1a_n unmapped +
+- **R18 Plans.** `tests/e2e/data/e2e9/`: `t1`, `t2` (gas, then one `single_point` refine level on
+  `xtb_subprocess` GFN2 with `Solvation(model="alpb", solvent="dioxane")`, in both the GFN2 and the
+  UMA plan, because UMA refuses implicit solvent; TJ's Tier 2 spec, lead D2 A), `t3` (TS1a_n unmapped +
   TS1b_n mapped), `t4` (the e2e8 Tier 4 plans by reference, not copy), `t5` (slice 02). Tier 3's
   tetrazine and N4 cases stay in their v0.5.0 tests. Stall budget and cap are v0.8.0's code constants
   (`_geometric_worker.py:61,64`; `FALLBACK_MAX_PRE_RELAX_TIMEOUTS`, `orchestrator/ts_fallback.py:48`),
@@ -363,11 +365,17 @@ What stays open, and where it is caught:
   whose TSs carry no pathway label (one selectivity per plan), is G(N-14′ TS node) − G(O-13 TS node)
   at the energy level.
 - **R19 Assertions per tier.**
-  - T1: ≥ 2 conformers; 0 imaginary modes at the lowest; weights sum to 1 (±1e-12); G_BA ≤ G_low
+  - T1: ≥ 2 conformers; 0 imaginary modes at the lowest, read from the record as the lowest member's
+    `frequency` row having kind `kept` in `SpeciesUnitRecord.frequency_dispositions` (a kept row has no
+    mode below −imag_tol by construction; its `n_imaginary` is shown in slice 06's mode table; lead D3
+    A); weights sum to 1 (±1e-12); G_BA ≤ G_low
     (G_BA = `SpeciesConformerRecord.ensemble_gibbs_hartree`, G_low = `members[lowest_index].g_hartree`,
     slice 04); topology intact for every kept member (join the audit's `member_index`, a source id, to
     `ConformerMemberRecord.source_ids`).
-  - T2: ΔG_r present; second run (gas-only plan first, then the gas + SP plan on the same store): every
+  - T2: ΔG_r present, derived per T13 as G(P1a_n) − G(Cp) − G(cyclopropene) from
+    `g_hartree_by_level` at the gas level, and again at the SP level for the solvated ΔG reported
+    beside it (no cycle; the v0.5.0 precedent, `test_e2e5_tier2_cp_cyclopropene.py:130`; lead D1 A);
+    second run (gas-only plan first, then the gas + SP plan on the same store): every
     gas-level task of every node has `status: cached` (0 engine calls, 0 rows; `scheduler.py:629`),
     with `len(stage_keys)` reported beside it as the per-task hit count (the record has no per-member
     counter); every SP task has `status: computed` with `rows_created` > 0; gas-stage replays under the
@@ -403,12 +411,16 @@ What stays open, and where it is caught:
   `tests/candidate_outputs/v0.9.0/`, committed alone.
 - **R24 Bundle + record.** One review bundle over all runs (topology, conformer, mode-table views);
   `tests/e2e/acceptance_record_v090.py` writes `docs/prd/v0.9.0/ACCEPTANCE_RESULT.json` fail-closed;
-  render check (0 CSP violations) on the real bundle before the candidates commit;
+  render check on the real bundle before the candidates commit, defined as `review_v070.csp_gate`
+  passing (`tests/e2e/review_v070.py:636`, as `review_v080.py:612` uses it) plus the M12 browser smoke
+  as v0.8.0 slice 16 ran it, console errors = 0, recorded (lead D5 A);
   `docs/prd/v0.9.0/E2E_FIVE_TIER.md` re-cites every tier's paper and Grimme 2012 (M-6).
 - **R25 Phase 3 row body.** From the slice's own scratch outputs and the record, before the
   candidates-only commit (M-7): Tier 5 transcription confirmations still open after R31, the cycle
   numbers vs literature ("minimal one-pair cycle"), GFN2 reported misses, the audit's exclusions
-  across Tiers 1–5 with structures (L-6), v0.8.0 Phase 3 notes it can answer. ΔG values re-cite
+  across Tiers 1–5 with structures (L-6; the structures come from the slice's own scratch store
+  through the run's optimisation stage keys for that node, level and source id, since
+  `TopologyAuditRecord` carries no geometry by design; lead D4 A), v0.8.0 Phase 3 notes it can answer. ΔG values re-cite
   Grimme 2012.
 
 **Verdict (slice 07), after TJ's Phase 3 answer and the v0.8.0 merge**
