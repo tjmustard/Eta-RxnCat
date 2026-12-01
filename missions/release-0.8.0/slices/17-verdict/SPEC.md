@@ -2,7 +2,7 @@
 id: OPR.0.8.0.17
 slice: 17-verdict
 mission: release-0.8.0
-status: active
+status: done
 stage: wip
 verified: "2026-11-29 against scaffold (hyper_scope slice create)"
 created: "2026-11-29"
@@ -10,7 +10,7 @@ intent: "Set version 0.8.0, write the CHANGELOG and README in TJ's README standa
 depends_on: [OPR.0.8.0.16]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, src/eta_rxncat/__init__.py, README.md, CHANGELOG.md, tests/unit/test_identity.py, tests/unit/test_references.py, tests/e2e/acceptance_record_v080.py, docs/prd/v0.8.0/ACCEPTANCE_RESULT.json, docs/prd/v0.8.0/DISCREPANCIES.md, spec/compiled/architecture.yml]
