@@ -27,9 +27,10 @@ baselined. ``baseline --write`` refuses a higher total in any category unless
 ``--allow-raise`` gives a reason, which the baseline file records.
 
 ``--range`` and ``--pre-push`` read each commit's changed files from git (not the work tree),
-because every commit of a push is published, and judge each commit by the baseline it
-carries (else the range tip's, else the work tree's). Binary content (a NUL byte in the first
-8 KB) is not scanned; the two path rules still apply.
+because every commit of a push is published. A file of a commit is allowed the higher of that
+commit's baseline count and the range tip's (a tip without a baseline: the work tree's), so a
+later recorded raise or cleanup does not block the earlier commit. Binary content (a NUL byte
+in the first 8 KB) is not scanned; the two path rules still apply.
 
 The output names a file, a category and a count, never a matched value.
 
@@ -365,10 +366,23 @@ def check_commits(root: Path, tip: str, excluded: Sequence[str]) -> list[Violati
     for row in listing.decode().splitlines():
         commit, *parents = row.split()
         own = commit_baseline(root, commit)
-        baseline = parse_baseline(own)[0] if own is not None else fallback
+        baseline = fallback if own is None else higher(parse_baseline(own)[0], fallback)
         for path, data in changed_files(root, commit, parents):
             found += judge(path, data, baseline, commit)
     return found
+
+
+def higher(first: Baseline, second: Baseline) -> Baseline:
+    """Return the larger count of two baselines for every file and category."""
+    return {
+        path: {
+            category: max(
+                first.get(path, {}).get(category, 0), second.get(path, {}).get(category, 0)
+            )
+            for category in RATCHETED
+        }
+        for path in first.keys() | second.keys()
+    }
 
 
 def report(found: Sequence[Violation], checked: str) -> int:
