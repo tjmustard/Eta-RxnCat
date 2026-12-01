@@ -1,0 +1,1526 @@
+{
+  "version": "0.8.0",
+  "derived_by": "tests/e2e/acceptance_record_v080.py",
+  "citations": {
+    "reference_structures_window_barriers": "Liu, Paton, Kim, Liang, Houk, J. Am. Chem. Soc. 2013, 135, 15642, DOI 10.1021/ja408437u",
+    "free_energies_quasi_rrho": "Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497",
+    "m06_2x": "Zhao, Truhlar, Theor. Chem. Acc. 2008, 120, 215, DOI 10.1007/s00214-007-0310-x",
+    "basis_6_31g_d": "Hehre, Ditchfield, Pople, J. Chem. Phys. 1972, 56, 2257, DOI 10.1063/1.1677527; Hariharan, Pople, Theor. Chim. Acta 1973, 28, 213, DOI 10.1007/bf00533485",
+    "density_fitting_basis": "Weigend, Phys. Chem. Chem. Phys. 2006, 8, 1057, DOI 10.1039/b515623h",
+    "gfn2_xtb": "Bannwarth, Ehlert, Grimme, J. Chem. Theory Comput. 2019, 15, 1652, DOI 10.1021/acs.jctc.8b01176",
+    "uma": "Wood et al., Adv. Neural Inf. Process. Syst. 2025, 38, 143528, DOI 10.52202/085713-4310"
+  },
+  "g9": {
+    "gated": {
+      "status": "pass",
+      "items": {
+        "all_hit_rerun": {
+          "evidence": {
+            "engine_calls_hooked": 0,
+            "engine_calls_in_tasks": 0,
+            "engines_constructed": {},
+            "projection_byte_equal_bool": true,
+            "rows_created": 0,
+            "store_rows_unchanged_bool": true,
+            "task_statuses": {
+              "cached": 17
+            }
+          },
+          "passed_bool": true
+        },
+        "exactly_one_imaginary_mode": {
+          "evidence": {
+            "imaginary_frequency_cm1": -380.4239645244926,
+            "n_imaginary": 1
+          },
+          "passed_bool": true
+        },
+        "hessian_method_recorded_per_call": {
+          "evidence": {
+            "every_hessian_evaluation": [
+              "analytic",
+              "analytic",
+              "analytic",
+              "analytic"
+            ],
+            "reactant_frequencies": [
+              "analytic",
+              "analytic"
+            ],
+            "ts_frequency": "analytic",
+            "ts_opt_hessian_methods": [
+              "analytic"
+            ],
+            "ts_opt_n_hessian_calls": 1
+          },
+          "passed_bool": true
+        },
+        "one_dft_hessian_job_on_host": {
+          "evidence": {
+            "all_other_compute_pids_peak_mib": {
+              "1214192": 36,
+              "1713416": 243,
+              "2956539": 58,
+              "4106": 130,
+              "463244": 747,
+              "5895": 51,
+              "742440": 32
+            },
+            "host_check_verdict": "verdict: avail=13G gpu=0% gpu_apps=0 heavy=0 eta=0 floor=8G",
+            "other_engine_compute_pids_during_run": {}
+          },
+          "passed_bool": true
+        },
+        "ts_converged": {
+          "evidence": {
+            "failed_reason": null,
+            "n_steps": 4
+          },
+          "passed_bool": true
+        },
+        "ts_identity_core": {
+          "evidence": {
+            "active_core_ke_fraction": 0.9066917968126657,
+            "checks": {
+              "active_core": true,
+              "forming_in_phase": true,
+              "forming_overlap": true,
+              "mode_count": true
+            },
+            "forming_stretch_overlap": 0.7308848783982964,
+            "identity_passed_bool_reported": true,
+            "threshold": 0.5
+          },
+          "passed_bool": true
+        },
+        "uma_all_cache_hits": {
+          "evidence": {
+            "engine_calls": 0,
+            "n_not_cached": 0,
+            "n_uma_tasks": 9,
+            "rows_created": 0,
+            "uma_engines_constructed": 0
+          },
+          "passed_bool": true
+        },
+        "vram_within_budget_or_recorded_cpu_fallback": {
+          "evidence": {
+            "budget_bytes": 6979321856,
+            "cpu_fallbacks": {},
+            "devices": {
+              "cuda:gpu4pyscf 1.9.2": 19
+            },
+            "engine_budgets_bytes": [
+              6979321856
+            ],
+            "own_peak_bytes": 1998585856
+          },
+          "passed_bool": true
+        }
+      },
+      "source": "tests/candidate_outputs/v0.8.0/dft_ts1a_n/gates.json"
+    },
+    "reported": {
+      "temperature_k": 298.15,
+      "entropy_model": "grimme_qrrho",
+      "barrier": {
+        "dG_dagger_1M_kcal_mol": 16.99665394607336,
+        "dG_dagger_1atm_kcal_mol": 18.890982391567636
+      },
+      "liu_barrier": {
+        "dG_dagger_1M_kcal_mol": 17.742,
+        "dG_dagger_1atm_kcal_mol": 19.637
+      },
+      "barrier_minus_liu_kcal_mol": {
+        "dG_dagger_1M_kcal_mol": -0.7453460539266423,
+        "dG_dagger_1atm_kcal_mol": -0.7460176084323642
+      },
+      "window_dG_dagger_1M_kcal_mol": [
+        10.7,
+        24.7
+      ],
+      "inside_window_bool": true,
+      "abs_dE_vs_liu": {
+        "TS1a_n": {
+          "abs_dE_hartree": 3.501196329125378e-05,
+          "abs_dE_kcal_mol": 0.02197033867081122,
+          "energy_hartree": -310.55918901196327,
+          "liu_energy_hartree": -310.559154
+        },
+        "cyclopentadiene": {
+          "abs_dE_hartree": 3.8688753079441085e-05,
+          "abs_dE_kcal_mol": 0.024277559097037216,
+          "energy_hartree": -194.00473068875309,
+          "liu_energy_hartree": -194.004692
+        },
+        "cyclopropene": {
+          "abs_dE_hartree": 5.560362993151102e-06,
+          "abs_dE_kcal_mol": 0.0034891804574321726,
+          "energy_hartree": -116.56255756036299,
+          "liu_energy_hartree": -116.562552
+        }
+      },
+      "lowest_uma_member": {
+        "G_hartree": -310.5473992661699,
+        "G_pathway_hartree": -310.5473992661699,
+        "degeneracy": 1,
+        "exclusions_by_reason": {
+          "ts_search_failed:no_reaction_mode": 1
+        },
+        "index": 10,
+        "member_G_hartree": {
+          "10": -310.5473992661699
+        },
+        "n_members": 1,
+        "source": "perturb:8"
+      },
+      "pm4": {
+        "abs_dE_ts_vs_liu_hartree": 3.5e-05,
+        "dG_dagger_1M_kcal_mol": 16.86,
+        "dG_dagger_1atm_kcal_mol": 18.75,
+        "dft_ts_imaginary_cm1": -380.42,
+        "member": "the inline UMA search from TS1a_n.xyz (ensemble seed, index 0)",
+        "prfo_steps": 4,
+        "source": "resolve measurement PM4 (v0.8.0), M06-2X/6-31G(d) Cartesian d, one member",
+        "step_wall_s": {
+          "cyclopentadiene_opt_freq": 24.0,
+          "cyclopropene_opt_freq": 8.0,
+          "prfo": 218.0,
+          "ts_frequency": 88.0
+        },
+        "uma_ts_imaginary_cm1": -453.22
+      },
+      "same_member_index_as_pm4_bool": false,
+      "projected_ensemble_cost": {
+        "assumption": "every UMA member costs what the lowest member cost; one DFT job at a time; reactants once",
+        "measured_reactants_s": 63.72669430007227,
+        "measured_ts_refine_s_per_member": 318.03399749984965,
+        "n_uma_members": 1,
+        "projected_total_s": 381.7606917999219
+      },
+      "free_energy_citation": "Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497 (quasi-RRHO)",
+      "reference_citation": "Liu, Paton, Kim, Liang, Houk, J. Am. Chem. Soc. 2013, 135, 15642, DOI 10.1021/ja408437u, SI; M06-2X/6-31G(d)",
+      "step_walls_vs_pm4": {
+        "cyclopentadiene_opt_freq": {
+          "limit_s": 72.0,
+          "over_limit_bool": false,
+          "pm4_wall_time_s": 24.0,
+          "wall_time_s": 52.54028696101159
+        },
+        "cyclopropene_opt_freq": {
+          "limit_s": 24.0,
+          "over_limit_bool": false,
+          "pm4_wall_time_s": 8.0,
+          "wall_time_s": 11.186407339060679
+        },
+        "prfo": {
+          "limit_s": 654.0,
+          "over_limit_bool": false,
+          "pm4_wall_time_s": 218.0,
+          "wall_time_s": 232.9170935419388
+        },
+        "ts_frequency": {
+          "limit_s": 264.0,
+          "over_limit_bool": false,
+          "pm4_wall_time_s": 88.0,
+          "wall_time_s": 85.09205925907008
+        }
+      },
+      "source": "tests/candidate_outputs/v0.8.0/dft_ts1a_n/report.json"
+    }
+  },
+  "g10": {
+    "status": "pass",
+    "runs": {
+      "t4_unmapped.xtb": {
+        "bounds": {
+          "abs_delta_ddG_dagger_kcal_mol": 0.01,
+          "abs_delta_ts_energy_hartree": 1e-05,
+          "heavy_rmsd_angstrom": 0.01
+        },
+        "compare_pair": {
+          "abs_delta_ddG_dagger_kcal_mol": 4.0102869203195723e-07,
+          "abs_delta_ts_energy_hartree": 0.0,
+          "bounds": {
+            "abs_delta_ddG_dagger_kcal_mol": 0.01,
+            "abs_delta_ts_energy_hartree": 1e-05,
+            "heavy_rmsd_angstrom": 0.01
+          },
+          "fixture": "tests/fixtures/v0.6.0/t4_unmapped.xtb.json",
+          "heavy_rmsd_angstrom": 6.869154507002634e-17,
+          "mismatches": [],
+          "per_pathway": {
+            "endo": {
+              "abs_delta_ts_energy_hartree": 0.0,
+              "difference_explained_by_timeout": false,
+              "heavy_rmsd_angstrom": 0.0,
+              "member_count_differs": false,
+              "n_members": [
+                1,
+                1
+              ],
+              "pre_relax_timeouts": [
+                0,
+                0
+              ]
+            },
+            "exo": {
+              "abs_delta_ts_energy_hartree": 0.0,
+              "difference_explained_by_timeout": false,
+              "heavy_rmsd_angstrom": 6.869154507002634e-17,
+              "member_count_differs": false,
+              "n_members": [
+                1,
+                1
+              ],
+              "pre_relax_timeouts": [
+                0,
+                0
+              ]
+            }
+          },
+          "status": "pass"
+        },
+        "ensembles": {
+          "endo": {
+            "abs_delta_G_pathway": {
+              "abs_delta": 1.3693828293526167e-09,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "difference_explained_by_timeout_or_stall_bool": false,
+            "exclusions_by_reason": {
+              "promoted": {
+                "ts_search_failed:no_reaction_mode": 1
+              },
+              "run": {
+                "pre_relax_failed:CoreDisplacementError": 1
+              }
+            },
+            "max_abs_delta_member_G": {
+              "abs_delta": 1.3693828293526167e-09,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "member_G_hartree": {
+              "promoted": [
+                -21.9389858468651
+              ],
+              "run": [
+                -21.93898584549572
+              ]
+            },
+            "n_members": [
+              1,
+              1
+            ],
+            "n_merges": [
+              9,
+              9
+            ],
+            "unmatched_member_G_hartree": {
+              "promoted": [],
+              "run": []
+            }
+          },
+          "exo": {
+            "abs_delta_G_pathway": {
+              "abs_delta": 7.303029292415886e-10,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "difference_explained_by_timeout_or_stall_bool": false,
+            "exclusions_by_reason": {
+              "promoted": {},
+              "run": {}
+            },
+            "max_abs_delta_member_G": {
+              "abs_delta": 7.303029292415886e-10,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "member_G_hartree": {
+              "promoted": [
+                -21.93264763104728
+              ],
+              "run": [
+                -21.93264763031698
+              ]
+            },
+            "n_members": [
+              1,
+              1
+            ],
+            "n_merges": [
+              10,
+              10
+            ],
+            "unmatched_member_G_hartree": {
+              "promoted": [],
+              "run": []
+            }
+          }
+        },
+        "excused_member_count_differences": [],
+        "fixture": "tests/fixtures/v0.6.0/t4_unmapped.xtb.json",
+        "mismatches": [],
+        "pruning": null,
+        "reactants_reported": {
+          "cyclopentadiene": {
+            "abs_delta_G_hartree": 0.0,
+            "energy_bound_hartree_reported": 1e-05
+          },
+          "cyclopropene": {
+            "abs_delta_G_hartree": 0.0,
+            "energy_bound_hartree_reported": 1e-05
+          }
+        },
+        "score": {
+          "abs_delta_ddG_dagger": {
+            "abs_delta": 4.0102869203195723e-07,
+            "bound": 0.01,
+            "within_bool": true
+          },
+          "ddG_dagger_kcal_mol": [
+            3.9772900733099665,
+            3.9772904743386586
+          ],
+          "kind": [
+            "de",
+            "de"
+          ],
+          "major_pathway": [
+            "endo",
+            "endo"
+          ],
+          "temperature_k": [
+            298.15,
+            298.15
+          ]
+        },
+        "stage_keys": {
+          "all_gated_equal_bool": true,
+          "first_stage_seed_ts_opt_byte_equal": {
+            "endo": true,
+            "exo": true
+          },
+          "later_stage_compared": {
+            "member_start_sha256": 1,
+            "seed_frequency": 2,
+            "seed_ts_opt": 0
+          },
+          "later_stage_differences": {
+            "member_start_sha256": [],
+            "seed_frequency": [],
+            "seed_ts_opt": []
+          }
+        },
+        "status": "pass",
+        "source": "tests/candidate_outputs/v0.8.0/t4_unmapped.xtb/proof.json"
+      },
+      "t4_pruned.xtb": {
+        "bounds": {
+          "abs_delta_ddG_dagger_kcal_mol": 0.01,
+          "abs_delta_ts_energy_hartree": 1e-05,
+          "heavy_rmsd_angstrom": 0.01
+        },
+        "compare_pair": {
+          "abs_delta_ddG_dagger_kcal_mol": 6.89160288613877e-07,
+          "abs_delta_ts_energy_hartree": 0.0,
+          "bounds": {
+            "abs_delta_ddG_dagger_kcal_mol": 0.01,
+            "abs_delta_ts_energy_hartree": 1e-05,
+            "heavy_rmsd_angstrom": 0.01
+          },
+          "fixture": "tests/fixtures/v0.6.0/t4_mapped.xtb.json",
+          "heavy_rmsd_angstrom": 1.250835275400318e-13,
+          "mismatches": [],
+          "per_pathway": {
+            "endo": {
+              "abs_delta_ts_energy_hartree": 0.0,
+              "difference_explained_by_timeout": false,
+              "heavy_rmsd_angstrom": 9.064933036736789e-17,
+              "member_count_differs": false,
+              "n_members": [
+                1,
+                1
+              ],
+              "pre_relax_timeouts": [
+                0,
+                0
+              ]
+            },
+            "exo": {
+              "abs_delta_ts_energy_hartree": 0.0,
+              "difference_explained_by_timeout": false,
+              "heavy_rmsd_angstrom": 1.250835275400318e-13,
+              "member_count_differs": false,
+              "n_members": [
+                1,
+                1
+              ],
+              "pre_relax_timeouts": [
+                0,
+                0
+              ]
+            }
+          },
+          "pruning_branch": [
+            "pruned",
+            "pruned"
+          ],
+          "status": "pass"
+        },
+        "ensembles": {
+          "endo": {
+            "abs_delta_G_pathway": {
+              "abs_delta": 0.0,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "difference_explained_by_timeout_or_stall_bool": false,
+            "exclusions_by_reason": {
+              "promoted": {},
+              "run": {}
+            },
+            "max_abs_delta_member_G": {
+              "abs_delta": 0.0,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "member_G_hartree": {
+              "promoted": [
+                -25.11208251621313
+              ],
+              "run": [
+                -25.11208251621313
+              ]
+            },
+            "n_members": [
+              1,
+              1
+            ],
+            "n_merges": [
+              10,
+              10
+            ],
+            "unmatched_member_G_hartree": {
+              "promoted": [],
+              "run": []
+            }
+          },
+          "exo": {
+            "abs_delta_G_pathway": {
+              "abs_delta": 1.09824682681392e-09,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "difference_explained_by_timeout_or_stall_bool": false,
+            "exclusions_by_reason": {
+              "promoted": {},
+              "run": {}
+            },
+            "max_abs_delta_member_G": {
+              "abs_delta": 1.09824682681392e-09,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "member_G_hartree": {
+              "promoted": [
+                -25.10928857585115
+              ],
+              "run": [
+                -25.109288574752902
+              ]
+            },
+            "n_members": [
+              1,
+              1
+            ],
+            "n_merges": [
+              10,
+              10
+            ],
+            "unmatched_member_G_hartree": {
+              "promoted": [],
+              "run": []
+            }
+          }
+        },
+        "excused_member_count_differences": [],
+        "fixture": "tests/fixtures/v0.6.0/t4_mapped.xtb.json",
+        "mismatches": [],
+        "pruning": {
+          "decisions": [
+            {
+              "abs_delta_ddG_dagger": {
+                "abs_delta": 6.89160288613877e-07,
+                "bound": 0.01,
+                "within_bool": true
+              },
+              "ddG_dagger_kcal_mol": [
+                1.7532247362693965,
+                1.7532240471091078
+              ],
+              "pruned_node_ids": [
+                [
+                  "downstream_exo_minor"
+                ],
+                [
+                  "downstream_exo_minor"
+                ]
+              ],
+              "rule_id": [
+                "endo_exo_ddG",
+                "endo_exo_ddG"
+              ],
+              "threshold_kcal_mol": [
+                1.5,
+                1.5
+              ]
+            }
+          ],
+          "nodes": {
+            "downstream_exo_minor": {
+              "status": [
+                "pruned",
+                "pruned"
+              ]
+            }
+          }
+        },
+        "reactants_reported": {
+          "cyclobutene": {
+            "abs_delta_G_hartree": 0.0,
+            "energy_bound_hartree_reported": 1e-05
+          },
+          "cyclopentadiene": {
+            "abs_delta_G_hartree": 0.0,
+            "energy_bound_hartree_reported": 1e-05
+          }
+        },
+        "score": {
+          "abs_delta_ddG_dagger": {
+            "abs_delta": 6.89160288613877e-07,
+            "bound": 0.01,
+            "within_bool": true
+          },
+          "ddG_dagger_kcal_mol": [
+            1.7532247362693965,
+            1.7532240471091078
+          ],
+          "kind": [
+            "de",
+            "de"
+          ],
+          "major_pathway": [
+            "endo",
+            "endo"
+          ],
+          "temperature_k": [
+            298.15,
+            298.15
+          ]
+        },
+        "stage_keys": {
+          "all_gated_equal_bool": true,
+          "first_stage_seed_ts_opt_byte_equal": {
+            "endo": true
+          },
+          "later_stage_compared": {
+            "member_start_sha256": 1,
+            "seed_frequency": 2,
+            "seed_ts_opt": 1
+          },
+          "later_stage_differences": {
+            "member_start_sha256": [],
+            "seed_frequency": [],
+            "seed_ts_opt": []
+          }
+        },
+        "status": "pass",
+        "source": "tests/candidate_outputs/v0.8.0/t4_pruned.xtb/proof.json"
+      },
+      "t4_unmapped.uma": {
+        "bounds": {
+          "abs_delta_ddG_dagger_kcal_mol": 0.75,
+          "abs_delta_ts_energy_hartree": 1e-05,
+          "heavy_rmsd_angstrom": 0.01
+        },
+        "compare_pair": {
+          "abs_delta_ddG_dagger_kcal_mol": 6.0572750493648186e-05,
+          "abs_delta_ts_energy_hartree": 1.6626927390461788e-08,
+          "bounds": {
+            "abs_delta_ddG_dagger_kcal_mol": 0.75,
+            "abs_delta_ts_energy_hartree": 1e-05,
+            "heavy_rmsd_angstrom": 0.01
+          },
+          "fixture": "tests/fixtures/v0.6.0/t4_unmapped.uma.json",
+          "heavy_rmsd_angstrom": 1.1638074116309081e-07,
+          "mismatches": [],
+          "per_pathway": {
+            "endo": {
+              "abs_delta_ts_energy_hartree": 1.6626927390461788e-08,
+              "difference_explained_by_timeout": false,
+              "heavy_rmsd_angstrom": 1.0694383624379842e-07,
+              "member_count_differs": false,
+              "n_members": [
+                1,
+                1
+              ],
+              "pre_relax_timeouts": [
+                0,
+                0
+              ]
+            },
+            "exo": {
+              "abs_delta_ts_energy_hartree": 9.645361842558486e-09,
+              "difference_explained_by_timeout": false,
+              "heavy_rmsd_angstrom": 1.1638074116309081e-07,
+              "member_count_differs": false,
+              "n_members": [
+                1,
+                1
+              ],
+              "pre_relax_timeouts": [
+                0,
+                0
+              ]
+            }
+          },
+          "status": "pass"
+        },
+        "ensembles": {
+          "endo": {
+            "abs_delta_G_pathway": {
+              "abs_delta": 1.2976215657545254e-07,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "difference_explained_by_timeout_or_stall_bool": false,
+            "exclusions_by_reason": {
+              "promoted": {
+                "ts_search_failed:no_reaction_mode": 1
+              },
+              "run": {
+                "ts_search_failed:no_reaction_mode": 1
+              }
+            },
+            "max_abs_delta_member_G": {
+              "abs_delta": 1.2976215657545254e-07,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "member_G_hartree": {
+              "promoted": [
+                -310.54739920697165
+              ],
+              "run": [
+                -310.5473990772095
+              ]
+            },
+            "n_members": [
+              1,
+              1
+            ],
+            "n_merges": [
+              9,
+              9
+            ],
+            "unmatched_member_G_hartree": {
+              "promoted": [],
+              "run": []
+            }
+          },
+          "exo": {
+            "abs_delta_G_pathway": {
+              "abs_delta": 3.3233334306714823e-08,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "difference_explained_by_timeout_or_stall_bool": false,
+            "exclusions_by_reason": {
+              "promoted": {},
+              "run": {}
+            },
+            "max_abs_delta_member_G": {
+              "abs_delta": 3.3233334306714823e-08,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "member_G_hartree": {
+              "promoted": [
+                -310.540065499387
+              ],
+              "run": [
+                -310.5400654661537
+              ]
+            },
+            "n_members": [
+              1,
+              1
+            ],
+            "n_merges": [
+              10,
+              10
+            ],
+            "unmatched_member_G_hartree": {
+              "promoted": [],
+              "run": []
+            }
+          }
+        },
+        "excused_member_count_differences": [],
+        "fixture": "tests/fixtures/v0.6.0/t4_unmapped.uma.json",
+        "mismatches": [],
+        "pruning": null,
+        "reactants_reported": {
+          "cyclopentadiene": {
+            "abs_delta_G_hartree": 3.760441700251249e-07,
+            "energy_bound_hartree_reported": 1e-05
+          },
+          "cyclopropene": {
+            "abs_delta_G_hartree": 1.1032456370685395e-07,
+            "energy_bound_hartree_reported": 1e-05
+          }
+        },
+        "score": {
+          "abs_delta_ddG_dagger": {
+            "abs_delta": 6.0572750493648186e-05,
+            "bound": 0.75,
+            "within_bool": true
+          },
+          "ddG_dagger_kcal_mol": [
+            4.6019104166076925,
+            4.601970989358186
+          ],
+          "kind": [
+            "de",
+            "de"
+          ],
+          "major_pathway": [
+            "endo",
+            "endo"
+          ],
+          "temperature_k": [
+            298.15,
+            298.15
+          ]
+        },
+        "stage_keys": {
+          "all_gated_equal_bool": true,
+          "first_stage_seed_ts_opt_byte_equal": {
+            "endo": true,
+            "exo": true
+          },
+          "later_stage_compared": {
+            "member_start_sha256": 1,
+            "seed_frequency": 2,
+            "seed_ts_opt": 0
+          },
+          "later_stage_differences": {
+            "member_start_sha256": [
+              "exo:4"
+            ],
+            "seed_frequency": [
+              "endo"
+            ],
+            "seed_ts_opt": []
+          }
+        },
+        "status": "pass",
+        "source": "tests/candidate_outputs/v0.8.0/t4_unmapped.uma/proof.json"
+      },
+      "t4_pruned.uma": {
+        "bounds": {
+          "abs_delta_ddG_dagger_kcal_mol": 0.75,
+          "abs_delta_ts_energy_hartree": 1e-05,
+          "heavy_rmsd_angstrom": 0.01
+        },
+        "compare_pair": {
+          "abs_delta_ddG_dagger_kcal_mol": 8.727012126175104e-05,
+          "abs_delta_ts_energy_hartree": 2.6088628146681003e-08,
+          "bounds": {
+            "abs_delta_ddG_dagger_kcal_mol": 0.75,
+            "abs_delta_ts_energy_hartree": 1e-05,
+            "heavy_rmsd_angstrom": 0.01
+          },
+          "fixture": "tests/fixtures/v0.6.0/t4_mapped.uma.json",
+          "heavy_rmsd_angstrom": 1.519533319617731e-07,
+          "mismatches": [],
+          "per_pathway": {
+            "endo": {
+              "abs_delta_ts_energy_hartree": 2.6088628146681003e-08,
+              "difference_explained_by_timeout": false,
+              "heavy_rmsd_angstrom": 1.519533319617731e-07,
+              "member_count_differs": false,
+              "n_members": [
+                1,
+                1
+              ],
+              "pre_relax_timeouts": [
+                0,
+                0
+              ]
+            },
+            "exo": {
+              "abs_delta_ts_energy_hartree": 7.532605650339974e-09,
+              "difference_explained_by_timeout": false,
+              "heavy_rmsd_angstrom": 1.141996802744391e-07,
+              "member_count_differs": false,
+              "n_members": [
+                1,
+                1
+              ],
+              "pre_relax_timeouts": [
+                0,
+                0
+              ]
+            }
+          },
+          "pruning_branch": [
+            "computed",
+            "computed"
+          ],
+          "status": "pass"
+        },
+        "ensembles": {
+          "endo": {
+            "abs_delta_G_pathway": {
+              "abs_delta": 1.935529780894285e-08,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "difference_explained_by_timeout_or_stall_bool": false,
+            "exclusions_by_reason": {
+              "promoted": {},
+              "run": {}
+            },
+            "max_abs_delta_member_G": {
+              "abs_delta": 1.935529780894285e-08,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "member_G_hartree": {
+              "promoted": [
+                -349.84668814835936
+              ],
+              "run": [
+                -349.84668816771466
+              ]
+            },
+            "n_members": [
+              1,
+              1
+            ],
+            "n_merges": [
+              10,
+              10
+            ],
+            "unmatched_member_G_hartree": {
+              "promoted": [],
+              "run": []
+            }
+          },
+          "exo": {
+            "abs_delta_G_pathway": {
+              "abs_delta": 1.1971849289693637e-07,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "difference_explained_by_timeout_or_stall_bool": false,
+            "exclusions_by_reason": {
+              "promoted": {},
+              "run": {}
+            },
+            "max_abs_delta_member_G": {
+              "abs_delta": 1.1971849289693637e-07,
+              "bound": 1e-05,
+              "within_bool": true
+            },
+            "member_G_hartree": {
+              "promoted": [
+                -349.84444090144484
+              ],
+              "run": [
+                -349.84444078172635
+              ]
+            },
+            "n_members": [
+              1,
+              1
+            ],
+            "n_merges": [
+              10,
+              10
+            ],
+            "unmatched_member_G_hartree": {
+              "promoted": [],
+              "run": []
+            }
+          }
+        },
+        "excused_member_count_differences": [],
+        "fixture": "tests/fixtures/v0.6.0/t4_mapped.uma.json",
+        "mismatches": [],
+        "pruning": {
+          "decisions": [
+            {
+              "abs_delta_ddG_dagger": {
+                "abs_delta": 8.727012126175104e-05,
+                "bound": 0.75,
+                "within_bool": true
+              },
+              "ddG_dagger_kcal_mol": [
+                1.4102559995424995,
+                1.4101687294212377
+              ],
+              "pruned_node_ids": [
+                [],
+                []
+              ],
+              "rule_id": [
+                "endo_exo_ddG",
+                "endo_exo_ddG"
+              ],
+              "threshold_kcal_mol": [
+                1.5,
+                1.5
+              ]
+            }
+          ],
+          "nodes": {
+            "downstream_exo_minor": {
+              "abs_delta_G": {
+                "abs_delta": 4.87334602894407e-07,
+                "bound": 1e-05,
+                "within_bool": true
+              },
+              "status": [
+                "computed",
+                "computed"
+              ]
+            }
+          }
+        },
+        "reactants_reported": {
+          "cyclobutene": {
+            "abs_delta_G_hartree": 1.533246347662498e-07,
+            "energy_bound_hartree_reported": 1e-05
+          },
+          "cyclopentadiene": {
+            "abs_delta_G_hartree": 1.2920239100822073e-07,
+            "energy_bound_hartree_reported": 1e-05
+          }
+        },
+        "score": {
+          "abs_delta_ddG_dagger": {
+            "abs_delta": 8.727012126175104e-05,
+            "bound": 0.75,
+            "within_bool": true
+          },
+          "ddG_dagger_kcal_mol": [
+            1.4102559995424995,
+            1.4101687294212377
+          ],
+          "kind": [
+            "de",
+            "de"
+          ],
+          "major_pathway": [
+            "endo",
+            "endo"
+          ],
+          "temperature_k": [
+            298.15,
+            298.15
+          ]
+        },
+        "stage_keys": {
+          "all_gated_equal_bool": true,
+          "first_stage_seed_ts_opt_byte_equal": {
+            "endo": true
+          },
+          "later_stage_compared": {
+            "member_start_sha256": 1,
+            "seed_frequency": 2,
+            "seed_ts_opt": 1
+          },
+          "later_stage_differences": {
+            "member_start_sha256": [],
+            "seed_frequency": [],
+            "seed_ts_opt": [
+              "exo"
+            ]
+          }
+        },
+        "status": "pass",
+        "source": "tests/candidate_outputs/v0.8.0/t4_pruned.uma/proof.json"
+      }
+    }
+  },
+  "g11": {
+    "status": "pass",
+    "reported": {
+      "n_commands": 13,
+      "n_commands_completed": 13,
+      "n_runs_with_a_stall": 2,
+      "stall_rate_per_run": 0.15384615384615385,
+      "n_stalls": 2,
+      "n_samples_drawn": 143,
+      "stall_rate_per_sample": 0.013986013986013986,
+      "time_lost_to_stalls_s": 225.1687388769351,
+      "max_completed_gap_s_by_budget_kind": {
+        "inactivity": 9.8762,
+        "startup": 0.4124
+      },
+      "max_killed_gap_s": 90.08967795106582,
+      "gap_source": "harness WorkerObserver, not a product record"
+    },
+    "runs": {
+      "hf13_01.uma": {
+        "status": "pass",
+        "n_stalls": 1,
+        "time_lost_to_stalls_s": 97.30150718684308,
+        "max_completed_gap_s_by_budget_kind": {
+          "inactivity": 4.6076,
+          "startup": 0.2733
+        },
+        "samples": {
+          "TS1b_x": {
+            "exclusions_by_reason": {
+              "pre_relax_failed:OptimizerStallError": 1
+            },
+            "failed_reason": null,
+            "n_drawn": 11,
+            "n_judged": 11,
+            "n_members": 1,
+            "stall_cap_reached_bool": false
+          }
+        },
+        "stalls": [
+          {
+            "sample_index": 6,
+            "code": "pre_relax_failed:OptimizerStallError",
+            "budget_kind": "inactivity",
+            "budget_s": 90.0,
+            "last_gap_s": 90.08967795106582
+          }
+        ],
+        "wall_time_s": 204.5453535800334,
+        "source": "tests/candidate_outputs/v0.8.0/hf13_01.uma/proof.json"
+      },
+      "hf13_02.uma": {
+        "status": "pass",
+        "n_stalls": 0,
+        "time_lost_to_stalls_s": 0.0,
+        "max_completed_gap_s_by_budget_kind": {
+          "inactivity": 3.2152,
+          "startup": 0.2457
+        },
+        "samples": {
+          "TS1b_x": {
+            "exclusions_by_reason": {},
+            "failed_reason": null,
+            "n_drawn": 11,
+            "n_judged": 11,
+            "n_members": 1,
+            "stall_cap_reached_bool": false
+          }
+        },
+        "stalls": [],
+        "wall_time_s": 97.21813368308358,
+        "source": "tests/candidate_outputs/v0.8.0/hf13_02.uma/proof.json"
+      },
+      "hf13_03.uma": {
+        "status": "pass",
+        "n_stalls": 0,
+        "time_lost_to_stalls_s": 0.0,
+        "max_completed_gap_s_by_budget_kind": {
+          "inactivity": 3.6811,
+          "startup": 0.2202
+        },
+        "samples": {
+          "TS1b_x": {
+            "exclusions_by_reason": {},
+            "failed_reason": null,
+            "n_drawn": 11,
+            "n_judged": 11,
+            "n_members": 1,
+            "stall_cap_reached_bool": false
+          }
+        },
+        "stalls": [],
+        "wall_time_s": 104.32689585909247,
+        "source": "tests/candidate_outputs/v0.8.0/hf13_03.uma/proof.json"
+      },
+      "hf13_04.uma": {
+        "status": "pass",
+        "n_stalls": 0,
+        "time_lost_to_stalls_s": 0.0,
+        "max_completed_gap_s_by_budget_kind": {
+          "inactivity": 4.189,
+          "startup": 0.4124
+        },
+        "samples": {
+          "TS1b_x": {
+            "exclusions_by_reason": {},
+            "failed_reason": null,
+            "n_drawn": 11,
+            "n_judged": 11,
+            "n_members": 1,
+            "stall_cap_reached_bool": false
+          }
+        },
+        "stalls": [],
+        "wall_time_s": 119.82041010214016,
+        "source": "tests/candidate_outputs/v0.8.0/hf13_04.uma/proof.json"
+      },
+      "hf13_05.uma": {
+        "status": "pass",
+        "n_stalls": 0,
+        "time_lost_to_stalls_s": 0.0,
+        "max_completed_gap_s_by_budget_kind": {
+          "inactivity": 4.1984,
+          "startup": 0.3763
+        },
+        "samples": {
+          "TS1b_x": {
+            "exclusions_by_reason": {},
+            "failed_reason": null,
+            "n_drawn": 11,
+            "n_judged": 11,
+            "n_members": 1,
+            "stall_cap_reached_bool": false
+          }
+        },
+        "stalls": [],
+        "wall_time_s": 125.90011429809965,
+        "source": "tests/candidate_outputs/v0.8.0/hf13_05.uma/proof.json"
+      },
+      "hf13_06.uma": {
+        "status": "pass",
+        "n_stalls": 0,
+        "time_lost_to_stalls_s": 0.0,
+        "max_completed_gap_s_by_budget_kind": {
+          "inactivity": 4.1867,
+          "startup": 0.2367
+        },
+        "samples": {
+          "TS1b_x": {
+            "exclusions_by_reason": {},
+            "failed_reason": null,
+            "n_drawn": 11,
+            "n_judged": 11,
+            "n_members": 1,
+            "stall_cap_reached_bool": false
+          }
+        },
+        "stalls": [],
+        "wall_time_s": 159.6512487810105,
+        "source": "tests/candidate_outputs/v0.8.0/hf13_06.uma/proof.json"
+      },
+      "hf13_07.uma": {
+        "status": "pass",
+        "n_stalls": 0,
+        "time_lost_to_stalls_s": 0.0,
+        "max_completed_gap_s_by_budget_kind": {
+          "inactivity": 4.0154,
+          "startup": 0.2222
+        },
+        "samples": {
+          "TS1b_x": {
+            "exclusions_by_reason": {},
+            "failed_reason": null,
+            "n_drawn": 11,
+            "n_judged": 11,
+            "n_members": 1,
+            "stall_cap_reached_bool": false
+          }
+        },
+        "stalls": [],
+        "wall_time_s": 107.87141980417073,
+        "source": "tests/candidate_outputs/v0.8.0/hf13_07.uma/proof.json"
+      },
+      "hf13_08.uma": {
+        "status": "pass",
+        "n_stalls": 0,
+        "time_lost_to_stalls_s": 0.0,
+        "max_completed_gap_s_by_budget_kind": {
+          "inactivity": 4.1822,
+          "startup": 0.22
+        },
+        "samples": {
+          "TS1b_x": {
+            "exclusions_by_reason": {},
+            "failed_reason": null,
+            "n_drawn": 11,
+            "n_judged": 11,
+            "n_members": 1,
+            "stall_cap_reached_bool": false
+          }
+        },
+        "stalls": [],
+        "wall_time_s": 142.8318607651163,
+        "source": "tests/candidate_outputs/v0.8.0/hf13_08.uma/proof.json"
+      },
+      "hf13_09.uma": {
+        "status": "pass",
+        "n_stalls": 0,
+        "time_lost_to_stalls_s": 0.0,
+        "max_completed_gap_s_by_budget_kind": {
+          "inactivity": 4.2076,
+          "startup": 0.2233
+        },
+        "samples": {
+          "TS1b_x": {
+            "exclusions_by_reason": {},
+            "failed_reason": null,
+            "n_drawn": 11,
+            "n_judged": 11,
+            "n_members": 1,
+            "stall_cap_reached_bool": false
+          }
+        },
+        "stalls": [],
+        "wall_time_s": 113.59687582612969,
+        "source": "tests/candidate_outputs/v0.8.0/hf13_09.uma/proof.json"
+      },
+      "hf13_10.uma": {
+        "status": "pass",
+        "n_stalls": 1,
+        "time_lost_to_stalls_s": 127.86723169009201,
+        "max_completed_gap_s_by_budget_kind": {
+          "inactivity": 9.8762,
+          "startup": 0.2282
+        },
+        "samples": {
+          "TS1b_x": {
+            "exclusions_by_reason": {
+              "pre_relax_failed:OptimizerStallError": 1
+            },
+            "failed_reason": null,
+            "n_drawn": 11,
+            "n_judged": 11,
+            "n_members": 1,
+            "stall_cap_reached_bool": false
+          }
+        },
+        "stalls": [
+          {
+            "sample_index": 6,
+            "code": "pre_relax_failed:OptimizerStallError",
+            "budget_kind": "inactivity",
+            "budget_s": 90.0,
+            "last_gap_s": 90.02194441785105
+          }
+        ],
+        "wall_time_s": 221.29606880201027,
+        "source": "tests/candidate_outputs/v0.8.0/hf13_10.uma/proof.json"
+      },
+      "hf13_11.uma": {
+        "status": "pass",
+        "n_stalls": 0,
+        "time_lost_to_stalls_s": 0.0,
+        "max_completed_gap_s_by_budget_kind": {
+          "inactivity": 5.7122,
+          "startup": 0.2371
+        },
+        "samples": {
+          "TS1b_x": {
+            "exclusions_by_reason": {},
+            "failed_reason": null,
+            "n_drawn": 11,
+            "n_judged": 11,
+            "n_members": 1,
+            "stall_cap_reached_bool": false
+          }
+        },
+        "stalls": [],
+        "wall_time_s": 131.557169101201,
+        "source": "tests/candidate_outputs/v0.8.0/hf13_11.uma/proof.json"
+      },
+      "hf13_12.uma": {
+        "status": "pass",
+        "n_stalls": 0,
+        "time_lost_to_stalls_s": 0.0,
+        "max_completed_gap_s_by_budget_kind": {
+          "inactivity": 4.1879,
+          "startup": 0.2402
+        },
+        "samples": {
+          "TS1b_x": {
+            "exclusions_by_reason": {},
+            "failed_reason": null,
+            "n_drawn": 11,
+            "n_judged": 11,
+            "n_members": 1,
+            "stall_cap_reached_bool": false
+          }
+        },
+        "stalls": [],
+        "wall_time_s": 107.79653705190867,
+        "source": "tests/candidate_outputs/v0.8.0/hf13_12.uma/proof.json"
+      },
+      "hf13_13.uma": {
+        "status": "pass",
+        "n_stalls": 0,
+        "time_lost_to_stalls_s": 0.0,
+        "max_completed_gap_s_by_budget_kind": {
+          "inactivity": 4.2003,
+          "startup": 0.2212
+        },
+        "samples": {
+          "TS1b_x": {
+            "exclusions_by_reason": {},
+            "failed_reason": null,
+            "n_drawn": 11,
+            "n_judged": 11,
+            "n_members": 1,
+            "stall_cap_reached_bool": false
+          }
+        },
+        "stalls": [],
+        "wall_time_s": 120.87435036012903,
+        "source": "tests/candidate_outputs/v0.8.0/hf13_13.uma/proof.json"
+      }
+    }
+  },
+  "stalls": {
+    "stall_count": 2,
+    "by_code": {
+      "pre_relax_failed:PreRelaxTimeout": 0,
+      "graft_pre_relax_timeout": 0,
+      "pre_relax_failed:OptimizerStallError": 2,
+      "graft_pre_relax_stall": 0,
+      "optimizer_worker_died": 0,
+      "optimizer_stall": 0
+    },
+    "by_run": {
+      "hf13_01.uma": {
+        "pre_relax_failed:OptimizerStallError": 1
+      },
+      "hf13_10.uma": {
+        "pre_relax_failed:OptimizerStallError": 1
+      }
+    },
+    "n_runs_counted": 20,
+    "sources": [
+      "tests/candidate_outputs/v0.8.0/t4_unmapped.xtb/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/t4_pruned.xtb/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/t4_unmapped.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/t4_pruned.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/kill_resume_mid_job.xtb/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/kill_resume.xtb/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/hf13_01.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/hf13_02.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/hf13_03.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/hf13_04.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/hf13_05.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/hf13_06.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/hf13_07.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/hf13_08.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/hf13_09.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/hf13_10.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/hf13_11.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/hf13_12.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/hf13_13.uma/scheduler_run.json",
+      "tests/candidate_outputs/v0.8.0/dft_ts1a_n/scheduler_run.json"
+    ],
+    "not_counted": [
+      "exo_start.xtb",
+      "exo_start.uma"
+    ]
+  },
+  "bundle": {
+    "path": "tests/candidate_outputs/v0.8.0/review/",
+    "root_manifest_sha256": "721fb84b706cbfbbe3a2360c39de0be70c26cb5d01664da3868bf4fa2f58e13a",
+    "files_listed": 161,
+    "sub_bundles": 20,
+    "total_bytes": 40148306,
+    "source": "tests/candidate_outputs/v0.8.0/review/MANIFEST.sha256"
+  },
+  "inputs": {
+    "tests/candidate_outputs/v0.8.0/dft_ts1a_n/gates.json": "e60452fdcf94cee31b152aac3a2c4104a36b5b4360d350e613e8f814cd9f57ec",
+    "tests/candidate_outputs/v0.8.0/dft_ts1a_n/plan.json": "78af1daad63ebc1afd7fa5db1639413c5c57df5d13d2f2ce373dbaa9bca89404",
+    "tests/candidate_outputs/v0.8.0/dft_ts1a_n/report.json": "323767e5d0edfba89588be8702e20c90c6ee187b84da398b6357fc42e2c2c492",
+    "tests/candidate_outputs/v0.8.0/dft_ts1a_n/run_data.json": "e2ed59ef8862ac06318ba148d64cf45a9f1784d43912ad253da3318449e44c32",
+    "tests/candidate_outputs/v0.8.0/dft_ts1a_n/scheduler_run.json": "ebdd0f5625097f9ca585e48954c22849c318f57b6a1946725b0c9ed0392e04c8",
+    "tests/candidate_outputs/v0.8.0/hf13_01.uma/proof.json": "3b5a855bf6fbfcff84a520e77bfefaf4e6ca227f44c15b808faab73bbb6eaa99",
+    "tests/candidate_outputs/v0.8.0/hf13_01.uma/run_data.json": "7ba677eac460c21e57a64ca714c2ec63460185d7a2c0336af8923170f5020fea",
+    "tests/candidate_outputs/v0.8.0/hf13_01.uma/scheduler_run.json": "c770fce3155d95a560ce7f24c4d3285fac03345755fa5b73d9b90fd139a4dd1d",
+    "tests/candidate_outputs/v0.8.0/hf13_02.uma/proof.json": "1f398f368c7f3cf309bc0fa1d392ebbd9ff221e73de6259c6cc76bac729ef8ec",
+    "tests/candidate_outputs/v0.8.0/hf13_02.uma/run_data.json": "d94ede660cef3456d3b9452afeba574bf88fdffdee1cc2358a4d5f9db1816f22",
+    "tests/candidate_outputs/v0.8.0/hf13_02.uma/scheduler_run.json": "14d1951a84761b9ed68c79d2063d2cc78ea6454cf899be32cf1498aac51ec5f9",
+    "tests/candidate_outputs/v0.8.0/hf13_03.uma/proof.json": "56aecd6ea31904a3e26f8b48b1d4860d93857eb00e04cd80e489224d8a111c67",
+    "tests/candidate_outputs/v0.8.0/hf13_03.uma/run_data.json": "df0bd6661fc11afda36b9c74a0a9da653922ab376d3dc185841aa185ff098f66",
+    "tests/candidate_outputs/v0.8.0/hf13_03.uma/scheduler_run.json": "8c843a5fea43544644a5c67787dc871d96293e65a5359208c17b0565a0222a76",
+    "tests/candidate_outputs/v0.8.0/hf13_04.uma/proof.json": "c8e33558c584e32d07c1404f9700b71649820aa1a1303a9ba4dbd16de03cb1e0",
+    "tests/candidate_outputs/v0.8.0/hf13_04.uma/run_data.json": "9dac0186f6edd88537281fd7b046a7d348b998ce8d7c15ce2c48c08a17be5f79",
+    "tests/candidate_outputs/v0.8.0/hf13_04.uma/scheduler_run.json": "d1b314e10aec151a5e06e030a0ff4e40f679b21d7766af3ab45f701570fed388",
+    "tests/candidate_outputs/v0.8.0/hf13_05.uma/proof.json": "33955a6eb3b1f666891fd3a08b285f3bac409f5414d13f50544c69c98fa3cc09",
+    "tests/candidate_outputs/v0.8.0/hf13_05.uma/run_data.json": "9fe183bd5d0593f5480145fa3c95c16fe176cd7825690c2f1ede859389097fa6",
+    "tests/candidate_outputs/v0.8.0/hf13_05.uma/scheduler_run.json": "fce06e2c0a27345ba429f1a785b01ae95df51e1faef78603c8381d95387268d9",
+    "tests/candidate_outputs/v0.8.0/hf13_06.uma/proof.json": "c1e7f578c83e73b93ec929abadf82b350955c54cd3731cbb82d811513240a9be",
+    "tests/candidate_outputs/v0.8.0/hf13_06.uma/run_data.json": "bff9b685b08106f5832e8a4b2d9b225531feee1b595007dde1534bda3b9dd59d",
+    "tests/candidate_outputs/v0.8.0/hf13_06.uma/scheduler_run.json": "ec0cbbf84491011276b89c58451ed7b658aed44c054254a1ba5a78653850e1a3",
+    "tests/candidate_outputs/v0.8.0/hf13_07.uma/proof.json": "bd6920dd364e647b9ab306e9168a21bf48ce6038b0fcec557dd5b0af9c79ed6f",
+    "tests/candidate_outputs/v0.8.0/hf13_07.uma/run_data.json": "6379f393fcd6c8cb5f31c16f8a4675be24b420ca365ff01c6b7769a18c2e6928",
+    "tests/candidate_outputs/v0.8.0/hf13_07.uma/scheduler_run.json": "87db3ed858089a964112c791458b4f3c1cad38790726cdf096068fdbf23cabc0",
+    "tests/candidate_outputs/v0.8.0/hf13_08.uma/proof.json": "ad789379c94875ce89adbe78b97b325cb044aba1642935a026061efcdbe9f407",
+    "tests/candidate_outputs/v0.8.0/hf13_08.uma/run_data.json": "45cbd77ddb14967aab9629043c90d169fba4f1b14df90ac951c17c2143dcbe8f",
+    "tests/candidate_outputs/v0.8.0/hf13_08.uma/scheduler_run.json": "a308fef502fb7bac74731b2cb4a424106d24b79fb1c1185351f463c799c1f246",
+    "tests/candidate_outputs/v0.8.0/hf13_09.uma/proof.json": "179c1935e51e9e679b21419259718f97f8f61faa0d6e9e4d21c76d19180df2e5",
+    "tests/candidate_outputs/v0.8.0/hf13_09.uma/run_data.json": "3bfe17f843a0d553393b8403a57f04ba20b7d64107b63fe98e0d58ff732eab64",
+    "tests/candidate_outputs/v0.8.0/hf13_09.uma/scheduler_run.json": "1ef9f9212c93bf14786c0a122abe353ad1b59b18a575a0330d96509bd86c4a13",
+    "tests/candidate_outputs/v0.8.0/hf13_10.uma/proof.json": "7f2825e985db4f65c49af6eca33df14f0706ef7358d3572ed968e8d93c1f3fc1",
+    "tests/candidate_outputs/v0.8.0/hf13_10.uma/run_data.json": "863dd68c77bdb16de5022e64d6d08dcee016f7130feb0acb6bd979c55049e4f7",
+    "tests/candidate_outputs/v0.8.0/hf13_10.uma/scheduler_run.json": "5f46c0cf3bb24f151b0a8378aed535d41cb1635611e98821745fe8dbc6793097",
+    "tests/candidate_outputs/v0.8.0/hf13_11.uma/proof.json": "9c9b2274bba064ed80eff7b7e06d6f5d213cbbc7aff2b2030394e5778d5e0b0d",
+    "tests/candidate_outputs/v0.8.0/hf13_11.uma/run_data.json": "83954089aa505c041d1e816ec225aa39899c9a96cb1593a2e57f528243509a11",
+    "tests/candidate_outputs/v0.8.0/hf13_11.uma/scheduler_run.json": "b9bf29dc81c681629f81f2b84983521e4bf11a756660a432987ebc49f2dbbf82",
+    "tests/candidate_outputs/v0.8.0/hf13_12.uma/proof.json": "7337ddee38945cb3ed032867065588cfb7d921b49aca6441ea061fc613d8c5e0",
+    "tests/candidate_outputs/v0.8.0/hf13_12.uma/run_data.json": "00c5cfe60c0d85c540558962eb0f532087f87478eea8951c307214fac854155e",
+    "tests/candidate_outputs/v0.8.0/hf13_12.uma/scheduler_run.json": "f951dcd87ed98c3d11e9ef9fb84d6995c0cd8e30ac3b3be63a14fb06459cad3a",
+    "tests/candidate_outputs/v0.8.0/hf13_13.uma/proof.json": "43d172578a3747d6ddf932fad3472cf46f221b1a5a57bde3d46b6e683ec44dad",
+    "tests/candidate_outputs/v0.8.0/hf13_13.uma/run_data.json": "e25ec443a0db90e5c5401e1bf1b7112648c2483effe2ed138f0d00f0a53d1757",
+    "tests/candidate_outputs/v0.8.0/hf13_13.uma/scheduler_run.json": "a1a019202639c1c6556ad1a725432e6fcc8173666065c3412f7b1cd1b62015a4",
+    "tests/candidate_outputs/v0.8.0/kill_resume.xtb/run_data.json": "92724347f15ae61feaae5b707012bf49cc6dd641e9ea294b691023a40e50218f",
+    "tests/candidate_outputs/v0.8.0/kill_resume.xtb/scheduler_run.json": "be2e78744a3673ee228d49fc447bd3eec0edec5767158dad0b48a3831fe33d62",
+    "tests/candidate_outputs/v0.8.0/kill_resume_mid_job.xtb/run_data.json": "92724347f15ae61feaae5b707012bf49cc6dd641e9ea294b691023a40e50218f",
+    "tests/candidate_outputs/v0.8.0/kill_resume_mid_job.xtb/scheduler_run.json": "5c2c41ec62bf30e9d4d7202f4ac84fe58e9d50a6063547b5f23fc9e211d419c3",
+    "tests/candidate_outputs/v0.8.0/review/MANIFEST.sha256": "721fb84b706cbfbbe3a2360c39de0be70c26cb5d01664da3868bf4fa2f58e13a",
+    "tests/candidate_outputs/v0.8.0/review/dft_ts1a_n/run_data.json": "e2ed59ef8862ac06318ba148d64cf45a9f1784d43912ad253da3318449e44c32",
+    "tests/candidate_outputs/v0.8.0/review/hf13_01.uma/run_data.json": "7ba677eac460c21e57a64ca714c2ec63460185d7a2c0336af8923170f5020fea",
+    "tests/candidate_outputs/v0.8.0/review/hf13_02.uma/run_data.json": "d94ede660cef3456d3b9452afeba574bf88fdffdee1cc2358a4d5f9db1816f22",
+    "tests/candidate_outputs/v0.8.0/review/hf13_03.uma/run_data.json": "df0bd6661fc11afda36b9c74a0a9da653922ab376d3dc185841aa185ff098f66",
+    "tests/candidate_outputs/v0.8.0/review/hf13_04.uma/run_data.json": "9dac0186f6edd88537281fd7b046a7d348b998ce8d7c15ce2c48c08a17be5f79",
+    "tests/candidate_outputs/v0.8.0/review/hf13_05.uma/run_data.json": "9fe183bd5d0593f5480145fa3c95c16fe176cd7825690c2f1ede859389097fa6",
+    "tests/candidate_outputs/v0.8.0/review/hf13_06.uma/run_data.json": "bff9b685b08106f5832e8a4b2d9b225531feee1b595007dde1534bda3b9dd59d",
+    "tests/candidate_outputs/v0.8.0/review/hf13_07.uma/run_data.json": "6379f393fcd6c8cb5f31c16f8a4675be24b420ca365ff01c6b7769a18c2e6928",
+    "tests/candidate_outputs/v0.8.0/review/hf13_08.uma/run_data.json": "45cbd77ddb14967aab9629043c90d169fba4f1b14df90ac951c17c2143dcbe8f",
+    "tests/candidate_outputs/v0.8.0/review/hf13_09.uma/run_data.json": "3bfe17f843a0d553393b8403a57f04ba20b7d64107b63fe98e0d58ff732eab64",
+    "tests/candidate_outputs/v0.8.0/review/hf13_10.uma/run_data.json": "863dd68c77bdb16de5022e64d6d08dcee016f7130feb0acb6bd979c55049e4f7",
+    "tests/candidate_outputs/v0.8.0/review/hf13_11.uma/run_data.json": "83954089aa505c041d1e816ec225aa39899c9a96cb1593a2e57f528243509a11",
+    "tests/candidate_outputs/v0.8.0/review/hf13_12.uma/run_data.json": "00c5cfe60c0d85c540558962eb0f532087f87478eea8951c307214fac854155e",
+    "tests/candidate_outputs/v0.8.0/review/hf13_13.uma/run_data.json": "e25ec443a0db90e5c5401e1bf1b7112648c2483effe2ed138f0d00f0a53d1757",
+    "tests/candidate_outputs/v0.8.0/review/kill_resume.xtb/run_data.json": "92724347f15ae61feaae5b707012bf49cc6dd641e9ea294b691023a40e50218f",
+    "tests/candidate_outputs/v0.8.0/review/kill_resume_mid_job.xtb/run_data.json": "92724347f15ae61feaae5b707012bf49cc6dd641e9ea294b691023a40e50218f",
+    "tests/candidate_outputs/v0.8.0/review/t4_pruned.uma/run_data.json": "cbc74dad737882f163bc33801260f4deb7a611bc6ebc60451de2aca8995cb50c",
+    "tests/candidate_outputs/v0.8.0/review/t4_pruned.xtb/run_data.json": "c2676ba088b6be9717c9e32871f0004d6d1fa0a42ed0cbee161ddc7bf37a6816",
+    "tests/candidate_outputs/v0.8.0/review/t4_unmapped.uma/run_data.json": "720a8896728f943417dab438bb16fcccb2a399ed4bba9abf31fb0ef0fdf0bce3",
+    "tests/candidate_outputs/v0.8.0/review/t4_unmapped.xtb/run_data.json": "7da4acb1781bd65fb563078059151d1564e906265c86d45baa6116d4b9a524e9",
+    "tests/candidate_outputs/v0.8.0/t4_pruned.uma/proof.json": "3e478591185083baf1e321301a58a080f5e7ff484c2f526f2ac2e4bfe31267cf",
+    "tests/candidate_outputs/v0.8.0/t4_pruned.uma/run_data.json": "cbc74dad737882f163bc33801260f4deb7a611bc6ebc60451de2aca8995cb50c",
+    "tests/candidate_outputs/v0.8.0/t4_pruned.uma/scheduler_run.json": "660d892551b03c80f19fdef3146f5181d4b8e976697379c32e30b45c4afffb9a",
+    "tests/candidate_outputs/v0.8.0/t4_pruned.xtb/proof.json": "2d0c776bebb8e060304822d9f3b805371d26d4cf2523caa13cf28501d32e037e",
+    "tests/candidate_outputs/v0.8.0/t4_pruned.xtb/run_data.json": "c2676ba088b6be9717c9e32871f0004d6d1fa0a42ed0cbee161ddc7bf37a6816",
+    "tests/candidate_outputs/v0.8.0/t4_pruned.xtb/scheduler_run.json": "6d5152420712233af927484086545ba3bc5c7084af96b2f4e2b020d530f233fc",
+    "tests/candidate_outputs/v0.8.0/t4_unmapped.uma/proof.json": "5c5ee69d4d453c5229ca0ce3a6cc4ab65c718bfdcc38b0f68bc6386571729314",
+    "tests/candidate_outputs/v0.8.0/t4_unmapped.uma/run_data.json": "720a8896728f943417dab438bb16fcccb2a399ed4bba9abf31fb0ef0fdf0bce3",
+    "tests/candidate_outputs/v0.8.0/t4_unmapped.uma/scheduler_run.json": "d47aabf238203cc8ce1dc62c0e9867ee7b73a6cc68016d1f7b85e5a771077504",
+    "tests/candidate_outputs/v0.8.0/t4_unmapped.xtb/proof.json": "9a857003f33fa1e9ca2367a516383c57b4086488b69fd56b52c4cb593eb7ba96",
+    "tests/candidate_outputs/v0.8.0/t4_unmapped.xtb/run_data.json": "7da4acb1781bd65fb563078059151d1564e906265c86d45baa6116d4b9a524e9",
+    "tests/candidate_outputs/v0.8.0/t4_unmapped.xtb/scheduler_run.json": "23b8c3565c420f737904a06887be4471fc7b4e92b1b3d79db5cfaa2f9dee7ba7"
+  }
+}
