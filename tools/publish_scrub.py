@@ -251,6 +251,46 @@ def scrub(text: str) -> str:
     return text
 
 
+_BARE_PLACEHOLDER = re.compile("|".join(re.escape(p) for p in _PLACEHOLDERS.values()))
+_CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1")
+_FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
+
+
+def _wrap(segment: str) -> str:
+    """``segment`` with each bare placeholder in a code span."""
+    return _BARE_PLACEHOLDER.sub(lambda m: f"`{m.group(0)}`", segment)
+
+
+def github_safe(text: str) -> str:
+    """Return ``text`` with each bare placeholder (``<seat>``, ``<home>``...) in a code span.
+
+    GitHub's sanitiser drops a bare ``<seat>`` as an unknown HTML tag. A placeholder already
+    inside an inline code span or a fenced block is left as it is, so no span is nested.
+    """
+    out: list[str] = []
+    fence = ""
+    for line in text.split("\n"):
+        marker = _FENCE.match(line)
+        if fence:
+            if marker and marker.group(1)[0] == fence[0] and len(marker.group(1)) >= len(fence):
+                fence = ""
+            out.append(line)
+            continue
+        if marker:
+            fence = marker.group(1)
+            out.append(line)
+            continue
+        parts: list[str] = []
+        last = 0
+        for span in _CODE_SPAN.finditer(line):
+            parts.append(_wrap(line[last : span.start()]))
+            parts.append(span.group(0))
+            last = span.end()
+        parts.append(_wrap(line[last:]))
+        out.append("".join(parts))
+    return "\n".join(out)
+
+
 def is_binary(data: bytes) -> bool:
     """Return whether ``data`` has a NUL byte in its first 8 KB."""
     return b"\0" in data[:BINARY_PROBE]
@@ -625,6 +665,8 @@ def write_baseline(root: Path, reason: str | None) -> int:
 def export(source: Path, destination: Path) -> int:
     """Write a scrubbed copy of ``source``; print only counts per category.
 
+    Each placeholder in the copy sits in a code span (``github_safe``), so GitHub renders it.
+
     A secret, or a source or destination name that the path rules block, stops the export:
     nothing is written. The copy is checked (no match of any category) before it is written.
     """
@@ -643,7 +685,7 @@ def export(source: Path, destination: Path) -> int:
     counts = count_content(text)
     if "secret" in counts:
         return _refuse({"secret": counts["secret"]})
-    cleaned = scrub(text).encode("utf-8")
+    cleaned = github_safe(scrub(text)).encode("utf-8")
     if left := scan(destination.as_posix(), cleaned):
         return _refuse(left)
     try:

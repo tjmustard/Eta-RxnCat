@@ -3,12 +3,17 @@ r"""Derive docs/prd/v0.8.0/ACCEPTANCE_RESULT.json from the v0.8.0 candidate file
 Usage::
 
     uv run python tests/e2e/acceptance_record_v080.py <candidates_root> <out.json>
+    uv run python tests/e2e/acceptance_record_v080.py verdict <record.json> <evidence_dir>
+
+The second form (slice 17) adds the ``verdict`` block to a written record from the evidence of the
+verdict runs (exit codes, logs, junit, the run sha); it fails closed and writes nothing on a
+refusal.
 
 ``<candidates_root>`` is ``tests/candidate_outputs/v0.8.0``: this release's own candidates, which
 slice 16 alone reads (mission G14). Every value is read from a file below it and each block names
 its source files; ``inputs`` holds their sha256. Nothing is typed by hand. It fails closed
 (``RecordError``): a missing file, a gate that is not ``pass``, or two files that disagree. Suite
-counts and skips are the slice 17 verdict's, not this record's.
+counts and skips are the slice 17 verdict's: ``verdict_block`` adds them to the record.
 
 Gated: G9 (the DFT TS refinement), G10 (orchestrated Tier 4 against the promoted v0.6.0 files)
 and G11 (the HF-13 cure). Reported, never gated: the barrier against Liu 2013 and the window, the
@@ -22,7 +27,9 @@ quasi-RRHO: Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497.
 import hashlib
 import json
 import math
+import re
 import sys
+import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Mapping
 from pathlib import Path
@@ -415,12 +422,167 @@ def build_record(root: Path) -> dict[str, Any]:
     return record
 
 
-def main(argv: list[str]) -> int:
-    """Write the record; return 0, 1 on a refused record, or 2 on a usage error."""
-    if len(argv) != 2:
-        print(__doc__, file=sys.stderr)
-        return 2
+CHECKS = ("ruff_check", "ruff_format", "mypy")
+"""The verdict's tool checks: each needs ``<name>.exit`` and ``<name>.log`` in the evidence."""
+
+SUITES = ("default", "integration_x", "e2e_acceptance")
+"""The verdict's pytest runs: each needs ``<name>.xml``, ``.log`` and ``.exit``."""
+
+SKIP_FREE = ("integration_x", "e2e_acceptance")
+"""The suites that must report 0 skipped (Tier X and the E2E directory under ACCEPTANCE=1)."""
+
+
+def _evidence_text(evidence: Path, name: str, inputs: dict[str, str]) -> str:
+    """The text of an evidence file, its sha256 noted in ``inputs``.
+
+    Raises:
+        RecordError: The file is missing or empty.
+    """
+    path = evidence / name
+    if not path.is_file():
+        raise RecordError(f"missing verdict evidence {name}")
+    raw = path.read_bytes()
+    if not raw.strip():
+        raise RecordError(f"empty verdict evidence {name}")
+    inputs[f"verdict/{name}"] = hashlib.sha256(raw).hexdigest()
+    return raw.decode("utf-8", errors="replace")
+
+
+def _exit_code(evidence: Path, name: str, inputs: dict[str, str]) -> int:
+    """The exit code in ``<name>.exit``; any non-zero code is a refusal.
+
+    Raises:
+        RecordError: The file is not one integer, or the code is not 0.
+    """
+    text = _evidence_text(evidence, f"{name}.exit", inputs).strip()
+    if not text.lstrip("-").isdigit():
+        raise RecordError(f"{name}.exit is not an exit code")
+    if int(text) != 0:
+        raise RecordError(f"{name} exited {int(text)}, not 0")
+    return int(text)
+
+
+def _log_count(log: str, word: str) -> int:
+    """The ``N <word>`` count of pytest's last summary line (0 when it omits it).
+
+    Raises:
+        RecordError: The log has no summary line.
+    """
+    lines = [line for line in log.splitlines() if re.search(r"\d+ passed.* in [\d.]+s", line)]
+    if not lines:
+        raise RecordError("no pytest summary line in a verdict log")
+    found = re.search(rf"(\d+) {word}\b", lines[-1])
+    return int(found[1]) if found else 0
+
+
+def _suite_block(evidence: Path, name: str, inputs: dict[str, str]) -> dict[str, Any]:
+    """One pytest run's counts from its junit file, checked against its log; fails closed.
+
+    Raises:
+        RecordError: A missing file, an unreadable junit, a failure or error, no passing test, a
+            junit that disagrees with the log, or a skip in a ``SKIP_FREE`` suite.
+    """
+    _exit_code(evidence, name, inputs)
+    log = _evidence_text(evidence, f"{name}.log", inputs)
     try:
+        root = ET.fromstring(_evidence_text(evidence, f"{name}.xml", inputs))
+    except ET.ParseError as exc:
+        raise RecordError(f"{name}.xml is not junit") from exc
+    suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+    count = {
+        key: sum(int(suite.get(attribute, "0")) for suite in suites)
+        for key, attribute in (
+            ("tests", "tests"),
+            ("failed", "failures"),
+            ("errors", "errors"),
+            ("skipped", "skipped"),
+        )
+    }
+    passed = count["tests"] - count["failed"] - count["errors"] - count["skipped"]
+    if passed <= 0:
+        raise RecordError(f"{name}: no passing test")
+    if count["failed"] or count["errors"]:
+        raise RecordError(f"{name}: {count['failed']} failed, {count['errors']} errors")
+    if name in SKIP_FREE and count["skipped"]:
+        raise RecordError(f"{name}: {count['skipped']} skipped, not 0")
+    if _log_count(log, "passed") != passed or _log_count(log, "skipped") != count["skipped"]:
+        raise RecordError(f"{name}.log and {name}.xml disagree on the counts")
+    return {
+        "passed": passed,
+        "failed": count["failed"],
+        "errors": count["errors"],
+        "skipped": count["skipped"],
+        "deselected": _log_count(log, "deselected"),
+        "wall_s": round(sum(float(suite.get("time", "0")) for suite in suites), 3),
+        "exit": 0,
+    }
+
+
+def verdict_block(evidence: Path) -> dict[str, Any]:
+    """The verdict from the evidence directory of the verdict runs, never typed by hand.
+
+    The directory holds ``verdict_run_sha`` (``git rev-parse HEAD`` at the runs), ``<check>.exit``
+    and ``<check>.log`` for each of ``CHECKS``, and ``<suite>.exit``, ``.log`` and ``.xml`` for
+    each of ``SUITES``.
+
+    Raises:
+        RecordError: A file is missing or empty, any exit code is not 0, a suite has a failure, an
+            error or no passing test, a skip-free suite skipped, or a junit and its log disagree.
+    """
+    inputs: dict[str, str] = {}
+    sha = _evidence_text(evidence, "verdict_run_sha", inputs).strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise RecordError("verdict_run_sha is not a commit sha")
+    checks: dict[str, Any] = {}
+    for name in CHECKS:
+        checks[name] = {"exit": _exit_code(evidence, name, inputs)}
+        lines = _evidence_text(evidence, f"{name}.log", inputs).strip().splitlines()
+        checks[name]["seen"] = lines[-1]
+    suites = {name: _suite_block(evidence, name, inputs) for name in SUITES}
+    return {
+        "verdict_run_sha": sha,
+        "checks": checks,
+        "suites": suites,
+        "e2e_skips": suites["e2e_acceptance"]["skipped"],
+        "status": "pass",
+        "inputs": dict(sorted(inputs.items())),
+    }
+
+
+def write_verdict(record_path: Path, evidence: Path) -> dict[str, Any]:
+    """Add the ``verdict`` block to the record at ``record_path`` and write it back.
+
+    Raises:
+        RecordError: The record is missing or not a v0.8.0 record, or the evidence is refused. The
+            record is not written then.
+    """
+    try:
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RecordError(f"cannot read the record {record_path.name}") from exc
+    if not isinstance(record, dict) or record.get("version") != "0.8.0":
+        raise RecordError("the record is not a v0.8.0 record")
+    record["verdict"] = verdict_block(evidence)
+    record_path.write_text(
+        json.dumps(record, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8"
+    )
+    return record
+
+
+def main(argv: list[str]) -> int:
+    """Write the record or its verdict; return 0, 1 on a refusal, or 2 on a usage error.
+
+    ``verdict <record.json> <evidence_dir>`` adds the verdict block to a written record.
+    """
+    try:
+        if len(argv) == 3 and argv[0] == "verdict":
+            record = write_verdict(Path(argv[1]), Path(argv[2]))
+            suites = record["verdict"]["suites"]
+            print(f"wrote verdict; default {suites['default']['passed']} passed, e2e skips 0")
+            return 0
+        if len(argv) != 2:
+            print(__doc__, file=sys.stderr)
+            return 2
         record = build_record(Path(argv[0]))
     except RecordError as exc:
         print(f"error: RecordError: {exc}", file=sys.stderr)

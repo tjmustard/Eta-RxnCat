@@ -4,7 +4,111 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-01
+
+v0.8.0 runs a whole `ReactionGraph` as a graph: one run plan, a scheduler with crash recovery, the
+energetic span model, geomeTRIC in its own process and a network view on the review page. The
+release record is `docs/prd/v0.8.0/ACCEPTANCE_RESULT.json`, written by
+`tests/e2e/acceptance_record_v080.py` from the promoted E2E candidates and the verdict runs; the
+counts, exit codes and skips of those runs are its `verdict` key. Every free energy, ΔG‡ and ΔΔG‡
+quoted here is quasi-RRHO: Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955–9964, DOI
+`10.1002/chem.201200497`. Where a claim names a test or a record key, that is its evidence.
+
+### TJ decisions
+- **Q-B1 A**: geomeTRIC runs in a child process, the engine stays in the parent over a pipe, and an
+  inactivity watchdog replaces the in-process wall budget.
+- **Q-B2 A**: the energetic span analyzer is validated on worked examples transcribed from the
+  cited papers (TJ supplied the PDFs, Q-PM6 A) and wired to the scheduler with a fake engine.
+- **Q-B3 C**: a full DFT transition-state refinement (P-RFO on DFT Hessians) of TS1a_n is the
+  acceptance. It was measured first and fits (resolve PM4: 4 P-RFO steps in 218 s).
+- **Q-B4 B**: Cytoscape.js is vendored, pinned and integrity-checked, with a static table that
+  needs no JavaScript beside it.
+- **Q-PM1 A**: the geomeTRIC child runs with 4 BLAS threads. **Q-PM4H A**: the Cartesian-d GPU
+  Hessian is analytic within a 2e-4 limit. **Q-PM6 A**: the energetic span PDFs are transcribed.
+  **Q-PM4H follow-up**: "Measure a 2nd functional" (B3LYP, see Changed).
+- **Refinement chain A**: "latest changed geometry"; **citations**: every paper eta uses is in the
+  README References, by DOI, arXiv id or URL with version or date, and a test fails on an uncited
+  DOI (`tests/unit/test_references.py`).
+
+### Phase 3 (TJ's review, 2026-12-01)
+TJ answered the review batch (advisor relay `<queue-item>`): **Part A, "All A (Recommended)"**.
+- A1 the visual audit of the review bundle holds; A2 the four Tier 4 runs are promoted; A3 the one
+  excluded sample in the GFN2 unmapped-endo run is accepted as reported (`pre_relax_failed:
+  CoreDisplacementError` where v0.6.0 had `ts_search_failed:no_reaction_mode`; members and energies
+  are equal and the audit's rerun reproduces it); A4 only `kill_resume_mid_job.xtb` is promoted;
+  A5 all 13 HF-13 runs are promoted; A6 `dft_ts1a_n` is promoted; A7 every energetic-span
+  transcription is confirmed, at both temperatures (323 K, JCC Table 3, and 298.15 K, ACR Fig. 1);
+  A8 the review bundle size is accepted (20 sub-bundles, 161 files, 40.1 MB; `bundle`).
+- **Part C, "A: Keep it (Recommended)"**: the stalled-conformer retry is kept and is documented in
+  v0.9.0. v0.8.0 does not change it.
+- The promotion is commit `dc3e40e`: `tests/fixtures/v0.8.0/`, 19 run directories, 84 files,
+  byte-equal to the candidates. Not promoted: the 18 harness `proof.json` host records (the publish
+  gate refuses home paths in a new fixture), `kill_resume.xtb`, `exo_start.*` and `review/`.
+
+### Added
+- **Run plan and binder** (slices 02, 07): `RunPlan`, `CycleSpec`, `SchedulerRun` and their parts in
+  `eta_rxncat.core.run_plan_models` (`extra="forbid"`, graph schema 1 unchanged);
+  `bind_plan` validates every binding before any engine call and `plan_from_candidate` turns a
+  v0.7.0 enumerator candidate into a plan. For both Tier 4 inputs the bound specs equal the
+  v0.6.0 harness's field by field and the stage keys are byte-equal
+  (`tests/unit/orchestrator/test_run_plan.py`, `test_run_plan_candidate.py`).
+- **Scheduler** (slices 08, 09, 21): `eta_rxncat.orchestrator.scheduler` runs a plan tier by tier in
+  priority order, evaluates the typed pathway gates between tiers, falls through ranked template
+  and species fallbacks, builds engines lazily and releases them between level groups, and holds a
+  single-writer lock beside the store (`StoreInUseError`, v0.7.1 known issue R35 closed:
+  priority-2 TS nodes now run). Refinement levels `single_point`, `reoptimize` and `ts_refine`, and
+  a refine chain that starts each level from the latest changed geometry
+  (`test_scheduler.py`, `test_scheduler_runlock.py`, `test_refine_scheduler.py`,
+  `test_refine_kinds.py`, `test_refine_chain.py`).
+- **Crash recovery and incremental stages** (slice 10): rerunning a plan on its store resumes it;
+  an added level computes only its own tasks; SIGKILL at each engine call of the toy plan, then
+  resume, gives a byte-equal result projection (`test_resume.py`, `test_resume_toy.py`,
+  `test_incremental_stage.py`; E2E `g10`, `g9.all_hit_rerun`).
+- **Energetic span** (slice 03): `eta_rxncat.orchestrator.energetic_span` computes the energetic
+  span, TDI and TDTS (with the TDTS-before-TDI flag), the sum-over-states turnover frequency and the
+  degrees of TOF control, and refuses an unbalanced cycle. It reproduces worked examples from
+  Kozuch and Shaik (*Acc. Chem. Res.* **2011**, *44*, 101–110, DOI `10.1021/ar1000956`), Uhe,
+  Kozuch and Shaik (*J. Comput. Chem.* **2011**, *32*, 978–985, DOI `10.1002/jcc.21669`) and Singh
+  and Sunoj (*J. Phys. Chem. A* **2019**, *123*, 6701–6710, DOI `10.1021/acs.jpca.9b04284`) within
+  the printed precision (`test_energetic_span.py`, `test_energetic_span_examples.py`); a toy cycle
+  runs from graph to scheduler to analyzer to run data against a hand-computed oracle
+  (`test_scheduler_wiring.py`). No cycle is computed with real engines in this release.
+- **Out-of-process geomeTRIC** (slices 05, 06, 20): `GeometricOptimizer` runs geomeTRIC in a
+  watched child process that imports only geomeTRIC and NumPy; a Python stall, a blocking native
+  call and a CPU-spinning native call are each killed and recorded; stale worker directories are
+  swept (`tests/unit/optimize/test_geometric_worker.py`, `test_worker_stale_dirs.py`,
+  `test_scratch_cwd.py`; E2E `g11`).
+- **Run data and CLI** (slices 11, 19, 12): RunData v1 gains optional `network`, `cycles` and
+  `run_summary` sections (the shipped v0.7.0 reader loads a v0.8.0 document,
+  `tests/unit/review/test_lenient_v070.py`), exported from a `SchedulerRun` with its
+  `TSUnitRecord`, `SpeciesUnitRecord` and `StallRecord` rows (`test_scheduler_export.py`).
+  `eta-rxncat run PLAN --store STORE [--out DIR]` runs a plan into a store and writes
+  `scheduler_run.json` and, with `--out`, `run_data.json`; failures are one `error: <code>` line.
+- **Network view** (slice 12): vendored Cytoscape.js 3.35.0 (MIT) draws the reaction network in the
+  review bundle, beside a static network and cycle table that needs no JavaScript; the
+  Content-Security-Policy is unchanged (`test_assets.py`, `test_bundle.py`, `test_m12_stub.py`).
+- **E2E plans and records** (slices 13–16): Tier 4 as one plan per engine, the GFN2 kill-and-resume
+  E2E, the 13 single-unit HF-13 commands, the DFT TS1a_n refinement and the review bundle of all
+  20 runs, summarised by the record's `g9`, `g10`, `g11`, `stalls` and `bundle` keys. The DFT
+  TS refinement of the lowest UMA member of TS1a_n (M06-2X/6-31G(d), Cartesian d) gives ΔG‡ 17.00
+  kcal/mol (1 M, 298.15 K) against 17.74 for Liu, Paton, Kim, Liang and Houk (*J. Am. Chem. Soc.*
+  **2013**, *135*, 15642, DOI `10.1021/ja408437u`), inside the 10.7–24.7 window (`g9`; reported,
+  not gated). The 13 HF-13 commands had no timeout and killed and recorded 2 stalls in 143
+  samples, 225 s lost (`g11`, `stalls`).
+- **References** (slice 01): README `### References` covers every paper eta uses, and
+  `tests/unit/test_references.py` fails on an uncited DOI or an incomplete entry.
+- **Publish gate export** (this slice): `tools/publish_scrub.py export` writes each bare
+  placeholder (`<seat>`, `<home>`, `<queue-item>`, `<planning>`) in a code span, so GitHub shows
+  it (`test_export_puts_every_bare_placeholder_in_a_code_span`). The v0.8.0 Draft PRD and Red Team
+  report are exported to `docs/prd/v0.8.0/design/`.
+- **The verdict generator** (this slice): `tests/e2e/acceptance_record_v080.py verdict` adds the
+  `verdict` key to the record from the evidence of the verdict runs, and refuses on a non-zero
+  exit, a failure, an error, a skip in Tier X or the E2E acceptance run, or a junit that disagrees
+  with its log (`tests/e2e/test_acceptance_record_v080.py`).
+
 ### Changed
+- **Version 0.8.0** in `pyproject.toml`, `src/eta_rxncat/__init__.py` and `uv.lock`
+  (`tests/unit/test_identity.py`, `tests/unit/test_package.py`).
 - **`GeometricOptimizer()` now runs geomeTRIC in a watched worker process** (`process="worker"`,
   4 BLAS threads); `process="inline"` remains. Converged geometries and energies can differ from
   v0.7.1's inline runs at the host's BLAS threads: a soft constrained case can reach a different
@@ -35,11 +139,47 @@ All notable changes to this project are documented here. The format follows [Kee
   geometry differs from FD by 3.13e-5 Eh/Bohr², within the default 1e-4 (no limit of its own). The
   class stays open to all functionals; the support record holds both measurements.
 
+### Fixed
+v0.7.1 known issues that v0.8.0 fixed (each is removed from Known issues below):
+- **HF-13** (geomeTRIC stalling inside the black box, 3 of 13 UMA TS1b_x graft runs in v0.6.0): the
+  out-of-process worker kills and records a stall; 13 single-unit commands had no timeout
+  (`test_geometric_worker.py`, record keys `g11`, `stalls`).
+- **geomeTRIC edge cases under a deadline** (R41, a leaked temporary directory and a partly marked
+  step): the deadline is removed (`test_deadline.py`, `test_cure_adoption.py`).
+- **`run_selectivity` and priority-2 TS nodes** (R35): the scheduler owns the join and runs them
+  (`test_scheduler.py`).
+- **The GPU analytic Hessian for `cartesian_basis=True`** was routed by a class measured without
+  that option: the class now carries it (`test_gpu_hessian_record.py`).
+- **Two E2E items** (`tests/e2e/v070.py` `checked_record_text` now writes and reads an infinite
+  ratio as `"Infinity"`; the `GFN2_REPORT_ONLY_FIXTURE` line is back under its docstring), slice
+  13.
+- **README `cartesian_basis` line** said the GPU Hessian class did not include `cartesian_basis`;
+  it does since slice 04 (ADR-0072), and the line is corrected.
+
 ### Known issues
 - **eta's finite-difference Hessian takes gradients without grid response** (v0.8.0 resolve PM4):
   at M06-2X/6-31G(d) Cartesian d it differs from the analytic Hessian by 2.5e-3 Eh/Bohr² and the
   imaginary frequency by 5.3 cm⁻¹. This path is used for every Cartesian-d class that is not
   recorded.
+- **The stalled-conformer retry** is kept as it is (TJ, Phase 3 Part C); it is documented in
+  v0.9.0.
+- **The GFN2 unmapped-endo Tier 4 run excludes one sample** as
+  `pre_relax_failed:CoreDisplacementError` where v0.6.0 had `ts_search_failed:no_reaction_mode`.
+  Members and energies are equal; it is not attributed to the thread count, because no bounded
+  value moved it. TJ accepted it as reported (Phase 3 A3).
+- **Carried from v0.7.1, deferred** (mission §5 "Carry-forwards"):
+  - the integration policy scanner does not catch `builtins.getattr`, objects returned by eta
+    calls, non-constant names or other patcher routes (R44), and `_ts_recipe` and `_member_gates`
+    stay in `tests/integration/test_seams_ts_gfn2.py` rather than `conftest.py`;
+  - multi-site forming bonds: a later site can delete an earlier site's forming-bond or core atom;
+  - `+` in a library entry id can collide joined candidate ids;
+  - the `mace` environment guard restores nothing if `mace` was already imported, and covers the
+    `import mace` line only (R14; `mlip-mace` and `mlip-uma` stay separate environments);
+  - `PLAN_VERSIONS` in `tests/unit/test_identity.py` lacks v0.10.x (needed before the first
+    v0.10.x release);
+  - the review page's red frequency-failure box is unchanged (TJ's call);
+  - `PotentialResult` is not strict about floats and is frozen only shallowly (kept for the v1.0
+    API-freeze review, R15).
 
 ## [0.7.1] - 2026-11-27
 
