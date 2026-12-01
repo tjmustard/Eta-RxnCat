@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/16-execute.md - guard CLEAR: builder evidence only: 20-run bundle, all gates; M12 Chrome and Firefox 0 CSP violations; record fails closed, stall_count 2; Phase 3 body written; full pytest 3864 passed; ruff, format oracle, mypy exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

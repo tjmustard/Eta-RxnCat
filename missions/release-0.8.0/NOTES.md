@@ -49,6 +49,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-01 [field-note] (agent:hyper-execute, slice OPR.0.8.0.21) A species single_point after a reoptimize replays that level spec and recipe; a conformer that stalled there wrote no row, so the replay retries it (as a replay of the opt level already did). anchors: none
 - 2026-12-01 [field-note] (agent:hyper-execute, slice OPR.0.8.0.15) nvidia-smi query-compute-apps lists desktop clients on this host; judge GPU exclusivity by engine process names, as the host check does. anchors: none
 - 2026-12-01 [field-note] (agent:hyper-execute, slice OPR.0.8.0.15) The TS1a_n UMA opt-level command peaks at 5.7-6.6 GiB max RSS here, so it does not fit the 6 GiB capped scope reliably; the DFT command peaks near 1.9 GiB. anchors: none
+- 2026-12-01 [field-note] (agent:hyper-execute, slice OPR.0.8.0.16) The v0.8.0 bundle is 40 MB because each of the 20 sub-bundles repeats about 1 MB of vendored 3Dmol and Cytoscape files; the M12 driver's frequency-options order check fails on list order only (counts equal). anchors: none
 
 ## Lore capture
 
