@@ -519,13 +519,13 @@ The full plan is `PRDs/Eta-RxnCat_Living_Master_Plan.md`.
 
 - **v0.8.0**: the catalytic-cycle orchestrator and the energetic span model: a priority-ordered scheduler with crash recovery and incremental stages, refinement from xTB or ML potentials to DFT (including DFT transition-state refinement), the energetic span model (TOF, TDI, TDTS), geomeTRIC moved into its own process, and a read-only reaction-network view on the review page.
 - **v0.9.0**: covalent topology audit, CSV/JSON summary reports and the five-tier human-fixture E2E harness.
-- **v0.10.x**: catalyst-family case studies, one point release per family, each with a tutorial, an E2E that runs the tutorial, and a review page:
-  - **v0.10.1**: organocatalysis, plus the case-study harness and the literature-value policy;
-  - **v0.10.2**: NHC;
-  - **v0.10.3**: Ru;
-  - **v0.10.4**: Pd, where charged-species support lands;
-  - **v0.10.5**: Rh/Ir;
-  - **v0.10.6**: Ni (stretch).
+- **v0.10.x**: catalyst-family case studies, one point release per family, each with a tutorial, an E2E that runs the tutorial, and a review page. Each family's case is chosen at planning from these published studies:
+  - **v0.10.1**: organocatalysis, plus the case-study harness and the literature-value policy: Wang, J. et al. *Nat. Commun.* **2020**, *11*, 5527, DOI: [`10.1038/s41467-020-19294-8`](https://doi.org/10.1038/s41467-020-19294-8); Falcone, B. N.; Grayson, M. N. *Org. Biomol. Chem.* **2021**, *19*, 3656–3664, DOI: [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a);
+  - **v0.10.2**: NHC: Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. *J. Org. Chem.* **2020**, *85*, 8437–8446, DOI: [`10.1021/acs.joc.0c00769`](https://doi.org/10.1021/acs.joc.0c00769); Yu, Y. et al. *J. Phys. Chem. A* **2025**, *129*, 10507–10515, DOI: [`10.1021/acs.jpca.5c06433`](https://doi.org/10.1021/acs.jpca.5c06433);
+  - **v0.10.3**: Ru: Peschek, N.; Wannowius, K.-J.; Plenio, H. *ACS Catal.* **2019**, *9*, 951–959, DOI: [`10.1021/acscatal.8b03445`](https://doi.org/10.1021/acscatal.8b03445); Martínez, J. P.; Trzaskowski, B. *J. Phys. Chem. A* **2022**, *126*, 720–732, DOI: [`10.1021/acs.jpca.1c09336`](https://doi.org/10.1021/acs.jpca.1c09336);
+  - **v0.10.4**: Pd, where charged-species support lands: Melvin, P. R. et al. *Organometallics* **2017**, *36*, 3664–3675, DOI: [`10.1021/acs.organomet.7b00642`](https://doi.org/10.1021/acs.organomet.7b00642); and, as a reference only, with no data taken from it, Kim, S.-T.; Kim, S.; Baik, M.-H. *Chem. Sci.* **2020**, *11*, 1017–1025, DOI: [`10.1039/c9sc03095f`](https://doi.org/10.1039/c9sc03095f);
+  - **v0.10.5**: Rh/Ir: Faiges, J. et al. *Organometallics* **2021**, *40*, 3424–3435, DOI: [`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450); Borràs, C. et al. *Organometallics* **2015**, *34*, 5321–5334, DOI: [`10.1021/acs.organomet.5b00790`](https://doi.org/10.1021/acs.organomet.5b00790);
+  - **v0.10.6**: Ni (stretch): Singh, S.; Sunoj, R. B. *J. Phys. Chem. A* **2019**, *123*, 6701–6710, DOI: [`10.1021/acs.jpca.9b04284`](https://doi.org/10.1021/acs.jpca.9b04284); Zhang, C.-S. et al. *Chem. Sci.* **2022**, *13*, 3728–3739, DOI: [`10.1039/d1sc05605k`](https://doi.org/10.1039/d1sc05605k).
 - **v1.0.0**: the production command line (`run`, `validate`, `enumerate`, `hardware-check`, `cache-status`), a unified engine registry and API documentation.
 - **v1.1.x**: an interactive GUI: a 3D builder for picking the keep, delete and alignment atoms, and an interactive viewer for reaction networks, Boltzmann distributions and imaginary modes.
 - **v1.2.x–v1.6.x**: the HTE/C module (high-throughput experimentation and computation): automated reaction discovery and priority-gated catalyst and substrate library screening, built on the conserved-core mapper, the engines and the v0.8.0 energetic span code. One minor version per stage:
