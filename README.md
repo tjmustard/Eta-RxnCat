@@ -16,10 +16,11 @@
 - transition-state search with frequency validation (v0.5.0);
 - transition-state ensembles and selectivity between competing pathways (v0.6.0);
 - library enumeration with ranked template fallback and an offline HTML review page (v0.7.0);
-- a quality point release: integration tests at the module seams and known-issue fixes (v0.7.1).
+- a quality point release: integration tests at the module seams and known-issue fixes (v0.7.1);
+- a catalytic-cycle orchestrator that runs a whole reaction graph from one run plan, with crash recovery, the energetic span model, an out-of-process optimizer and a network view on the review page (v0.8.0).
 
 <p align="center">
-    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.7.1-blue" alt="Latest Release"/></a>
+    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.8.0-blue" alt="Latest Release"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml"><img src="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/stargazers"><img src="https://img.shields.io/github/stars/tjmustard/Eta-RxnCat?style=social" alt="GitHub stars"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/tjmustard/Eta-RxnCat" alt="License"/></a>
@@ -55,7 +56,9 @@ optimised conformers with free energies, and combines species into reaction free
 for a new one; `v0.5.0` optimises that guess to a validated transition state and computes its
 activation free energy; `v0.6.0` sums transition-state conformers into selectivities between
 competing pathways and prunes the losing branch; `v0.7.0` enumerates library combinations onto
-those transition states, falls back through ranked templates and writes a run's review bundle.
+those transition states, falls back through ranked templates and writes a run's review bundle;
+`v0.8.0` runs a whole reaction graph from one run plan, tier by tier, resumes it from its store,
+analyses a catalytic cycle with the energetic span model and draws its network on the review page.
 Everything beyond it is listed under
 [Roadmap](#-roadmap) and is not built yet.
 
@@ -106,9 +109,11 @@ Everything beyond it is listed under
     threaded-CPU noise. On CUDA, a stage over the VRAM budget, or one that hits a listed
     out-of-memory error, runs on the CPU instead, with the reason recorded. A GPU KS analytic
     Hessian is used only for the classes the committed
-    [support record](docs/prd/v0.2.0/evidence/pyscf-gpu-support.json) shows correct (the class
-    does not include `cartesian_basis`); elsewhere the Hessian is a finite difference of analytic
-    gradients. Across the four test cases, GPU energies match CPU to ≤ 2e-7 Eh;
+    [support record](docs/prd/v0.2.0/evidence/pyscf-gpu-support.json) shows correct (a class is
+    the SCF type, solvent model, ECP, grid level and, since v0.8.0, `cartesian_basis`, not the
+    functional or basis set; the one Cartesian-d class, RKS with no solvent or ECP at grid level
+    3, is recorded for M06-2X and B3LYP at 6-31G(d), see v0.8.0 below); elsewhere the Hessian is a
+    finite difference of analytic gradients. Across the four test cases, GPU energies match CPU to ≤ 2e-7 Eh;
   - `xtb_subprocess`: GFN2-xTB 6.8.0 as a separate process (LGPL-3.0, never in-process), with a
     Hessian from finite differences of its gradients;
   - `mace`: MACE-MP-0 medium, neutral singlets only, with the model file pinned by SHA-256;
@@ -282,6 +287,69 @@ its record key.
   keys in `samples` (`eta_rxncat.orchestrator.SampleKeys`; `test_sample_keys_name_every_samples_rows`,
   `test_tx2_ensemble_sampler_relax_and_store`, `integration_tests`).
 
+### Catalytic-cycle orchestrator, energetic span and network view (v0.8.0)
+
+The release record is [ACCEPTANCE_RESULT.json](docs/prd/v0.8.0/ACCEPTANCE_RESULT.json), written by
+`tests/e2e/acceptance_record_v080.py` from the E2E candidates TJ promoted and from the verdict
+runs. Every free energy and barrier below is quasi-RRHO: Grimme, S. *Chem. Eur. J.* **2012**,
+*18*, 9955–9964, DOI: [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497).
+
+- **One run plan, one scheduler** (`eta_rxncat.orchestrator.scheduler`, `eta_rxncat.core.run_plan_models`).
+  A `RunPlan` beside the unchanged graph schema 1 says how every node runs. `bind_plan` validates
+  it before any engine call, and the scheduler runs it tier by tier in priority order. It evaluates
+  the typed pathway gates between tiers, falls through ranked template and species fallbacks, builds
+  each engine lazily and releases it between level groups, and holds a single-writer lock beside
+  the store (a second run on a locked store is refused at once with `StoreInUseError`;
+  `tests/unit/orchestrator/test_scheduler.py`, `test_scheduler_runlock.py`).
+- **The store is the checkpoint.** Rerunning a plan on its store resumes it, an all-hit rerun
+  makes no row and no engine call, and a refinement level added to a plan computes only its own
+  tasks (`test_resume.py`, `test_resume_toy.py`, `test_incremental_stage.py`). A run killed at
+  each engine call of the toy plan and resumed gives a result projection byte-equal to an
+  uninterrupted run, and the GFN2 kill-and-resume E2E passes (`g10`, record key `runs`).
+- **Refinement up to DFT** (`test_refine_scheduler.py`, `test_refine_kinds.py`,
+  `test_refine_chain.py`). A level takes a species or transition-state ensemble from xTB or a
+  machine-learned potential to a single point, a re-optimisation or a transition-state
+  refinement (`single_point`, `reoptimize`, `ts_refine`) on a higher level. As the release's acceptance, the lowest UMA member of the
+  TS1a_n ensemble was refined by P-RFO on DFT Hessians (M06-2X/6-31G(d), Cartesian d), with a
+  DFT-optimised cyclopentadiene and cyclopropene: ΔG‡ 17.00 kcal/mol (1 M, 298.15 K) against
+  17.74 for Liu et al. (J. Am. Chem. Soc. **2013**, *135*, 15642, DOI:
+  [`10.1021/ja408437u`](https://doi.org/10.1021/ja408437u)), inside the 10.7–24.7 window
+  (`g9`; reported, not gated).
+- **Energetic span** (`eta_rxncat.orchestrator.energetic_span`). A pure analyzer for the
+  energetic span (δE), the turnover-determining intermediate and transition state (TDI, TDTS),
+  the sum-over-states turnover frequency and the degrees of TOF control. It reproduces worked
+  examples from Kozuch and Shaik (*Acc. Chem. Res.* **2011**, *44*, 101–110, DOI:
+  [`10.1021/ar1000956`](https://doi.org/10.1021/ar1000956)) and Uhe, Kozuch and Shaik
+  (*J. Comput. Chem.* **2011**, *32*, 978–985, DOI:
+  [`10.1002/jcc.21669`](https://doi.org/10.1002/jcc.21669)), at 323 K and 298.15 K, within the
+  tolerance of the printed precision; TJ confirmed the transcriptions
+  (`test_energetic_span_examples.py`). A toy cycle runs from graph to scheduler to analyzer to
+  run data against a hand-computed oracle (`test_scheduler_wiring.py`). No catalytic cycle is
+  computed with real engines in this release.
+- **geomeTRIC in its own process** (`eta_rxncat.optimize`, `test_geometric_worker.py`). Every
+  geomeTRIC call runs in a child process that imports only geomeTRIC and NumPy; the engine stays
+  in the parent and answers over a pipe, and an inactivity watchdog replaces the in-process wall
+  budget, so a stall inside native code is killed and recorded. Across 13 single-unit HF-13
+  commands (UMA, TS1b_x graft) there was no command timeout and 2 stalls were killed and
+  recorded, 143 samples drawn, 225 s lost (`g11`, `stalls`). **Worker results can differ from
+  v0.7.1's inline runs** at the host's BLAS thread count, because the child runs with 4 threads
+  and a soft constrained case can reach a different minimum. Stage keys are unchanged, and
+  `worker_blas_threads` in a result's options marks a worker row
+  (`test_r56_worker_rows_are_marked_with_their_threads`).
+- **A GPU KS Hessian routed by `cartesian_basis`.** A Cartesian-d stage is analytic only for the
+  one recorded class, measured at M06-2X/6-31G(d) (1.21e-4 Eh/Bohr², against an approved 2e-4
+  limit) and B3LYP/6-31G(d) (3.13e-5, within the default 1e-4); otherwise it is a finite
+  difference of GPU analytic gradients (`tests/unit/engines/test_gpu_hessian_record.py`).
+- **Network view** (`eta_rxncat.review`, `test_scheduler_export.py`, `test_m12_stub.py`). Run data
+  v1 gains the optional `network`, `cycles` and `run_summary` sections and `eta-rxncat run`
+  writes them. The review bundle draws the network with the vendored Cytoscape.js 3.35.0 (MIT) beside a
+  static table that needs no JavaScript; the Content-Security-Policy is unchanged. The bundle of
+  the 20 acceptance runs lists 161 files and 40.1 MB (`bundle`).
+- **`eta-rxncat run PLAN --store STORE [--out DIR]`** runs a plan into a store, resuming it when
+  the store holds rows, and writes `scheduler_run.json` (and with `--out`, `run_data.json`).
+  A completed run exits 0 even when nodes were pruned, failed or stopped: the record says so.
+  A failure prints one `error: <code>` line and exits 1.
+
 ## ⚡ Installation
 
 Eta-RxnCat uses [`uv`](https://docs.astral.sh/uv/). It declares Python 3.11–3.13
@@ -380,6 +448,7 @@ $ uv run eta-rxncat hardware-check --smoke
 | `hardware-check --smoke` | smoke pass | smoke fail | usage error | skipped |
 | `validate <path>` | valid | invalid, unreadable or unsupported file | usage error | — |
 | `review-bundle` | bundle written | record, store or output directory refused | usage error | — |
+| `run <plan> --store <store>` | run completed (nodes may be pruned, failed or stopped) | invalid plan, binding, store or engine error | usage error | — |
 
 `python -m eta_rxncat` is the same command line.
 
@@ -512,12 +581,12 @@ higher total (a count moved between files is written, then fails the checks unti
   bundle.
 - **v0.7.1**: a quality point release with no new features: integration tests at the module seams,
   known-issue fixes, and a dead-code and docs pass.
+- **v0.8.0**: the catalytic-cycle orchestrator: a run plan and priority-ordered scheduler with crash recovery and incremental stages, refinement up to DFT, the energetic span model, geomeTRIC in its own process, and a read-only reaction-network view on the review page.
 
 ### Planned, not yet built
 
 The full plan is `PRDs/Eta-RxnCat_Living_Master_Plan.md`.
 
-- **v0.8.0**: the catalytic-cycle orchestrator and the energetic span model: a priority-ordered scheduler with crash recovery and incremental stages, refinement from xTB or ML potentials to DFT (including DFT transition-state refinement), the energetic span model (TOF, TDI, TDTS), geomeTRIC moved into its own process, and a read-only reaction-network view on the review page.
 - **v0.9.0**: covalent topology audit, CSV/JSON summary reports and the five-tier human-fixture E2E harness.
 - **v0.10.x**: catalyst-family case studies, one point release per family, each with a tutorial, an E2E that runs the tutorial, and a review page. Each family's case is chosen at planning from these published studies:
   - **v0.10.1**: organocatalysis, plus the case-study harness and the literature-value policy: Wang, J. et al. *Nat. Commun.* **2020**, *11*, 5527, DOI: [`10.1038/s41467-020-19294-8`](https://doi.org/10.1038/s41467-020-19294-8); Falcone, B. N.; Grayson, M. N. *Org. Biomol. Chem.* **2021**, *19*, 3656–3664, DOI: [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a);
@@ -528,12 +597,12 @@ The full plan is `PRDs/Eta-RxnCat_Living_Master_Plan.md`.
   - **v0.10.6**: Ni (stretch): Singh, S.; Sunoj, R. B. *J. Phys. Chem. A* **2019**, *123*, 6701–6710, DOI: [`10.1021/acs.jpca.9b04284`](https://doi.org/10.1021/acs.jpca.9b04284); Zhang, C.-S. et al. *Chem. Sci.* **2022**, *13*, 3728–3739, DOI: [`10.1039/d1sc05605k`](https://doi.org/10.1039/d1sc05605k).
 - **v1.0.0**: the production command line (`run`, `validate`, `enumerate`, `hardware-check`, `cache-status`), a unified engine registry and API documentation.
 - **v1.1.x**: an interactive GUI: a 3D builder for picking the keep, delete and alignment atoms, and an interactive viewer for reaction networks, Boltzmann distributions and imaginary modes.
-- **v1.2.x–v1.6.x**: the HTE/C module (high-throughput experimentation and computation): automated reaction discovery and priority-gated catalyst and substrate library screening, built on the conserved-core mapper, the engines and the v0.8.0 energetic span code. One minor version per stage:
-  - **v1.2.x**: a `SuccessCriteria` schema that turns experimental targets (TOF, ee, dr) into energy cut-offs through the Eyring and Curtin–Hammett relations; energetic span priority nodes (TDI, TDTS, SDTS; Kozuch, S.; Shaik, S. *Acc. Chem. Res.* **2011**, *44*, 101–110, DOI: [`10.1021/ar1000956`](https://doi.org/10.1021/ar1000956)); a deduplicating reaction-graph store;
-  - **v1.3.x**: a reaction-chemistry classifier, then transition-state guesses routed by chemistry: generative models for organic steps, GoFlow (Galustian, L. et al. *Digital Discovery* **2025**, *4*, 3492–3501, DOI: [`10.1039/d5dd00283d`](https://doi.org/10.1039/d5dd00283d)) and React-OT (Duan, C. et al. *Nat. Mach. Intell.* **2025**, *7*, 615–626, DOI: [`10.1038/s42256-025-01010-0`](https://doi.org/10.1038/s42256-025-01010-0)); and, for transition-metal and organocatalytic steps, the freezing string method (Behn, A. et al. *J. Chem. Phys.* **2011**, *135*, 224108, DOI: [`10.1063/1.3664901`](https://doi.org/10.1063/1.3664901)) and CI-NEB (Henkelman, G.; Uberuaga, B. P.; Jónsson, H. *J. Chem. Phys.* **2000**, *113*, 9901–9904, DOI: [`10.1063/1.1329672`](https://doi.org/10.1063/1.1329672)) on ML potentials, seeded from the conserved core; all behind separate-process adapters;
-  - **v1.4.x**: transition-state confirmation with the Sella saddle-point optimiser (Hermes, E. D. et al. *J. Chem. Theory Comput.* **2022**, *18*, 6974–6988, DOI: [`10.1021/acs.jctc.2c00395`](https://doi.org/10.1021/acs.jctc.2c00395)), active-vector mode validation, eigenmode nudging and bidirectional IRC (Fukui, K. *J. Phys. Chem.* **1970**, *74*, 4161–4163, DOI: [`10.1021/j100717a029`](https://doi.org/10.1021/j100717a029); Gonzalez, C.; Schlegel, H. B. *J. Chem. Phys.* **1989**, *90*, 2154–2161, DOI: [`10.1063/1.456010`](https://doi.org/10.1063/1.456010)), closed into a loop that builds the multi-step reaction graph;
-  - **v1.5.x**: library grafting onto the priority-node geometries, a fail-fast screening scheduler with VRAM-aware batching, and DFT promotion of the top candidates;
-  - **v1.6.x**: end-to-end benchmarks, one for organocatalysis and one for transition-metal catalysis.
+- **v1.2.x–v1.6.x**: the HTE/C module (high-throughput experimentation and computation) for closed-shell chemistry: priority-gated catalyst and substrate library screening first, then automated reaction discovery. It builds on the conserved-core mapper, the engines and the v0.8.0 energetic span code. One minor version per stage:
+  - **v1.2.x**: a `SuccessCriteria` schema that turns experimental targets (TOF, ee, dr) into energy cut-offs through the Eyring and Curtin–Hammett relations; energetic span priority nodes (TDI, TDTS) for cycles and linear pathways (Kozuch, S.; Shaik, S. *Acc. Chem. Res.* **2011**, *44*, 101–110, DOI: [`10.1021/ar1000956`](https://doi.org/10.1021/ar1000956));
+  - **v1.3.x**: screening on declared mechanisms: library grafting onto the priority-node geometries, a fail-fast screening scheduler with VRAM-aware batching, and DFT promotion of the top candidates;
+  - **v1.4.x**: automated discovery, first part: a deduplicating reaction-graph store, a reaction-chemistry classifier, and transition-state guesses routed by chemistry: GoFlow for organic steps (Galustian, L. et al. *Digital Discovery* **2025**, *4*, 3492–3501, DOI: [`10.1039/d5dd00283d`](https://doi.org/10.1039/d5dd00283d)) behind a separate-process adapter; and, for transition-metal and organocatalytic steps, eta's own clean-room implementations of the freezing string method (Behn, A. et al. *J. Chem. Phys.* **2011**, *135*, 224108, DOI: [`10.1063/1.3664901`](https://doi.org/10.1063/1.3664901)) and CI-NEB (Henkelman, G.; Uberuaga, B. P.; Jónsson, H. *J. Chem. Phys.* **2000**, *113*, 9901–9904, DOI: [`10.1063/1.1329672`](https://doi.org/10.1063/1.1329672)) on ML potentials, seeded from the conserved core;
+  - **v1.5.x**: automated discovery, second part: transition-state confirmation (eta's P-RFO, with the Sella saddle-point optimiser as an optional extra: Hermes, E. D. et al. *J. Chem. Theory Comput.* **2022**, *18*, 6974–6988, DOI: [`10.1021/acs.jctc.2c00395`](https://doi.org/10.1021/acs.jctc.2c00395)), active-vector mode validation, eigenmode nudging and bidirectional IRC (Fukui, K. *J. Phys. Chem.* **1970**, *74*, 4161–4163, DOI: [`10.1021/j100717a029`](https://doi.org/10.1021/j100717a029); Gonzalez, C.; Schlegel, H. B. *J. Chem. Phys.* **1989**, *90*, 2154–2161, DOI: [`10.1063/1.456010`](https://doi.org/10.1063/1.456010)), closed into a loop that builds the multi-step reaction graph, with the job system that runs it;
+  - **v1.6.x**: end-to-end benchmarks on the v0.10.x catalyst-family cases, one for organocatalysis and one for transition-metal catalysis.
 
 Point releases (`v0.x.y`) are cut when hardware quirks or edge cases need a patch before the next milestone.
 
@@ -638,7 +707,7 @@ what it is used for. A detail not yet confirmed from the repository or the paper
 
 #### Energetic span model
 
-Basis of the v0.8.0 energetic span analyzer, which is in development.
+Basis of the v0.8.0 energetic span analyzer.
 
 - Kozuch, S.; Shaik, S. How to Conceptualize Catalytic Cycles? The Energetic Span Model. *Acc.
   Chem. Res.* **2011**, *44*, 101–110. DOI:

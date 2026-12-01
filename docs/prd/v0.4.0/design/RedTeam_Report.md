@@ -1,6 +1,6 @@
 # Red Team Report: Eta-RxnCat v0.4.0, Conserved-Core Structure Mapper
 
-- **Reviewer:** <seat> (model claude-opus-5-5), fresh seat, row `<queue-item>`. **Date:** 2026-11-23.
+- **Reviewer:** `<seat>` (model claude-opus-5-5), fresh seat, row `<queue-item>`. **Date:** 2026-11-23.
 - **Input:** `spec/active/Draft_PRD.md` sha256 `b148db22e5984f24d15b2c1bafecae0ab4ef91061c742b0238ef1a2bda248995` (verified), repo at `c3506e6`.
 - **For:** `/hyper-resolve`. Every finding has an id (F1…F15); resolve answers by id.
 - **Clean room:** no Eta_Scripts/nMap source was opened or searched. Behaviour came from the draft, the plan, TJ's 5-tier spec and the repo.

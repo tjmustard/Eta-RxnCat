@@ -375,7 +375,7 @@ findings are about how the draft carries them out.
 
 ---
 
-## TJ question (sent to <seat>, tagged question-for-tj)
+## TJ question (sent to `<seat>`, tagged question-for-tj)
 
 **Q-RT1. The licence gate's `names` table.** TJ's B maps the bare "BSD License" *classifier* to
 "BSD (variant not stated)". The `names` table maps the License-field strings "BSD" and "BSD License" to

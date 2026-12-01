@@ -100,7 +100,13 @@ def _graph_files() -> list[Path]:
                 loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
             except (yaml.YAMLError, UnicodeDecodeError):
                 continue
-            if isinstance(loaded, dict) and "schema_version" in loaded and "nodes" in loaded:
+            # a SchedulerRun record (promoted v0.8.0 fixtures) has both keys but is not a graph
+            if (
+                isinstance(loaded, dict)
+                and "schema_version" in loaded
+                and "nodes" in loaded
+                and "plan_sha256" not in loaded
+            ):
                 found.append(path)
     return found
 

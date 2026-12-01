@@ -350,7 +350,7 @@ eye. v0.8.0's scheduler builds on the contracts.
 | US-009 | As TJ, I want a page per candidate where I can see the TS, its imaginary mode moving, and every optimization step. | G12's four items rendered by the P17 components from the run-data JSON only, offline tests on a stub run: byte-identical across two writes; no `http`/`https` in any `src=`/`href=` except anchors; no absolute path, `$HOME`, username or hostname in any file; every label HTML-escaped (a `<script>` label renders as text); a node with 2 imaginary modes shows the banner. | P0 |
 | US-010 | As TJ, I want the enumeration proven end to end (G7). | Candidates in `tests/candidate_outputs/v0.7.0/`; G7's gates; host-check output in the proof. | P0 |
 | US-011 | As TJ, I want the fallback proven end to end (G8). | Rank 1's reason recorded; rank 2's ensemble; zero `engine_error`; GFN2 gated. | P0 |
-| US-012 | As TJ, I want to audit every v0.7.0 TS and optimization by eye before anything is promoted. | The bundle in `tests/candidate_outputs/v0.7.0/review/` covers every E2E run, with `MANIFEST.sha256`. The Phase 3 row to TJ (via <seat>) names the path and what to check. | P0 |
+| US-012 | As TJ, I want to audit every v0.7.0 TS and optimization by eye before anything is promoted. | The bundle in `tests/candidate_outputs/v0.7.0/review/` covers every E2E run, with `MANIFEST.sha256`. The Phase 3 row to TJ (via `<seat>`) names the path and what to check. | P0 |
 | US-013 | As the lead, I want an acceptance record and a verdict that gates on real outcomes. | `docs/prd/v0.7.0/ACCEPTANCE_RESULT.json` derived from candidate runs; claims derived from the record; suite counts and skips (an E2E skip is a fail under `ETA_RXNCAT_ACCEPTANCE=1`); version 0.7.0. | P0 |
 
 ## 5. Technical Specifications
