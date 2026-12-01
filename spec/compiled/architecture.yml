@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: eta_rxncat_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -76,9 +76,9 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.3
   review:
-    reviewed_at: '2026-12-01T22:21:50+00:00'
-    reviewed_by: audit:OPR.0.8.0.17
-    summary: patched description, files
+    reviewed_at: '2026-12-01T23:53:25+00:00'
+    reviewed_by: audit:OPR.0.9.0.3
+    summary: reviewed; nothing patched
   spec_refs:
   - OPR.0.2.0.11
   - OPR.0.3.0.1
@@ -87,7 +87,7 @@ nodes:
   - OPR.0.3.0.6
 - id: eta_rxncat_core
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/core/**
   - tests/unit/core/**
@@ -98,22 +98,26 @@ nodes:
   - src/eta_rxncat/core/__init__.py
   description: >-
     eta_rxncat.core: frozen, strict, extra=forbid Pydantic v2 contracts + ReactionGraph
-    loader. elements (Z 1-118). models: MolecularState, Solvation, StageConfig (ts_opt,
-    constrained_preopt; basis iff pyscf), EngineIdentity, AtomMappingSpec, ThermoConfig.
-    results: PotentialResult (a.u.). thermo_, optimization_ (geometric|prfo; frames),
-    ensemble_ (weights sum 1), mapping_ (graft) models. ts_models: TSStep, TSSearchResult,
-    TSValidationOptions/Validation, TransitionStateRecord. graph: ReactionGraph (templates,
-    PruningRule, pathway, PathwayPruningRule; unique rule ids). selectivity_models:
-    TSEnsembleOptions, members/exclusions/merges, TSEnsemble (G_pathway xor failed_reason),
-    PruningDecision, SelectivityResult (ee|de|regio). enumeration_models: sites, library,
-    PathwaySpec, EnumerationPlan, GraftRecord, EnumeratedCandidate (graph iff ok),
-    FallbackAttempt/Record (chosen xor stop; ranks increase). run_plan_models: RunPlan
-    (ids resolve, nodes bound; optional candidate must match the plan graph; selectivity_kind
-    iff >=2 TS pathway labels), bindings, CycleSpec, TaskOutcome, EnergeticSpanResult
-    (delta_g_rxn None only with refused_reason), SchedulerRun (finite floats; ratio
-    may be +inf as "Infinity"; review lists of TSUnitRecord (full fallback), SpeciesUnitRecord,
-    StallRecord: known nodes, canonical order, units unique, omitted from JSON when
-    empty). io: YAML/JSON. Stdlib, pydantic, yaml only (no numpy/RDKit).
+    loader. elements. models: MolecularState, Solvation, StageConfig (ts_opt, constrained_preopt;
+    basis iff pyscf), EngineIdentity, AtomMappingSpec, ThermoConfig. results: PotentialResult
+    (a.u.). thermo_, optimization_ (geometric|prfo; frames), ensemble_ (weights sum
+    1), mapping_ (graft) models. ts_models: TSStep, TSSearchResult, TSValidationOptions/Validation,
+    TransitionStateRecord. graph: ReactionGraph (templates, pruning rules, pathways).
+    selectivity_models: TSEnsembleOptions, members/exclusions/merges, TSEnsemble (G_pathway
+    xor failed_reason), PruningDecision, SelectivityResult (ee|de|regio). enumeration_models:
+    sites, library, PathwaySpec, EnumerationPlan, GraftRecord, EnumeratedCandidate
+    (graph iff ok), FallbackAttempt/Record. run_plan_models: RunPlan (ids resolve,
+    nodes bound; optional candidate must match the plan graph; selectivity_kind iff
+    >=2 TS pathway labels), bindings, CycleSpec, TaskOutcome, EnergeticSpanResult,
+    SchedulerRun (finite floats; ratio may be +inf as "Infinity"; review lists of
+    TSUnitRecord, SpeciesUnitRecord, StallRecord, v0.9.0 TopologyAuditRecord: known
+    nodes, canonical order (topology_audit_order), units unique, omitted from JSON
+    when empty). v0.9.0: RunPlan.topology_policy gate|report (default gate, omitted
+    from the dump) and SpeciesBinding/TSTemplateBinding.spectator_rings (>=3 distinct
+    atoms; omitted when empty) keep a v0.8.0 plan_sha256; BondChange (i<j, spectator|active
+    broken|formed), TopologyAudit (changes sorted, intact_bool = no change outside
+    allowed_changes; no bond lists). io: YAML/JSON. Stdlib, pydantic, yaml only (no
+    numpy/RDKit).
   inputs:
   - data_type: reaction_graph_file_yaml_or_json
     external: graph_files
@@ -129,15 +133,15 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.3
   review:
-    reviewed_at: '2026-12-01T22:21:50+00:00'
-    reviewed_by: audit:OPR.0.8.0.17
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-01T23:53:25+00:00'
+    reviewed_by: audit:OPR.0.9.0.3
+    summary: patched description
   spec_refs:
   - OPR.0.2.0.3
   - OPR.0.3.0.2
 - id: eta_rxncat_store
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/store/**
   - tests/unit/store/**
@@ -187,14 +191,14 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.3
   review:
-    reviewed_at: '2026-12-01T22:21:50+00:00'
-    reviewed_by: audit:OPR.0.8.0.17
+    reviewed_at: '2026-12-01T23:53:25+00:00'
+    reviewed_by: audit:OPR.0.9.0.3
     summary: reviewed; nothing patched
   spec_refs:
   - OPR.0.1.0.9
 - id: eta_rxncat_hw_probe
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/utils/**
   - tests/unit/utils/**
@@ -238,12 +242,12 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.3
   review:
-    reviewed_at: '2026-12-01T22:21:50+00:00'
-    reviewed_by: audit:OPR.0.8.0.17
+    reviewed_at: '2026-12-01T23:53:25+00:00'
+    reviewed_by: audit:OPR.0.9.0.3
     summary: reviewed; nothing patched
 - id: eta_rxncat_cli
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/cli.py
   - src/eta_rxncat/__main__.py
@@ -268,6 +272,10 @@ nodes:
     run exits 0 even with pruned or failed nodes; failures exit 1 with codes only
     (binding code, store_in_use, unsupported_store_filesystem, engine_error:<Type>,
     optimizer_error:<Type> (no record), invalid_plan + loc: type lines, else <Type>).
+    summary RUN_JSON... --plan PLAN... --out DIR (v0.9.0): reporting.load_pairs, summarize,
+    write_summary; prints 'OK <out>' (0); failures exit 1 with one code (unmatched_run|unmatched_plan|duplicate_plan|duplicate_run:<sha>,
+    invalid_run_or_plan, a binding code, else <Type>), nothing written for a refused
+    pairing; never reads a store.
   inputs:
   - data_type: reaction_graph_loader_and_models
     source_id: eta_rxncat_core
@@ -285,8 +293,10 @@ nodes:
     source_id: eta_rxncat_engines
   - data_type: optimizer_error
     source_id: eta_rxncat_optimize
+  - data_type: summary_pairing_report_and_writer
+    source_id: eta_rxncat_reporting
   outputs:
-  - data_type: json_report_validation_summary_review_bundle_or_scheduler_run_and_run_data_json_and_exit_code
+  - data_type: json_report_validation_summary_review_bundle_scheduler_run_run_data_json_summary_json_and_csvs_and_exit_code
     external: user_shell
   edges:
     depends_on:
@@ -297,14 +307,15 @@ nodes:
     - eta_rxncat_scheduler
     - eta_rxncat_engines
     - eta_rxncat_optimize
+    - eta_rxncat_reporting
     implements: []
     member_of: []
   provenance:
     last_slice: OPR.0.9.0.3
   review:
-    reviewed_at: '2026-12-01T22:21:50+00:00'
-    reviewed_by: audit:OPR.0.8.0.17
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-01T23:53:25+00:00'
+    reviewed_by: audit:OPR.0.9.0.3
+    summary: patched description, inputs, outputs, edges.depends_on
 - id: eta_rxncat_engines
   dimension: Module
   status: clean
@@ -552,7 +563,7 @@ nodes:
     last_slice: OPR.0.9.0.3
 - id: eta_rxncat_species_runner
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_rxncat/orchestrator/species.py
   files:
   - src/eta_rxncat/orchestrator/species.py
@@ -575,27 +586,26 @@ nodes:
   - tests/candidate_outputs/v0.8.0/**
   - tests/fixtures/v0.8.0/**
   description: >-
-    eta_rxncat.orchestrator runners (selectivity: eta_rxncat_selectivity). species.py:
-    SpeciesSpec, Recipe, SinglePoint, ENGINE_CLASSES; run_species caches (build_stage_key)
-    conformer_search, geometry_opt, dedup, window, frequency, push then not_a_minimum,
-    re-dedup, ensemble, single points; frequency_dispositions per row (kept|superseded_by_push->key|dropped:reason).
-    Opt/SCF failures cached (opt rows may hold frames); worker stall: optimizer_stall,
-    uncached, budgets in SpeciesResult.stalls or SpeciesEnsembleEmptyError.species_stalls;
-    death raises. run_constrained_point. build_engine: in LazyEngineGroup.scope (ContextVar,
-    R59) shares one LazyEngine per (stage, runtime), keyed by Engine.keying, built
-    on first use; release closes them, frees torch/cupy pools (R9); else constructs.
-    counting.py: CountingEngine. ts.py: run_transition_state -> TSRunResult: ts_opt
-    (key: engine, TS options, identity, forming bonds), frequency, validate_transition_state,
-    TransitionStateRecord; cached failures with frames (ts_search_failed:<reason>,
+    eta_rxncat.orchestrator runners (selectivity, reporting: own nodes). species.py:
+    SpeciesSpec, Recipe, SinglePoint; run_species caches (build_stage_key) conformer
+    search, opt, dedup, window, frequency, push, not_a_minimum, re-dedup, ensemble,
+    SPs; frequency_dispositions (kept|superseded_by_push->key|dropped:reason). Opt/SCF
+    failures cached (with frames); stall: optimizer_stall, uncached, in SpeciesResult.stalls
+    or SpeciesEnsembleEmptyError.species_stalls; death raises. v0.9.0 SpeciesSpec.topology_policy/spectator_rings;
+    optimized and pushed members audited vs the SMILES graph; gate drops topology_changed:<kind>;
+    SpeciesAudit in .topology_audits. run_constrained_point. build_engine: LazyEngineGroup.scope
+    (ContextVar) shares one LazyEngine per (stage, runtime), built on first use; release
+    frees torch/cupy pools. counting.py: CountingEngine. ts.py: run_transition_state
+    -> TSRunResult: ts_opt (key: engine, TS opts, identity, forming bonds), frequency,
+    validation, TransitionStateRecord; cached failures w/ frames (ts_search_failed:<reason>,
     scf_convergence, engine_error; Unavailable/Input uncached). barrier/reaction.py:
-    activation/reaction dG (1 M, 1 atm). report.py: JSON v1. tests/e2e: t3 (HF1-HF3),
-    T4/t4_flexible, plans.py (harness_to_plan, e2e8 plans, hf13_plan(starts=)); v070.py
-    (stall-aware run_unit, G7/G8, RunRecord); review_v070/_g15/_v080.py: bundles,
-    dispositions (v080: cycle rows), known answers; acceptance_record_v070/_v080.py
-    -> ACCEPTANCE_RESULT.json (v080: G9-G11, R57, verdict); v080.py: run_plan Tier
-    4 vs v0.6.0 fixtures (G10), SIGKILL resume (G4), HF-13 x13 (G11), read-only WorkerObserver;
-    v080_dft.py: TS1a_n DFT refinement (G9; 3 commands, 1 store); none reads older
-    candidates.
+    activation/reaction dG (1 M). report.py: JSON v1. tests/e2e: t3, T4/t4_flexible,
+    plans.py (harness_to_plan, e2e8, hf13_plan); v070.py (run_unit, G7/G8, RunRecord);
+    review_v070/_g15/_v080.py: bundles, dispositions, known answers; acceptance_record_v070/_v080.py;
+    v080.py: Tier 4 vs v0.6.0 (G10), SIGKILL resume (G4), HF-13 (G11), WorkerObserver;
+    v080_dft.py: TS1a_n DFT refinement (G9). v0.9.0 data/e2e9: 9 Cheong-Houk 2004
+    SI XYZ (sha256-pinned), t5 gfn2/uma plans; test_e2e9_tier5_data.py: pins, energies,
+    graph, plans, one-pair cycle. None reads older candidates.
   inputs:
   - data_type: species_spec_recipe_and_single_points
     external: eta_rxncat_consumers
@@ -651,9 +661,9 @@ nodes:
   - OPR.0.3.0.9
   - OPR.0.3.0.10
   review:
-    reviewed_at: '2026-12-01T22:21:50+00:00'
-    reviewed_by: audit:OPR.0.8.0.17
-    summary: patched description, files
+    reviewed_at: '2026-12-01T23:53:25+00:00'
+    reviewed_by: audit:OPR.0.9.0.3
+    summary: patched description
   provenance:
     last_slice: OPR.0.9.0.3
 - id: eta_rxncat_mapping
@@ -1155,28 +1165,44 @@ nodes:
     summary: patched description
 - id: eta_rxncat_reporting
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/reporting.py
-  - tests/unit/test_reporting*.py
+  - tests/unit/orchestrator/test_reporting.py
+  - tests/unit/cli/test_summary_cli.py
   description: >-
-    eta_rxncat.orchestrator.reporting (v0.9.0, slice 03): summarize and write_summary
-    derive a canonical summary.json (SUMMARY_SCHEMA 1, csv_columns, references, ranking_key,
-    ranking_direction) and five fixed-column CSV tables (nodes, cycles, selectivity,
-    topology, candidates) from scheduler_run.json files paired with their RunPlans
-    by the recomputed plan_sha256 (never by position, never from the store); an unmatched
-    run, an unmatched plan or a duplicate is a SummaryError code. Stdlib csv/json
-    only; byte-deterministic (runs sorted by plan_sha256, eta_version, run file sha256;
-    floats by repr as report_text writes them; lists and mappings sorted and ';'-joined;
-    LF), NaN refused, an infinite ratio as the SchedulerRun serializer writes it ("Infinity").
-    Candidates are ranked by ddG_dagger_kcal_mol descending, then candidate_id (mission
-    T11). Backs the eta-rxncat summary command (cli.py).
-  inputs: []
-  outputs: []
+    eta_rxncat.orchestrator.reporting (v0.9.0, slice 03): summarize(pairs) -> SummaryReport
+    and write_summary(report, out_dir) derive a canonical summary.json (SUMMARY_SCHEMA
+    1; eta_version, ranking_key, ranking_direction, csv_columns, references = Grimme
+    2012, runs) and five fixed-column CSVs (nodes, cycles, selectivity, topology,
+    candidates) from scheduler_run.json files and their RunPlans only, never the store.
+    load_pairs/pair_runs pair each run with the plan whose recomputed plan_sha256
+    (canonical_json, as scheduler.run_plan records it) it names, never by position;
+    duplicate_plan, duplicate_run, unmatched_run and unmatched_plan are SummaryError
+    codes. Byte-deterministic: runs sorted by (plan_sha256, eta_version, run file
+    sha256); JSON sorted-key, indent 2, as report_text (its _check_floats refuses
+    NaN); an infinite ratio is the SchedulerRun serializer's "Infinity"; CSV via stdlib
+    csv, LF, floats by repr, lists sorted and ';'-joined, mappings key=value. candidates.csv:
+    one row per run whose plan has a candidate, ranked by the run's selectivity ddG_dagger_kcal_mol
+    descending, then candidate_id (mission T11); no selectivity ranks last. Backs
+    eta-rxncat summary (cli).
+  inputs:
+  - data_type: scheduler_run_and_run_plan_models
+    source_id: eta_rxncat_core
+  - data_type: canonical_json_and_load_run_plan
+    source_id: eta_rxncat_scheduler
+  - data_type: report_text_float_check
+    source_id: eta_rxncat_species_runner
+  - data_type: scheduler_run_json_and_plan_files
+    external: user_files
+  outputs:
+  - data_type: summary_report_pairing_and_writer
+    target_id: eta_rxncat_cli
+  - data_type: summary_json_and_five_csvs
+    external: output_directory
   edges:
     depends_on:
     - eta_rxncat_core
-    - eta_rxncat_thermo
     - eta_rxncat_scheduler
     - eta_rxncat_species_runner
     implements: []
@@ -1185,3 +1211,7 @@ nodes:
   - OPR.0.9.0
   provenance:
     last_slice: OPR.0.9.0.3
+  review:
+    reviewed_at: '2026-12-01T23:53:25+00:00'
+    reviewed_by: audit:OPR.0.9.0.3
+    summary: patched description, inputs, outputs, files, edges.depends_on

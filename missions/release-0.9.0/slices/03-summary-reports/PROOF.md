@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: full pytest 4000 passed 4 skipped; ruff, format oracle, mypy, publish_scrub, ledger validate exit 0; summary byte-identical across 4 orders on real records
+- proof/02-qa.md - qa PASS: independent: G2 on t4_pruned uma+xtb, 5 variants byte-identical and equal to the builder's sha256s; full pytest 4000 passed at 1c83ba5; one apply-review for slices 01-03 (7 nodes)
 
 ## Residue / caveats
 

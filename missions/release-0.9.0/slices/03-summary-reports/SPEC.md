@@ -2,7 +2,7 @@
 id: OPR.0.9.0.3
 slice: 03-summary-reports
 mission: release-0.9.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-01 against scaffold (hyper_scope slice create)"
 created: "2026-12-01"
@@ -10,7 +10,7 @@ intent: "Add orchestrator/reporting.py and eta-rxncat summary to derive a canoni
 depends_on: [OPR.0.9.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_reporting
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/reporting.py, src/eta_rxncat/cli.py, "tests/unit/**", spec/compiled/architecture.yml]
