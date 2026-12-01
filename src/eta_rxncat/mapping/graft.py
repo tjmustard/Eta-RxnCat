@@ -17,8 +17,11 @@ from eta_rxncat.mapping.errors import GraftClashError, GraftInputError
 from eta_rxncat.mapping.report import covalent_radius_angstrom, junction_volumes, perceive_bonds
 
 CONTACT_FACTOR = 1.3
-"""Close-contact threshold factor on the sum of covalent radii (RDKit DetermineConnectivity's
-default ``covFactor``)."""
+"""Close-contact threshold factor on the sum of covalent radii, used by the graft clash check only.
+
+It is not the bond-perception rule: ``perceive_bonds`` connects atoms closer than the
+covalent-radius sum + 0.45 A, and ``DetermineConnectivity``'s default ``covFactor`` of 1.3 has no
+effect there."""
 
 
 def _check_inputs(template: MolecularState, fragment: MolecularState, spec: GraftSpec) -> None:

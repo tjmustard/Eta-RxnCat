@@ -69,3 +69,17 @@ Distinct differing copies: 1. Hunks: 14.
 - "Multi-stage refinement" includes the DFT TS refinement of TS1a_n (Q-B3 C).
 - The "sum-over-states analyzer" is the transcribed TOF expression plus X_TOF.
 - The out-of-process optimizer and the network view are TJ additions (Q-B1, Q-B4; placement A).
+
+## Plan-vs-code (v0.9.0)
+
+- `Eta-RxnCat-v0.9.0.zip` (sha256 `1063cacd994a7adcc232a9c77e4518ffe1864f3232422ab08c91e2d37a91160d`)
+  carries a plan copy identical to `PRDs/`, so it adds no row above. Its starter is unpacked as a
+  reference under `docs/prd/v0.9.0/`; its own register is `docs/prd/v0.9.0/DISCREPANCIES.md`.
+- The "covalent-bond connectivity graph diffing" is a whole-graph diff of the one perceiver
+  (`perceive_bonds`) against the declared SMILES graph, classified active or spectator (R1, R2); the
+  perceiver's rule is the covalent-radius sum + 0.45 A (DV-14), with no covFactor and no second radii
+  table.
+- The "CSV/JSON benchmark summary exporters" are the `reporting` module and the `eta-rxncat summary`
+  command, derived only from `scheduler_run.json` plus the plan (slice 03).
+- The "5-tier `@pytest.mark.e2e` human-fixture runner harness" is the five-tier harness with Tier 5
+  as eta's first computed one-pair catalytic cycle (slices 02, 05, 06).

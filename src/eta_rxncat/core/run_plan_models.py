@@ -98,6 +98,20 @@ class RefineLevel(CoreModel):
     only_lowest_bool: bool = False
 
 
+def _check_rings(rings: list[list[int]]) -> None:
+    """Refuse a spectator ring with fewer than 3 atoms, a repeated atom or a negative index."""
+    for ring in rings:
+        if len(ring) < 3 or len(set(ring)) != len(ring) or min(ring) < 0:
+            raise ValueError(f"spectator_rings: {ring} is not a ring of 3 or more distinct atoms")
+
+
+def _without_empty_rings(data: dict[str, Any], rings: list[list[int]]) -> dict[str, Any]:
+    """Drop ``spectator_rings`` from a dump while it is empty, so a v0.8.0 plan's bytes hold."""
+    if not rings:
+        data.pop("spectator_rings", None)
+    return data
+
+
 class SpeciesBinding(CoreModel):
     """The species behind one component of one template of a non-TS node.
 
@@ -108,6 +122,8 @@ class SpeciesBinding(CoreModel):
         smiles: SMILES of the species.
         seed_geometries: Embedded starting geometries.
         conformer_options: Scalar conformer-search settings.
+        spectator_rings: Atom sets of rings that must stay intact (v0.9.0, R6); omitted from the
+            dump while empty, so a plan without any keeps its ``plan_sha256``.
     """
 
     node_id: str
@@ -116,11 +132,18 @@ class SpeciesBinding(CoreModel):
     smiles: str
     seed_geometries: list[MolecularState] = Field(default_factory=list)
     conformer_options: dict[str, ScalarValue] = Field(default_factory=dict)
+    spectator_rings: list[list[NonNegativeInt]] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _check_options(self) -> Self:
         _check_finite_options("conformer_options", self.conformer_options)
+        _check_rings(self.spectator_rings)
         return self
+
+    @model_serializer(mode="wrap")
+    def _omit_default_rings(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        return _without_empty_rings(data, self.spectator_rings)
 
 
 class TSTemplateBinding(CoreModel):
@@ -132,6 +155,8 @@ class TSTemplateBinding(CoreModel):
         constrained_core: Atoms held in the constrained core.
         expected_face: Expected face descriptor, if one is checked.
         orientation_centers: Atoms that define orientation.
+        spectator_rings: Atom sets of rings that must stay intact (v0.9.0, R6); omitted from the
+            dump while empty, so a plan without any keeps its ``plan_sha256``.
     """
 
     template_id: str
@@ -139,6 +164,17 @@ class TSTemplateBinding(CoreModel):
     constrained_core: list[StrictInt]
     expected_face: tuple[StrictInt, ...] | None = None
     orientation_centers: list[StrictInt] = Field(default_factory=list)
+    spectator_rings: list[list[NonNegativeInt]] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _check_spectator_rings(self) -> Self:
+        _check_rings(self.spectator_rings)
+        return self
+
+    @model_serializer(mode="wrap")
+    def _omit_default_rings(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        return _without_empty_rings(data, self.spectator_rings)
 
 
 class TSBinding(CoreModel):
@@ -229,6 +265,10 @@ class RunPlan(CoreModel):
             templates are all its grafts equals the candidate's node.
         selectivity_kind: What selectivity to score; required exactly when the graph's TS nodes
             carry two or more distinct ``pathway`` labels (R60).
+        topology_policy: ``gate`` drops a conformer whose covalent topology changed from its
+            declared graph before dedup and the energy window; ``report`` keeps it and records the
+            change (v0.9.0, R3). Omitted from the dump at its default, so a v0.8.0 plan keeps its
+            ``plan_sha256``.
     """
 
     schema_version: Literal[1]
@@ -245,6 +285,16 @@ class RunPlan(CoreModel):
     cycles: list[CycleSpec] = Field(default_factory=list)
     candidate: EnumeratedCandidate | None = None
     selectivity_kind: SelectivityKind | None = None
+    topology_policy: Literal["gate", "report"] = "gate"
+
+    @model_serializer(mode="wrap")
+    def _omit_default_topology_policy(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.topology_policy == "gate":
+            data.pop("topology_policy", None)
+        return data
 
     @model_validator(mode="after")
     def _check_plan(self) -> Self:
@@ -327,6 +377,13 @@ class RunPlan(CoreModel):
                     f"species binding: node '{node.id}' template '{template.id}' has no "
                     f"component {binding.component_index}"
                 )
+            n_atoms = len(template.components[binding.component_index].state.symbols)
+            for ring in binding.spectator_rings:
+                if max(ring) >= n_atoms:
+                    raise ValueError(
+                        f"species binding: node '{node.id}' spectator ring {ring} names an atom "
+                        f"beyond the component's {n_atoms}"
+                    )
 
     def _check_ts(self, nodes: dict[str, ReactionNode]) -> None:
         for binding in self.ts:
@@ -337,6 +394,17 @@ class RunPlan(CoreModel):
                     raise ValueError(
                         f"ts binding: node '{node.id}' has no template '{template.template_id}'"
                     )
+            geometry = {t.id: t for t in node.templates}
+            for template in binding.templates:
+                n_atoms = sum(
+                    len(c.state.symbols) for c in geometry[template.template_id].components
+                )
+                for ring in template.spectator_rings:
+                    if max(ring) >= n_atoms:
+                        raise ValueError(
+                            f"ts binding '{node.id}': spectator ring {ring} of template "
+                            f"'{template.template_id}' names an atom beyond its {n_atoms}"
+                        )
             bound = [ranks[t.template_id] for t in binding.templates]
             if not bound or bound[0] != min(ranks.values()):
                 raise ValueError(f"ts binding '{node.id}': the rank-1 template is not bound first")
@@ -614,6 +682,130 @@ def stall_order(stall: StallRecord) -> tuple[str, str, str, int]:
     return stall.node_id, stall.level_id, stall.stage_kind, index
 
 
+BondChangeKind = Literal["spectator_broken", "spectator_formed", "active_broken", "active_formed"]
+"""A covalent bond that differs from the reference; ``active_*`` touches an active atom (M-2)."""
+
+
+class BondChange(CoreModel):
+    """One bond that differs between the reference graph and the perceived end structure.
+
+    Defined here, beside the record that embeds it (``core`` never imports ``orchestrator``), and
+    re-exported by ``eta_rxncat.orchestrator.topology_audit``.
+
+    Attributes:
+        atoms: The two atom indices, ``i < j``.
+        kind: Broken or formed, and whether an active atom is involved.
+        distance_start_angstrom: The pair's distance in the start geometry; ``None`` when no start
+            geometry was given.
+        distance_end_angstrom: The pair's distance in the end geometry.
+    """
+
+    atoms: tuple[NonNegativeInt, NonNegativeInt]
+    kind: BondChangeKind
+    distance_start_angstrom: FiniteFloat | None
+    distance_end_angstrom: FiniteFloat
+
+    @model_validator(mode="after")
+    def _check_order(self) -> Self:
+        if self.atoms[0] >= self.atoms[1]:
+            raise ValueError(f"atoms {self.atoms} must have i < j")
+        return self
+
+
+class TopologyAudit(CoreModel):
+    """The covalent-topology comparison of one structure with its reference graph (R1, R2).
+
+    Bond lists are not stored (M-3c): the changes, the counts and the fragment counts are.
+
+    Attributes:
+        n_bonds_reference: Bonds of the reference graph.
+        n_bonds_end: Bonds perceived in the end structure.
+        changes: Every differing bond, sorted by atoms; the allowed ones are included.
+        allowed_changes: Atom pairs whose change is expected (a TS's forming bonds), sorted.
+        fragments_reference: Connected components of the reference graph.
+        fragments_end: Connected components of the perceived graph.
+        intact_bool: No change remains once the allowed ones are removed.
+    """
+
+    n_bonds_reference: NonNegativeInt
+    n_bonds_end: NonNegativeInt
+    changes: list[BondChange] = Field(default_factory=list)
+    allowed_changes: list[tuple[NonNegativeInt, NonNegativeInt]] = Field(default_factory=list)
+    fragments_reference: PositiveInt
+    fragments_end: PositiveInt
+    intact_bool: bool
+
+    @model_validator(mode="after")
+    def _check_audit(self) -> Self:
+        pairs = [c.atoms for c in self.changes]
+        if pairs != sorted(pairs) or len(set(pairs)) != len(pairs):
+            raise ValueError("changes are not sorted by atoms or repeat a pair")
+        if self.allowed_changes != sorted(self.allowed_changes):
+            raise ValueError("allowed_changes are not sorted")
+        allowed = set(self.allowed_changes)
+        remaining = any(c.atoms not in allowed for c in self.changes)
+        if self.intact_bool == remaining:
+            raise ValueError("intact_bool disagrees with the changes left after the allowed ones")
+        return self
+
+
+AuditCheck = Literal["after_optimize", "after_push", "ts_sample", "refined_ts"]
+"""Where in a run the audit was taken."""
+
+AuditRole = Literal["species_member", "ts_sample", "refined_member"]
+"""What was audited."""
+
+
+class TopologyAuditRecord(CoreModel):
+    """One audit of one structure, as the run records it (v0.9.0, R7).
+
+    Attributes:
+        node_id: The node.
+        template_id: The template; ``None`` for a species run outside a template walk.
+        component_index: The component of a species template; ``None`` for a TS.
+        level_id: The level.
+        stage_kind: The stage whose result was audited (``geometry_opt``, ``constrained_preopt``
+            or ``ts_opt``).
+        member_index: The conformer's source id (species) or the sample or member index (TS).
+        check: ``after_optimize`` and ``after_push`` (species), ``ts_sample`` or ``refined_ts``.
+        role: ``species_member``, ``ts_sample`` or ``refined_member``.
+        start_matches_declared_bool: Whether the perceived start equals the declared graph;
+            ``None`` for a TS. Recorded, never gating.
+        audit: The comparison.
+        disposition: ``kept``, ``excluded`` (a gated species member) or ``recorded`` (a TS).
+        reason_code: ``topology_changed:<kind>`` for an excluded member, or a kept one under
+            ``report`` that changed; otherwise ``None``.
+    """
+
+    node_id: str
+    template_id: str | None
+    component_index: NonNegativeInt | None
+    level_id: str
+    stage_kind: Literal["geometry_opt", "constrained_preopt", "ts_opt"]
+    member_index: NonNegativeInt
+    check: AuditCheck
+    role: AuditRole
+    start_matches_declared_bool: bool | None
+    audit: TopologyAudit
+    disposition: Literal["kept", "excluded", "recorded"]
+    reason_code: _Code | None = None
+
+
+def topology_audit_order(
+    record: TopologyAuditRecord,
+) -> tuple[str, str, int, str, str, int, str]:
+    """The canonical sort key of an audit record (a missing template or component sorts first)."""
+    return (
+        record.node_id,
+        "" if record.template_id is None else record.template_id,
+        -1 if record.component_index is None else record.component_index,
+        record.level_id,
+        record.stage_kind,
+        record.member_index,
+        record.check,
+    )
+
+
 class SchedulerRun(CoreModel):
     """The record of one scheduler run.
 
@@ -631,8 +823,10 @@ class SchedulerRun(CoreModel):
         ts_units: TS review data, one per (node, template, level), sorted (v0.8.0, R61).
         species_units: Species review data, one per (node, template, component, level), sorted.
         stalls: The stalls of this run, sorted by (node, level, stage kind, sample index).
+        topology_audits: The covalent-topology audits of this run, sorted by
+            ``topology_audit_order`` (v0.9.0, R7).
 
-    The last three lists are left out of the serialised form when empty, so a record without
+    The last four lists are left out of the serialised form when empty, so a record without
     them is unchanged. They are not part of ``result_projection``.
     """
 
@@ -649,6 +843,7 @@ class SchedulerRun(CoreModel):
     ts_units: list[TSUnitRecord] = Field(default_factory=list)
     species_units: list[SpeciesUnitRecord] = Field(default_factory=list)
     stalls: list[StallRecord] = Field(default_factory=list)
+    topology_audits: list[TopologyAuditRecord] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _check_units(self) -> Self:
@@ -658,16 +853,20 @@ class SchedulerRun(CoreModel):
             "species_units", [species_unit_order(u) for u in self.species_units], unique=True
         )
         _check_ordered("stalls", [stall_order(s) for s in self.stalls], unique=False)
+        _check_ordered(
+            "topology_audits", [topology_audit_order(a) for a in self.topology_audits], unique=False
+        )
         named = {u.node_id for u in self.ts_units} | {u.node_id for u in self.species_units}
+        named |= {a.node_id for a in self.topology_audits}
         unknown = sorted((named | {s.node_id for s in self.stalls}) - set(self.nodes))
         if unknown:
-            raise ValueError(f"units or stalls of unknown nodes: {unknown}")
+            raise ValueError(f"units, stalls or audits of unknown nodes: {unknown}")
         return self
 
     @model_serializer(mode="wrap")
     def _omit_empty_review_lists(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
-        for name in ("ts_units", "species_units", "stalls"):
+        for name in ("ts_units", "species_units", "stalls", "topology_audits"):
             if not getattr(self, name):
                 data.pop(name, None)
         return data

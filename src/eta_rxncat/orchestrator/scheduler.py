@@ -34,7 +34,7 @@ import os
 import re
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from functools import partial
 from pathlib import Path
 from types import TracebackType
@@ -64,8 +64,10 @@ from eta_rxncat.core import (
     StallRecord,
     TaskOutcome,
     TemplateGeometry,
+    TopologyAuditRecord,
     TSEnsemble,
     TSUnitRecord,
+    topology_audit_order,
 )
 from eta_rxncat.core.models import ScalarValue
 from eta_rxncat.core.run_plan_models import species_unit_order, stall_order, ts_unit_order
@@ -85,6 +87,7 @@ from eta_rxncat.orchestrator.species import (
     LazyEngineGroup,
     Recipe,
     SinglePoint,
+    SpeciesAudit,
     SpeciesResult,
     SpeciesStall,
     run_species,
@@ -155,9 +158,9 @@ def result_projection(run: SchedulerRun) -> dict[str, Any]:
 
     Nodes, selectivity, pruning, cycles and, per task, its identity, status, reason and stage keys.
     ``computed`` and ``cached`` both become ``done``; calls, rows, timings and the review lists
-    (``ts_units``, ``species_units``, ``stalls``) are left out. A node's fallback attempts keep
-    every field but the measured ``wall_time_s`` (R62). An infinite selectivity ratio is the
-    string ``"Infinity"``.
+    (``ts_units``, ``species_units``, ``stalls``, ``topology_audits``) are left out. A node's
+    fallback attempts keep every field but the measured ``wall_time_s`` (R62). An infinite
+    selectivity ratio is the string ``"Infinity"``.
 
     Args:
         run: The record.
@@ -532,14 +535,49 @@ def _check_plan(bound: BoundPlan) -> None:
             )
 
 
+def _with_topology(bound: BoundPlan) -> BoundPlan:
+    """The bound plan with each species spec carrying the plan's topology policy and rings (R3, R6).
+
+    The binder builds the specs from the species bindings alone; the policy is the plan's.
+    """
+    plan = bound.plan
+    rings = {
+        (b.node_id, b.template_id, b.component_index): tuple(tuple(r) for r in b.spectator_rings)
+        for b in plan.species
+    }
+    species = {
+        node_id: tuple(
+            replace(
+                item,
+                spec=replace(
+                    item.spec,
+                    topology_policy=plan.topology_policy,
+                    spectator_rings=rings.get(
+                        (item.node_id, item.template_id, item.component_index), ()
+                    ),
+                ),
+            )
+            for item in items
+        )
+        for node_id, items in bound.species.items()
+    }
+    return replace(bound, species=species)
+
+
 class _Scheduler:
     """One run: the bound plan, the open store, the node states and the task list."""
 
     def __init__(
         self, bound: BoundPlan, store: _RecordingStore, log: _Log, groups: _LevelGroups
     ) -> None:
-        self.bound = bound
+        self.bound = _with_topology(bound)
         self.plan = bound.plan
+        self.ts_rings = {
+            (b.node_id, t.template_id): tuple(tuple(r) for r in t.spectator_rings)
+            for b in self.plan.ts
+            for t in b.templates
+        }
+        self.topology_audits: list[TopologyAuditRecord] = []
         self.store = store
         self.log = log
         self.groups = groups
@@ -670,8 +708,12 @@ class _Scheduler:
         component: int,
         result: object,
         stalls: Sequence[SpeciesStall],
+        audits: Sequence[SpeciesAudit] = (),
     ) -> None:
-        """Record one component run; ``result`` has no keys when the run raised."""
+        """Record one component run; ``result`` has no keys when the run raised.
+
+        ``audits`` are the topology audits of a run that raised; a result carries its own.
+        """
         keys: dict[str, list[str]] = {}
         dispositions: list[FrequencyDispositionRecord] = []
         if isinstance(result, SpeciesResult):
@@ -681,6 +723,24 @@ class _Scheduler:
                 for item in result.frequency_dispositions
             ]
             stalls = result.stalls
+            audits = result.topology_audits
+        self.topology_audits.extend(
+            TopologyAuditRecord(
+                node_id=work.node_id,
+                template_id=template_id,
+                component_index=component,
+                level_id=work.level_id,
+                stage_kind="geometry_opt",
+                member_index=audit.member_index,
+                check=audit.check,
+                role="species_member",
+                start_matches_declared_bool=audit.start_matches_declared_bool,
+                audit=audit.audit,
+                disposition=audit.disposition,
+                reason_code=audit.reason_code,
+            )
+            for audit in audits
+        )
         self.species_units.append(
             SpeciesUnitRecord(
                 node_id=work.node_id,
@@ -726,6 +786,22 @@ class _Scheduler:
             if isinstance(run, TSEnsembleRun):
                 ensemble, capped = run.ensemble, run.stall_cap_reached_bool
                 samples = [SampleKeyRecord.model_validate(asdict(s)) for s in run.samples]
+                self.topology_audits.extend(
+                    TopologyAuditRecord(
+                        node_id=work.node_id,
+                        template_id=attempt.template_id,
+                        component_index=None,
+                        level_id=work.level_id,
+                        stage_kind="ts_opt",
+                        member_index=sample_audit.index,
+                        check="ts_sample",
+                        role="ts_sample",
+                        start_matches_declared_bool=None,
+                        audit=sample_audit.audit,
+                        disposition="recorded",
+                    )
+                    for sample_audit in run.topology_audits
+                )
                 self.stalls.extend(
                     StallRecord(
                         node_id=work.node_id,
@@ -834,11 +910,13 @@ class _Scheduler:
                 falls = False
                 result: object = None
                 stalls: Sequence[SpeciesStall] = ()
+                audits: Sequence[SpeciesAudit] = ()
                 try:
                     result = ran = run_species(item.spec, recipe, self.store)
                 except EnsembleEmptyError as exc:
                     reason, falls = _classify(exc.reasons)
                     stalls = getattr(exc, "species_stalls", ())
+                    audits = getattr(exc, "topology_audits", ())
                 except OptimizerWorkerDiedError:
                     reason = _WORKER_DIED
                 else:
@@ -852,6 +930,7 @@ class _Scheduler:
                     item.component_index,
                     result,
                     stalls,
+                    audits,
                 )
                 if reason is not None:
                     failure = _Failure("failed" if falls else "stopped", reason)
@@ -923,6 +1002,7 @@ class _Scheduler:
                     member_gates=member_gates_for(level),
                     expected_face=template.expected_face,
                     orientation_centers=template.orientation_centers,
+                    spectator_rings=self.ts_rings.get((node.id, template.template_id), ()),
                 )
             except OptimizerWorkerDiedError:
                 reason = _WORKER_DIED
@@ -1125,7 +1205,10 @@ class _Scheduler:
         reported: list[str] = []
         previous = state.previous(index, refine_level.kind)
         if state.node.kind == "transition_state":
-            ts = self.ts_job(state, template, level)
+            ts = replace(
+                self.ts_job(state, template, level),
+                spectator_rings=self.ts_rings.get((state.node.id, template.id), ()),
+            )
             job = refine.RefineJob(previous, ts=ts)
             outcome = refine.run_refinement(state.node.id, refine_level, self.store, job)
             optimizers = (
@@ -1201,14 +1284,24 @@ class _Scheduler:
 
         def after(call: refine.SpeciesCall) -> None:
             stalls: Sequence[SpeciesStall] = getattr(call.error, "species_stalls", ())
+            # a single point re-reads the optimizations of its start geometry: they were audited
+            # at the level that ran them, so a second record here would repeat them
+            audits: Sequence[SpeciesAudit] = ()
+            result = call.result
+            if single_bool:
+                if result is not None:
+                    result = replace(result, topology_audits=())
+            else:
+                audits = getattr(call.error, "topology_audits", ())
             self.add_species_unit(
                 work,
                 level,
                 minimizer.identity,
                 template.id,
                 call.component_index,
-                call.result,
+                result,
                 stalls,
+                audits,
             )
             failure = None
             if call.failed_reason is not None:
@@ -1243,6 +1336,22 @@ class _Scheduler:
         outcome: refine.RefinementOutcome,
     ) -> None:
         """Record a refined TS unit with its one-attempt fallback record (R61)."""
+        self.topology_audits.extend(
+            TopologyAuditRecord(
+                node_id=work.node_id,
+                template_id=template.id,
+                component_index=None,
+                level_id=work.level_id,
+                stage_kind="ts_opt",
+                member_index=member_audit.index,
+                check="refined_ts",
+                role="refined_member",
+                start_matches_declared_bool=None,
+                audit=member_audit.audit,
+                disposition="recorded",
+            )
+            for member_audit in outcome.topology_audits
+        )
         reason = outcome.failed_reason
         chosen = reason is None
         record = FallbackRecord(
@@ -1400,6 +1509,7 @@ def run_plan(
         ts_units=sorted(scheduler.ts_units, key=ts_unit_order),
         species_units=sorted(scheduler.species_units, key=species_unit_order),
         stalls=sorted(scheduler.stalls, key=stall_order),
+        topology_audits=sorted(scheduler.topology_audits, key=topology_audit_order),
     )
 
 
