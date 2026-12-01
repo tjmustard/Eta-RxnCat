@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/15-execute.md - guard CLEAR: builder evidence only: three DFT E2E commands exit 0, G9 gate status pass, all-hit rerun built no engine; full pytest 3839 passed; ruff, format oracle, mypy exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

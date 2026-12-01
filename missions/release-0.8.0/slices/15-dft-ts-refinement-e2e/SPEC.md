@@ -10,7 +10,7 @@ intent: "Run TJ's Q-B3 C acceptance: the lowest UMA TS1a_n member refined by P-R
 depends_on: [OPR.0.8.0.9, OPR.0.8.0.13, OPR.0.8.0.14, OPR.0.8.0.21]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/test_v080_dft*.py", "tests/e2e/v080*.py", "tests/candidate_outputs/v0.8.0/**", spec/compiled/architecture.yml]
@@ -109,10 +109,10 @@ different outcome.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index.
-- [ ] `tests/e2e/test_v080_dft.py` (gates, report); offline dry check of the plan.
-- [ ] Command 1 (UMA opt levels); command 2 (DFT); command 3 (all-hit rerun).
-- [ ] Report; candidates-only commit; code commit; updater once.
+- [x] Index.
+- [x] `tests/e2e/test_v080_dft.py` (gates, report); offline dry check of the plan.
+- [x] Command 1 (UMA opt levels); command 2 (DFT); command 3 (all-hit rerun).
+- [x] Report; candidates-only commit; code commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
