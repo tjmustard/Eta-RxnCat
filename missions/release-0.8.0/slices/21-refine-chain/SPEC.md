@@ -10,7 +10,7 @@ intent: "Start every refinement of a node from its latest earlier geometry-chang
 depends_on: [OPR.0.8.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/refine.py, tests/unit/orchestrator/test_refine_chain.py, spec/compiled/architecture.yml]
@@ -153,9 +153,9 @@ single-point replay of the `reoptimize` spec must hit every row; the test counts
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index.
-- [ ] `_Node.previous` and the `refined` write rule; the species single-point replay.
-- [ ] Tests.
+- [x] Index.
+- [x] `_Node.previous` and the `refined` write rule; the species single-point replay.
+- [x] Tests.
 - [ ] Required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)

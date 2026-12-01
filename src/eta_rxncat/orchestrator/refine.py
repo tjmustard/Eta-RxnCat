@@ -5,10 +5,14 @@
 that apply to the node (:func:`applies`). The lower level's energy is never used in place of a
 refined one: a failure is a ``failed_reason``.
 
-- ``single_point``: E at the level on the last opt-level geometry, plus the opt level's free
-  energy correction (``G = E_ref + G_corr(opt)``). Species go through ``run_species`` with
-  ``energy_source="single_point"``; a TS ensemble is re-summed with the Boltzmann rule and its
-  members are not re-deduplicated, since no geometry changes.
+Every kind starts from the node's latest earlier refinement that changed its geometry (a
+``reoptimize`` or a ``ts_refine``), else the last opt level (R64).
+
+- ``single_point``: E at the level on that geometry, plus the free energy correction of the level
+  that made it (``G = E_ref + G_corr``). It changes no geometry and leaves none for a later
+  refinement. Species go through ``run_species`` with ``energy_source="single_point"``, at that
+  level's recipe and with its spec, so every earlier row is a cache hit; a TS ensemble is
+  re-summed with the Boltzmann rule and its members are not re-deduplicated.
 - ``reoptimize`` (species only): ``run_species`` at the level seeded with the previous level's
   kept geometries and nothing else, so the results are deduplicated again after the geometry
   change.
@@ -57,6 +61,7 @@ from eta_rxncat.orchestrator.species import (
     Recipe,
     SinglePoint,
     SpeciesResult,
+    SpeciesSpec,
     build_engine,
     run_species,
 )
@@ -97,7 +102,7 @@ def applies(kind: str, node_kind: str) -> bool:
 
 @dataclass(frozen=True)
 class LevelGeometry:
-    """What one level leaves behind for a later refinement of a node.
+    """A node's geometry after a level that changed it, for a later refinement to start from.
 
     Attributes:
         ensemble: A TS node's ensemble at the level, else ``None``.
@@ -106,12 +111,18 @@ class LevelGeometry:
         bonds: A TS node's seed graph, which every face is judged on (ADR-0042), as a
             ``ts_refine`` passes it on. ``None`` while the members' geometries are still the opt
             level's, whose graph is the seed's.
+        level_id: The ``reoptimize`` level that made ``species``, else ``None`` (the last opt
+            level's, or a TS node).
+        specs: The spec ``run_species`` ran per component index at ``level_id``, so a
+            ``single_point`` replays it and reads its rows; empty when ``level_id`` is ``None``.
     """
 
     ensemble: TSEnsemble | None = None
     samples: tuple[SampleKeys, ...] = ()
     species: Mapping[int, tuple[MolecularState, ...]] = field(default_factory=dict)
     bonds: tuple[tuple[int, int], ...] | None = None
+    level_id: str | None = None
+    specs: Mapping[int, SpeciesSpec] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -137,8 +148,8 @@ class SpeciesJob:
 
     Attributes:
         items: The chosen template's bound components.
-        recipe: The recipe ``run_species`` runs: the refinement level's for ``reoptimize``, the
-            last opt level's for ``single_point``.
+        recipe: The recipe ``run_species`` runs: the refinement level's for ``reoptimize``; for
+            ``single_point``, that of the level that made the start geometry.
         single_point: The refinement level's single point (``single_point`` only).
         empty_reason: Maps an empty ensemble's drop reasons to one reason.
         after: Called after each component's runner call.
@@ -173,8 +184,8 @@ class RefineJob:
     """Everything one refinement needs: the node's earlier result and its runner inputs.
 
     Attributes:
-        previous: The last earlier level's geometry of the node (``single_point`` always gets
-            the last opt level's).
+        previous: The node's geometry from the latest earlier level that changed it, else from
+            the last opt level.
         species: Set for a species node.
         ts: Set for a TS node.
     """
@@ -192,7 +203,8 @@ class RefinementOutcome:
         g_hartree: The node's free energy at the level, or ``None`` if it failed.
         ensemble: A TS node's refined ensemble (used by a gate at this level), else ``None``.
         failed_reason: Why the node failed at the level, or ``None``.
-        geometry: What a later refinement starts from, if the level succeeded.
+        geometry: What a later refinement starts from, if the level succeeded and changed the
+            geometry; ``None`` after a ``single_point``.
         samples: The TS rows of the level's members, failed ones included.
     """
 
@@ -226,7 +238,7 @@ def run_refinement(
     """
     kind = refine_level.kind
     if job.species is not None and applies(kind, "intermediate"):
-        return _refine_species(kind, job.previous, job.species, store)
+        return _refine_species(refine_level, job.previous, job.species, store)
     if job.ts is not None and applies(kind, "transition_state"):
         refine = _single_point_ts if kind == "single_point" else refine_ts_ensemble
         return refine(job.previous, job.ts, store, only_lowest_bool=refine_level.only_lowest_bool)
@@ -237,16 +249,18 @@ def run_refinement(
 
 
 def _refine_species(
-    kind: str, previous: LevelGeometry, job: SpeciesJob, store: ArtifactStore
+    refine_level: RefineLevel, previous: LevelGeometry, job: SpeciesJob, store: ArtifactStore
 ) -> RefinementOutcome:
     """Run each component at the level and sum the ensemble free energies."""
+    reoptimize_bool = refine_level.kind == "reoptimize"
     total = 0.0
     kept: dict[int, tuple[MolecularState, ...]] = {}
+    specs: dict[int, SpeciesSpec] = {}
     for item in job.items:
         index = item.component_index
         spec = item.spec
         single_points: list[SinglePoint] = []
-        if kind == "reoptimize":
+        if reoptimize_bool:
             options = spec.conformer_options.model_copy(
                 update={
                     "n_embed": 1,
@@ -260,6 +274,8 @@ def _refine_species(
         else:
             assert job.single_point is not None
             single_points = [job.single_point]
+            # after a reoptimize, run its spec again: all hits, then the single points
+            spec = previous.specs.get(index, spec)
         result: SpeciesResult | None = None
         error: EnsembleEmptyError | None = None
         reason: str | None = None
@@ -282,7 +298,11 @@ def _refine_species(
             return RefinementOutcome(g_hartree=None, failed_reason=reason)
         total += item.count * result.ensemble.ensemble_gibbs_hartree
         kept[index] = tuple(r.state for r in result.ensemble.records)
-    return RefinementOutcome(g_hartree=total, geometry=LevelGeometry(species=kept))
+        specs[index] = spec
+    geometry = None
+    if reoptimize_bool:
+        geometry = LevelGeometry(species=kept, level_id=refine_level.level_id, specs=specs)
+    return RefinementOutcome(g_hartree=total, geometry=geometry)
 
 
 # --- Transition states --------------------------------------------------------------------------
@@ -389,7 +409,7 @@ def _chosen(source: TSEnsemble, only_lowest_bool: bool) -> list[TSEnsembleMember
 def _single_point_ts(
     previous: LevelGeometry, job: TSJob, store: ArtifactStore, *, only_lowest_bool: bool
 ) -> RefinementOutcome:
-    """E at the level on each chosen opt-level member, plus that member's opt-level correction."""
+    """E at the level on each chosen member of ``previous``, plus that member's correction there."""
     source = previous.ensemble
     assert source is not None
     engine = build_engine(job.recipe.engine_stage, job.recipe.engine_runtime)
@@ -400,7 +420,7 @@ def _single_point_ts(
         sample, state = _member_rows(previous, member, store)
         samples.append(sample)
         assert sample.frequency_key is not None  # a summed member has a Hessian
-        e_opt = float(_row(store, "frequency", sample.frequency_key)["energy_hartree"])
+        e_freq = float(_row(store, "frequency", sample.frequency_key)["energy_hartree"])
         key = build_stage_key(state, stage, engine.identity)
         payload = store.get(key)
         if payload is None:
@@ -418,7 +438,7 @@ def _single_point_ts(
                 "geometry": geometry_payload(state),
             }
             store.put(key, ArtifactStatus.COMPLETED, payload)
-        correction = member.G_hartree - e_opt
+        correction = member.G_hartree - e_freq
         members.append(
             member.model_copy(
                 update={
@@ -431,7 +451,6 @@ def _single_point_ts(
     return RefinementOutcome(
         g_hartree=ensemble.G_pathway_hartree,
         ensemble=ensemble,
-        geometry=LevelGeometry(ensemble=ensemble, samples=previous.samples),
         samples=tuple(samples),
     )
 
