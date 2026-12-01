@@ -60,9 +60,14 @@ Context the builder needs:
   `tests/e2e/data/e2e5/*.yaml` are never re-converted; T2's cache rows read task `status` and
   `len(stage_keys)`; TDTS is node `TS_proline_O` with `template_id_used == "O_Anti_10"`; T1 reads
   slice 04's `species_conformers` (hence the dependency on 04). Stall budget and cap are code
-  constants; count stalls from `SchedulerRun.stalls`. Rows still open with the lead (T2's ΔG_r and
-  solvated-ΔG source, T2's solvation level, T1's imaginary-mode source) are fixed in this slice's
-  brief before it starts.
+  constants; count stalls from `SchedulerRun.stalls`.
+- **Lead rulings D1–D3 = A (mission T13):** T2's ΔG_r is G(P1a_n) − G(Cp) − G(cyclopropene) from
+  `g_hartree_by_level` at the gas level, and the solvated ΔG is the same at the SP level, reported
+  beside it (no cycle; v0.5.0 precedent `test_e2e5_tier2_cp_cyclopropene.py:130`). Both T2 plans
+  (GFN2 and UMA) add one `single_point` refine level on `xtb_subprocess` GFN2 with
+  `Solvation(model="alpb", solvent="dioxane")` (TJ's Tier 2 spec; UMA refuses implicit solvent,
+  `engines/_fairchem_bridge.py:163-164`). T1's "0 imaginary modes at the lowest" is the lowest
+  member's `frequency` row having kind `kept` in `SpeciesUnitRecord.frequency_dispositions`.
 - **Offline proof (R21):** `tests/unit/test_five_tier_harness.py` drives the harness machinery on a
   fake-engine plan: every assertion row fails on one mutated record, plus one physics mutation per
   tier (e.g. swapped O/N TS energies flip the T5 gap sign; a dropped conformer weight breaks T1's sum).
