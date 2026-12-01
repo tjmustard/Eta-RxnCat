@@ -135,12 +135,125 @@ def baseline(repo: Path) -> dict:
     return json.loads((repo / "tools" / "publish_scrub_baseline.json").read_text(encoding="utf-8"))
 
 
+def unexplained(output: str, has_email: bool) -> list[str]:
+    """The ``FAIL`` lines of the real-tree check that this machine cannot excuse.
+
+    With no ``git config user.email`` the gate cannot tell the lore graph's author email from
+    any other, so only that file's email lines are excused.
+    """
+    lines = [line for line in output.splitlines() if line.startswith("FAIL ")]
+    if has_email:
+        return lines
+    return [line for line in lines if not line.startswith("FAIL lore_hypergraph.yml email ")]
+
+
 def test_real_tree_passes_check() -> None:
-    """The repository is clean against its committed baseline ("clean at every commit")."""
+    """The repository is clean against its committed baseline ("clean at every commit").
+
+    CI limitation: CI configures no ``git config user.email``, so there this test does not
+    check the emails of ``lore_hypergraph.yml``; the local gate and the pre-push check do.
+    Every other finding fails it everywhere.
+    """
     done = subprocess.run(
         [sys.executable, str(GATE)], cwd=REPO, capture_output=True, text=True, check=False
     )
-    assert done.returncode == 0, done.stdout
+    email = subprocess.run(
+        ["git", "config", "--get", "user.email"], cwd=REPO, capture_output=True, text=True
+    ).stdout.strip()
+    assert done.returncode in (0, 1), done.stderr
+    assert unexplained(done.stdout, bool(email)) == []
+
+
+@pytest.mark.parametrize(
+    ("line", "has_email", "excused"),
+    [
+        ("FAIL lore_hypergraph.yml email 3 (baseline 0)", False, True),
+        ("FAIL lore_hypergraph.yml email 3 (baseline 0)", True, False),
+        ("FAIL lore_hypergraph.yml home_path 1 (baseline 0)", False, False),
+        ("FAIL docs/lore_hypergraph.yml email 1 (baseline 0)", False, False),
+        ("FAIL README.md email 1 (baseline 0)", False, False),
+    ],
+)
+def test_real_tree_excuse_is_narrow(line: str, has_email: bool, excused: bool) -> None:
+    """Only the lore graph's email line, and only with no configured email, is excused."""
+    assert unexplained(line, has_email) == ([] if excused else [line])
+
+
+AUTHOR = "zzplantauthor" + "@zzplantmail.io"
+
+
+def lore(*lines: str) -> str:
+    """A small lore graph holding ``lines``."""
+    return "nodes:\n  n1:\n" + "".join(f"    {line}\n" for line in lines)
+
+
+@pytest.fixture
+def authored(repo: Path) -> Path:
+    """A repository whose configured email is ``AUTHOR``."""
+    git(repo, "config", "user.email", AUTHOR)
+    return repo
+
+
+def test_author_email_in_lore_keys_passes(authored: Path) -> None:
+    """The configured email as a ``by`` or ``approved_by`` value is not counted."""
+    old = git(authored, "rev-parse", "HEAD")
+    text = lore(
+        f"by: A. Person Ph.D. <{AUTHOR}>",
+        f"approved_by: A. Person Ph.D. <{AUTHOR}>",
+        f"by: {AUTHOR}",
+        f"approved_by: '{AUTHOR}'",
+        "history:",
+        f'- by: "A. Person <{AUTHOR}>"',
+    )
+    new = commit(authored, {"lore_hypergraph.yml": text})
+    assert "unset" not in passes(authored)
+    passes(authored, "--range", f"{old}..{new}")
+    passes(authored, "--pre-push", stdin=push_line(new, old))
+    passes(authored, "baseline", "--write")
+    assert baseline(authored)["totals"]["email"] == 0
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        f"by: {EMAIL}",
+        f"approved_by: {EMAIL}",
+        f"owner: {AUTHOR}",
+        f"reviewed_by: {AUTHOR}",
+        f"note: approved by: {AUTHOR}",
+        f"by: A. Person <{EMAIL}>",
+        f"by: A. Person <{AUTHOR}> and others",
+        f"note: A. Person <{AUTHOR}>",
+        f"by: {EMAIL} <{EMAIL}>",
+        f"by: {AUTHOR} # {AUTHOR}",
+        f"# {AUTHOR}",
+    ],
+)
+def test_other_lore_emails_still_count(authored: Path, line: str) -> None:
+    """Another address, another key, or any further text around the value is counted."""
+    commit(authored, {"lore_hypergraph.yml": lore(f"by: {AUTHOR}", line)})
+    expected = line.count("@")
+    assert f"FAIL lore_hypergraph.yml email {expected} (baseline 0)" in fails(authored)
+
+
+@pytest.mark.parametrize(
+    "name", ["lore/other.yml", "docs/lore_hypergraph.yml", "lore_hypergraph.yml.bak"]
+)
+def test_author_email_in_another_file_counts(authored: Path, name: str) -> None:
+    """The allowance is for the root lore graph only."""
+    commit(authored, {name: lore(f"by: {AUTHOR}")})
+    assert f"FAIL {name} email 1" in fails(authored)
+
+
+def test_unset_email_allows_nothing(repo: Path) -> None:
+    """With no configured email every lore email counts, and the output says why."""
+    new = commit(repo, {"lore_hypergraph.yml": lore(f"by: {AUTHOR}", f"approved_by: {AUTHOR}")})
+    for args in (("check",), ("--range", f"{new}~1..{new}")):
+        out = fails(repo, *args)
+        assert "git config user.email is unset" in out
+        assert "FAIL lore_hypergraph.yml email 2" in out
+    passes(repo, "baseline", "--write")
+    assert baseline(repo)["totals"]["email"] == 2
 
 
 def test_gate_files_hold_no_match(tmp_path: Path) -> None:

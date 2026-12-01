@@ -473,6 +473,11 @@ files:
 
 The report names the file, the category and a count, never the matched text.
 
+The lore graph (`lore_hypergraph.yml`) records who approved each decision, so there, and only
+there, your configured `git config user.email` is allowed as the value of a `by` or
+`approved_by` key. With no email configured nothing is allowed. CI configures none, so its test
+run accepts that one file's email findings: the local gate and the pre-push check cover them.
+
 ```bash
 python3 tools/publish_scrub.py                              # check the tracked files
 python3 tools/publish_scrub.py --range origin/main..HEAD    # check each commit of a range

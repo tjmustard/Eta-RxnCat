@@ -15,7 +15,9 @@ Categories (one definition each, in ``CONTENT`` and ``PATHS``):
 - ``queue_id``: an agent queue item id.
 - ``private_planning``: a path into the private planning folders.
 - ``email``: an email address in file contents, except reserved, placeholder and GitHub
-  noreply ones. Commit author metadata is never read.
+  noreply ones. Commit author metadata is never read. In ``lore_hypergraph.yml`` only, the
+  configured ``git config user.email`` is also allowed as the value of a ``by`` or
+  ``approved_by`` key; with no email configured, nothing is.
 - ``secret``: a token, key id, bearer value or private key header of real length.
 - ``pdf``: a PDF file name.
 - ``nmap_file``: a path component naming nMap or Eta_Scripts (mentions in text are allowed).
@@ -126,6 +128,18 @@ KNOWN_FAKES = frozenset(
 )
 
 
+# The lore graph records who made and approved each decision, as ``Name <address>``. There,
+# and only there, the address in the value of a ``by`` or ``approved_by`` key (in that form or
+# alone) may be the configured ``git config user.email``, read at run time. With none
+# configured, nothing is allowed.
+LORE_GRAPH = "lore_hypergraph.yml"
+_LORE_AUTHOR = re.compile(
+    r"""^[ \t]*(?:- )?(?:by|approved_by):[ \t]*(["']?)"""
+    r"""(?:[^<>@\n]*<(?P<angled>[^\s<>]+)>|(?P<bare>[^\s"'<>]+))\1[ \t]*\r?$""",
+    re.M,
+)
+
+
 def _is_pdf(path: str) -> bool:
     return path.lower().endswith(".pdf")
 
@@ -182,10 +196,26 @@ def _is_hit(category: str, value: str, path: str) -> bool:
     return True
 
 
-def count_content(text: str, path: str = "") -> dict[str, int]:
-    """Return the number of matches of each content category in ``text``, the file at ``path``."""
+def count_content(text: str, path: str = "", author: str = "") -> dict[str, int]:
+    """Return the number of matches of each content category in ``text``, the file at ``path``.
+
+    ``author`` is the configured author email, empty when there is none; it is not counted
+    where it is the value of a ``by`` or ``approved_by`` key of the lore graph.
+    """
+    recorded = set()
+    if author and path == LORE_GRAPH:
+        recorded = {
+            m.start(form)
+            for m in _LORE_AUTHOR.finditer(text)
+            for form in ("angled", "bare")
+            if m.group(form) == author
+        }
     counts = {
-        category: sum(_is_hit(category, m.group(0), path) for m in pattern.finditer(text))
+        category: sum(
+            _is_hit(category, m.group(0), path)
+            and not (category == "email" and m.start() in recorded)
+            for m in pattern.finditer(text)
+        )
         for category, pattern in CONTENT.items()
     }
     return {category: n for category, n in counts.items() if n}
@@ -211,11 +241,11 @@ def is_binary(data: bytes) -> bool:
     return b"\0" in data[:BINARY_PROBE]
 
 
-def scan(path: str, data: bytes) -> dict[str, int]:
+def scan(path: str, data: bytes, author: str = "") -> dict[str, int]:
     """Return the match counts of one published file: its path rules and its contents."""
     counts = {category: 1 for category, rule in PATHS.items() if rule(path)}
     if not is_binary(data):
-        counts.update(count_content(data.decode("utf-8", errors="replace"), path))
+        counts.update(count_content(data.decode("utf-8", errors="replace"), path, author))
     return counts
 
 
@@ -240,10 +270,12 @@ class Violation:
 Baseline = dict[str, dict[str, int]]
 
 
-def judge(path: str, data: bytes, baseline: Baseline, commit: str = "") -> list[Violation]:
+def judge(
+    path: str, data: bytes, baseline: Baseline, author: str, commit: str = ""
+) -> list[Violation]:
     """Return the violations of one file against ``baseline``."""
     found = []
-    for category, count in sorted(scan(path, data).items()):
+    for category, count in sorted(scan(path, data, author).items()):
         allowed = baseline.get(path, {}).get(category, 0) if category in RATCHETED else 0
         if count > allowed:
             found.append(Violation(path, category, count, allowed, commit))
@@ -290,6 +322,19 @@ def resolve(root: Path, name: str) -> str | None:
         check=False,
     )
     return done.stdout.decode().strip() if done.returncode == 0 else None
+
+
+def configured_email(root: Path) -> str:
+    """Return ``git config user.email`` ("" when unset). It is never stored or printed."""
+    done = subprocess.run(
+        ["git", "config", "--get", "user.email"], cwd=root, capture_output=True, check=False
+    )
+    if done.returncode not in (0, 1):
+        raise GateError(f"git config failed with exit status {done.returncode}")
+    email = done.stdout.decode("utf-8", errors="replace").strip()
+    if not email:
+        print(f"note: git config user.email is unset; no author email is allowed in {LORE_GRAPH}")
+    return email
 
 
 def find_root() -> Path:
@@ -363,12 +408,13 @@ def check_commits(root: Path, tip: str, excluded: Sequence[str]) -> list[Violati
     tip_bytes = commit_baseline(root, tip)
     fallback = parse_baseline(tip_bytes)[0] if tip_bytes is not None else work_baseline(root)
     found: list[Violation] = []
+    author = configured_email(root)
     for row in listing.decode().splitlines():
         commit, *parents = row.split()
         own = commit_baseline(root, commit)
         baseline = fallback if own is None else higher(parse_baseline(own)[0], fallback)
         for path, data in changed_files(root, commit, parents):
-            found += judge(path, data, baseline, commit)
+            found += judge(path, data, baseline, author, commit)
     return found
 
 
@@ -397,7 +443,8 @@ def run_check(root: Path) -> int:
     """Check every tracked file of the work tree."""
     baseline = work_baseline(root)
     files = tree_files(root)
-    found = [v for path, data in files for v in judge(path, data, baseline)]
+    author = configured_email(root)
+    found = [v for path, data in files for v in judge(path, data, baseline, author)]
     return report(found, f"{len(files)} tracked files")
 
 
@@ -452,10 +499,11 @@ def write_baseline(root: Path, reason: str | None) -> int:
     old_files, raises = parse_baseline(previous) if previous is not None else ({}, [])
     files: Baseline = {}
     blocked: list[Violation] = []
+    author = configured_email(root)
     for path, data in tree_files(root):
         if path == BASELINE:
             continue
-        counts = scan(path, data)
+        counts = scan(path, data, author)
         blocked += [Violation(path, c, n, 0) for c, n in counts.items() if c not in RATCHETED]
         if kept := {c: n for c, n in counts.items() if c in RATCHETED}:
             files[path] = kept

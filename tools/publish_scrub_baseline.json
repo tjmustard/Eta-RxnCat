@@ -145,9 +145,6 @@
     "lore/canon/ADR-0049.md": {
       "queue_id": 3
     },
-    "lore_hypergraph.yml": {
-      "email": 108
-    },
     "missions/release-0.1.0/SPEC.md": {
       "home_path": 1,
       "private_planning": 1,
@@ -896,7 +893,7 @@
   },
   "raises": [],
   "totals": {
-    "email": 108,
+    "email": 0,
     "home_path": 651,
     "private_planning": 143,
     "queue_id": 296,
