@@ -13,7 +13,7 @@
 <!-- BEGIN HACF GENERATED: slice-table -->
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
-| OPR.0.9.0.1 | 01-starter-topology-audit | compiled |  | 2026-12-01T20:26:54+00:00 compiled |
+| OPR.0.9.0.1 | 01-starter-topology-audit | executed |  | 2026-12-01T22:02:29+00:00 executed |
 | OPR.0.9.0.2 | 02-tier5-data-cycle | compiled | OPR.0.9.0.1 | 2026-12-01T20:26:54+00:00 compiled |
 | OPR.0.9.0.3 | 03-summary-reports | compiled | OPR.0.9.0.1 | 2026-12-01T20:26:55+00:00 compiled |
 | OPR.0.9.0.4 | 04-bundle-views | compiled | OPR.0.9.0.1 | 2026-12-01T20:26:55+00:00 compiled |

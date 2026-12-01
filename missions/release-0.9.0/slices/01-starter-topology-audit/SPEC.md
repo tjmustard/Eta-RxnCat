@@ -10,7 +10,7 @@ intent: "Log the v0.9.0 starter as reference only, measure the perceiver against
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_topology_audit
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/topology_audit.py, src/eta_rxncat/orchestrator/species.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/__init__.py, src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/core/__init__.py, "tests/unit/**", "docs/prd/v0.9.0/**", docs/prd/PLAN_DISCREPANCIES.md, spec/compiled/architecture.yml]
