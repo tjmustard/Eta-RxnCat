@@ -49,6 +49,12 @@ if TYPE_CHECKING:
         run_constrained_point,
         run_species,
     )
+    from eta_rxncat.orchestrator.topology_audit import (
+        TopologyAudit,
+        TopologyReferenceError,
+        audit_structure,
+        declared_bonds_from_smiles,
+    )
     from eta_rxncat.orchestrator.ts import TSRecipe, TSRunResult, TSSpec, run_transition_state
     from eta_rxncat.orchestrator.ts_ensemble import (
         SampleKeys,
@@ -91,8 +97,12 @@ _LAZY: dict[str, str] = {
     "TSRecipe": "ts",
     "TSRunResult": "ts",
     "TSSpec": "ts",
+    "TopologyAudit": "topology_audit",
+    "TopologyReferenceError": "topology_audit",
     "activation_free_energy": "barrier",
+    "audit_structure": "topology_audit",
     "build_engine": "species",
+    "declared_bonds_from_smiles": "topology_audit",
     "ensemble_to_payload": "report",
     "enumerated_pathway_inputs": "ts_fallback",
     "reaction_free_energy": "reaction",
@@ -150,8 +160,12 @@ __all__ = [
     "TSRecipe",
     "TSRunResult",
     "TSSpec",
+    "TopologyAudit",
+    "TopologyReferenceError",
     "activation_free_energy",
+    "audit_structure",
     "build_engine",
+    "declared_bonds_from_smiles",
     "ensemble_to_payload",
     "enumerated_pathway_inputs",
     "reaction_free_energy",

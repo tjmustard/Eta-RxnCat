@@ -65,8 +65,9 @@ from eta_rxncat.orchestrator.species import (
     build_engine,
     run_species,
 )
+from eta_rxncat.orchestrator.topology_audit import audit_structure
 from eta_rxncat.orchestrator.ts import TSRecipe, TSRunResult, TSSpec, run_transition_state
-from eta_rxncat.orchestrator.ts_ensemble import MemberGates, SampleKeys
+from eta_rxncat.orchestrator.ts_ensemble import MemberGates, SampleKeys, TSSampleAudit
 from eta_rxncat.store import (
     KEY_SCHEMA,
     ArtifactStatus,
@@ -171,12 +172,14 @@ class TSJob:
         recipe: The refinement level's TS recipe.
         gates: The level's member gates (``ts_refine``).
         identity: The refinement level's engine identity.
+        spectator_rings: Atom sets of rings the topology record checks (v0.9.0, R6).
     """
 
     template: TSSpec
     recipe: TSRecipe
     gates: MemberGates
     identity: EngineIdentity
+    spectator_rings: Sequence[Sequence[int]] = ()
 
 
 @dataclass(frozen=True)
@@ -206,6 +209,8 @@ class RefinementOutcome:
         geometry: What a later refinement starts from, if the level succeeded and changed the
             geometry; ``None`` after a ``single_point``.
         samples: The TS rows of the level's members, failed ones included.
+        topology_audits: The audit of each refined member's final geometry against the earlier
+            level's graph, the forming bonds allowed (v0.9.0, R4). Record only.
     """
 
     g_hartree: float | None
@@ -213,6 +218,7 @@ class RefinementOutcome:
     failed_reason: str | None = None
     geometry: LevelGeometry | None = None
     samples: tuple[SampleKeys, ...] = ()
+    topology_audits: tuple[TSSampleAudit, ...] = ()
 
 
 def run_refinement(
@@ -570,6 +576,7 @@ def refine_ts_ensemble(
     wrapped = cast(ArtifactStore, _MethodStore(store, methods))
     samples: list[SampleKeys] = []
     results: list[tuple[TSEnsembleMember, TSRunResult, str]] = []
+    audits: list[TSSampleAudit] = []
     bonds = previous.bonds
     for member in _chosen(source, only_lowest_bool):
         sample, start = _member_rows(previous, member, store)
@@ -591,6 +598,21 @@ def refine_ts_ensemble(
                 run.keys.get("frequency"),
             )
         )
+        if run.record is not None:  # R4: a record of the refined TS, no gate
+            audits.append(
+                TSSampleAudit(
+                    member.index,
+                    sample.source,
+                    audit_structure(
+                        bonds,
+                        run.record.state,
+                        active_atom_indices=start.active_atom_indices,
+                        allowed_changes=spec.forming_bonds,
+                        spectator_rings=job.spectator_rings,
+                        start=start,
+                    ),
+                )
+            )
         reason = run.failed_reason
         if reason is None:
             reason = next(
@@ -613,6 +635,7 @@ def refine_ts_ensemble(
                 ensemble=_failed_ensemble(source, job, reason),
                 failed_reason=reason,
                 samples=tuple(samples),
+                topology_audits=tuple(audits),
             )
         assert run.record is not None
         refined = TSEnsembleMember(
@@ -636,6 +659,7 @@ def refine_ts_ensemble(
         ensemble=ensemble,
         geometry=LevelGeometry(ensemble=ensemble, samples=tuple(samples), bonds=bonds),
         samples=tuple(samples),
+        topology_audits=tuple(audits),
     )
 
 

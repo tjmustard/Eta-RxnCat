@@ -33,6 +33,7 @@ from eta_rxncat.core import (
     MolecularState,
     SeedCheckDetail,
     StageConfig,
+    TopologyAudit,
     TSEnsemble,
     TSEnsembleExclusion,
     TSEnsembleMember,
@@ -65,6 +66,7 @@ from eta_rxncat.orchestrator.species import (
     _state,
     build_engine,
 )
+from eta_rxncat.orchestrator.topology_audit import audit_structure
 from eta_rxncat.orchestrator.ts import (
     TSRecipe,
     TSRunResult,
@@ -144,6 +146,21 @@ class PreRelaxStall:
 
 
 @dataclass(frozen=True)
+class TSSampleAudit:
+    """The covalent-topology audit of one searched TS sample (v0.9.0, R5).
+
+    Attributes:
+        index: The sample's index in the ensemble (the seed, 0, is its own reference).
+        source: ``fragment_embed:<k>`` or ``perturb:<k>``.
+        audit: The sample's perceived bonds against the seed's, the forming bonds allowed.
+    """
+
+    index: int
+    source: str
+    audit: TopologyAudit
+
+
+@dataclass(frozen=True)
 class TSEnsembleRun:
     """An ensemble with the per-stage metrics and the seed's own run.
 
@@ -170,6 +187,11 @@ class TSEnsembleRun:
     """The seed, then every sample in draw order up to where sampling stopped (v0.7.1, R37).
 
     A ``seed_clash`` sample ran nothing, so its three keys are ``None``.
+    """
+    topology_audits: tuple[TSSampleAudit, ...] = ()
+    """The audit of each searched sample's final geometry against the seed's graph (v0.9.0, R5).
+
+    Record only: no gate, exclusion or result reads it.
     """
 
 
@@ -419,10 +441,14 @@ def run_ts_ensemble_detailed(
     max_pre_relax_timeouts: int | None = None,
     orientation_centers: Sequence[int] = (),
     seed_checks: bool = False,
+    spectator_rings: Sequence[Sequence[int]] = (),
 ) -> TSEnsembleRun:
     """Run ``run_ts_ensemble`` and also return the per-stage metrics and the seed's run.
 
-    See ``run_ts_ensemble``.
+    See ``run_ts_ensemble``. ``spectator_rings`` (v0.9.0, R6) only shape the topology records: each
+    searched sample's final geometry is audited against the seed's graph (forming bonds allowed,
+    the seed's active atoms as the active set), recorded in ``TSEnsembleRun.topology_audits`` and
+    never gated on.
     """
     validate_budget(pre_relax_budget_s)
     if pre_relax_budget_s not in (None, PRE_RELAX_BUDGET_S):
@@ -538,6 +564,7 @@ def run_ts_ensemble_detailed(
     pre_relax = _PreRelax(recipe, store, optimizer, core_indices)
     wall_times: list[float] = []
     stalls: list[PreRelaxStall] = []
+    audits: list[TSSampleAudit] = []
     timeouts = 0
     stall_cap_reached = False
     for index, sample in enumerate(samples[: options.max_research], start=1):
@@ -593,6 +620,20 @@ def run_ts_ensemble_detailed(
         if result.record is None:
             exclude(index, sample.source, str(result.failed_reason), wall)
             continue
+        audits.append(
+            TSSampleAudit(
+                index,
+                sample.source,
+                audit_structure(
+                    seed_bonds,
+                    result.record.state,
+                    active_atom_indices=seed.start.active_atom_indices,
+                    allowed_changes=pairs,
+                    spectator_rings=spectator_rings,
+                    start=relaxed,
+                ),
+            )
+        )
         if seed_checks:
             changed = bond_changes(result.record.state, seed_bonds, pairs)
             if changed is not None:
@@ -706,6 +747,7 @@ def run_ts_ensemble_detailed(
         total_pre_relax_wall_time_s=math.fsum(wall_times),
         samples=tuple(sample_keys),
         stalls=tuple(stalls),
+        topology_audits=tuple(audits),
     )
 
 

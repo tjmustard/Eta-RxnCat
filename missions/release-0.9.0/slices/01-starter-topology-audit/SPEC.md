@@ -10,7 +10,7 @@ intent: "Log the v0.9.0 starter as reference only, measure the perceiver against
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_topology_audit
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/topology_audit.py, src/eta_rxncat/orchestrator/species.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/__init__.py, src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/core/__init__.py, "tests/unit/**", "docs/prd/v0.9.0/**", docs/prd/PLAN_DISCREPANCIES.md, spec/compiled/architecture.yml]
@@ -129,13 +129,13 @@ stops and reports rather than tuning.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; starter unzip + gate; DISCREPANCIES.
-- [ ] Pin e2e8 plan digests at the base (test first, failing nothing).
-- [ ] M1 measurement script in scratch; table into the proof; stop if a spurious minimum diff.
-- [ ] `topology_audit.py` + unit tests.
-- [ ] Plan fields + serializer + C-1 tests.
-- [ ] Species wiring (optimize, push) + tests; TS/refine records + tests.
-- [ ] `SchedulerRun.topology_audits` + projection test; required checks; commit; updater once.
+- [x] Index; starter unzip + gate; DISCREPANCIES.
+- [x] Pin e2e8 plan digests at the base (test first, failing nothing).
+- [x] M1 measurement script in scratch; table into the proof; stop if a spurious minimum diff.
+- [x] `topology_audit.py` + unit tests.
+- [x] Plan fields + serializer + C-1 tests.
+- [x] Species wiring (optimize, push) + tests; TS/refine records + tests.
+- [x] `SchedulerRun.topology_audits` + projection test; required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 

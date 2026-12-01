@@ -635,6 +635,7 @@ nodes:
     - eta_rxncat_engines
     - eta_rxncat_store
     - eta_rxncat_mapping
+    - eta_rxncat_topology_audit
     implements: []
     member_of: []
   spec_refs:
@@ -798,6 +799,7 @@ nodes:
     - eta_rxncat_engines
     - eta_rxncat_thermo
     - eta_rxncat_enumerator
+    - eta_rxncat_topology_audit
     implements: []
     member_of: []
   review:
@@ -1093,6 +1095,7 @@ nodes:
     - eta_rxncat_enumerator
     - eta_rxncat_energetic_span
     - eta_rxncat_conformers
+    - eta_rxncat_topology_audit
     implements: []
     member_of: []
   provenance:
@@ -1107,16 +1110,21 @@ nodes:
   files:
   - src/eta_rxncat/orchestrator/topology_audit.py
   description: >-
-    eta_rxncat.orchestrator.topology_audit (v0.9.0, slice 01; planned at compile):
-    audit_structure diffs the covalent graph of an optimized structure, perceived
-    with mapping.report.perceive_bonds (RDKit DetermineConnectivity, covFactor 1.3;
-    the one perceiver), against a reference graph: the declared SMILES graph for species
-    members (right after optimize and after each imaginary-mode push, before dedup
-    and the energy window) or the seed graph for TS samples (record only). Classifies
-    each change as spectator/active broken/formed (active when an atom is in the active
-    set), checks declared spectator rings, counts fragments. TopologyAudit/BondChange
-    models; minima excluded as topology_changed:<kind> under the gate policy; no TS
-    gate changes. Pure RDKit + core; no engine or store.
+    eta_rxncat.orchestrator.topology_audit (v0.9.0, slice 01): audit_structure diffs
+    the covalent graph of an optimized structure, perceived with mapping.report.perceive_bonds
+    (RDKit DetermineConnectivity with its defaults: atoms are bonded closer than the
+    covalent-radius sum + 0.45 A and a hydrogen takes one bond; covFactor is inert,
+    DV-14; the one perceiver), against a reference graph: the declared SMILES graph
+    for species members (right after optimize and after each imaginary-mode push,
+    before dedup and the energy window) or the seed graph for TS samples and refined
+    TSs (record only). Classifies each change as spectator/active broken/formed (active
+    when an atom is in the active set), checks declared spectator rings, counts fragments.
+    declared_bonds_from_smiles ties a member to AddHs order or raises. BondChange,
+    TopologyAudit and TopologyAuditRecord live in core.run_plan_models and are re-exported;
+    minima are excluded as topology_changed:<kind> under the gate policy (RunPlan.topology_policy,
+    default gate, digest-neutral with SpeciesBinding/TSTemplateBinding.spectator_rings);
+    SchedulerRun.topology_audits is outside result_projection. No TS gate changes.
+    Pure RDKit + core; no engine or store.
   inputs: []
   outputs: []
   edges:

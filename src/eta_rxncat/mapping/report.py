@@ -18,8 +18,9 @@ def perceive_bonds(state: MolecularState) -> list[tuple[int, int]]:
     """Perceive the bonds of a structure from its coordinates alone.
 
     Builds an RDKit molecule with one atom per symbol and a conformer from the coordinates, then
-    runs ``rdDetermineBonds.DetermineConnectivity`` with its defaults (connect-the-dots with
-    ``covFactor`` 1.3).
+    runs ``rdDetermineBonds.DetermineConnectivity`` with its defaults (``useVdw=False``): two atoms
+    are bonded when closer than the sum of their covalent radii + 0.45 A, and a hydrogen takes one
+    bond (its nearest). The default ``covFactor`` of 1.3 is inert on this path.
 
     Args:
         state: The structure.

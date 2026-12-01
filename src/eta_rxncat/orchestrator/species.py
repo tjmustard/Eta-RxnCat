@@ -22,7 +22,7 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any, Final, Literal
 
 import numpy as np
 import rdkit
@@ -51,6 +51,7 @@ from eta_rxncat.core import (
     StageConfig,
     ThermoAnalysisOptions,
     ThermoConfig,
+    TopologyAudit,
 )
 from eta_rxncat.core.models import ScalarValue
 from eta_rxncat.engines import (
@@ -75,6 +76,11 @@ from eta_rxncat.optimize import (
 )
 from eta_rxncat.optimize.errors import StallBudgetKind
 from eta_rxncat.orchestrator.counting import CountingEngine
+from eta_rxncat.orchestrator.topology_audit import (
+    audit_structure,
+    declared_bonds_from_smiles,
+    start_matches_declared,
+)
 from eta_rxncat.store import (
     ArtifactStatus,
     ArtifactStore,
@@ -104,6 +110,10 @@ PUSH_MAX_DISPLACEMENT_ANGSTROM = 0.1
 """Largest atomic displacement of the imaginary-mode push (R15)."""
 
 STAGE_KINDS = ("conformer_search", "geometry_opt", "frequency", "single_point")
+
+_AFTER_OPTIMIZE: Final = "after_optimize"
+_AFTER_PUSH: Final = "after_push"
+"""The two topology checks of a species run; names, not drop reasons (R3)."""
 
 
 EngineProvider = Callable[[StageConfig, Mapping[str, Any]], Engine]
@@ -252,6 +262,10 @@ class SpeciesSpec:
         spin_multiplicity: ``2S + 1``.
         conformer_options: Conformer generation settings.
         seed_geometries: Optional seed geometries.
+        topology_policy: ``gate`` drops a conformer whose perceived covalent topology differs from
+            the SMILES graph, before dedup and the energy window; ``report`` keeps it and records
+            the change (v0.9.0, R3).
+        spectator_rings: Atom sets of rings that must stay intact (v0.9.0, R6).
     """
 
     species_id: str
@@ -260,6 +274,8 @@ class SpeciesSpec:
     spin_multiplicity: int
     conformer_options: ConformerOptions = field(default_factory=ConformerOptions)
     seed_geometries: tuple[MolecularState, ...] = ()
+    topology_policy: Literal["gate", "report"] = "gate"
+    spectator_rings: tuple[tuple[int, ...], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -386,21 +402,51 @@ class SpeciesStall:
     last_gap_s: float
 
 
+@dataclass(frozen=True)
+class SpeciesAudit:
+    """The covalent-topology audit of one conformer at one check (v0.9.0, R3).
+
+    Attributes:
+        member_index: The conformer's source id.
+        check: ``after_optimize`` (the optimizer's result) or ``after_push`` (the imaginary-mode
+            push's result).
+        start_matches_declared_bool: Whether the perceived start equals the SMILES graph. Recorded,
+            never gating.
+        audit: The comparison of the end geometry with the SMILES graph.
+        disposition: ``kept``, or ``excluded`` (the conformer left the run at this check).
+        reason_code: ``topology_changed:<kind of the first change>`` when the audit found a change
+            (also under ``report``, which keeps the member); otherwise ``None``.
+    """
+
+    member_index: int
+    check: Literal["after_optimize", "after_push"]
+    start_matches_declared_bool: bool
+    audit: TopologyAudit
+    disposition: Literal["kept", "excluded"]
+    reason_code: str | None
+
+
 class SpeciesEnsembleEmptyError(EnsembleEmptyError):
-    """``run_species``'s ``EnsembleEmptyError``, carrying the run's stalls.
+    """``run_species``'s ``EnsembleEmptyError``, carrying the run's stalls and audits.
 
     Attributes:
         species_stalls: The stalls of the run (v0.8.0, R61).
+        topology_audits: The topology audits of the run (v0.9.0, R3).
     """
 
     species_stalls: tuple[SpeciesStall, ...] = ()
+    topology_audits: tuple[SpeciesAudit, ...] = ()
 
     def __init__(
-        self, reasons: Sequence[tuple[int, str]], species_stalls: Sequence[SpeciesStall] = ()
+        self,
+        reasons: Sequence[tuple[int, str]],
+        species_stalls: Sequence[SpeciesStall] = (),
+        topology_audits: Sequence[SpeciesAudit] = (),
     ) -> None:
-        """Record the drop reasons and the stalls."""
+        """Record the drop reasons, the stalls and the audits."""
         super().__init__(reasons)
         self.species_stalls = tuple(species_stalls)
+        self.topology_audits = tuple(topology_audits)
 
 
 @dataclass(frozen=True)
@@ -416,6 +462,7 @@ class SpeciesResult:
         keys: Every stage key the run used, by kind, in visit order.
         frequency_dispositions: One entry per ``frequency`` row the run used, in visit order.
         stalls: The conformers dropped as ``optimizer_stall`` in this run (v0.8.0, R61).
+        topology_audits: Every topology audit of the run, in visit order (v0.9.0, R3).
     """
 
     ensemble: ConformerEnsemble
@@ -425,6 +472,7 @@ class SpeciesResult:
     keys: dict[str, tuple[str, ...]]
     frequency_dispositions: tuple[FrequencyDisposition, ...] = ()
     stalls: tuple[SpeciesStall, ...] = ()
+    topology_audits: tuple[SpeciesAudit, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -493,6 +541,49 @@ class _Runner:
         self.fates: dict[str, FrequencyDisposition] = {}
         self.stalls: list[SpeciesStall] = []
         self.last_stall: OptimizerStallError | None = None
+        self.audits: list[SpeciesAudit] = []
+        self._declared: list[tuple[int, int]] | None = None
+
+    # topology -------------------------------------------------------------------------------
+
+    def audit(
+        self,
+        member_index: int,
+        start: MolecularState,
+        end: MolecularState,
+        check: Literal["after_optimize", "after_push"],
+    ) -> str | None:
+        """Audit ``end`` against the SMILES graph (R3, H-4); return the drop code or ``None``.
+
+        The audit is recorded either way. Under ``gate`` a changed member is excluded and its code
+        is ``topology_changed:<kind of the first change>``; under ``report`` it is kept with that
+        code on its record.
+
+        Raises:
+            TopologyReferenceError: The member's atom order does not tie to the SMILES graph.
+        """
+        if self._declared is None:
+            self._declared = declared_bonds_from_smiles(self.spec.smiles, start.symbols)
+        result = audit_structure(
+            self._declared,
+            end,
+            active_atom_indices=(),
+            spectator_rings=self.spec.spectator_rings,
+            start=start,
+        )
+        code = None if result.intact_bool else f"topology_changed:{result.changes[0].kind}"
+        excluded = code is not None and self.spec.topology_policy == "gate"
+        self.audits.append(
+            SpeciesAudit(
+                member_index=member_index,
+                check=check,
+                start_matches_declared_bool=start_matches_declared(self._declared, start),
+                audit=result,
+                disposition="excluded" if excluded else "kept",
+                reason_code=code,
+            )
+        )
+        return code if excluded else None
 
     # stage plumbing -------------------------------------------------------------------------
 
@@ -797,7 +888,13 @@ def run_species(
                 runner.note_stall(member.source_id)
             dropped.append((member.source_id, str(reason)))
         else:
-            optimized.append((member, result))
+            # topology audit (H-4): before dedup and the energy window, so a changed conformer
+            # cannot evict a legitimate one through either
+            code = runner.audit(member.source_id, member.state, result.final_state, _AFTER_OPTIMIZE)
+            if code is not None:
+                dropped.append((member.source_id, code))
+            else:
+                optimized.append((member, result))
 
     # dedup and window
     states = [r.final_state for _, r in optimized]
@@ -825,7 +922,7 @@ def run_species(
     for index, reason in mirrored:
         dropped.append((records[index].source_ids[0], reason))
     if not kept_records:
-        raise SpeciesEnsembleEmptyError(sorted(dropped), runner.stalls)
+        raise SpeciesEnsembleEmptyError(sorted(dropped), runner.stalls, runner.audits)
     # a record dropped after the frequencies; a kept record on the same row overrides it below
     reasons = dict(dropped)
     final = {tuple(r.source_ids) for r in kept_records}
@@ -871,6 +968,7 @@ def run_species(
             runner.fates[k] for k in dict.fromkeys(runner.keys["frequency"])
         ),
         stalls=tuple(runner.stalls),
+        topology_audits=tuple(runner.audits),
     )
 
 
@@ -944,6 +1042,12 @@ def _frequency_and_thermo(
                 runner.note_stall(source_ids[0])
             dropped.append((source_ids[0], pushed))
             runner.drop_frequency(key, pushed)
+            return None
+        # topology audit after the push (H-4), before its frequency and _dedup_after_push
+        code = runner.audit(source_ids[0], result.final_state, pushed.final_state, _AFTER_PUSH)
+        if code is not None:
+            dropped.append((source_ids[0], code))
+            runner.drop_frequency(key, code)
             return None
         result = pushed
         freq = runner.frequency(result.final_state)

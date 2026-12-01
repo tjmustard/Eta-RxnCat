@@ -53,6 +53,8 @@ from eta_rxncat.core.optimization_models import (
 from eta_rxncat.core.results import Device, HessianMethod, PotentialResult
 from eta_rxncat.core.run_plan_models import (
     CODE_PATTERN,
+    BondChange,
+    BondChangeKind,
     CycleSpec,
     CycleState,
     EnergeticSpanResult,
@@ -68,9 +70,12 @@ from eta_rxncat.core.run_plan_models import (
     SpeciesUnitRecord,
     StallRecord,
     TaskOutcome,
+    TopologyAudit,
+    TopologyAuditRecord,
     TSBinding,
     TSTemplateBinding,
     TSUnitRecord,
+    topology_audit_order,
 )
 from eta_rxncat.core.selectivity_models import (
     PathwaySelectivity,
@@ -101,6 +106,8 @@ __all__ = [
     "ELEMENT_SYMBOLS",
     "TS_VALIDATION_REASONS",
     "AtomMappingSpec",
+    "BondChange",
+    "BondChangeKind",
     "CloseContact",
     "Component",
     "ConformerEnsemble",
@@ -178,7 +185,10 @@ __all__ = [
     "ThermoAnalysisOptions",
     "ThermoConfig",
     "ThermoResult",
+    "TopologyAudit",
+    "TopologyAuditRecord",
     "TransitionStateRecord",
     "dump_reaction_graph_json",
     "load_reaction_graph",
+    "topology_audit_order",
 ]
