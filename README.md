@@ -667,6 +667,10 @@ Basis of the v0.8.0 energetic span analyzer, which is in development.
   Energies. *Angew. Chem. Int. Ed.* **2011**, *50*, 10366–10368. DOI:
   [`10.1002/anie.201103998`](https://doi.org/10.1002/anie.201103998). Used for: the cyclobutenone
   structures and the N4 transition-state reference.
+- Cheong, P. H.-Y.; Houk, K. N. Origins of Selectivities in Proline-Catalyzed α-Aminoxylations. *J. Am. Chem. Soc.* **2004**, *126*, 13912–13913. DOI:
+  [`10.1021/ja0464746`](https://doi.org/10.1021/ja0464746). Used for: the Tier 5 structures (the
+  proline and dimethylamine enamines, nitrosobenzene and the O- and N-selective transition
+  structures), their printed energies, and the proline and dimethylamine selectivities the Tier 5 plans test.
 - B3LYP functional. Becke, A. D. Density-functional thermochemistry. III. The role of exact exchange. *J. Chem. Phys.* **1993**, *98*, 5648–5652. DOI: [`10.1063/1.464913`](https://doi.org/10.1063/1.464913); Lee, C.; Yang, W.; Parr, R. G. Development of the Colle-Salvetti correlation-energy formula into a functional of the electron density. *Phys. Rev. B* **1988**, *37*, 785–789. DOI: [`10.1103/physrevb.37.785`](https://doi.org/10.1103/physrevb.37.785); Stephens, P. J.; Devlin, F. J.; Chabalowski, C. F.; Frisch, M. J. Ab initio calculation of vibrational absorption and circular dichroism spectra using density functional force fields. *J. Phys. Chem.* **1994**, *98*, 11623–11627. DOI: [`10.1021/j100096a001`](https://doi.org/10.1021/j100096a001). Used for:
   the geometries and thermal corrections of the v0.3.0 reference values.
 - ωB97M-V functional (with VV10 nonlocal correlation). Mardirossian, N.; Head-Gordon, M. ωB97M-V: A combinatorially optimized, range-separated hybrid, meta-GGA density functional with VV10 nonlocal correlation. *J. Chem. Phys.* **2016**, *144*, 214110. DOI: [`10.1063/1.4952647`](https://doi.org/10.1063/1.4952647); Vydrov, O. A.; Van Voorhis, T. Nonlocal van der Waals density functional: The simpler the better. *J. Chem. Phys.* **2010**, *133*, 244103. DOI: [`10.1063/1.3521275`](https://doi.org/10.1063/1.3521275). Used for: the gating single points of the v0.3.0 reference values.
