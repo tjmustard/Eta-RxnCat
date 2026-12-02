@@ -248,6 +248,7 @@ What stays open, and where it is caught:
 | T12 | Conformer data source (replan of slice 04, lead ruling A, 12-01) | Record at the source: new `SchedulerRun.species_conformers` (Contracts), digest-neutral and outside `result_projection`; slice 04's export reads it | The runner's `ConformerEnsemble` was discarded after `run_species` (`SchedulerRun`/`SpeciesUnitRecord` hold no G or weight), so the view had no source. Re-deriving in the exporter (B) would duplicate the runner without its inputs and could disagree with the run; narrowing the view (C) would cut US-007. Records written before the change read as "weights not recorded". Seed change: slice 04 Intent, touches, requirements, proof. |
 | T13 | Contract sweep of slices 05–07 (replan, lead addendum, 12-01) | Mechanical fixes: derived ΔG‡/ΔG_r computed by the harness from `g_hartree_by_level` (no new record field); T2 cache rows read task `status` and `len(stage_keys)`; windows labelled 1 M never re-converted; TDTS by node id + `template_id_used`; both TOFs; stall budget/cap are code constants; slice 05 depends on 04; R27's N1 fix is already in; R28 points at `README.md:312` | The sweep checked every name slices 05–07 cite against the code at `e43705d`. Design choices it found (T2 ΔG_r/solvated ΔG source, T2's solvation level since UMA refuses solvation, T1 imaginary-mode source, structures for excluded members, what counts as a CSP violation) go to the lead and are not decided here. Seed change: slice 05 depends_on, harness context, results location; slice 07 R27/R28 text. Lead ruled D1–D5 = A (12-01 23:09Z): T2 ΔG_r and solvated ΔG derived from node G at both levels (D1); T2's SP level is xtb GFN2 ALPB(dioxane) in both plans, per TJ's Tier 2 spec (D2); T1's imaginary-mode check reads the kept frequency disposition (D3); excluded-member structures from slice 06's scratch store (D4); render check = `csp_gate` + the M12 smoke (D5). Seed change: R18, R19 T1/T2, R24, R25; slices 05 and 06. |
 | T14 | Tier 5 PM1 and the forming-distance window (replan, TJ Decision 2 A, 12-01) | PM1 FAILS: UMA puts the proline gap at −3.10 kcal/mol (wrong sign; literature +2.5), A2 fails at O-Anti-10/O-Syn-11 (−34/−36 cm⁻¹), and UMA P-RFO from O-Anti-10 stops `no_reaction_mode`. N-Anti-12 converges on UMA (−422.8 cm⁻¹). The span (24.76) and the dimethylamine gap (−6.75) clear their margins. Q-R1's direction-only fallback fails too (wrong sign). New slice 08: a core default window per forming-bond element pair (C–N/C–O [1.55, 2.55] Å, pending TJ's confirmation; C–C unchanged; X–H left to v0.10.5, which measures it) | Tier 5's forming C–N/C–O bonds (1.68–1.83 Å) fail the 1.90 Å identity minimum, which no plan can change. TJ chose a core default per element pair over a per-template field. Every committed plan **outside Tier 5** forms only C–C bonds (64 bonds measured; v0.5.0 cases C–C per HF-2), so no existing validation changes. Distance only: it does not fix the proline sign or the soft O-TS modes. TJ's Decision 1 (proline on UMA) is open; slice 05 waits for it. Seed change: new slice 08; slice 05 depends on 08. |
+| T15 | Conformer ↔ frequency join (replan for slice 04's audit FAIL U1/U2, lead rulings, 12-02) | `ConformerMemberRecord.frequency_key` (from the runner's `freq_key`, exposed additively as `SpeciesResult.frequency_keys`); mode rows chosen per (species, level) by `members[lowest_index].frequency_key`; every species (products too) gets its lowest member's row in the existing RunData `frequencies` list | Order-based joining was not provably exact and breaks on any multi-level run, where there is one conformer set per level (the committed v0.8.0 `dft_ts1a_n` record has species units at `uma` and `m062x`). Every earlier test had a single member at `lowest_index` 0. Products got no mode row, against the SPEC's "lowest member of each species". The runner already knew the key (`species.py:910`) but did not return it, so slice 04 now touches `species.py` additively; no result changes. Seed change: Contracts; slice 04 fix-round text, touches, requirement 6, constraints, proof; slice 05 T1 join; R19 T1. |
 
 ### Requirements
 
@@ -368,8 +369,9 @@ What stays open, and where it is caught:
   whose TSs carry no pathway label (one selectivity per plan), is G(N-14′ TS node) − G(O-13 TS node)
   at the energy level.
 - **R19 Assertions per tier.**
-  - T1: ≥ 2 conformers; 0 imaginary modes at the lowest, read from the record as the lowest member's
-    `frequency` row having kind `kept` in `SpeciesUnitRecord.frequency_dispositions` (a kept row has no
+  - T1: ≥ 2 conformers; 0 imaginary modes at the lowest, read from the record as: the
+    `SpeciesUnitRecord.frequency_dispositions` row at the same (species, level) whose `frequency_key`
+    equals `members[lowest_index].frequency_key` has kind `kept` (joined by key, never by order, T15; a kept row has no
     mode below −imag_tol by construction; its `n_imaginary` is shown in slice 06's mode table; lead D3
     A); weights sum to 1 (±1e-12); G_BA ≤ G_low
     (G_BA = `SpeciesConformerRecord.ensemble_gibbs_hartree`, G_low = `members[lowest_index].g_hartree`,
@@ -501,7 +503,12 @@ What stays open, and where it is caught:
     sorted by `source_id`).
   - **`ConformerMemberRecord`** (kept conformers): `member_index` (index in the ensemble),
     `source_ids` (sorted), `g_hartree`, `g_rel_kcal_mol` (vs the ensemble's lowest member, ×
-    627.5094740631), `degeneracy` (1 | 2), `boltzmann_weight`.
+    627.5094740631), `degeneracy` (1 | 2), `boltzmann_weight`, `frequency_key` (str; T15: the stage key
+    of the `frequency` row the runner used for this record. The runner's `freq_key` dict,
+    `orchestrator/species.py:910`, keyed by the record's `source_ids`, is exposed additively as
+    `SpeciesResult.frequency_keys` (in-memory, kept records only, copied at `:928-933`; no result
+    changes). The scheduler copies it here. It equals the key of that record's `kept` row in
+    `SpeciesUnitRecord.frequency_dispositions` at the same level).
   - **`DroppedConformerRecord`**: `source_id`, `reason_code` (the runner's code verbatim:
     `energy_window`, `duplicate_after_push`, `mirror_partner`, `not_a_minimum`, `optimizer_stall`,
     `topology_changed:<kind>`, …). "Superseded by push" stays on `SpeciesUnitRecord.frequency_dispositions`.
@@ -512,7 +519,10 @@ What stays open, and where it is caught:
   `SchedulerRun.species_conformers`; a record without it (v0.8.0 and earlier) gives
   `weights_recorded_bool: false` and members from the frequency dispositions with
   `g_rel_kcal_mol`/`boltzmann_weight` null, shown as "weights not recorded", never an error. The mode
-  table reads `FrequencyCompleted` (no new field).
+  table reads `FrequencyCompleted` (no new field). Its rows are chosen per (species, **level**) by
+  `members[lowest_index].frequency_key`, never by kept-row order (T15). Every species gets its lowest
+  member's row, including products and other non-TS-reactant species: the export adds any such row
+  missing from the existing RunData `frequencies` list (no new RunData field).
 - **`TierCase`** (`tests/e2e/five_tier.py`): `tier`, `plan_paths` (per engine), `engines`,
   `assertions` (list of `TierAssertion`: `id`, `target`, `op`, `bound`, `unit`, `engine_scope`
   (`all|uma`), `kind` (`physics|wiring`), `source`).
