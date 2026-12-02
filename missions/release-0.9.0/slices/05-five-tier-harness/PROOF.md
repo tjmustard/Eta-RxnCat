@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-qa.md - qa PASS: every row fails or reports on a mutated record (auditor spot-checks agree); full suite 4222 passed; proline report-only, dimethylamine gated on UMA
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
