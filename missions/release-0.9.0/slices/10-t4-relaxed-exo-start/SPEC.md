@@ -10,7 +10,7 @@ intent: "Make the five-tier harness run Tier 4's pruned plan with TS1b_x startin
 depends_on: [OPR.0.9.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: [tests/e2e/five_tier.py, "tests/unit/**", tests/e2e/data/e2e9/SOURCES.md, spec/compiled/architecture.yml]
