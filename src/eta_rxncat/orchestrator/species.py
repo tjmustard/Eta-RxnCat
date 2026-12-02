@@ -463,6 +463,9 @@ class SpeciesResult:
         frequency_dispositions: One entry per ``frequency`` row the run used, in visit order.
         stalls: The conformers dropped as ``optimizer_stall`` in this run (v0.8.0, R61).
         topology_audits: Every topology audit of the run, in visit order (v0.9.0, R3).
+        frequency_keys: For each kept conformer record, the ``frequency`` stage key the runner
+            used for it, keyed by the record's ``source_ids`` (v0.9.0, T15). In memory only: no
+            result, key or record of the runner depends on it.
     """
 
     ensemble: ConformerEnsemble
@@ -473,6 +476,7 @@ class SpeciesResult:
     frequency_dispositions: tuple[FrequencyDisposition, ...] = ()
     stalls: tuple[SpeciesStall, ...] = ()
     topology_audits: tuple[SpeciesAudit, ...] = ()
+    frequency_keys: dict[tuple[int, ...], str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -969,6 +973,7 @@ def run_species(
         ),
         stalls=tuple(runner.stalls),
         topology_audits=tuple(runner.audits),
+        frequency_keys={ids: freq_key[ids] for ids in sorted(final)},
     )
 
 

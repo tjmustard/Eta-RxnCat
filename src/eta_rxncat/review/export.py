@@ -183,6 +183,10 @@ def _thermo_id(options: ThermoAnalysisOptions) -> str:
     )
 
 
+def _frequency_id(species_id: str, key: str, analysis: ThermoAnalysisOptions) -> str:
+    return f"frequency:{species_id}:{key}:{_thermo_id(analysis)}"
+
+
 def _unit_id(candidate_id: str, pathway: str, engine: EngineIdentity) -> str:
     return f"{candidate_id}|{pathway}|{_engine_id(engine)}"
 
@@ -374,7 +378,7 @@ class _Export:
         """
         spec = self.spec(species_id)
         row = self.rows.get("frequency", key)
-        frequency_id = f"frequency:{species_id}:{key}:{_thermo_id(analysis)}"
+        frequency_id = _frequency_id(species_id, key, analysis)
         identity: dict[str, Any] = {
             "frequency_id": frequency_id,
             "species_id": species_id,
@@ -838,13 +842,18 @@ def _resolve(
     stalls: Sequence[Mapping[tuple[str, int], str]],
     sections: Mapping[str, Any],
     gap_unit_ids: Collection[str] | None = None,
+    extra_frequencies: Sequence[tuple[str, str, Sequence[tuple[str, str]]]] = (),
 ) -> RunData:
     """Resolve ``record``'s rows; ``unit_ids`` and ``stalls`` are aligned with its runs.
 
     ``sections`` are the optional ``RunData`` sections to add. With ``gap_unit_ids``, only those
-    units carry the selectivity gap (R65).
+    units carry the selectivity gap (R65). ``extra_frequencies`` are frequency rows to hold beside
+    the record's own: ``(species id, stage key, geometry rows)``, read at the default analysis
+    options (T15: the lowest conformer of a species the record's runs do not list as an endpoint).
     """
     export = _Export(record, store)
+    for species_id, key, geometry_rows in extra_frequencies:
+        export.frequency(species_id, key, ThermoAnalysisOptions(), geometry_rows)
     gaps: dict[tuple[str, str, str], float] = {}
     for scored in record.selectivity:
         for pathway in scored.result.per_pathway:
@@ -1218,23 +1227,52 @@ def _topology(
     return entries
 
 
-def _conformers(run: SchedulerRun, ids: Mapping[_Slot, str]) -> list[ConformerSet]:
-    """The run's conformer sets, one per species and level (R11, T12).
+def _conformers(
+    run: SchedulerRun, ids: Mapping[_Slot, str]
+) -> tuple[list[ConformerSet], list[tuple[str, str, list[tuple[str, str]]]]]:
+    """The run's conformer sets, one per species and level (R11, T12), and the rows they name.
 
     A set comes **only** from ``SchedulerRun.species_conformers``: nothing is re-derived. A run
     that holds none (written before v0.9.0) gets one set per species unit from the frequency
     dispositions, with no energy, weight or temperature and ``weights_recorded_bool`` false. Two
     units of one species and level (equal state, so equal run) give one set, the first in order.
+
+    The lowest member of a set that recorded a ``frequency_key`` names its frequency row by id
+    (``ConformerMember.frequency_id``), chosen by that key and by nothing else (T15); the second
+    result lists those rows as ``(species id, stage key, geometry rows)`` for the exporter to hold
+    in ``frequencies``, whether or not a transition state lists the species as an endpoint.
     """
     sets: dict[tuple[str, str], ConformerSet] = {}
+    rows: dict[tuple[str, str], tuple[str, str, list[tuple[str, str]]]] = {}
+    optimized = {
+        (u.node_id, u.template_id, u.component_index, u.level_id): u.stage_keys.get(
+            "geometry_opt", []
+        )
+        for u in run.species_units
+    }
     for c in run.species_conformers:
         species_id = ids[(c.node_id, c.template_id, c.component_index)]
+        if (species_id, c.level_id) in sets:
+            continue
+        lowest_key = c.members[c.lowest_index].frequency_key
+        if lowest_key:
+            geometry = optimized.get((c.node_id, c.template_id, c.component_index, c.level_id), [])
+            rows[(species_id, c.level_id)] = (
+                species_id,
+                lowest_key,
+                [("geometry_opt", k) for k in geometry],
+            )
         members = [
             ConformerMember(
                 member_index=m.member_index,
                 g_rel_kcal_mol=m.g_rel_kcal_mol,
                 boltzmann_weight=m.boltzmann_weight,
                 disposition="kept",
+                frequency_id=(
+                    _frequency_id(species_id, m.frequency_key, ThermoAnalysisOptions())
+                    if m.frequency_key and m.member_index == c.lowest_index
+                    else None
+                ),
             )
             for m in c.members
         ] + [
@@ -1279,7 +1317,7 @@ def _conformers(run: SchedulerRun, ids: Mapping[_Slot, str]) -> list[ConformerSe
                         members=members,
                     ),
                 )
-    return [sets[k] for k in sorted(sets)]
+    return [sets[k] for k in sorted(sets)], [rows[k] for k in sorted(rows)]
 
 
 def export_scheduler_run(
@@ -1378,6 +1416,7 @@ def export_scheduler_run(
         runs=list(records.values()),
         selectivity=selectivity,
     )
+    conformer_sets, conformer_rows = _conformers(run, ids)
     return _resolve(
         record,
         store,
@@ -1390,11 +1429,12 @@ def export_scheduler_run(
             "cycles": _cycles(plan, run),
             "run_summary": _run_summary(run),
             "topology": _topology(run, ids, species) or None,
-            "conformers": _conformers(run, ids) or None,
+            "conformers": conformer_sets or None,
         },
         gap_unit_ids={
             unit_id
             for (_, level_id), unit_id in zip(records, unit_ids, strict=True)
             if level_id == energy
         },
+        extra_frequencies=conformer_rows,
     )

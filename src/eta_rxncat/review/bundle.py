@@ -580,38 +580,41 @@ def _conformer_view(sets: Sequence[ConformerSet], labels: dict[str, str]) -> str
 def _mode_sources(run_data: RunData) -> list[tuple[str, str, FrequencyCompleted, str]]:
     """Return ``(structure, note, frequency row, candidate id)`` for the mode table.
 
-    One row per species (the lowest member's minimum) and per candidate unit (its lowest-G
-    transition-state member). The lowest member is the one the species' conformer set marks with
-    ``g_rel_kcal_mol == 0``; its row is the kept endpoint row at that member's index, which holds
-    only when the kept rows are as many as the set's kept members. Otherwise the first kept row
-    stands and the note says the lowest member is not identified.
+    One row per species and level (the lowest member's minimum) and per candidate unit (its
+    lowest-G transition-state member). A species whose conformer set recorded weights has its row
+    named by the set's lowest member, ``ConformerMember.frequency_id``, which the exporter chose
+    by the member's recorded ``frequency_key`` (T15); nothing is paired by order or position. A
+    species of a record that stored no weights shows its first kept endpoint row, labelled
+    "weights not recorded", where a transition state lists it as an endpoint.
     """
     frequencies = {f.frequency_id: f for f in run_data.frequencies}
     labels = {s.species_id: s.label for s in run_data.species}
-    sets: dict[str, list[ConformerSet]] = {}
-    for c in run_data.conformers or []:
-        sets.setdefault(c.species_id, []).append(c)
-    kept: dict[str, list[tuple[FrequencyCompleted, str]]] = {}
+    anchors: dict[str, str] = {}
+    for cand in run_data.candidates:
+        for frequency_id in cand.endpoint_frequency_ids:
+            anchors.setdefault(frequency_id, cand.candidate_id)
     out: list[tuple[str, str, FrequencyCompleted, str]] = []
+    recorded: set[str] = set()
+    for c in run_data.conformers or []:
+        if not c.weights_recorded_bool:
+            continue
+        recorded.add(c.species_id)
+        for m in c.members:
+            entry = frequencies.get(m.frequency_id or "")
+            if isinstance(entry, FrequencyCompleted):
+                label = f"{labels.get(c.species_id, c.species_id)}, {c.level_id}, minimum"
+                out.append((label, "lowest member", entry, anchors.get(entry.frequency_id, "")))
+    kept: dict[str, tuple[FrequencyCompleted, str]] = {}
     for cand in run_data.candidates:
         for d in cand.endpoint_dispositions:
             entry = frequencies.get(d.frequency_id)
-            if d.kind != "kept" or not isinstance(entry, FrequencyCompleted):
-                continue
-            rows = kept.setdefault(entry.species_id, [])
-            if all(r.frequency_id != entry.frequency_id for r, _ in rows):
-                rows.append((entry, cand.candidate_id))
+            if d.kind == "kept" and isinstance(entry, FrequencyCompleted):
+                kept.setdefault(entry.species_id, (entry, cand.candidate_id))
     for species_id in sorted(kept):
-        rows = kept[species_id]
-        found = sets.get(species_id, [])
-        index, note = 0, "lowest member not identified (first kept row shown)"
-        if len(found) == 1 and found[0].weights_recorded_bool:
-            members = [m for m in found[0].members if m.member_index is not None]
-            lowest = [m.member_index for m in members if m.g_rel_kcal_mol == 0.0]
-            if lowest and len(members) == len(rows):
-                index, note = int(lowest[0] or 0), "lowest member"
-        entry, candidate_id = rows[index]
-        out.append((f"{labels.get(species_id, species_id)}, minimum", note, entry, candidate_id))
+        if species_id not in recorded:
+            entry, candidate_id = kept[species_id]
+            label = f"{labels.get(species_id, species_id)}, minimum"
+            out.append((label, "weights not recorded; first kept row shown", entry, candidate_id))
     for cand in run_data.candidates:
         ts = [m for m in cand.members if m.frequency_id in frequencies]
         if not ts:
@@ -634,7 +637,7 @@ def _mode_table(run_data: RunData) -> str:
     """
     parts = ["<h2>Frequency modes</h2>"]
     for structure, note, entry, candidate_id in _mode_sources(run_data):
-        link = f'<a href="{_text(_anchor(candidate_id))}">animate</a>'
+        link = f'<a href="{_text(_anchor(candidate_id))}">animate</a>' if candidate_id else ABSENT
         rows = [
             [
                 str(i),
