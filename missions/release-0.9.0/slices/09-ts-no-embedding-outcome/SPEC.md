@@ -10,7 +10,7 @@ intent: "Make a TS node whose sampler cannot embed a fragment (seed:no_embedding
 depends_on: [OPR.0.9.0.5, OPR.0.9.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_selectivity
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/refine.py, tests/e2e/five_tier.py, "tests/unit/**", spec/compiled/architecture.yml]
@@ -181,11 +181,11 @@ answer the first. The second is a finding for the Phase 3 notes, not this slice.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; pin the toy run's bytes and projection sha256 at the start sha (requirement 3).
-- [ ] Catch + reason + allow-list entry; unit tests (requirements 1, 2).
-- [ ] Species and refinement catches + `SPECIES_REASONS` entry; unit tests (requirement 2a).
-- [ ] Harness outcome format + harness unit tests (requirement 4).
-- [ ] Byte-equality test; existing suites; required checks; commit; updater once (requirements 3, 5).
+- [x] Index; pin the toy run's bytes and projection sha256 at the start sha (requirement 3).
+- [x] Catch + reason + allow-list entry; unit tests (requirements 1, 2).
+- [x] Species and refinement catches + `SPECIES_REASONS` entry; unit tests (requirement 2a).
+- [x] Harness outcome format + harness unit tests (requirement 4).
+- [x] Byte-equality test; existing suites; required checks; commit; updater once (requirements 3, 5).
 
 ## 4. The Negative Space (Constraints)
 
@@ -199,13 +199,13 @@ answer the first. The second is a finding for the Phase 3 notes, not this slice.
 
 ## Proof contract
 
-- [ ] Ensemble unit test with a raising fake sampler (requirement 1).
-- [ ] Toy-plan test: other node computed, run record written; two-template fall-through
+- [x] Ensemble unit test with a raising fake sampler (requirement 1).
+- [x] Toy-plan test: other node computed, run record written; two-template fall-through
   (requirement 2).
-- [ ] Species-node and refinement tests (requirement 2a).
-- [ ] Byte-equality and projection sha256 vs the start-sha pins (requirement 3).
-- [ ] Harness outcome string and gate/report verdicts (requirement 4).
-- [ ] Existing suites, with command and exit (requirement 5).
+- [x] Species-node and refinement tests (requirement 2a).
+- [x] Byte-equality and projection sha256 vs the start-sha pins (requirement 3).
+- [x] Harness outcome string and gate/report verdicts (requirement 4).
+- [x] Existing suites, with command and exit (requirement 5).
 
 ## Source material
 
