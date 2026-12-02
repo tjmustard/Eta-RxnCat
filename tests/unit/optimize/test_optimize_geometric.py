@@ -340,12 +340,17 @@ def test_planar_t1_dihedral_constraint() -> None:
     mol, st = t1_embedded()
     assert abs(dihedral(mol, st.coordinates, (0, 1, 2, 3))) > 170.0
     constraint = DihedralConstraint(atoms=(0, 1, 2, 3), value_deg=0.0)
-    result = GeometricOptimizer().minimize(
-        st, FixedTopologyUFF(mol), dihedral_constraints=[constraint]
-    )
+    optimizer = GeometricOptimizer()
+    result = optimizer.minimize(st, FixedTopologyUFF(mol), dihedral_constraints=[constraint])
     assert abs(dihedral(mol, result.final_state.coordinates, (0, 1, 2, 3))) <= 0.1
     assert result.options["constraints"] == "dihedral:0,1,2,3:0.000000"
-    assert result.recovery_steps == ["tric"]
+    # The first TRIC step may converge (numpy 2.5.5) or fail and hand over to the documented
+    # ladder (numpy 2.4.6): either way the steps taken are a prefix of the ladder, starting at TRIC.
+    assert result.converged is True
+    ladder = [name for name, _ in GeometricOptimizer.ladder(optimizer.resolved_options(None), True)]
+    assert result.recovery_steps
+    assert result.recovery_steps == ladder[: len(result.recovery_steps)]
+    assert result.recovery_steps[0] == "tric"
 
 
 def test_planar_t1_dihedral_on_hdlc() -> None:
