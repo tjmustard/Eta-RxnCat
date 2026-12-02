@@ -14,6 +14,11 @@ Directory layout (``<candidates>/v0.9.0/<tier>.<engine>/``, which slice 06's gen
                                     T5 the whole plan, or the TS_proline_O command in node mode)
     runs/<label>/...                every command (T2 gas then main, T4 unmapped then pruned, T5 per
                                     TS node on a per-node entry), each with its wall in command.json
+    exo_start.json                  Tier 4 only: the relaxed TS1b_x start, its summary and wall
+
+Tier 4 plans are the committed e2e8 files by reference (R18), except that the pruned command's
+TS1b_x start is the committed pure graft relaxed on the engine at run time by
+``t4.grafted_exo_start`` (R33), exactly as v0.8.0 ran it (``../e2e8/SOURCES.md``).
     summary/                        ``eta-rxncat summary`` over every run of the tier x engine
     walls.json                      per command and per node wall, stall count
     assertions.json                 every row's outcome
@@ -33,26 +38,32 @@ import json
 import math
 import os
 import time
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import yaml
-from e2e_env import REPO, engine_for
+from e2e_env import REPO, engine_for, recipe_for
 from fixtures import DATA, t2, t3
+from fixtures import t4 as t4_fixture
 from plans import (
     E2E5,
     E2E8,
     ENGINE_NAMES,
+    MAPPED_YAML,
+    P1B_OPTIONS,
     _read_xyz,
     _species_node,
     _template,
+    harness_to_plan,
 )
+from t4 import grafted_exo_start
 
 from eta_rxncat.core import (
     LevelOfTheory,
+    MolecularState,
     ReactionGraph,
     ReactionNode,
     RefineLevel,
@@ -793,7 +804,10 @@ def tier_table() -> tuple[TierCase, ...]:
         ),
         _case("t3", "Tier 3: TS1a_n (unmapped) and TS1b_n (mapped)", _t3_rows()),
         _case(
-            "t4", "Tier 4: endo/exo selectivity and pruning (e2e8 plans by reference)", _t4_rows()
+            "t4",
+            "Tier 4: endo/exo selectivity and pruning (e2e8 plans by reference; the pruned "
+            "command's TS1b_x start is the committed graft relaxed on the engine at run time)",
+            _t4_rows(),
         ),
         _case("t5", "Tier 5: proline alpha-aminoxylation, minimal one-pair cycle", _t5_rows()),
     )
@@ -1592,18 +1606,95 @@ def scratch_cwd(name: str) -> Iterator[Path]:
         os.chdir(previous)
 
 
-def tier_commands(tier: str, engine: str, ts_node: str | None = None) -> list[tuple[str, RunPlan]]:
+EXO_START = grafted_exo_start
+"""The function that makes Tier 4's relaxed TS1b_x start (the seam an offline test replaces)."""
+
+
+def t4_pruned_plan(engine: str, exo_start: MolecularState) -> RunPlan:
+    """Tier 4's pruned plan with TS1b_x starting from ``exo_start`` (the engine-relaxed graft).
+
+    Built as v0.8.0's ``test_t4_pruned`` built it; the committed e2e8 pruned yaml holds only the
+    pure graft, which ``grafted_exo_start`` relaxes on the engine first (R33).
+    """
+    fixture = t4_fixture("t4_mapped_selectivity_pruned.yaml")
+    return harness_to_plan(
+        MAPPED_YAML,
+        engine,
+        starts={
+            "endo": fixture.pathway("endo").start_state(ENGINE_NAMES[engine]),
+            "exo": exo_start,
+        },
+        conformer_options={"P1b_x": P1B_OPTIONS},
+    )
+
+
+def relax_exo_start(
+    engine: str,
+    out: Path,
+    relax: Callable[..., tuple[MolecularState, dict[str, Any]]] | None = None,
+) -> MolecularState:
+    """Relax Tier 4's exo graft on ``engine`` once and write ``<out>/exo_start.json``.
+
+    Runs in its own fresh scratch directory (geomeTRIC writes ``HT.v_*`` files into the cwd).
+    ``relax`` defaults to ``EXO_START`` (``t4.grafted_exo_start``); the file holds the relaxed
+    state, the function's summary as returned and the wall in seconds.
+    """
+    relax = relax or EXO_START
+    fixture = t4_fixture("t4_mapped_selectivity_pruned.yaml")
+    recipe = recipe_for(ENGINE_NAMES[engine])
+    started = time.monotonic()
+    with scratch_cwd(f"t4.{engine}.exo_start"):
+        state, summary = relax(fixture, recipe)
+    wall = time.monotonic() - started
+    out.mkdir(parents=True, exist_ok=True)
+    record = {
+        "state": state.model_dump(mode="json"),
+        "summary": summary,
+        "wall_time_s": wall,
+    }
+    (out / "exo_start.json").write_text(
+        json.dumps(record, sort_keys=True, indent=1, default=str) + "\n", encoding="utf-8"
+    )
+    return state
+
+
+def tier_commands(
+    tier: str,
+    engine: str,
+    ts_node: str | None = None,
+    *,
+    exo_start: MolecularState | None = None,
+) -> list[tuple[str, RunPlan]]:
     """The commands of a tier x engine in run order: ``(label, plan)``.
 
-    ``ts_node`` selects the per-TS-node Tier 5 entry (one command for that node).
+    ``ts_node`` selects the per-TS-node Tier 5 entry (one command for that node). Tier 4's pruned
+    command needs ``exo_start``, the graft relaxed on the engine: the committed pure graft is never
+    run as it stands (R33).
     """
     if ts_node is not None:
         if tier != "t5":
             raise ValueError("a per-TS-node entry exists for Tier 5 only")
         return [(ts_node, t5_node_plan(engine, ts_node))]
+    if tier == "t4":
+        if exo_start is None:
+            raise ValueError("Tier 4's pruned command needs exo_start, the engine-relaxed graft")
+        paths = committed_plan_paths(tier, engine)
+        return [
+            ("unmapped", load_run_plan(paths["unmapped"])),
+            ("pruned", t4_pruned_plan(engine, exo_start)),
+        ]
     return [
         (label, load_run_plan(path)) for label, path in committed_plan_paths(tier, engine).items()
     ]
+
+
+def _t4_commands(
+    engine: str, out: Path, relax: Callable[..., tuple[MolecularState, dict[str, Any]]] | None
+) -> Iterator[tuple[str, RunPlan]]:
+    """Tier 4's commands: the unmapped plan, then (after the relaxation) the pruned plan."""
+    paths = committed_plan_paths("t4", engine)
+    yield "unmapped", load_run_plan(paths["unmapped"])
+    yield "pruned", t4_pruned_plan(engine, relax_exo_start(engine, out, relax))
 
 
 def run_tier(
@@ -1615,17 +1706,26 @@ def run_tier(
     engine_factory: Any = None,
     start_order: int = 0,
     commands: Sequence[tuple[str, RunPlan]] | None = None,
+    exo_start: Callable[..., tuple[MolecularState, dict[str, Any]]] | None = None,
 ) -> Evidence:
     """Run a tier x engine (or one Tier 5 TS node), write its files and return the evidence.
 
     The commands of one tier share one store (T2's second command needs the first's rows). The
     caller checks the host first (SR-2); this function runs no engine unless called.
-    ``commands`` replaces the committed plans (the offline fake-engine proof passes its own).
+    ``commands`` replaces the committed plans (the offline fake-engine proof passes its own, and
+    then nothing is relaxed). Tier 4 runs the unmapped command, then relaxes the exo graft on the
+    engine once (``exo_start``, default ``EXO_START``) and runs the pruned command from it (R33).
     """
     out = out or tier_dir(tier, engine)
     store = state_dir() / "stores" / f"{tier}.{engine}" / "store.sqlite"
     store.parent.mkdir(parents=True, exist_ok=True)
-    chosen = list(commands) if commands is not None else tier_commands(tier, engine, ts_node)
+    chosen: Iterable[tuple[str, RunPlan]]
+    if commands is not None:
+        chosen = list(commands)
+    elif tier == "t4" and ts_node is None:
+        chosen = _t4_commands(engine, out, exo_start)
+    else:
+        chosen = tier_commands(tier, engine, ts_node)
     for order, (label, plan) in enumerate(chosen, start=start_order):
         started = time.monotonic()
         with scratch_cwd(f"{tier}.{engine}.{label}"):

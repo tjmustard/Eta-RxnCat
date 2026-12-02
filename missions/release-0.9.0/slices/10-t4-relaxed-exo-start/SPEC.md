@@ -10,7 +10,7 @@ intent: "Make the five-tier harness run Tier 4's pruned plan with TS1b_x startin
 depends_on: [OPR.0.9.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: null
 parent: null
 hacf_touches: [tests/e2e/five_tier.py, "tests/unit/**", tests/e2e/data/e2e9/SOURCES.md, spec/compiled/architecture.yml]
@@ -206,12 +206,12 @@ Residual:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; confirm the cause at the start sha (grep, the e2e8 `SOURCES.md` line).
-- [ ] Pruned-plan construction from the relaxed start with the injectable relax; unit tests
+- [x] Index; confirm the cause at the start sha (grep, the e2e8 `SOURCES.md` line).
+- [x] Pruned-plan construction from the relaxed start with the injectable relax; unit tests
   (requirements 1–3).
-- [ ] `run_tier` Tier 4 path: scratch cwd, `exo_start.json`, order; unit test (requirement 4).
-- [ ] Docstring, `render_table` text, e2e9 `SOURCES.md` Tier 4 row.
-- [ ] Strict-row test; existing suites; required checks; commit; updater once (requirements 5, 6).
+- [x] `run_tier` Tier 4 path: scratch cwd, `exo_start.json`, order; unit test (requirement 4).
+- [x] Docstring, `render_table` text, e2e9 `SOURCES.md` Tier 4 row.
+- [x] Strict-row test; existing suites; required checks; commit; updater once (requirements 5, 6).
 
 ## 4. The Negative Space (Constraints)
 
