@@ -1,0 +1,1240 @@
+"""Offline proof of the v0.9.0 five-tier harness (slice 05, mission R17-R22, G5).
+
+Four things, with no engine: the committed plans for every tier and engine bind and equal what the
+builders render (Tier 4 by reference); the tier table is complete and well formed; every assertion
+row fails on one mutated record (a report-only row changes its reported value and neither fails nor
+passes as a gate), plus one physics mutation per tier; and the harness's own path (store, summary,
+walls) runs end to end on a real ``run_plan`` with a fake force-field engine.
+
+The records are built by a golden builder that makes a valid ``SchedulerRun`` for each plan: fake
+free energies, three conformers per species, topology audits, TS ensembles, selectivity, pruning
+and the Tier 5 cycle. A mutation is a tweak the builder applies, so a mutated record is as valid
+as the golden one. Free energies follow Grimme, Chem. Eur. J. 2012, 18, 9955 (DOI
+10.1002/chem.201200497); the Tier 5 values follow Cheong & Houk, J. Am. Chem. Soc. 2004, 126,
+13912 (DOI 10.1021/ja0464746); Tiers 1-4 follow Liu, Paton, Kim, Liang, Houk, J. Am. Chem. Soc.
+2013, 135, 15642 (DOI 10.1021/ja408437u).
+"""
+
+import hashlib
+import json
+import math
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "e2e"))
+
+import five_tier as ft  # noqa: E402
+import yaml  # noqa: E402
+
+from eta_rxncat.core import (  # noqa: E402
+    EnergeticSpanResult,
+    EngineIdentity,
+    FallbackAttempt,
+    FallbackRecord,
+    GraphNodeResult,
+    OptimizerIdentity,
+    PathwaySelectivity,
+    PruningDecision,
+    SchedulerRun,
+    SelectivityResult,
+    TaskOutcome,
+    TopologyAudit,
+    TopologyAuditRecord,
+    TSEnsemble,
+    TSEnsembleMember,
+    TSUnitRecord,
+)
+from eta_rxncat.core.run_plan_models import (  # noqa: E402
+    ConformerMemberRecord,
+    FrequencyDispositionRecord,
+    SpeciesConformerRecord,
+    SpeciesUnitRecord,
+    topology_audit_order,
+)
+from eta_rxncat.orchestrator.run_plan import bind_plan, load_run_plan  # noqa: E402
+from eta_rxncat.orchestrator.scheduler import _check_plan, canonical_json  # noqa: E402
+
+KCAL = ft.KCAL_PER_HARTREE
+PER_ELEMENT = {"C": -38.0, "H": -0.5, "N": -54.0, "O": -75.0}
+KT_HARTREE = 0.000944  # k_B T at 298.15 K in hartree, for the fake Boltzmann weights
+ENGINE_TAGS = {"gfn2": "xtb_subprocess", "uma": "uma_direct"}
+
+# Barriers of the golden TS nodes (kcal/mol, 1 M): inside every UMA window and with the signs the
+# rows gate (endo major, dimethylamine N below O); the proline pair reproduces the literature.
+BARRIERS = {
+    "TS1a_n": 17.7,
+    "TS1b_n": 25.9,
+    "TS1a_x": 19.5,
+    "TS1b_x": 21.7,
+    "TS_proline_O": 20.3,
+    "TS_proline_N": 22.8,
+    "TS_dma_O": 22.0,
+    "TS_dma_N": 18.5,
+    "TS_dma_N14": 30.0,
+}
+SPECIES_OFFSET_KCAL = {"P1a_n": -30.0}
+SOLVATED_EXTRA_KCAL = {"P1a_n": -4.2}
+"""P1a_n's free energy relative to its elements, so dG_r(gas) = -30 and dG_r(SP) = -34.2."""
+
+
+# --- Plans ----------------------------------------------------------------------------------------
+
+ALL_PLANS = [
+    (tier, engine, label, path)
+    for tier in ft.TIERS
+    for engine in ft.ENGINES
+    for label, path in ft.committed_plan_paths(tier, engine).items()
+]
+
+
+@pytest.mark.parametrize("stem", ft.generated_stems())
+def test_regeneration_gives_the_committed_plan(stem: str) -> None:
+    """The builder renders the committed file byte for byte."""
+    built = ft.build_generated(stem)
+    committed = (ft.E2E9 / f"{stem}.plan.yaml").read_text(encoding="utf-8")
+    assert ft.plan_text(built, stem) == committed
+
+
+@pytest.mark.parametrize(("tier", "engine", "label", "path"), ALL_PLANS)
+def test_every_plan_binds_offline(tier: str, engine: str, label: str, path: Path) -> None:
+    """Every plan of every tier and engine loads, binds and passes the pre-run checks."""
+    plan = load_run_plan(path)
+    bound = bind_plan(plan)
+    _check_plan(bound)
+    assert sorted([*bound.species, *bound.ts]) == sorted(n.id for n in plan.graph.nodes)
+    assert [lv.id for lv in plan.levels][0] == engine
+    assert not any(str(Path(path).parents[2]) in line for line in path.read_text().splitlines())
+    print(f"| {tier}.{engine}.{label} | species {sorted(bound.species)} | ts {sorted(bound.ts)} |")
+
+
+def test_tier4_is_the_e2e8_plans_by_reference_and_not_a_copy() -> None:
+    """Tier 4's plan paths are the e2e8 files; no t4 plan exists under e2e9."""
+    for engine in ft.ENGINES:
+        paths = ft.committed_plan_paths("t4", engine)
+        assert {p.parent for p in paths.values()} == {ft.E2E8}
+        assert all(p.is_file() for p in paths.values())
+    assert sorted(p.name for p in ft.E2E9.glob("t4*")) == []
+
+
+def test_tier2_plans_hold_the_gfn2_alpb_dioxane_single_point_in_both_engines() -> None:
+    """The gas plan has no refine level; the full plan adds a GFN2 ALPB(dioxane) single point."""
+    for engine in ft.ENGINES:
+        paths = ft.committed_plan_paths("t2", engine)
+        gas, full = load_run_plan(paths["gas"]), load_run_plan(paths["main"])
+        assert [lv.id for lv in gas.levels] == [engine] and gas.refine_levels == []
+        assert [lv.id for lv in full.levels] == [engine, ft.SP_LEVEL_ID]
+        (refine,) = full.refine_levels
+        assert (refine.level_id, refine.kind) == (ft.SP_LEVEL_ID, "single_point")
+        stage = full.levels[1].engine_stage
+        assert (stage.engine, stage.method) == ("xtb_subprocess", "gfn2")
+        assert (stage.solvation.model, stage.solvation.solvent) == ("alpb", "dioxane")
+        assert gas.graph == full.graph or gas.graph.nodes == full.graph.nodes
+
+
+def test_tier3_plan_has_the_unmapped_and_mapped_ts_with_their_forming_bonds() -> None:
+    """TS1a_n starts from its XYZ, TS1b_n from the engine's relaxed graft; two C-C bonds each."""
+    starts = {}
+    for engine in ft.ENGINES:
+        plan = load_run_plan(ft.committed_plan_paths("t3", engine)["main"])
+        ts = {b.node_id: b for b in plan.ts}
+        assert sorted(ts) == ["TS1a_n", "TS1b_n"]
+        for binding in ts.values():
+            (template,) = binding.templates
+            assert [list(p) for p in template.forming_bonds] == [[1, 2], [3, 5]]
+            assert template.constrained_core == [0, 1, 2, 3, 4, 5]
+        assert ts["TS1a_n"].reactant_node_ids == ["cyclopentadiene", "cyclopropene"]
+        assert ts["TS1b_n"].reactant_node_ids == ["cyclopentadiene", "cyclobutene"]
+        node = next(n for n in plan.graph.nodes if n.id == "TS1b_n")
+        starts[engine] = node.templates[0].components[0].state.coordinates
+    assert starts["gfn2"] != starts["uma"]  # each engine's own promoted relaxed graft
+
+
+@pytest.mark.parametrize("engine", ft.ENGINES)
+def test_tier5_amendments_n14_fifth_node_and_ensemble_sizes(engine: str) -> None:
+    """N-14 is the fifth TS node (reported only); UMA keeps 10 + 10, GFN2 takes 5 + 5 (T16)."""
+    plan = load_run_plan(ft.committed_plan_paths("t5", engine)["main"])
+    assert sorted(b.node_id for b in plan.ts) == sorted(ft.T5_TS_NODES)
+    n14 = next(b for b in plan.ts if b.node_id == "TS_dma_N14")
+    assert [t.template_id for t in n14.templates] == ["N_14"]
+    assert next(n for n in plan.graph.nodes if n.id == "TS_dma_N14").pathway is None
+    sizes = (plan.ensemble_options.n_embed, plan.ensemble_options.n_perturb)
+    assert sizes == {"gfn2": (5, 5), "uma": (10, 10)}[engine]
+
+
+@pytest.mark.parametrize("engine", ft.ENGINES)
+@pytest.mark.parametrize("node_id", ft.T5_TS_NODES)
+def test_the_per_ts_node_entry_binds_and_holds_only_what_the_node_needs(
+    engine: str, node_id: str
+) -> None:
+    """One TS node, its reactants and (for the O-attack TS) the cycle; no selectivity."""
+    whole = load_run_plan(ft.committed_plan_paths("t5", engine)["main"])
+    plan = ft.t5_node_plan(engine, node_id)
+    _check_plan(bind_plan(plan))
+    assert [b.node_id for b in plan.ts] == [node_id]
+    assert plan.selectivity_kind is None
+    assert plan.ensemble_options == whole.ensemble_options
+    assert bool(plan.cycles) == (node_id == ft.T5_PRIMARY_NODE)
+    kept = {n.id for n in plan.graph.nodes}
+    assert {node_id, *plan.ts[0].reactant_node_ids} <= kept
+    if node_id == ft.T5_PRIMARY_NODE:
+        assert {"propanal", "product", "proline_enamine", "nitrosobenzene"} <= kept
+    else:
+        assert kept == {node_id, *plan.ts[0].reactant_node_ids}
+    # the TS template is the whole plan's, byte for byte
+    ours = next(n for n in plan.graph.nodes if n.id == node_id)
+    theirs = next(n for n in whole.graph.nodes if n.id == node_id)
+    assert ours == theirs
+
+
+def test_the_per_node_entry_refuses_a_name_that_is_not_a_ts_node() -> None:
+    """A species node or a typo is refused, naming the TS nodes."""
+    with pytest.raises(ValueError, match="TS_proline_O"):
+        ft.t5_node_plan("gfn2", "proline_enamine")
+    with pytest.raises(ValueError, match="Tier 5 only"):
+        ft.tier_commands("t3", "gfn2", ts_node="TS1a_n")
+
+
+def test_the_atm_to_molar_conversion() -> None:
+    """dG(1 M) = dG(1 atm) + dn R T ln 24.46: -1.894 kcal/mol for dn = -1, none for dn = 0."""
+    assert ft.one_atm_to_one_molar(19.637, -1) == pytest.approx(17.742, abs=2e-3)
+    assert ft.one_atm_to_one_molar(25.0, 0) == 25.0
+    assert ft.one_atm_to_one_molar(0.0, -1) == pytest.approx(
+        -1.8943, abs=2e-4
+    )  # the e2e5 fixtures'
+
+
+# --- The tier table -------------------------------------------------------------------------------
+
+
+def test_every_row_has_an_observer_a_known_op_and_a_unique_id() -> None:
+    """The table is complete: five tiers, unique ids, observers for every target."""
+    cases = ft.tier_table()
+    assert [c.tier for c in cases] == list(ft.TIERS)
+    ids = [a.id for c in cases for a in c.assertions]
+    assert len(ids) == len(set(ids))
+    ops = {"==", "<", "<=", ">", ">=", "window", "approx", "finite", "report"}
+    for case in cases:
+        for row in case.assertions:
+            assert row.id.startswith(f"{case.tier}.")
+            assert row.target in ft.OBSERVERS, row.target
+            assert row.op in ops and row.engine_scope in {"all", "uma"}
+            assert row.kind in {"physics", "wiring"} and row.source and row.unit
+
+
+def test_the_windows_in_the_table_are_the_committed_data_never_converted() -> None:
+    """T2's and T3's UMA windows equal the e2e5 YAML values (already 1 M, T13)."""
+    rows = {a.id: a for c in ft.tier_table() for a in c.assertions}
+    e2e5 = ft.E2E5
+    t2 = yaml.safe_load((e2e5 / "t2_cp_cyclopropene.yaml").read_text())
+    assert list(rows["t2.dG_r_gas_window"].bound) == t2["window_dG_r_1M_kcal_mol"] == [-42.0, -20.0]
+    a = yaml.safe_load((e2e5 / "t3_ts1a_n_unmapped.yaml").read_text())
+    b = yaml.safe_load((e2e5 / "t3_ts1b_n_mapped.yaml").read_text())
+    assert (
+        list(rows["t3.TS1a_n_dG_dagger_window"].bound)
+        == a["barrier"]["window_dG_dagger_1M_kcal_mol"]
+    )
+    assert (
+        list(rows["t3.TS1b_n_dG_dagger_window"].bound)
+        == b["barrier"]["window_dG_dagger_1M_kcal_mol"]
+    )
+    for row in (rows["t2.dG_r_gas_window"], rows["t3.TS1a_n_dG_dagger_window"]):
+        assert "no conversion" in row.source and row.engine_scope == "uma"
+
+
+def test_the_proline_pair_is_report_only_and_the_dimethylamine_pair_is_gated_on_uma() -> None:
+    """TJ's Decision 1 = A: no gate on the proline gap, span or per-node outcome (R19 T5)."""
+    rows = {a.id: a for c in ft.tier_table() for a in c.assertions}
+    proline = [r for k, r in rows.items() if k.startswith("t5.proline")]
+    assert len(proline) == 4 and all(r.op == "report" for r in proline)
+    assert rows["t5.N14_outcome_reported"].op == "report"
+    gated = ["t5.dma_O13_ts_gate", "t5.dma_N14p_ts_gate", "t5.dma_gap_negative"]
+    assert all(rows[k].engine_scope == "uma" and rows[k].op != "report" for k in gated)
+    wiring = [r for r in rows.values() if r.id.startswith("t5.wiring")]
+    assert len(wiring) == 5 and all(r.kind == "wiring" for r in wiring)
+    assert rows["t5.proline_gap_reported"].bound == 2.5
+    assert rows["t5.proline_span_reported"].bound == 22.2
+    assert "10.1002/chem.201200497" in rows["t5.proline_span_reported"].source
+    assert "10.1021/ja0464746" in rows["t5.proline_span_reported"].source
+    assert "report" not in {r.op for r in rows.values() if r.kind == "wiring"}
+
+
+def test_the_table_renders() -> None:
+    """The Markdown table the proof prints names every row."""
+    text = ft.render_table()
+    print("\n" + text)
+    assert all(a.id in text for c in ft.tier_table() for a in c.assertions)
+
+
+# --- The golden records ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Tweaks:
+    """What a mutation changes in a golden record (everything defaults to the golden value)."""
+
+    g_shift_kcal: dict[str, float] = field(default_factory=dict)
+    ts_failed: dict[str, str] = field(default_factory=dict)
+    n_members: int = 3
+    weight_error: float = 0.0
+    gba_shift_hartree: float = 0.0
+    lowest_freq_kind: str = "kept"
+    broken_species_audit: bool = False
+    drop_audits: bool = False
+    gas_task_status: str = "cached"
+    sp_task_status: str = "computed"
+    forming_allowed: bool = True
+    selectivity_swap: bool = False
+    prune_fires: bool = True
+    prune_status: str = "pruned"
+    cycle_refused: str | None = None
+    ring_broken_node: str | None = None
+    gas_stage_keys: int = 3
+
+
+def _digest(plan: Any) -> str:
+    return hashlib.sha256(canonical_json(plan.model_dump(mode="json"))).hexdigest()
+
+
+def _species_g(node: Any) -> float:
+    counts = node.templates[0].element_counts
+    return sum(PER_ELEMENT[e] * n for e, n in counts.items())
+
+
+def _levels(plan: Any) -> list[str]:
+    return [*plan.opt_level_ids, *[r.level_id for r in plan.refine_levels]]
+
+
+def _engine(plan: Any, level_id: str) -> EngineIdentity:
+    stage = next(lv for lv in plan.levels if lv.id == level_id).engine_stage
+    return EngineIdentity(name=stage.engine, version="fake-1")
+
+
+def _node_g(plan: Any, node: Any, level: str, tw: Tweaks, binding: Any | None) -> float:
+    shift = tw.g_shift_kcal.get(node.id, 0.0) / KCAL
+    if node.kind == "transition_state":
+        reactants = [
+            _species_g(next(n for n in plan.graph.nodes if n.id == r))
+            + _species_offset(plan, r, level)
+            for r in binding.reactant_node_ids
+        ]
+        return sum(reactants) + BARRIERS[node.id] / KCAL + shift
+    return _species_g(node) + _species_offset(plan, node.id, level) + shift
+
+
+def _species_offset(plan: Any, node_id: str, level: str) -> float:
+    kcal = SPECIES_OFFSET_KCAL.get(node_id, 0.0)
+    if level == ft.SP_LEVEL_ID:
+        kcal += SOLVATED_EXTRA_KCAL.get(node_id, 0.0)
+    return kcal / KCAL
+
+
+def _audit(
+    forming: list[tuple[int, int]], *, intact: bool = True, broken: bool = False
+) -> TopologyAudit:
+    changes: list[Any] = []
+    if not intact or broken:
+        from eta_rxncat.core.run_plan_models import BondChange
+
+        changes = [
+            BondChange(
+                atoms=(0, 1),
+                kind="spectator_broken",
+                distance_start_angstrom=1.5,
+                distance_end_angstrom=2.9,
+            )
+        ]
+    return TopologyAudit(
+        n_bonds_reference=10,
+        n_bonds_end=10 - len(changes),
+        changes=changes,
+        allowed_changes=sorted(forming),
+        fragments_reference=1,
+        fragments_end=1,
+        intact_bool=not changes,
+    )
+
+
+def golden_record(
+    plan: Any, engine: str, label: str, tw: Tweaks = Tweaks(), *, first_run: bool = False
+) -> SchedulerRun:
+    """A valid ``SchedulerRun`` of ``plan`` with fake energies; ``tw`` mutates it."""
+    ts_bindings = {b.node_id: b for b in plan.ts}
+    levels = _levels(plan)
+    results: dict[str, GraphNodeResult] = {}
+    tasks: list[TaskOutcome] = []
+    species_units, conformers, audits, ts_units = [], [], [], []
+    labelled: dict[str, str] = {}
+    pruned_node_ids: list[str] = []
+    rules = list(plan.graph.pathway_pruning_rules)
+    for node in plan.graph.nodes:
+        is_ts = node.kind == "transition_state"
+        failed = tw.ts_failed.get(node.id)
+        status, reason, used = "computed", None, node.templates[0].id
+        if failed:
+            status, reason = "failed", failed
+        if node.pathway and node.priority >= 2 and rules and tw.prune_fires:
+            status, reason = tw.prune_status, "pruned_by:" + rules[0].id
+            pruned_node_ids.append(node.id)
+        g_by_level = {}
+        if status == "computed":
+            g_by_level = {
+                lv: _node_g(plan, node, lv, tw, ts_bindings.get(node.id)) for lv in levels
+            }
+        results[node.id] = GraphNodeResult(
+            node_id=node.id,
+            status=status,  # type: ignore[arg-type]
+            template_id_used=used if status == "computed" else None,
+            fallback=None,
+            g_hartree_by_level=g_by_level,
+            reason_code=reason,
+        )
+        if is_ts and node.pathway and status == "computed":
+            labelled[node.pathway] = node.id
+        if is_ts:
+            _ts_records(
+                plan, engine, node, ts_bindings[node.id], status, reason, tw, audits, ts_units
+            )
+        elif status == "computed":
+            _species_records(
+                plan, engine, node, tw, tasks, species_units, conformers, audits, first_run
+            )
+    selectivity = _selectivity(plan, results, labelled, tw)
+    decisions = _pruning(plan, results, labelled, pruned_node_ids, tw)
+    record = SchedulerRun(
+        schema_version=1,
+        plan_sha256=_digest(plan),
+        eta_version="0.9.0",
+        nodes=dict(sorted(results.items())),
+        tasks=tasks,
+        selectivity=selectivity,
+        pruning=decisions,
+        cycles=_cycles(plan, results, tw),
+        inert_pruning_rule_ids=[],
+        timings={"wall_time_s": 1.5, "phase_a_wall_time_s": 1.0},
+        ts_units=sorted(ts_units, key=lambda u: (u.node_id, u.template_id, u.level_id)),
+        species_units=sorted(
+            species_units, key=lambda u: (u.node_id, u.template_id, u.component_index, u.level_id)
+        ),
+        species_conformers=sorted(
+            conformers, key=lambda c: (c.node_id, c.template_id, c.component_index, c.level_id)
+        ),
+        topology_audits=sorted([] if tw.drop_audits else audits, key=topology_audit_order),
+    )
+    return record
+
+
+def _species_records(plan, engine, node, tw, tasks, units, conformers, audits, first_run) -> None:  # type: ignore[no-untyped-def]
+    opt = plan.opt_level_ids[-1]
+    sp = plan.refine_levels[-1].level_id if plan.refine_levels else None
+    n = tw.n_members
+    base = (
+        _species_g(node)
+        + _species_offset(plan, node.id, opt)
+        + tw.g_shift_kcal.get(node.id, 0.0) / KCAL
+    )
+    gs = [base + 0.0008 * i for i in range(n)]
+    weights = [math.exp(-(g - gs[0]) / KT_HARTREE) for g in gs]
+    total = sum(weights)
+    weights = [w / total for w in weights]
+    weights[-1] += tw.weight_error
+    g_ba = gs[0] - KT_HARTREE * math.log(total) + tw.gba_shift_hartree
+    keys = [f"freq:{node.id}:{i}" for i in range(n)]
+    dispositions = [FrequencyDispositionRecord(frequency_key=k, kind="kept") for k in keys]
+    if tw.lowest_freq_kind != "kept":
+        dispositions[0] = FrequencyDispositionRecord(
+            frequency_key=keys[0],
+            kind=tw.lowest_freq_kind,
+            reason="imaginary_mode",  # type: ignore[arg-type]
+        )
+    units.append(
+        SpeciesUnitRecord(
+            node_id=node.id,
+            template_id="t1",
+            component_index=0,
+            level_id=opt,
+            engine=_engine(plan, opt),
+            optimizers=[OptimizerIdentity(name="geometric", version="fake-1")],
+            frequency_dispositions=dispositions,
+        )
+    )
+    conformers.append(
+        SpeciesConformerRecord(
+            node_id=node.id,
+            template_id="t1",
+            component_index=0,
+            level_id=opt,
+            temperature_k=298.15,
+            ensemble_gibbs_hartree=g_ba,
+            lowest_index=0,
+            members=[
+                ConformerMemberRecord(
+                    member_index=i,
+                    source_ids=[i],
+                    g_hartree=gs[i],
+                    g_rel_kcal_mol=(gs[i] - gs[0]) * KCAL,
+                    degeneracy=1,
+                    boltzmann_weight=weights[i],
+                    frequency_key=keys[i],
+                )
+                for i in range(n)
+            ],
+        )
+    )
+    for i in range(n):
+        broken = tw.broken_species_audit and i == 0
+        audits.append(
+            TopologyAuditRecord(
+                node_id=node.id,
+                template_id="t1",
+                component_index=0,
+                level_id=opt,
+                stage_kind="geometry_opt",
+                member_index=i,
+                check="after_optimize",
+                role="species_member",
+                start_matches_declared_bool=True,
+                audit=_audit([], intact=not broken),
+                disposition="kept",
+            )
+        )
+    for stage in ("conformer_search", "geometry_opt", "frequency"):
+        cached = (not first_run) and tw.gas_task_status == "cached" and sp is not None
+        status = "cached" if cached else "computed"
+        tasks.append(
+            _task(
+                node.id,
+                opt,
+                stage,
+                status,
+                0 if cached else 3,
+                0 if cached else 3,
+                tw.gas_stage_keys,
+            )
+        )
+    if sp is not None:
+        for stage in ("conformer_search", "geometry_opt", "frequency"):
+            tasks.append(_task(node.id, sp, stage, "cached", 0, 0))
+        status = tw.sp_task_status
+        tasks.append(
+            _task(node.id, sp, "single_point", status, 3, 3 if status == "computed" else 0)
+        )
+
+
+def _task(
+    node_id: str, level: str, stage: str, status: str, calls: int, rows: int, n_keys: int = 3
+) -> TaskOutcome:
+    return TaskOutcome(
+        task_id=f"A:1:{level}:{node_id}:t1:0:{stage}",
+        phase="A",
+        node_id=node_id,
+        template_id="t1",
+        level_id=level,
+        stage_kind=stage,
+        status=status,  # type: ignore[arg-type]
+        reason_code=None,
+        stage_keys=[f"{node_id}:{stage}:{i}" for i in range(n_keys)]
+        if calls or status == "cached"
+        else [],
+        engine_calls=calls,
+        rows_created=rows,
+    )
+
+
+def _ts_records(plan, engine, node, binding, status, reason, tw, audits, ts_units) -> None:  # type: ignore[no-untyped-def]
+    level = plan.opt_level_ids[-1]
+    forming = {t.template_id: [tuple(p) for p in t.forming_bonds] for t in binding.templates}
+    ensemble_fail = reason if status == "failed" else None
+    first = binding.templates[0].template_id
+    attempt = FallbackAttempt(
+        template_id=first,
+        rank=1,
+        outcome="chosen" if status == "computed" else "stopped",
+        reason=None if status == "computed" else (reason or "failed"),
+        wall_time_s=1.0,
+    )
+    fallback = FallbackRecord(
+        node_id=node.id,
+        attempts=[attempt],
+        chosen_template_id=first if status == "computed" else None,
+        stop_reason=None if status == "computed" else (reason or "failed"),
+    )
+    members = []
+    if status == "computed":
+        members = [
+            TSEnsembleMember(
+                index=i,
+                source="seed" if i == 0 else f"perturb:{i}",
+                start_sha256="0" * 64,
+                G_hartree=-1.0 + 0.001 * i,
+                degeneracy=1,
+                rmsd_to_seed_angstrom=0.1 * i,
+                face=[1],
+                validation_passed_bool=True,
+                weight=1.0 / 3.0 if i < 2 else 1.0 - 2.0 / 3.0,
+            )
+            for i in range(3)
+        ]
+        # weights sum to 1 within 1e-12 by construction
+    ensemble = TSEnsemble(
+        pathway=node.pathway or node.id,
+        temperature_k=298.15,
+        reactant_key=(("A", 1),),
+        recipe_identity=_engine(plan, level),
+        members=members,
+        G_pathway_hartree=-1.0 if members else None,
+        failed_reason=ensemble_fail,
+    )
+    ts_units.append(
+        TSUnitRecord(
+            node_id=node.id,
+            template_id=first,
+            level_id=level,
+            engine=_engine(plan, level),
+            fallback=fallback,
+            ensemble=ensemble,
+        )
+    )
+    template_id = first
+    for sample in range(3):
+        broken = tw.ring_broken_node == node.id and sample == 0
+        allowed = forming[template_id] if tw.forming_allowed else []
+        audits.append(
+            TopologyAuditRecord(
+                node_id=node.id,
+                template_id=template_id,
+                component_index=None,
+                level_id=level,
+                stage_kind="ts_opt",
+                member_index=sample,
+                check="ts_sample",
+                role="ts_sample",
+                start_matches_declared_bool=None,
+                audit=_audit(allowed, intact=True, broken=broken),
+                disposition="recorded",
+            )
+        )
+
+
+def _selectivity(plan, results, labelled, tw) -> SelectivityResult | None:  # type: ignore[no-untyped-def]
+    if plan.selectivity_kind is None or len(labelled) < 2:
+        return None
+    g = {
+        label: results[node].g_hartree_by_level[ft.energy_level(plan)]
+        for label, node in labelled.items()
+    }
+    major = min(g, key=lambda k: g[k])
+    minor = next(k for k in g if k != major)
+    gap = (g[minor] - g[major]) * KCAL
+    if tw.selectivity_swap:
+        major, minor = minor, major
+    ratio = math.exp(gap / (ft.GAS_CONSTANT_KCAL * ft.TEMPERATURE_K))
+    return SelectivityResult(
+        ddG_dagger_kcal_mol=gap,
+        signed_ddG_dagger_kcal_mol={f"{minor}_vs_{major}": gap},
+        ratio=ratio,
+        selectivity_percent=100.0 * (ratio - 1.0) / (ratio + 1.0),
+        kind=plan.selectivity_kind,
+        major_pathway=major,
+        temperature_k=298.15,
+        per_pathway={
+            k: PathwaySelectivity(G_pathway_hartree=v, n_members=3, n_excluded=0, fraction=0.5)
+            for k, v in g.items()
+        },
+    )
+
+
+def _pruning(plan, results, labelled, pruned_node_ids, tw) -> list[PruningDecision]:  # type: ignore[no-untyped-def]
+    rules = list(plan.graph.pathway_pruning_rules)
+    if not rules or not tw.prune_fires:
+        return []
+    rule = rules[0]
+    a, b = rule.pathways
+    level = ft.energy_level(plan)
+    gap = (
+        abs(
+            results[labelled[a]].g_hartree_by_level[level]
+            - results[labelled[b]].g_hartree_by_level[level]
+        )
+        * KCAL
+    )
+    return [
+        PruningDecision(
+            rule_id=rule.id,
+            pathways=(a, b),
+            ddG_dagger_kcal_mol=gap,
+            signed_ddG_dagger_kcal_mol={f"{b}_vs_{a}": gap},
+            threshold_kcal_mol=rule.threshold_kcal_mol,
+            pruned_node_ids=sorted(pruned_node_ids),
+            reason="gap_above_threshold",
+        )
+    ]
+
+
+def _cycles(plan, results, tw) -> dict[str, EnergeticSpanResult]:  # type: ignore[no-untyped-def]
+    out = {}
+    for cycle in plan.cycles:
+        level = ft.energy_level(plan)
+        ts = results.get("TS_proline_O")
+        if ts is None or ts.status != "computed" or tw.cycle_refused:
+            reason = tw.cycle_refused or f"missing_energy:{cycle.states[-1].node_id}"
+            out[cycle.id] = EnergeticSpanResult(
+                cycle_id=cycle.id,
+                energy_level_id=level,
+                temperature_k=298.15,
+                delta_g_rxn_kcal_mol=-12.0 if tw.cycle_refused else None,
+                g_rel_kcal_mol_by_state={},
+                energetic_span_kcal_mol=None,
+                tdi_node_id=None,
+                tdts_node_id=None,
+                tdts_before_tdi_bool=None,
+                tof_span_per_s=None,
+                tof_sos_per_s=None,
+                x_tof_by_state={},
+                refused_reason=reason,
+                notes_codes=[],
+            )
+            continue
+        span = ft.KCAL_PER_HARTREE * (
+            ts.g_hartree_by_level[level]
+            - results["proline_enamine"].g_hartree_by_level[level]
+            - results["nitrosobenzene"].g_hartree_by_level[level]
+        )
+        out[cycle.id] = EnergeticSpanResult(
+            cycle_id=cycle.id,
+            energy_level_id=level,
+            temperature_k=298.15,
+            delta_g_rxn_kcal_mol=-12.0,
+            g_rel_kcal_mol_by_state={"proline_enamine": 0.0, "TS_proline_O": span},
+            energetic_span_kcal_mol=span,
+            tdi_node_id="proline_enamine",
+            tdts_node_id="TS_proline_O",
+            tdts_before_tdi_bool=False,
+            tof_span_per_s=1.0e-3,
+            tof_sos_per_s=2.0e-3,
+            x_tof_by_state={"proline_enamine": 0.0, "TS_proline_O": 1.0},
+            refused_reason=None,
+            notes_codes=[],
+        )
+    return out
+
+
+def build_evidence(
+    tmp_path: Path,
+    tier: str,
+    engine: str,
+    tweaks: dict[str, Tweaks] | Tweaks | None = None,
+    *,
+    ts_node: str | None = None,
+) -> ft.Evidence:
+    """Write a tier x engine's golden runs under ``tmp_path`` and assemble them (the real path)."""
+    if isinstance(tweaks, Tweaks) or tweaks is None:
+        tweaks = {"*": tweaks or Tweaks()}
+    out = ft.tier_dir(tier, engine, tmp_path)
+    for order, (label, plan) in enumerate(ft.tier_commands(tier, engine, ts_node)):
+        tw = tweaks.get(label, tweaks.get("*", Tweaks()))
+        first = tier == "t2" and label == "gas"
+        record = golden_record(plan, engine, label, tw, first_run=first)
+        ft.write_run(out, label, order, plan, record, 10.0 + order)
+    return ft.assemble(out, tier, engine)
+
+
+# --- Golden runs pass every gated row, on both engines -----------------------------------------
+
+
+@pytest.mark.parametrize("engine", ft.ENGINES)
+@pytest.mark.parametrize("tier", ft.TIERS)
+def test_golden_records_pass_every_gated_row(tmp_path: Path, tier: str, engine: str) -> None:
+    """The unmutated record: no row fails; reported rows carry values; the summary is consistent."""
+    evidence = build_evidence(tmp_path, tier, engine)
+    results = ft.evaluate(ft.case_for(tier), evidence)
+    assert ft.failures(results) == [], [r.as_json() for r in ft.failures(results)]
+    by_id = {r.id: r for r in results}
+    for row in ft.case_for(tier).assertions:
+        if row.op == "report":
+            assert by_id[row.id].status == "reported", by_id[row.id]
+        elif row.engine_scope == "uma" and engine == "gfn2":
+            assert by_id[row.id].status == "reported"
+        else:
+            assert by_id[row.id].status == "pass", by_id[row.id]
+    out = ft.tier_dir(tier, engine, tmp_path)
+    assert (out / "summary" / "summary.json").is_file() and (out / "walls.json").is_file()
+    assert (out / "scheduler_run.json").is_file() and (out / "plan.json").is_file()
+    ft.write_assertions(out, results)
+    assert json.loads((out / "assertions.json").read_text())[0]["id"].startswith(tier)
+
+
+def test_the_t2_directory_holds_both_commands_and_the_primary_is_the_second(tmp_path: Path) -> None:
+    """Gas then main on one store; the top-level files are the gas + SP run's; walls per command."""
+    ev = build_evidence(tmp_path, "t2", "uma")
+    out = ft.tier_dir("t2", "uma", tmp_path)
+    assert [r.label for r in ev.runs] == ["gas", "main"]
+    assert sorted(p.name for p in (out / "runs").iterdir()) == ["gas", "main"]
+    assert (out / "scheduler_run.json").read_bytes() == (
+        out / "runs" / "main" / "scheduler_run.json"
+    ).read_bytes()
+    walls = json.loads((out / "walls.json").read_text())
+    assert [c["label"] for c in walls["commands"]] == ["gas", "main"]
+    assert walls["stall_count"] == 0 and set(walls) >= {"commands", "nodes", "stall_count"}
+
+
+def test_summary_is_byte_deterministic_across_assemblies(tmp_path: Path) -> None:
+    """eta-rxncat summary on the harness's files writes the same bytes twice (R9 through R20)."""
+    build_evidence(tmp_path, "t4", "uma")
+    out = ft.tier_dir("t4", "uma", tmp_path)
+    first = {p.name: p.read_bytes() for p in (out / "summary").iterdir()}
+    ft.assemble(out, "t4", "uma")
+    assert {p.name: p.read_bytes() for p in (out / "summary").iterdir()} == first
+    assert sorted(first) == [
+        "candidates.csv",
+        "cycles.csv",
+        "nodes.csv",
+        "selectivity.csv",
+        "summary.json",
+        "topology.csv",
+    ]
+
+
+# --- One mutated record per row -------------------------------------------------------------------
+
+# row id -> (the tweaks that break it, the command label it applies to or "*")
+BREAKS: dict[str, Tweaks] = {
+    "t1.conformers": Tweaks(n_members=1),
+    "t1.lowest_has_no_imaginary_mode": Tweaks(lowest_freq_kind="dropped"),
+    "t1.weights_sum_to_one": Tweaks(weight_error=1e-6),
+    "t1.boltzmann_g_not_above_lowest": Tweaks(gba_shift_hartree=1e-3),
+    "t1.kept_members_topology_intact": Tweaks(broken_species_audit=True),
+    "t2.dG_r_gas_present": Tweaks(ts_failed={"P1a_n": "optimization_failed"}),
+    "t2.dG_r_gas_window": Tweaks(g_shift_kcal={"P1a_n": +25.0}),
+    "t2.second_run_gas_tasks_cached": Tweaks(gas_task_status="computed"),
+    "t2.second_run_sp_tasks_computed": Tweaks(sp_task_status="cached"),
+    "t3.ts_gates_pass": Tweaks(ts_failed={"TS1a_n": "ts_search_failed:no_reaction_mode"}),
+    "t3.TS1a_n_dG_dagger_window": Tweaks(g_shift_kcal={"TS1a_n": +20.0}),
+    "t3.TS1b_n_dG_dagger_window": Tweaks(g_shift_kcal={"TS1b_n": -20.0}),
+    "t3.ts_topology_records_allowed_forming": Tweaks(forming_allowed=False),
+    "t4.ts_gates_pass": Tweaks(ts_failed={"TS1a_x": "ts_search_failed:no_reaction_mode"}),
+    "t4.major_is_endo": Tweaks(selectivity_swap=True),
+    "t4.ddG_dagger_above_half": Tweaks(g_shift_kcal={"TS1a_x": -1.6}),
+    "t4.pruning_consistent": Tweaks(prune_status="computed"),
+    "t4.ts_topology_records_allowed_forming": Tweaks(forming_allowed=False),
+    "t5.dma_O13_ts_gate": Tweaks(ts_failed={"TS_dma_O": "ts_validation_failed"}),
+    "t5.dma_N14p_ts_gate": Tweaks(ts_failed={"TS_dma_N": "ts_validation_failed"}),
+    "t5.dma_gap_negative": Tweaks(g_shift_kcal={"TS_dma_N": +10.0}),
+    "t5.spectator_rings_intact": Tweaks(ring_broken_node="TS_dma_O"),
+}
+"""Rows broken by a tweak of the record the builder writes. The other rows are broken below:
+wiring rows by a wrong cycle value, summary rows by a bad summary file, report rows by a change."""
+
+REPORT_CHANGES: dict[str, Tweaks] = {
+    "t2.dG_r_solvated_reported": Tweaks(g_shift_kcal={"P1a_n": +3.0}),
+    "t2.second_run_gas_cache_hits_reported": Tweaks(gas_stage_keys=5),
+    "t4.pruning_fired_reported": Tweaks(prune_fires=False),
+    "t5.dma_gap_literature": Tweaks(g_shift_kcal={"TS_dma_N": +2.0}),
+    "t5.proline_gap_reported": Tweaks(g_shift_kcal={"TS_proline_N": +1.0}),
+    "t5.proline_span_reported": Tweaks(g_shift_kcal={"TS_proline_O": +1.0}),
+    "t5.proline_O_outcome_reported": Tweaks(
+        ts_failed={"TS_proline_O": "ts_search_failed:no_reaction_mode"}
+    ),
+    "t5.proline_N_outcome_reported": Tweaks(ts_failed={"TS_proline_N": "ts_validation_failed"}),
+    "t5.N14_outcome_reported": Tweaks(ts_failed={"TS_dma_N14": "ts_validation_failed"}),
+}
+WIRING_BREAKS: dict[str, tuple[str, Any]] = {
+    "t5.wiring_tdi_is_enamine": ("tdi_node_id", "TS_proline_N"),
+    "t5.wiring_tdts_is_O_Anti_10": ("tdts_node_id", "TS_proline_N"),
+    "t5.wiring_tof_span_positive": ("tof_span_per_s", -1.0),
+    "t5.wiring_tof_sos_positive": ("tof_sos_per_s", 0.0),
+    "t5.wiring_dG_rxn_finite": ("delta_g_rxn_kcal_mol", None),
+}
+
+
+def _tweaks_for(row_id: str, tw: Tweaks) -> dict[str, Tweaks]:
+    """The commands a tweak applies to: T4's pruning only the pruned command, T2/T4 both."""
+    tier = row_id.split(".")[0]
+    if row_id == "t4.pruning_consistent" or row_id == "t4.pruning_fired_reported":
+        return {"pruned": tw}
+    if tier in ("t2", "t4"):
+        return {"main": tw, "gas": tw, "unmapped": tw, "pruned": tw}
+    return {"*": tw}
+
+
+def test_every_row_has_a_mutation() -> None:
+    """The proof covers the whole table: no row is untested."""
+    rows = {a.id for c in ft.tier_table() for a in c.assertions}
+    summary_rows = {f"{t}.summary_written" for t in ft.TIERS}
+    covered = set(BREAKS) | set(REPORT_CHANGES) | set(WIRING_BREAKS) | summary_rows
+    assert rows == covered, (rows - covered, covered - rows)
+
+
+def _gated_rows() -> list[tuple[str, str, str]]:
+    out = []
+    for case in ft.tier_table():
+        for row in case.assertions:
+            if row.id in BREAKS:
+                engines = ft.ENGINES if row.engine_scope == "all" else ("uma",)
+                out += [(case.tier, row.id, engine) for engine in engines]
+    return out
+
+
+@pytest.mark.parametrize(("tier", "row_id", "engine"), _gated_rows())
+def test_each_gated_row_fails_on_one_mutated_record(
+    tmp_path: Path, tier: str, row_id: str, engine: str
+) -> None:
+    """The golden record passes the row; the mutated one fails that row (R21)."""
+    case = ft.case_for(tier)
+    golden = {r.id: r for r in ft.evaluate(case, build_evidence(tmp_path / "good", tier, engine))}
+    assert golden[row_id].status == "pass"
+    mutated = build_evidence(tmp_path / "bad", tier, engine, _tweaks_for(row_id, BREAKS[row_id]))
+    results = {r.id: r for r in ft.evaluate(case, mutated)}
+    assert results[row_id].status == "fail", results[row_id]
+    print(
+        f"| {row_id} | {engine} | {results[row_id].value!r} vs {results[row_id].bound!r} | "
+        f"{results[row_id].note} |"
+    )
+
+
+@pytest.mark.parametrize(
+    "row_id", ["t2.dG_r_gas_window", "t3.TS1a_n_dG_dagger_window", "t5.dma_gap_negative"]
+)
+def test_a_uma_window_miss_on_gfn2_is_reported_never_a_failure(tmp_path: Path, row_id: str) -> None:
+    """ADR-0047: the mutated GFN2 record misses the window and the row is reported, not failed."""
+    tier = row_id.split(".")[0]
+    mutated = build_evidence(tmp_path, tier, "gfn2", _tweaks_for(row_id, BREAKS[row_id]))
+    result = {r.id: r for r in ft.evaluate(ft.case_for(tier), mutated)}[row_id]
+    assert result.status == "reported" and "outside" in result.note
+    # only the mutated row's window moved, and it is reported: no row of the tier fails
+    assert ft.failures(ft.evaluate(ft.case_for(tier), mutated)) == []
+
+
+@pytest.mark.parametrize("tier", ft.TIERS)
+def test_summary_row_fails_on_a_wrong_run_list_or_a_wrong_csv_header(
+    tmp_path: Path, tier: str
+) -> None:
+    """The summary row compares summary.json's runs and each CSV header with the tier's (R20)."""
+    row_id = f"{tier}.summary_written"
+    ev = build_evidence(tmp_path / "a", tier, "uma")
+    assert {r.id: r for r in ft.evaluate(ft.case_for(tier), ev)}[row_id].status == "pass"
+    ev.summary["runs"] = (
+        ev.summary["runs"][1:] if len(ev.summary["runs"]) > 1 else [{"plan_sha256": "0"}]
+    )
+    assert {r.id: r for r in ft.evaluate(ft.case_for(tier), ev)}[row_id].status == "fail"
+    ev2 = build_evidence(tmp_path / "b", tier, "uma")
+    assert ev2.summary_dir is not None
+    (ev2.summary_dir / "nodes.csv").write_text("wrong,header\n", encoding="utf-8")
+    assert {r.id: r for r in ft.evaluate(ft.case_for(tier), ev2)}[row_id].status == "fail"
+
+
+@pytest.mark.parametrize("row_id", sorted(WIRING_BREAKS))
+def test_each_wiring_row_fails_on_one_mutated_cycle_value(tmp_path: Path, row_id: str) -> None:
+    """The five Tier 5 wiring rows are checks: a wrong cycle value in the summary fails its row."""
+    column, wrong = WIRING_BREAKS[row_id]
+    ev = build_evidence(tmp_path, "t5", "uma")
+    assert {r.id: r for r in ft.evaluate(ft.case_for("t5"), ev)}[row_id].status == "pass"
+    for entry in ev.summary["runs"]:
+        for row in entry["cycles"]:
+            row[column] = wrong
+    assert {r.id: r for r in ft.evaluate(ft.case_for("t5"), ev)}[row_id].status == "fail"
+
+
+@pytest.mark.parametrize("row_id", sorted(REPORT_CHANGES))
+@pytest.mark.parametrize("engine", ft.ENGINES)
+def test_a_report_row_changes_its_value_and_never_gates(
+    tmp_path: Path, row_id: str, engine: str
+) -> None:
+    """R21 for a report-only row: the mutated record changes the reported value; nothing fails."""
+    tier = row_id.split(".")[0]
+    case = ft.case_for(tier)
+    good = {r.id: r for r in ft.evaluate(case, build_evidence(tmp_path / "g", tier, engine))}
+    bad_ev = build_evidence(
+        tmp_path / "b", tier, engine, _tweaks_for(row_id, REPORT_CHANGES[row_id])
+    )
+    bad = {r.id: r for r in ft.evaluate(case, bad_ev)}
+    assert good[row_id].status == "reported"
+    assert bad[row_id].status in {"reported", "not_computable"}
+    assert (bad[row_id].value, bad[row_id].status) != (good[row_id].value, good[row_id].status)
+    assert [r.id for r in bad.values() if r.status == "fail"] == []
+
+
+# --- Tier 5: report-only rows, wiring rows and the per-node entry ------------------------------
+
+
+def _t5(tmp_path: Path, engine: str, tw: Tweaks = Tweaks()) -> dict[str, ft.RowResult]:
+    return {
+        r.id: r for r in ft.evaluate(ft.case_for("t5"), build_evidence(tmp_path, "t5", engine, tw))
+    }
+
+
+@pytest.mark.parametrize("engine", ft.ENGINES)
+def test_a_mutated_record_changes_a_report_only_value_and_never_gates_it(
+    tmp_path: Path, engine: str
+) -> None:
+    """Swapped O/N TS energies flip the proline gap's sign in the reported row; nothing fails."""
+    good = _t5(tmp_path / "g", engine)
+    swapped = _t5(
+        tmp_path / "s", engine, Tweaks(g_shift_kcal={"TS_proline_O": +5.0, "TS_proline_N": -5.0})
+    )
+    assert good["t5.proline_gap_reported"].value == pytest.approx(2.5, abs=1e-6)
+    assert swapped["t5.proline_gap_reported"].value == pytest.approx(-7.5, abs=1e-6)
+    assert swapped["t5.proline_span_reported"].value == pytest.approx(
+        good["t5.proline_span_reported"].value + 5.0, abs=1e-6
+    )
+    for results in (good, swapped):
+        for row_id in ("t5.proline_gap_reported", "t5.proline_span_reported"):
+            assert results[row_id].status == "reported"
+        assert not [r for r in results.values() if r.status == "fail"]
+
+
+@pytest.mark.parametrize("engine", ft.ENGINES)
+def test_a_missing_o_attack_ts_is_reported_and_the_wiring_rows_are_not_computable(
+    tmp_path: Path, engine: str
+) -> None:
+    """No O-attack saddle (T14): outcome reported, cycle rows not computable, nothing fails."""
+    results = _t5(
+        tmp_path, engine, Tweaks(ts_failed={"TS_proline_O": "ts_search_failed:no_reaction_mode"})
+    )
+    assert results["t5.proline_O_outcome_reported"].status == "reported"
+    assert "no_reaction_mode" in results["t5.proline_O_outcome_reported"].value
+    assert results["t5.proline_gap_reported"].status == "not_computable"
+    wiring = [r for r in results.values() if r.id.startswith("t5.wiring")]
+    assert len(wiring) == 5
+    assert {r.status for r in wiring} == {"not_computable"}
+    assert all("no O-attack TS converged" in r.note for r in wiring)
+    assert not [r for r in results.values() if r.status == "fail"]
+
+
+def test_a_gfn2_not_exergonic_refusal_is_reported_not_failed(tmp_path: Path) -> None:
+    """M-1: on GFN2 a refused cycle leaves the TOF rows not computable; on UMA they fail."""
+    gfn2 = _t5(tmp_path / "g", "gfn2", Tweaks(cycle_refused="not_exergonic"))
+    assert gfn2["t5.wiring_tof_span_positive"].status == "not_computable"
+    assert "not_exergonic" in gfn2["t5.wiring_tof_span_positive"].note
+    assert gfn2["t5.wiring_dG_rxn_finite"].status == "pass"
+    assert not [r for r in gfn2.values() if r.status == "fail"]
+    uma = _t5(tmp_path / "u", "uma", Tweaks(cycle_refused="not_exergonic"))
+    assert uma["t5.wiring_tof_span_positive"].status == "fail"
+
+
+def test_a_wiring_row_fails_on_a_wrong_value_when_the_cycle_exists(tmp_path: Path) -> None:
+    """Wiring rows are checks too: a TDTS on the N node fails the TDTS row."""
+    ev = build_evidence(tmp_path, "t5", "uma")
+    cycle_id = ft.CYCLE_ID
+    for entry in ev.summary["runs"]:
+        for row in entry["cycles"]:
+            if row["cycle_id"] == cycle_id:
+                row["tdts_node_id"] = "TS_proline_N"
+                row["tof_span_per_s"] = -1.0
+    results = {r.id: r for r in ft.evaluate(ft.case_for("t5"), ev)}
+    assert results["t5.wiring_tdts_is_O_Anti_10"].status == "fail"
+    assert results["t5.wiring_tof_span_positive"].status == "fail"
+    assert results["t5.wiring_tdi_is_enamine"].status == "pass"
+
+
+def test_n14_is_reported_only(tmp_path: Path) -> None:
+    """N-14 above O-13 by 30 kcal/mol or failing outright never fails a row (TJ's early row C)."""
+    tweaks = (
+        Tweaks(g_shift_kcal={"TS_dma_N14": +40.0}),
+        Tweaks(ts_failed={"TS_dma_N14": "ts_validation_failed"}),
+    )
+    for index, tw in enumerate(tweaks):
+        results = _t5(tmp_path / f"n14-{index}", "uma", tw)
+        assert results["t5.N14_outcome_reported"].status == "reported"
+        assert not [r for r in results.values() if r.status == "fail"]
+
+
+def test_t5_node_mode_assembles_the_evidence_of_five_per_node_commands(tmp_path: Path) -> None:
+    """GFN2 one TS node per command: five run directories, one summary, every row evaluated."""
+    out = ft.tier_dir("t5", "gfn2", tmp_path)
+    for order, node_id in enumerate(ft.T5_TS_NODES):
+        plan = ft.t5_node_plan("gfn2", node_id)
+        record = golden_record(plan, "gfn2", node_id)
+        ft.write_run(out, node_id, order, plan, record, 100.0 + order)
+        evidence = ft.assemble(out, "t5", "gfn2")
+        assert [r.label for r in evidence.runs] == list(ft.T5_TS_NODES[: order + 1])
+    results = {r.id: r for r in ft.evaluate(ft.case_for("t5"), evidence)}
+    assert not [r for r in results.values() if r.status == "fail"], [
+        r.as_json() for r in results.values() if r.status == "fail"
+    ]
+    assert results["t5.proline_gap_reported"].value == pytest.approx(
+        2.5, abs=1e-6
+    )  # from node energies
+    assert results["t5.wiring_tdts_is_O_Anti_10"].status == "pass"
+    assert results["t5.dma_gap_literature"].status == "reported"
+    walls = json.loads((out / "walls.json").read_text())
+    assert walls["nodes"]["TS_proline_N"] == {"wall_time_s": 101.0, "basis": "per_node_command"}
+    assert (out / "scheduler_run.json").read_bytes() == (
+        out / "runs" / "TS_proline_O" / "scheduler_run.json"
+    ).read_bytes()
+
+
+def test_t5_partial_node_evidence_reports_the_absent_nodes(tmp_path: Path) -> None:
+    """With only the dimethylamine O node run, a row that needs the N node fails."""
+    out = ft.tier_dir("t5", "uma", tmp_path)
+    plan = ft.t5_node_plan("uma", "TS_dma_O")
+    ft.write_run(out, "TS_dma_O", 0, plan, golden_record(plan, "uma", "TS_dma_O"), 5.0)
+    results = {r.id: r for r in ft.evaluate(ft.case_for("t5"), ft.assemble(out, "t5", "uma"))}
+    assert (
+        results["t5.dma_gap_negative"].status == "fail"
+        and "not computable" in results["t5.dma_gap_negative"].note
+    )
+    assert results["t5.proline_O_outcome_reported"].value == "not_run"
+    assert results["t5.wiring_tdi_is_enamine"].status == "not_computable"
+
+
+# --- One physics mutation per tier -------------------------------------------------------------
+
+PHYSICS = {
+    "t1": (Tweaks(weight_error=0.01), "t1.weights_sum_to_one"),
+    "t2": (Tweaks(g_shift_kcal={"P1a_n": +30.0}), "t2.dG_r_gas_window"),
+    "t3": (Tweaks(g_shift_kcal={"TS1b_n": +15.0}), "t3.TS1b_n_dG_dagger_window"),
+    "t4": (Tweaks(g_shift_kcal={"TS1a_n": +5.0, "TS1b_n": +5.0}), "t4.major_is_endo"),
+    "t5": (Tweaks(g_shift_kcal={"TS_dma_O": -10.0}), "t5.dma_gap_negative"),
+}
+
+
+@pytest.mark.parametrize("tier", ft.TIERS)
+def test_one_physics_mutation_per_tier_fails_its_row(tmp_path: Path, tier: str) -> None:
+    """A bad weight, a wrong-sign gap, a shifted barrier: the tier's physics row fails on UMA."""
+    tw, row_id = PHYSICS[tier]
+    tweaks = _tweaks_for(row_id, tw)
+    if tier == "t4":  # the exo pathway becomes the lower one: swapped TS energies flip the major
+        tweaks = {"unmapped": Tweaks(g_shift_kcal={"TS1a_n": +5.0}), "pruned": Tweaks()}
+    results = {
+        r.id: r
+        for r in ft.evaluate(ft.case_for(tier), build_evidence(tmp_path, tier, "uma", tweaks))
+    }
+    assert results[row_id].status == "fail", results[row_id]
+
+
+# --- The path on a real run_plan with a fake force-field engine --------------------------------
+
+
+def _uff_plan(plan: Any, n_embed: int) -> Any:
+    """``plan`` with every level on the rdkit_ff UFF engine and small conformer pools."""
+    from eta_rxncat.core import StageConfig
+
+    levels = [
+        lv.model_copy(
+            update={
+                "engine_stage": StageConfig(kind="geometry_opt", engine="rdkit_ff", method="uff"),
+                "engine_runtime": {},
+            }
+        )
+        for lv in plan.levels
+    ]
+    species = [
+        b.model_copy(update={"conformer_options": {**b.conformer_options, "n_embed": n_embed}})
+        for b in plan.species
+    ]
+    return plan.model_copy(update={"levels": levels, "species": species})
+
+
+@pytest.fixture
+def v090_state(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The harness's state directory outside the repository, and an idle host."""
+    state = tmp_path / "state"
+    monkeypatch.setenv("ETA_RXNCAT_V090_STATE", str(state))
+    monkeypatch.setattr("os.getloadavg", lambda: (0.0, 0.0, 0.0))
+    return state
+
+
+def _uff_factory(stage: Any) -> Any:
+    from eta_rxncat.engines import RDKitFFEngine
+
+    return RDKitFFEngine
+
+
+def test_tier1_runs_end_to_end_on_a_real_scheduler_record(tmp_path: Path, v090_state: Path) -> None:
+    """run_tier on the Tier 1 plan with UFF: a real record with conformers and audits; rows pass."""
+    plan = _uff_plan(load_run_plan(ft.committed_plan_paths("t1", "uma")["main"]), 8)
+    plan = plan.model_copy(update={"opt_level_ids": [plan.levels[0].id]})
+    evidence = ft.run_tier(
+        "t1",
+        "uma",
+        out=ft.tier_dir("t1", "uma", tmp_path / "out"),
+        engine_factory=_uff_factory,
+        commands=[("main", plan)],
+    )
+    results = {r.id: r for r in ft.evaluate(ft.case_for("t1"), evidence)}
+    for row_id in (
+        "t1.conformers",
+        "t1.lowest_has_no_imaginary_mode",
+        "t1.weights_sum_to_one",
+        "t1.boltzmann_g_not_above_lowest",
+        "t1.kept_members_topology_intact",
+        "t1.summary_written",
+    ):
+        assert results[row_id].status == "pass", results[row_id]
+    walls = json.loads((ft.tier_dir("t1", "uma", tmp_path / "out") / "walls.json").read_text())
+    assert walls["commands"][0]["wall_time_s"] > 0 and walls["stall_count"] == 0
+
+
+def test_tier2_second_run_hits_the_cache_on_a_real_scheduler_record(
+    tmp_path: Path, v090_state: Path
+) -> None:
+    """Gas plan then gas + SP plan on one store with UFF: the cache rows pass; ΔG_r are derived."""
+    paths = ft.committed_plan_paths("t2", "uma")
+    commands = []
+    for label, path in paths.items():
+        plan = _uff_plan(load_run_plan(path), 4)
+        if label == "main":  # the SP level is a second UFF level here (the real one needs xtb)
+            from eta_rxncat.core import StageConfig
+
+            sp = plan.levels[1].model_copy(
+                update={
+                    "engine_stage": StageConfig(
+                        kind="single_point", engine="rdkit_ff", method="mmff94"
+                    )
+                }
+            )
+            plan = plan.model_copy(update={"levels": [plan.levels[0], sp]})
+        commands.append((label, plan))
+    evidence = ft.run_tier(
+        "t2",
+        "uma",
+        out=ft.tier_dir("t2", "uma", tmp_path / "out"),
+        engine_factory=_uff_factory,
+        commands=commands,
+    )
+    results = {r.id: r for r in ft.evaluate(ft.case_for("t2"), evidence)}
+    assert results["t2.second_run_gas_tasks_cached"].status == "pass", results[
+        "t2.second_run_gas_tasks_cached"
+    ]
+    assert results["t2.second_run_sp_tasks_computed"].status == "pass", results[
+        "t2.second_run_sp_tasks_computed"
+    ]
+    assert results["t2.dG_r_gas_present"].status == "pass"
+    assert results["t2.dG_r_solvated_reported"].status == "reported"
+    assert results["t2.second_run_gas_cache_hits_reported"].value
+    assert results["t2.summary_written"].status == "pass"
+
+
+def test_the_e2e_module_collects_a_test_per_tier_and_engine() -> None:
+    """test_e2e9_five_tier.py is collected (not run): tier x engine ids and the markers."""
+    import subprocess
+
+    out = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "--collect-only",
+            "-q",
+            "-m",
+            "e2e",
+            str(Path(__file__).parents[1] / "e2e" / "test_e2e9_five_tier.py"),
+            "-p",
+            "no:cacheprovider",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=Path(__file__).parents[2],
+    )
+    print(out.stdout[-3000:])
+    assert out.returncode == 0, out.stderr[-2000:]
+    ids = [line for line in out.stdout.splitlines() if "::" in line]
+    for tier in ft.TIERS:
+        for engine in ft.ENGINES:
+            assert any(f"{tier}.{engine}" in line for line in ids), (tier, engine)
+    assert any("TS_proline_O" in line for line in ids)

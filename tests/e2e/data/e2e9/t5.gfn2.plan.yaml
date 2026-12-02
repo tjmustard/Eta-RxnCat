@@ -470,6 +470,58 @@ graph:
     stages: null
     pruning_rules: []
     pathway: null
+  - id: TS_dma_N14
+    label: TS_dma_N14
+    kind: transition_state
+    priority: 1
+    templates:
+    - id: N_14
+      rank: 1
+      components:
+      - state:
+          symbols: [N, C, C, C, N, O, C, C, C, C, C, C, C, C, H, H, H, H, H, H, H, H, H, H, H, H, H, H,
+            H, H]
+          coordinates:
+          - [2.939514, 0.068177, -0.141953]
+          - [1.928572, 0.890627, 0.054578]
+          - [0.80359, 0.684858, 0.934985]
+          - [0.060558, 1.933842, 1.36062]
+          - [0.184092, -0.334797, -0.345407]
+          - [0.689356, -1.528208, -0.120296]
+          - [3.749654, 0.180217, -1.353744]
+          - [3.324006, -1.044354, 0.731874]
+          - [-4.051592, -0.098826, -0.198675]
+          - [-3.30542, 0.929191, -0.782476]
+          - [-1.913766, 0.860702, -0.81456]
+          - [-1.248327, -0.230514, -0.236458]
+          - [-1.995485, -1.275511, 0.327056]
+          - [-3.386579, -1.200703, 0.347738]
+          - [1.877184, 1.736167, -0.625286]
+          - [-0.928108, 1.681363, 1.751932]
+          - [0.613983, 2.459079, 2.151282]
+          - [-0.078823, 2.63429, 0.530076]
+          - [4.813841, 0.151965, -1.096454]
+          - [3.517657, -0.658391, -2.018889]
+          - [3.527219, 1.115512, -1.870676]
+          - [3.2958, -1.974801, 0.163518]
+          - [4.341567, -0.859428, 1.103636]
+          - [2.627397, -1.141797, 1.55744]
+          - [0.912979, -0.050535, 1.728698]
+          - [-5.137278, -0.051666, -0.190399]
+          - [-3.810324, 1.780102, -1.233993]
+          - [-1.333309, 1.636662, -1.306473]
+          - [-1.452382, -2.1291, 0.715818]
+          - [-3.95875, -2.014589, 0.78804]
+          charge: 0
+          spin_multiplicity: 1
+          active_atom_indices: []
+          metadata: {}
+        count: 1
+        label: null
+      mapping: null
+    stages: null
+    pruning_rules: []
+    pathway: null
   edges: []
   default_stages: []
   thermo: {entropy_model: grimme_qrrho, temperature_k: 298.15, pressure_atm: 1.0, standard_state_mol_l: 1.0,
@@ -584,7 +636,18 @@ ts:
     spectator_rings:
     - [8, 9, 10, 11, 12, 13]
   reactant_node_ids: [dimethylamine_enamine, nitrosobenzene]
-ensemble_options: {n_embed: 10, n_perturb: 10, perturb_sigma_angstrom: 0.3, pre_dedup_rmsd_angstrom: 0.125,
+- node_id: TS_dma_N14
+  templates:
+  - template_id: N_14
+    forming_bonds:
+    - [2, 4]
+    constrained_core: [0, 1, 2, 4, 5]
+    expected_face: null
+    orientation_centers: []
+    spectator_rings:
+    - [8, 9, 10, 11, 12, 13]
+  reactant_node_ids: [dimethylamine_enamine, nitrosobenzene]
+ensemble_options: {n_embed: 5, n_perturb: 5, perturb_sigma_angstrom: 0.3, pre_dedup_rmsd_angstrom: 0.125,
   random_seed: 42, max_research: 10, rmsd_dedup_angstrom: 0.125, flag_dG_kcal_mol: 0.05, energy_window_kcal_mol: 3.0,
   max_automorphisms: 100000}
 ts_fallback_bool: true
