@@ -10,7 +10,7 @@ intent: "Make the full default suite pass in both uv.lock numpy forks (extras nu
 depends_on: [OPR.0.9.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: ["tests/unit/**", spec/compiled/architecture.yml]
@@ -152,12 +152,12 @@ Residual:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; reproduce the 8 failures (6 in extras, 2 in no extras) at the start sha.
-- [ ] Helper and its tests (requirement 1).
-- [ ] Generate each snapshot in the fork where its pin holds, check its sha256 against the pin, commit it,
+- [x] Index; reproduce the 8 failures (6 in extras, 2 in no extras) at the start sha.
+- [x] Helper and its tests (requirement 1).
+- [x] Generate each snapshot in the fork where its pin holds, check its sha256 against the pin, commit it,
   and switch the 5 tests to it (requirements 2, 3, 6).
-- [ ] Geometric assert (requirement 4).
-- [ ] Both-fork runs of the 8 tests and the full suite; required checks; commit; run the updater once (requirement 5).
+- [x] Geometric assert (requirement 4).
+- [x] Both-fork runs of the 8 tests and the full suite; required checks; commit; run the updater once (requirement 5).
 
 ## 4. The Negative Space (Constraints)
 
