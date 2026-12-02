@@ -2,7 +2,7 @@
 id: OPR.0.9.0.8
 slice: 08-pair-forming-window
 mission: release-0.9.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-01 against scaffold (hyper_scope slice create)"
 created: "2026-12-01"
@@ -10,7 +10,7 @@ intent: "Make the TS validator's forming-distance identity check use a measured 
 depends_on: [OPR.0.9.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_thermo
 parent: null
 hacf_touches: [src/eta_rxncat/core/ts_models.py, src/eta_rxncat/thermo/ts.py, src/eta_rxncat/review/export.py, "tests/unit/**", spec/compiled/architecture.yml]

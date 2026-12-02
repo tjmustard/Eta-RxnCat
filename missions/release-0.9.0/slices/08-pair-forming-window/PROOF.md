@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: full pytest 4078 passed 4 skipped; ruff, format oracle, mypy, publish_scrub exit 0; C-N/C-O values pending TJ confirmation
+- proof/02-qa.md - qa PASS: audit PASS 782b326..ebed62f: full suite 4078 passed 4 skipped (host job exit 0); invariance scan all non-Tier-5 bonds C-C; C-N/C-O pending TJ confirmation
 
 ## Residue / caveats
 

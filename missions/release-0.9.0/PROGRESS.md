@@ -20,5 +20,5 @@
 | OPR.0.9.0.5 | 05-five-tier-harness | compiled | OPR.0.9.0.2, OPR.0.9.0.3, OPR.0.9.0.4, OPR.0.9.0.8 | 2026-12-01T20:26:56+00:00 compiled |
 | OPR.0.9.0.6 | 06-five-tier-e2e-phase3 | compiled | OPR.0.9.0.4, OPR.0.9.0.5 | 2026-12-01T20:26:56+00:00 compiled |
 | OPR.0.9.0.7 | 07-verdict | compiled | OPR.0.9.0.6 | 2026-12-01T20:26:56+00:00 compiled |
-| OPR.0.9.0.8 | 08-pair-forming-window | executed | OPR.0.9.0.1 | 2026-12-02T01:22:54+00:00 executed |
+| OPR.0.9.0.8 | 08-pair-forming-window | audited | OPR.0.9.0.1 | 2026-12-02T01:42:32+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->
