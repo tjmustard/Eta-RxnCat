@@ -2,7 +2,7 @@
 id: OPR.0.9.0.10
 slice: 10-t4-relaxed-exo-start
 mission: release-0.9.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-02 against scaffold (hyper_scope slice create)"
 created: "2026-12-02"
@@ -10,7 +10,7 @@ intent: "Make the five-tier harness run Tier 4's pruned plan with TS1b_x startin
 depends_on: [OPR.0.9.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: [tests/e2e/five_tier.py, "tests/unit/**", tests/e2e/data/e2e9/SOURCES.md, spec/compiled/architecture.yml]

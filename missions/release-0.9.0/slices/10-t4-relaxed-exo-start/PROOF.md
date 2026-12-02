@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-qa.md - qa PASS: c30047c..23a0ac0: pruned TS1b_x built from grafted_exo_start state (identity seam), rows digest-equal to 9aebfb2, full suite only the 6 known numpy-fork failures
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
