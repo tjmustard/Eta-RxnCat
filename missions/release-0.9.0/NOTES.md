@@ -17,6 +17,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-01 [field-note] (agent:hyper-execute, slice OPR.0.9.0.1) topology_changed:<kind> is not in scheduler.SPECIES_REASONS, so _classify reads it as a host fault: a species node whose every conformer changed topology stops (stopped:topology_changed:<kind>) instead of falling through to the next template. Adding the four codes to the table (template fault) would fall through; the mission names no class, so it was left to the lead. anchors: none
 - 2026-12-01 [field-note] (agent:hyper-execute, slice OPR.0.9.0.3) SchedulerRun.selectivity.signed_ddG_dagger_kcal_mol is a mapping, so selectivity.csv writes it as sorted key=value pairs joined by semicolons; the ledger file is on five nodes so every updater run dirties scaffold, store, hw_probe and core. anchors: none
 - 2026-12-02 [field-note] (agent:hyper-execute, slice OPR.0.9.0.4) The mode table maps the lowest conformer to its frequency row by kept-row order (no frequency key is recorded per member); it falls back to the first kept row and says so when counts differ. Adding a frequency_key to ConformerMemberRecord would make it exact. anchors: none
+- 2026-12-02 [field-note] (agent:hyper-execute, slice OPR.0.9.0.8) Slice 08: an existing thermo test used a C-N forming bond to exercise the GLOBAL window; C-N now takes the table, so it moved to an H-N bond. The ensure-node merge appended src/eta_rxncat/thermo/ts.py to eta_rxncat_thermo files though the thermo glob already covers it. anchors: none
 
 ## Lore capture
 
