@@ -10,7 +10,7 @@ intent: "Make the TS validator's forming-distance identity check use a measured 
 depends_on: [OPR.0.9.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_thermo
 parent: null
 hacf_touches: [src/eta_rxncat/core/ts_models.py, src/eta_rxncat/thermo/ts.py, src/eta_rxncat/review/export.py, "tests/unit/**", spec/compiled/architecture.yml]
@@ -128,10 +128,10 @@ Context the builder needs:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; table + validator change + unit tests (requirement 1).
-- [ ] Record fields + omit-when-default + byte-equality tests (requirement 2).
-- [ ] Export test (requirement 3); guard tests (requirement 4).
-- [ ] Existing TS suites; required checks; commit; updater once.
+- [x] Index; table + validator change + unit tests (requirement 1).
+- [x] Record fields + omit-when-default + byte-equality tests (requirement 2).
+- [x] Export test (requirement 3); guard tests (requirement 4).
+- [x] Existing TS suites; required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -143,11 +143,11 @@ Context the builder needs:
 
 ## Proof contract
 
-- [ ] Validator unit tests per pair and default (requirement 1).
-- [ ] Byte-equality and digest tests (requirement 2).
-- [ ] Export pass/fail test (requirement 3).
-- [ ] Envelope, containment and pinned-values tests (requirement 4).
-- [ ] Existing TS suites unchanged, with command and exit (requirement 5).
+- [x] Validator unit tests per pair and default (requirement 1).
+- [x] Byte-equality and digest tests (requirement 2).
+- [x] Export pass/fail test (requirement 3).
+- [x] Envelope, containment and pinned-values tests (requirement 4).
+- [x] Existing TS suites unchanged, with command and exit (requirement 5).
 
 ## Source material
 

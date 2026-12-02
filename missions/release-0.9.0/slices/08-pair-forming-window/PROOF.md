@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: full pytest 4078 passed 4 skipped; ruff, format oracle, mypy, publish_scrub exit 0; C-N/C-O values pending TJ confirmation
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
