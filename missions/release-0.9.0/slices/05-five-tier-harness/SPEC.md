@@ -2,7 +2,7 @@
 id: OPR.0.9.0.5
 slice: 05-five-tier-harness
 mission: release-0.9.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-01 against scaffold (hyper_scope slice create)"
 created: "2026-12-01"
@@ -10,7 +10,7 @@ intent: "Build one parametrized five-tier E2E harness over a table of named asse
 depends_on: [OPR.0.9.0.2, OPR.0.9.0.3, OPR.0.9.0.4, OPR.0.9.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: [tests/e2e/five_tier.py, tests/e2e/test_e2e9_five_tier.py, "tests/e2e/data/e2e9/**", tests/unit/test_five_tier_harness.py, spec/compiled/architecture.yml]
