@@ -31,6 +31,7 @@ from test_ts_ensemble import (
     tag_engine,  # noqa: F401 - autouse: xtb_subprocess is the tag engine
 )
 
+from eta_rxncat.conformers.ts_sampler import forming_bond_configuration
 from eta_rxncat.core import (
     EngineIdentity,
     MolecularState,
@@ -234,13 +235,13 @@ def test_the_refined_face_is_judged_on_the_seed_graph(
     seed_bonds = perceive_bonds(SEED_STATE)
     real = test_ts_ensemble.saddle_coordinates
 
-    end, partner = FORMING[0]
+    end, partner = FORMING[1]  # an end whose V is negative in the seed (end 3: V = -3.88)
     others = sorted({a + b - end for a, b in seed_bonds if end in (a, b)} - {partner})
     assert len(others) == 3
 
     def stretched(tag: str) -> Any:
         xyz = real(tag)
-        for atom in (others[0], others[2]):  # radially from the end: the seed-graph face holds
+        for atom in (others[1], others[2]):  # radially from the end: the seed-graph face holds
             xyz[atom] = xyz[end] + 2.5 * (xyz[atom] - xyz[end])
         return xyz
 
@@ -252,10 +253,16 @@ def test_the_refined_face_is_judged_on_the_seed_graph(
         assert outcome.geometry.bonds is not None
         assert sorted(outcome.geometry.bonds) == sorted(seed_bonds)
         _, final = _member_rows(outcome.geometry, outcome.geometry.ensemble.members[0], store)
-        # the refined geometry perceives another graph than the seed's (slice 12: with a terminal
-        # or stretched end the face is now judged from the other end instead of raising, so the old
-        # "its own graph gives no face" assertion no longer holds; the seed-graph face above does)
+        # Slice 12: an end left with fewer than two neighbours on its own graph no longer raises
+        # (its sign comes from the other end), so the old "its own graph gives no face" assertion
+        # cannot hold. The guard is that the two graphs give DIFFERENT faces here (own (-1, -1),
+        # seed graph (1, 1)): judged on the member's own graph the refinement would fail
+        # ``face_mismatch``; on the seed's it passes with the member's recorded face.
+        own_graph_face = forming_bond_configuration(final, FORMING, perceive_bonds(final))
+        seed_graph_face = forming_bond_configuration(final, FORMING, seed_bonds)
         assert sorted(perceive_bonds(final)) != sorted(seed_bonds)
+        assert own_graph_face != seed_graph_face
+        assert seed_graph_face == tuple(outcome.geometry.ensemble.members[0].face)
         again = refine_ts_ensemble(outcome.geometry, job(), store, only_lowest_bool=True)
     assert again.failed_reason is None and again.geometry is not None
     assert again.geometry.bonds == outcome.geometry.bonds
