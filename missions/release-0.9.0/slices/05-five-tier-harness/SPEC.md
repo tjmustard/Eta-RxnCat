@@ -30,9 +30,12 @@ physics, topology and summary row, proven offline to fail on mutated records (mi
 US-008, US-009; TJ Q-E1 A, Q-C7 A, Q-R1 A; red team M-1, M-8).
 
 Context the builder needs:
-- **Gate:** PM1's verdict (resolve's PM row, relayed by the lead in the brief) is in hand before this
-  slice starts. Record it in the proof verbatim. It fixes each T5 gap row as **window** (margin met)
-  or **direction-only** (Q-R1 A). A PM1 fail goes to TJ first; do not start without the lead's go.
+- **Tier 5 form, settled (mission T16; record both inputs verbatim in the proof):**
+  - PM1 FAILED on the proline sign (UMA −3.10 vs the literature +2.5), and UMA/GFN2 found no
+    O-attack saddle from the SI O-Anti-10;
+  - TJ then chose Decision 1 = "A: Report-only (Rec)": the proline O/N pair is reported, never gated
+    (UMA and GFN2), and the dimethylamine pair stays gated on UMA in window form (PM1: −6.75 vs −3.7,
+    margin met).
 - **Tier table (R17):** `tests/e2e/five_tier.py`, `TierCase`/`TierAssertion` per mission §5
   Contracts (with `kind: physics|wiring`). Bounds are TJ's windows converted 1 atm → 1 M
   (Δn·RT ln 24.46 at 298.15 K) where Δn ≠ 0, the conversion written in the row; `source` cites the
@@ -41,10 +44,25 @@ Context the builder needs:
   TS1b_n mapped), `t4` = the e2e8 Tier 4 plans by path reference (no copy), `t5.*` from slice 02; per
   engine (GFN2, UMA). Smallest sizes PM2 allows. v0.8.0 stall budget/cap kept (M-8a). Tier 3's
   tetrazine and N4 cases stay in their v0.5.0 tests. Every plan binds offline.
-- **Assertions (R19, R22):** exactly mission R19's rows. T5: span (vs separated enamine + PhNO, 1 M)
-  in [16, 28] on UMA; the proline and dimethylamine gap rows in PM1's form; spectator rings intact;
-  TDI/TDTS/TOF/ΔG_r as `wiring` rows; on GFN2 a `not_exergonic` refusal is reported, not failed
-  (M-1). GFN2 window misses are reported, never failures (ADR-0047).
+- **T5 plan amendments (mission R18, T16).** This slice amends slice 02's t5 plans and keeps slice
+  02's checker and binding tests green:
+  - add N-14 as a fifth TS node, reported only (TJ's early row "C: Run both"); slice 06 runs it;
+  - set the ensemble sizes: UMA `n_embed` 10 / `n_perturb` 10 (unchanged), GFN2 `n_embed` 5 /
+    `n_perturb` 5 (PM2: GFN2 T5 searches run up to ~136 s each; TJ Q-C7 A "small sizes");
+  - give the harness a per-TS-node T5 entry point, so slice 06 can run T5 on GFN2 one TS node per
+    command if one command would still exceed 5400 s.
+- **Assertions (R19, R22):** exactly mission R19's rows. T5 (TJ D1 A):
+  - **gated on UMA:** the dimethylamine O-13 / N-14′ TS gates, with slice 08's C–N/C–O identity
+    window; the dimethylamine gap < 0 in window form; spectator rings intact;
+  - **reported, never gated, on UMA and GFN2:** the proline gap, span and per-node outcomes (a
+    `ts_search_failed:no_reaction_mode` at O-Anti-10 is an expected reported outcome, not a failure),
+    beside the literature +2.5 and 22.2 with Grimme 2012 cited; N-14 reported only;
+  - **TDI/TDTS/TOF/ΔG_r as `wiring` rows,** run on whichever engine converges the proline O-TS node,
+    else recorded "not computable: no O-attack TS converged" (not a failure). On GFN2 a
+    `not_exergonic` refusal is reported, not failed (M-1). GFN2 window misses are reported, never
+    failures (ADR-0047).
+  - Report-only rows still have an offline proof (R21): a mutated record changes the reported value,
+    and the row neither fails nor passes as a gate.
 - **Summary (R20):** each tier runs `eta-rxncat summary` on its run and asserts its row from the
   written files.
 - **Test:** `tests/e2e/test_e2e9_five_tier.py`, parametrized tier × engine, markers `e2e` + `slow` +
@@ -107,7 +125,8 @@ Context the builder needs:
 ## 1. The Confidence Mandate
 
 **Score: 9/10.** Every tier's inputs exist (e2e5, e2e8, slice 02) and the assertion set is fixed.
-Residual: the PM1 form of the T5 gap rows, which is decided before the slice starts.
+The T5 row forms are now settled by TJ's Decision 1 = A (mission T16). Residual: the GFN2 T5 wall at
+the 5+5 ensemble, unmeasured as a whole; the per-node entry point covers it.
 
 ## Mini-requirements
 
@@ -119,7 +138,9 @@ Residual: the PM1 form of the T5 gap rows, which is decided before the slice sta
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; record PM1's verdict.
+- [ ] Index; record PM1's verdict and TJ's Decision 1 = A verbatim.
+- [ ] Amend the t5 plans (N-14 node; GFN2 ensemble 5+5) and add the per-TS-node T5 entry point;
+      slice 02's checker and binding tests stay green.
 - [ ] `five_tier.py` tier table.
 - [ ] Plans + binding tests.
 - [ ] E2E test module (collected); summary step.
@@ -130,11 +151,13 @@ Residual: the PM1 form of the T5 gap rows, which is decided before the slice sta
 - **DO NOT** run GFN2 or UMA E2E commands (slice 06 does).
 - **DO NOT** gate GFN2 on a window, or gate ΔG_r against literature.
 - **DO NOT** copy the e2e8 plans; reference them.
-- **DO NOT** change a T5 row's form after PM1 without a lead ruling.
+- **DO NOT** gate the proline O/N pair (gap, span or per-node outcome) on any engine (TJ D1 A), or
+  change a T5 row's form without a lead ruling.
 
 ## Proof contract
 
-- [ ] The tier table rendered (requirement 1) with PM1's verdict.
+- [ ] The tier table rendered (requirement 1), with PM1's verdict and TJ's Decision 1, and the
+      amended t5 plans binding (N-14 node; GFN2 5+5).
 - [ ] Binding outcomes (requirement 2) and the collected E2E ids (requirement 3).
 - [ ] Offline harness results: each mutation and the row it failed (requirements 4–5).
 
@@ -155,6 +178,6 @@ N/A (non-visual slice).
 
 - OPR.0.9.0.2 (Tier 5 data and plans), OPR.0.9.0.3 (`eta-rxncat summary`), OPR.0.9.0.4
   (`SchedulerRun.species_conformers`, read by T1), OPR.0.9.0.8 (the per-pair forming-distance window,
-  so the Tier 5 C–N/C–O TSs can pass identity), PM1's verdict (FAIL, mission T14) and TJ's Tier 5
-  Decision 1 (open), which fixes the proline rows. This slice also writes N-14 into the t5 plans as a
+  so the Tier 5 C–N/C–O TSs can pass identity). PM1 (FAIL, mission T14) and TJ's Tier 5 Decision 1
+  (A: report-only, mission T16) are both in hand. This slice also writes N-14 into the t5 plans as a
   fifth TS node, reported only (TJ's early row "C: Run both"); slice 06 runs it.

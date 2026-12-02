@@ -71,7 +71,8 @@ the literature TS), ADR-0047 (GFN2 gates convergence/modes/identity; UMA also th
 | Q-R2 = C | `<queue-item>` | "C: Table only for now" | **Mode table only**; no spectrum or stick plot in v0.9.0 (eta stores no intensities). |
 | Part C (amendment 3) | v0.8.0 batch, `<queue-item>` | "A: Keep it (Recommended)" | Keep the stalled-conformer retry (a conformer whose `reoptimize` stalled is retried by a later `single_point` level; stalls are not cached); **doc note only**, slice 07 (R28). |
 | Tier 5 early row | `<queue-item>` (12-01) | Decision 1 "C: Run both"; Decision 2 "A: All correct (Rec)" | N-14 runs as a fifth TS node, reported only; N-14′ stays the N pathway. Slice 05 writes it into the t5 plans; slice 06 runs it. Transcription, active sets, forming bonds, the H 34 → 36 remap and the 37-atom O-Anti file are confirmed (R31 closed). |
-| Tier 5 PM1, Decision 2 | `<queue-item>` (12-01) | "A: Default per element pair (Rec)" | Slice 08: a core default forming-distance window per forming-bond element pair (T14). Decision 1 (proline on UMA) is **open**: TJ is inspecting the structures. |
+| Tier 5 PM1, Decision 2 | `<queue-item>` (12-01) | "A: Default per element pair (Rec)" | Slice 08: a core default forming-distance window per forming-bond element pair (T14). Decision 1 (proline on UMA): see the next row. |
+| Tier 5 Decision 1 | `<queue-item>` (12-02, after the O-Anti-10 DFT result) | "A: Report-only (Rec)" | Proline O/N is reported, never gated, on UMA (and GFN2); the dimethylamine pair stays gated on UMA (T16, R19 T5). |
 | Citations | standing | cite every paper in README References and again in the integration/E2E docs and tutorials; verified DOIs only; any ΔG shown cites Grimme 2012 (DOI 10.1002/chem.201200497) | R16, R26, SR-6. |
 | Publish rule | 12-01 | committed files pass `python3 tools/publish_scrub.py` (exit 0, no baseline raise without a lead ruling); proofs use `<home>`/`<seat>`/`<queue-item>`/`<planning>`; commit messages carry no queue ids, seat addresses or home paths; the verdict exports a scrubbed Draft_PRD + RedTeam_Report into `docs/prd/v0.9.0/design/` | SR-1, R27. |
 | Heavy-run rule | standing + 12-01 | blocking host check in its own call; UMA 12 GiB floor; GFN2 `MemoryMax=3G`, 6 GiB floor; DFT `MemoryMax=6G`, 8 GiB floor; a cap kill is stop-and-report; never lower a floor; eta gets the host first; announce each heavy run | SR-2. No DFT in this release. |
@@ -214,7 +215,7 @@ What stays open, and where it is caught:
 | H-2 | **accept** | Resolve transcribed first (done; pins below); slice 02 re-transcribes independently and must match byte for byte; the checker asserts the pinned sha256s and the SI energies from this SPEC (not the comment line); slice 02 writes a non-blocking early TJ confirmation row body. SOURCES says TJ's builder O-Anti literal has 35 atoms. Data lives in `tests/e2e/data/e2e9/`, never `tests/fixtures/`. |
 | H-3 | **accept** | M1 = perceived geometry vs **declared graph**: species states vs their SMILES graph (RDKit `AddHs`, pool atom order); TS geometries vs the declared reactant graph, forming/active changes listed separately. Inputs: every state in promoted runrecords under `tests/fixtures/v0.*/` and every XYZ under `tests/e2e/data/e2e5/xyz/`, `e2e8`, `e2e9`. Stop-and-report unchanged. R8. |
 | H-4 | **accept** | Reference = the SMILES graph; insertion right after `runner.optimize` (`species.py:794`), before `dedup`/`energy_window` (`:805-808`), and after each push (inside `_frequency_and_thermo`, before `_dedup_after_push` `:823`), through the existing `dropped` list. `build_ensemble` weights the survivors; no special re-weighting. Species refine is covered via `run_species` (`refine.py:283`). CHANGELOG states the new `gate` default; slice 06's Phase 3 body lists every Tier 1–4 member it excludes. R3. |
-| H-5 | **modify** (Q-R2 C) | Mode table only — index, frequency (cm⁻¹), imaginary yes/no, link to the v0.7.0 animation — for the lowest member per species and each chosen TS; built from `FrequencyCompleted.frequencies_cm1` (`review/run_data.py:402`), no new RunData field; no plot. R12. |
+| H-5 | **modify** (Q-R2 C) | Mode table only — index, frequency (cm⁻¹), imaginary yes/no, link to the v0.7.0 animation — for the lowest member per species and each chosen TS; built from `FrequencyCompleted.frequencies_cm1` (`review/run_data.py:402`), no new RunData field for the frequencies themselves (T16: slice 04's fix round added one optional reference, `ConformerMember.frequency_id`, into the existing list; see Contracts); no plot. R12. |
 | M-1 | **accept** | "Minimal one-pair cycle (span = ΔG‡ vs separated enamine + PhNO)" in docs and the Phase 3 row; TDI/TDTS/TOF rows labelled wiring checks; the span row states the 1 atm → 1 M conversion (Δn = −1); a GFN2 `not_exergonic` (`energetic_span.py:253-254`) is reported, not failed. R15, R19. |
 | M-2 | **accept** | A changed bond with ≥ 1 active atom is `active_*`; slice 02's checker asserts the transferring H is in each proline TS's active set (resolve measured: H18 in O-Anti-10, H4 in N-Anti-12; both in TJ's sets). Perceiver kept at covFactor 1.3. R2. |
 | M-3 | **accept** | `topology_audits` omitted when empty; **outside** `result_projection` (`orchestrator/scheduler.py:152-184`); records store changes, bond counts and fragment counts, not full bond lists. R7. |
@@ -249,6 +250,7 @@ What stays open, and where it is caught:
 | T13 | Contract sweep of slices 05–07 (replan, lead addendum, 12-01) | Mechanical fixes: derived ΔG‡/ΔG_r computed by the harness from `g_hartree_by_level` (no new record field); T2 cache rows read task `status` and `len(stage_keys)`; windows labelled 1 M never re-converted; TDTS by node id + `template_id_used`; both TOFs; stall budget/cap are code constants; slice 05 depends on 04; R27's N1 fix is already in; R28 points at `README.md:312` | The sweep checked every name slices 05–07 cite against the code at `e43705d`. Design choices it found (T2 ΔG_r/solvated ΔG source, T2's solvation level since UMA refuses solvation, T1 imaginary-mode source, structures for excluded members, what counts as a CSP violation) go to the lead and are not decided here. Seed change: slice 05 depends_on, harness context, results location; slice 07 R27/R28 text. Lead ruled D1–D5 = A (12-01 23:09Z): T2 ΔG_r and solvated ΔG derived from node G at both levels (D1); T2's SP level is xtb GFN2 ALPB(dioxane) in both plans, per TJ's Tier 2 spec (D2); T1's imaginary-mode check reads the kept frequency disposition (D3); excluded-member structures from slice 06's scratch store (D4); render check = `csp_gate` + the M12 smoke (D5). Seed change: R18, R19 T1/T2, R24, R25; slices 05 and 06. |
 | T14 | Tier 5 PM1 and the forming-distance window (replan, TJ Decision 2 A, 12-01) | PM1 FAILS: UMA puts the proline gap at −3.10 kcal/mol (wrong sign; literature +2.5), A2 fails at O-Anti-10/O-Syn-11 (−34/−36 cm⁻¹), and UMA P-RFO from O-Anti-10 stops `no_reaction_mode`. N-Anti-12 converges on UMA (−422.8 cm⁻¹). The span (24.76) and the dimethylamine gap (−6.75) clear their margins. Q-R1's direction-only fallback fails too (wrong sign). New slice 08: a core default window per forming-bond element pair (C–N/C–O [1.55, 2.55] Å, pending TJ's confirmation; C–C unchanged; X–H left to v0.10.5, which measures it) | Tier 5's forming C–N/C–O bonds (1.68–1.83 Å) fail the 1.90 Å identity minimum, which no plan can change. TJ chose a core default per element pair over a per-template field. Every committed plan **outside Tier 5** forms only C–C bonds (64 bonds measured; v0.5.0 cases C–C per HF-2), so no existing validation changes. Distance only: it does not fix the proline sign or the soft O-TS modes. TJ's Decision 1 (proline on UMA) is open; slice 05 waits for it. Seed change: new slice 08; slice 05 depends on 08. |
 | T15 | Conformer ↔ frequency join (replan for slice 04's audit FAIL U1/U2, lead rulings, 12-02) | `ConformerMemberRecord.frequency_key` (from the runner's `freq_key`, exposed additively as `SpeciesResult.frequency_keys`); mode rows chosen per (species, level) by `members[lowest_index].frequency_key`; every species (products too) gets its lowest member's row in the existing RunData `frequencies` list | Order-based joining was not provably exact and breaks on any multi-level run, where there is one conformer set per level (the committed v0.8.0 `dft_ts1a_n` record has species units at `uma` and `m062x`). Every earlier test had a single member at `lowest_index` 0. Products got no mode row, against the SPEC's "lowest member of each species". The runner already knew the key (`species.py:910`) but did not return it, so slice 04 now touches `species.py` additively; no result changes. Seed change: Contracts; slice 04 fix-round text, touches, requirement 6, constraints, proof; slice 05 T1 join; R19 T1. |
+| T16 | Tier 5 replan (TJ Decision 1 = A, 12-02 ~05:30Z; lead 05:27Z) | R19 T5: the proline O/N pair (gap, span, per-node outcomes) is REPORTED, never gated, on UMA and GFN2; the dimethylamine pair (O-13, N-14′) stays gated on UMA in window form; the cycle wiring rows run on whichever engine converges the O-TS, else "not computable"; N-14 is a fifth TS node, reported only; T5 ensemble UMA 10+10, GFN2 5+5 (one TS node per command on GFN2 if needed); `ConformerMember.frequency_id` named in Contracts | PM1 FAILED on the proline sign (−3.10 vs +2.5) and UMA/GFN2 found no O-attack saddle from the SI O-Anti-10 (PM1b/PM3). The DFT diagnostic (B3LYP/6-31G(d), FD of GPU gradients, eta e946532) shows why: the SI O-Anti-10 is a stationary point (E within 0.014 mEh of the SI, max force 1.8×10⁻⁴ Eh/Bohr) whose only imaginary mode (−61.7 cm⁻¹) is not the C–O formation (forming-bond overlap 0.33, proton transfer 0.13). So the printed structure is not the O-attack TS, a data finding for TJ rather than an engine fault. PM2 measured GFN2 T5 searches up to ~136 s each, so 10+10 could exceed the 5400 s cap. Slice 04's re-audit (3b3f931) accepted `frequency_id`, which the old "(no new RunData field)" text contradicted. Seed change: R18, R19 T5, R24, R25, Contracts, the TJ table, the checklist; slices 05, 06, 07. |
 
 ### Requirements
 
@@ -359,7 +361,14 @@ What stays open, and where it is caught:
   `xtb_subprocess` GFN2 with `Solvation(model="alpb", solvent="dioxane")`, in both the GFN2 and the
   UMA plan, because UMA refuses implicit solvent; TJ's Tier 2 spec, lead D2 A), `t3` (TS1a_n unmapped +
   TS1b_n mapped), `t4` (the e2e8 Tier 4 plans by reference, not copy), `t5` (slice 02). Tier 3's
-  tetrazine and N4 cases stay in their v0.5.0 tests. Stall budget and cap are v0.8.0's code constants
+  tetrazine and N4 cases stay in their v0.5.0 tests. **T5 plan amendments, written by slice 05 (T16):**
+  - add the N-14 TS node, reported only;
+  - set the T5 ensemble sizes from PM2: UMA `n_embed` 10 / `n_perturb` 10 (unchanged), GFN2 `n_embed`
+    5 / `n_perturb` 5 (TJ Q-C7 A "small sizes"), because GFN2 searches run up to ~136 s each and the
+    10+10 plan could exceed the 5400 s per-command cap;
+  - slice 06 runs T5 on GFN2 one TS node per command if a single command would still exceed 5400 s.
+  The t5 plans are slice 02's files: slice 05 amends them and keeps slice 02's checker and binding
+  tests green. Stall budget and cap are v0.8.0's code constants
   (`_geometric_worker.py:61,64`; `FALLBACK_MAX_PRE_RELAX_TIMEOUTS`, `orchestrator/ts_fallback.py:48`),
   unchanged; the harness counts stalls from `SchedulerRun.stalls` (M-8a).
 - **Derived values (T13).** A ΔG‡ or ΔG_r the record does not hold as a field is computed by the
@@ -390,16 +399,29 @@ What stays open, and where it is caught:
     ΔG‡ derived per T13); topology record present with allowed changes = forming bonds.
   - T4: as v0.8.0 slice 14 (major = endo; ΔΔG‡ > 0.5; `downstream_exo_minor` pruning when the rule
     fires).
-  - T5 physics: both proline TSs and both dimethylamine TSs pass their gates; spectator rings intact;
-    **span** (vs separated enamine + PhNO, 1 M) in [16, 28] (UMA only); **gaps** — proline
-    ΔΔG‡(N−O) > 1.0 and dimethylamine ΔΔG‡(N−O) < 0 with |·| per literature, **or, if PM1 projects
-    either gap inside the 1 kcal/mol margin (Q-R1 A), direction only** (O-major proline, N-major
-    dimethylamine; sizes reported beside literature 2.5 and −3.7, Grimme 2012 cited). The form is
-    fixed from PM1's recorded verdict before slice 05 starts.
+  - T5, TJ Decision 1 = A ("A: Report-only (Rec)", mission T16):
+    - **Gated on UMA:**
+      - the dimethylamine pair (O-13 and N-14′) passes its TS gates, with the C–N/C–O identity window
+        from slice 08;
+      - the dimethylamine gap ΔΔG‡(N-14′ − O-13) < 0, in window form: PM1 met the 1 kcal/mol margin at
+        −6.75 vs the literature −3.7;
+      - spectator rings intact on every kept member.
+    - **Reported, never gated, on UMA and GFN2:**
+      - the proline O/N pair: the gap (`SelectivityResult.signed_ddG_dagger_kcal_mol` when both
+        pathways have a TS; else the outcome of each TS node);
+      - the span (vs separated enamine + PhNO, 1 M);
+      - each proline TS node's outcome, including a `ts_search_failed:no_reaction_mode` at O-Anti-10
+        (UMA's "no O-attack saddle" finding, PM1/PM1b/PM3, T14);
+      - all of these beside the literature +2.5 and 22.2 kcal/mol, with Grimme 2012 cited.
+    - **N-14 (fifth TS node, TJ's early row "C: Run both"):** run and reported only. N-14′ is the
+      dimethylamine N pathway.
   - T5 wiring checks (labelled so): TDI = the enamine state's node, TDTS = node `TS_proline_O` with
     `GraphNodeResult.template_id_used == "O_Anti_10"`, `tof_span_per_s` > 0 and `tof_sos_per_s` > 0,
-    `delta_g_rxn_kcal_mol` finite on UMA; on GFN2 a `not_exergonic` refusal is reported, not failed
-    (M-1).
+    `delta_g_rxn_kcal_mol` finite.
+    - They run on whichever engine converges the proline O-TS node.
+    - If no engine does, they are recorded as "not computable: no O-attack TS converged" (expected on
+      UMA, T14); that is not a failure.
+    - On GFN2 a `not_exergonic` refusal is reported, not failed (M-1).
 - **R20 Summary in the harness.** Each tier writes `summary.json`/CSVs via `eta-rxncat summary` and
   asserts its row from them.
 - **R21 Offline proof.** `tests/unit/test_five_tier_harness.py`: on a fake-engine plan each assertion
@@ -418,7 +440,12 @@ What stays open, and where it is caught:
   `tests/e2e/acceptance_record_v090.py` writes `docs/prd/v0.9.0/ACCEPTANCE_RESULT.json` fail-closed;
   render check on the real bundle before the candidates commit, defined as `review_v070.csp_gate`
   passing (`tests/e2e/review_v070.py:636`, as `review_v080.py:612` uses it) plus the M12 browser smoke
-  as v0.8.0 slice 16 ran it, console errors = 0, recorded (lead D5 A);
+  as v0.8.0 slice 16 ran it, console errors = 0, recorded (lead D5 A). The record carries, under
+  Tier 5 (T16):
+  - the proline report-only values (gap, span, per-node outcomes per engine);
+  - UMA's "no O-attack saddle" finding;
+  - the DFT diagnostic facts (T16);
+  - the window source of every TS identity verdict (slice 08).
   `docs/prd/v0.9.0/E2E_FIVE_TIER.md` re-cites every tier's paper and Grimme 2012 (M-6).
 - **R25 Phase 3 row body.** From the slice's own scratch outputs and the record, before the
   candidates-only commit (M-7): Tier 5 transcription confirmations still open after R31, the cycle
@@ -426,7 +453,13 @@ What stays open, and where it is caught:
   across Tiers 1–5 with structures (L-6; the structures come from the slice's own scratch store
   through the run's optimisation stage keys for that node, level and source id, since
   `TopologyAuditRecord` carries no geometry by design; lead D4 A), v0.8.0 Phase 3 notes it can answer. ΔG values re-cite
-  Grimme 2012.
+  Grimme 2012. Tier 5 (T16):
+  - the proline O/N pair is report-only on UMA (TJ D1 A): give the run's values beside the literature
+    and UMA's "no O-attack saddle" finding;
+  - cite the DFT diagnostic: at B3LYP/6-31G(d) the SI O-Anti-10 is a stationary point (E within 0.014
+    mEh of the SI, max force 1.8×10⁻⁴ Eh/Bohr) whose one imaginary mode (−61.7 cm⁻¹) is not the C–O
+    formation (forming-bond overlap 0.33). The N-Anti-12 DFT result is in the resolve PM notes when
+    it lands. The open question for TJ: the SI geometry under that label is not the O-attack TS.
 
 **Verdict (slice 07), after TJ's Phase 3 answer and the v0.8.0 merge**
 
@@ -518,11 +551,16 @@ What stays open, and where it is caught:
   `disposition` (`kept` or the dropped `reason_code`)). Filled only from
   `SchedulerRun.species_conformers`; a record without it (v0.8.0 and earlier) gives
   `weights_recorded_bool: false` and members from the frequency dispositions with
-  `g_rel_kcal_mol`/`boltzmann_weight` null, shown as "weights not recorded", never an error. The mode
-  table reads `FrequencyCompleted` (no new field). Its rows are chosen per (species, **level**) by
-  `members[lowest_index].frequency_key`, never by kept-row order (T15). Every species gets its lowest
-  member's row, including products and other non-TS-reactant species: the export adds any such row
-  missing from the existing RunData `frequencies` list (no new RunData field).
+  `g_rel_kcal_mol`/`boltzmann_weight` null, shown as "weights not recorded", never an error.
+  - **`ConformerMember.frequency_id`** (T15/T16; `review/run_data.py:856`, `Name | None`, default None,
+    optional; accepted by slice 04's re-audit, 3b3f931): a reference into the existing RunData
+    `frequencies` list. It is set on the lowest member only, from
+    `members[lowest_index].frequency_key`; `SCHEMA_VERSION` stays 1.
+  - The mode table reads `FrequencyCompleted` through that reference: rows are chosen per (species,
+    **level**) by key, never by kept-row order (T15).
+  - Every species gets its lowest member's row, products and other non-TS-reactant species included:
+    the export adds any such row missing from the existing `frequencies` list. No frequency data is
+    duplicated; the only new RunData field is `frequency_id`.
 - **`TierCase`** (`tests/e2e/five_tier.py`): `tier`, `plan_paths` (per engine), `engines`,
   `assertions` (list of `TierAssertion`: `id`, `target`, `op`, `bound`, `unit`, `engine_scope`
   (`all|uma`), `kind` (`physics|wiring`), `source`).
@@ -616,13 +654,13 @@ New nodes (added at compile with `hyper_ledger.py ensure-node`): `eta_rxncat_top
 | 03 | summary-reports | no | 01 | — |
 | 04 | bundle-views | no | 01 | — |
 | 08 | pair-forming-window | no | 01 | C–N/C–O values pending TJ's confirmation |
-| 05 | five-tier-harness | no | 02, 03, 04 (T1 reads `species_conformers`), 08, PM1 verdict + TJ's Tier 5 Decision 1 | Decision 1 |
+| 05 | five-tier-harness | no | 02, 03, 04 (T1 reads `species_conformers`), 08; PM1 (FAIL) and TJ's Decision 1 (A) are both in hand | — |
 | 06 | five-tier-e2e-phase3 | **yes** (only heavy slice) | 04, 05, PM2, PM3 | writes the Phase 3 row body |
 | 07 | verdict | no | 06 + TJ Phase 3 + v0.8.0 merged | Phase 3 |
 
 **Critical path:** compile → 01 → 02 → 03 → 04 → 08 → 05 → 06 → TJ Phase 3 (+ v0.8.0 merge) → 07
-(slice 08 added in replan, T14; it builds before 05). PM1 has landed (FAIL on the proline sign, T14);
-slice 05 starts only after TJ's Tier 5 Decision 1.
+(slice 08 added in replan, T14; it builds before 05). PM1 landed (FAIL on the proline sign, T14) and
+TJ answered Decision 1 = A (T16), so slice 05 may start once 08 is audited.
 
 ### Slice rules (every slice SPEC carries these)
 
@@ -633,9 +671,17 @@ slice 05 starts only after TJ's Tier 5 Decision 1.
   own call (or a loop that exits non-zero), output kept in the proof; never echo-then-run. UMA:
   strict 12 GiB `MemAvailable` floor. GFN2: `systemd-run --user --scope -p MemoryMax=3G -p
   MemorySwapMax=0`, 6 GiB floor. (DFT: `MemoryMax=6G`, 8 GiB floor — not used.) A cap kill or timeout
-  is stop-and-report; never lower a floor, never retry larger. eta gets the host first; never overlap
-  another eta heavy run. The seat tells the eta lead "eta heavy run starting, ~N min" before and
-  "eta heavy run done" after; the eta lead tells the HACF lead. `TMPDIR` on disk (the lead's brief
+  is stop-and-report; never lower a floor, never retry larger. **Since TJ's host-queue rule (12-01
+  ~20:45Z; T16), which replaces "eta gets the host first" and the before/after announcements,** every
+  heavy command goes through the shared first-come line:
+  `hacf-host.py job run --rig eta-rxncat-hacf --ram-mb <N> -- bash -c '<host check> && <command>'`.
+  - No `--gpu` flag; the in-slot host check covers the GPU.
+  - The host check runs first INSIDE the slot, with the floors above; a refusal is reported, not
+    looped on.
+  - Exit 75 means busy: re-submit; it is never a verdict.
+  - A lower UMA floor measured for resolve's overnight precompute applies to that runner only, never
+    here.
+  `TMPDIR` on disk (the lead's brief
   names it), scratch cwd, `PYTHONFAULTHANDLER=1` for UMA, `ETA_RXNCAT_XTB` set (without it the xtb
   E2E silently skips).
 - **SR-3 Candidates.** Never read `spec/archive/` or `tests/candidate_outputs/`; candidates committed

@@ -33,8 +33,18 @@ Context the builder needs:
 - **Runs (R23):** `-m "e2e and (xtb or mlip_uma)"` on `tests/e2e/test_e2e9_five_tier.py`, one tier ×
   engine per command, **Tier 5 UMA first** (M-8c), then the rest; `ETA_RXNCAT_ACCEPTANCE=1` (skips
   fail), `ETA_RXNCAT_XTB` set (without it the xtb E2E silently skips), `PYTHONFAULTHANDLER=1` for UMA,
-  scratch cwd; `timeout` per command from PM2 (2 × measured, ≤ 5400). Every command under SR-2 (host
-  check in its own call, the floors, the announcements before and after). A cap kill, timeout or
+  scratch cwd; `timeout` per command from PM2 (2 × measured, ≤ 5400).
+  - **Tier 5 on GFN2** uses the 5+5 ensemble that slice 05 writes. Run it one TS node per command
+    (slice 05's per-node entry point) if one command would exceed 5400 s.
+  - **Every heavy command goes through the host queue** (TJ's host-queue rule, 12-01; it replaces the
+    old announcements to the lead): `hacf-host.py job run --job <name> --rig eta-rxncat-hacf --ram-mb
+    <N> -- bash -c '<host check> && <command>'`.
+    - No `--gpu` flag.
+    - The host check runs first INSIDE the slot, with the floors as in SR-2 (UMA 12 GiB; GFN2 6 GiB
+      plus a MemoryMax=3G scope), and is not looped on.
+    - Exit 75 means the host was busy: re-submit; it is never a verdict.
+    - Record each `job run` line and its exit in the proof.
+  - A cap kill, timeout or
   stall cap is stop-and-report with the output; never retry larger.
 - **Candidates:** to `tests/candidate_outputs/v0.9.0/`, committed alone (check with `git show
   --stat`); never read afterwards (SR-3, ADR-0027).
@@ -52,7 +62,13 @@ Context the builder needs:
   relies on per its SOURCES. Verified DOIs only.
 - **Phase 3 row body (R25):** for the lead to send to TJ: Tier 5 transcription confirmations still
   open after slice 02's early row; the "minimal one-pair cycle" numbers vs literature (span, both
-  gaps, beside 22.2, 2.5 and −3.7, ungated where PM1 said direction-only); GFN2 reported misses;
+  gaps, beside 22.2, 2.5 and −3.7). Under TJ's Decision 1 = A (mission T16) the proline O/N pair is
+  report-only on both engines: give its values and per-node outcomes, UMA's "no O-attack saddle"
+  finding, and the DFT diagnostic's facts (the SI O-Anti-10 is stationary at B3LYP/6-31G(d), but its
+  only imaginary mode, −61.7 cm⁻¹, is not the C–O formation: forming-bond overlap 0.33). The
+  dimethylamine pair is the gated result. Also: N-14's reported values; whether the cycle wiring rows
+  computed or were "not computable"; each TS identity verdict's window source (slice 08). GFN2
+  reported misses;
   **every member the `gate` policy excluded across Tiers 1–5, with structures** (L-6, H-4c; lead D4 A:
   take each structure from this slice's own scratch store through the run's optimisation stage keys
   for that node, level and source id, since `TopologyAuditRecord` carries no geometry); v0.8.0
