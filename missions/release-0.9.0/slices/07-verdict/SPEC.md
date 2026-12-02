@@ -55,7 +55,11 @@ Context the builder needs:
     B3LYP/6-31G(d) is a stationary point whose imaginary mode is not the C–O formation (cite the
     acceptance record);
   - the per-pair forming-distance window for C–N/C–O (slice 08), with its values as TJ confirmed
-    them.
+    them;
+  - (mission T17) the selectivity runner's downstream species call (`run_species` in
+    `orchestrator/selectivity.py`) catches no failure: an empty ensemble or an embedding failure
+    there still ends the run, unlike scheduler nodes (slice 09). This predates v0.9.0, and Tier 4
+    passes.
   Every claim cites its test or record; any ΔG cites Grimme 2012.
 - **DISCREPANCIES:** mark each DV row of `docs/prd/v0.9.0/DISCREPANCIES.md` with its resolving slice.
 - **Design export (R27):** `python3 tools/publish_scrub.py export <archived Draft_PRD>
