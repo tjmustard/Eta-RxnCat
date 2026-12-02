@@ -28,6 +28,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "e2e"))
 
 import five_tier as ft  # noqa: E402
+import plans  # noqa: E402
+import t4 as t4_module  # noqa: E402
 import yaml  # noqa: E402
 
 from eta_rxncat.core import (  # noqa: E402
@@ -726,6 +728,13 @@ def _cycles(plan, results, tw) -> dict[str, EnergeticSpanResult]:  # type: ignor
     return out
 
 
+def fake_relaxed_exo() -> Any:
+    """A stand-in for the engine-relaxed exo start: the pure graft with every atom shifted."""
+    graft = plans.pure_graft_start()
+    moved = [[x + 0.05, y - 0.03, z + 0.02] for x, y, z in graft.coordinates]
+    return graft.model_copy(update={"coordinates": moved})
+
+
 def build_evidence(
     tmp_path: Path,
     tier: str,
@@ -738,7 +747,8 @@ def build_evidence(
     if isinstance(tweaks, Tweaks) or tweaks is None:
         tweaks = {"*": tweaks or Tweaks()}
     out = ft.tier_dir(tier, engine, tmp_path)
-    for order, (label, plan) in enumerate(ft.tier_commands(tier, engine, ts_node)):
+    exo = fake_relaxed_exo() if tier == "t4" else None
+    for order, (label, plan) in enumerate(ft.tier_commands(tier, engine, ts_node, exo_start=exo)):
         tw = tweaks.get(label, tweaks.get("*", Tweaks()))
         first = tier == "t2" and label == "gas"
         record = golden_record(plan, engine, label, tw, first_run=first)
@@ -1285,3 +1295,163 @@ def test_the_e2e_module_collects_a_test_per_tier_and_engine() -> None:
         for engine in ft.ENGINES:
             assert any(f"{tier}.{engine}" in line for line in ids), (tier, engine)
     assert any("TS_proline_O" in line for line in ids)
+
+
+# --- Tier 4's pruned run starts TS1b_x from the engine-relaxed exo graft (slice 10, R33) ----------
+
+
+def _ts1b_x_state(plan: Any) -> Any:
+    node = next(n for n in plan.graph.nodes if n.id == "TS1b_x")
+    return node.templates[0].components[0].state
+
+
+class FakeRelax:
+    """A stand-in for ``t4.grafted_exo_start``: returns a known state and records its calls."""
+
+    def __init__(self) -> None:
+        """Start with no calls recorded."""
+        self.state = fake_relaxed_exo()
+        self.calls: list[tuple[Any, Any]] = []
+        self.cwds: list[Path] = []
+
+    def __call__(self, fixture: Any, recipe: Any) -> tuple[Any, dict[str, Any]]:
+        """Record the call and its cwd; return the known state and a summary."""
+        import os
+
+        self.calls.append((fixture, recipe))
+        self.cwds.append(Path(os.getcwd()))
+        return self.state, {
+            "graft_to_reference_map": {"0": 1},
+            "alignment_rmsd_angstrom": 0.1,
+            "close_contacts": [],
+            "pre_relax": {"n_steps": 7, "n_engine_calls": 9, "final_energy_hartree": -1.5},
+        }
+
+
+@pytest.mark.parametrize("engine", ft.ENGINES)
+def test_pruned_ts1b_x_starts_from_the_relaxed_state(engine: str) -> None:
+    """Requirement 1: the pruned plan carries the relaxed state, active atoms and all."""
+    relaxed = fake_relaxed_exo()
+    plan = dict(ft.tier_commands("t4", engine, exo_start=relaxed))["pruned"]
+    state = _ts1b_x_state(plan)
+    assert state.coordinates == relaxed.coordinates
+    assert state.active_atom_indices == relaxed.active_atom_indices
+    assert state.symbols == relaxed.symbols
+
+
+@pytest.mark.parametrize("engine", ft.ENGINES)
+def test_the_pure_graft_is_never_fed_straight_in(engine: str) -> None:
+    """Requirement 2: no Tier 4 command is the committed pruned yaml as loaded."""
+    pure = plans.pure_graft_start()
+    commands = dict(ft.tier_commands("t4", engine, exo_start=fake_relaxed_exo()))
+    assert _ts1b_x_state(commands["pruned"]).coordinates != pure.coordinates
+    committed = load_run_plan(ft.committed_plan_paths("t4", engine)["pruned"])
+    assert commands["pruned"] != committed
+    assert all(plan != committed for plan in commands.values())
+    with pytest.raises(ValueError, match="exo_start"):
+        ft.tier_commands("t4", engine)
+
+
+def test_the_default_relax_function_is_grafted_exo_start() -> None:
+    """Requirement 2: the seam's default is ``t4.grafted_exo_start`` itself."""
+    assert ft.EXO_START is t4_module.grafted_exo_start
+
+
+@pytest.mark.parametrize("engine", ft.ENGINES)
+def test_with_the_pure_graft_the_plans_are_the_committed_yaml(engine: str) -> None:
+    """Requirement 3: the relaxed start is the only difference from the committed plans."""
+    commands = dict(ft.tier_commands("t4", engine, exo_start=plans.pure_graft_start()))
+    paths = ft.committed_plan_paths("t4", engine)
+    assert commands["pruned"] == load_run_plan(paths["pruned"])
+    assert commands["unmapped"] == load_run_plan(paths["unmapped"])
+
+
+@pytest.mark.parametrize("engine", ft.ENGINES)
+def test_run_tier_relaxes_once_in_its_own_cwd_and_runs_the_relaxed_plan(
+    tmp_path: Path, v090_state: Path, monkeypatch: pytest.MonkeyPatch, engine: str
+) -> None:
+    """Requirement 4: relax after the unmapped command, before the pruned one; evidence on disk."""
+    fake = FakeRelax()
+    seen: list[tuple[str, Path, bool]] = []
+
+    def recorder(plan: Any, store: Any, *, _engine_factory: Any = None) -> SchedulerRun:
+        label = "pruned" if any(n.id == "TS1b_x" for n in plan.graph.nodes) else "unmapped"
+        import os
+
+        seen.append((label, Path(os.getcwd()), bool(fake.calls)))
+        return golden_record(plan, engine, label)
+
+    monkeypatch.setattr(ft, "run_plan", recorder)
+    out = ft.tier_dir("t4", engine, tmp_path / "out")
+    ft.run_tier("t4", engine, out=out, exo_start=fake)
+
+    assert [s[0] for s in seen] == ["unmapped", "pruned"]
+    assert [s[2] for s in seen] == [False, True]  # the relaxation ran between them
+    assert len(fake.calls) == 1
+    fixture, recipe = fake.calls[0]
+    assert Path(fixture.path).name == "t4_mapped_selectivity_pruned.yaml"
+    assert recipe.name == plans.ENGINE_NAMES[engine]
+    assert fake.cwds[0] == v090_state / "cwd" / f"t4.{engine}.exo_start"
+    evidence = json.loads((out / "exo_start.json").read_text(encoding="utf-8"))
+    assert set(evidence) == {"state", "summary", "wall_time_s"}
+    assert evidence["state"]["coordinates"] == [list(c) for c in fake.state.coordinates]
+    assert evidence["summary"]["pre_relax"]["n_engine_calls"] == 9
+    assert evidence["wall_time_s"] >= 0
+    pruned = json.loads((out / "runs" / "pruned" / "plan.json").read_text(encoding="utf-8"))
+    ts1b_x = next(n for n in pruned["graph"]["nodes"] if n["id"] == "TS1b_x")
+    coords = ts1b_x["templates"][0]["components"][0]["state"]["coordinates"]
+    assert coords == [list(c) for c in fake.state.coordinates]
+    assert "exo_start" not in json.loads((out / "walls.json").read_text(encoding="utf-8"))
+
+
+def test_run_tier_with_commands_given_does_not_relax(
+    tmp_path: Path, v090_state: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Requirement 4: slice 05's offline path (explicit commands) relaxes nothing."""
+    fake = FakeRelax()
+    monkeypatch.setattr(ft, "run_plan", lambda plan, store, **kw: golden_record(plan, "uma", "x"))
+    commands = ft.tier_commands("t4", "uma", exo_start=fake_relaxed_exo())
+    out = ft.tier_dir("t4", "uma", tmp_path / "out")
+    ft.run_tier("t4", "uma", out=out, commands=commands, exo_start=fake)
+    assert fake.calls == []
+    assert not (out / "exo_start.json").exists()
+
+
+def test_a_failed_ts_without_audits_still_fails_the_topology_row(tmp_path: Path) -> None:
+    """Requirement 5: the row stays strict: a TS node that failed at its seed fails it.
+
+    The golden builder's pruning decision needs both pathways computed, so the failed node is
+    TS1a_x of the unmapped command (the same record shape as TS1b_x's: ``failed``, no audits).
+    """
+    import dataclasses
+
+    seed_failure = Tweaks(ts_failed={"TS1a_x": "ts_search_failed:no_reaction_mode"})
+    evidence = build_evidence(tmp_path, "t4", "gfn2", {"unmapped": seed_failure})
+    runs = []
+    for run in evidence.runs:  # a seed failure writes no ts_sample audit (the golden builder does)
+        kept = [a for a in run.record.topology_audits if a.node_id != "TS1a_x"]
+        record = run.record.model_copy(update={"topology_audits": kept})
+        runs.append(dataclasses.replace(run, record=record))
+    evidence = dataclasses.replace(evidence, runs=runs)
+    row = {r.id: r for r in ft.evaluate(ft.case_for("t4"), evidence)}[
+        "t4.ts_topology_records_allowed_forming"
+    ]
+    assert row.status == "fail", row.as_json()
+
+
+ROW_FUNCTION_DIGESTS = {
+    "obs_ts_topology": "e70334810c25fc673bafdbd239312c43d3d671d13411746ca73bb23774b0f090",
+    "obs_t4_ts_status": "475d5f3ace7616fd152c664cfc5ab7e796789bd0f6408afb04ce3a89dd513ad1",
+}
+"""sha256 of each function's source at a717c15 (the slice's start); see slice 10's proof."""
+
+
+def test_the_tier4_row_functions_are_unchanged_from_the_start_commit() -> None:
+    """Requirement 5: ``obs_ts_topology`` and ``obs_t4_ts_status`` hold their source (digest)."""
+    import inspect
+
+    digests = {
+        name: hashlib.sha256(inspect.getsource(getattr(ft, name)).encode()).hexdigest()
+        for name in ("obs_ts_topology", "obs_t4_ts_status")
+    }
+    assert digests == ROW_FUNCTION_DIGESTS

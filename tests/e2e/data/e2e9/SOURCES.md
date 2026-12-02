@@ -152,7 +152,7 @@ point into `../e2e5/xyz/`. Free energies are quasi-RRHO (Grimme, *Chem. Eur. J.*
 | `t2.<engine>.gas` | cyclopentadiene, cyclopropene and P1a_n at the engine's level |
 | `t2.<engine>` | the same plus one `single_point` refine level on `xtb_subprocess` GFN2 with ALPB (dioxane), in both the GFN2 and the UMA plan, because UMA refuses implicit solvation (lead ruling D2) |
 | `t3.<engine>` | TS1a_n (unmapped start from its XYZ) and TS1b_n (the engine's promoted relaxed graft as the start), both with forming bonds `[1, 2]` and `[3, 5]` |
-| Tier 4 | not copied: `../e2e8/t4_endo_exo_unmapped.<engine>.plan.yaml` and `../e2e8/t4_mapped_selectivity_pruned.<engine>.plan.yaml`, by path |
+| Tier 4 | not copied: `../e2e8/t4_endo_exo_unmapped.<engine>.plan.yaml` and `../e2e8/t4_mapped_selectivity_pruned.<engine>.plan.yaml`, by path. The pruned command's TS1b_x start is not the yaml's pure graft: the harness relaxes that graft on the run's engine (`t4.grafted_exo_start`, core `[1, 2, 3, 5]`, `maxiter` 200) before the command and writes `exo_start.json`, as v0.8.0 did (see `../e2e8/SOURCES.md`; structures from Liu et al. 2013, DOI [10.1021/ja408437u](https://doi.org/10.1021/ja408437u)) |
 
 ## The minimal one-pair cycle (mission R15)
 
