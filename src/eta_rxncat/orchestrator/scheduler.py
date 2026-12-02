@@ -476,6 +476,7 @@ def _conformer_record(
             g_rel_kcal_mol=(record.thermo.gibbs_free_energy_hartree - lowest_g) * HARTREE_KCAL_MOL,
             degeneracy=record.degeneracy,
             boltzmann_weight=weight,
+            frequency_key=result.frequency_keys.get(tuple(record.source_ids), ""),
         )
         for index, (record, weight) in enumerate(
             zip(ensemble.records, ensemble.boltzmann_weights, strict=True)

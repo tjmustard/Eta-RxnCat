@@ -686,6 +686,9 @@ class ConformerMemberRecord(CoreModel):
         g_rel_kcal_mol: ``g_hartree`` relative to the ensemble's lowest member (kcal/mol).
         degeneracy: 2 for a chiral conformer of a graph-achiral molecule, else 1.
         boltzmann_weight: The member's Boltzmann weight (degeneracy included).
+        frequency_key: The stage key of the ``frequency`` row the runner used for this member
+            (T15); empty in a record written without it, and then left out of the serialised
+            form. It equals the key of the member's ``kept`` row in ``SpeciesUnitRecord``.
     """
 
     member_index: NonNegativeInt
@@ -694,6 +697,14 @@ class ConformerMemberRecord(CoreModel):
     g_rel_kcal_mol: FiniteFloat
     degeneracy: Literal[1, 2]
     boltzmann_weight: FiniteFloat
+    frequency_key: str = ""
+
+    @model_serializer(mode="wrap")
+    def _omit_empty_key(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if not self.frequency_key:
+            data.pop("frequency_key", None)
+        return data
 
 
 class DroppedConformerRecord(CoreModel):

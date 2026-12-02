@@ -843,12 +843,17 @@ class ConformerMember(_Strict):
     ``member_index`` is ``None`` for a dropped conformer. ``g_rel_kcal_mol`` (quasi-RRHO, Grimme
     2012, DOI 10.1002/chem.201200497) and ``boltzmann_weight`` are ``None`` when the record did not
     store them or the conformer was dropped. ``disposition`` is ``kept`` or the drop's reason code.
+    ``frequency_id`` names the entry of ``frequencies`` whose stage key is the member's recorded
+    ``frequency_key`` (T15). The export sets it on the set's lowest member only, the one the mode
+    table shows; it is ``None`` for every other member, for a dropped one and for a record that did
+    not store the key.
     """
 
     member_index: Index | None
     g_rel_kcal_mol: FiniteFloat | None
     boltzmann_weight: UnitInterval | None
     disposition: Code
+    frequency_id: Name | None = None
 
 
 class ConformerSet(_Strict):
@@ -984,6 +989,11 @@ class RunData(_Strict):
         sets = self.conformers or []
         _require_unique("conformer set", (f"{c.species_id}|{c.level_id}" for c in sets))
         _require_known("species", (c.species_id for c in sets), species)
+        _require_known(
+            "frequency",
+            (m.frequency_id for c in sets for m in c.members if m.frequency_id),
+            frequencies,
+        )
         return self
 
 

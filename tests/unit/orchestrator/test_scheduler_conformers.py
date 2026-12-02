@@ -5,6 +5,7 @@ The runs are ``test_scheduler``'s fake-engine plans. The record is written by th
 that the new list changes no digest and no projected byte.
 """
 
+import json
 import math
 from pathlib import Path
 
@@ -133,3 +134,67 @@ def test_unordered_or_repeated_conformer_records_are_refused(tmp_path: Path) -> 
                 update={"species_conformers": [conformers[0], conformers[0], *conformers[1:]]}
             ).model_dump()
         )
+
+
+# --- Fix round (T15): each member carries the runner's frequency key ---------------------------
+
+
+def test_each_member_carries_the_runners_frequency_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Requirement 6: ``frequency_key`` is the runner's ``freq_key`` for the member's source ids."""
+    seen: list[SpeciesResult] = []
+    real = scheduler_module.run_species
+
+    def spy(*args: object, **kwargs: object) -> SpeciesResult:
+        result = real(*args, **kwargs)  # type: ignore[arg-type]
+        seen.append(result)
+        return result
+
+    monkeypatch.setattr(scheduler_module, "run_species", spy)
+    record = run(toy_plan(exo=("seed",), opt_level_ids=["low", "mid"]), tmp_path / "s.sqlite")
+    runner = {
+        (tuple(r.source_ids), res.frequency_keys[tuple(r.source_ids)])
+        for res in seen
+        for r in res.ensemble.records
+    }
+    assert runner and all(key for _, key in runner)
+    recorded = {
+        (tuple(m.source_ids), m.frequency_key) for c in record.species_conformers for m in c.members
+    }
+    assert recorded == runner
+    # the key of a ``kept`` row of the same unit, not a position in any list
+    units = {
+        (u.node_id, u.template_id, u.component_index, u.level_id): u for u in record.species_units
+    }
+    for c in record.species_conformers:
+        unit = units[(c.node_id, c.template_id, c.component_index, c.level_id)]
+        kept = {d.frequency_key for d in unit.frequency_dispositions if d.kind == "kept"}
+        assert {m.frequency_key for m in c.members} <= kept
+
+
+def test_frequency_key_is_outside_the_digest_and_the_projection(tmp_path: Path) -> None:
+    """C-1: the key changes no projected byte, and an empty key is left out of the record."""
+    record = run(toy_plan(), tmp_path / "s.sqlite")
+    stripped = record.model_copy(
+        update={
+            "species_conformers": [
+                c.model_copy(
+                    update={
+                        "members": [m.model_copy(update={"frequency_key": ""}) for m in c.members]
+                    }
+                )
+                for c in record.species_conformers
+            ]
+        }
+    )
+    assert canonical_json(result_projection(stripped)) == canonical_json(result_projection(record))
+    # the dispositions of the species units carry their own ``frequency_key``: look at the members
+    members = json.loads(record.model_dump_json())["species_conformers"]
+    assert all("frequency_key" in m for c in members for m in c["members"])
+    text = stripped.model_dump_json()
+    bare = json.loads(text)["species_conformers"]
+    assert all("frequency_key" not in m for c in bare for m in c["members"])
+    again = SchedulerRun.model_validate_json(text)
+    assert again == stripped
+    assert again.model_dump_json() == text

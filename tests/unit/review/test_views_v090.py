@@ -154,7 +154,8 @@ def test_a_run_without_species_conformers_is_not_recorded(tmp_path: Path) -> Non
     record, plan, _ = exported(tmp_path)
     old = record.model_copy(update={"species_conformers": [], "topology_audits": []})
     ids, _ = _plan_species(plan)
-    sets = _conformers(old, ids)
+    sets, rows = _conformers(old, ids)
+    assert rows == []
     assert sets and all(not s.weights_recorded_bool for s in sets)
     assert all(s.temperature_k is None for s in sets)
     assert all(
@@ -215,10 +216,10 @@ def test_a_v080_style_record_shows_weights_not_recorded(tmp_path: Path) -> None:
     record, plan, data = exported(tmp_path)
     old = record.model_copy(update={"species_conformers": []})
     ids, _ = _plan_species(plan)
-    legacy = data.model_copy(update={"conformers": _conformers(old, ids)})
+    legacy = data.model_copy(update={"conformers": _conformers(old, ids)[0]})
     text = page(legacy, tmp_path)
     assert "weights not recorded" in text
-    assert "lowest member not identified" in text
+    assert "lowest member" not in text
 
 
 def test_a_committed_v080_fixture_renders_weights_not_recorded(tmp_path: Path) -> None:
@@ -228,7 +229,7 @@ def test_a_committed_v080_fixture_renders_weights_not_recorded(tmp_path: Path) -
     assert record.species_conformers == []
     plan = RunPlan.model_validate_json((folder / "plan.json").read_bytes())
     ids, _ = _plan_species(plan)
-    sets = _conformers(record, ids)
+    sets, _ = _conformers(record, ids)
     assert sets and all(not s.weights_recorded_bool for s in sets)
     data = read_run_data((folder / "run_data.json").read_bytes()).model_copy(
         update={"conformers": sets}
@@ -294,3 +295,131 @@ def test_the_new_sections_stay_inside_the_bundle_budget(tmp_path: Path) -> None:
         fixture = read_run_data(path.read_bytes())
         size = len(canonical_run_data_json(fixture))
         assert size + 2 * added < BUNDLE_BYTE_LIMIT
+
+
+# --- Fix round (T15, requirement 6): mode rows are chosen by key ---------------------------------
+
+
+def _mode_rows(data: RunData) -> dict[str, str]:
+    """The mode table's rows as ``{structure label: stage key}`` for the species minima."""
+    from eta_rxncat.review.bundle import _mode_sources
+
+    return {
+        label: entry.stage_key for label, _, entry, _ in _mode_sources(data) if "minimum" in label
+    }
+
+
+def _lowest_keys(record: SchedulerRun, plan: RunPlan) -> dict[tuple[str, str], str]:
+    ids, _ = _plan_species(plan)
+    return {
+        (ids[(c.node_id, c.template_id, c.component_index)], c.level_id): c.members[
+            c.lowest_index
+        ].frequency_key
+        for c in record.species_conformers
+    }
+
+
+def test_the_mode_row_is_chosen_by_the_lowest_members_key_not_by_order(tmp_path: Path) -> None:
+    """Requirement 6: with ``lowest_index`` 1, the row is the lowest member's, not the first's."""
+    plan = toy_plan(exo=("seed",))
+    path = tmp_path / "s.sqlite"
+    record = run(plan, path)
+    other = record.species_conformers[-1].members[0].frequency_key
+    swapped = []
+    for c in record.species_conformers:
+        lowest = c.members[0]
+        decoy = lowest.model_copy(
+            update={
+                "member_index": 0,
+                "g_hartree": lowest.g_hartree + 0.01,
+                "g_rel_kcal_mol": 6.275,
+                "boltzmann_weight": 0.0,
+                "frequency_key": other if other != lowest.frequency_key else "0" * 64,
+            }
+        )
+        member = lowest.model_copy(update={"member_index": 1, "g_rel_kcal_mol": 0.0})
+        swapped.append(c.model_copy(update={"lowest_index": 1, "members": [decoy, member]}))
+    changed = record.model_copy(update={"species_conformers": swapped})
+    with ArtifactStore(path) as store:
+        data = export_scheduler_run(changed, plan, store)
+    expected = _lowest_keys(changed, plan)
+    rows = _mode_rows(data)
+    assert rows
+    assert set(rows.values()) <= set(expected.values())
+    for c in changed.species_conformers:
+        assert c.lowest_index == 1 and c.members[0].frequency_key != c.members[1].frequency_key
+    assert data.conformers
+    for s in data.conformers:
+        named = [m.member_index for m in s.members if m.frequency_id]
+        assert named == [1]
+    assert "weights not recorded" not in page(data, tmp_path)
+
+
+def test_a_two_level_run_has_one_row_per_species_and_level(tmp_path: Path) -> None:
+    """Requirement 6: each (species, level) shows the row of its own level's lowest member."""
+    record, plan, data = exported(tmp_path, opt_level_ids=["low", "mid"])
+    expected = _lowest_keys(record, plan)
+    levels = {level for _, level in expected}
+    assert levels == {"low", "mid"}
+    assert len(expected) == len({s for s, _ in expected}) * 2
+    assert data.conformers is not None
+    assert {(s.species_id, s.level_id) for s in data.conformers} == set(expected)
+    from eta_rxncat.review.bundle import _mode_sources
+
+    shown = {
+        (e.species_id, e.stage_key) for label, _, e, _ in _mode_sources(data) if "minimum" in label
+    }
+    assert shown == {(species, key) for (species, _), key in expected.items()}
+    for (species, level), key in expected.items():
+        assert any(
+            label.endswith(f"{level}, minimum") and e.stage_key == key
+            for label, _, e, _ in _mode_sources(data)
+            if e.species_id == species
+        )
+    # one species' two levels are two different rows
+    by_species: dict[str, set[str]] = {}
+    for (species, _), key in expected.items():
+        by_species.setdefault(species, set()).add(key)
+    assert all(len(keys) == 2 for keys in by_species.values())
+
+
+def test_a_product_species_gets_its_lowest_members_row(tmp_path: Path) -> None:
+    """Requirement 6: a product no transition state lists as an endpoint still has a mode row."""
+    record, plan, data = exported(tmp_path)
+    ids, _ = _plan_species(plan)
+    products = {ids[(n, "t1", 0)] for n in ("Dn", "Dx")}
+    endpoint = {f for c in data.candidates for f in c.endpoint_frequency_ids}
+    held = {f.species_id: f for f in data.frequencies}
+    expected = _lowest_keys(record, plan)
+    for species in products:
+        key = expected[(species, "low")]
+        entries = [f for f in data.frequencies if f.species_id == species and f.stage_key == key]
+        assert entries and all(e.frequency_id not in endpoint for e in entries)
+        assert held[species].status == "completed"
+    text = page(data, tmp_path)
+    labels = {label for label in _mode_rows(data)}
+    assert any(p in label for p in products for label in labels)
+    assert "Dn, low, minimum" in text and "Dx, low, minimum" in text
+
+
+def test_the_export_bytes_of_a_record_without_the_key_are_unchanged(tmp_path: Path) -> None:
+    """C-1: with no ``frequency_key`` recorded, the export adds no row and names no frequency."""
+    record, plan, data = exported(tmp_path)
+    bare = record.model_copy(
+        update={
+            "species_conformers": [
+                c.model_copy(
+                    update={
+                        "members": [m.model_copy(update={"frequency_key": ""}) for m in c.members]
+                    }
+                )
+                for c in record.species_conformers
+            ]
+        }
+    )
+    path = tmp_path / "s.sqlite"
+    with ArtifactStore(path) as store:
+        old = export_scheduler_run(bare, plan, store)
+    assert old.conformers is not None
+    assert all(m.frequency_id is None for s in old.conformers for m in s.members)
+    assert len(old.frequencies) <= len(data.frequencies)

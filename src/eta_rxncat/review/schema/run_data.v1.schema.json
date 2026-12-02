@@ -263,7 +263,7 @@
     },
     "ConformerMember": {
       "additionalProperties": false,
-      "description": "One conformer of a species ensemble, or one row of a record that did not keep weights.\n\n``member_index`` is ``None`` for a dropped conformer. ``g_rel_kcal_mol`` (quasi-RRHO, Grimme\n2012, DOI 10.1002/chem.201200497) and ``boltzmann_weight`` are ``None`` when the record did not\nstore them or the conformer was dropped. ``disposition`` is ``kept`` or the drop's reason code.",
+      "description": "One conformer of a species ensemble, or one row of a record that did not keep weights.\n\n``member_index`` is ``None`` for a dropped conformer. ``g_rel_kcal_mol`` (quasi-RRHO, Grimme\n2012, DOI 10.1002/chem.201200497) and ``boltzmann_weight`` are ``None`` when the record did not\nstore them or the conformer was dropped. ``disposition`` is ``kept`` or the drop's reason code.\n``frequency_id`` names the entry of ``frequencies`` whose stage key is the member's recorded\n``frequency_key`` (T15). The export sets it on the set's lowest member only, the one the mode\ntable shows; it is ``None`` for every other member, for a dropped one and for a record that did\nnot store the key.",
       "properties": {
         "boltzmann_weight": {
           "anyOf": [
@@ -282,6 +282,19 @@
           "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
           "title": "Disposition",
           "type": "string"
+        },
+        "frequency_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frequency Id"
         },
         "g_rel_kcal_mol": {
           "anyOf": [
