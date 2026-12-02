@@ -70,8 +70,16 @@ from eta_rxncat.core import (
     topology_audit_order,
 )
 from eta_rxncat.core.models import ScalarValue
-from eta_rxncat.core.run_plan_models import species_unit_order, stall_order, ts_unit_order
-from eta_rxncat.engines import Engine
+from eta_rxncat.core.run_plan_models import (
+    ConformerMemberRecord,
+    DroppedConformerRecord,
+    SpeciesConformerRecord,
+    species_conformer_order,
+    species_unit_order,
+    stall_order,
+    ts_unit_order,
+)
+from eta_rxncat.engines import HARTREE_KCAL_MOL, Engine
 from eta_rxncat.optimize import (
     GeometricOptimizer,
     OptimizerWorkerDiedError,
@@ -158,7 +166,8 @@ def result_projection(run: SchedulerRun) -> dict[str, Any]:
 
     Nodes, selectivity, pruning, cycles and, per task, its identity, status, reason and stage keys.
     ``computed`` and ``cached`` both become ``done``; calls, rows, timings and the review lists
-    (``ts_units``, ``species_units``, ``stalls``, ``topology_audits``) are left out. A node's
+    (``ts_units``, ``species_units``, ``stalls``, ``topology_audits``, ``species_conformers``)
+    are left out. A node's
     fallback attempts keep every field but the measured ``wall_time_s`` (R62). An infinite
     selectivity ratio is the string ``"Infinity"``.
 
@@ -448,6 +457,46 @@ def _attempt(
     )
 
 
+def _conformer_record(
+    work: _Work, template_id: str, component: int, result: SpeciesResult
+) -> SpeciesConformerRecord:
+    """The ensemble of one species run, as the runner built it (T12).
+
+    Nothing is re-derived: the weights, the lowest index, the temperature and the ensemble free
+    energy are the runner's; ``g_rel_kcal_mol`` is each member's G minus the lowest member's, in
+    kcal/mol, and the drop codes are the runner's verbatim.
+    """
+    ensemble = result.ensemble
+    lowest_g = ensemble.records[ensemble.lowest_index].thermo.gibbs_free_energy_hartree
+    members = [
+        ConformerMemberRecord(
+            member_index=index,
+            source_ids=sorted(record.source_ids),
+            g_hartree=record.thermo.gibbs_free_energy_hartree,
+            g_rel_kcal_mol=(record.thermo.gibbs_free_energy_hartree - lowest_g) * HARTREE_KCAL_MOL,
+            degeneracy=record.degeneracy,
+            boltzmann_weight=weight,
+        )
+        for index, (record, weight) in enumerate(
+            zip(ensemble.records, ensemble.boltzmann_weights, strict=True)
+        )
+    ]
+    return SpeciesConformerRecord(
+        node_id=work.node_id,
+        template_id=template_id,
+        component_index=component,
+        level_id=work.level_id,
+        temperature_k=ensemble.temperature_k,
+        ensemble_gibbs_hartree=ensemble.ensemble_gibbs_hartree,
+        lowest_index=ensemble.lowest_index,
+        members=members,
+        dropped=[
+            DroppedConformerRecord(source_id=source_id, reason_code=reason)
+            for source_id, reason in sorted(result.dropped)
+        ],
+    )
+
+
 def _classify(reasons: Sequence[tuple[int, str]]) -> tuple[str, bool]:
     """Return the reason that decides an empty ensemble and whether the template is at fault.
 
@@ -585,6 +634,7 @@ class _Scheduler:
         self.tasks: list[tuple[tuple[Any, ...], TaskOutcome]] = []
         self.ts_units: list[TSUnitRecord] = []
         self.species_units: list[SpeciesUnitRecord] = []
+        self.species_conformers: list[SpeciesConformerRecord] = []
         self.stalls: list[StallRecord] = []
         self.candidates = set(_candidate_nodes(self.plan))
         self.pathways = {label: nodes[0] for label, nodes in _pathway_nodes(self.plan).items()}
@@ -753,6 +803,8 @@ class _Scheduler:
                 frequency_dispositions=dispositions,
             )
         )
+        if isinstance(result, SpeciesResult):
+            self.species_conformers.append(_conformer_record(work, template_id, component, result))
         self.stalls.extend(
             StallRecord(
                 node_id=work.node_id,
@@ -1508,6 +1560,7 @@ def run_plan(
         timings=timings,
         ts_units=sorted(scheduler.ts_units, key=ts_unit_order),
         species_units=sorted(scheduler.species_units, key=species_unit_order),
+        species_conformers=sorted(scheduler.species_conformers, key=species_conformer_order),
         stalls=sorted(scheduler.stalls, key=stall_order),
         topology_audits=sorted(scheduler.topology_audits, key=topology_audit_order),
     )

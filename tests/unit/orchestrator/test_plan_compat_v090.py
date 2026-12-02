@@ -91,7 +91,9 @@ def test_v080_run_and_plan_pair_exports_unchanged(tmp_path: Path) -> None:
     with ArtifactStore(path) as store:
         old = export_scheduler_run(old_run, old_plan, store)
         new = export_scheduler_run(record, plan, store)
-    assert old == new
+    # slice 04 adds the optional ``topology`` section from the audits; nothing else differs
+    assert old.topology is None and new.topology
+    assert old == new.model_copy(update={"topology": None})
 
 
 def test_a_non_default_plan_round_trips_and_changes_the_digest() -> None:

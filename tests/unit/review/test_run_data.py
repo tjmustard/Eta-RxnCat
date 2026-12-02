@@ -39,10 +39,11 @@ UNITLESS_FLOATS = {
     "forming_overlap",
     "active_core_ke_fraction",
     "x_tof",
+    "boltzmann_weight",
 }
-"""A weight is a fraction by name; a gate's value and threshold carry ``unit``; a clash ratio,
-a mode overlap and a kinetic-energy fraction are dimensionless, and so is ``x_tof``
-(``x_tof_by_state``), the degree of turnover-frequency control."""
+"""A weight is a fraction by name (a Boltzmann weight too); a gate's value and threshold carry
+``unit``; a clash ratio, a mode overlap and a kinetic-energy fraction are dimensionless, and so
+is ``x_tof`` (``x_tof_by_state``), the degree of turnover-frequency control."""
 
 
 @pytest.fixture(scope="module")

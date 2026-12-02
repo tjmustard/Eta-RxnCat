@@ -261,6 +261,108 @@
       "title": "Clash",
       "type": "object"
     },
+    "ConformerMember": {
+      "additionalProperties": false,
+      "description": "One conformer of a species ensemble, or one row of a record that did not keep weights.\n\n``member_index`` is ``None`` for a dropped conformer. ``g_rel_kcal_mol`` (quasi-RRHO, Grimme\n2012, DOI 10.1002/chem.201200497) and ``boltzmann_weight`` are ``None`` when the record did not\nstore them or the conformer was dropped. ``disposition`` is ``kept`` or the drop's reason code.",
+      "properties": {
+        "boltzmann_weight": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Boltzmann Weight"
+        },
+        "disposition": {
+          "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+          "title": "Disposition",
+          "type": "string"
+        },
+        "g_rel_kcal_mol": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "G Rel Kcal Mol"
+        },
+        "member_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Member Index"
+        }
+      },
+      "required": [
+        "member_index",
+        "g_rel_kcal_mol",
+        "boltzmann_weight",
+        "disposition"
+      ],
+      "title": "ConformerMember",
+      "type": "object"
+    },
+    "ConformerSet": {
+      "additionalProperties": false,
+      "description": "The conformers of one species at one level, with their weights when the run recorded them.\n\n``weights_recorded_bool`` is false for a record written before v0.9.0 (no stored ensemble):\nits members then come from the frequency dispositions, with no energy and no weight, and\n``temperature_k`` is ``None``.",
+      "properties": {
+        "level_id": {
+          "minLength": 1,
+          "title": "Level Id",
+          "type": "string"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/ConformerMember"
+          },
+          "title": "Members",
+          "type": "array"
+        },
+        "species_id": {
+          "minLength": 1,
+          "title": "Species Id",
+          "type": "string"
+        },
+        "temperature_k": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Temperature K"
+        },
+        "weights_recorded_bool": {
+          "title": "Weights Recorded Bool",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "species_id",
+        "level_id",
+        "temperature_k",
+        "weights_recorded_bool",
+        "members"
+      ],
+      "title": "ConformerSet",
+      "type": "object"
+    },
     "Convergence": {
       "additionalProperties": false,
       "description": "How an optimization ended; ``None`` where the stored row holds no such number.",
@@ -1970,6 +2072,210 @@
       "title": "ThermoOptionsEntry",
       "type": "object"
     },
+    "TopologyChange": {
+      "additionalProperties": false,
+      "description": "One bond that differs from the reference graph, its atoms named by symbol and index.\n\n``allowed_bool`` is true for a change the audit expects (a transition state's forming bond).",
+      "properties": {
+        "allowed_bool": {
+          "title": "Allowed Bool",
+          "type": "boolean"
+        },
+        "atoms": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Atoms",
+          "type": "array"
+        },
+        "distance_end_angstrom": {
+          "title": "Distance End Angstrom",
+          "type": "number"
+        },
+        "distance_start_angstrom": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Distance Start Angstrom"
+        },
+        "kind": {
+          "enum": [
+            "spectator_broken",
+            "spectator_formed",
+            "active_broken",
+            "active_formed"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "atoms",
+        "kind",
+        "distance_start_angstrom",
+        "distance_end_angstrom",
+        "allowed_bool"
+      ],
+      "title": "TopologyChange",
+      "type": "object"
+    },
+    "TopologyEntry": {
+      "additionalProperties": false,
+      "description": "One covalent-topology audit of one structure (v0.9.0, R11).\n\nThe fields are the audit record's; atoms are named ``<symbol><0-based index>`` (``C3``). Bond\nlists are not stored: the counts and the changes are.",
+      "properties": {
+        "allowed_changes": {
+          "items": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Allowed Changes",
+          "type": "array"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/TopologyChange"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "check": {
+          "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+          "title": "Check",
+          "type": "string"
+        },
+        "component_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Component Index"
+        },
+        "disposition": {
+          "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+          "title": "Disposition",
+          "type": "string"
+        },
+        "fragments_end": {
+          "minimum": 1,
+          "title": "Fragments End",
+          "type": "integer"
+        },
+        "fragments_reference": {
+          "minimum": 1,
+          "title": "Fragments Reference",
+          "type": "integer"
+        },
+        "intact_bool": {
+          "title": "Intact Bool",
+          "type": "boolean"
+        },
+        "level_id": {
+          "minLength": 1,
+          "title": "Level Id",
+          "type": "string"
+        },
+        "member_index": {
+          "minimum": 0,
+          "title": "Member Index",
+          "type": "integer"
+        },
+        "n_bonds_end": {
+          "minimum": 0,
+          "title": "N Bonds End",
+          "type": "integer"
+        },
+        "n_bonds_reference": {
+          "minimum": 0,
+          "title": "N Bonds Reference",
+          "type": "integer"
+        },
+        "node_id": {
+          "minLength": 1,
+          "title": "Node Id",
+          "type": "string"
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason Code"
+        },
+        "role": {
+          "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+          "title": "Role",
+          "type": "string"
+        },
+        "stage_kind": {
+          "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+          "title": "Stage Kind",
+          "type": "string"
+        },
+        "start_matches_declared_bool": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start Matches Declared Bool"
+        },
+        "template_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Template Id"
+        }
+      },
+      "required": [
+        "node_id",
+        "template_id",
+        "component_index",
+        "level_id",
+        "stage_kind",
+        "member_index",
+        "check",
+        "role",
+        "start_matches_declared_bool",
+        "intact_bool",
+        "n_bonds_reference",
+        "n_bonds_end",
+        "fragments_reference",
+        "fragments_end",
+        "changes",
+        "allowed_changes",
+        "disposition",
+        "reason_code"
+      ],
+      "title": "TopologyEntry",
+      "type": "object"
+    },
     "TrajectoryMissing": {
       "additionalProperties": false,
       "description": "An optimization row the store does not hold.",
@@ -2119,6 +2425,21 @@
       "title": "Candidates",
       "type": "array"
     },
+    "conformers": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/ConformerSet"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Conformers"
+    },
     "cycles": {
       "anyOf": [
         {
@@ -2202,6 +2523,21 @@
       },
       "title": "Species",
       "type": "array"
+    },
+    "topology": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/TopologyEntry"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Topology"
     },
     "trajectories": {
       "items": {
