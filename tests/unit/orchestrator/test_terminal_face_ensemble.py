@@ -146,7 +146,7 @@ def _compressed(tag: str) -> Callable[[str], Any]:
 
     def saddle(name: str) -> Any:
         xyz = real(name)
-        if name == tag:
+        if ("A" if name == "seed" else name) == tag:  # the seed's own saddle is tag A
             xyz[dienophile] += 0.5 * axis
         return xyz
 
@@ -174,6 +174,47 @@ def test_a_forming_bond_perceived_only_in_the_seed_is_not_a_connectivity_change(
     run, _ = ensemble(tmp_path / "s.sqlite", ["B"])
     assert run.ensemble.failed_reason is None
     assert "connectivity_changed" not in reasons(run.ensemble).values()
+
+
+def test_the_ensemble_hands_the_sampler_no_forming_pair(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Slice 12, requirement 4, through ``run_ts_ensemble_detailed``.
+
+    The real sampler is entered with the forming pairs in ``bonds``; it uses none, and the
+    reactants embed as separate fragments.
+    """
+    import eta_rxncat.conformers.ts_sampler as sampler
+
+    seen: list[tuple[list[tuple[int, int]], list[list[int]]]] = []
+    real = sampler._components
+
+    def record(bonds: list[tuple[int, int]], n_atoms: int) -> list[list[int]]:
+        out = real(bonds, n_atoms)
+        seen.append((list(bonds), out))
+        return out
+
+    monkeypatch.setattr(sampler, "_components", record)
+    monkeypatch.setattr(test_ts_ensemble, "saddle_coordinates", _compressed("A"))
+    handed: list[list[tuple[int, int]]] = []
+    real_sample = module.sample_ts_conformers
+
+    def spy(seed: Any, core: Any, pairs: Any, bonds: Any, options: Any) -> Any:
+        handed.append([tuple(b) for b in bonds])
+        return real_sample(seed, core, pairs, bonds, options)
+
+    monkeypatch.setattr(module, "sample_ts_conformers", spy)
+    run, _ = ensemble(tmp_path / "s.sqlite", ["B"])
+    assert run.ensemble.failed_reason is None
+    forming = {tuple(sorted(p)) for p in FORMING}
+    assert handed and any(forming <= {tuple(sorted(b)) for b in bonds} for bonds in handed), (
+        "the ensemble must hand the sampler the perceived graph, forming pairs included"
+    )
+    assert seen
+    for used, fragments in seen:
+        assert not forming & {tuple(sorted(b)) for b in used}
+        assert not [f for f in fragments if 1 in f and 2 in f]  # diene and dienophile apart
+        assert len(fragments) >= 2
 
 
 def test_another_bond_changing_is_still_a_connectivity_change(tmp_path: Path) -> None:
