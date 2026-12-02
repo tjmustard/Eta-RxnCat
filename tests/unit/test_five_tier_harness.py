@@ -1099,6 +1099,38 @@ def test_a_no_embedding_node_fails_the_dimethylamine_gate_and_only_reports_the_r
     assert not [r for r in results.values() if r.status == "fail" and r.id.startswith("t5.proline")]
 
 
+def test_a_uma_scoped_row_is_not_computable_on_gfn2_and_fails_on_uma(tmp_path: Path) -> None:
+    """R35: ``t5.dma_gap_negative`` (scope uma) without a TS_dma_N energy: GFN2 skips, UMA fails."""
+    gfn2 = _t5(tmp_path / "g", "gfn2", NO_EMBED)["t5.dma_gap_negative"]
+    assert gfn2.status == "not_computable"
+    assert gfn2.value is None
+    assert "no_energy:TS_dma_N@" in gfn2.note and "gated on uma only" in gfn2.note
+    uma = _t5(tmp_path / "u", "uma", NO_EMBED)["t5.dma_gap_negative"]
+    assert uma.status == "fail"
+    assert uma.note.startswith("not computable: ")
+
+
+@pytest.mark.parametrize("engine", ft.ENGINES)
+def test_report_and_wiring_rows_stay_not_computable_when_the_inputs_are_missing(
+    tmp_path: Path, engine: str
+) -> None:
+    """R35: a report row and a wiring row are ``not_computable`` on both engines, as before."""
+    results = _t5(
+        tmp_path, engine, Tweaks(ts_failed={"TS_proline_O": "ts_search_failed:no_reaction_mode"})
+    )
+    assert results["t5.proline_gap_reported"].status == "not_computable"
+    assert results["t5.wiring_tdts_is_O_Anti_10"].status == "not_computable"
+    assert not [r for r in results.values() if r.status == "fail"]
+
+
+def test_a_gfn2_run_with_a_missing_dma_energy_has_no_failed_uma_scoped_row(tmp_path: Path) -> None:
+    """R35: on GFN2 no row scoped to UMA fails when the dimethylamine N energy is missing."""
+    case = {row.id: row for row in ft.case_for("t5").assertions}
+    results = _t5(tmp_path, "gfn2", NO_EMBED)
+    scoped = [r for r in results.values() if case[r.id].engine_scope == "uma"]
+    assert scoped and not [r for r in scoped if r.status == "fail"]
+
+
 def test_t5_node_mode_assembles_the_evidence_of_five_per_node_commands(tmp_path: Path) -> None:
     """GFN2 one TS node per command: five run directories, one summary, every row evaluated."""
     out = ft.tier_dir("t5", "gfn2", tmp_path)

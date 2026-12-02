@@ -26,7 +26,9 @@ TS1b_x start is the committed pure graft relaxed on the engine at run time by
 Row outcomes: ``pass``/``fail`` for a gated row; ``reported`` for a row that is report-only or whose
 window is gated on UMA only and the engine is GFN2 (ADR-0047: a GFN2 window miss is reported, never
 a failure); ``not_computable`` for a wiring row whose inputs do not exist (T16: "no O-attack TS
-converged", or a GFN2 ``not_exergonic`` refusal, M-1).
+converged", or a GFN2 ``not_exergonic`` refusal, M-1), and for a row gated on UMA only whose
+value cannot be computed on GFN2 (R35: the row is never a GFN2 failure, ADR-0047). On its gating
+engine a value that cannot be computed is a ``fail``.
 
 Citations: Liu, Paton, Kim, Liang, Houk, J. Am. Chem. Soc. 2013, 135, 15642 (DOI
 10.1021/ja408437u): Tiers 1-4. Cheong & Houk, J. Am. Chem. Soc. 2004, 126, 13912 (DOI
@@ -1536,6 +1538,10 @@ def evaluate_row(row: TierAssertion, ev: Evidence) -> RowResult:
             return result("not_computable", None, str(exc))
         if row.kind == "wiring":
             return result("not_computable", None, str(exc))
+        if row.engine_scope != "all" and ev.engine != row.engine_scope:
+            return result(
+                "not_computable", None, f"{exc}; gated on {row.engine_scope} only (ADR-0047)"
+            )
         return result("fail", None, f"not computable: {exc}")
     except (KeyError, IndexError, TypeError, ValueError, ZeroDivisionError, AttributeError) as exc:
         return result("fail", None, f"observer_error:{type(exc).__name__}:{exc}")
