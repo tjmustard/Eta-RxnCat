@@ -63,6 +63,8 @@ _FALL_THROUGH_REASONS = frozenset(
     {f"seed:ts_search_failed:{r}" for r in FALL_THROUGH_TS_SEARCH}
     | {"seed:ts_validation_failed", "seed:face_undetermined", "seed:face_mismatch_pathway"}
     | {"seed:seed_clash", "seed:bond_changed:pre_relax", "seed:bond_changed:ts"}
+    # the sampler could not embed a fragment of this template's seed (v0.9.0, slice 09, R32)
+    | {"seed:no_embedding"}
 )
 _GATE_PREFIX = "seed:gate_failed:"
 

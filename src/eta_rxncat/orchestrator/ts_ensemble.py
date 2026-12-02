@@ -21,6 +21,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from eta_rxncat.conformers._rmsd import min_rmsds
+from eta_rxncat.conformers.errors import EmbeddingFailedError
 from eta_rxncat.conformers.ts_sampler import (
     FaceDescriptorError,
     _automorphism_permutations,
@@ -560,7 +561,11 @@ def run_ts_ensemble_detailed(
             )
         )
 
-    samples = sample_ts_conformers(seed_final, core_indices, pairs, seed_bonds, options)
+    try:
+        samples = sample_ts_conformers(seed_final, core_indices, pairs, seed_bonds, options)
+    except EmbeddingFailedError:
+        # a fragment of the seed embedded no conformer: an outcome of this template, never a crash
+        return fail("seed:no_embedding", seed_result)
     pre_relax = _PreRelax(recipe, store, optimizer, core_indices)
     wall_times: list[float] = []
     stalls: list[PreRelaxStall] = []

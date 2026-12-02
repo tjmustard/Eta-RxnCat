@@ -32,7 +32,7 @@ from typing import Any, Final, cast
 
 import numpy as np
 
-from eta_rxncat.conformers import EnsembleEmptyError
+from eta_rxncat.conformers import EmbeddingFailedError, EnsembleEmptyError
 from eta_rxncat.conformers._rmsd import min_rmsds
 from eta_rxncat.conformers.ts_sampler import (
     FaceDescriptorError,
@@ -299,6 +299,8 @@ def _refine_species(
             reason = "scf_convergence"
         except OptimizerWorkerDiedError:
             reason = "optimizer_worker_died"
+        except EmbeddingFailedError:
+            reason = "no_embedding"
         job.after(SpeciesCall(index, result, error, reason))
         if result is None:
             return RefinementOutcome(g_hartree=None, failed_reason=reason)

@@ -1,0 +1,237 @@
+"""A node that cannot embed is a recorded outcome, never a crash (v0.9.0, slice 09, R32, T17).
+
+Toy plans on ``test_scheduler``'s fake engine. A TS sampler or a species' conformer generation
+raises ``EmbeddingFailedError`` for one node; the plan carries on, the node is ``failed`` with the
+reason on its attempt list, and ``scheduler_run.json`` is written and loads. A run whose embedding
+succeeds is byte-identical to the one the start sha (33e1cd7) wrote.
+"""
+
+import copy
+import hashlib
+from pathlib import Path
+from typing import Any
+
+import pytest
+from test_scheduler import (
+    run,
+    stubs,  # noqa: F401  (an autouse fixture)
+    toy_plan,
+)
+from test_ts_ensemble import tag_of
+
+import eta_rxncat.orchestrator.species as species_module
+import eta_rxncat.orchestrator.ts_ensemble as ts_module
+from eta_rxncat.conformers import EmbeddingFailedError
+from eta_rxncat.core import RunPlan, SchedulerRun
+from eta_rxncat.orchestrator.scheduler import SPECIES_REASONS, canonical_json, result_projection
+from eta_rxncat.orchestrator.ts_fallback import falls_through
+
+COUNTS = {"pass1": (0,), "pass2": (0,)}
+
+
+def written(record: SchedulerRun, tmp_path: Path) -> SchedulerRun:
+    """Write the record as the CLI does and read it back."""
+    path = tmp_path / "scheduler_run.json"
+    path.write_bytes(canonical_json(record.model_dump(mode="json")))
+    return SchedulerRun.model_validate_json(path.read_bytes())
+
+
+def attempts(record: SchedulerRun, node_id: str) -> list[tuple[int, str, str | None]]:
+    """The node's fallback attempts as ``(rank, outcome, reason)``."""
+    fallback = record.nodes[node_id].fallback
+    assert fallback is not None
+    return [(a.rank, a.outcome, a.reason) for a in fallback.attempts]
+
+
+# --- TS nodes (requirements 1 and 2) -------------------------------------------------------------
+
+
+def no_embedding_for(monkeypatch: pytest.MonkeyPatch, *tags: str) -> None:
+    """The TS sampler raises for a seed whose script tag is in ``tags`` and runs otherwise."""
+    real = ts_module.sample_ts_conformers
+
+    def sampler(seed: Any, *args: Any, **kwargs: Any) -> Any:
+        if tag_of(seed) in tags:
+            raise EmbeddingFailedError({"fragment": (0,)})
+        return real(seed, *args, **kwargs)
+
+    monkeypatch.setattr(ts_module, "sample_ts_conformers", sampler)
+
+
+def test_the_reason_is_on_the_fall_through_list() -> None:
+    """``seed:no_embedding`` is the template's fault, like ``seed:seed_clash``."""
+    assert falls_through("seed:no_embedding")
+    assert falls_through("seed:seed_clash")
+    assert not falls_through("seed:no_such_reason")
+
+
+def test_a_ts_node_that_cannot_embed_fails_and_the_plan_continues(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The other node is computed; ``run_plan`` returns; the run record is written and loads."""
+    no_embedding_for(monkeypatch, "costly")
+    record = run(toy_plan(), tmp_path / "s.sqlite")
+    failed = record.nodes["TSx"]
+    assert (failed.status, failed.reason_code) == ("failed", "all_templates_failed")
+    assert attempts(record, "TSx") == [(1, "fell_through", "seed:no_embedding")]
+    assert record.nodes["TSn"].status == "computed"
+    (unit,) = [u for u in record.ts_units if u.node_id == "TSx"]
+    assert unit.ensemble is not None
+    assert unit.ensemble.failed_reason == "seed:no_embedding"
+    assert unit.ensemble.members == []
+    assert written(record, tmp_path) == record
+
+
+def test_the_second_template_is_tried_after_a_seed_that_cannot_embed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Rank 2 embeds and is chosen."""
+    no_embedding_for(monkeypatch, "costly")
+    record = run(toy_plan(exo=("costly", "seed")), tmp_path / "s.sqlite")
+    node = record.nodes["TSx"]
+    assert (node.status, node.template_id_used) == ("computed", "TSx2")
+    assert attempts(record, "TSx") == [
+        (1, "fell_through", "seed:no_embedding"),
+        (2, "chosen", None),
+    ]
+
+
+def test_every_template_failing_to_embed_fails_the_node(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Both templates fall through and the node ends ``all_templates_failed``."""
+    no_embedding_for(monkeypatch, "costly")
+    record = run(toy_plan(exo=("costly", "costly")), tmp_path / "s.sqlite")
+    assert record.nodes["TSx"].reason_code == "all_templates_failed"
+    assert attempts(record, "TSx") == [
+        (1, "fell_through", "seed:no_embedding"),
+        (2, "fell_through", "seed:no_embedding"),
+    ]
+    assert written(record, tmp_path) == record
+
+
+# --- Species nodes (requirement 2a) --------------------------------------------------------------
+
+
+def species_plan(node_id: str, templates: int, failing: int) -> RunPlan:
+    """The toy plan with ``templates`` templates on ``node_id``; the first ``failing`` cannot embed.
+
+    A species whose ``n_embed`` is 2 is the one the fake ``generate`` refuses.
+    """
+    data = toy_plan().model_dump(mode="json")
+    node = next(n for n in data["graph"]["nodes"] if n["id"] == node_id)
+    first = node["templates"][0]
+    for rank in range(2, templates + 1):
+        extra = copy.deepcopy(first)
+        extra.update(id=f"t{rank}", rank=rank)
+        node["templates"].append(extra)
+    entry = next(s for s in data["species"] if s["node_id"] == node_id)
+    entries = []
+    for rank in range(1, templates + 1):
+        item = copy.deepcopy(entry)
+        item["template_id"] = f"t{rank}"
+        item["conformer_options"]["n_embed"] = 2 if rank <= failing else 1
+        entries.append(item)
+    data["species"] = [s for s in data["species"] if s["node_id"] != node_id] + entries
+    return RunPlan.model_validate(data)
+
+
+def generate_fails_at_two(monkeypatch: pytest.MonkeyPatch) -> list[int]:
+    """``generate`` raises for ``n_embed == 2``; return the ``n_embed`` of every call."""
+    real = species_module.generate
+    calls: list[int] = []
+
+    def generate(*args: Any, **kwargs: Any) -> Any:
+        calls.append(kwargs["options"].n_embed)
+        if kwargs["options"].n_embed == 2:
+            raise EmbeddingFailedError(COUNTS)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(species_module, "generate", generate)
+    return calls
+
+
+def test_the_species_reason_is_the_templates_fault() -> None:
+    """``SPECIES_REASONS["no_embedding"] == "template"``."""
+    assert SPECIES_REASONS["no_embedding"] == "template"
+
+
+def test_a_species_that_cannot_embed_fails_its_node_and_the_plan_continues(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The node is ``failed``; the other nodes run; the run record is written and loads."""
+    generate_fails_at_two(monkeypatch)
+    record = run(species_plan("Dn", 1, 1), tmp_path / "s.sqlite")
+    node = record.nodes["Dn"]
+    assert (node.status, node.reason_code) == ("failed", "all_templates_failed")
+    assert attempts(record, "Dn") == [(1, "fell_through", "no_embedding")]
+    for node_id in ("R", "TSn", "TSx"):
+        assert record.nodes[node_id].status == "computed"
+    assert [u for u in record.species_units if u.node_id == "Dn"]  # the unit is recorded
+    assert written(record, tmp_path) == record
+
+
+def test_the_second_species_template_is_tried(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Rank 2 embeds and is chosen."""
+    calls = generate_fails_at_two(monkeypatch)
+    record = run(species_plan("Dn", 2, 1), tmp_path / "s.sqlite")
+    node = record.nodes["Dn"]
+    assert (node.status, node.template_id_used) == ("computed", "t2")
+    assert attempts(record, "Dn") == [(1, "fell_through", "no_embedding"), (2, "chosen", None)]
+    assert 2 in calls and 1 in calls
+
+
+def test_every_species_template_failing_to_embed_fails_the_node(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Two templates, neither embeds."""
+    generate_fails_at_two(monkeypatch)
+    record = run(species_plan("Dn", 2, 2), tmp_path / "s.sqlite")
+    assert record.nodes["Dn"].reason_code == "all_templates_failed"
+    assert [a[1:] for a in attempts(record, "Dn")] == [
+        ("fell_through", "no_embedding"),
+        ("fell_through", "no_embedding"),
+    ]
+
+
+# --- A run that embeds is unchanged (requirement 3) ----------------------------------------------
+
+WALL_KEYS = ("phase_a_wall_time_s", "wall_time_s")
+PINS = {
+    "default": (
+        {},
+        "28cb7e4e87dbab790f603d402f4d91ff5547fdb906ab417501db732275e282d1",
+        "6c7fbb9567a8ab10b8b93c1be16275d5118715235ca9554a43e806e8c004fb91",
+    ),
+    "fallback": (
+        {"endo": ("two_imag", "seed")},
+        "da9dbfa94a1a4cfa566a767cd4142c4a67715aa383cceb817f3f5a3ad6e43eea",
+        "933de7f4272a180e0960ba8505d575f0e606db63a66232ae1905c813d39df55e",
+    ),
+}
+"""``(plan arguments, scheduler_run.json sha256 with wall times zeroed, projection sha256)``, each
+computed at the start sha 33e1cd7 before any edit of this slice."""
+
+
+def zero_walls(value: Any) -> Any:
+    """``value`` with every wall-time field set to 0.0 (the only fields that differ per run)."""
+    if isinstance(value, dict):
+        return {k: 0.0 if k in WALL_KEYS else zero_walls(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [zero_walls(v) for v in value]
+    return value
+
+
+@pytest.mark.parametrize("name", sorted(PINS))
+def test_a_run_whose_embedding_succeeds_is_byte_equal_to_the_start_sha(
+    tmp_path: Path, name: str
+) -> None:
+    """The record bytes (wall times zeroed) and the projection equal the pins of 33e1cd7."""
+    args, record_sha256, projection_sha256 = PINS[name]
+    record = run(toy_plan(**args), tmp_path / "s.sqlite")
+    body = canonical_json(zero_walls(record.model_dump(mode="json")))
+    projection = canonical_json(result_projection(record))
+    assert hashlib.sha256(body).hexdigest() == record_sha256
+    assert hashlib.sha256(projection).hexdigest() == projection_sha256
