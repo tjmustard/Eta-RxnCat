@@ -10,7 +10,7 @@ intent: "Add optional topology and conformer sections to RunData v1 and render t
 depends_on: [OPR.0.9.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: eta_rxncat_review
 parent: null
 hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/bundle.py, "src/eta_rxncat/review/templates/**", "tests/unit/**", spec/compiled/architecture.yml]
@@ -115,11 +115,11 @@ budget on the largest bundle (measured).
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; `species_conformers` models + scheduler write + neutrality tests (requirement 5).
-- [ ] RunData models + reader compatibility tests.
-- [ ] Export fill from records (conformers only from `species_conformers`).
-- [ ] Three views + render check.
-- [ ] Budget check; required checks; commit; updater once.
+- [x] Index; `species_conformers` models + scheduler write + neutrality tests (requirement 5).
+- [x] RunData models + reader compatibility tests.
+- [x] Export fill from records (conformers only from `species_conformers`).
+- [x] Three views + render check.
+- [x] Budget check; required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -131,11 +131,11 @@ budget on the largest bundle (measured).
 
 ## Proof contract
 
-- [ ] Reader compatibility on committed v0.7.0/v0.8.0 documents (requirement 1).
-- [ ] Rendered table excerpts from a fake-engine bundle (requirement 2).
-- [ ] CSP diff (none) and render check output (requirement 3).
-- [ ] Budget measurement (requirement 4).
-- [ ] Neutrality and fidelity tests for `species_conformers`, plus the "weights not recorded"
+- [x] Reader compatibility on committed v0.7.0/v0.8.0 documents (requirement 1).
+- [x] Rendered table excerpts from a fake-engine bundle (requirement 2).
+- [x] CSP diff (none) and render check output (requirement 3).
+- [x] Budget measurement (requirement 4).
+- [x] Neutrality and fidelity tests for `species_conformers`, plus the "weights not recorded"
       rendering of a v0.8.0 fixture (requirement 5).
 
 ## Source material
