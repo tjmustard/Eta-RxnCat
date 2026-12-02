@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/12-qa.md - qa PASS: U1 mutation fails face_mismatch; U2 fails with old sampler; full suites 4285/4282 passed both forks
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
