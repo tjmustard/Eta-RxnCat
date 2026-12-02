@@ -11,7 +11,7 @@ imports neither ``eta_rxncat.mapping`` nor ``eta_rxncat.orchestrator``.
 """
 
 from collections.abc import Sequence
-from typing import Literal
+from typing import Any, Literal
 
 import numpy as np
 from numpy.typing import ArrayLike
@@ -24,6 +24,7 @@ from eta_rxncat.core import (
     TSValidation,
     TSValidationOptions,
 )
+from eta_rxncat.core.ts_models import forming_window_for
 from eta_rxncat.thermo.errors import ThermoInputError
 from eta_rxncat.thermo.masses import atomic_masses_amu
 from eta_rxncat.thermo.modes import normal_modes
@@ -113,6 +114,18 @@ def validate_transition_state(
         (i, j): (coords[j] - coords[i]) / np.linalg.norm(coords[j] - coords[i]) for i, j in pairs
     }
     distances = {f"{i}-{j}": float(np.linalg.norm(coords[j] - coords[i])) for i, j in pairs}
+    # The distance window per forming bond: the element-pair table, else the global default.
+    # Only the distance check uses it; overlap, phase and mode count stay global (ADR-0077).
+    windows = {
+        f"{i}-{j}": forming_window_for(state.symbols[i], state.symbols[j], options)
+        for i, j in pairs
+    }
+    window_fields: dict[str, Any] = {}
+    if any(source != "default" for _, _, source in windows.values()):
+        window_fields = {
+            "forming_windows_angstrom": {k: (lo, hi) for k, (lo, hi, _) in windows.items()},
+            "forming_window_sources": {k: source for k, (_, _, source) in windows.items()},
+        }
     frequencies = modes.frequencies_cm1
     n_imaginary = sum(1 for f in frequencies if f < -options.imag_tol_cm1)
 
@@ -131,6 +144,7 @@ def validate_transition_state(
             identity_passed_bool=False,
             passed_bool=False,
             reasons=["no_imaginary_mode"],
+            **window_fields,
         )
 
     reasons: list[str] = []
@@ -156,10 +170,7 @@ def validate_transition_state(
     overlap = float(abs(np.sum(stretch * d)))
     components = [float((d[j] - d[i]) @ u) for (i, j), u in units.items()]
     in_phase = all(c > 0.0 for c in components) or all(c < 0.0 for c in components)
-    in_window = all(
-        options.forming_distance_min_angstrom <= value <= options.forming_distance_max_angstrom
-        for value in distances.values()
-    )
+    in_window = all(windows[key][0] <= value <= windows[key][1] for key, value in distances.items())
     if overlap < options.min_forming_stretch_overlap:
         reasons.append("forming_overlap_below_threshold")
     if not in_phase:
@@ -183,6 +194,7 @@ def validate_transition_state(
         identity_passed_bool=identity_passed,
         passed_bool=passed,
         reasons=sorted(reasons),
+        **window_fields,
     )
 
 
