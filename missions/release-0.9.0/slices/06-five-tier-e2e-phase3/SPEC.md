@@ -10,10 +10,10 @@ intent: "Run the five-tier harness on GFN2 and UMA as the release's only heavy s
 depends_on: [OPR.0.9.0.4, OPR.0.9.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: null
 parent: null
-hacf_touches: ["tests/candidate_outputs/v0.9.0/**", tests/e2e/acceptance_record_v090.py, "tests/unit/**", "docs/prd/v0.9.0/**", README.md, spec/compiled/architecture.yml]
+hacf_touches: ["tests/candidate_outputs/v0.9.0/**", tests/e2e/acceptance_record_v090.py, tests/e2e/five_tier.py, "tests/unit/**", "docs/prd/v0.9.0/**", README.md, spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest], [python3, tools/publish_scrub.py]]
 lore_refs: []
 hacf_legacy_source: null
@@ -30,6 +30,21 @@ write the five-tier E2E doc with its citations, and write the body of TJ's Phase
 slice's own outputs (mission R23–R25; G6; US-010; red team M-6, M-7, M-8, L-6).
 
 Context the builder needs:
+- **Harness fix first (R35; replan T20, lead ruling 12-02 18:25Z):** the t5-gfn2 assemble stopped
+  on `t5.dma_gap_negative` (`scope="uma"`): `not computable: no_energy:TS_dma_N@gfn2`.
+  `evaluate_row` (`tests/e2e/five_tier.py:1517-1555`) returns `fail` on any `NotComputable` for a
+  non-report, non-wiring row (`:1534-1539`) before its engine-scope check (`:1544`).
+  - Fix in `evaluate_row` only: on a `NotComputable`, a row whose `engine_scope` is not `"all"` and
+    is not `ev.engine` gives `not_computable` (note: the reason, and that the row is gated on its
+    scope only, ADR-0047); on its gating engine it stays `fail`. Report and wiring rows unchanged.
+  - Update the module docstring's "Row outcomes" paragraph to match. Every other function in
+    `five_tier.py` stays byte-identical; slice 10's `ROW_FUNCTION_DIGESTS` test must still pass.
+  - Unit tests in `tests/unit/test_five_tier_harness.py`, both directions on one `scope="uma"` row
+    (`t5.dma_gap_negative` with no TS_dma_N energy): on GFN2 `not_computable`, on UMA `fail`. Plus:
+    a report row and a wiring row keep `not_computable` on both engines, and the existing golden,
+    mutation and not-computable tests are unchanged and green.
+  - Commit the fix (code + tests, full oracle) before rerunning both T5 assembles. Engine runs do
+    not call `evaluate_row`, so T5 UMA's engine run need not wait for it.
 - **Runs (R23):** `-m "e2e and (xtb or mlip_uma)"` on `tests/e2e/test_e2e9_five_tier.py`, one tier ×
   engine per command, **Tier 5 UMA first** (M-8c), then the rest; `ETA_RXNCAT_ACCEPTANCE=1` (skips
   fail), `ETA_RXNCAT_XTB` set (without it the xtb E2E silently skips), `PYTHONFAULTHANDLER=1` for UMA,
@@ -116,10 +131,15 @@ Residual: host contention and UMA stalls (stop-and-report, stall cap kept).
 4. `ACCEPTANCE_RESULT.json` generated fail-closed from the runs.
 5. `E2E_FIVE_TIER.md` with verified citations; `test_references` green.
 6. Phase 3 row body in the proof, derived before the candidates commit.
+7. R35 (T20): a `NotComputable` on a row outside its engine scope is `not_computable`, never
+   `fail`; on its gating engine it is `fail`, as before; report and wiring rows unchanged. Tested
+   both directions on a `scope="uma"` row on GFN2 and on UMA; every other `five_tier.py` function
+   byte-identical (`ROW_FUNCTION_DIGESTS` green). Both T5 assembles run after the fix commit.
 
 ## 3. Implementation Plan (Task List)
 
 - [ ] Index; PM2 timeouts into the run script; environment asserted.
+- [ ] R35 `evaluate_row` scope fix + unit tests; full oracle; commit; then rerun both T5 assembles.
 - [ ] Tier 5 UMA run (host check, announce, run, announce); then the other nine.
 - [ ] Bundle + render check; record generator; Phase 3 body (all from scratch outputs).
 - [ ] Candidates-only commit; docs + record commit; required checks; updater once.
@@ -130,6 +150,8 @@ Residual: host contention and UMA stalls (stop-and-report, stall cap kept).
 - **DO NOT** run two heavy commands at once, overlap another eta heavy run, or lower a floor.
 - **DO NOT** hand-edit the acceptance record.
 - **DO NOT** run DFT.
+- **DO NOT** change any `five_tier.py` function but `evaluate_row` (and the module docstring's
+  "Row outcomes" paragraph), any row, bound or scope, or any product code, for R35.
 
 ## Proof contract
 
@@ -138,11 +160,15 @@ Residual: host contention and UMA stalls (stop-and-report, stall cap kept).
 - [ ] Render check output and the record (requirements 3–4).
 - [ ] The E2E doc citations and `test_references` (requirement 5).
 - [ ] The Phase 3 row body (requirement 6).
+- [ ] R35: the `evaluate_row` diff, the new tests' names and results, the `ROW_FUNCTION_DIGESTS`
+  test green, the fix commit sha, and both T5 assembles' `assertions.json` statuses for
+  `t5.dma_gap_negative` after it (requirement 7).
 
 ## Source material
 
 - Mission §5 R23–R25, SR-2, Measurements (PM2), M-6, M-7, M-8, L-6; v0.8.0 slice 16
-  (bundle/record/Phase 3 pattern); `tests/e2e/acceptance_record_v080.py`.
+  (bundle/record/Phase 3 pattern); `tests/e2e/acceptance_record_v080.py`; R35, T20 (the
+  `evaluate_row` scope fix).
 
 ## Intent visual
 
