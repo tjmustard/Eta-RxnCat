@@ -22,4 +22,5 @@
 | OPR.0.9.0.7 | 07-verdict | compiled | OPR.0.9.0.6 | 2026-12-01T20:26:56+00:00 compiled |
 | OPR.0.9.0.8 | 08-pair-forming-window | audited | OPR.0.9.0.1 | 2026-12-02T01:42:32+00:00 audited |
 | OPR.0.9.0.9 | 09-ts-no-embedding-outcome | compiled | OPR.0.9.0.5, OPR.0.9.0.8 | 2026-12-02T06:46:39+00:00 compiled |
+| OPR.0.9.0.10 | 10-t4-relaxed-exo-start | compiled | OPR.0.9.0.5 | 2026-12-02T14:49:40+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->

@@ -37,4 +37,7 @@ composition:
     - ref: slices/09-ts-no-embedding-outcome/slice.yaml
       order: 90
       active: true
+    - ref: slices/10-t4-relaxed-exo-start/slice.yaml
+      order: 100
+      active: true
 # Optional team and SDLC sections are added here.
