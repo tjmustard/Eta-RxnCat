@@ -4,6 +4,7 @@ Data only: pydantic and the standard library, no numpy and no optimizer imports.
 record (mission R1): nothing here is added to ``OptimizationResult`` or ``ConformerRecord``.
 """
 
+import math
 import re
 from typing import Annotated, Any, Literal, Self
 
@@ -194,8 +195,10 @@ class TSValidationOptions(CoreModel):
             active atoms, in (0, 1].
         min_forming_stretch_overlap: Least overlap of the imaginary mode with the forming-bond
             stretch, in (0, 1].
-        forming_distance_min_angstrom: Shortest allowed forming-bond distance (Angstrom).
-        forming_distance_max_angstrom: Longest allowed forming-bond distance (Angstrom).
+        forming_distance_min_angstrom: Shortest allowed forming-bond distance (Angstrom), for a
+            pair without an entry in ``FORMING_DISTANCE_WINDOWS_ANGSTROM`` (C-C, for one).
+        forming_distance_max_angstrom: Longest allowed forming-bond distance (Angstrom), for the
+            same pairs.
     """
 
     imag_tol_cm1: PositiveFiniteFloat = 20.0
@@ -223,6 +226,67 @@ class TSValidationOptions(CoreModel):
         return self
 
 
+FORMING_DISTANCE_WINDOWS_ANGSTROM: dict[tuple[str, str], tuple[float, float]] = {
+    # C-N and C-O: the measured Tier 5 forming bonds are 1.68-1.83 Angstrom, below the global
+    # 1.90 Angstrom minimum (ADR-0077, TJ Tier 5 Decision 2 "A: Default per element pair").
+    # PENDING TJ CONFIRMATION of these two values; do not drop this marker until it is recorded.
+    ("C", "N"): (1.55, 2.55),
+    ("C", "O"): (1.55, 2.55),
+}
+"""Forming-distance window (min, max; Angstrom) per sorted forming-bond element pair.
+
+A pair absent here (C-C, and X-H until v0.10.5 measures it) uses the global window of
+``TSValidationOptions``. The window governs the distance check only; overlap, phase and mode
+count stay global. A change needs TJ's re-approval (``tests/unit/core/test_ts_windows.py``).
+"""
+
+FORMING_WINDOW_MIN_ANGSTROM = 1.0
+FORMING_WINDOW_MAX_ANGSTROM = 3.5
+FORMING_WINDOW_MAX_WIDTH_ANGSTROM = 1.0
+
+
+def check_forming_window_table(table: dict[tuple[str, str], tuple[float, float]]) -> None:
+    """Raise ``ValueError`` unless every entry sits inside the fixed envelope.
+
+    The envelope (min >= 1.0, max <= 3.5, max - min <= 1.0 Angstrom, all finite, keys sorted
+    element pairs) stops the table drifting wide enough to accept a non-TS.
+    """
+    for pair, (low, high) in table.items():
+        if len(pair) != 2 or list(pair) != sorted(pair):
+            raise ValueError(f"forming window key {pair!r} is not a sorted element pair")
+        if not (math.isfinite(low) and math.isfinite(high)):
+            raise ValueError(f"forming window {pair!r} is not finite: ({low}, {high})")
+        if low < FORMING_WINDOW_MIN_ANGSTROM or high > FORMING_WINDOW_MAX_ANGSTROM:
+            raise ValueError(
+                f"forming window {pair!r} ({low}, {high}) leaves the envelope "
+                f"[{FORMING_WINDOW_MIN_ANGSTROM}, {FORMING_WINDOW_MAX_ANGSTROM}] Angstrom"
+            )
+        if not low < high or high - low > FORMING_WINDOW_MAX_WIDTH_ANGSTROM:
+            raise ValueError(
+                f"forming window {pair!r} ({low}, {high}) must have 0 < width <= "
+                f"{FORMING_WINDOW_MAX_WIDTH_ANGSTROM} Angstrom"
+            )
+
+
+check_forming_window_table(FORMING_DISTANCE_WINDOWS_ANGSTROM)
+
+
+def forming_window_for(
+    symbol_i: str, symbol_j: str, options: TSValidationOptions
+) -> tuple[float, float, Literal["default", "element_pair"]]:
+    """Return ``(min, max, source)`` of the forming-distance window for one forming bond."""
+    entry = FORMING_DISTANCE_WINDOWS_ANGSTROM.get(
+        (symbol_i, symbol_j) if symbol_i <= symbol_j else (symbol_j, symbol_i)
+    )
+    if entry is None:
+        return (
+            options.forming_distance_min_angstrom,
+            options.forming_distance_max_angstrom,
+            "default",
+        )
+    return entry[0], entry[1], "element_pair"
+
+
 class TSValidation(CoreModel):
     """The verdict of the transition-state validator on one final Hessian.
 
@@ -243,6 +307,11 @@ class TSValidation(CoreModel):
         identity_passed_bool: The forming-bond identity checks pass (mission R3).
         passed_bool: All three checks pass.
         reasons: Why it failed, sorted, unique, from ``TS_VALIDATION_REASONS``; empty iff passed.
+        forming_windows_angstrom: The (min, max) distance window each forming bond was checked
+            against, keyed ``"i-j"``; empty, and left out of the serialised form, when every bond
+            used the global default.
+        forming_window_sources: Where each bond's window came from, keyed ``"i-j"``; empty, and
+            left out of the serialised form, when every bond used the global default.
     """
 
     n_imaginary: NonNegativeInt
@@ -258,10 +327,35 @@ class TSValidation(CoreModel):
     identity_passed_bool: bool
     passed_bool: bool
     reasons: list[str]
+    forming_windows_angstrom: dict[str, tuple[FiniteFloat, FiniteFloat]] = Field(
+        default_factory=dict
+    )
+    forming_window_sources: dict[str, Literal["default", "element_pair"]] = Field(
+        default_factory=dict
+    )
+
+    @model_serializer(mode="wrap")
+    def _omit_default_windows(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        # A validation whose bonds all used the global window serialises exactly as in v0.8.0.
+        data: dict[str, Any] = handler(self)
+        if not self.forming_windows_angstrom and not self.forming_window_sources:
+            data.pop("forming_windows_angstrom", None)
+            data.pop("forming_window_sources", None)
+        return data
 
     @model_validator(mode="after")
     def _check_validation(self) -> Self:
         _check_sorted_unique("active_atom_indices", self.active_atom_indices)
+        if set(self.forming_windows_angstrom) != set(self.forming_window_sources):
+            raise ValueError("forming_windows_angstrom and forming_window_sources keys differ")
+        if self.forming_windows_angstrom:
+            if set(self.forming_windows_angstrom) != set(self.forming_distances_angstrom):
+                raise ValueError("forming window keys differ from forming_distances_angstrom keys")
+            if all(source == "default" for source in self.forming_window_sources.values()):
+                raise ValueError("window fields are omitted when every bond used the default")
+            for key, (low, high) in self.forming_windows_angstrom.items():
+                if not 0.0 < low < high:
+                    raise ValueError(f"forming window {key!r} ({low}, {high}) is not 0 < min < max")
         for key in self.forming_distances_angstrom:
             match = _PAIR_KEY.match(key)
             if match is None or int(match.group(1)) >= int(match.group(2)):

@@ -249,13 +249,21 @@ def test_forming_distance_out_of_window() -> None:
 
 
 def test_distance_window_bounds_are_inclusive_and_keyed() -> None:
-    """A window that just includes or just excludes the 2.257 A forming distance decides it."""
-    hessian, _ = stretch_hessian([-400.0, *VIBRATIONS])
-    distance = float(np.linalg.norm(COORDS[3] - COORDS[0]))
+    """A global window that just includes or just excludes a forming distance decides it.
+
+    The H-N bond (2, 3) is used: it has no element-pair entry (slice 08, ADR-0077), so the global
+    options decide it. A C-N bond would use the per-pair table, whatever the global options say.
+    """
+    bonds = [(2, 3)]
+    state = model_state([0, 1, 2, 3])
+    hessian, _ = stretch_hessian([-400.0, *VIBRATIONS], bonds)
+    distance = float(np.linalg.norm(COORDS[3] - COORDS[2]))
     inside = TSValidationOptions(forming_distance_min_angstrom=distance)
     outside = TSValidationOptions(forming_distance_max_angstrom=distance - 1e-9)
-    assert validate(hessian, options=inside).passed_bool
-    assert validate(hessian, options=outside).reasons == ["forming_distance_out_of_window"]
+    assert validate(hessian, bonds, state=state, options=inside).passed_bool
+    assert validate(hessian, bonds, state=state, options=outside).reasons == [
+        "forming_distance_out_of_window"
+    ]
 
 
 def test_passed_only_without_reasons() -> None:
