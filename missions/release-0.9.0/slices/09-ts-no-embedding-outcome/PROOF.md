@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-qa.md - qa PASS: audit PASS 33e1cd7..a717c15: full suite 4237 passed, only the 6 known host-drift failures (identical at 33e1cd7); pins reproduce at the start sha
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
