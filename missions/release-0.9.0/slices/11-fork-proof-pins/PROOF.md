@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-qa.md - qa PASS: Full default suite 0 failed in both numpy forks (extras 4268 passed, no-extras 4265 passed); 9 snapshots hash to the unchanged pins
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

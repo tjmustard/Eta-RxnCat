@@ -2,7 +2,7 @@
 id: OPR.0.9.0.11
 slice: 11-fork-proof-pins
 mission: release-0.9.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-02 against scaffold (hyper_scope slice create)"
 created: "2026-12-02"
@@ -10,7 +10,7 @@ intent: "Make the full default suite pass in both uv.lock numpy forks (extras nu
 depends_on: [OPR.0.9.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: ["tests/unit/**", spec/compiled/architecture.yml]
