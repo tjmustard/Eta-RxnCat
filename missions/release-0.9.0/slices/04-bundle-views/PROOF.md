@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: full pytest 4039 passed 4 skipped; ruff, format oracle, mypy, publish_scrub exit 0; headless Chrome 0 CSP violations (control 1)
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
