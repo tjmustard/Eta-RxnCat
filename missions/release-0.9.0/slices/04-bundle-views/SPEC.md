@@ -10,7 +10,7 @@ intent: "Add optional topology and conformer sections to RunData v1 and render t
 depends_on: [OPR.0.9.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: audit_failed
+hacf_status: executed
 node_id: eta_rxncat_review
 parent: null
 hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/species.py, src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/bundle.py, "src/eta_rxncat/review/templates/**", "tests/unit/**", spec/compiled/architecture.yml]
@@ -136,7 +136,7 @@ budget on the largest bundle (measured).
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Fix round: `SpeciesResult.frequency_keys` + `ConformerMemberRecord.frequency_key` + key-based
+- [x] Fix round: `SpeciesResult.frequency_keys` + `ConformerMemberRecord.frequency_key` + key-based
       mode-row selection per (species, level) + product rows + the three new tests (requirement 6).
 
 - [x] Index; `species_conformers` models + scheduler write + neutrality tests (requirement 5).
@@ -163,7 +163,7 @@ budget on the largest bundle (measured).
 - [x] Budget measurement (requirement 4).
 - [x] Neutrality and fidelity tests for `species_conformers`, plus the "weights not recorded"
       rendering of a v0.8.0 fixture (requirement 5).
-- [ ] Fix round: the key-join tests (`lowest_index != 0`, two levels, a product species), the record
+- [x] Fix round: the key-join tests (`lowest_index != 0`, two levels, a product species), the record
       neutrality tests re-run, and a bundle excerpt showing a product's mode row (requirement 6).
 
 ## Source material

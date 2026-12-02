@@ -8,7 +8,7 @@
 <!-- BEGIN HACF GENERATED: current-state -->
 - hacf_status: executed
 - status: active
-- last event: 2026-12-02T00:20:03+00:00 executed
+- last event: 2026-12-02T02:11:39+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -18,3 +18,6 @@
 - 2026-12-01T22:59:31+00:00 blocked - blocked: slice 04 names no source for ConformerSet g_rel_kcal_mol and boltzmann_weight; "the species ensembles in review/export.py" do not exist and SchedulerRun/SpeciesUnitRecord carry no per-member G or weight (replan needed)
 - 2026-12-01T23:31:56+00:00 executing - escape_tracking: v1 Start: 1c83ba5 (slice 04 re-dispatch after replan e43705d)
 - 2026-12-02T00:20:03+00:00 executed
+- 2026-12-02T00:25:30+00:00 audit_failed
+- 2026-12-02T01:25:21+00:00 executing - escape_tracking: v1 Start: ebed62f (slice 04 fix round 1: frequency_key join, product mode rows)
+- 2026-12-02T02:11:39+00:00 executed
