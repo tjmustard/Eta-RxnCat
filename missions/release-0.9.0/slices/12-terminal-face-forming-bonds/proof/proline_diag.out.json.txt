@@ -1,0 +1,39 @@
+{
+ "core": [
+  3,
+  4,
+  6,
+  7,
+  8,
+  10,
+  11
+ ],
+ "fragment_0": {
+  "atoms": 24,
+  "anchor": [
+   3,
+   4,
+   6,
+   7,
+   8
+  ],
+  "bond_orders_determined": true,
+  "smiles_like": "[H]OC(=O)[C@@]1([H])N(/C([H])=C(\\[H])C([H])([H])[H])C([H])([H])C([H])([H])C1([H])[H]",
+  "with_anchor_map": 0,
+  "with_first3_anchor": 10,
+  "no_map": 10
+ },
+ "fragment_10": {
+  "atoms": 13,
+  "anchor": [
+   10,
+   11,
+   12
+  ],
+  "bond_orders_determined": true,
+  "smiles_like": "[H]c1c([H])c([H])c(N=O)c([H])c1[H]",
+  "with_anchor_map": 10,
+  "with_first3_anchor": 10,
+  "no_map": 10
+ }
+}

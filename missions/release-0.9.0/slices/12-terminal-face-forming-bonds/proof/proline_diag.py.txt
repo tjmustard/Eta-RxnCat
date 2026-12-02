@@ -1,0 +1,54 @@
+"""Slice 12 diagnostic (read-only, CPU): why does the proline-enamine fragment of TS_proline_N not embed?"""
+
+import json
+import sqlite3
+import sys
+
+import numpy as np
+from rdkit import rdBase
+from rdkit.Chem import rdDistGeom
+from rdkit.Geometry import Point3D
+
+from eta_rxncat.conformers.ts_sampler import _anchor, _components, _fragment_mol, _neighbours
+from eta_rxncat.core import MolecularState
+from eta_rxncat.mapping import perceive_bonds
+
+W = sys.argv[1] + "/.cache/eta-rxncat-tmp/exec090-06"
+con = sqlite3.connect(f"file:{W}/state2/stores/t5.uma/store.sqlite?mode=ro", uri=True)
+base = f"{W}/cand2/t5-uma/v0.9.0/t5.uma/runs/TS_proline_N"
+run = json.load(open(f"{base}/scheduler_run.json"))
+plan = json.load(open(f"{base}/plan.json"))
+key = next(t["stage_keys"][0] for t in run["tasks"] if t["stage_kind"] == "ts_opt")
+seed = MolecularState.model_validate(
+    json.loads(con.execute("select payload_json from stage_artifacts where key=?", (key,)).fetchone()[0])["final_state"]
+)
+tpl = plan["ts"][0]["templates"][0]
+pairs = {tuple(sorted(p)) for p in tpl["forming_bonds"]}
+core = set(tpl["constrained_core"])
+bonds = [b for b in perceive_bonds(seed) if tuple(sorted(b)) not in pairs]
+xyz = np.asarray(seed.coordinates)
+nb = _neighbours(bonds, len(seed.symbols))
+res = {"core": sorted(core)}
+for frag in _components(bonds, len(seed.symbols)):
+    if not core & set(frag):
+        continue
+    anchor = _anchor(frag, core, xyz, list(seed.symbols), nb)
+    mol, determined = _fragment_mol(frag, list(seed.symbols), xyz, bonds)
+    local = {a: k for k, a in enumerate(frag)}
+    row = {"atoms": len(frag), "anchor": [int(a) for a in anchor], "bond_orders_determined": bool(determined),
+           "smiles_like": __import__("rdkit.Chem", fromlist=["MolToSmiles"]).MolToSmiles(mol)}
+    for label, cmap in (
+        ("with_anchor_map", {local[a]: Point3D(*map(float, xyz[a])) for a in anchor}),
+        ("with_first3_anchor", {local[a]: Point3D(*map(float, xyz[a])) for a in anchor[:3]}),
+        ("no_map", {}),
+    ):
+        params = rdDistGeom.ETKDGv3()
+        params.randomSeed = 42
+        params.numThreads = 1
+        if cmap:
+            params.SetCoordMap(cmap)
+        with rdBase.BlockLogs():
+            ids = list(rdDistGeom.EmbedMultipleConfs(mol, 10, params))
+        row[label] = len(ids)
+    res[f"fragment_{frag[0]}"] = row
+print(json.dumps(res, indent=1))

@@ -649,7 +649,12 @@ def run_ts_ensemble_detailed(
             exclude(index, sample.source, f"gate_failed:{failed_gate}", wall)
             continue
         final = result.record.state
-        if sorted(perceive_bonds(final)) != sorted(seed_bonds):
+        # a forming bond may cross the perceiver's cutoff either way: it is the one bond allowed
+        # to change, so forming pairs are ignored on both sides
+        forming_pairs = {(min(p), max(p)) for p in pairs}
+        if sorted(
+            b for b in perceive_bonds(final) if (min(b), max(b)) not in forming_pairs
+        ) != sorted(b for b in seed_bonds if (min(b), max(b)) not in forming_pairs):
             exclude(index, sample.source, "connectivity_changed", wall)
             continue
         try:

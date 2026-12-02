@@ -86,32 +86,45 @@ def forming_bond_configuration(
 ) -> tuple[int, ...]:
     """Return the relative configuration across each forming bond: ``+1`` or ``-1`` per bond.
 
-    For a forming bond ``(i, j)`` and each end ``c`` with partner ``p``, ``V_c`` is the determinant
-    of ``[x_a - x_c, x_b - x_c, x_p - x_c]`` where ``a`` and ``b`` are the two lowest-index
-    neighbours of ``c`` in ``bonds`` other than ``p``. The sign of the bond is ``sign V_i * sign
-    V_j``. ``bonds`` is the seed's perceived graph, for the seed and for every member.
+    For a forming bond ``(i, j)`` and each end ``c`` with partner ``p``, the *others* of ``c`` are
+    its neighbours in ``bonds`` except ``p`` and except any atom ``c`` is joined to by a forming
+    bond (a forming pair is never a bond, whether or not ``bonds`` lists it). An end with at least
+    two others is *defined*: ``V_c`` is the determinant of ``[x_a - x_c, x_b - x_c, x_p - x_c]``
+    where ``a`` and ``b`` are its two lowest-index others. An end with fewer than two others (a
+    terminal atom such as the O of a nitroso group) is *undefined*: it has no handedness.
+
+    - Both ends defined: the sign of the bond is ``sign V_i * sign V_j``, as in v0.6.0. It does not
+      change under a reflection of the whole TS.
+    - One end defined: the sign is that end's own ``sign V_c``. It is that end's handedness in the
+      atom order of the template, so a reflection flips it. That is enough inside an ensemble: the
+      core never moves, so a member that crosses to the other face of the defined end still differs
+      from the seed. A plan's ``expected_face`` entry for such a bond means the defined end's sign.
+    - Neither end defined: the face cannot be judged.
+
+    ``bonds`` is the seed's perceived graph, for the seed and for every member.
 
     Args:
         state: The geometry.
         forming_bonds: Pairs of atoms whose bond forms; reported in sorted order.
-        bonds: The perceived covalent bonds (forming bonds excluded).
+        bonds: The perceived covalent bonds (forming pairs are ignored if present).
 
     Returns:
         One sign per forming bond, in sorted forming-bond order.
 
     Raises:
-        FaceDescriptorError: An end has fewer than two neighbours besides its partner, or a volume
-            is below ``1e-6`` cubic Angstrom.
+        FaceDescriptorError: Neither end of a forming bond has two other neighbours, or the volume
+            at a defined end is below ``1e-6`` cubic Angstrom (a degenerate geometry is never
+            treated as an undefined end).
     """
     xyz = np.asarray(state.coordinates, dtype=np.float64)
     neighbours = _neighbours(bonds, len(state.symbols))
+    pairs = _sorted_forming_bonds(forming_bonds)
+    forming = set(pairs)
 
-    def volume(c: int, p: int) -> float:
-        others = [n for n in neighbours[c] if n != p]
-        if len(others) < 2:
-            raise FaceDescriptorError(
-                f"forming bond end {c} (partner {p}) has {len(others)} other neighbours; need 2"
-            )
+    def others_of(c: int, p: int) -> list[int]:
+        return [n for n in neighbours[c] if n != p and (min(c, n), max(c, n)) not in forming]
+
+    def volume(c: int, p: int, others: list[int]) -> float:
         a, b = others[0], others[1]
         det = float(np.linalg.det(np.stack([xyz[a] - xyz[c], xyz[b] - xyz[c], xyz[p] - xyz[c]])))
         if abs(det) < _MIN_VOLUME_ANGSTROM3:
@@ -119,8 +132,19 @@ def forming_bond_configuration(
         return det
 
     signs = []
-    for i, j in _sorted_forming_bonds(forming_bonds):
-        signs.append(1 if (volume(i, j) > 0) == (volume(j, i) > 0) else -1)
+    for i, j in pairs:
+        oi, oj = others_of(i, j), others_of(j, i)
+        defined = [(c, p, o) for c, p, o in ((i, j, oi), (j, i, oj)) if len(o) >= 2]
+        if not defined:
+            raise FaceDescriptorError(
+                f"forming bond ({i}, {j}): end {i} has {len(oi)} other neighbours and end {j} has "
+                f"{len(oj)}; need 2 at one end"
+            )
+        positive = [volume(c, p, o) > 0 for c, p, o in defined]
+        if len(positive) == 2:
+            signs.append(1 if positive[0] == positive[1] else -1)
+        else:
+            signs.append(1 if positive[0] else -1)
     return tuple(signs)
 
 
@@ -315,7 +339,8 @@ def sample_ts_conformers(
         seed: The verified TS.
         core_indices: Atoms that never move (the active core).
         forming_bonds: Pairs of atoms whose bond forms.
-        bonds: The seed's perceived covalent bonds (forming bonds excluded).
+        bonds: The seed's perceived covalent bonds. Any forming pair among them is dropped on
+            entry (a forming bond is not a bond), so a caller may pass the perceived graph as is.
         options: The keyed sampler options.
 
     Returns:
@@ -330,6 +355,10 @@ def sample_ts_conformers(
     n_atoms = len(symbols)
     xyz = np.asarray(seed.coordinates, dtype=np.float64)
     core = {int(i) for i in core_indices}
+    # a forming pair is not a bond, even when the perceiver's cutoff sees it at the TS (C-N and
+    # C-O forming bonds sit at 1.7-1.8 A): drop it so the reactants stay separate fragments
+    forming = set(_sorted_forming_bonds(forming_bonds))
+    bonds = [b for b in bonds if (min(b), max(b)) not in forming]
     forming_bond_configuration(seed, forming_bonds, bonds)  # the seed itself must be judgeable
     neighbours = _neighbours(bonds, n_atoms)
     core_sorted = sorted(core)
