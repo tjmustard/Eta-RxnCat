@@ -205,7 +205,9 @@ def test_every_emitted_species_reason_is_classified() -> None:
                 if re.fullmatch(r"[a-z0-9]+(_[a-z0-9]+)+|kept|dropped", node.value):
                     found.add(node.value)
     emitted = found - NOT_REASONS
-    assert emitted == set(module.SPECIES_REASONS)
+    # ``no_embedding`` (v0.9.0, slice 09) is raised by ``generate`` and classified by the
+    # scheduler's ``run_species_node``, so no function scanned above holds it
+    assert emitted | {"no_embedding"} == set(module.SPECIES_REASONS)
 
 
 # --- The G8 toy cycle --------------------------------------------------------------------------

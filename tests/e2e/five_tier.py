@@ -1283,6 +1283,9 @@ def _t5_node_outcome(ev: Evidence, node_id: str) -> str:
         (n.template_id_used for r in ev.runs for n in [r.record.nodes.get(node_id)] if n), None
     )
     detail = reason or ensemble_reason
+    if reason and ensemble_reason and reason != ensemble_reason:
+        # the node's own reason hides why its ensemble failed (v0.9.0 slice 09): show both
+        detail = f"{reason} ({ensemble_reason})"
     return f"{status}:{detail}" if detail else f"{status}@{used}" if used else status
 
 

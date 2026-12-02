@@ -41,7 +41,7 @@ from types import TracebackType
 from typing import Any, Final, Literal, Self
 
 import eta_rxncat
-from eta_rxncat.conformers import EnsembleEmptyError
+from eta_rxncat.conformers import EmbeddingFailedError, EnsembleEmptyError
 from eta_rxncat.core import (
     EnergeticSpanResult,
     EngineIdentity,
@@ -127,6 +127,7 @@ SPECIES_REASONS: Final[Mapping[str, SpeciesReasonClass]] = {
     "mirror_partner": "benign",
     "scf_convergence": "host",
     "optimizer_stall": "host",
+    "no_embedding": "template",
 }
 """Every drop reason of the species runner (R10); an unlisted reason counts as ``host``."""
 
@@ -972,6 +973,9 @@ class _Scheduler:
                     audits = getattr(exc, "topology_audits", ())
                 except OptimizerWorkerDiedError:
                     reason = _WORKER_DIED
+                except EmbeddingFailedError:
+                    # no ETKDG pass embedded this template's SMILES: the template's fault
+                    reason, falls = "no_embedding", True
                 else:
                     total += item.count * ran.ensemble.ensemble_gibbs_hartree
                     runs_by_component[item.component_index] = ran

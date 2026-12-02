@@ -278,6 +278,7 @@ class Tweaks:
 
     g_shift_kcal: dict[str, float] = field(default_factory=dict)
     ts_failed: dict[str, str] = field(default_factory=dict)
+    ensemble_reasons: dict[str, str] = field(default_factory=dict)
     n_members: int = 3
     weight_error: float = 0.0
     gba_shift_hartree: float = 0.0
@@ -548,6 +549,9 @@ def _ts_records(plan, engine, node, binding, status, reason, tw, audits, ts_unit
     level = plan.opt_level_ids[-1]
     forming = {t.template_id: [tuple(p) for p in t.forming_bonds] for t in binding.templates}
     ensemble_fail = reason if status == "failed" else None
+    if status == "failed" and node.id in tw.ensemble_reasons:
+        # the node's reason differs from its ensemble's
+        ensemble_fail = tw.ensemble_reasons[node.id]
     first = binding.templates[0].template_id
     attempt = FallbackAttempt(
         template_id=first,
@@ -1040,6 +1044,49 @@ def test_n14_is_reported_only(tmp_path: Path) -> None:
         results = _t5(tmp_path / f"n14-{index}", "uma", tw)
         assert results["t5.N14_outcome_reported"].status == "reported"
         assert not [r for r in results.values() if r.status == "fail"]
+
+
+NO_EMBED = Tweaks(
+    ts_failed={
+        "TS_dma_N": "all_templates_failed",
+        "TS_proline_N": "all_templates_failed",
+        "TS_dma_N14": "all_templates_failed",
+    },
+    ensemble_reasons={
+        "TS_dma_N": "seed:no_embedding",
+        "TS_proline_N": "seed:no_embedding",
+        "TS_dma_N14": "seed:no_embedding",
+    },
+)
+OUTCOME = "failed:all_templates_failed (seed:no_embedding)"
+
+
+def test_the_outcome_names_the_ensemble_reason_when_it_differs_from_the_nodes(
+    tmp_path: Path,
+) -> None:
+    """Slice 09: a node that failed ``all_templates_failed`` shows why its ensemble failed."""
+    ev = build_evidence(tmp_path, "t5", "uma", NO_EMBED)
+    assert ft._t5_node_outcome(ev, "TS_dma_N") == OUTCOME
+    # every other form is unchanged: a computed node, and a node whose two reasons agree
+    assert ft._t5_node_outcome(ev, "TS_dma_O").startswith("computed")
+    same = build_evidence(
+        tmp_path / "same", "t5", "uma", Tweaks(ts_failed={"TS_dma_N": "ts_validation_failed"})
+    )
+    assert ft._t5_node_outcome(same, "TS_dma_N") == "failed:ts_validation_failed"
+
+
+def test_a_no_embedding_node_fails_the_dimethylamine_gate_and_only_reports_the_rest(
+    tmp_path: Path,
+) -> None:
+    """Slice 09: the dimethylamine gate row FAILs on UMA; the proline and N-14 rows only report."""
+    results = _t5(tmp_path, "uma", NO_EMBED)
+    assert results["t5.dma_N14p_ts_gate"].status == "fail"
+    assert results["t5.dma_O13_ts_gate"].status == "pass"
+    for row_id in ("t5.proline_N_outcome_reported", "t5.N14_outcome_reported"):
+        assert results[row_id].status == "reported"
+        assert results[row_id].value == OUTCOME
+    assert {r.id for r in results.values() if r.status == "fail"} >= {"t5.dma_N14p_ts_gate"}
+    assert not [r for r in results.values() if r.status == "fail" and r.id.startswith("t5.proline")]
 
 
 def test_t5_node_mode_assembles_the_evidence_of_five_per_node_commands(tmp_path: Path) -> None:
