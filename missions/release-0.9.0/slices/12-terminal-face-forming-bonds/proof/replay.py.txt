@@ -1,0 +1,70 @@
+"""Slice 12, requirement 6: offline replay of the stored UMA Tier 5 seeds. CPU only, no engine.
+
+Reads each seed TS (the stored ts_opt payload) from the UMA store opened READ-ONLY, then runs
+forming_bond_configuration and sample_ts_conformers with the perceived graph as the ensemble passes it
+(forming pairs included when perceived). Prints one JSON document.
+"""
+
+import json
+import sqlite3
+import sys
+
+import numpy as np
+
+from eta_rxncat.conformers.ts_sampler import (
+    _anchor,
+    _components,
+    _neighbours,
+    forming_bond_configuration,
+    sample_ts_conformers,
+)
+from eta_rxncat.core import MolecularState, TSEnsembleOptions
+from eta_rxncat.mapping import perceive_bonds
+
+W = "<home>/.cache/eta-rxncat-tmp/exec090-06".replace("<home>", sys.argv[1])
+con = sqlite3.connect(f"file:{W}/state2/stores/t5.uma/store.sqlite?mode=ro", uri=True)
+out: dict = {"store": "<home>/.cache/eta-rxncat-tmp/exec090-06/state2/stores/t5.uma/store.sqlite (read-only)"}
+for node in ("TS_dma_O", "TS_dma_N", "TS_dma_N14", "TS_proline_N"):
+    base = f"{W}/cand2/t5-uma/v0.9.0/t5.uma/runs/{node}"
+    run = json.load(open(f"{base}/scheduler_run.json"))
+    plan = json.load(open(f"{base}/plan.json"))
+    key = next(t["stage_keys"][0] for t in run["tasks"] if t["stage_kind"] == "ts_opt")
+    payload = json.loads(
+        con.execute("select payload_json from stage_artifacts where key=?", (key,)).fetchone()[0]
+    )
+    seed = MolecularState.model_validate(payload["final_state"])
+    tpl = plan["ts"][0]["templates"][0]
+    pairs = [tuple(p) for p in tpl["forming_bonds"]]
+    core = tpl["constrained_core"]
+    opts = TSEnsembleOptions(**run["ts_units"][0]["ensemble"]["options"])
+    bonds = perceive_bonds(seed)
+    xyz = np.asarray(seed.coordinates)
+    row: dict = {
+        "template": tpl["template_id"],
+        "forming": pairs,
+        "forming_pair_perceived": [list(p) in [list(b) for b in bonds] for p in pairs],
+        "n_atoms": len(seed.symbols),
+    }
+    face = forming_bond_configuration(seed, pairs, bonds)
+    row["face"] = list(face)
+    stripped = [b for b in bonds if tuple(sorted(b)) not in {tuple(sorted(p)) for p in pairs}]
+    neighbours = _neighbours(stripped, len(seed.symbols))
+    frags = _components(stripped, len(seed.symbols))
+    row["fragments"] = []
+    for f in frags:
+        has_core = bool(set(f) & set(core))
+        entry: dict = {"n_atoms": len(f), "formula": "".join(sorted(seed.symbols[i] for i in f)),
+                       "has_core": has_core}
+        if has_core:
+            entry["anchor"] = [int(a) for a in _anchor(f, set(core), xyz, list(seed.symbols), neighbours)]
+        row["fragments"].append(entry)
+    try:
+        samples = sample_ts_conformers(seed, core, pairs, bonds, opts)
+    except Exception as exc:  # recorded, never swallowed: the lead decides
+        row["sampler_raised"] = f"{type(exc).__name__}: {exc}"
+    else:
+        row["n_samples"] = len(samples)
+        row["sources_first"] = [s.source for s in samples[:3]]
+        row["faces_of_samples"] = sorted({tuple(s.face) for s in samples})
+    out[node] = row
+print(json.dumps(out, indent=1, default=lambda o: list(o)))

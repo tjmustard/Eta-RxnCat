@@ -1,0 +1,191 @@
+{
+ "store": "<home>/.cache/eta-rxncat-tmp/exec090-06/state2/stores/t5.uma/store.sqlite (read-only)",
+ "TS_dma_O": {
+  "template": "O_13",
+  "forming": [
+   [
+    11,
+    13
+   ]
+  ],
+  "forming_pair_perceived": [
+   true
+  ],
+  "n_atoms": 30,
+  "face": [
+   -1
+  ],
+  "fragments": [
+   {
+    "n_atoms": 17,
+    "formula": "CCCCCHHHHHHHHHHHN",
+    "has_core": true,
+    "anchor": [
+     0,
+     9,
+     11
+    ]
+   },
+   {
+    "n_atoms": 13,
+    "formula": "CCCCCCHHHHHNO",
+    "has_core": true,
+    "anchor": [
+     13,
+     14,
+     18
+    ]
+   }
+  ],
+  "n_samples": 20,
+  "sources_first": [
+   "fragment_embed:0",
+   "fragment_embed:1",
+   "fragment_embed:2"
+  ],
+  "faces_of_samples": [
+   [
+    -1
+   ]
+  ]
+ },
+ "TS_dma_N": {
+  "template": "N_14_prime",
+  "forming": [
+   [
+    2,
+    4
+   ]
+  ],
+  "forming_pair_perceived": [
+   true
+  ],
+  "n_atoms": 30,
+  "face": [
+   -1
+  ],
+  "fragments": [
+   {
+    "n_atoms": 17,
+    "formula": "CCCCCHHHHHHHHHHHN",
+    "has_core": true,
+    "anchor": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "n_atoms": 13,
+    "formula": "CCCCCCHHHHHNO",
+    "has_core": true,
+    "anchor": [
+     4,
+     5,
+     11
+    ]
+   }
+  ],
+  "n_samples": 20,
+  "sources_first": [
+   "fragment_embed:0",
+   "fragment_embed:1",
+   "fragment_embed:2"
+  ],
+  "faces_of_samples": [
+   [
+    -1
+   ]
+  ]
+ },
+ "TS_dma_N14": {
+  "template": "N_14",
+  "forming": [
+   [
+    2,
+    4
+   ]
+  ],
+  "forming_pair_perceived": [
+   true
+  ],
+  "n_atoms": 30,
+  "face": [
+   1
+  ],
+  "fragments": [
+   {
+    "n_atoms": 17,
+    "formula": "CCCCCHHHHHHHHHHHN",
+    "has_core": true,
+    "anchor": [
+     0,
+     1,
+     2
+    ]
+   },
+   {
+    "n_atoms": 13,
+    "formula": "CCCCCCHHHHHNO",
+    "has_core": true,
+    "anchor": [
+     4,
+     5,
+     11
+    ]
+   }
+  ],
+  "n_samples": 20,
+  "sources_first": [
+   "fragment_embed:0",
+   "fragment_embed:1",
+   "fragment_embed:2"
+  ],
+  "faces_of_samples": [
+   [
+    1
+   ]
+  ]
+ },
+ "TS_proline_N": {
+  "template": "N_Anti_12",
+  "forming": [
+   [
+    8,
+    10
+   ]
+  ],
+  "forming_pair_perceived": [
+   true
+  ],
+  "n_atoms": 37,
+  "face": [
+   1
+  ],
+  "fragments": [
+   {
+    "n_atoms": 24,
+    "formula": "CCCCCCCCHHHHHHHHHHHHHNOO",
+    "has_core": true,
+    "anchor": [
+     3,
+     4,
+     6,
+     7,
+     8
+    ]
+   },
+   {
+    "n_atoms": 13,
+    "formula": "CCCCCCHHHHHNO",
+    "has_core": true,
+    "anchor": [
+     10,
+     11,
+     12
+    ]
+   }
+  ],
+  "sampler_raised": "EmbeddingFailedError: no conformer embedded in any ETKDG pass (failure counts {'fragment': (0,)})"
+ }
+}

@@ -31,7 +31,6 @@ from test_ts_ensemble import (
     tag_engine,  # noqa: F401 - autouse: xtb_subprocess is the tag engine
 )
 
-from eta_rxncat.conformers.ts_sampler import FaceDescriptorError, forming_bond_configuration
 from eta_rxncat.core import (
     EngineIdentity,
     MolecularState,
@@ -253,8 +252,10 @@ def test_the_refined_face_is_judged_on_the_seed_graph(
         assert outcome.geometry.bonds is not None
         assert sorted(outcome.geometry.bonds) == sorted(seed_bonds)
         _, final = _member_rows(outcome.geometry, outcome.geometry.ensemble.members[0], store)
-        with pytest.raises(FaceDescriptorError):  # its own graph could not even give a face
-            forming_bond_configuration(final, FORMING, perceive_bonds(final))
+        # the refined geometry perceives another graph than the seed's (slice 12: with a terminal
+        # or stretched end the face is now judged from the other end instead of raising, so the old
+        # "its own graph gives no face" assertion no longer holds; the seed-graph face above does)
+        assert sorted(perceive_bonds(final)) != sorted(seed_bonds)
         again = refine_ts_ensemble(outcome.geometry, job(), store, only_lowest_bool=True)
     assert again.failed_reason is None and again.geometry is not None
     assert again.geometry.bonds == outcome.geometry.bonds

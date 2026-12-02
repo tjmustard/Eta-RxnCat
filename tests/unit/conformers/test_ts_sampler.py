@@ -132,12 +132,76 @@ def test_zero_volume_is_refused() -> None:
         forming_bond_configuration(_planar(), [(0, 1)], PLANAR_BONDS)
 
 
-def test_under_coordinated_end_is_refused() -> None:
-    """An end with fewer than two neighbours besides its partner cannot be judged."""
+def _strip_end(bonds: list[tuple[int, int]], end: int, keep: int) -> list[tuple[int, int]]:
+    """``bonds`` without any bond of ``end`` except the one to ``keep``."""
+    return [b for b in bonds if end not in b or keep in b]
+
+
+def _volume_sign(state: MolecularState, bonds: list[tuple[int, int]], c: int, p: int) -> int:
+    """The sign of the determinant at end ``c`` (partner ``p``), computed here from the geometry."""
+    xyz = np.asarray(state.coordinates)
+    a, b = [n for n in sorted({x + y - c for x, y in bonds if c in (x, y)}) if n != p][:2]
+    return (
+        1
+        if np.linalg.det(np.stack([xyz[a] - xyz[c], xyz[b] - xyz[c], xyz[p] - xyz[c]])) > 0
+        else -1
+    )
+
+
+def test_a_terminal_end_takes_the_face_from_the_end_that_has_one() -> None:
+    """Slice 12: end 2 (one other neighbour) is undefined, so bond (1, 2) is end 1's own sign.
+
+    Before slice 12 this raised ``need 2``. A reflection flips the one-end sign (it is that end's
+    handedness), while the other bond, with two defined ends, stays reflection-invariant.
+    """
     seed = SEEDS["TS1a_n"]
-    bonds = [b for b in perceive_bonds(seed) if 2 not in b or 3 in b]
-    with pytest.raises(FaceDescriptorError, match="need 2"):
+    full = perceive_bonds(seed)
+    bonds = _strip_end(full, 2, 3)
+    others = {x + y - 2 for x, y in bonds if 2 in (x, y)} - {1}
+    assert len(others) == 1
+    face = forming_bond_configuration(seed, FORMING, bonds)
+    assert face[0] == _volume_sign(seed, bonds, 1, 2)
+    assert face[1] == forming_bond_configuration(seed, FORMING, full)[1]  # two defined ends
+    mirror = with_coords(seed, np.asarray(seed.coordinates) * np.array([-1.0, 1.0, 1.0]))
+    flipped = forming_bond_configuration(mirror, FORMING, bonds)
+    assert flipped == (-face[0], face[1])
+
+
+def test_a_member_that_inverts_the_defined_end_changes_the_face() -> None:
+    """Slice 12: with end 2 terminal, the crossover still changes the face (through end 3)."""
+    seed = SEEDS["TS1a_n"]
+    bonds = _strip_end(perceive_bonds(seed), 2, 3)
+    assert forming_bond_configuration(crossover(seed), FORMING, bonds) != (
         forming_bond_configuration(seed, FORMING, bonds)
+    )
+
+
+def test_neither_end_defined_is_refused() -> None:
+    """Both ends of a forming bond with fewer than two other neighbours: ``need 2``."""
+    seed = SEEDS["TS1a_n"]
+    bonds = [b for b in perceive_bonds(seed) if 1 not in b and 2 not in b]
+    with pytest.raises(FaceDescriptorError, match="need 2"):
+        forming_bond_configuration(seed, [(1, 2)], bonds)
+
+
+def test_zero_volume_at_the_defined_end_is_refused_whether_or_not_the_other_is_defined() -> None:
+    """A degenerate geometry is never treated as an undefined end."""
+    other_undefined = [b for b in PLANAR_BONDS if 1 not in b]
+    with pytest.raises(FaceDescriptorError, match="volume"):
+        forming_bond_configuration(_planar(), [(0, 1)], other_undefined)
+
+
+def test_a_forming_pair_in_the_bonds_changes_nothing() -> None:
+    """Slice 12: a forming pair is not a bond, so listing it gives the same face."""
+    seed = SEEDS["TS1a_n"]
+    bonds = perceive_bonds(seed)
+    assert forming_bond_configuration(seed, FORMING, [*bonds, *FORMING]) == (
+        forming_bond_configuration(seed, FORMING, bonds)
+    )
+    stripped = _strip_end(bonds, 2, 3)
+    assert forming_bond_configuration(seed, FORMING, [*stripped, (1, 2)]) == (
+        forming_bond_configuration(seed, FORMING, stripped)
+    )
 
 
 # --- sample_ts_conformers -----------------------------------------------------------------------
@@ -262,6 +326,54 @@ def test_fragment_without_an_anchor_is_refused() -> None:
     seed = load("TS1a_n", drop=(7, 16, 17))  # the cyclopropene CH2 and its hydrogens
     with pytest.raises(ConformerInputError, match="no usable anchor"):
         sample_ts_conformers(seed, CORE, FORMING, perceive_bonds(seed), OPTIONS)
+
+
+def _compressed() -> MolecularState:
+    """TS1a_n with the dienophile moved toward the diene until both forming bonds are perceived."""
+    seed = SEEDS["TS1a_n"]
+    xyz = np.asarray(seed.coordinates)
+    dienophile = sorted(component(perceive_bonds(seed), 2))
+    axis = xyz[[0, 1, 4]].mean(axis=0) - xyz[[2, 3]].mean(axis=0)
+    axis /= np.linalg.norm(axis)
+    moved = xyz.copy()
+    moved[dienophile] += 0.5 * axis
+    return with_coords(seed, moved)
+
+
+def _signature(samples: list[TSSample]) -> list[tuple[str, str, tuple[int, ...]]]:
+    return [(s.source, s.start_sha256, s.face) for s in samples]
+
+
+def test_the_sampler_drops_forming_pairs_from_the_bonds_it_is_given(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Slice 12: a forming pair among the bonds is not a bond: reactants stay separate fragments."""
+    import eta_rxncat.conformers.ts_sampler as module
+
+    seen: list[tuple[list[tuple[int, int]], list[list[int]]]] = []
+    real = module._components
+
+    def record(bonds: list[tuple[int, int]], n_atoms: int) -> list[list[int]]:
+        out = real(bonds, n_atoms)
+        seen.append((list(bonds), out))
+        return out
+
+    monkeypatch.setattr(module, "_components", record)
+    seed = _compressed()
+    bonds = perceive_bonds(seed)
+    assert (1, 2) in bonds and (3, 5) in bonds  # the perceiver sees both forming pairs here
+    with_pairs = sample_ts_conformers(seed, CORE, FORMING, bonds, OPTIONS)
+    without = sample_ts_conformers(
+        seed, CORE, FORMING, [b for b in bonds if b not in FORMING], OPTIONS
+    )
+    assert with_pairs and _signature(with_pairs) == _signature(without)
+    assert any(s.source.startswith("fragment_embed") for s in with_pairs)
+    assert seen
+    for used, fragments in seen:
+        assert not [b for b in used if tuple(sorted(b)) in {(1, 2), (3, 5)}]
+        assert not [
+            f for f in fragments if {0, 1} <= set(f) and 2 in f
+        ]  # diene apart from dienophile
 
 
 def test_bond_order_provenance_is_recorded() -> None:
