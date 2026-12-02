@@ -10,7 +10,7 @@ intent: "Build one parametrized five-tier E2E harness over a table of named asse
 depends_on: [OPR.0.9.0.2, OPR.0.9.0.3, OPR.0.9.0.4, OPR.0.9.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: [tests/e2e/five_tier.py, tests/e2e/test_e2e9_five_tier.py, "tests/e2e/data/e2e9/**", tests/unit/test_five_tier_harness.py, spec/compiled/architecture.yml]
@@ -138,13 +138,13 @@ the 5+5 ensemble, unmeasured as a whole; the per-node entry point covers it.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; record PM1's verdict and TJ's Decision 1 = A verbatim.
-- [ ] Amend the t5 plans (N-14 node; GFN2 ensemble 5+5) and add the per-TS-node T5 entry point;
+- [x] Index; record PM1's verdict and TJ's Decision 1 = A verbatim.
+- [x] Amend the t5 plans (N-14 node; GFN2 ensemble 5+5) and add the per-TS-node T5 entry point;
       slice 02's checker and binding tests stay green.
-- [ ] `five_tier.py` tier table.
-- [ ] Plans + binding tests.
-- [ ] E2E test module (collected); summary step.
-- [ ] Offline harness test; required checks; commit; updater once.
+- [x] `five_tier.py` tier table.
+- [x] Plans + binding tests.
+- [x] E2E test module (collected); summary step.
+- [x] Offline harness test; required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -156,10 +156,10 @@ the 5+5 ensemble, unmeasured as a whole; the per-node entry point covers it.
 
 ## Proof contract
 
-- [ ] The tier table rendered (requirement 1), with PM1's verdict and TJ's Decision 1, and the
+- [x] The tier table rendered (requirement 1), with PM1's verdict and TJ's Decision 1, and the
       amended t5 plans binding (N-14 node; GFN2 5+5).
-- [ ] Binding outcomes (requirement 2) and the collected E2E ids (requirement 3).
-- [ ] Offline harness results: each mutation and the row it failed (requirements 4–5).
+- [x] Binding outcomes (requirement 2) and the collected E2E ids (requirement 3).
+- [x] Offline harness results: each mutation and the row it failed (requirements 4–5).
 
 ## Source material
 
