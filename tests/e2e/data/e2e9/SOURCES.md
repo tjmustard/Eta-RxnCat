@@ -71,8 +71,9 @@ N-14 C2–N4 1.750 Å, N-14′ C2–N4 1.775 Å (all perceived as bonds); O-Anti
 perceived; the acid proton H18 sits on N20 at 1.085 Å, with O17…H18 1.505 Å); N-Anti-12 C8–N10
 1.831 Å (perceived; H4 on O3 at 1.012 Å, O11…H4 1.675 Å). **N-14 as labelled lies 14 kcal/mol above
 O-13, N-14′ reproduces the paper's N-major sign.** The plans therefore use N-14′ for the
-dimethylamine N pathway; `N_14.xyz` is committed as data and is in no plan. TJ confirms the
-assignment on the early confirmation row (R31).
+dimethylamine N pathway. `N_14.xyz` is the fifth TS node `TS_dma_N14`, run and reported only
+(TJ's early row "C: Run both", added by v0.9.0 slice 05). TJ confirms the assignment on the early
+confirmation row (R31).
 
 ## Derived SMILES
 
@@ -109,6 +110,7 @@ precision, CUDA. The stall budget and cap are v0.8.0's defaults (no plan field).
 | `TS_proline_N` (pathway `N`) | transition state | `N_Anti_12` | unmapped |
 | `TS_dma_O` | transition state | `O_13` | unmapped; no pathway label |
 | `TS_dma_N` | transition state | `N_14_prime` | unmapped; no pathway label |
+| `TS_dma_N14` | transition state | `N_14` | unmapped; no pathway label; reported only (slice 05) |
 
 Choices the SPEC left to the builder:
 
@@ -129,6 +131,28 @@ Choices the SPEC left to the builder:
   active set and is not a forming bond.
 - **Spectator rings**: every ring of each TS template (the pyrrolidine and the phenyl ring, in the
   Supporting Information's atom order) and every ring of each species (in `AddHs` order).
+- **TS ensemble sizes** (slice 05, mission T16): UMA keeps `n_embed` 10 and `n_perturb` 10; GFN2
+  takes 5 and 5 (TJ's Q-C7 A, "small sizes"), because its Tier 5 searches ran up to about 136 s each
+  and 10 + 10 could exceed the 5400 s per-command cap. The harness also builds a per-TS-node plan
+  (`five_tier.t5_node_plan`) so GFN2's Tier 5 can run one TS node per command.
+
+## The Tier 1 to 3 plans and Tier 4 by reference (slice 05, mission R18)
+
+`tests/e2e/five_tier.py` renders `t1.<engine>.plan.yaml`, `t2.<engine>.gas.plan.yaml`,
+`t2.<engine>.plan.yaml` and `t3.<engine>.plan.yaml` (`python tests/e2e/five_tier.py` rewrites them;
+`tests/unit/test_five_tier_harness.py` checks that they equal what it renders and that they bind).
+Their species and seeds are the e2e5 fixtures' (Liu, Paton, Kim, Liang, Houk, *J. Am. Chem. Soc.*
+**2013**, *135*, 15642, DOI [10.1021/ja408437u](https://doi.org/10.1021/ja408437u)); seed paths
+point into `../e2e5/xyz/`. Free energies are quasi-RRHO (Grimme, *Chem. Eur. J.* **2012**, *18*,
+9955, DOI [10.1002/chem.201200497](https://doi.org/10.1002/chem.201200497)).
+
+| Plan | Content |
+|---|---|
+| `t1.<engine>` | 1,3-dimethoxybutadiene at one level; the e2e5 conformer options (`n_embed` 40) |
+| `t2.<engine>.gas` | cyclopentadiene, cyclopropene and P1a_n at the engine's level |
+| `t2.<engine>` | the same plus one `single_point` refine level on `xtb_subprocess` GFN2 with ALPB (dioxane), in both the GFN2 and the UMA plan, because UMA refuses implicit solvation (lead ruling D2) |
+| `t3.<engine>` | TS1a_n (unmapped start from its XYZ) and TS1b_n (the engine's promoted relaxed graft as the start), both with forming bonds `[1, 2]` and `[3, 5]` |
+| Tier 4 | not copied: `../e2e8/t4_endo_exo_unmapped.<engine>.plan.yaml` and `../e2e8/t4_mapped_selectivity_pruned.<engine>.plan.yaml`, by path |
 
 ## The minimal one-pair cycle (mission R15)
 

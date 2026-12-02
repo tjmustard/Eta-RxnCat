@@ -290,7 +290,10 @@ def test_the_directory_holds_the_nine_files() -> None:
     """Nine XYZ files, the plans, the sources file; nothing else."""
     assert sorted(p.name for p in XYZ.iterdir()) == sorted(f"{p.stem}.xyz" for p in PINS)
     top = sorted(p.name for p in DATA.iterdir())
-    assert top == ["SOURCES.md", "t5.gfn2.plan.yaml", "t5.uma.plan.yaml", "xyz"]
+    # slice 05 adds the Tier 1-3 plans beside the Tier 5 ones (five_tier.py renders them)
+    plans = [f"t{n}.{e}.plan.yaml" for n in (1, 2, 3, 5) for e in ("gfn2", "uma")]
+    plans += [f"t2.{e}.gas.plan.yaml" for e in ("gfn2", "uma")]
+    assert top == sorted(["SOURCES.md", "xyz", *plans])
 
 
 @pytest.mark.parametrize("pin", PINS, ids=lambda p: p.stem)
@@ -431,7 +434,13 @@ TS_NODES: dict[str, tuple[str | None, list[tuple[str, str]], list[str]]] = {
     "TS_proline_N": ("N", [("N_Anti_12", "N_Anti_12")], PROLINE_REACTANTS),
     "TS_dma_O": (None, [("O_13", "O_13")], DMA_REACTANTS),
     "TS_dma_N": (None, [("N_14_prime", "N_14_prime")], DMA_REACTANTS),
+    "TS_dma_N14": (None, [("N_14", "N_14")], DMA_REACTANTS),
 }
+"""``TS_dma_N14`` is the fifth TS node, reported only (TJ's early row C; slice 05, T16)."""
+
+ENSEMBLE_SIZES = {"gfn2": (5, 5), "uma": (10, 10)}
+"""``(n_embed, n_perturb)`` of the TS ensembles per engine (slice 05, T16): UMA's are the defaults;
+GFN2 takes small sizes (TJ Q-C7 A) because its Tier 5 searches run up to ~136 s each (PM2)."""
 
 
 def _ring_lists(smiles: str) -> list[list[int]]:
@@ -500,7 +509,8 @@ def tier5_plan(engine: str) -> Any:
     (``regio``) scores proline O against N; the dimethylamine TSs are unlabelled because a plan
     scores one selectivity over one reactant set. ``O-Syn-11`` is the rank-2 template of the proline
     O node: it is tried only when O-Anti-10 cannot be built, and the TS record names the template.
-    ``N-14`` (unprimed) is committed as data and is not in the plan.
+    ``N-14`` (unprimed) is the unlabelled fifth TS node ``TS_dma_N14``, reported only (slice 05,
+    T16); ``N-14'`` stays the dimethylamine N pathway. The TS ensembles use ``ENSEMBLE_SIZES``.
     """
     from e2e_env import engine_for
 
@@ -598,7 +608,9 @@ def tier5_plan(engine: str) -> Any:
             "opt_level_ids": [engine],
             "species": bindings,
             "ts": ts_bindings,
-            "ensemble_options": TSEnsembleOptions(),
+            "ensemble_options": TSEnsembleOptions(
+                n_embed=ENSEMBLE_SIZES[engine][0], n_perturb=ENSEMBLE_SIZES[engine][1]
+            ),
             "cycles": [cycle],
             "selectivity_kind": "regio",
         }
@@ -687,6 +699,7 @@ def test_plan_shape(engine: str) -> None:
         "TS_proline_N": "N",
         "TS_dma_O": None,
         "TS_dma_N": None,
+        "TS_dma_N14": None,
     }
     ts = {b.node_id: b for b in plan.ts}
     assert [t.template_id for t in ts["TS_proline_O"].templates] == ["O_Anti_10", "O_Syn_11"]
@@ -699,7 +712,10 @@ def test_plan_shape(engine: str) -> None:
             node = next(n for n in plan.graph.nodes if n.id == node_id)
             geometry = {t.id: t for t in node.templates}[template.template_id]
             assert geometry.components[0].state == read_state(stem)
-    assert "N_14" not in {t.template_id for b in plan.ts for t in b.templates}
+    assert ts["TS_dma_N14"].templates[0].template_id == "N_14"
+    assert [t.template_id for t in ts["TS_dma_N"].templates] == ["N_14_prime"]
+    options = plan.ensemble_options
+    assert (options.n_embed, options.n_perturb) == ENSEMBLE_SIZES[engine]
     rings = {b.node_id: b.spectator_rings for b in plan.species}
     assert len(rings["proline_enamine"]) == 1 and len(rings["nitrosobenzene"]) == 1
     assert len(rings["product"]) == 1
