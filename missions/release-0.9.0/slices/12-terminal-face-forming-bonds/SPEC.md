@@ -290,7 +290,7 @@ Residual:
 - [x] Sampler strip and ensemble connectivity compare; unit tests (requirements 3, 4).
 - [x] Neutrality pins and listed suites (requirement 5).
 - [x] Tier 5 offline replay (requirement 6).
-- [ ] Both forks, required checks, commit, updater once (requirement 7).
+- [x] Both forks, required checks, commit, updater once (requirement 7).
 
 ## 4. The Negative Space (Constraints)
 
