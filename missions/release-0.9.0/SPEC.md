@@ -255,6 +255,7 @@ What stays open, and where it is caught:
 | T18 | Tier 4 exo start (replan, lead rulings, 12-02 14:47Z, after slice 06's t4-gfn2 run) | New slice 10, harness-only: the five-tier harness relaxes the exo graft on each run's engine with `t4.grafted_exo_start` (core `[1, 2, 3, 5]`, `maxiter` 200) and builds the pruned plan from that state, as v0.8.0's `test_t4_pruned` did; `exo_start.json` records it. Rows unchanged and strict. Tier 5 unchanged | `t4.ts_topology_records_allowed_forming` failed on GFN2: TS1b_x (pruned) failed at the seed, `seed:ts_search_failed:no_reaction_mode`, 0.0 s, so it had no audits. TJ's promoted v0.8.0 `t4_pruned.xtb` has it `computed`. `five_tier.py` loaded the e2e8 pruned yaml as-is, and that yaml holds the **pure graft**, which e2e8's `SOURCES.md` says is not the start to run. `no_reaction_mode` is a property of the start geometry (`prfo.py:_choose_mode`); no v0.9.0 product commit touches the seed path, and slice 08's window applies after optimisation. Only the pruned plans carry TS1b_x; the unmapped ones are unchanged.<br>**Rejected: restrict the row to computed nodes.** It would turn the row green and hide a failed node (lead: the row stays strict).<br>**Rejected: commit a relaxed start per engine to the yaml.** It is engine output that would need TJ promotion, and v0.8.0 made it at run time.<br>**Tier 5 `TS_proline_O` (same seed reason on GFN2) stays a D1 report row:** Tier 5 starts are the SI structures with no relaxation step in any version, and T16 already found the SI O-Anti-10's imaginary mode is not the C–O formation (overlap 0.33). The builder's overlap measurement may reopen this; the lead decides. Seed change: R33, Contracts, the checklist; new slice 10. |
 | T19 | Fork-sensitive pins (replan, lead ruling, 12-02 15:18Z, after slice 09's full suite) | New slice 11, tests only. The suite must pass in **both** `uv.lock` numpy forks: extras (SR-5, numpy 2.4.6; every engine/E2E run) and no extras (user install, numpy 2.5.5). Float-output pins become a snapshot whose sha256 equals the unchanged pin, compared at `rel_tol=1e-12`. The geometric test accepts the documented ladder prefix | 6 pins fail with extras and pass without; slice 09's 2 new pins do the reverse (full no-extras suite at `c30047c`: 2 failed, 4237 passed). **The cause is numpy alone:** the no-extras venv with only numpy swapped to 2.4.6 (no torch) fails the same 6, and its dumped values are byte-equal to the extras env's. The projection and thermo differ only in float tails (relative ≤ 2.6e-14 on `g_hartree_by_level`, frequencies, entropy). Keys, statuses and Gibbs energies are equal. Under 2.4.6 geomeTRIC's first `tric` step fails and `tric_tight_trust` converges, both with \|φ\| ≤ 0.01°. The `GeometricOptimizer` docstring already documents that sensitivity.<br>**Rejected: re-pin to this env.** That only moves the failure to the other fork.<br>**Rejected: pin per fork.** It doubles the pins and still breaks on the next numpy.<br>**Rejected: hash floats rounded to 12 significant digits.** Values 1e-14 apart straddle a rounding boundary often enough to flake.<br>**Rejected: unify the forks in `uv.lock`.** That is a dependency change, out of scope for a release fix.<br>**Not fixed here:** the T1 constrained case reaches two different minima (0.0160 vs 0.0224 Eh) depending on numpy's last bits. This is documented optimizer behaviour; whether it needs product work is the lead's call. Seed change: R34, the checklist; new slice 11. |
 | T20 | Engine scope of a not-computable row (replan of slice 06, lead ruling, 12-02 18:25Z, after slice 06's t5-gfn2 assemble) | Amend slice 06 (no new slice): `evaluate_row` in `tests/e2e/five_tier.py` checks the row's engine scope before it turns a `NotComputable` into `fail`. Outside the row's scope it is `not_computable` (ungated); on its gating engine it stays `fail`. Report and wiring rows unchanged | The t5-gfn2 assemble stopped on `t5.dma_gap_negative` (`scope="uma"`): `not computable: no_energy:TS_dma_N@gfn2`. `evaluate_row` (`five_tier.py:1534-1539`) returned `fail` for every non-report, non-wiring row before the scope check at `:1544`, so a UMA-gated row failed on GFN2 whenever GFN2 could not compute it. That contradicts ADR-0047 and R19/T16 (gated on UMA, reported on GFN2). No golden or mutation test covered a UMA-scoped row that GFN2 cannot compute.<br>**Why amend 06 rather than add slice 12:** 06 is unfinished and this blocks its T5 GFN2 assemble. The fix is one branch in one harness function plus its tests. A separate slice would add a build, an audit and an ordering constraint around a heavy slice that is mid-run, with nothing to gain: the change touches no product code, no record and no other row function.<br>**Rejected: drop the row's scope or make it a report row.** That would ungate it on UMA too, against T16. Seed change: R35, the checklist; slice 06 touches, intent, requirement 7, proof. |
+| T21 | Terminal forming end and perceived forming bonds (replan, lead rulings, 12-02 19:05Z, after slice 06's UMA Tier 5 run) | New slice 12, product code plus tests. (1) A forming-bond end with fewer than two other neighbours has no handedness. The bond takes the defined end's sign (`sign V_i · sign V_j` when both ends are defined, as today), and `FaceDescriptorError` is raised only when neither end is defined. (2) The sampler and the face descriptor drop forming pairs from `bonds`, as both docstrings already say. The ensemble's `connectivity_changed` check compares graphs with the forming pairs removed from both sides, as `bond_changes` does. `seed_bonds` and every reason string, gate and row are unchanged. Byte-neutral wherever no forming pair is perceived and every end has two others: measured at the start sha, stop if a pinned case differs. Slice 06 then reruns Tier 5 on both engines | Both defects come from one v0.6.0 assumption (R1, ADR-0042): that `perceive_bonds` never sees a forming bond at a TS. That held for C–C at ~2.2 Å. It fails for slice 08's C–N/C–O pairs at 1.69–1.82 Å, inside Rcov sum + 0.45 Å, perceived at all four UMA TSs that ran. **Defect 1:** UMA's TS_dma_O is sane (C–O 1.694 Å, one imaginary mode −504.8 cm⁻¹, seed gates passed). It fails `seed:face_undetermined` because the nitroso O13 has only N14 besides its partner, so `t5.dma_O13_ts_gate` FAILS and `t5.dma_gap_negative` is not computable. This is deterministic for every terminal-O attack, and present since `f58a8bf` (v0.7.0). **Defect 2:** TS_proline_N records `seed:no_embedding` because the perceived C8–N10 bond makes the complex one 37-atom fragment. Every face comparison is tuple equality on this one function's output, so one rule there is consistent at all of them (seed, members, fallback start, refinement, dedup, `expected_face`). Tier 5 templates have `expected_face: null`. A one-end sign is that end's own handedness, which a reflection flips. That is enough inside an ensemble, where the core never moves.<br>**Rejected: relax `t5.dma_O13_ts_gate`.** The TS is real; the code, not the physics, fails.<br>**Rejected: ungate O-attack.** That hides a product defect behind a row change (lead: rows stay strict).<br>**Rejected: a 0 entry for an undefined bond.** The face validators allow only ±1, so this would be a schema change.<br>**Rejected: a terminal end's sign from its neighbour's substituents.** That is a dihedral about N=O, a conformation, so same-TS conformers would be excluded `face_mismatch`.<br>**Rejected: drop the forming pairs from `seed_bonds` in the ensemble (the diagnosis's sketch).** The strict `perceive_bonds(final) != seed_bonds` check would then exclude every member whose forming bond is perceived, and orientation, automorphisms, audits and refinement would all change. The strip goes in the two functions whose contracts promise it. Seed change: R36, Contracts, §6, the checklist and critical path; new slice 12; slice 06's Tier 5 reruns (its touches unchanged). |
 
 ### Requirements
 
@@ -393,6 +394,26 @@ What stays open, and where it is caught:
   - The module docstring's "Row outcomes" paragraph says so. Every other function in
     `five_tier.py` is byte-identical, so slice 10's `ROW_FUNCTION_DIGESTS` still pass. No product
     code, record, row or bound changes.
+
+**Terminal forming end and forming bonds that are not bonds (slice 12; replan T21)**
+
+- **R36 A forming bond to a terminal atom has a face, and a perceived forming bond is never a bond.**
+  - `forming_bond_configuration`: an end with at least two other neighbours (forming pairs and the
+    partner excluded) is defined. A defined end with \|V\| < 1e-6 Å³ still raises. Both ends defined:
+    `sign V_i · sign V_j`, as today. One defined: that end's `sign V_c`. Neither defined:
+    `FaceDescriptorError` (`need 2`).
+  - `sample_ts_conformers` drops every forming pair from `bonds` at entry and uses that set for the
+    face, components, anchors, fragment molecules and automorphisms.
+  - `run_ts_ensemble_detailed`'s `connectivity_changed` check compares `perceive_bonds(final)` with
+    `seed_bonds`, the forming pairs removed from both. `seed_bonds` is otherwise unchanged.
+  - Digest-neutral: where no forming pair is perceived and every end has two others, every face,
+    sample, record and projection is byte-equal. This is measured at the start sha; a pinned case
+    that differs is stop-and-report.
+  - Offline replay on the stored UMA Tier 5 seeds: all four judged faces, and all four sample sets
+    non-empty with no `ConformerInputError`.
+  - No reason string, gate, row, record field, plan field, validator or perceiver change.
+  - After slice 12 is audited, slice 06 reruns Tier 5 on both engines (all five TS nodes each) and
+    both assembles.
 
 **Reports (slice 03)**
 
@@ -635,6 +656,19 @@ What stays open, and where it is caught:
 - **Species reason `no_embedding`** (T17, R32; slice 09): a new key of `SPECIES_REASONS`
   (`orchestrator/scheduler.py:122`), class `template`. It appears in a species node's fallback attempts
   and as a refinement `failed_reason`.
+- **Face descriptor `forming_bond_configuration`** (T21, R36; slice 12;
+  `conformers/ts_sampler.py`): one ±1 per forming bond, in sorted order. Neighbours come from
+  `bonds` with every forming pair removed. A bond with two defined ends is `sign V_i · sign V_j`
+  (ADR-0042, reflection-invariant). A bond with one defined end (the other has fewer than two other
+  neighbours, e.g. a nitroso O) is that end's `sign V_c`. That sign is the end's own handedness in
+  the template's atom order, so a reflection flips it, and an `expected_face` entry for such a bond
+  means that sign. `FaceDescriptorError` is raised when neither end is defined, or when a defined
+  end's \|V\| < 1e-6 Å³. Reason strings (`face_undetermined`, `seed:face_undetermined`,
+  `face_mismatch`, `seed:face_mismatch_pathway`) and the ±1 validators are unchanged.
+- **Forming pairs are not bonds** (T21, R36; slice 12): `sample_ts_conformers` and
+  `forming_bond_configuration` ignore any forming pair in `bonds`. The ensemble's `connectivity_changed`
+  compares perceived graphs with the forming pairs removed from both sides, as `bond_changes` does.
+  `perceive_bonds` and `seed_bonds` are unchanged.
 - **`exo_start.json`** (T18, R33; slice 10): written in the Tier 4 tier × engine directory. It holds
   the relaxed TS1b_x start (a `MolecularState`), `t4.grafted_exo_start`'s summary dict as returned,
   and the relaxation wall in seconds. `walls.json` keeps its shape.
@@ -721,6 +755,7 @@ New nodes (added at compile with `hyper_ledger.py ensure-node`): `eta_rxncat_top
 | tests | `tests/e2e/five_tier.py`, `test_e2e9_five_tier.py`, `tests/unit/test_five_tier_harness.py` | harness | 05 |
 | tests/docs | `tests/e2e/acceptance_record_v090.py`, `docs/prd/v0.9.0/**` | heavy run, record | 06 |
 | release | `pyproject.toml`, `__init__.py`, `uv.lock`, README, CHANGELOG, DISCREPANCIES | verdict | 07 |
+| conformers, orchestrator | `conformers/ts_sampler.py` (face rule, forming pairs stripped), `orchestrator/ts_ensemble.py` (connectivity compare), `tests/unit/**` | product fix, digest-neutral (T21) | 12 |
 
 ### Execution checklist (build order; one slice at a time, each separately audited)
 
@@ -735,7 +770,8 @@ New nodes (added at compile with `hyper_ledger.py ensure-node`): `eta_rxncat_top
 | 09 | ts-no-embedding-outcome | no | 05 (its harness), 08; builds only after slice 06's running T1–T4 and GFN2 per-node runs finish | — |
 | 10 | t4-relaxed-exo-start | no | 05 (its harness); built after 09's commit (same files, no logical dependency) | — |
 | 11 | fork-proof-pins | no | 09 (its pin test); built after 10's audit, before 06's audit and 07 (files disjoint from 10 and 06) | — |
-| 06 | five-tier-e2e-phase3 | **yes** (only heavy slice) | 04, 05, PM2, PM3; **09 before its UMA Tier 5 run resumes** (T17; T1–T4 may run first, the lead's order); **10 audited before t4-gfn2 and t4-uma rerun** (T18); its own R35 harness fix (T20) committed before both T5 assembles rerun | writes the Phase 3 row body |
+| 12 | terminal-face-forming-bonds | no | 09, 11; built now, while no engine runs on the main checkout; audited before slice 06's Tier 5 reruns | — |
+| 06 | five-tier-e2e-phase3 | **yes** (only heavy slice) | 04, 05, PM2, PM3; **09 before its UMA Tier 5 run resumes** (T17; T1–T4 may run first, the lead's order); **10 audited before t4-gfn2 and t4-uma rerun** (T18); its own R35 harness fix (T20) committed before both T5 assembles rerun; **12 audited, then Tier 5 rerun on BOTH engines (all five TS nodes each) and both T5 assembles, then 06 finishes** (T21) | writes the Phase 3 row body |
 | 07 | verdict | no | 06 + TJ Phase 3 + v0.8.0 merged | Phase 3 |
 
 **Critical path:** compile → 01 → 02 → 03 → 04 → 08 → 05 → 09 → 10 → 06 → TJ Phase 3 (+ v0.8.0 merge) → 07
@@ -749,7 +785,11 @@ audited, then t4-gfn2 and t4-uma rerun, then UMA Tier 5, then slice 06's audit, 
 fork. It builds after 10's audit, may build while slice 06's heavy runs are in progress (tests only),
 and is audited before slice 06's audit and 07. T20 added no slice: slice 06's t5-gfn2 assemble
 failed a UMA-scoped row GFN2 could not compute, so slice 06 itself fixes `evaluate_row` (R35) and
-reruns both T5 assembles after the fix (engine runs do not use `evaluate_row`).
+reruns both T5 assembles after the fix (engine runs do not use `evaluate_row`). Slice 12 (T21) was
+added when slice 06's UMA Tier 5 run failed TS_dma_O on `seed:face_undetermined` (a terminal nitroso
+O) and TS_proline_N on `seed:no_embedding` (a perceived forming bond). Order now: 12 built and
+audited → slice 06 reruns Tier 5 on GFN2 and UMA (all five TS nodes each; GFN2's TS_dma_O/N outcomes
+may also have been this defect) and both T5 assembles → slice 06's audit → TJ Phase 3 → 07.
 
 ### Slice rules (every slice SPEC carries these)
 
@@ -839,6 +879,8 @@ scheduler, RunPlan, `analyze_cycle`, RunData v1 + network/cycles sections, the r
 
 - **DO NOT** add a covalent-radii table or a second bond perceiver.
 - **DO NOT** change any TS gate, exclusion code, identity rule (ADR-0035) or v0.8.0 TS result.
+  (R36 changes only *when* `face_undetermined` and `connectivity_changed` fire: for a terminal forming
+  end, or a forming pair the perceiver sees. No code string and no existing result changes.)
 - **DO NOT** change the `plan_sha256` of any existing plan or the `result_projection` of any existing
   run (C-1, M-3).
 - **DO NOT** tune the perceiver factor in-slice; a spurious diff is stop-and-report (R8).
@@ -898,6 +940,7 @@ scheduler, RunPlan, `analyze_cycle`, RunData v1 + network/cycles sections, the r
 | OPR.0.9.0.9 | slices/09-ts-no-embedding-outcome | Make a TS node whose sampler cannot embed a fragment (seed:no_embedding) or a species node whose conformer generation cannot embed (no_embedding) a recorded outcome that falls through to the next template instead of a crash, so the plan continues and writes scheduler_run.json, with successful runs byte-equal and the Tier 5 harness reporting the attempt reason. |
 | OPR.0.9.0.10 | slices/10-t4-relaxed-exo-start | Make the five-tier harness run Tier 4's pruned plan with TS1b_x starting from the exo graft relaxed on that run's engine by t4.grafted_exo_start, exactly as v0.8.0 did, never the pure graft from the committed yaml, with the Tier 4 rows unchanged and strict. |
 | OPR.0.9.0.11 | slices/11-fork-proof-pins | Make the full default suite pass in both uv.lock numpy forks (extras numpy 2.4.6, no extras numpy 2.5.5) by comparing the eight float-output pins to committed snapshots whose sha256 equals the unchanged pins at a 1e-12 relative tolerance, and the geomeTRIC dihedral test to its documented recovery ladder, with tests only and no re-pin. |
+| OPR.0.9.0.12 | slices/12-terminal-face-forming-bonds | Make a forming bond with a terminal end take its face sign from the end that has two other neighbours, raising only when neither end can be judged, and make the TS sampler, the face descriptor and the ensemble's connectivity check ignore forming pairs in the perceived bonds as their contracts say, with every existing face, sample, record and projection byte-equal. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
