@@ -47,9 +47,16 @@ Context the builder needs:
   kept by TJ). If no such passage exists, put it in the v0.8.0 orchestrator Features subsection.
   CHANGELOG `[0.9.0]` gets a Documentation entry. No code change.
 - **CHANGELOG `[0.9.0]`:** added/changed per slice; the **`topology_policy: gate` default** and its
-  effect (H-4c; cite slice 06's exclusion list); TJ decisions (Q-C1…Q-C7, Q-R1, Q-R2, Part C); the
-  Phase 3 answer; Known issues: the carry-forwards in mission §3 Out of scope. Every claim cites its
-  test or record; any ΔG cites Grimme 2012.
+  effect (H-4c; cite slice 06's exclusion list); TJ decisions (Q-C1…Q-C7, Q-R1, Q-R2, Part C, Tier 5
+  Decisions 1 and 2); the Phase 3 answer; Known issues:
+  - the carry-forwards in mission §3 Out of scope;
+  - (mission T16) Tier 5's proline O/N selectivity is report-only. UMA gets the sign wrong at the SI
+    geometries, and neither UMA nor GFN2 finds an O-attack saddle from the SI O-Anti-10, which at
+    B3LYP/6-31G(d) is a stationary point whose imaginary mode is not the C–O formation (cite the
+    acceptance record);
+  - the per-pair forming-distance window for C–N/C–O (slice 08), with its values as TJ confirmed
+    them.
+  Every claim cites its test or record; any ΔG cites Grimme 2012.
 - **DISCREPANCIES:** mark each DV row of `docs/prd/v0.9.0/DISCREPANCIES.md` with its resolving slice.
 - **Design export (R27):** `python3 tools/publish_scrub.py export <archived Draft_PRD>
   docs/prd/v0.9.0/design/Draft_PRD.md` and the same for the RedTeam_Report (one file per call; the
