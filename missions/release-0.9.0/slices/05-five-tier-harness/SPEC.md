@@ -66,8 +66,10 @@ Context the builder needs:
   beside it (no cycle; v0.5.0 precedent `test_e2e5_tier2_cp_cyclopropene.py:130`). Both T2 plans
   (GFN2 and UMA) add one `single_point` refine level on `xtb_subprocess` GFN2 with
   `Solvation(model="alpb", solvent="dioxane")` (TJ's Tier 2 spec; UMA refuses implicit solvent,
-  `engines/_fairchem_bridge.py:163-164`). T1's "0 imaginary modes at the lowest" is the lowest
-  member's `frequency` row having kind `kept` in `SpeciesUnitRecord.frequency_dispositions`.
+  `engines/_fairchem_bridge.py:163-164`). T1's "0 imaginary modes at the lowest": at each (species,
+  level), the `SpeciesUnitRecord.frequency_dispositions` row whose `frequency_key` equals
+  `species_conformers[...].members[lowest_index].frequency_key` has kind `kept`. Join by key, never by
+  kept-row order (mission T15; a multi-level run has one conformer set per level).
 - **Offline proof (R21):** `tests/unit/test_five_tier_harness.py` drives the harness machinery on a
   fake-engine plan: every assertion row fails on one mutated record, plus one physics mutation per
   tier (e.g. swapped O/N TS energies flip the T5 gap sign; a dropped conformer weight breaks T1's sum).

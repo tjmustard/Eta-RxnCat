@@ -10,10 +10,10 @@ intent: "Add optional topology and conformer sections to RunData v1 and render t
 depends_on: [OPR.0.9.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audit_failed
 node_id: eta_rxncat_review
 parent: null
-hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/bundle.py, "src/eta_rxncat/review/templates/**", "tests/unit/**", spec/compiled/architecture.yml]
+hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/species.py, src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/bundle.py, "src/eta_rxncat/review/templates/**", "tests/unit/**", spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest], [python3, tools/publish_scrub.py]]
 lore_refs: []
 hacf_legacy_source: null
@@ -42,7 +42,11 @@ Context the builder needs:
   `SpeciesUnitRecord`, where it appends that unit (`orchestrator/scheduler.py:744`), from the
   `SpeciesResult` `run_species` already returns (`ensemble`: records, `boltzmann_weights`,
   `lowest_index`, `ensemble_gibbs_hartree`, `temperature_k`; `dropped`: `(source_id, reason)`).
-  `orchestrator/species.py` needs no change. Digest and projection neutrality (mission R29, C-1): add
+  **Fix round (audit FAIL U1, mission T15):** `ConformerMemberRecord` gains `frequency_key` (mission
+  §5 Contracts). `orchestrator/species.py` exposes the runner's existing `freq_key` dict (`:910`; kept
+  records' `source_ids` → frequency stage key, set at `:928-933`) additively as
+  `SpeciesResult.frequency_keys`. This is in-memory only; no result, key or record of the runner
+  changes. The scheduler copies `frequency_keys[tuple(record.source_ids)]` into each member. Digest and projection neutrality (mission R29, C-1): add
   the field to `_omit_empty_review_lists` (`core/run_plan_models.py:867-872`); it stays out of
   `result_projection` (`orchestrator/scheduler.py:156-161`, an allowlist). Tests: every pinned e2e8
   `plan_sha256` unchanged (slice 01's pin test stays green); a fake-engine run's `result_projection` is
@@ -60,7 +64,16 @@ Context the builder needs:
   link to the existing v0.7.0 mode animation (`review/assets/eta-view.js:495`); built from
   `FrequencyCompleted.frequencies_cm1` (`review/run_data.py:402`, `FrequencyEntry` alias `:427`); for
   the **lowest member of each species and each chosen TS** only. **No spectrum, no stick plot, no
-  intensities.** No new RunData field for it.
+  intensities.** No new RunData field for it. **Fix round (audit FAIL U1, U2; mission T15):**
+  - **Selection by key:** a species' row is chosen per (species, **level**) by
+    `species_conformers[...].members[lowest_index].frequency_key`, never by kept-row order. A
+    multi-level run (e.g. the committed v0.8.0 `dft_ts1a_n` shape, species units at `uma` and
+    `m062x`) has one conformer set per level.
+  - **Every species:** products and other non-TS-reactant species get their lowest member's row too.
+    The export adds any such row missing from the existing RunData `frequencies` list (no new RunData
+    field), selected by the same key.
+  - A record without `species_conformers` (pre-change) shows species mode rows only where the old
+    path had them, labelled "weights not recorded".
 - **CSP and budget:** `CONTENT_SECURITY_POLICY` (`review/bundle.py:44-47`) unchanged; no new JS in
   `eta-view.js` (no 3Dmol bond highlight, L-2); stay inside `ExportBudgetError` (`review/export.py:118`)
   on the largest committed record. A render check (0 CSP violations, the M12-style check v0.8.0 used)
@@ -112,8 +125,19 @@ budget on the largest bundle (measured).
 5. `SchedulerRun.species_conformers` recorded by the scheduler from the runner's ensemble; omitted
    when empty; outside `result_projection`; pinned plan digests and fake-run projections unchanged;
    recorded weights equal the runner's; a pre-change record shows "weights not recorded".
+6. Fix round (mission T15):
+   - each `ConformerMemberRecord` carries the `frequency_key` of its kept row, equal to the runner's
+     `freq_key` for its `source_ids`;
+   - mode rows are selected per (species, level) by `members[lowest_index].frequency_key`;
+   - every species, including products, gets its lowest member's mode row;
+   - tests cover `lowest_index != 0`, a two-level run (one set per level, each row from its own
+     level), and a product species that is not a TS reactant;
+   - the field stays digest- and projection-neutral.
 
 ## 3. Implementation Plan (Task List)
+
+- [ ] Fix round: `SpeciesResult.frequency_keys` + `ConformerMemberRecord.frequency_key` + key-based
+      mode-row selection per (species, level) + product rows + the three new tests (requirement 6).
 
 - [x] Index; `species_conformers` models + scheduler write + neutrality tests (requirement 5).
 - [x] RunData models + reader compatibility tests.
@@ -127,7 +151,9 @@ budget on the largest bundle (measured).
 - **DO NOT** change the CSP or add JS or a charting library.
 - **DO NOT** bump RunData's schema version.
 - **DO NOT** re-derive thermochemistry or weights in the exporter (mission T12, option B rejected).
-- **DO NOT** change `orchestrator/species.py`'s results, any plan digest or any `result_projection`.
+- **DO NOT** change `orchestrator/species.py`'s results, keys or records, any plan digest or any
+  `result_projection` (the fix round's `SpeciesResult.frequency_keys` is additive and in-memory only).
+- **DO NOT** pair a member with a frequency row by order or by position in a list (mission T15).
 
 ## Proof contract
 
@@ -137,6 +163,8 @@ budget on the largest bundle (measured).
 - [x] Budget measurement (requirement 4).
 - [x] Neutrality and fidelity tests for `species_conformers`, plus the "weights not recorded"
       rendering of a v0.8.0 fixture (requirement 5).
+- [ ] Fix round: the key-join tests (`lowest_index != 0`, two levels, a product species), the record
+      neutrality tests re-run, and a bundle excerpt showing a product's mode row (requirement 6).
 
 ## Source material
 
