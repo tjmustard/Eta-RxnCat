@@ -10,7 +10,7 @@ intent: "Make a forming bond with a terminal end take its face sign from the end
 depends_on: [OPR.0.9.0.9, OPR.0.9.0.11]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, "tests/unit/**", spec/compiled/architecture.yml]
@@ -284,12 +284,12 @@ Residual:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; requirement 1 measurement and sampler pins at the start sha (stop if a pinned case is
+- [x] Index; requirement 1 measurement and sampler pins at the start sha (stop if a pinned case is
   affected).
-- [ ] Face rule and its docstring; unit tests (requirement 2).
-- [ ] Sampler strip and ensemble connectivity compare; unit tests (requirements 3, 4).
-- [ ] Neutrality pins and listed suites (requirement 5).
-- [ ] Tier 5 offline replay (requirement 6).
+- [x] Face rule and its docstring; unit tests (requirement 2).
+- [x] Sampler strip and ensemble connectivity compare; unit tests (requirements 3, 4).
+- [x] Neutrality pins and listed suites (requirement 5).
+- [x] Tier 5 offline replay (requirement 6).
 - [ ] Both forks, required checks, commit, updater once (requirement 7).
 
 ## 4. The Negative Space (Constraints)
