@@ -2,7 +2,7 @@
 id: OPR.0.9.0.12
 slice: 12-terminal-face-forming-bonds
 mission: release-0.9.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-02 against scaffold (hyper_scope slice create)"
 created: "2026-12-02"
@@ -10,7 +10,7 @@ intent: "Make a forming bond with a terminal end take its face sign from the end
 depends_on: [OPR.0.9.0.9, OPR.0.9.0.11]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, "tests/unit/**", spec/compiled/architecture.yml]
