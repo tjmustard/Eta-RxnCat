@@ -6,14 +6,14 @@ status: active
 stage: wip
 verified: "2026-12-02 against scaffold (hyper_scope slice create)"
 created: "2026-12-02"
-intent: "Make a TS node whose sampler cannot embed a fragment a recorded outcome (ensemble failed_reason seed:no_embedding, fall-through to the next template) instead of a crash, so the plan continues and writes scheduler_run.json, with successful runs byte-equal and the Tier 5 harness reporting the attempt reason."
+intent: "Make a TS node whose sampler cannot embed a fragment (seed:no_embedding) or a species node whose conformer generation cannot embed (no_embedding) a recorded outcome that falls through to the next template instead of a crash, so the plan continues and writes scheduler_run.json, with successful runs byte-equal and the Tier 5 harness reporting the attempt reason."
 depends_on: [OPR.0.9.0.5, OPR.0.9.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
 node_id: eta_rxncat_selectivity
 parent: null
-hacf_touches: [src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/ts_fallback.py, tests/e2e/five_tier.py, "tests/unit/**", spec/compiled/architecture.yml]
+hacf_touches: [src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/refine.py, tests/e2e/five_tier.py, "tests/unit/**", spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, ruff, check, .], [uv, run, ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, mypy], [uv, run, pytest], [python3, tools/publish_scrub.py]]
 lore_refs: []
 hacf_legacy_source: null
@@ -24,10 +24,11 @@ hacf_legacy_order: null
 
 ## Intent
 
-When the TS sampler cannot embed a fragment, the ensemble fails with the reason `seed:no_embedding`, the
-node gets a recorded outcome, and the plan carries on with its other nodes and writes
-`scheduler_run.json`. Runs whose sampling embeds are byte-identical to today's (mission R32, T17; lead
-ruling A, 12-02).
+When the TS sampler cannot embed a fragment, the ensemble fails with the reason `seed:no_embedding`.
+When a species' conformer generation cannot embed, the species run fails with the reason
+`no_embedding`. Either way the node gets a recorded outcome, and the plan carries on with its other
+nodes and writes `scheduler_run.json`. Runs whose embedding succeeds are byte-identical to today's
+(mission R32, T17; lead ruling A, 12-02; minima added by the lead's ruling, 12-02 06:47Z).
 
 Context the builder needs:
 - **The defect (slice 06's stop, 12-02 06:41Z):** the first UMA Tier 5 run died after 473 s on
@@ -51,8 +52,29 @@ Context the builder needs:
     - the selectivity runner (`selectivity.py:378-394`);
     - `run_ts_ensemble` (`ts_ensemble.py:829`).
   - Catch `EmbeddingFailedError` only. The sampler's other raises (`ConformerInputError`: no anchor,
-    or the automorphism cap; `FaceDescriptorError`) are out of scope (T17), and so is the minima
-    path's `generate()`.
+    or the automorphism cap; `FaceDescriptorError`) are out of scope (T17). The lead carries the
+    automorphism cap into the v0.10.3/4/5 drafts.
+- **The minima path (same crash class, added by the lead's ruling):**
+  - Where it is raised: `conformers/generate.py:220` raises `EmbeddingFailedError` when neither ETKDG
+    pass embeds.
+  - Where it escapes: `run_species` calls `generate` through `_Runner.conformer_search()`
+    (`orchestrator/species.py:880`) and catches only `EnsembleEmptyError` there, so the error escapes
+    `run_plan` as the TS one does.
+  - **Catch it in the two callers that already list failure reasons,** in the same way as
+    `OptimizerWorkerDiedError`:
+    - `Scheduler.run_species_node` (`scheduler.py:968-975`): add `except EmbeddingFailedError:
+      reason, falls = "no_embedding", True`. The template is then tried as `fell_through`; with none
+      left, the node fails `all_templates_failed`. The species unit is recorded with no result, as on
+      the worker-died path.
+    - The refinement runner (`refine.py:289-301`): add `reason = "no_embedding"`, beside
+      `scf_convergence` and `optimizer_worker_died`.
+  - Add `"no_embedding": "template"` to `SPECIES_REASONS` (`scheduler.py:122-130`): an unembeddable
+    SMILES or template is the template's fault, so it falls through. Today an unlisted reason counts
+    as `host`.
+  - Leave unchanged:
+    - `run_species` and `generate` themselves.
+    - The selectivity runner's downstream `run_species` (`selectivity.py:428`). It catches nothing
+      today, not even `EnsembleEmptyError`, and is out of scope (T17).
 - **Reason and fall-through:** add `"seed:no_embedding"` to `_FALL_THROUGH_REASONS`
   (`orchestrator/ts_fallback.py:62-66`).
   - It is a property of the template's seed geometry, like `seed:seed_clash`, so the next template is
@@ -139,6 +161,13 @@ answer the first. The second is a finding for the Phase 3 notes, not this slice.
    - the other node is computed;
    - `run_plan` returns and `scheduler_run.json` is written and loads.
    - With two templates, the second is tried after the first's `seed:no_embedding`.
+2a. **Species nodes behave the same way.** In a toy plan with a species node whose `generate`
+   raises `EmbeddingFailedError` (a monkeypatched fake):
+   - that node fails `all_templates_failed`, with a `fell_through` / `no_embedding` attempt;
+   - with two templates, the second is tried;
+   - the other nodes run, and `scheduler_run.json` is written and loads;
+   - a refinement level whose `run_species` raises it records `failed_reason == "no_embedding"`;
+   - `SPECIES_REASONS["no_embedding"] == "template"`.
 3. **Successful runs are unchanged.** For a toy run whose sampling embeds, the `scheduler_run.json`
    bytes and `result_projection` sha256 equal values pinned at the start sha, computed by the builder
    before any edit and recorded in the proof. Slice 01's plan-digest pins stay green.
@@ -154,13 +183,15 @@ answer the first. The second is a finding for the Phase 3 notes, not this slice.
 
 - [ ] Index; pin the toy run's bytes and projection sha256 at the start sha (requirement 3).
 - [ ] Catch + reason + allow-list entry; unit tests (requirements 1, 2).
+- [ ] Species and refinement catches + `SPECIES_REASONS` entry; unit tests (requirement 2a).
 - [ ] Harness outcome format + harness unit tests (requirement 4).
 - [ ] Byte-equality test; existing suites; required checks; commit; updater once (requirements 3, 5).
 
 ## 4. The Negative Space (Constraints)
 
-- **DO NOT** catch anything but `EmbeddingFailedError`, or catch it anywhere but around the
-  `sample_ts_conformers` call.
+- **DO NOT** catch anything but `EmbeddingFailedError`, or catch it anywhere but these three places:
+  around the `sample_ts_conformers` call, in `run_species_node`, and in the refinement runner.
+- **DO NOT** change `generate`, `run_species` or the selectivity runner's downstream species call.
 - **DO NOT** turn a no-embedding node into a seed-only or perturbation-only ensemble.
 - **DO NOT** add a record, plan or binding field, or change any existing reason string.
 - **DO NOT** change the sampler, its options or seeds, or any Tier 5 plan.
@@ -171,6 +202,7 @@ answer the first. The second is a finding for the Phase 3 notes, not this slice.
 - [ ] Ensemble unit test with a raising fake sampler (requirement 1).
 - [ ] Toy-plan test: other node computed, run record written; two-template fall-through
   (requirement 2).
+- [ ] Species-node and refinement tests (requirement 2a).
 - [ ] Byte-equality and projection sha256 vs the start-sha pins (requirement 3).
 - [ ] Harness outcome string and gate/report verdicts (requirement 4).
 - [ ] Existing suites, with command and exit (requirement 5).
@@ -180,7 +212,8 @@ answer the first. The second is a finding for the Phase 3 notes, not this slice.
 - Mission §5: R32, T17, Contracts (`seed:no_embedding`), T16 (Tier 5 report/gate split).
 - Slice 06's stop report (lead row, 12-02).
 - Code: `orchestrator/ts_ensemble.py`, `orchestrator/ts_fallback.py`, `orchestrator/scheduler.py`,
-  `orchestrator/selectivity.py`, `conformers/ts_sampler.py`, `tests/e2e/five_tier.py`.
+  `orchestrator/selectivity.py`, `orchestrator/species.py`, `orchestrator/refine.py`,
+  `conformers/ts_sampler.py`, `conformers/generate.py`, `tests/e2e/five_tier.py`.
 
 ## Intent visual
 
@@ -193,4 +226,6 @@ N/A (non-visual slice).
 ## Dependencies
 
 - OPR.0.9.0.5 (the harness this slice amends) and OPR.0.9.0.8 (built; the validator that Tier 5 uses).
-- Slice 06 resumes UMA Tier 5 only after this slice is audited (mission checklist).
+- **When it builds:** only after slice 06's current Tier 1–4 runs and GFN2 per-node runs finish.
+  Code must not change under a running E2E. Slice 06 resumes UMA Tier 5 only after this slice is
+  audited (mission checklist).
