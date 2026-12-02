@@ -7,11 +7,13 @@ succeeds is byte-identical to the one the start sha (33e1cd7) wrote.
 """
 
 import copy
-import hashlib
+import json
+import re
 from pathlib import Path
 from typing import Any
 
 import pytest
+from json_close import assert_json_close, first_string_key, scale_first_float, snapshot_bytes
 from test_scheduler import (
     run,
     stubs,  # noqa: F401  (an autouse fixture)
@@ -212,7 +214,13 @@ PINS = {
     ),
 }
 """``(plan arguments, scheduler_run.json sha256 with wall times zeroed, projection sha256)``, each
-computed at the start sha 33e1cd7 before any edit of this slice."""
+computed at the start sha 33e1cd7 before any edit of this slice. The bytes are the snapshots
+``data/no_embedding_<name>_record.json`` and ``..._projection.json``, taken in the extras numpy
+fork (2.4.6), where these digests hold. The no-extras fork (2.5.5) moves a float in the last bits
+(about 4e-15 relative), so the test compares the live output to the snapshot at ``rel_tol=1e-12``
+after checking that each snapshot's sha256 is the unchanged pin."""
+
+DATA = Path(__file__).parent / "data"
 
 
 def zero_walls(value: Any) -> Any:
@@ -228,10 +236,24 @@ def zero_walls(value: Any) -> Any:
 def test_a_run_whose_embedding_succeeds_is_byte_equal_to_the_start_sha(
     tmp_path: Path, name: str
 ) -> None:
-    """The record bytes (wall times zeroed) and the projection equal the pins of 33e1cd7."""
+    """The record (wall times zeroed) and projection equal the pins of 33e1cd7 (floats 1e-12)."""
     args, record_sha256, projection_sha256 = PINS[name]
+    record_snapshot = snapshot_bytes(DATA / f"no_embedding_{name}_record.json", record_sha256)
+    projection_snapshot = snapshot_bytes(
+        DATA / f"no_embedding_{name}_projection.json", projection_sha256
+    )
     record = run(toy_plan(**args), tmp_path / "s.sqlite")
-    body = canonical_json(zero_walls(record.model_dump(mode="json")))
-    projection = canonical_json(result_projection(record))
-    assert hashlib.sha256(body).hexdigest() == record_sha256
-    assert hashlib.sha256(projection).hexdigest() == projection_sha256
+    assert_json_close(zero_walls(record.model_dump(mode="json")), json.loads(record_snapshot))
+    assert_json_close(result_projection(record), json.loads(projection_snapshot))
+
+
+def test_the_start_sha_pins_still_catch_a_real_change() -> None:
+    """A float moved by 1e-9 relative, or a changed status string, fails the comparison."""
+    _, record_sha256, projection_sha256 = PINS["default"]
+    for kind, sha256 in (("record", record_sha256), ("projection", projection_sha256)):
+        snapshot = json.loads(snapshot_bytes(DATA / f"no_embedding_default_{kind}.json", sha256))
+        with pytest.raises(AssertionError, match="beyond tolerance"):
+            assert_json_close(scale_first_float(snapshot, 1 + 1e-9), snapshot)
+        changed, path = first_string_key(snapshot)
+        with pytest.raises(AssertionError, match=re.escape(path)):
+            assert_json_close(changed, snapshot)

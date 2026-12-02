@@ -7,10 +7,12 @@ sit beside the projection, never in it (M-3).
 
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 import pytest
+from json_close import assert_json_close, first_string_key, scale_first_float, snapshot_bytes
 from test_scheduler import (
     run,
     stubs,  # noqa: F401  (an autouse fixture)
@@ -28,6 +30,12 @@ PROJECTION_SHA256 = {
     "fall_through": "5c939bca39758ea1869e4c39a959cb4a33523bdcc2df264397f2ee7dc865a682",
     "two_levels": "af516f799cf0ba72bd7b67a96eaba450a43e1e4c571782edc09a2e199807c636",
 }
+"""The pins' bytes are the snapshots ``data/plan_compat_v090_<name>.json``, taken in the no-extras
+numpy fork (2.5.5), where these digests hold. The extras fork (numpy 2.4.6) differs in the last bits
+of a float (about 4e-15 relative), so the test compares the live projection to the snapshot at
+``rel_tol=1e-12`` after checking that the snapshot's sha256 is the unchanged pin."""
+
+DATA = Path(__file__).parent / "data"
 
 
 def variants() -> dict[str, RunPlan]:
@@ -47,8 +55,22 @@ def projection_sha256(record: SchedulerRun) -> str:
 @pytest.mark.parametrize("name", sorted(PROJECTION_SHA256))
 def test_the_projection_is_byte_equal_to_the_base(name: str, tmp_path: Path) -> None:
     """R29: no audit changes any node, task, pruning, cycle or selectivity of a run."""
+    snapshot = snapshot_bytes(DATA / f"plan_compat_v090_{name}.json", PROJECTION_SHA256[name])
     record = run(variants()[name], tmp_path / "s.sqlite")
-    assert projection_sha256(record) == PROJECTION_SHA256[name]
+    assert_json_close(result_projection(record), json.loads(snapshot))
+
+
+def test_the_projection_pin_still_catches_a_real_change() -> None:
+    """A float moved by 1e-9 relative, or a changed status string, fails the comparison."""
+    snapshot = json.loads(
+        snapshot_bytes(DATA / "plan_compat_v090_default.json", PROJECTION_SHA256["default"])
+    )
+    assert_json_close(snapshot, snapshot)
+    with pytest.raises(AssertionError, match="beyond tolerance"):
+        assert_json_close(scale_first_float(snapshot, 1 + 1e-9), snapshot)
+    changed, path = first_string_key(snapshot)
+    with pytest.raises(AssertionError, match=re.escape(path)):
+        assert_json_close(changed, snapshot)
 
 
 def test_the_audit_list_is_outside_the_projection(tmp_path: Path) -> None:

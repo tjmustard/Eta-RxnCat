@@ -1,8 +1,8 @@
 """Tests for the v0.5.0 TS validator, sigma from a bond graph and TS thermochemistry (slice 04)."""
 
 import ast
-import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -11,6 +11,7 @@ from typing import Any
 import numpy as np
 import pytest
 import thermo_geometries as g
+from json_close import assert_json_close, first_string_key, scale_first_float, snapshot_bytes
 from numpy.typing import NDArray
 from rdkit import Chem
 
@@ -455,10 +456,15 @@ def test_ts_thermochemistry_refuses_a_different_imaginary_mode() -> None:
 
 # sha256 of thermochemistry(...).model_dump_json(), recorded by running the same inputs on the
 # code at the slice's Start commit 4c4dfdf (before the _thermochemistry refactor).
+# The bytes are the snapshots ``data/ts_minimum_<name>.json``, taken in the no-extras numpy fork
+# (2.5.5), where these digests hold. The extras fork (2.4.6) moves a float in the last bits
+# (about 3e-14 relative), so the test compares the live result to the snapshot at ``rel_tol=1e-12``
+# after checking that the snapshot's sha256 is the unchanged pin.
 START_RESULT_SHA256 = {
     "butane_anti": "0ca842484cb90cbf6c3b48d5788562073c880ffed69f2d8ebc6973fc55bdb0c0",
     "water": "5fa6819a6facc1edecbce13211f87f73c06a14109d41b82da07fe8a9529a78f2",
 }
+START_DATA = Path(__file__).parent / "data"
 START_GIBBS_HARTREE = {"butane_anti": -157.97675644896748, "water": -158.1147545665069}
 
 
@@ -468,13 +474,27 @@ START_GIBBS_HARTREE = {"butane_anti": -157.97675644896748, "water": -158.1147545
 def test_minimum_path_output_unchanged_since_start(
     name: str, st: MolecularState, smiles: str
 ) -> None:
-    """The minimum path returns byte-identical ThermoResult JSON to the pre-refactor code."""
+    """The minimum path returns the pre-refactor code's ThermoResult JSON (floats at 1e-12)."""
+    snapshot = snapshot_bytes(START_DATA / f"ts_minimum_{name}.json", START_RESULT_SHA256[name])
     n_modes = 3 * len(st.symbols) - 6
     hessian = g.hessian_with_modes(st, [100.0 + 97.0 * k for k in range(n_modes)], linear=False)
     result = thermochemistry(st, hessian, -158.1, smiles=smiles, energy_source="optimization")
     assert result.gibbs_free_energy_hartree == START_GIBBS_HARTREE[name]
-    digest = hashlib.sha256(result.model_dump_json().encode()).hexdigest()
-    assert digest == START_RESULT_SHA256[name]
+    assert_json_close(result.model_dump(mode="json"), json.loads(snapshot))
+
+
+def test_the_minimum_path_pin_still_catches_a_real_change() -> None:
+    """A float moved by 1e-9 relative, or a changed string, fails the comparison."""
+    snapshot = json.loads(
+        snapshot_bytes(
+            START_DATA / "ts_minimum_butane_anti.json", START_RESULT_SHA256["butane_anti"]
+        )
+    )
+    with pytest.raises(AssertionError, match="beyond tolerance"):
+        assert_json_close(scale_first_float(snapshot, 1 + 1e-9), snapshot)
+    changed, path = first_string_key(snapshot)
+    with pytest.raises(AssertionError, match=re.escape(path)):
+        assert_json_close(changed, snapshot)
 
 
 # --- Real data: TJ's TS1a_n on GFN2 (marker xtb; deselected by default, never skipped) ----------
