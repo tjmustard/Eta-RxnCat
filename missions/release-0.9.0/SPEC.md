@@ -251,6 +251,7 @@ What stays open, and where it is caught:
 | T14 | Tier 5 PM1 and the forming-distance window (replan, TJ Decision 2 A, 12-01) | PM1 FAILS: UMA puts the proline gap at −3.10 kcal/mol (wrong sign; literature +2.5), A2 fails at O-Anti-10/O-Syn-11 (−34/−36 cm⁻¹), and UMA P-RFO from O-Anti-10 stops `no_reaction_mode`. N-Anti-12 converges on UMA (−422.8 cm⁻¹). The span (24.76) and the dimethylamine gap (−6.75) clear their margins. Q-R1's direction-only fallback fails too (wrong sign). New slice 08: a core default window per forming-bond element pair (C–N/C–O [1.55, 2.55] Å, pending TJ's confirmation; C–C unchanged; X–H left to v0.10.5, which measures it) | Tier 5's forming C–N/C–O bonds (1.68–1.83 Å) fail the 1.90 Å identity minimum, which no plan can change. TJ chose a core default per element pair over a per-template field. Every committed plan **outside Tier 5** forms only C–C bonds (64 bonds measured; v0.5.0 cases C–C per HF-2), so no existing validation changes. Distance only: it does not fix the proline sign or the soft O-TS modes. TJ's Decision 1 (proline on UMA) is open; slice 05 waits for it. Seed change: new slice 08; slice 05 depends on 08. |
 | T15 | Conformer ↔ frequency join (replan for slice 04's audit FAIL U1/U2, lead rulings, 12-02) | `ConformerMemberRecord.frequency_key` (from the runner's `freq_key`, exposed additively as `SpeciesResult.frequency_keys`); mode rows chosen per (species, level) by `members[lowest_index].frequency_key`; every species (products too) gets its lowest member's row in the existing RunData `frequencies` list | Order-based joining was not provably exact and breaks on any multi-level run, where there is one conformer set per level (the committed v0.8.0 `dft_ts1a_n` record has species units at `uma` and `m062x`). Every earlier test had a single member at `lowest_index` 0. Products got no mode row, against the SPEC's "lowest member of each species". The runner already knew the key (`species.py:910`) but did not return it, so slice 04 now touches `species.py` additively; no result changes. Seed change: Contracts; slice 04 fix-round text, touches, requirement 6, constraints, proof; slice 05 T1 join; R19 T1. |
 | T16 | Tier 5 replan (TJ Decision 1 = A, 12-02 ~05:30Z; lead 05:27Z) | R19 T5: the proline O/N pair (gap, span, per-node outcomes) is REPORTED, never gated, on UMA and GFN2; the dimethylamine pair (O-13, N-14′) stays gated on UMA in window form; the cycle wiring rows run on whichever engine converges the O-TS, else "not computable"; N-14 is a fifth TS node, reported only; T5 ensemble UMA 10+10, GFN2 5+5 (one TS node per command on GFN2 if needed); `ConformerMember.frequency_id` named in Contracts | PM1 FAILED on the proline sign (−3.10 vs +2.5) and UMA/GFN2 found no O-attack saddle from the SI O-Anti-10 (PM1b/PM3). The DFT diagnostic (B3LYP/6-31G(d), FD of GPU gradients, eta e946532) shows why: the SI O-Anti-10 is a stationary point (E within 0.014 mEh of the SI, max force 1.8×10⁻⁴ Eh/Bohr) whose only imaginary mode (−61.7 cm⁻¹) is not the C–O formation (forming-bond overlap 0.33, proton transfer 0.13). So the printed structure is not the O-attack TS, a data finding for TJ rather than an engine fault. PM2 measured GFN2 T5 searches up to ~136 s each, so 10+10 could exceed the 5400 s cap. Slice 04's re-audit (3b3f931) accepted `frequency_id`, which the old "(no new RunData field)" text contradicted. Seed change: R18, R19 T5, R24, R25, Contracts, the TJ table, the checklist; slices 05, 06, 07. |
+| T17 | Unembeddable TS samples (replan, lead ruling A, 12-02 06:42Z, after slice 06's first UMA Tier 5 run) | New slice 09, built before slice 06 resumes UMA Tier 5. The catch goes in `run_ts_ensemble_detailed` and returns a failed ensemble with `seed:no_embedding`, which falls through to the next template. Not a seed-only ensemble. Harness shows the attempt reason. Seat rule: never a bare `uv sync` | Slice 06's UMA Tier 5 run died in 473 s on `EmbeddingFailedError` (`ts_sampler.py:349`): a C–N forming TS, fragment with atom 0, n_embed 10. Nothing caught it, so `run_plan` wrote no `scheduler_run.json`. v0.8.0 turned the other sampling failures into recorded reasons, and every caller already reads `failed_reason`, so one catch at the ensemble covers all four paths.<br>**Why `seed:` and not the lead's sketch `ts_search_failed:no_embedding`:** that family carries the optimizer's closed `TSSearchFailureReason` set, and embedding runs after a successful seed search. Like `seed:seed_clash`, this one is a property of the template's geometry, so it falls through.<br>**Rejected: keep the seed (and any perturbation samples) as a smaller ensemble.** It would silently shrink the R18 ensemble sizes and change G_pathway's meaning; that is TJ's call, not a bug fix.<br>**Out of scope, said to the lead:** `generate()` (minima) and the sampler's `ConformerInputError` (anchor or the automorphism cap) propagate the same way.<br>The main `.venv` lost its extras on 12-02 to a bare `uv sync`. Seed change: R32, Contracts, SR-5, the checklist; new slice 09. |
 
 ### Requirements
 
@@ -327,6 +328,23 @@ What stays open, and where it is caught:
   lead sends it): the transcription confirmations, the N-Anti-12 H remap (TJ's 34 → SI 36), the
   derived SMILES, and **which dimethylamine N TS is the paper's N-14** (Recommended: N-14′, the lower
   one; see pins). A correction lands before slice 06.
+
+**TS sampling that cannot embed (slice 09; replan T17)**
+
+- **R32 No crash on an unembeddable TS sample set.** `run_ts_ensemble_detailed` catches the
+  `EmbeddingFailedError` that `sample_ts_conformers` raises (`orchestrator/ts_ensemble.py:563`;
+  `conformers/ts_sampler.py:349`). It returns a failed ensemble with `failed_reason` =
+  `seed:no_embedding` through its existing `fail(...)` path, and keeps the seed's keys and result.
+  - `seed:no_embedding` joins the fall-through allow-list (`orchestrator/ts_fallback.py:62`), like
+    `seed:seed_clash`: the next template is tried; with none left, the node fails
+    `all_templates_failed` with the attempt reason recorded.
+  - The plan continues with its other nodes, and `scheduler_run.json` is written. One catch covers all
+    four callers (`Scheduler.run_ts_node`, `run_ts_with_fallback`, the selectivity runner and
+    `run_ts_ensemble`), which already read `failed_reason`.
+  - Runs whose sampling embeds keep byte-equal records and projections, with no plan field.
+  - The Tier 5 harness shows the attempt reason when a node's own reason is `all_templates_failed`. A
+    gated dimethylamine node that cannot embed is a FAIL of its gate row; a proline or N-14 node is a
+    report row (T16).
 
 **Reports (slice 03)**
 
@@ -561,6 +579,11 @@ What stays open, and where it is caught:
   - Every species gets its lowest member's row, products and other non-TS-reactant species included:
     the export adds any such row missing from the existing `frequencies` list. No frequency data is
     duplicated; the only new RunData field is `frequency_id`.
+- **TS-ensemble reason `seed:no_embedding`** (T17, R32; slice 09): `TSEnsemble.failed_reason` (free
+  `str`, `core/selectivity_models.py:254`) gains this value. It is a member of `_FALL_THROUGH_REASONS`
+  (`orchestrator/ts_fallback.py`) and appears verbatim in the fallback attempt records and in the
+  failed ensemble of the node's `ts_units`. The node's own `reason_code` stays `all_templates_failed`
+  (or `stopped:…`) as today. No new record field, no plan field.
 - **`TierCase`** (`tests/e2e/five_tier.py`): `tier`, `plan_paths` (per engine), `engines`,
   `assertions` (list of `TierAssertion`: `id`, `target`, `op`, `bound`, `unit`, `engine_scope`
   (`all|uma`), `kind` (`physics|wiring`), `source`).
@@ -655,12 +678,15 @@ New nodes (added at compile with `hyper_ledger.py ensure-node`): `eta_rxncat_top
 | 04 | bundle-views | no | 01 | — |
 | 08 | pair-forming-window | no | 01 | C–N/C–O values pending TJ's confirmation |
 | 05 | five-tier-harness | no | 02, 03, 04 (T1 reads `species_conformers`), 08; PM1 (FAIL) and TJ's Decision 1 (A) are both in hand | — |
-| 06 | five-tier-e2e-phase3 | **yes** (only heavy slice) | 04, 05, PM2, PM3 | writes the Phase 3 row body |
+| 09 | ts-no-embedding-outcome | no | 05 (its harness), 08 | — |
+| 06 | five-tier-e2e-phase3 | **yes** (only heavy slice) | 04, 05, PM2, PM3; **09 before its UMA Tier 5 run resumes** (T17; T1–T4 may run first, the lead's order) | writes the Phase 3 row body |
 | 07 | verdict | no | 06 + TJ Phase 3 + v0.8.0 merged | Phase 3 |
 
-**Critical path:** compile → 01 → 02 → 03 → 04 → 08 → 05 → 06 → TJ Phase 3 (+ v0.8.0 merge) → 07
+**Critical path:** compile → 01 → 02 → 03 → 04 → 08 → 05 → 09 → 06 → TJ Phase 3 (+ v0.8.0 merge) → 07
 (slice 08 added in replan, T14; it builds before 05). PM1 landed (FAIL on the proline sign, T14) and
-TJ answered Decision 1 = A (T16), so slice 05 may start once 08 is audited.
+TJ answered Decision 1 = A (T16), so slice 05 may start once 08 is audited. Slice 09 (T17) was added
+when slice 06's first UMA Tier 5 run crashed on an unembeddable TS sample set. It builds and is
+audited before slice 06 resumes UMA Tier 5.
 
 ### Slice rules (every slice SPEC carries these)
 
@@ -698,7 +724,9 @@ TJ answered Decision 1 = A (T16), so slice 05 may start once 08 is audited.
   machine's git identity with the two footer lines (`Agentic-Assistant: OpenRig (Claude Code harness)
   · model <model-id>` and `Agentic-Framework: HACF v<version> (OpenRig)`, version from
   `.agents/hacf-manifest.json`), no co-author trailer, never `--no-verify`. Ledger description cap
-  2000 chars (compress first above 1700).
+  2000 chars (compress first above 1700). **Never run a bare `uv sync` on the main checkout** (it
+  strips the extras; T17). The only allowed form is `uv sync --extra gpu --extra mlip-uma --extra
+  opt-geometric` (`mlip-mace` is exclusive with `mlip-uma`, ADR-0010).
 - **SR-6 Citations.** Any ΔG, ΔG‡ or ΔΔG‡ shown cites Grimme 2012, DOI 10.1002/chem.201200497; every
   paper relied on is in README `### References` and re-cited in the E2E docs; verified DOIs only;
   `tests/unit/test_references.py` green.
@@ -804,6 +832,7 @@ scheduler, RunPlan, `analyze_cycle`, RunData v1 + network/cycles sections, the r
 | OPR.0.9.0.6 | slices/06-five-tier-e2e-phase3 | Run the five-tier harness on GFN2 and UMA as the release's only heavy slice, commit candidates alone, build the review bundle, generate the acceptance record fail-closed, write the cited E2E doc and the Phase 3 row body from this slice's own outputs. |
 | OPR.0.9.0.7 | slices/07-verdict | After TJ's Phase 3 answer and the v0.8.0 merge, set version 0.9.0, write the CHANGELOG and README with the stalled-conformer retry note, export the scrubbed design documents and close on a verdict from real suite runs. |
 | OPR.0.9.0.8 | slices/08-pair-forming-window | Make the TS validator's forming-distance identity check use a measured default window per forming-bond element pair (C-C unchanged; C-N and C-O pending TJ's confirmation), with no plan field, the window used recorded per bond, guards against widening, and every existing plan's validation and digest unchanged. |
+| OPR.0.9.0.9 | slices/09-ts-no-embedding-outcome | Make a TS node whose sampler cannot embed a fragment a recorded outcome (ensemble failed_reason seed:no_embedding, fall-through to the next template) instead of a crash, so the plan continues and writes scheduler_run.json, with successful runs byte-equal and the Tier 5 harness reporting the attempt reason. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
