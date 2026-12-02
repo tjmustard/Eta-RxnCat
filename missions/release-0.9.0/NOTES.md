@@ -22,6 +22,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-02 [field-note] (agent:hyper-execute, slice OPR.0.9.0.9) Host drift: test_plan_compat_v090 (3 pins), test_optimize_geometric::test_planar_t1_dihedral_constraint and thermo/test_ts minimum_path_output (2) fail at the start sha and at 3f15873 on this host; the projection at base 4fcc4c7 is 6c7fbb95 here, not the pinned 9e4e9bf4. Venv resynced with extras after slice 04 passed 4039. anchors: none
 - 2026-12-02 [field-note] (agent:hyper-execute, slice OPR.0.9.0.10) golden_record writes ts_sample audits even for a failed TS and cannot fail TS1b_x in the pruned command (pruning needs both pathways computed); the strict-row test strips TS1a_x audits instead. anchors: none
 - 2026-12-02 [field-note] (agent:hyper-execute, slice OPR.0.9.0.11) Snapshots are the exact pinned bytes (thermo: model_dump_json, others: canonical_json), taken per fork; the loader asserts sha256 == the unchanged pin. Run any pytest/mypy as uv run --no-sync; the no-extras fork needs a scratch venv. anchors: none
+- 2026-12-02 [field-note] (agent:hyper-execute, slice OPR.0.9.0.12) Forming pairs are not bonds: the sampler strips them itself and the face ignores them as neighbours; a terminal end is undefined and the sign comes from the defined end. Known: TS_proline_N still fails to embed (5-atom anchor map; 10/10 with <=3 anchors). anchors: none
 
 ## Lore capture
 
