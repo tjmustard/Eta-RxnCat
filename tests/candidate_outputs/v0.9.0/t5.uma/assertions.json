@@ -1,0 +1,165 @@
+[
+ {
+  "bound": "computed",
+  "engine": "uma",
+  "id": "t5.dma_O13_ts_gate",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "status",
+  "value": "computed"
+ },
+ {
+  "bound": "computed",
+  "engine": "uma",
+  "id": "t5.dma_N14p_ts_gate",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "status",
+  "value": "computed"
+ },
+ {
+  "bound": 0.0,
+  "engine": "uma",
+  "id": "t5.dma_gap_negative",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "kcal_mol",
+  "value": -6.852703508742987
+ },
+ {
+  "bound": true,
+  "engine": "uma",
+  "id": "t5.spectator_rings_intact",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ },
+ {
+  "bound": -3.7,
+  "engine": "uma",
+  "id": "t5.dma_gap_literature",
+  "kind": "physics",
+  "note": "report-only, never gated",
+  "status": "reported",
+  "unit": "kcal_mol",
+  "value": -6.852703508742987
+ },
+ {
+  "bound": 2.5,
+  "engine": "uma",
+  "id": "t5.proline_gap_reported",
+  "kind": "physics",
+  "note": "no_energy:TS_proline_O@uma",
+  "status": "not_computable",
+  "unit": "kcal_mol",
+  "value": null
+ },
+ {
+  "bound": 22.2,
+  "engine": "uma",
+  "id": "t5.proline_span_reported",
+  "kind": "physics",
+  "note": "no_energy:TS_proline_O@uma",
+  "status": "not_computable",
+  "unit": "kcal_mol",
+  "value": null
+ },
+ {
+  "bound": null,
+  "engine": "uma",
+  "id": "t5.proline_O_outcome_reported",
+  "kind": "physics",
+  "note": "report-only, never gated",
+  "status": "reported",
+  "unit": "status",
+  "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)"
+ },
+ {
+  "bound": null,
+  "engine": "uma",
+  "id": "t5.proline_N_outcome_reported",
+  "kind": "physics",
+  "note": "report-only, never gated",
+  "status": "reported",
+  "unit": "status",
+  "value": "computed@N_Anti_12"
+ },
+ {
+  "bound": null,
+  "engine": "uma",
+  "id": "t5.N14_outcome_reported",
+  "kind": "physics",
+  "note": "report-only, never gated",
+  "status": "reported",
+  "unit": "status",
+  "value": "computed@N_14"
+ },
+ {
+  "bound": "proline_enamine",
+  "engine": "uma",
+  "id": "t5.wiring_tdi_is_enamine",
+  "kind": "wiring",
+  "note": "not computable: no O-attack TS converged",
+  "status": "not_computable",
+  "unit": "node_id",
+  "value": null
+ },
+ {
+  "bound": [
+   "TS_proline_O",
+   "O_Anti_10"
+  ],
+  "engine": "uma",
+  "id": "t5.wiring_tdts_is_O_Anti_10",
+  "kind": "wiring",
+  "note": "not computable: no O-attack TS converged",
+  "status": "not_computable",
+  "unit": "node_id,template_id",
+  "value": null
+ },
+ {
+  "bound": 0.0,
+  "engine": "uma",
+  "id": "t5.wiring_tof_span_positive",
+  "kind": "wiring",
+  "note": "not computable: no O-attack TS converged",
+  "status": "not_computable",
+  "unit": "per_s",
+  "value": null
+ },
+ {
+  "bound": 0.0,
+  "engine": "uma",
+  "id": "t5.wiring_tof_sos_positive",
+  "kind": "wiring",
+  "note": "not computable: no O-attack TS converged",
+  "status": "not_computable",
+  "unit": "per_s",
+  "value": null
+ },
+ {
+  "bound": null,
+  "engine": "uma",
+  "id": "t5.wiring_dG_rxn_finite",
+  "kind": "wiring",
+  "note": "not computable: no O-attack TS converged",
+  "status": "not_computable",
+  "unit": "kcal_mol",
+  "value": null
+ },
+ {
+  "bound": true,
+  "engine": "uma",
+  "id": "t5.summary_written",
+  "kind": "wiring",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ }
+]
