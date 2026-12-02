@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: eta_rxncat_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -76,8 +76,8 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.4
   review:
-    reviewed_at: '2026-12-01T23:53:25+00:00'
-    reviewed_by: audit:OPR.0.9.0.3
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
     summary: reviewed; nothing patched
   spec_refs:
   - OPR.0.2.0.11
@@ -87,7 +87,7 @@ nodes:
   - OPR.0.3.0.6
 - id: eta_rxncat_core
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/core/**
   - tests/unit/core/**
@@ -109,15 +109,14 @@ nodes:
     (graph iff ok), FallbackAttempt/Record. run_plan_models: RunPlan (ids resolve,
     nodes bound; optional candidate must match the plan graph; selectivity_kind iff
     >=2 TS pathway labels), bindings, CycleSpec, TaskOutcome, EnergeticSpanResult,
-    SchedulerRun (finite floats; ratio may be +inf as "Infinity"; review lists of
-    TSUnitRecord, SpeciesUnitRecord, StallRecord, v0.9.0 TopologyAuditRecord: known
-    nodes, canonical order (topology_audit_order), units unique, omitted from JSON
-    when empty). v0.9.0: RunPlan.topology_policy gate|report (default gate, omitted
-    from the dump) and SpeciesBinding/TSTemplateBinding.spectator_rings (>=3 distinct
-    atoms; omitted when empty) keep a v0.8.0 plan_sha256; BondChange (i<j, spectator|active
-    broken|formed), TopologyAudit (changes sorted, intact_bool = no change outside
-    allowed_changes; no bond lists). io: YAML/JSON. Stdlib, pydantic, yaml only (no
-    numpy/RDKit).
+    SchedulerRun (finite floats; ratio may be +inf as "Infinity"; review lists TSUnitRecord,
+    SpeciesUnitRecord, StallRecord, v0.9.0 TopologyAuditRecord and SpeciesConformerRecord:
+    known nodes, canonical order, unique, omitted when empty). SpeciesConformerRecord:
+    per species unit, T, ensemble G, lowest_index, ConformerMemberRecord (source_ids,
+    g, g_rel, degeneracy, weight, frequency_key omitted when empty), DroppedConformerRecord
+    (source_id, reason_code). v0.9.0: RunPlan.topology_policy gate|report and binding
+    spectator_rings (omitted at default) keep a v0.8.0 plan_sha256; BondChange, TopologyAudit
+    (changes sorted, intact_bool). io: YAML/JSON. Stdlib, pydantic, yaml only.
   inputs:
   - data_type: reaction_graph_file_yaml_or_json
     external: graph_files
@@ -133,15 +132,15 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.4
   review:
-    reviewed_at: '2026-12-01T23:53:25+00:00'
-    reviewed_by: audit:OPR.0.9.0.3
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
     summary: patched description
   spec_refs:
   - OPR.0.2.0.3
   - OPR.0.3.0.2
 - id: eta_rxncat_store
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/store/**
   - tests/unit/store/**
@@ -191,14 +190,14 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.4
   review:
-    reviewed_at: '2026-12-01T23:53:25+00:00'
-    reviewed_by: audit:OPR.0.9.0.3
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
     summary: reviewed; nothing patched
   spec_refs:
   - OPR.0.1.0.9
 - id: eta_rxncat_hw_probe
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/utils/**
   - tests/unit/utils/**
@@ -242,12 +241,12 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.4
   review:
-    reviewed_at: '2026-12-01T23:53:25+00:00'
-    reviewed_by: audit:OPR.0.9.0.3
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
     summary: reviewed; nothing patched
 - id: eta_rxncat_cli
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/cli.py
   - src/eta_rxncat/__main__.py
@@ -313,12 +312,12 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.4
   review:
-    reviewed_at: '2026-12-01T23:53:25+00:00'
-    reviewed_by: audit:OPR.0.9.0.3
-    summary: patched description, inputs, outputs, edges.depends_on
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
+    summary: reviewed; nothing patched
 - id: eta_rxncat_engines
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/engines/**
   - tests/unit/engines/**
@@ -377,12 +376,12 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.4
   review:
-    reviewed_at: '2026-12-01T23:39:01+00:00'
-    reviewed_by: audit:OPR.0.9.0.2
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
     summary: reviewed; nothing patched
 - id: eta_rxncat_thermo
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/thermo/__init__.py
   files:
   - src/eta_rxncat/thermo/**
@@ -433,12 +432,12 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.4
   review:
-    reviewed_at: '2026-12-02T01:41:46+00:00'
-    reviewed_by: audit:OPR.0.9.0.8
-    summary: patched description, inputs, files
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
+    summary: reviewed; nothing patched
 - id: eta_rxncat_optimize
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/optimize/base.py
   files:
   - src/eta_rxncat/optimize/**
@@ -488,14 +487,14 @@ nodes:
   spec_refs:
   - OPR.0.3.0.4
   review:
-    reviewed_at: '2026-12-01T23:39:01+00:00'
-    reviewed_by: audit:OPR.0.9.0.2
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.9.0.4
 - id: eta_rxncat_conformers
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/conformers/generate.py
   files:
   - src/eta_rxncat/conformers/**
@@ -554,14 +553,14 @@ nodes:
   spec_refs:
   - OPR.0.3.0.5
   review:
-    reviewed_at: '2026-12-01T23:39:01+00:00'
-    reviewed_by: audit:OPR.0.9.0.2
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.9.0.4
 - id: eta_rxncat_species_runner
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_rxncat/orchestrator/species.py
   files:
   - src/eta_rxncat/orchestrator/species.py
@@ -590,20 +589,20 @@ nodes:
     SPs; frequency_dispositions (kept|superseded_by_push->key|dropped:reason). Opt/SCF
     failures cached (with frames); stall: optimizer_stall, uncached, in SpeciesResult.stalls
     or SpeciesEnsembleEmptyError.species_stalls; death raises. v0.9.0 SpeciesSpec.topology_policy/spectator_rings;
-    optimized and pushed members audited vs the SMILES graph; gate drops topology_changed:<kind>;
-    SpeciesAudit in .topology_audits. run_constrained_point. build_engine: LazyEngineGroup.scope
-    (ContextVar) shares one LazyEngine per (stage, runtime), built on first use; release
-    frees torch/cupy pools. counting.py: CountingEngine. ts.py: run_transition_state
-    -> TSRunResult: ts_opt (key: engine, TS opts, identity, forming bonds), frequency,
-    validation, TransitionStateRecord; cached failures w/ frames (ts_search_failed:<reason>,
-    scf_convergence, engine_error; Unavailable/Input uncached). barrier/reaction.py:
-    activation/reaction dG (1 M). report.py: JSON v1. tests/e2e: t3, T4/t4_flexible,
-    plans.py (harness_to_plan, e2e8, hf13_plan); v070.py (run_unit, G7/G8, RunRecord);
-    review_v070/_g15/_v080.py: bundles, dispositions, known answers; acceptance_record_v070/_v080.py;
-    v080.py: Tier 4 vs v0.6.0 (G10), SIGKILL resume (G4), HF-13 (G11), WorkerObserver;
-    v080_dft.py: TS1a_n DFT refinement (G9). v0.9.0 data/e2e9: 9 Cheong-Houk 2004
-    SI XYZ (sha256-pinned), t5 gfn2/uma plans; test_e2e9_tier5_data.py: pins, energies,
-    graph, plans, one-pair cycle. None reads older candidates.
+    members audited vs the SMILES graph; gate drops topology_changed:<kind>; SpeciesAudit
+    in .topology_audits; SpeciesResult.frequency_keys (kept record source_ids -> frequency
+    stage key, in memory only). run_constrained_point. build_engine: LazyEngineGroup.scope
+    shares one LazyEngine per (stage, runtime); release frees torch/cupy pools. counting.py:
+    CountingEngine. ts.py: run_transition_state -> TSRunResult: ts_opt (key: engine,
+    TS opts, identity, forming bonds), frequency, validation, TransitionStateRecord;
+    cached failures w/ frames (ts_search_failed:<reason>, scf_convergence, engine_error;
+    Unavailable/Input uncached). barrier/reaction.py: activation/reaction dG (1 M).
+    report.py: JSON v1. tests/e2e: t3, T4/t4_flexible, plans.py (harness_to_plan,
+    e2e8, hf13_plan); v070.py (run_unit, G7/G8, RunRecord); review_v070/_g15/_v080.py:
+    bundles, dispositions, known answers; acceptance_record_v070/_v080.py; v080.py:
+    Tier 4 vs v0.6.0 (G10), SIGKILL resume (G4), HF-13 (G11), WorkerObserver; v080_dft.py:
+    TS1a_n DFT refinement (G9). v0.9.0 data/e2e9: 9 Cheong-Houk 2004 SI XYZ (sha256-pinned),
+    t5 gfn2/uma plans; test_e2e9_tier5_data.py. None reads older candidates.
   inputs:
   - data_type: species_spec_recipe_and_single_points
     external: eta_rxncat_consumers
@@ -659,14 +658,14 @@ nodes:
   - OPR.0.3.0.9
   - OPR.0.3.0.10
   review:
-    reviewed_at: '2026-12-01T23:53:25+00:00'
-    reviewed_by: audit:OPR.0.9.0.3
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
     summary: patched description
   provenance:
     last_slice: OPR.0.9.0.4
 - id: eta_rxncat_mapping
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/mapping/__init__.py
   files:
   - src/eta_rxncat/mapping/**
@@ -725,14 +724,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-12-01T23:39:01+00:00'
-    reviewed_by: audit:OPR.0.9.0.2
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.9.0.4
 - id: eta_rxncat_selectivity
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/orchestrator/selectivity.py
   files:
   - src/eta_rxncat/orchestrator/__init__.py
@@ -818,14 +817,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-12-01T23:39:01+00:00'
-    reviewed_by: audit:OPR.0.9.0.2
-    summary: patched description
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
+    summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.9.0.4
 - id: eta_rxncat_enumerator
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/mapping/enumerator.py
   - tests/unit/mapping/test_enumerator*.py
@@ -866,14 +865,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-12-01T23:39:01+00:00'
-    reviewed_by: audit:OPR.0.9.0.2
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.9.0.4
 - id: eta_rxncat_review
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/review/**
   - tests/unit/review/**
@@ -882,26 +881,27 @@ nodes:
   - src/eta_rxncat/review/__init__.py
   - src/eta_rxncat/review/bundle.py
   description: >-
-    eta_rxncat.review (v0.7.0; v0.8.0 sections). run_data.py: frozen RunRecord input
-    (species; candidates + GraftRecords; one run per candidate x pathway x engine;
-    SelectivityResult; gates). RunData v1 strict (schema_version 1, extra=forbid,
-    no inf/nan, units in keys): provenance, species, frequencies, trajectories (missing
-    may carry missing_reason), candidates, gates, optional network/cycles/run_summary
-    (omitted when None; CycleResult.state_keys = plan state order via energetic_span._state_keys,
-    omitted when None); refs validated. read_run_data lenient then strict; > 1 raises
-    UnsupportedRunDataVersion. Schema = model_json_schema(), drift test. export.py:
-    export_run_data(record, store, *, trajectory_byte_budget) reads rows by key, no
-    engine; modes and TSIdentity from stored Hessians; one decimation stride (ExportBudgetError).
-    Dispositions, omitted when empty. Canonical sorted, rounded, HTML-safe JSON; inf
-    ratio "Infinity". export_scheduler_run(run, plan, store): refuses plan_sha256
-    mismatch; one run per TS node and level, merged units; clashing species ids qualified
-    @node[.template.component]; pruning codes by gap > threshold; ddG gap on energy-level
-    units only; cache_hits a lower bound. bundle.py: write_review_bundle refuses file/non-empty
-    dir: index.html (CSP, JS-free summary, network/cycle tables when present, embedded
-    data), run_data.json, sha-pinned assets (3Dmol 2.5.5; Cytoscape 3.35.0 only with
-    a network), MANIFEST.sha256; TRAJECTORY_BYTE_BUDGET 10e6. eta-view.js (window.EtaView):
+    eta_rxncat.review (v0.7.0; v0.8.0, v0.9.0 sections). run_data.py: frozen RunRecord
+    input. RunData v1 strict (schema_version 1, extra=forbid, no inf/nan, units in
+    keys): provenance, species, frequencies, trajectories, candidates, gates, optional
+    network/cycles/run_summary and v0.9.0 topology (TopologyEntry/TopologyChange)
+    and conformers (ConformerSet per species+level, weights_recorded_bool; ConformerMember
+    with optional frequency_id into frequencies, lowest member only); omitted when
+    None; refs validated. read_run_data lenient then strict; > 1 raises UnsupportedRunDataVersion.
+    Schema = model_json_schema(), drift test. export.py: export_run_data reads rows
+    by key, no engine; modes and TSIdentity from stored Hessians; one decimation stride
+    (ExportBudgetError). Canonical sorted, rounded, HTML-safe JSON. export_scheduler_run(run,
+    plan, store): refuses plan_sha256 mismatch; one run per TS node and level; clashing
+    species ids qualified; pruning codes by gap; ddG gap on energy-level units only;
+    topology from topology_audits; conformers only from species_conformers (older
+    record: weights not recorded); each set's lowest member's frequency row chosen
+    by its recorded frequency_key and held in frequencies, products included. bundle.py:
+    write_review_bundle: index.html (CSP, JS-free summary, network/cycle, topology,
+    conformer (Grimme 2012) and frequency mode tables: lowest member per species and
+    level and each chosen TS, no spectrum), run_data.json, sha-pinned assets (3Dmol
+    2.5.5; Cytoscape 3.35.0 only with a network), MANIFEST.sha256. eta-view.js (window.EtaView):
     refuses schema_version != 1; molecule, mode, trajectory, energy, candidate and
-    network (preset ring/tier layout, eta-node event) components; text nodes only.
+    network components; text nodes only.
   inputs:
   - data_type: run_record_models
     source_id: eta_rxncat_core
@@ -928,14 +928,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-12-01T23:39:01+00:00'
-    reviewed_by: audit:OPR.0.9.0.2
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
+    summary: patched description
   provenance:
     last_slice: OPR.0.9.0.4
 - id: eta_rxncat_integration
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - tests/integration/**
   description: >-
@@ -980,12 +980,12 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.4
   review:
-    reviewed_at: '2026-12-01T23:39:01+00:00'
-    reviewed_by: audit:OPR.0.9.0.2
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
     summary: reviewed; nothing patched
 - id: eta_rxncat_energetic_span
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/energetic_span.py
   - tests/unit/orchestrator/test_energetic_span*.py
@@ -1023,12 +1023,12 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.4
   review:
-    reviewed_at: '2026-12-01T23:39:01+00:00'
-    reviewed_by: audit:OPR.0.9.0.2
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
     summary: reviewed; nothing patched
 - id: eta_rxncat_scheduler
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/scheduler.py
   - src/eta_rxncat/orchestrator/run_plan.py
@@ -1039,29 +1039,26 @@ nodes:
   - tests/unit/orchestrator/test_refine*.py
   - tests/unit/orchestrator/test_resume*.py
   description: >-
-    eta_rxncat.orchestrator scheduler side (v0.8.0, slices 07-10, 20, 21). run_plan.py:
-    bind_plan -> BoundPlan (twelve refusal codes), load_run_plan, plan_from_candidate
-    (sets candidate, keeps selectivity_kind); tests/e2e/plans.py (species_runner's)
+    eta_rxncat.orchestrator scheduler side (v0.8.0+). run_plan.py: bind_plan -> BoundPlan
+    (twelve refusal codes), load_run_plan, plan_from_candidate; tests/e2e/plans.py
     maps Tier 4 YAMLs. scheduler.py: run_plan(plan, store_path, *, _engine_factory
     test-only) refuses bad levels, gate levels (a gate refine level is the first refinement
     of its node kinds; none equals an opt level or covers a kind twice) and candidate
-    faces, then takes the sidecar flock (_runlock.py, <realpath>.lock, StoreInUseError,
-    network filesystems refused) before opening the store. Phase A tier/level/node/template
-    from bound seeds, typed pruning gates once per rule (default last opt level),
-    species fallback SPECIES_REASONS (R10), TS falls_through walk or run_ts_with_fallback
-    for candidates; Phase B refine.py (R15/R35/R64): single_point, reoptimize (species),
-    ts_refine (TS), only_lowest_bool or all members; each starts from the latest earlier
-    reoptimize/ts_refine geometry else last opt level; single_point leaves none, uses
-    that level's G correction (species replays its spec and recipe); refined TS face
-    judged and merged under seed bonds (ADR-0042/0044); a failed refinement fails
-    the node. Phase C analyze_cycle (R54). v0.9.0: species specs get plan topology_policy,
-    binding spectator_rings; TS rings go to ensembles, ts_refine; refine.py records
-    refined TS audits vs prior graph; single_point adds none. Engines lazy per level
-    group (species.LazyEngineGroup), released; recording ArtifactStore derives one
-    task per stage kind. Returns canonical SchedulerRun with ts_units/species_units/stalls
-    (R61)/topology_audits; result_projection omits them and fallback attempt wall
-    times, keeping other fields (R62); member_gates_for per engine. Import run_plan
-    from scheduler (package name is the binder).
+    faces, then takes the sidecar flock (_runlock.py, StoreInUseError, network filesystems
+    refused) before opening the store. Phase A tier/level/node/template from bound
+    seeds, typed pruning gates once per rule, species fallback SPECIES_REASONS (R10),
+    TS falls_through walk or run_ts_with_fallback; Phase B refine.py (R15/R35/R64):
+    single_point, reoptimize, ts_refine, only_lowest_bool or all members, each from
+    the latest earlier reoptimize/ts_refine geometry else last opt level; refined
+    TS judged and merged under seed bonds (ADR-0042/0044); a failed refinement fails
+    the node. Phase C analyze_cycle (R54). v0.9.0: species specs get topology_policy
+    and spectator_rings; refine.py records refined TS audits; one SpeciesConformerRecord
+    per species unit from its SpeciesResult (members with weights and frequency_key
+    from frequency_keys; dropped). Engines lazy per level group, released; recording
+    ArtifactStore derives one task per stage kind. Returns canonical SchedulerRun;
+    result_projection is an allowlist (nodes, selectivity, pruning, cycles, tasks)
+    omitting the review lists (incl. species_conformers) and fallback attempt wall
+    times (R62); member_gates_for per engine.
   inputs:
   - data_type: run_plan_file_yaml_or_json_with_graph_and_seed_paths
     external: run_plan_author
@@ -1119,12 +1116,12 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.4
   review:
-    reviewed_at: '2026-12-01T23:39:01+00:00'
-    reviewed_by: audit:OPR.0.9.0.2
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
     summary: patched description
 - id: eta_rxncat_topology_audit
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/topology_audit.py
   description: >-
@@ -1158,12 +1155,12 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.4
   review:
-    reviewed_at: '2026-12-01T23:39:01+00:00'
-    reviewed_by: audit:OPR.0.9.0.2
-    summary: patched description
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
+    summary: reviewed; nothing patched
 - id: eta_rxncat_reporting
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/reporting.py
   - tests/unit/orchestrator/test_reporting.py
@@ -1210,6 +1207,6 @@ nodes:
   provenance:
     last_slice: OPR.0.9.0.4
   review:
-    reviewed_at: '2026-12-01T23:53:25+00:00'
-    reviewed_by: audit:OPR.0.9.0.3
-    summary: patched description, inputs, outputs, files, edges.depends_on
+    reviewed_at: '2026-12-02T02:27:23+00:00'
+    reviewed_by: audit:OPR.0.9.0.4
+    summary: reviewed; nothing patched

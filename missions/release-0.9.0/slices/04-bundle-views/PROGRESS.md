@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-02T02:11:39+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-02T02:28:07+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -21,3 +21,4 @@
 - 2026-12-02T00:25:30+00:00 audit_failed
 - 2026-12-02T01:25:21+00:00 executing - escape_tracking: v1 Start: ebed62f (slice 04 fix round 1: frequency_key join, product mode rows)
 - 2026-12-02T02:11:39+00:00 executed
+- 2026-12-02T02:28:07+00:00 audited
