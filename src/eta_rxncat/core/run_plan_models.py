@@ -676,6 +676,72 @@ def species_unit_order(unit: SpeciesUnitRecord) -> tuple[str, str, int, str]:
     return unit.node_id, unit.template_id, unit.component_index, unit.level_id
 
 
+class ConformerMemberRecord(CoreModel):
+    """One kept conformer of a species ensemble (v0.9.0, R11, T12).
+
+    Attributes:
+        member_index: The member's index in the ensemble.
+        source_ids: The pool ids that converged to this member, sorted.
+        g_hartree: The member's quasi-RRHO Gibbs free energy (Eh).
+        g_rel_kcal_mol: ``g_hartree`` relative to the ensemble's lowest member (kcal/mol).
+        degeneracy: 2 for a chiral conformer of a graph-achiral molecule, else 1.
+        boltzmann_weight: The member's Boltzmann weight (degeneracy included).
+    """
+
+    member_index: NonNegativeInt
+    source_ids: list[NonNegativeInt] = Field(min_length=1)
+    g_hartree: FiniteFloat
+    g_rel_kcal_mol: FiniteFloat
+    degeneracy: Literal[1, 2]
+    boltzmann_weight: FiniteFloat
+
+
+class DroppedConformerRecord(CoreModel):
+    """One conformer the runner left out of the ensemble (v0.9.0, R11, T12).
+
+    Attributes:
+        source_id: The pool id.
+        reason_code: The runner's drop code verbatim (``energy_window``, ``mirror_partner``,
+            ``topology_changed:<kind>``, ...).
+    """
+
+    source_id: NonNegativeInt
+    reason_code: _Code
+
+
+class SpeciesConformerRecord(CoreModel):
+    """The conformer ensemble of one species unit, recorded where the runner built it (T12).
+
+    The key is the key of the unit's ``SpeciesUnitRecord``.
+
+    Attributes:
+        node_id: The node.
+        template_id: The template.
+        component_index: Index of the component within the template.
+        level_id: The level.
+        temperature_k: The ensemble's temperature (K).
+        ensemble_gibbs_hartree: The ensemble free energy (Eh).
+        lowest_index: Index of the lowest-G member.
+        members: The kept conformers, in ensemble order.
+        dropped: The dropped conformers, sorted by ``source_id``.
+    """
+
+    node_id: str
+    template_id: str
+    component_index: NonNegativeInt
+    level_id: str
+    temperature_k: FiniteFloat
+    ensemble_gibbs_hartree: FiniteFloat
+    lowest_index: NonNegativeInt
+    members: list[ConformerMemberRecord] = Field(min_length=1)
+    dropped: list[DroppedConformerRecord] = Field(default_factory=list)
+
+
+def species_conformer_order(record: SpeciesConformerRecord) -> tuple[str, str, int, str]:
+    """The canonical sort key of a species conformer record (the key of its species unit)."""
+    return record.node_id, record.template_id, record.component_index, record.level_id
+
+
 def stall_order(stall: StallRecord) -> tuple[str, str, str, int]:
     """The canonical sort key of a stall (a missing sample index sorts first)."""
     index = -1 if stall.sample_index is None else stall.sample_index
@@ -825,8 +891,10 @@ class SchedulerRun(CoreModel):
         stalls: The stalls of this run, sorted by (node, level, stage kind, sample index).
         topology_audits: The covalent-topology audits of this run, sorted by
             ``topology_audit_order`` (v0.9.0, R7).
+        species_conformers: The conformer ensemble of each species unit that ran, sorted by
+            ``species_conformer_order`` (v0.9.0, R11, T12).
 
-    The last four lists are left out of the serialised form when empty, so a record without
+    The last five lists are left out of the serialised form when empty, so a record without
     them is unchanged. They are not part of ``result_projection``.
     """
 
@@ -844,6 +912,7 @@ class SchedulerRun(CoreModel):
     species_units: list[SpeciesUnitRecord] = Field(default_factory=list)
     stalls: list[StallRecord] = Field(default_factory=list)
     topology_audits: list[TopologyAuditRecord] = Field(default_factory=list)
+    species_conformers: list[SpeciesConformerRecord] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _check_units(self) -> Self:
@@ -853,6 +922,11 @@ class SchedulerRun(CoreModel):
             "species_units", [species_unit_order(u) for u in self.species_units], unique=True
         )
         _check_ordered("stalls", [stall_order(s) for s in self.stalls], unique=False)
+        _check_ordered(
+            "species_conformers",
+            [species_conformer_order(c) for c in self.species_conformers],
+            unique=True,
+        )
         _check_ordered(
             "topology_audits", [topology_audit_order(a) for a in self.topology_audits], unique=False
         )
@@ -866,7 +940,13 @@ class SchedulerRun(CoreModel):
     @model_serializer(mode="wrap")
     def _omit_empty_review_lists(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
-        for name in ("ts_units", "species_units", "stalls", "topology_audits"):
+        for name in (
+            "ts_units",
+            "species_units",
+            "stalls",
+            "topology_audits",
+            "species_conformers",
+        ):
             if not getattr(self, name):
                 data.pop(name, None)
         return data

@@ -38,6 +38,8 @@ from eta_rxncat.review.run_data import (
     SCHEMA_VERSION,
     Candidate,
     Clash,
+    ConformerMember,
+    ConformerSet,
     Convergence,
     CycleResult,
     EndpointDisposition,
@@ -76,6 +78,8 @@ from eta_rxncat.review.run_data import (
     StageKeyEntry,
     StallEntry,
     ThermoOptionsEntry,
+    TopologyChange,
+    TopologyEntry,
     TrajectoryEntry,
     TrajectoryKind,
     TrajectoryMissing,
@@ -1160,6 +1164,124 @@ def _run_summary(run: SchedulerRun) -> RunSummary:
     )
 
 
+def _topology(
+    run: SchedulerRun, ids: Mapping[_Slot, str], species: Sequence[RecordSpecies]
+) -> list[TopologyEntry]:
+    """The run's topology audits as RunData entries, atoms named symbol + index (R11).
+
+    The symbols are those of the audited species or TS start; an audit whose slot the plan does not
+    bind names its atoms by index alone.
+    """
+    symbols = {s.species_id: s.state.symbols for s in species}
+
+    def named(slot: _Slot, i: int) -> str:
+        known = symbols.get(ids.get(slot, ""), ())
+        return f"{known[i]}{i}" if i < len(known) else str(i)
+
+    entries = []
+    for a in run.topology_audits:
+        slot = (a.node_id, a.template_id or "", a.component_index)
+        allowed = set(a.audit.allowed_changes)
+        entries.append(
+            TopologyEntry(
+                node_id=a.node_id,
+                template_id=a.template_id,
+                component_index=a.component_index,
+                level_id=a.level_id,
+                stage_kind=a.stage_kind,
+                member_index=a.member_index,
+                check=a.check,
+                role=a.role,
+                start_matches_declared_bool=a.start_matches_declared_bool,
+                intact_bool=a.audit.intact_bool,
+                n_bonds_reference=a.audit.n_bonds_reference,
+                n_bonds_end=a.audit.n_bonds_end,
+                fragments_reference=a.audit.fragments_reference,
+                fragments_end=a.audit.fragments_end,
+                changes=[
+                    TopologyChange(
+                        atoms=[named(slot, i) for i in c.atoms],
+                        kind=c.kind,
+                        distance_start_angstrom=c.distance_start_angstrom,
+                        distance_end_angstrom=c.distance_end_angstrom,
+                        allowed_bool=c.atoms in allowed,
+                    )
+                    for c in a.audit.changes
+                ],
+                allowed_changes=[
+                    [named(slot, i) for i in pair] for pair in a.audit.allowed_changes
+                ],
+                disposition=a.disposition,
+                reason_code=a.reason_code,
+            )
+        )
+    return entries
+
+
+def _conformers(run: SchedulerRun, ids: Mapping[_Slot, str]) -> list[ConformerSet]:
+    """The run's conformer sets, one per species and level (R11, T12).
+
+    A set comes **only** from ``SchedulerRun.species_conformers``: nothing is re-derived. A run
+    that holds none (written before v0.9.0) gets one set per species unit from the frequency
+    dispositions, with no energy, weight or temperature and ``weights_recorded_bool`` false. Two
+    units of one species and level (equal state, so equal run) give one set, the first in order.
+    """
+    sets: dict[tuple[str, str], ConformerSet] = {}
+    for c in run.species_conformers:
+        species_id = ids[(c.node_id, c.template_id, c.component_index)]
+        members = [
+            ConformerMember(
+                member_index=m.member_index,
+                g_rel_kcal_mol=m.g_rel_kcal_mol,
+                boltzmann_weight=m.boltzmann_weight,
+                disposition="kept",
+            )
+            for m in c.members
+        ] + [
+            ConformerMember(
+                member_index=None,
+                g_rel_kcal_mol=None,
+                boltzmann_weight=None,
+                disposition=d.reason_code,
+            )
+            for d in c.dropped
+        ]
+        sets.setdefault(
+            (species_id, c.level_id),
+            ConformerSet(
+                species_id=species_id,
+                level_id=c.level_id,
+                temperature_k=c.temperature_k,
+                weights_recorded_bool=True,
+                members=members,
+            ),
+        )
+    if not run.species_conformers:
+        for u in run.species_units:
+            species_id = ids[(u.node_id, u.template_id, u.component_index)]
+            members = [
+                ConformerMember(
+                    member_index=index,
+                    g_rel_kcal_mol=None,
+                    boltzmann_weight=None,
+                    disposition=(d.reason or "dropped") if d.kind == "dropped" else d.kind,
+                )
+                for index, d in enumerate(u.frequency_dispositions)
+            ]
+            if members:
+                sets.setdefault(
+                    (species_id, u.level_id),
+                    ConformerSet(
+                        species_id=species_id,
+                        level_id=u.level_id,
+                        temperature_k=None,
+                        weights_recorded_bool=False,
+                        members=members,
+                    ),
+                )
+    return [sets[k] for k in sorted(sets)]
+
+
 def export_scheduler_run(
     run: SchedulerRun,
     plan: RunPlan,
@@ -1267,6 +1389,8 @@ def export_scheduler_run(
             "network": _network(plan, run),
             "cycles": _cycles(plan, run),
             "run_summary": _run_summary(run),
+            "topology": _topology(run, ids, species) or None,
+            "conformers": _conformers(run, ids) or None,
         },
         gap_unit_ids={
             unit_id

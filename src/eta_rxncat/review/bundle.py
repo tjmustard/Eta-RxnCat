@@ -17,6 +17,7 @@ from urllib.parse import quote
 from eta_rxncat.review.export import canonical_run_data_json
 from eta_rxncat.review.run_data import (
     Candidate,
+    ConformerSet,
     CycleResult,
     EndpointDisposition,
     FrequencyCompleted,
@@ -26,6 +27,7 @@ from eta_rxncat.review.run_data import (
     Network,
     RunData,
     SampleDisposition,
+    TopologyEntry,
     TSIdentity,
 )
 
@@ -480,6 +482,192 @@ def _network_section(run_data: RunData) -> str:
     return f'<div class="eta-network-static">{"".join(parts)}</div>\n' if parts else ""
 
 
+GRIMME_2012 = "Grimme 2012, DOI 10.1002/chem.201200497"
+"""The citation of the quasi-RRHO free energies the conformer view shows (SR-6)."""
+
+
+def _structure_label(entry: TopologyEntry) -> str:
+    """Return the text naming the audited structure."""
+    where = entry.node_id if entry.template_id is None else f"{entry.node_id}/{entry.template_id}"
+    if entry.component_index is not None:
+        where += f"/component {entry.component_index}"
+    return f"{where} ({entry.level_id}, {entry.role} {entry.member_index}, {entry.check})"
+
+
+def _topology_view(entries: Sequence[TopologyEntry]) -> str:
+    """Return the topology view: a table of every changed structure, one line per intact one.
+
+    A change is named by its atoms' symbol and index, with its kind and its start and end
+    distances; an allowed change (a transition state's forming bond) is marked ``allowed``.
+    """
+    rows = []
+    intact = []
+    for e in entries:
+        if e.intact_bool:
+            allowed = sum(c.allowed_bool for c in e.changes)
+            note = f", {allowed} allowed change(s)" if allowed else ""
+            intact.append(
+                f"<li>{_text(_structure_label(e))}: intact, {e.n_bonds_end} of "
+                f"{e.n_bonds_reference} bonds, {e.fragments_end} fragment(s){_text(note)}</li>"
+            )
+            continue
+        for c in e.changes:
+            start = (
+                ABSENT if c.distance_start_angstrom is None else f"{c.distance_start_angstrom:.3f}"
+            )
+            rows.append(
+                [
+                    _text(_structure_label(e)),
+                    _text(e.disposition + ("" if e.reason_code is None else f" [{e.reason_code}]")),
+                    _text("–".join(c.atoms)),
+                    _text(c.kind),
+                    "allowed" if c.allowed_bool else '<span class="fail">changed</span>',
+                    start,
+                    f"{c.distance_end_angstrom:.3f}",
+                ]
+            )
+    changed = _table(
+        [
+            "Structure",
+            "Disposition",
+            "Bond",
+            "Kind",
+            "Change",
+            "Start distance / Å",
+            "End distance / Å",
+        ],
+        rows,
+    )
+    return (
+        "<h2>Topology</h2>"
+        f"{changed if rows else '<p>No structure changed its covalent topology.</p>'}"
+        f"<h3>Intact structures</h3><ul>{''.join(intact) or '<li>none</li>'}</ul>"
+    )
+
+
+def _conformer_view(sets: Sequence[ConformerSet], labels: dict[str, str]) -> str:
+    """Return the conformer view: one table per species and level.
+
+    The free energies are quasi-RRHO (Grimme 2012), so the section and each table cite it. A set
+    the run did not record weights for says so and lists only its members' dispositions.
+    """
+    parts = [
+        "<h2>Conformers</h2>"
+        f"<p>Relative free energies and Boltzmann weights are quasi-RRHO ({GRIMME_2012}).</p>"
+    ]
+    for c in sets:
+        title = f"{labels.get(c.species_id, c.species_id)}, level {c.level_id}"
+        if not c.weights_recorded_bool:
+            caption = f"{title}: weights not recorded (the run predates stored ensembles)."
+        else:
+            caption = f"{title}, {c.temperature_k:g} K (quasi-RRHO, {GRIMME_2012})"
+        rows = [
+            [
+                ABSENT if m.member_index is None else str(m.member_index),
+                ABSENT if m.g_rel_kcal_mol is None else f"{m.g_rel_kcal_mol:.2f}",
+                ABSENT if m.boltzmann_weight is None else f"{m.boltzmann_weight:.4f}",
+                _text(m.disposition),
+            ]
+            for m in c.members
+        ]
+        parts.append(
+            f"<h3>{_text(caption)}</h3>"
+            + _table(["Member", "G_rel / kcal mol-1", "Boltzmann weight", "Disposition"], rows)
+        )
+    return "".join(parts)
+
+
+def _mode_sources(run_data: RunData) -> list[tuple[str, str, FrequencyCompleted, str]]:
+    """Return ``(structure, note, frequency row, candidate id)`` for the mode table.
+
+    One row per species (the lowest member's minimum) and per candidate unit (its lowest-G
+    transition-state member). The lowest member is the one the species' conformer set marks with
+    ``g_rel_kcal_mol == 0``; its row is the kept endpoint row at that member's index, which holds
+    only when the kept rows are as many as the set's kept members. Otherwise the first kept row
+    stands and the note says the lowest member is not identified.
+    """
+    frequencies = {f.frequency_id: f for f in run_data.frequencies}
+    labels = {s.species_id: s.label for s in run_data.species}
+    sets: dict[str, list[ConformerSet]] = {}
+    for c in run_data.conformers or []:
+        sets.setdefault(c.species_id, []).append(c)
+    kept: dict[str, list[tuple[FrequencyCompleted, str]]] = {}
+    out: list[tuple[str, str, FrequencyCompleted, str]] = []
+    for cand in run_data.candidates:
+        for d in cand.endpoint_dispositions:
+            entry = frequencies.get(d.frequency_id)
+            if d.kind != "kept" or not isinstance(entry, FrequencyCompleted):
+                continue
+            rows = kept.setdefault(entry.species_id, [])
+            if all(r.frequency_id != entry.frequency_id for r, _ in rows):
+                rows.append((entry, cand.candidate_id))
+    for species_id in sorted(kept):
+        rows = kept[species_id]
+        found = sets.get(species_id, [])
+        index, note = 0, "lowest member not identified (first kept row shown)"
+        if len(found) == 1 and found[0].weights_recorded_bool:
+            members = [m for m in found[0].members if m.member_index is not None]
+            lowest = [m.member_index for m in members if m.g_rel_kcal_mol == 0.0]
+            if lowest and len(members) == len(rows):
+                index, note = int(lowest[0] or 0), "lowest member"
+        entry, candidate_id = rows[index]
+        out.append((f"{labels.get(species_id, species_id)}, minimum", note, entry, candidate_id))
+    for cand in run_data.candidates:
+        ts = [m for m in cand.members if m.frequency_id in frequencies]
+        if not ts:
+            continue
+        best = min(ts, key=lambda m: (m.gibbs_free_energy_hartree, m.member_index))
+        entry = frequencies[best.frequency_id or ""]
+        if isinstance(entry, FrequencyCompleted):
+            label = f"{cand.candidate_id}, pathway {cand.pathway}, transition state"
+            out.append((label, f"lowest-G member {best.member_index}", entry, cand.candidate_id))
+    return out
+
+
+def _mode_table(run_data: RunData) -> str:
+    """Return the frequency mode table: index, frequency, imaginary yes/no and an animation link.
+
+    Only the lowest member of each species and the chosen transition states appear. Modes are
+    numbered from 1 in ascending frequency. Only an imaginary mode has an animation (the existing
+    viewer in the candidate's section, ``eta-view.js``); no spectrum is drawn and no intensity is
+    shown.
+    """
+    parts = ["<h2>Frequency modes</h2>"]
+    for structure, note, entry, candidate_id in _mode_sources(run_data):
+        link = f'<a href="{_text(_anchor(candidate_id))}">animate</a>'
+        rows = [
+            [
+                str(i),
+                f"{f:.1f}",
+                "yes" if f < -entry.imag_tol_cm1 else "no",
+                link if f < -entry.imag_tol_cm1 else ABSENT,
+            ]
+            for i, f in enumerate(entry.frequencies_cm1, start=1)
+        ]
+        parts.append(
+            f"<h3>{_text(structure)} ({_text(note)}; {entry.n_imaginary} imaginary)</h3>"
+            + _table(["Mode", "Frequency / cm-1", "Imaginary", "Animation"], rows)
+        )
+    if len(parts) == 1:
+        parts.append("<p>No frequency rows to list.</p>")
+    return "".join(parts)
+
+
+def _views_section(run_data: RunData) -> str:
+    """Return the topology, conformer and mode tables the document holds data for (v0.9.0)."""
+    if run_data.topology is None and run_data.conformers is None:
+        return ""  # a v0.7.0 or v0.8.0 document renders byte-equal to what it did
+    labels = {s.species_id: s.label for s in run_data.species}
+    parts = []
+    if run_data.topology is not None:
+        parts.append(_topology_view(run_data.topology))
+    if run_data.conformers is not None:
+        parts.append(_conformer_view(run_data.conformers, labels))
+    if run_data.candidates and _mode_sources(run_data):
+        parts.append(_mode_table(run_data))
+    return f'<div class="eta-views-static">{"".join(parts)}</div>\n' if parts else ""
+
+
 def _index_html(run_data: RunData, data: bytes) -> bytes:
     provenance = run_data.provenance
     network_script = () if run_data.network is None else ("assets/cytoscape.min.js",)
@@ -496,6 +684,7 @@ def _index_html(run_data: RunData, data: bytes) -> bytes:
         f"{run_data.schema_version}</p>\n"
         f"{_index_table(run_data)}\n"
         f"{_network_section(run_data)}"
+        f"{_views_section(run_data)}"
         f"{_candidate_sections(run_data)}\n"
         # The canonical bytes escape <, > and &, so they cannot end this element.
         f'<script type="application/json" id="run-data">{data.decode("ascii")}</script>\n'

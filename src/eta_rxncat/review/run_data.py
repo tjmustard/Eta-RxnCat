@@ -30,6 +30,7 @@ from pydantic import (
 )
 
 from eta_rxncat.core import (
+    BondChangeKind,
     EngineIdentity,
     FallbackRecord,
     GraftRecord,
@@ -51,6 +52,7 @@ CHANGES: tuple[tuple[int, str], ...] = (
         "v0.8.0: optional network, cycles and run_summary sections, and a missing "
         "trajectory's missing_reason.",
     ),
+    (1, "v0.9.0: optional topology and conformers sections."),
 )
 """``(schema_version, what changed)``, oldest first."""
 
@@ -795,6 +797,75 @@ class RunSummary(_Strict):
     stalls: list[StallEntry]
 
 
+class TopologyChange(_Strict):
+    """One bond that differs from the reference graph, its atoms named by symbol and index.
+
+    ``allowed_bool`` is true for a change the audit expects (a transition state's forming bond).
+    """
+
+    atoms: list[Name]
+    kind: BondChangeKind
+    distance_start_angstrom: FiniteFloat | None
+    distance_end_angstrom: FiniteFloat
+    allowed_bool: bool
+
+
+class TopologyEntry(_Strict):
+    """One covalent-topology audit of one structure (v0.9.0, R11).
+
+    The fields are the audit record's; atoms are named ``<symbol><0-based index>`` (``C3``). Bond
+    lists are not stored: the counts and the changes are.
+    """
+
+    node_id: Name
+    template_id: Name | None
+    component_index: Index | None
+    level_id: Name
+    stage_kind: Code
+    member_index: Index
+    check: Code
+    role: Code
+    start_matches_declared_bool: bool | None
+    intact_bool: bool
+    n_bonds_reference: Count
+    n_bonds_end: Count
+    fragments_reference: Positive
+    fragments_end: Positive
+    changes: list[TopologyChange]
+    allowed_changes: list[list[Name]]
+    disposition: Code
+    reason_code: Code | None
+
+
+class ConformerMember(_Strict):
+    """One conformer of a species ensemble, or one row of a record that did not keep weights.
+
+    ``member_index`` is ``None`` for a dropped conformer. ``g_rel_kcal_mol`` (quasi-RRHO, Grimme
+    2012, DOI 10.1002/chem.201200497) and ``boltzmann_weight`` are ``None`` when the record did not
+    store them or the conformer was dropped. ``disposition`` is ``kept`` or the drop's reason code.
+    """
+
+    member_index: Index | None
+    g_rel_kcal_mol: FiniteFloat | None
+    boltzmann_weight: UnitInterval | None
+    disposition: Code
+
+
+class ConformerSet(_Strict):
+    """The conformers of one species at one level, with their weights when the run recorded them.
+
+    ``weights_recorded_bool`` is false for a record written before v0.9.0 (no stored ensemble):
+    its members then come from the frequency dispositions, with no energy and no weight, and
+    ``temperature_k`` is ``None``.
+    """
+
+    species_id: Name
+    level_id: Name
+    temperature_k: FiniteFloat | None
+    weights_recorded_bool: bool
+    members: list[ConformerMember]
+
+
 def _require_unique(name: str, ids: Iterable[str]) -> set[str]:
     seen: set[str] = set()
     for item in ids:
@@ -829,11 +900,13 @@ class RunData(_Strict):
     network: Network | None = None
     cycles: list[CycleResult] | None = None
     run_summary: RunSummary | None = None
+    topology: list[TopologyEntry] | None = None
+    conformers: list[ConformerSet] | None = None
 
     @model_serializer(mode="wrap")
     def _omit_absent_sections(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
-        for name in ("network", "cycles", "run_summary"):
+        for name in ("network", "cycles", "run_summary", "topology", "conformers"):
             if getattr(self, name) is None:
                 data.pop(name, None)
         return data
@@ -908,6 +981,9 @@ class RunData(_Strict):
                 nodes,
             )
         _require_unique("cycle_id", (c.cycle_id for c in self.cycles or []))
+        sets = self.conformers or []
+        _require_unique("conformer set", (f"{c.species_id}|{c.level_id}" for c in sets))
+        _require_known("species", (c.species_id for c in sets), species)
         return self
 
 
