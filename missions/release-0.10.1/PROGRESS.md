@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | OPR.0.10.1.1 | 01-ledger-architecture-path-chore | audited |  | 2026-12-03T03:28:12+00:00 audited |
 | OPR.0.10.1.2 | 02-casestudy-harness-policy | executed | OPR.0.10.1.1 | 2026-12-03T04:43:21+00:00 executed |
-| OPR.0.10.1.3 | 03-seeds-only-ts-window | executed | OPR.0.10.1.1 | 2026-12-03T04:02:36+00:00 executed |
+| OPR.0.10.1.3 | 03-seeds-only-ts-window | audited | OPR.0.10.1.1 | 2026-12-03T04:52:34+00:00 audited |
 | OPR.0.10.1.4 | 04-cpa-case-data | compiled | OPR.0.10.1.2, OPR.0.10.1.3 | 2026-12-03T03:17:16+00:00 compiled |
 | OPR.0.10.1.5 | 05-tutorial-case-page | compiled | OPR.0.10.1.2, OPR.0.10.1.4 | 2026-12-03T03:17:16+00:00 compiled |
 | OPR.0.10.1.6 | 06-case-e2e-phase3 | compiled | OPR.0.10.1.4, OPR.0.10.1.5 | 2026-12-03T03:17:53+00:00 compiled |

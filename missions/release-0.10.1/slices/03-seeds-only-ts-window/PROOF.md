@@ -14,6 +14,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: full suites exit 0 in both numpy forks; default digests, keys and records byte-equal to Start
+- proof/02-qa.md - qa PASS: 17/17 wiring mutations caught; digests, stage keys and records byte-equal at Start in both numpy forks; full suites exit 0 in both forks
 
 ## Residue / caveats
 
