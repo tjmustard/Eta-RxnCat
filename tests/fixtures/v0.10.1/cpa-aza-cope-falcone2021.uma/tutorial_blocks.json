@@ -1,0 +1,27 @@
+[
+  {
+    "block": "eta-rxncat case check \"$ETA_CASES/cpa-aza-cope-falcone2021/case.yaml\"\n",
+    "returncode": 0,
+    "wall_s": 0.293
+  },
+  {
+    "block": "eta-rxncat run \"$ETA_CASES/cpa-aza-cope-falcone2021/plans/uma.plan.yaml\" \\\n  --store cpa.sqlite --out run-uma\n",
+    "returncode": 0,
+    "wall_s": 489.268
+  },
+  {
+    "block": "eta-rxncat summary run-uma/scheduler_run.json \\\n  --plan \"$ETA_CASES/cpa-aza-cope-falcone2021/plans/uma.plan.yaml\" --out summary-uma\n",
+    "returncode": 0,
+    "wall_s": 0.234
+  },
+  {
+    "block": "eta-rxncat case compare \"$ETA_CASES/cpa-aza-cope-falcone2021/case.yaml\" \\\n  summary-uma/summary.json --out comparison\n",
+    "returncode": 0,
+    "wall_s": 0.292
+  },
+  {
+    "block": "python - <<'EOF'\nimport json\nimport os\nfrom pathlib import Path\n\nfrom eta_rxncat.casestudy import load_case\nfrom eta_rxncat.core import SchedulerRun\nfrom eta_rxncat.orchestrator.run_plan import load_run_plan\nfrom eta_rxncat.review import TRAJECTORY_BYTE_BUDGET, export_scheduler_run, write_review_bundle\nfrom eta_rxncat.store import ArtifactStore\n\ncase_dir = Path(os.environ[\"ETA_CASES\"]) / \"cpa-aza-cope-falcone2021\"\nspec = load_case(case_dir / \"case.yaml\")\nplan = load_run_plan(case_dir / \"plans\" / \"uma.plan.yaml\")\nrun = SchedulerRun.model_validate_json(Path(\"run-uma/scheduler_run.json\").read_bytes())\ncomparison = json.loads(Path(\"comparison/case_comparison.json\").read_bytes())\n\n\ndef nodes_read(item):\n    \"\"\"The network nodes a comparison reads, for the rows of this run's plan.\"\"\"\n    selector = item.selector\n    if item.plan != \"uma\":\n        return []\n    if selector.kind == \"node_difference\":\n        return [*selector.from_node_ids, *selector.to_node_ids]\n    if selector.kind == \"selectivity\":\n        return [binding.node_id for binding in plan.ts]\n    return []\n\n\nnodes = {item.id: nodes_read(item) for item in spec.comparisons}\nlicence = spec.licence\ncomparison[\"title\"] = spec.title\ncomparison[\"licence_note\"] = (\n    f\"Article: {licence.article} ({licence.article_locator}). \"\n    f\"Supporting information licence: {licence.si}. \"\n    f\"Committed from the paper: {', '.join(licence.committed)} and the cited printed values. \"\n    f\"Checked {licence.verified_on}.\"\n)\nfor row in comparison[\"rows\"]:\n    row[\"node_ids\"] = nodes[row[\"id\"]]\n\nwith ArtifactStore(\"cpa.sqlite\") as store:\n    data = export_scheduler_run(\n        run,\n        plan,\n        store,\n        trajectory_byte_budget=TRAJECTORY_BYTE_BUDGET,\n        case_comparison=comparison,\n    )\nwrite_review_bundle(data, \"bundle\")\nEOF\n",
+    "returncode": 0,
+    "wall_s": 1.172
+  }
+]

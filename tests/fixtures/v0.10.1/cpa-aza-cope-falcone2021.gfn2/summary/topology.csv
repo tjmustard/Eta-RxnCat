@@ -1,0 +1,3 @@
+plan_sha256,node_id,template_id,component_index,level_id,stage_kind,member_index,check,role,intact_bool,n_changes,change_kinds,disposition,reason_code
+51a7f9580114201845be2b76a4459380ad6542a3f28836ac46433808699818fe,A-1,t1,0,gfn2,geometry_opt,100,after_optimize,species_member,true,0,,kept,
+51a7f9580114201845be2b76a4459380ad6542a3f28836ac46433808699818fe,B-1,t1,0,gfn2,geometry_opt,100,after_optimize,species_member,true,0,,kept,

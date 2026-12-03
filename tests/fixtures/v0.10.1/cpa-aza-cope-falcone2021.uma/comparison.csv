@@ -1,0 +1,12 @@
+id,quantity,engine_scope,eta_value_kcal_mol,literature_value,literature_unit,delta_kcal_mol,class,locator,gate_kind,verdict,code
+K1,dG_dagger,uma,27.268100727540464,22.011,kcal_mol,5.257100727540465,derived,"SI S74-S76, S206-S208",window,pass,
+K1g,dG_dagger,gfn2,,22.011,kcal_mol,,derived,"SI S74-S76, S206-S208",,missing,plan_run_missing
+K2,dG_r,uma,-6.384616700499716,-11.029,kcal_mol,4.644383299500284,derived,"SI S206-S208, S335-S337",window,pass,
+K2g,dG_r,gfn2,,-11.029,kcal_mol,,derived,"SI S206-S208, S335-S337",,missing,plan_run_missing
+K3,ddG_dagger,uma,2.0820315041625563,1.26,kcal_mol,0.8220315041625563,reported,article p. 3658,,reported,
+K3g,ddG_dagger,gfn2,,-0.198,kcal_mol,,derived,"SI S74-S76, S138-S141",,missing,plan_run_missing
+K4,dG_dagger,uma,27.268100727540464,21.318,kcal_mol,5.9501007275404625,derived,"SI S74-S76, S206-S208",,reported,
+K4g,dG_dagger,gfn2,,21.318,kcal_mol,,derived,"SI S74-S76, S206-S208",,missing,plan_run_missing
+K5,dG_r,uma,-6.384616700499716,-11.660,kcal_mol,5.275383299500284,derived,"SI S206-S208, S335-S337",,reported,
+K5g,dG_r,gfn2,,-11.660,kcal_mol,,derived,"SI S206-S208, S335-S337",,missing,plan_run_missing
+K6,ddG_dagger,uma,4.25166383651279,1.21,kcal_mol,3.0416638365127904,reported,article p. 3658,,reported,
