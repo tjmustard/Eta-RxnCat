@@ -10,7 +10,7 @@ intent: "Re-transcribe the four Falcone and Grayson 2021 SI structures and cited
 depends_on: [OPR.0.10.1.2, OPR.0.10.1.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_casestudy
 parent: null
 hacf_touches: ["tests/e2e/data/cases/cpa-aza-cope-falcone2021/**", tests/e2e/derive_case_pm.py, "docs/prd/v0.10.1/measurements/**", docs/licence-inventory.md, README.md, "tests/unit/**", spec/compiled/architecture.yml]
@@ -125,10 +125,10 @@ inputs; the slice stops and reports if either is missing when the rest is done.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; independent transcription; sha256 comparison with the pins.
-- [ ] M1; graph templates; case.yaml values; `case check`.
-- [ ] Plans (after PM2b and Q-V1); bind tests.
-- [ ] PM.json script; SOURCES, licence inventory, README; required checks; row body; commit; updater once.
+- [x] Index; independent transcription; sha256 comparison with the pins.
+- [x] M1; graph templates; case.yaml values; `case check`.
+- [x] Plans (after PM2b and Q-V1); bind tests.
+- [x] PM.json script; SOURCES, licence inventory, README; required checks; row body; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 

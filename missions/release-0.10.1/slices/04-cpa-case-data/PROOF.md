@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: case check exit 0; full suites exit 0 in both numpy forks; four XYZ files byte-equal to the mission pins
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
