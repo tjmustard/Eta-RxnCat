@@ -18,6 +18,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: ruff, format oracle, mypy exit 0; pytest 4529 (extras) and 4526 (no extras) passed via the host line; xtb TS seams 6 passed; PM2 max delta 3.7e-10 A across forks; PM7 47 classified (a 35, b 6, c 6); scrub 0
+- proof/02-qa.md - qa PASS: audit PASS 45447bf..b875e31: suites 0/0 (4528 at numpy 2.4.6, 4525 at 2.5.5), xtb seams 6 passed, TX2/TX3 mutants caught both ways, PM1 rapid reproduced, PM2 3.68e-10 A across forks, T18 radicals 2->0 and samples 7->10, ledger patch carried to slice 08
 
 ## Residue / caveats
 
