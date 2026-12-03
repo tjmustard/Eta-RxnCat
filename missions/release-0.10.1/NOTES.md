@@ -18,6 +18,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-03 - compile: lore proposals ADR-0078 (literature-value policy) and ADR-0079 (case-study
   shape) registered PROPOSED; TJ approves with `/hyper-lore-approve`.
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.1) hypergraph_updater --from-diff <one rev> includes untracked files, so the untracked docs/ROADMAP.md marks eta_rxncat_scaffold dirty on every such run; the A..B form over the commit does not. anchors: none
+- 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.2) Blocked before code: contracts lack a place for intermediate hartree values (unit enum, one formula per derivation), a link from a check row to the checked value, and delta_n for standard_state_shift. Start 9fa3b45. anchors: none
 
 ## Lore capture
 
