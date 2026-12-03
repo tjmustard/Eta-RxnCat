@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: full suites exit 0 in both numpy forks; case compare byte-equal across two writes and both argument orders
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
