@@ -27,6 +27,7 @@ from eta_rxncat.core.models import (
     EngineIdentity,
     MolecularState,
     NonNegativeInt,
+    PositiveFiniteFloat,
     PositiveInt,
     ScalarValue,
     StageConfig,
@@ -175,6 +176,9 @@ class TSTemplateBinding(CoreModel):
         selectivity_atoms: Atoms that control selectivity without taking part in bond change
             (v0.10.0, R3). The binder adds them to the frozen set; the gate's active core does not
             change. Omitted from the dump while empty, as ``spectator_rings`` is.
+        forming_window_angstrom: ``(min, max)`` forming-distance window of every validation of
+            this template, replacing the validator's default window (v0.10.1, R24); an
+            element-pair table entry still wins for its pair. Omitted from the dump at ``None``.
     """
 
     template_id: str
@@ -184,10 +188,14 @@ class TSTemplateBinding(CoreModel):
     orientation_centers: list[StrictInt] = Field(default_factory=list)
     spectator_rings: list[list[NonNegativeInt]] = Field(default_factory=list)
     selectivity_atoms: list[NonNegativeInt] = Field(default_factory=list)
+    forming_window_angstrom: tuple[PositiveFiniteFloat, PositiveFiniteFloat] | None = None
 
     @model_validator(mode="after")
     def _check_spectator_rings(self) -> Self:
         _check_rings(self.spectator_rings)
+        window = self.forming_window_angstrom
+        if window is not None and not window[0] < window[1]:
+            raise ValueError(f"forming_window_angstrom {list(window)} needs min below max")
         return self
 
     @model_serializer(mode="wrap")
@@ -195,6 +203,8 @@ class TSTemplateBinding(CoreModel):
         data: dict[str, Any] = handler(self)
         if not self.selectivity_atoms:
             data.pop("selectivity_atoms", None)
+        if self.forming_window_angstrom is None:
+            data.pop("forming_window_angstrom", None)
         return _without_empty_rings(data, self.spectator_rings)
 
 

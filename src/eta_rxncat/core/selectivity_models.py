@@ -13,6 +13,7 @@ from pydantic import (
     Field,
     FiniteFloat,
     SerializerFunctionWrapHandler,
+    StrictBool,
     StrictInt,
     field_validator,
     model_serializer,
@@ -225,6 +226,9 @@ class TSEnsembleOptions(CoreModel):
         openconf_torsion_supplement: ``diene_v1`` (default) or ``none`` (openconf's own library).
         crest_method: CREST's method under ``sampler: crest``; CREST's threads, timeout and
             memory cap are runtime arguments, never plan keys.
+        seeds_only_bool: Search the seed alone: no sampler runs, whatever ``sampler`` says
+            (v0.10.1, R23). Omitted from the dump while ``False``, so a default plan and
+            ensemble record keep their bytes.
 
     Raises:
         pydantic.ValidationError: Naming ``openconf_option_with_etkdg``,
@@ -242,6 +246,7 @@ class TSEnsembleOptions(CoreModel):
     flag_dG_kcal_mol: PositiveFiniteFloat = 0.05
     energy_window_kcal_mol: PositiveFiniteFloat = 3.0
     max_automorphisms: PositiveInt = 100000
+    seeds_only_bool: StrictBool = False
     sampler: TSSampler = "openconf"
     openconf_preset: OpenconfPreset = TS_OPENCONF_PRESET
     openconf_max_out: PositiveInt | None = None
@@ -291,6 +296,8 @@ class TSEnsembleOptions(CoreModel):
         for name in _TS_ADDED_KEYS:
             if getattr(self, name) == type(self).model_fields[name].default:
                 data.pop(name, None)
+        if not self.seeds_only_bool:
+            data.pop("seeds_only_bool", None)
         return data
 
 

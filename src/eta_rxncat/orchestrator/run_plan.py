@@ -141,6 +141,7 @@ class BoundTSTemplate:
         orientation_centers: Atoms whose orientation every member must keep.
         frozen: The frozen atoms with their reasons (v0.10.0, R2): forming-bond atoms and the
             core, the face closure, and the declared ``selectivity_atoms``.
+        forming_window_angstrom: The binding's forming-distance window, or ``None``.
     """
 
     template_id: str
@@ -150,6 +151,7 @@ class BoundTSTemplate:
     expected_face: tuple[int, ...] | None
     orientation_centers: tuple[int, ...]
     frozen: FrozenAtoms
+    forming_window_angstrom: tuple[float, float] | None = None
 
     @property
     def frozen_indices(self) -> tuple[int, ...]:
@@ -203,9 +205,9 @@ def bind_plan(plan: RunPlan) -> BoundPlan:
     """Check a validated plan and resolve every binding, before any engine call.
 
     The checks run in this order and the first failure wins: duplicate level ids, cycle ids and
-    bindings; species identity and atom order; neutral closed-shell templates; cycle
-    compositions; reactant priority; then, per TS template, its ``selectivity_atoms`` and frozen
-    atoms.
+    bindings; species identity, atom order and, if seeds-only, a seed; neutral closed-shell
+    templates; cycle compositions; reactant priority; then, per TS template, its
+    ``selectivity_atoms`` and frozen atoms.
 
     Args:
         plan: The plan.
@@ -223,6 +225,7 @@ def bind_plan(plan: RunPlan) -> BoundPlan:
             ``charged_run_not_supported_v080:<node>``, ``composition_mismatch:<cycle>:<state>``
             (``<state>`` is ``overall`` for the overall reaction),
             ``reactant_priority_after_ts:<ts>:<species>``,
+            ``seeds_only_without_seed:<node>``,
             ``selectivity_atom_out_of_range:<node>:<template>:<i>``,
             ``selectivity_atom_duplicate:<node>:<template>:<i>`` or
             ``frozen_atoms_cover_all:<node>:<template>``.
@@ -445,12 +448,15 @@ def _bind_species(
         smiles, bonds, seeds = binding.smiles, None, tuple(binding.seed_geometries)
         if binding.identity == "perceived_graph":
             smiles, bonds, seeds = _graph_species(node, binding)
+        options = ConformerOptions.model_validate(binding.conformer_options)
+        if options.seeds_only_bool and not seeds:
+            raise PlanBindingError("seeds_only_without_seed", node.id)
         spec = SpeciesSpec(
             species_id=species_id,
             smiles=smiles,
             charge=component.state.charge,
             spin_multiplicity=component.state.spin_multiplicity,
-            conformer_options=ConformerOptions.model_validate(binding.conformer_options),
+            conformer_options=options,
             seed_geometries=seeds,
             bonds=bonds,
         )
@@ -523,6 +529,7 @@ def _bind_ts(
                 expected_face=bound.expected_face,
                 orientation_centers=tuple(bound.orientation_centers),
                 frozen=_bind_frozen(node.id, template.id, start, bound),
+                forming_window_angstrom=bound.forming_window_angstrom,
             )
         )
     key: Counter[str] = Counter()

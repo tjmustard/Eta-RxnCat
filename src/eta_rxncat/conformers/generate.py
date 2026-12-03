@@ -72,7 +72,7 @@ class ConformerPool:
         pre_dedup_survivors: ``source_id`` of the members kept by pre-dedup, in visit order.
         seed_geometries_sha256: ``seed_geometries_sha256`` of the seeds (``""`` if none).
         options: The options used.
-        sampler_used: ``openconf``, ``etkdg`` or ``etkdg_fallback``.
+        sampler_used: ``openconf``, ``etkdg`` or ``etkdg_fallback``; ``None`` when seeds-only.
         sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``, else ``None``.
         torsion_supplement: The openconf torsion supplement, set when openconf made the pool.
         torsion_supplement_sha256: The sha256 of the supplement's rule; ``None`` for ``none``.
@@ -85,7 +85,7 @@ class ConformerPool:
     pre_dedup_survivors: tuple[int, ...]
     seed_geometries_sha256: str
     options: ConformerOptions
-    sampler_used: SamplerUsed = "etkdg"
+    sampler_used: SamplerUsed | None = "etkdg"
     sampler_fallback_reason: str | None = None
     torsion_supplement: str | None = None
     torsion_supplement_sha256: str | None = None
@@ -240,13 +240,14 @@ def generate(
 
     Pre-dedup visits seeds first, then the other members by id, and keeps a member unless it is
     within ``pre_dedup_rmsd_angstrom`` (with H, min over automorphisms, proper rotation) of a
-    kept one. A seed is never removed.
+    kept one. A seed is never removed. With ``options.seeds_only_bool`` neither sampler runs, the
+    pool is exactly the seeds, ``failure_counts`` is empty and ``sampler_used`` is ``None``.
 
     Raises:
         ConformerInputError: Unparsable SMILES, an isotope label, a formal charge other than
-            ``charge``, impossible electron parity, or any seed failure (charge or multiplicity,
-            connectivity, stereo).
-        EmbeddingFailedError: Neither pass produced an embedding.
+            ``charge``, impossible electron parity, any seed failure (charge or multiplicity,
+            connectivity, stereo), or seeds-only without a seed.
+        EmbeddingFailedError: Neither pass produced an embedding (never when seeds-only).
         OpenconfFailedError: openconf failed on a metal-containing species.
         OpenconfError: ``openconf_version_mismatch`` or
             ``openconf_torsion_supplement_mismatch``.
@@ -265,9 +266,13 @@ def generate(
 
     counts: dict[str, tuple[int, ...]] = {}
     sampled: list[PoolMember] = []
-    used: SamplerUsed = options.sampler
+    used: SamplerUsed | None = options.sampler
     fallback_reason: str | None = None
-    if options.sampler == "openconf":
+    if options.seeds_only_bool:
+        if not seeds:
+            raise ConformerInputError(f"{smiles!r}: seeds_only_bool needs a seed geometry")
+        used, first_seed_id = None, 2 * options.n_embed  # v0.10.1's seed ids
+    elif options.sampler == "openconf":
         try:
             found = _openconf(mol_h, options)
         except OpenconfError as exc:
@@ -279,7 +284,7 @@ def generate(
         else:
             sampled = [PoolMember(i, "openconf", state(xyz)) for i, xyz in enumerate(found)]
             first_seed_id = len(sampled)
-    if used != "openconf":
+    if used in ("etkdg", "etkdg_fallback"):
         n = options.n_embed
         pass1, fail1 = _embed(mol_h, options, free=False)
         counts["pass1"] = fail1
@@ -314,7 +319,7 @@ def generate(
     )
 
 
-def _supplement_sha256(used: SamplerUsed, options: ConformerOptions) -> str | None:
+def _supplement_sha256(used: SamplerUsed | None, options: ConformerOptions) -> str | None:
     if used == "openconf" and options.openconf_torsion_supplement == "diene_v1":
         return DIENE_V1_SHA256
     return None
@@ -348,7 +353,8 @@ def generate_graph(
 
     openconf searches from the first seed with ``build_openconf_mol``'s molecule; the seeds are the
     pool's first members and are never removed. There is no SMILES, so there is no ETKDG path and
-    no fallback.
+    no fallback. With ``options.seeds_only_bool`` (v0.10.1) openconf is not called: the pool is
+    exactly the seeds and ``sampler_used`` is ``None``.
 
     Args:
         key: The species' graph key; it takes the SMILES's place in the pool.
@@ -374,26 +380,30 @@ def generate_graph(
         for s in seeds
     ):
         raise ConformerInputError(f"{key}: its seeds differ in atoms, charge or multiplicity")
-    try:
-        mol = build_openconf_mol(first, bonds)
-        found = search_minimum(mol, options.openconf_settings())
-    except OpenconfError as exc:
-        if not is_fallback_code(exc.code):
-            raise
-        raise OpenconfFailedError(exc.code) from exc
-    sampled = [
-        PoolMember(
-            i,
-            "openconf",
-            MolecularState(
-                symbols=first.symbols,
-                coordinates=c.coordinates.tolist(),
-                charge=first.charge,
-                spin_multiplicity=first.spin_multiplicity,
-            ),
-        )
-        for i, c in enumerate(found.conformers)
-    ]
+    used: SamplerUsed | None = None
+    sampled: list[PoolMember] = []
+    if not options.seeds_only_bool:
+        used = "openconf"
+        try:
+            mol = build_openconf_mol(first, bonds)
+            found = search_minimum(mol, options.openconf_settings())
+        except OpenconfError as exc:
+            if not is_fallback_code(exc.code):
+                raise
+            raise OpenconfFailedError(exc.code) from exc
+        sampled = [
+            PoolMember(
+                i,
+                "openconf",
+                MolecularState(
+                    symbols=first.symbols,
+                    coordinates=c.coordinates.tolist(),
+                    charge=first.charge,
+                    spin_multiplicity=first.spin_multiplicity,
+                ),
+            )
+            for i, c in enumerate(found.conformers)
+        ]
     members = [PoolMember(len(sampled) + i, "seed", s) for i, s in enumerate(seeds)] + sampled
     perms, atoms = molecule_permutations(first, key, bonds, True, options.max_automorphisms)
     return ConformerPool(
@@ -404,7 +414,7 @@ def generate_graph(
         pre_dedup_survivors=_pre_dedup(members, perms, atoms, options),
         seed_geometries_sha256=seed_geometries_sha256(seeds),
         options=options,
-        sampler_used="openconf",
-        torsion_supplement=options.openconf_torsion_supplement,
-        torsion_supplement_sha256=_supplement_sha256("openconf", options),
+        sampler_used=used,
+        torsion_supplement=options.openconf_torsion_supplement if used == "openconf" else None,
+        torsion_supplement_sha256=_supplement_sha256(used, options),
     )

@@ -41,6 +41,7 @@ CLOSED_CODES = {
     "selectivity_atom_out_of_range",  # v0.10.0, R3 (the three below)
     "selectivity_atom_duplicate",
     "frozen_atoms_cover_all",
+    "seeds_only_without_seed",  # v0.10.1
 }
 
 H2: dict[str, Any] = {
@@ -186,7 +187,7 @@ def test_bind_valid_plan_constructs_no_engine_and_opens_no_store(
 
 
 def test_codes_are_the_closed_set() -> None:
-    """The module raises exactly the fifteen codes of the missions."""
+    """The module raises exactly the sixteen codes of the missions."""
     source = Path(str(module.__file__)).read_text(encoding="utf-8")
     raised = set(re.findall(r'PlanBindingError\(\s*"([a-z0-9_]+)"', source))
     assert raised == CLOSED_CODES

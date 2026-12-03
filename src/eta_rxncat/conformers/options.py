@@ -4,7 +4,8 @@
 in v0.10.0 is omitted from a dump while it holds its default, so a plan or record written before
 it keeps its bytes. ``sampler`` itself never enters stage options: the ETKDG path keys exactly
 v0.9.0's dict, and the openconf path adds the effective ``openconf_*`` values and openconf's
-version.
+version. ``seeds_only_bool`` (v0.10.1) runs neither, so it keys the ETKDG dict plus itself,
+whatever ``sampler`` says.
 """
 
 from typing import Any, Final, Literal, Self
@@ -76,6 +77,9 @@ class ConformerOptions(BaseModel):
         openconf_n_steps: openconf's exploration steps; ``None`` is the preset's.
         openconf_energy_window_kcal_mol: openconf's force-field window; ``None`` is the preset's.
         openconf_torsion_supplement: ``diene_v1`` (default) or ``none`` (openconf's own library).
+        seeds_only_bool: Embed nothing and call no sampler: the pool is exactly the seeds
+            (v0.10.1, R23). Omitted from dumps and stage options while ``False``, so a default
+            run keeps its keys.
 
     Raises:
         pydantic.ValidationError: Naming ``openconf_option_with_etkdg``,
@@ -92,6 +96,7 @@ class ConformerOptions(BaseModel):
     energy_window_kcal_mol: PositiveFiniteFloat = 6.0
     include_h_in_rmsd: StrictBool = True
     max_automorphisms: StrictInt = Field(default=100000, ge=1)
+    seeds_only_bool: StrictBool = False
     sampler: Sampler = "openconf"
     openconf_preset: ConformerPreset = "ensemble"
     openconf_max_out: StrictInt | None = Field(default=None, ge=1)
@@ -123,6 +128,8 @@ class ConformerOptions(BaseModel):
         for name in _ADDED_KEYS:
             if getattr(self, name) == type(self).model_fields[name].default:
                 data.pop(name, None)
+        if not self.seeds_only_bool:
+            data.pop("seeds_only_bool", None)
         return data
 
     def openconf_settings(self) -> OpenconfSettings:
@@ -146,9 +153,13 @@ class ConformerOptions(BaseModel):
 
         With ``sampler: etkdg`` they are v0.9.0's exactly. With openconf they add the *effective*
         ``openconf_*`` values (the preset's where an option is ``None``), openconf's version and,
-        for ``diene_v1``, the supplement's sha256.
+        for ``diene_v1``, the supplement's sha256. With ``seeds_only_bool`` they are the ETKDG
+        keys plus ``seeds_only_bool``.
         """
         options: dict[str, ScalarValue] = {k: getattr(self, k) for k in _ETKDG_STAGE_KEYS}
+        if self.seeds_only_bool:
+            options["seeds_only_bool"] = True
+            return dict(sorted(options.items()))
         if self.sampler == "etkdg":
             return options
         config = self.openconf_settings().config()

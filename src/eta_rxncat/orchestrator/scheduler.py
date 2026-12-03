@@ -102,7 +102,7 @@ from eta_rxncat.orchestrator.species import (
     SpeciesStall,
     run_species,
 )
-from eta_rxncat.orchestrator.ts import TSRecipe, TSRunResult
+from eta_rxncat.orchestrator.ts import TSRecipe, TSRunResult, with_forming_window
 from eta_rxncat.orchestrator.ts_ensemble import (
     STALL_REASON,
     MemberGates,
@@ -614,7 +614,8 @@ def _check_crest_binding(bound: BoundPlan) -> None:
     Raises:
         eta_rxncat.engines.errors.CrestUnavailableError: with its ``code``.
     """
-    if bound.ts and bound.plan.ensemble_options.sampler == "crest":
+    options = bound.plan.ensemble_options
+    if bound.ts and options.sampler == "crest" and not options.seeds_only_bool:
         check_crest()
 
 
@@ -1092,7 +1093,7 @@ class _Scheduler:
             try:
                 run = run_ts_ensemble_detailed(
                     template.spec,
-                    recipe,
+                    with_forming_window(recipe, template.forming_window_angstrom),
                     self.store,
                     optimizer=minimizer,
                     core_indices=template.frozen_indices,
@@ -1174,6 +1175,11 @@ class _Scheduler:
             member_gates=gates,
             orientation_centers=templates[0].orientation_centers,
             frozen={t.template_id: t.frozen_indices for t in templates},
+            forming_windows={
+                t.template_id: t.forming_window_angstrom
+                for t in templates
+                if t.forming_window_angstrom is not None
+            },
         )
         events = self.log.take()
         starts = {
@@ -1358,7 +1364,7 @@ class _Scheduler:
         )
         return refine.TSJob(
             template=bound.spec,
-            recipe=self.ts_recipe(level),
+            recipe=with_forming_window(self.ts_recipe(level), bound.forming_window_angstrom),
             gates=member_gates_for(
                 level, core_only_bool=level.engine_stage.engine == "pyscf_gpu_cpu"
             ),

@@ -470,7 +470,7 @@ def test_ts_job_gates_the_identity_core_only_on_the_dft_engine(
 
     monkeypatch.setattr(module, "member_gates_for", spy)
     monkeypatch.setattr(module.refine, "TSJob", lambda **fields: fields)
-    template = SimpleNamespace(template_id="t1", spec=None)
+    template = SimpleNamespace(template_id="t1", spec=None, forming_window_angstrom=None)
     scheduler = SimpleNamespace(
         bound=SimpleNamespace(ts={"TSn": SimpleNamespace(templates=[template])}),
         ts_recipe=lambda level: None,

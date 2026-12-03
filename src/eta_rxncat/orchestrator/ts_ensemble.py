@@ -762,7 +762,7 @@ def run_ts_ensemble_detailed(
 
     crest_record: dict[str, Any] = {}
     crest_inputs: dict[str, Any] = {}
-    if options.sampler == "crest":
+    if options.sampler == "crest" and not options.seeds_only_bool:
         # no fallback: a missing binary propagates, a failed search stops (T27, ADR-0050)
         searcher = _CrestSearch(
             recipe,
@@ -815,7 +815,9 @@ def run_ts_ensemble_detailed(
     audits: list[TSSampleAudit] = []
     timeouts = 0
     stall_cap_reached = False
-    for index, sample in enumerate(samples[: options.max_research], start=1):
+    # a seeds-only search returns the seed as its one sample; it was searched above as member 0
+    others = [sample for sample in samples if sample.source != "seed"]
+    for index, sample in enumerate(others[: options.max_research], start=1):
         if seed_checks:
             clash = find_clash(sample.state, [*seed_bonds, *pairs])
             if clash is not None:
