@@ -10,7 +10,7 @@ intent: "Make openconf the dump-stable minima default with ETKDG as a keyed opti
 depends_on: [OPR.0.10.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: ["src/eta_rxncat/conformers/**", src/eta_rxncat/orchestrator/species.py, src/eta_rxncat/orchestrator/reporting.py, src/eta_rxncat/core/run_plan_models.py, "src/eta_rxncat/review/**", "tests/unit/**", "tests/integration/**", tests/e2e/test_e2e5_tier1_dimethoxybutadiene.py, spec/compiled/architecture.yml]
@@ -110,15 +110,15 @@ count is unknown until the suite runs.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `python3 .agents/scripts/hyper_codegraph.py index`.
-- [ ] Options keys, validation codes, serializer omission, stage-option rule + tests.
-- [ ] Pool under `openconf`; stage-key change at `species.py:658`; fake-engine species tests.
-- [ ] `sampler_used` in records, payload, RunData + schema, bundle view, summary table.
-- [ ] Fallback path + tests (organic falls back; metal fails clearly).
-- [ ] `DIENE_V1` supplement, key, guard, recording; s-cis recovery tests; coverage audit.
-- [ ] Byte-equality test.
-- [ ] PM7: CPU suite, classify, re-pin, table in the proof.
-- [ ] Required checks; scrub; commit named files; updater once.
+- [x] `python3 .agents/scripts/hyper_codegraph.py index`.
+- [x] Options keys, validation codes, serializer omission, stage-option rule + tests.
+- [x] Pool under `openconf`; stage-key change at `species.py:658`; fake-engine species tests.
+- [x] `sampler_used` in records, payload, RunData + schema, bundle view, summary table.
+- [x] Fallback path + tests (organic falls back; metal fails clearly).
+- [x] `DIENE_V1` supplement, key, guard, recording; s-cis recovery tests; coverage audit.
+- [x] Byte-equality test.
+- [x] PM7: CPU suite, classify, re-pin, table in the proof.
+- [x] Required checks; scrub; commit named files; updater once.
 
 ## 4. The Negative Space (Constraints)
 
