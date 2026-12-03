@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/06-qa.md - qa PASS: Ten tier x engine runs reproduce byte-equal (45/0/21/16, stalls 0); record regenerates byte-equal from 77e6d51 with every named source present
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

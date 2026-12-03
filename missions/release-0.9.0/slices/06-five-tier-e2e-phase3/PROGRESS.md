@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-03T00:40:31+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-03T00:46:47+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -21,3 +21,4 @@
 - 2026-12-03T00:37:29+00:00 audit_failed - Audit iteration 1 FAIL (601bffc..f2fed4f + b32223a): U1 ACCEPTANCE_RESULT.json stalls.sources names 22 nonexistent paths (missing runs/); U2 the per-command host checks are not in the committed proof. Everything else met: R35 mutated both ways, assembles and record reproduce byte-equal, suites green in both forks.
 - 2026-12-03T00:40:31+00:00 executing - fix round 1 for the audit's U1 (stall-source paths) and U2 (scrubbed host-check summary); artefact fixes only, no engine run, no candidate change.
 - 2026-12-03T00:40:31+00:00 executed - fix round 1 done: the record names the real stall-source files (new test fails on the old line, passes on the fix; only the 22 source paths differ in the regenerated record); the proof holds the scrubbed host-check summary for all 20 jobs.
+- 2026-12-03T00:46:47+00:00 audited

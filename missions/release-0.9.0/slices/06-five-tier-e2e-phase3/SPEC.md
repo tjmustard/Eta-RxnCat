@@ -2,7 +2,7 @@
 id: OPR.0.9.0.6
 slice: 06-five-tier-e2e-phase3
 mission: release-0.9.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-01 against scaffold (hyper_scope slice create)"
 created: "2026-12-01"
@@ -10,7 +10,7 @@ intent: "Run the five-tier harness on GFN2 and UMA as the release's only heavy s
 depends_on: [OPR.0.9.0.4, OPR.0.9.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: ["tests/candidate_outputs/v0.9.0/**", tests/e2e/acceptance_record_v090.py, tests/e2e/five_tier.py, "tests/unit/**", "docs/prd/v0.9.0/**", README.md, spec/compiled/architecture.yml]
