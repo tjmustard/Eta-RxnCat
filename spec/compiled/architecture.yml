@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: eta_rxncat_scaffold
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - pyproject.toml
   - uv.lock
@@ -247,7 +247,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: eta_rxncat_cli
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/eta_rxncat/cli.py
   - src/eta_rxncat/__main__.py
@@ -564,7 +564,7 @@ nodes:
     last_slice: OPR.0.9.0.12
 - id: eta_rxncat_species_runner
   dimension: Module
-  status: clean
+  status: dirty
   associated_file: src/eta_rxncat/orchestrator/species.py
   files:
   - src/eta_rxncat/orchestrator/species.py
@@ -738,7 +738,7 @@ nodes:
     last_slice: OPR.0.9.0.12
 - id: eta_rxncat_selectivity
   dimension: Module
-  status: clean
+  status: needs_review
   associated_file: src/eta_rxncat/orchestrator/selectivity.py
   files:
   - src/eta_rxncat/orchestrator/__init__.py
@@ -879,7 +879,7 @@ nodes:
     last_slice: OPR.0.9.0.12
 - id: eta_rxncat_review
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/eta_rxncat/review/**
   - tests/unit/review/**
@@ -942,7 +942,7 @@ nodes:
     last_slice: OPR.0.9.0.12
 - id: eta_rxncat_integration
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - tests/integration/**
   description: >-
@@ -1035,7 +1035,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: eta_rxncat_scheduler
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/eta_rxncat/orchestrator/scheduler.py
   - src/eta_rxncat/orchestrator/run_plan.py
@@ -1168,7 +1168,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: eta_rxncat_reporting
   dimension: Module
-  status: clean
+  status: needs_review
   files:
   - src/eta_rxncat/orchestrator/reporting.py
   - tests/unit/orchestrator/test_reporting.py
