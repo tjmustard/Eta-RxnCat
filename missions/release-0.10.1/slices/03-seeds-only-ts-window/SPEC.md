@@ -2,7 +2,7 @@
 id: OPR.0.10.1.3
 slice: 03-seeds-only-ts-window
 mission: release-0.10.1
-status: active
+status: done
 stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
@@ -10,7 +10,7 @@ intent: "Add an opt-in digest-neutral seeds-only setting to the species conforme
 depends_on: [OPR.0.10.1.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/options.py, src/eta_rxncat/conformers/generate.py, src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/orchestrator/run_plan.py, src/eta_rxncat/orchestrator/species.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/ts.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/scheduler.py, "tests/unit/**", spec/compiled/architecture.yml]
