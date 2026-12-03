@@ -10,7 +10,7 @@ intent: "Add openconf 0.0.21 as a core dependency on Python 3.12+ behind a deter
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, README.md, src/eta_rxncat/conformers/openconf_sampler.py, src/eta_rxncat/conformers/__init__.py, tests/unit/test_openconf_sampler.py, "tests/e2e/data/openconf_cu/**", "docs/prd/v0.10.0/**", "docs/licences/**", tools/licence_gate.py, spec/compiled/architecture.yml]
@@ -99,14 +99,14 @@ version move would stop the slice) and PM9 (model terms not yet read).
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `python3 .agents/scripts/hyper_codegraph.py index` (`index: ok`).
-- [ ] PM9: read the model terms; stop-and-report if restrictive.
-- [ ] pyproject + `uv lock` + the allowed sync; PM6 diff recorded; stop on a 3.12 move.
-- [ ] Licence inventory row; README Installation "Python 3.12–3.13".
-- [ ] `openconf_sampler.py`: settings, RNG guard, version guard, closed codes, `build_openconf_mol`.
-- [ ] Cu TS file + SOURCES; DISCREPANCIES opened.
-- [ ] Unit tests (determinism, RNG, seed 0, NoImplicit, pool_max, codes, Cu planarity) in both forks.
-- [ ] Required checks; scrub; commit named files; updater once.
+- [x] `python3 .agents/scripts/hyper_codegraph.py index` (`index: ok`).
+- [x] PM9: read the model terms; stop-and-report if restrictive.
+- [x] pyproject + `uv lock` + the allowed sync; PM6 diff recorded; stop on a 3.12 move.
+- [x] Licence inventory row; README Installation "Python 3.12–3.13".
+- [x] `openconf_sampler.py`: settings, RNG guard, version guard, closed codes, `build_openconf_mol`.
+- [x] Cu TS file + SOURCES; DISCREPANCIES opened.
+- [x] Unit tests (determinism, RNG, seed 0, NoImplicit, pool_max, codes, Cu planarity) in both forks.
+- [x] Required checks; scrub; commit named files; updater once.
 
 ## 4. The Negative Space (Constraints)
 

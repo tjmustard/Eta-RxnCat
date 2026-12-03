@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: ruff, format oracle, mypy exit 0; pytest 4324 (extras) and 4321 (no extras) passed via the host line; base licence gate 14 packages 0 failures; Cu TS 7 samples worst ring 0.0255 A
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
