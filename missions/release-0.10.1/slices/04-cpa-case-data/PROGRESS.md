@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-03T06:20:14+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-03T07:38:39+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -18,3 +18,4 @@
 - 2026-12-03T05:15:04+00:00 blocked - T9 needs the PM2b GFN2 minimum of B-1 (v0101-gfn2-pm2b-min-B-1), not yet in the precompute runner log at 05:14Z; waiting as the lead instructed.
 - 2026-12-03T05:54:12+00:00 executing - escape_tracking: v1. Start 3e88d1b. PM2b GFN2 B-1 landed 05:53Z; T9: no bond formed or broken on either engine, topology_policy gate, K2 gated.
 - 2026-12-03T06:20:14+00:00 executed - escape_tracking: v1. Code 6cd79ec from Start 3e88d1b; case check 0; full suites 0 in both numpy forks; updater run once.
+- 2026-12-03T07:38:39+00:00 audited

@@ -2,7 +2,7 @@
 id: OPR.0.10.1.4
 slice: 04-cpa-case-data
 mission: release-0.10.1
-status: active
+status: done
 stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
@@ -10,7 +10,7 @@ intent: "Re-transcribe the four Falcone and Grayson 2021 SI structures and cited
 depends_on: [OPR.0.10.1.2, OPR.0.10.1.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_casestudy
 parent: null
 hacf_touches: ["tests/e2e/data/cases/cpa-aza-cope-falcone2021/**", tests/e2e/derive_case_pm.py, "docs/prd/v0.10.1/measurements/**", docs/licence-inventory.md, README.md, "tests/unit/**", spec/compiled/architecture.yml]
