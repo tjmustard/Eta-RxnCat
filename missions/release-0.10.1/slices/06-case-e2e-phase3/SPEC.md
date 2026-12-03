@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: eta_rxncat_integration
 parent: null
-hacf_touches: [tests/e2e/acceptance_record_case.py, tests/e2e/test_case_studies.py, "docs/prd/v0.10.1/**", "tests/candidate_outputs/v0.10.1/**", "tests/unit/**", spec/compiled/architecture.yml]
+hacf_touches: [tests/e2e/acceptance_record_case.py, tests/e2e/test_case_studies.py, "docs/prd/v0.10.1/**", "tests/candidate_outputs/v0.10.1/**", "tests/unit/**", tests/e2e/data/cases/cpa-aza-cope-falcone2021/case.yaml, spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, "--no-sync", ruff, check, .], [uv, run, "--no-sync", ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, "--no-sync", mypy], [uv, run, "--no-sync", pytest], [python3, tools/publish_scrub.py]]
 lore_refs: []
 hacf_legacy_source: null
@@ -32,6 +32,30 @@ Phase 3 row body from this slice's own outputs (mission R18–R20; G6; US-009; c
 Context the builder needs:
 - **Preconditions:** slices 04 and 05 audited; TJ's Q-V1 value applied in the plans; PM2b in
   `PM.json`. If any is missing, stop and report.
+- **FIRST: apply TJ's early-row confirmations (lead scope fix 12-03; before any engine run).** TJ answered
+  the early transcription row at about 06:24Z 12-03: E1 "A: All confirmed" (every printed value) and E2
+  "A: Confirmed" (the four structures and their index lists). R8 refuses to gate an unconfirmed value
+  (`unconfirmed_not_gated`), so in `tests/e2e/data/cases/cpa-aza-cope-falcone2021/case.yaml` set every
+  literature row's `confirmation` that is still `unconfirmed` to `{status: confirmed, confirmed_on:
+  2026-12-03, confirmation_ref: E1}`:
+  - **Printed rows** (`reported`, `experimental`; L1, L2, L4, L8): `E1`. L4 (`method: figure`) and L8
+    (`experimental`) are then confirmed but still never gate (R8).
+  - **Derived rows, check rows included** (L3′, L4′ = ids `L3p`, `L4p`; L5–L7, L9, L10, C1, C1b, C2,
+    C3): `E1` as well.
+    A derived row has no printed line of its own (A1 a). What a person can confirm is its inputs, the
+    `SIEnergy` printed values, which E1 covers; its arithmetic is recomputed by `case check`, not
+    confirmed. So a derived row is confirmed by the confirmation of its inputs, and cites it.
+  - **Q-S1 rows keep Q-S1:** L3 (`known_mismatch`) stays `confirmation_ref: Q-S1`, and only gains
+    `confirmed_on: 2026-12-03` if it lacks one.
+  - **E2 (structures and index lists):** `CaseStructure` and `SIEnergy` have no `confirmation` field
+    (mission §5 Contracts, A1), and this slice adds none (that would be a slice 02 contract change). E2
+    is recorded in this slice's PROOF and in the Phase 3 body: E2, the four XYZ sha256s and the active
+    atom/forming-bond lists it confirmed.
+  - Change nothing else in `case.yaml`: no value, quote, sha256, derivation or field order. The proof
+    shows the diff of `case.yaml`, limited to `confirmation` blocks. Then run `eta-rxncat case check
+    tests/e2e/data/cases/cpa-aza-cope-falcone2021/case.yaml`, which must exit 0, and commit `case.yaml`
+    alone (named; scrub 0) before the first heavy run. The plans and their `plan_sha256`s are separate
+    files and do not change. If `case check` fails, stop and report; never edit a value to pass.
 - **Runs (R18, SR-2):** UMA first. (1) `tests/e2e/test_case_studies.py` for
   `cpa-aza-cope-falcone2021` (the tutorial's blocks on the UMA plan, with the GFN2 ALPB(toluene)
   refinement level) with `ETA_RXNCAT_ACCEPTANCE=1`, junit XML out; (2) `eta-rxncat run` on
@@ -102,6 +126,8 @@ TS-1-minor are measured only by PM2b, and the GFN2 TS outcome is expected to fai
 
 ## Mini-requirements
 
+0. Before any run: every unconfirmed `case.yaml` literature row is confirmed (E1; Q-S1 kept), only
+   `confirmation` blocks change, `case check` exits 0, and `case.yaml` is committed alone; E2 is recorded.
 1. The UMA tutorial E2E and the GFN2 plan run under SR-2 with skips = 0; host checks and walls kept.
 2. Candidates committed alone; bundle verified; 0 CSP violations.
 3. `acceptance_record_case.py` writes the record fail-closed; refusal unit tests pass.
@@ -109,7 +135,8 @@ TS-1-minor are measured only by PM2b, and the GFN2 TS outcome is expected to fai
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; `acceptance_record_case.py` + unit tests; commit (code).
+- [ ] Index; confirmations (E1/E2) in `case.yaml`; `case check` 0; commit `case.yaml` alone.
+- [ ] `acceptance_record_case.py` + unit tests; commit (code).
 - [ ] UMA run (host check, slot, timeout); GFN2 run; summaries and comparisons.
 - [ ] Bundle + manifest check; record; Phase 3 body.
 - [ ] Candidates-only commit; record commit; updater once.
@@ -123,6 +150,8 @@ TS-1-minor are measured only by PM2b, and the GFN2 TS outcome is expected to fai
 
 ## Proof contract
 
+- [ ] The `case.yaml` confirmation diff (confirmation blocks only), `case check` exit 0, its commit sha,
+  and the E2 record (requirement 0).
 - [ ] Host checks, slot commands, timeouts arithmetic, walls and exit codes (requirement 1).
 - [ ] `git show --stat` of the candidates commit; manifest check; CSP result (requirement 2).
 - [ ] The record and the refusal tests (requirement 3).
