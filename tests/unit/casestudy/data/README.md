@@ -1,0 +1,12 @@
+# Synthetic case data
+
+Data-only cases for the `eta_rxncat.casestudy` tests. Every number here is invented to exercise
+the models, formulas, codes and selectors; none is a literature value. `formulas/` covers every
+formula and selector, `minimal/` is the smallest case. The plan files are copies of the
+`tests/fixtures/v0.8.0/t4_pruned.*` plans (the UMA one with a GFN2 single-point refinement added).
+
+### References
+
+- Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955-9964. DOI:
+  [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497). Used for: the one DOI the
+  synthetic cases cite.

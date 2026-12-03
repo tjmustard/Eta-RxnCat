@@ -1,0 +1,66 @@
+# The smallest synthetic case: one structure, one printed value, one ungated comparison.
+schema_version: 1
+case_id: synthetic-minimal
+family: nhc
+title: Smallest synthetic case
+citations:
+  - key: grimme2012
+    text: Grimme, S. Chem. Eur. J. 2012, 18, 9955-9964.
+    doi: 10.1002/chem.201200497
+licence:
+  article: synthetic
+  article_locator: none
+  si: none stated
+  verified_on: 2026-12-03
+  committed: [xyz/H2.xyz]
+structures:
+  - id: H2
+    file: xyz/H2.xyz
+    sha256: 0f23198a1289f9a494f866c802e25332bfdef7767dabdfbf4ff1a04f55110e1b
+    role: minimum
+    formula: H2
+    charge: 0
+    multiplicity: 1
+    si_locator: S1
+    smiles: "[H][H]"
+    index_order: si
+    si_energies: []
+literature:
+  - id: M1
+    quantity: ee
+    value: "94"
+    unit: percent
+    class: experimental
+    level: experiment
+    solvent: null
+    temperature_k: null
+    standard_state: n/a
+    conformers: null
+    source: {citation_key: grimme2012, locator: Table 1, quote: "94% ee"}
+    transcription: {method: text, sha256_a: "1313131313131313131313131313131313131313131313131313131313131313", sha256_b: "1313131313131313131313131313131313131313131313131313131313131313"}
+    confirmation: {status: unconfirmed}
+  - id: M2
+    quantity: dE_dagger
+    value: "-3.5"
+    unit: kcal_mol
+    class: reported
+    level: synthetic
+    solvent: null
+    temperature_k: null
+    standard_state: n/a
+    conformers: null
+    source: {citation_key: grimme2012, locator: p. 1, quote: "−3.5 kcal mol−1"}
+    transcription: {method: text, sha256_a: "1414141414141414141414141414141414141414141414141414141414141414", sha256_b: "1414141414141414141414141414141414141414141414141414141414141414"}
+    confirmation: {status: unconfirmed}
+comparisons:
+  - id: K1
+    literature_id: M2
+    plan: gfn2
+    selector:
+      kind: node_difference
+      level_id: gfn2
+      from_node_ids: [cyclobutene]
+      to_node_ids: [cyclopentadiene]
+plans:
+  - {id: gfn2, engine: gfn2, path: plans/gfn2.plan.json, role: harness}
+tutorial: tutorial.md
