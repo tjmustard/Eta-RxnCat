@@ -1,0 +1,1133 @@
+{
+  "version": "0.9.0",
+  "derived_by": "tests/e2e/acceptance_record_v090.py",
+  "citations": {
+    "reference_structures_window_barriers": "Liu, Paton, Kim, Liang, Houk, J. Am. Chem. Soc. 2013, 135, 15642, DOI 10.1021/ja408437u",
+    "tier5_cycle": "Cheong, Houk, J. Am. Chem. Soc. 2004, 126, 13912, DOI 10.1021/ja0464746",
+    "free_energies_quasi_rrho": "Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497",
+    "gfn2_xtb": "Bannwarth, Ehlert, Grimme, J. Chem. Theory Comput. 2019, 15, 1652, DOI 10.1021/acs.jctc.8b01176",
+    "uma": "Wood et al., Adv. Neural Inf. Process. Syst. 2025, 38, 143528, DOI 10.52202/085713-4310"
+  },
+  "tiers": {
+    "t1.gfn2": {
+      "status": "pass",
+      "rows_by_status": {
+        "pass": 6,
+        "fail": 0,
+        "reported": 0,
+        "not_computable": 0
+      },
+      "rows": {
+        "t1.conformers": {
+          "status": "pass",
+          "value": 5,
+          "unit": "count",
+          "kind": "physics",
+          "note": ""
+        },
+        "t1.lowest_has_no_imaginary_mode": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t1.weights_sum_to_one": {
+          "status": "pass",
+          "value": 0.0,
+          "unit": "dimensionless",
+          "kind": "physics",
+          "note": ""
+        },
+        "t1.boltzmann_g_not_above_lowest": {
+          "status": "pass",
+          "value": -0.00025821951943072463,
+          "unit": "hartree",
+          "kind": "physics",
+          "note": ""
+        },
+        "t1.kept_members_topology_intact": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t1.summary_written": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "wiring",
+          "note": ""
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "main",
+            "wall_time_s": 87.8
+          }
+        ],
+        "total_wall_s": 87.8,
+        "source": "tests/candidate_outputs/v0.9.0/t1.gfn2/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 1
+      },
+      "source": "tests/candidate_outputs/v0.9.0/t1.gfn2/assertions.json"
+    },
+    "t1.uma": {
+      "status": "pass",
+      "rows_by_status": {
+        "pass": 6,
+        "fail": 0,
+        "reported": 0,
+        "not_computable": 0
+      },
+      "rows": {
+        "t1.conformers": {
+          "status": "pass",
+          "value": 6,
+          "unit": "count",
+          "kind": "physics",
+          "note": ""
+        },
+        "t1.lowest_has_no_imaginary_mode": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t1.weights_sum_to_one": {
+          "status": "pass",
+          "value": 0.0,
+          "unit": "dimensionless",
+          "kind": "physics",
+          "note": ""
+        },
+        "t1.boltzmann_g_not_above_lowest": {
+          "status": "pass",
+          "value": -0.0003581300414907673,
+          "unit": "hartree",
+          "kind": "physics",
+          "note": ""
+        },
+        "t1.kept_members_topology_intact": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t1.summary_written": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "wiring",
+          "note": ""
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "main",
+            "wall_time_s": 70.4
+          }
+        ],
+        "total_wall_s": 70.4,
+        "source": "tests/candidate_outputs/v0.9.0/t1.uma/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 1
+      },
+      "source": "tests/candidate_outputs/v0.9.0/t1.uma/assertions.json"
+    },
+    "t2.gfn2": {
+      "status": "pass",
+      "rows_by_status": {
+        "pass": 4,
+        "fail": 0,
+        "reported": 3,
+        "not_computable": 0
+      },
+      "rows": {
+        "t2.dG_r_gas_present": {
+          "status": "pass",
+          "value": -52.357854959374535,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": ""
+        },
+        "t2.dG_r_gas_window": {
+          "status": "reported",
+          "value": -52.357854959374535,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": "outside the bound; gated on uma only (ADR-0047)"
+        },
+        "t2.dG_r_solvated_reported": {
+          "status": "reported",
+          "value": -49.82253007539249,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": "report-only, never gated"
+        },
+        "t2.second_run_gas_tasks_cached": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t2.second_run_sp_tasks_computed": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t2.second_run_gas_cache_hits_reported": {
+          "status": "reported",
+          "value": {
+            "A:1:0:gfn2:cyclopentadiene:t1:0:conformer_search": 1,
+            "A:1:0:gfn2:cyclopentadiene:t1:0:frequency": 1,
+            "A:1:0:gfn2:cyclopentadiene:t1:0:geometry_opt": 3,
+            "A:1:0:gfn2:cyclopropene:t1:0:conformer_search": 1,
+            "A:1:0:gfn2:cyclopropene:t1:0:frequency": 1,
+            "A:1:0:gfn2:cyclopropene:t1:0:geometry_opt": 1,
+            "A:2:0:gfn2:P1a_n:t1:0:conformer_search": 1,
+            "A:2:0:gfn2:P1a_n:t1:0:frequency": 1,
+            "A:2:0:gfn2:P1a_n:t1:0:geometry_opt": 3
+          },
+          "unit": "count",
+          "kind": "physics",
+          "note": "report-only, never gated"
+        },
+        "t2.summary_written": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "wiring",
+          "note": ""
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "gas",
+            "wall_time_s": 6.3
+          },
+          {
+            "label": "main",
+            "wall_time_s": 0.5
+          }
+        ],
+        "total_wall_s": 6.8,
+        "source": "tests/candidate_outputs/v0.9.0/t2.gfn2/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 2
+      },
+      "source": "tests/candidate_outputs/v0.9.0/t2.gfn2/assertions.json"
+    },
+    "t2.uma": {
+      "status": "pass",
+      "rows_by_status": {
+        "pass": 5,
+        "fail": 0,
+        "reported": 2,
+        "not_computable": 0
+      },
+      "rows": {
+        "t2.dG_r_gas_present": {
+          "status": "pass",
+          "value": -32.005597761596036,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": ""
+        },
+        "t2.dG_r_gas_window": {
+          "status": "pass",
+          "value": -32.005597761596036,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": ""
+        },
+        "t2.dG_r_solvated_reported": {
+          "status": "reported",
+          "value": -50.15864738317155,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": "report-only, never gated"
+        },
+        "t2.second_run_gas_tasks_cached": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t2.second_run_sp_tasks_computed": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t2.second_run_gas_cache_hits_reported": {
+          "status": "reported",
+          "value": {
+            "A:1:0:uma:cyclopentadiene:t1:0:conformer_search": 1,
+            "A:1:0:uma:cyclopentadiene:t1:0:frequency": 1,
+            "A:1:0:uma:cyclopentadiene:t1:0:geometry_opt": 3,
+            "A:1:0:uma:cyclopropene:t1:0:conformer_search": 1,
+            "A:1:0:uma:cyclopropene:t1:0:frequency": 1,
+            "A:1:0:uma:cyclopropene:t1:0:geometry_opt": 1,
+            "A:2:0:uma:P1a_n:t1:0:conformer_search": 1,
+            "A:2:0:uma:P1a_n:t1:0:frequency": 1,
+            "A:2:0:uma:P1a_n:t1:0:geometry_opt": 3
+          },
+          "unit": "count",
+          "kind": "physics",
+          "note": "report-only, never gated"
+        },
+        "t2.summary_written": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "wiring",
+          "note": ""
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "gas",
+            "wall_time_s": 31.7
+          },
+          {
+            "label": "main",
+            "wall_time_s": 2.8
+          }
+        ],
+        "total_wall_s": 34.5,
+        "source": "tests/candidate_outputs/v0.9.0/t2.uma/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 2
+      },
+      "source": "tests/candidate_outputs/v0.9.0/t2.uma/assertions.json"
+    },
+    "t3.gfn2": {
+      "status": "pass",
+      "rows_by_status": {
+        "pass": 3,
+        "fail": 0,
+        "reported": 2,
+        "not_computable": 0
+      },
+      "rows": {
+        "t3.ts_gates_pass": {
+          "status": "pass",
+          "value": {
+            "TS1a_n": "computed",
+            "TS1b_n": "computed"
+          },
+          "unit": "status",
+          "kind": "physics",
+          "note": ""
+        },
+        "t3.TS1a_n_dG_dagger_window": {
+          "status": "reported",
+          "value": 12.935008635744673,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": "within the bound; gated on uma only (ADR-0047)"
+        },
+        "t3.TS1b_n_dG_dagger_window": {
+          "status": "reported",
+          "value": 18.444842845435932,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": "outside the bound; gated on uma only (ADR-0047)"
+        },
+        "t3.ts_topology_records_allowed_forming": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t3.summary_written": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "wiring",
+          "note": ""
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "main",
+            "wall_time_s": 181.6
+          }
+        ],
+        "total_wall_s": 181.6,
+        "source": "tests/candidate_outputs/v0.9.0/t3.gfn2/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 1
+      },
+      "source": "tests/candidate_outputs/v0.9.0/t3.gfn2/assertions.json"
+    },
+    "t3.uma": {
+      "status": "pass",
+      "rows_by_status": {
+        "pass": 5,
+        "fail": 0,
+        "reported": 0,
+        "not_computable": 0
+      },
+      "rows": {
+        "t3.ts_gates_pass": {
+          "status": "pass",
+          "value": {
+            "TS1a_n": "computed",
+            "TS1b_n": "computed"
+          },
+          "unit": "status",
+          "kind": "physics",
+          "note": ""
+        },
+        "t3.TS1a_n_dG_dagger_window": {
+          "status": "pass",
+          "value": 19.58211063182229,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": ""
+        },
+        "t3.TS1b_n_dG_dagger_window": {
+          "status": "pass",
+          "value": 29.09443567069264,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": ""
+        },
+        "t3.ts_topology_records_allowed_forming": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t3.summary_written": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "wiring",
+          "note": ""
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "main",
+            "wall_time_s": 227.1
+          }
+        ],
+        "total_wall_s": 227.1,
+        "source": "tests/candidate_outputs/v0.9.0/t3.uma/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 1
+      },
+      "source": "tests/candidate_outputs/v0.9.0/t3.uma/assertions.json"
+    },
+    "t4.gfn2": {
+      "status": "pass",
+      "rows_by_status": {
+        "pass": 4,
+        "fail": 0,
+        "reported": 3,
+        "not_computable": 0
+      },
+      "rows": {
+        "t4.ts_gates_pass": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t4.major_is_endo": {
+          "status": "reported",
+          "value": "endo",
+          "unit": "pathway",
+          "kind": "physics",
+          "note": "within the bound; gated on uma only (ADR-0047)"
+        },
+        "t4.ddG_dagger_above_half": {
+          "status": "reported",
+          "value": 3.9772900733099665,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": "within the bound; gated on uma only (ADR-0047)"
+        },
+        "t4.pruning_consistent": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t4.pruning_fired_reported": {
+          "status": "reported",
+          "value": {
+            "endo_exo_ddG": [
+              "downstream_exo_minor"
+            ]
+          },
+          "unit": "count",
+          "kind": "physics",
+          "note": "report-only, never gated"
+        },
+        "t4.ts_topology_records_allowed_forming": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t4.summary_written": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "wiring",
+          "note": ""
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "unmapped",
+            "wall_time_s": 176.9
+          },
+          {
+            "label": "pruned",
+            "wall_time_s": 184.3
+          }
+        ],
+        "total_wall_s": 361.2,
+        "source": "tests/candidate_outputs/v0.9.0/t4.gfn2/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 2
+      },
+      "source": "tests/candidate_outputs/v0.9.0/t4.gfn2/assertions.json"
+    },
+    "t4.uma": {
+      "status": "pass",
+      "rows_by_status": {
+        "pass": 6,
+        "fail": 0,
+        "reported": 1,
+        "not_computable": 0
+      },
+      "rows": {
+        "t4.ts_gates_pass": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t4.major_is_endo": {
+          "status": "pass",
+          "value": "endo",
+          "unit": "pathway",
+          "kind": "physics",
+          "note": ""
+        },
+        "t4.ddG_dagger_above_half": {
+          "status": "pass",
+          "value": 4.6019723368199426,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": ""
+        },
+        "t4.pruning_consistent": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t4.pruning_fired_reported": {
+          "status": "reported",
+          "value": {},
+          "unit": "count",
+          "kind": "physics",
+          "note": "report-only, never gated"
+        },
+        "t4.ts_topology_records_allowed_forming": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t4.summary_written": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "wiring",
+          "note": ""
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "unmapped",
+            "wall_time_s": 139.1
+          },
+          {
+            "label": "pruned",
+            "wall_time_s": 162.8
+          }
+        ],
+        "total_wall_s": 301.9,
+        "source": "tests/candidate_outputs/v0.9.0/t4.uma/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 2
+      },
+      "source": "tests/candidate_outputs/v0.9.0/t4.uma/assertions.json"
+    },
+    "t5.gfn2": {
+      "status": "pass",
+      "rows_by_status": {
+        "pass": 1,
+        "fail": 0,
+        "reported": 6,
+        "not_computable": 9
+      },
+      "rows": {
+        "t5.dma_O13_ts_gate": {
+          "status": "reported",
+          "value": "failed",
+          "unit": "status",
+          "kind": "physics",
+          "note": "outside the bound; gated on uma only (ADR-0047)"
+        },
+        "t5.dma_N14p_ts_gate": {
+          "status": "reported",
+          "value": "failed",
+          "unit": "status",
+          "kind": "physics",
+          "note": "outside the bound; gated on uma only (ADR-0047)"
+        },
+        "t5.dma_gap_negative": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": "no_energy:TS_dma_N@gfn2; gated on uma only (ADR-0047)"
+        },
+        "t5.spectator_rings_intact": {
+          "status": "reported",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": "within the bound; gated on uma only (ADR-0047)"
+        },
+        "t5.dma_gap_literature": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": "no_energy:TS_dma_N@gfn2"
+        },
+        "t5.proline_gap_reported": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": "no_energy:TS_proline_N@gfn2"
+        },
+        "t5.proline_span_reported": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": "no_energy:TS_proline_O@gfn2"
+        },
+        "t5.proline_O_outcome_reported": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)",
+          "unit": "status",
+          "kind": "physics",
+          "note": "report-only, never gated"
+        },
+        "t5.proline_N_outcome_reported": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:ts_search_failed:max_steps)",
+          "unit": "status",
+          "kind": "physics",
+          "note": "report-only, never gated"
+        },
+        "t5.N14_outcome_reported": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:gate_failed:forming_overlap)",
+          "unit": "status",
+          "kind": "physics",
+          "note": "report-only, never gated"
+        },
+        "t5.wiring_tdi_is_enamine": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "node_id",
+          "kind": "wiring",
+          "note": "not computable: no O-attack TS converged"
+        },
+        "t5.wiring_tdts_is_O_Anti_10": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "node_id,template_id",
+          "kind": "wiring",
+          "note": "not computable: no O-attack TS converged"
+        },
+        "t5.wiring_tof_span_positive": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "per_s",
+          "kind": "wiring",
+          "note": "not computable: no O-attack TS converged"
+        },
+        "t5.wiring_tof_sos_positive": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "per_s",
+          "kind": "wiring",
+          "note": "not computable: no O-attack TS converged"
+        },
+        "t5.wiring_dG_rxn_finite": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "kcal_mol",
+          "kind": "wiring",
+          "note": "not computable: no O-attack TS converged"
+        },
+        "t5.summary_written": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "wiring",
+          "note": ""
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "TS_proline_O",
+            "wall_time_s": 135.1
+          },
+          {
+            "label": "TS_proline_N",
+            "wall_time_s": 127.2
+          },
+          {
+            "label": "TS_dma_O",
+            "wall_time_s": 108.5
+          },
+          {
+            "label": "TS_dma_N",
+            "wall_time_s": 86.0
+          },
+          {
+            "label": "TS_dma_N14",
+            "wall_time_s": 43.5
+          }
+        ],
+        "total_wall_s": 500.3,
+        "source": "tests/candidate_outputs/v0.9.0/t5.gfn2/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 5
+      },
+      "source": "tests/candidate_outputs/v0.9.0/t5.gfn2/assertions.json"
+    },
+    "t5.uma": {
+      "status": "pass",
+      "rows_by_status": {
+        "pass": 5,
+        "fail": 0,
+        "reported": 4,
+        "not_computable": 7
+      },
+      "rows": {
+        "t5.dma_O13_ts_gate": {
+          "status": "pass",
+          "value": "computed",
+          "unit": "status",
+          "kind": "physics",
+          "note": ""
+        },
+        "t5.dma_N14p_ts_gate": {
+          "status": "pass",
+          "value": "computed",
+          "unit": "status",
+          "kind": "physics",
+          "note": ""
+        },
+        "t5.dma_gap_negative": {
+          "status": "pass",
+          "value": -6.852703508742987,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": ""
+        },
+        "t5.spectator_rings_intact": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "physics",
+          "note": ""
+        },
+        "t5.dma_gap_literature": {
+          "status": "reported",
+          "value": -6.852703508742987,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": "report-only, never gated"
+        },
+        "t5.proline_gap_reported": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": "no_energy:TS_proline_O@uma"
+        },
+        "t5.proline_span_reported": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "kcal_mol",
+          "kind": "physics",
+          "note": "no_energy:TS_proline_O@uma"
+        },
+        "t5.proline_O_outcome_reported": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)",
+          "unit": "status",
+          "kind": "physics",
+          "note": "report-only, never gated"
+        },
+        "t5.proline_N_outcome_reported": {
+          "status": "reported",
+          "value": "computed@N_Anti_12",
+          "unit": "status",
+          "kind": "physics",
+          "note": "report-only, never gated"
+        },
+        "t5.N14_outcome_reported": {
+          "status": "reported",
+          "value": "computed@N_14",
+          "unit": "status",
+          "kind": "physics",
+          "note": "report-only, never gated"
+        },
+        "t5.wiring_tdi_is_enamine": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "node_id",
+          "kind": "wiring",
+          "note": "not computable: no O-attack TS converged"
+        },
+        "t5.wiring_tdts_is_O_Anti_10": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "node_id,template_id",
+          "kind": "wiring",
+          "note": "not computable: no O-attack TS converged"
+        },
+        "t5.wiring_tof_span_positive": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "per_s",
+          "kind": "wiring",
+          "note": "not computable: no O-attack TS converged"
+        },
+        "t5.wiring_tof_sos_positive": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "per_s",
+          "kind": "wiring",
+          "note": "not computable: no O-attack TS converged"
+        },
+        "t5.wiring_dG_rxn_finite": {
+          "status": "not_computable",
+          "value": null,
+          "unit": "kcal_mol",
+          "kind": "wiring",
+          "note": "not computable: no O-attack TS converged"
+        },
+        "t5.summary_written": {
+          "status": "pass",
+          "value": true,
+          "unit": "bool",
+          "kind": "wiring",
+          "note": ""
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "TS_proline_O",
+            "wall_time_s": 249.8
+          },
+          {
+            "label": "TS_proline_N",
+            "wall_time_s": 1115.1
+          },
+          {
+            "label": "TS_dma_O",
+            "wall_time_s": 1905.1
+          },
+          {
+            "label": "TS_dma_N",
+            "wall_time_s": 111.8
+          },
+          {
+            "label": "TS_dma_N14",
+            "wall_time_s": 102.7
+          }
+        ],
+        "total_wall_s": 3484.5,
+        "source": "tests/candidate_outputs/v0.9.0/t5.uma/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 5
+      },
+      "source": "tests/candidate_outputs/v0.9.0/t5.uma/assertions.json"
+    }
+  },
+  "totals": {
+    "rows": {
+      "pass": 45,
+      "fail": 0,
+      "reported": 21,
+      "not_computable": 16
+    },
+    "tier_engine_runs": 10,
+    "total_wall_s": 5256.1
+  },
+  "stalls": {
+    "stall_count": 0,
+    "by_code": {
+      "pre_relax_failed:PreRelaxTimeout": 0,
+      "graft_pre_relax_timeout": 0,
+      "pre_relax_failed:OptimizerStallError": 0,
+      "graft_pre_relax_stall": 0,
+      "optimizer_worker_died": 0,
+      "optimizer_stall": 0
+    },
+    "by_run": {},
+    "n_runs_counted": 22,
+    "stall_codes": [
+      "pre_relax_failed:PreRelaxTimeout",
+      "graft_pre_relax_timeout",
+      "pre_relax_failed:OptimizerStallError",
+      "graft_pre_relax_stall",
+      "optimizer_worker_died",
+      "optimizer_stall"
+    ],
+    "sources": [
+      "tests/candidate_outputs/v0.9.0/t1.gfn2/main/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t1.uma/main/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t2.gfn2/gas/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t2.gfn2/main/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t2.uma/gas/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t2.uma/main/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t3.gfn2/main/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t3.uma/main/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t4.gfn2/pruned/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t4.gfn2/unmapped/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t4.uma/pruned/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t4.uma/unmapped/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t5.gfn2/TS_dma_N/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t5.gfn2/TS_dma_N14/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t5.gfn2/TS_dma_O/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t5.gfn2/TS_proline_N/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t5.gfn2/TS_proline_O/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t5.uma/TS_dma_N/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t5.uma/TS_dma_N14/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t5.uma/TS_dma_O/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t5.uma/TS_proline_N/scheduler_run.json",
+      "tests/candidate_outputs/v0.9.0/t5.uma/TS_proline_O/scheduler_run.json"
+    ]
+  },
+  "bundle": {
+    "path": "tests/candidate_outputs/v0.9.0/review/",
+    "root_manifest_sha256": "540fb70f374d69124514e455c752f5d2293e4f1f5f2aa46ea8c6769f79a3b595",
+    "files_listed": 177,
+    "sub_bundles": 22,
+    "total_bytes": 63573666,
+    "source": "tests/candidate_outputs/v0.9.0/review/MANIFEST.sha256"
+  },
+  "inputs": {
+    "tests/candidate_outputs/v0.9.0/review/MANIFEST.sha256": "540fb70f374d69124514e455c752f5d2293e4f1f5f2aa46ea8c6769f79a3b595",
+    "tests/candidate_outputs/v0.9.0/t1.gfn2/assertions.json": "708e294473af2d426d87032ac2a086c55293042cbdc33cd7a27092b3a39d9009",
+    "tests/candidate_outputs/v0.9.0/t1.gfn2/runs/main/scheduler_run.json": "827b79fa2346bbdd81f0aa53912f248ac520a43d106bd7c94e9297cd91907552",
+    "tests/candidate_outputs/v0.9.0/t1.gfn2/summary/summary.json": "b7e21b126ac92b6111e1b211e977aee1bbd5c3cc1d9b0ba1ed745987ad579373",
+    "tests/candidate_outputs/v0.9.0/t1.gfn2/walls.json": "f5cd9b672ef8f6494f9487a38286ce6aaf50a4ea3a15c370af0b705769f1a19c",
+    "tests/candidate_outputs/v0.9.0/t1.uma/assertions.json": "a269002da107defab081eb1430a1eb9d2513984ce65d888cbb1afd766f6d7c5a",
+    "tests/candidate_outputs/v0.9.0/t1.uma/runs/main/scheduler_run.json": "3f8e8250742debd0b1aa7e265f542a3d505ec24600ef276c1bcfae471fc9c305",
+    "tests/candidate_outputs/v0.9.0/t1.uma/summary/summary.json": "66361efd78db9ae17d539f892989ccab4c3349a0ecc0670c8a1af60daa599af1",
+    "tests/candidate_outputs/v0.9.0/t1.uma/walls.json": "77e43861f0677843959d202d21bc504cf6896c8892b649a6eb8f7e8607054a35",
+    "tests/candidate_outputs/v0.9.0/t2.gfn2/assertions.json": "ea680ce08f374779e596352e626ad4bdc0af9a3724a063ecc9777f93ea0f2177",
+    "tests/candidate_outputs/v0.9.0/t2.gfn2/runs/gas/scheduler_run.json": "66d1c61881441fe991244a9ea3ac8bf3e0b58fc7646227dc8a140666b8756274",
+    "tests/candidate_outputs/v0.9.0/t2.gfn2/runs/main/scheduler_run.json": "2d034645d9463d122ce533404c71af196cc79b90c14cfdb657179881ccdb5911",
+    "tests/candidate_outputs/v0.9.0/t2.gfn2/summary/summary.json": "3f43d6815c9695be726dd12947c60f0ea5379d5733aa9291a2ca05c5c58ee7c7",
+    "tests/candidate_outputs/v0.9.0/t2.gfn2/walls.json": "ebc001227b106ebe53e1ea687cd92fbe54c29e618ad409ca4a51945ce41cb185",
+    "tests/candidate_outputs/v0.9.0/t2.uma/assertions.json": "07aee6f0d94b149f0fdbadb6fc96805dc8c7c00350dac8bf11147c21b93d8bd7",
+    "tests/candidate_outputs/v0.9.0/t2.uma/runs/gas/scheduler_run.json": "daec10bf659cce023b8239e61d42b8b46fe9391dec5fdf90078da3908bff8d4b",
+    "tests/candidate_outputs/v0.9.0/t2.uma/runs/main/scheduler_run.json": "44710f177b93ac88fac4c63f5916089838964c6d338bb3bf698a2040f29987bb",
+    "tests/candidate_outputs/v0.9.0/t2.uma/summary/summary.json": "3008bfbbd14713738a5484fc30bab9ea9aee8236507866b7d25d520952666505",
+    "tests/candidate_outputs/v0.9.0/t2.uma/walls.json": "96de2841e128450848417a212d72d619fd5e89b81142cc37a74bee99def1745f",
+    "tests/candidate_outputs/v0.9.0/t3.gfn2/assertions.json": "5571a0f4d08eb04b01ea1df1202138d348e5fee41fdaacd98ae5cc1cabc71f43",
+    "tests/candidate_outputs/v0.9.0/t3.gfn2/runs/main/scheduler_run.json": "4838beef9473af03f1f99a19a4d84cd1e1b5ad1af8f03d0428a3261b22e1be59",
+    "tests/candidate_outputs/v0.9.0/t3.gfn2/summary/summary.json": "e4c4f505fef8c827c0cf227ffeaf4173c8aeb901b69f47772feec234cf5af0f1",
+    "tests/candidate_outputs/v0.9.0/t3.gfn2/walls.json": "4e698ff3d900ef5f5be914a8922a24c43d4668ec1d1d527f08f698432b168eec",
+    "tests/candidate_outputs/v0.9.0/t3.uma/assertions.json": "4674b79828f7bf82da1097c21442b2c1f9a21446a4193cb5b446d7dac681f455",
+    "tests/candidate_outputs/v0.9.0/t3.uma/runs/main/scheduler_run.json": "001aec87fdbe588c2a220920d15b6927762b21602254e5fcff74a2d62e8c68ba",
+    "tests/candidate_outputs/v0.9.0/t3.uma/summary/summary.json": "c2159feac302c3810d33fdeba43f5b63d46642ea8f8c366b6daeb6b07c8bdf9a",
+    "tests/candidate_outputs/v0.9.0/t3.uma/walls.json": "473ae89960ab9100a90203f8c1c9ed1d8d42c97bed9d0366ff13eba7b869df7d",
+    "tests/candidate_outputs/v0.9.0/t4.gfn2/assertions.json": "dedcfee6688d388fd0f5e6687f80d7e567e46f13578f3973f77b7f275ec1be0b",
+    "tests/candidate_outputs/v0.9.0/t4.gfn2/runs/pruned/scheduler_run.json": "9e563ae2bf833932520a1c0013ce19dda7a47f0535f19226a8ab937d30fd6ddd",
+    "tests/candidate_outputs/v0.9.0/t4.gfn2/runs/unmapped/scheduler_run.json": "bb9621ec3644801123ede8c80d1b0ae736e3e6744fe3a54bf108341eedab7eac",
+    "tests/candidate_outputs/v0.9.0/t4.gfn2/summary/summary.json": "acc5323c701ab58c5baeec73ec98402621f9d802046f91f0f0f1f513a6161346",
+    "tests/candidate_outputs/v0.9.0/t4.gfn2/walls.json": "5c68cd95743a139a592ebecf22062846c0f4680a2830f9278ac5c3adb3bec685",
+    "tests/candidate_outputs/v0.9.0/t4.uma/assertions.json": "4259b075e29ee4aa2383072e21525c2042c5a58ea904803feb5012c368a6e842",
+    "tests/candidate_outputs/v0.9.0/t4.uma/runs/pruned/scheduler_run.json": "14f484d2328914aa0353019db5c2bbe7901625a7681dd31b2926929bae3608a5",
+    "tests/candidate_outputs/v0.9.0/t4.uma/runs/unmapped/scheduler_run.json": "5e365594f2eff308a9eb368d1f4eca94d08da732b1fdf72a20a23e2bbf95a1a4",
+    "tests/candidate_outputs/v0.9.0/t4.uma/summary/summary.json": "8de5433f27f1cfa68183b10ad072971b6d34ae78721ba3edf283c610e6e14cc9",
+    "tests/candidate_outputs/v0.9.0/t4.uma/walls.json": "8416f9fbd90c84f86b620e6a989b0e46701a3f32b32becc80ef4730ef5e66bd4",
+    "tests/candidate_outputs/v0.9.0/t5.gfn2/assertions.json": "f490ab3da9874d292e5baf20782806d69e0b51897a1539e9bd5c55e8a88437bf",
+    "tests/candidate_outputs/v0.9.0/t5.gfn2/runs/TS_dma_N/scheduler_run.json": "f393fe345ef829c10ad74477f75c877098c68cc99a3d09a546c226faedc6322b",
+    "tests/candidate_outputs/v0.9.0/t5.gfn2/runs/TS_dma_N14/scheduler_run.json": "a055825e2c60cce7e3c29c260763dece3aef3a48b76b2fc91361758b88410c0c",
+    "tests/candidate_outputs/v0.9.0/t5.gfn2/runs/TS_dma_O/scheduler_run.json": "e982eff0d4e16838548e639b9564583b1c8575fd9f888755c8a1aba0f7fef179",
+    "tests/candidate_outputs/v0.9.0/t5.gfn2/runs/TS_proline_N/scheduler_run.json": "0c1e440b3719b1f5c9fd0f3d680b2b76b466419327a75c7b2894622d63bd217f",
+    "tests/candidate_outputs/v0.9.0/t5.gfn2/runs/TS_proline_O/scheduler_run.json": "e3540f62ed47cbfbd80f7b3ac88e556a0e335ff6bd09bc39e75c63895c1170f3",
+    "tests/candidate_outputs/v0.9.0/t5.gfn2/summary/summary.json": "c85602012b45d4b4610a98debe877f2b31c78fae928b7381fb74261b82ed7776",
+    "tests/candidate_outputs/v0.9.0/t5.gfn2/walls.json": "d223b4169a086ee324173e73c78bcfbbfcd989b2b8799a50f608fb5727ea6735",
+    "tests/candidate_outputs/v0.9.0/t5.uma/assertions.json": "06f0ccc50e66f57f16a9e62933b5137d87c20ef2c3c8334e412825567abc73ad",
+    "tests/candidate_outputs/v0.9.0/t5.uma/runs/TS_dma_N/scheduler_run.json": "2f807bc83a373ea89c4696e2e6e13fac4319c13ed943c39fa8ec3fa025553cfd",
+    "tests/candidate_outputs/v0.9.0/t5.uma/runs/TS_dma_N14/scheduler_run.json": "cfe0e0f5c7748a1974ad59daf90280e0fc537e5e4b64b7f2804a53b15126bfee",
+    "tests/candidate_outputs/v0.9.0/t5.uma/runs/TS_dma_O/scheduler_run.json": "bc5274c6b27017e6fbe657f4a110dc37b62639adece906c5cc10bc1f19dacba7",
+    "tests/candidate_outputs/v0.9.0/t5.uma/runs/TS_proline_N/scheduler_run.json": "d3b3e3c60f225d41bee1dbaf5ea70f3fb357b307b8c9206ac2503ab6cfc20179",
+    "tests/candidate_outputs/v0.9.0/t5.uma/runs/TS_proline_O/scheduler_run.json": "1448c644e25a629d6b3c58dd788747a7d5bc5c84928623533d8133d3493eca39",
+    "tests/candidate_outputs/v0.9.0/t5.uma/summary/summary.json": "ec01f9471e041263e18a94ed11203b7b73a84ddf49d079b590debff506a349b8",
+    "tests/candidate_outputs/v0.9.0/t5.uma/walls.json": "f80410a50a58076e4b8aaa3f5d20dc4163969523b91d036322be326c5d39fd97"
+  }
+}

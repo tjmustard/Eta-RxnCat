@@ -1,0 +1,58 @@
+Slice 06 execute report (OPR.0.9.0.6), builder seat. Facts below are from the files named; paths use <home>.
+
+Requirement 1, ten tier x engine runs, skips = 0
+- Every heavy command ran through the host queue (`hacf-host.py job run ... --ram-mb 4096` GFN2,
+  10240 UMA), the host check first inside the slot, not looped on; exit 75 was never a verdict.
+- Tiers 1-4, both engines (earlier driver): job-exits-tiers1-4.txt (all job_exit 0).
+- Tier 5 rerun on the slice 12 code (e48d5dc; src byte-identical at 6af8322, 9900f94): UMA then GFN2,
+  5 nodes each, then both assembles: job-exits-tier5-rerun.txt (10 node jobs exit 0; both assembles
+  rc 0). Walls per command are in the record (E2E_FIVE_TIER.md table). No cap kill, no timeout, no
+  stall (stall_count 0 over 22 run records).
+- Row totals from the record: 82 rows, 45 pass, 0 fail, 21 reported, 16 not_computable.
+
+Requirement 2, candidates alone
+- Commit 77e6d51 touches only tests/candidate_outputs/v0.9.0/ (346 files; `git show --name-only`
+  has no path outside it). environment.json (T1-T4) is not committed: it holds host paths. The
+  directory was never read after the commit.
+
+Requirements 3-4, bundle, render check, record
+- Bundle: 22 sub-bundles built by tests/e2e/review_v090.py from the run records and stores (no
+  engine): review-report.json.txt. Gates: csp_gate on 23 pages, network and sink gates (v0.8.0
+  wrappers), manifests, sizes (limit 25,000,000 per sub-bundle; largest 10.5 MB), data gate, the
+  dispositions gate and the publish scrub; 177 files in the root manifest.
+- M12-equivalent smoke (v0.8.0 slice 16 driver, two driver assumptions fixed): run 1 failed 16
+  checks per browser (identical in Chrome 158 and Firefox 159), triaged as driver assumptions:
+  (1) frequency options compared in order, but the page lists used rows first (usedFirst in
+  eta-view.js); (2) the player has no canvas while the first trajectory option is a failed TS search
+  with no frames. Measured on one bundle each (m12_triage.py.txt): equal as a multiset, 1 canvas on
+  mount and 2 after choosing a framed trajectory. Run 2: 1037 passed, 0 failed in each browser.
+  Files: m12-run1-*-checks.txt, m12-*-checks.txt, m12_driver_v090.py.txt.
+- Record: docs/prd/v0.9.0/ACCEPTANCE_RESULT.json by tests/e2e/acceptance_record_v090.py (commit
+  612ae14, 11 unit tests: a failed row, unknown status, missing wall, wrong engine, a differing
+  bundle file, a run without a sub-bundle and a wrong-version verdict are each refused). The record
+  has no verdict block: the verdict (suite counts, E2E skips) is slice 07's.
+
+Requirement 5: E2E_FIVE_TIER.md cites Grimme 2012, Liu 2013, Paton 2011 and Cheong and Houk 2004
+(DOIs as in the README); test_references is part of the full suite below.
+
+Requirement 6: PHASE3-BODY.md, derived from the record and these proof files before the records
+commit. Item 7 structures: excluded-samples.xyz.txt (9 frames) and excluded-samples.json.txt (16
+samples); item 8: windows.json.txt (recomputed with forming_window_for; the scheduler record does not
+carry the window).
+
+Requirement 7 (R35): fix commit b32223a; both T5 assembles reran after it; the final reruns on the
+slice 12 code assembled to 16 rows each with 0 fail (UMA: dma_gap_negative pass -6.85; GFN2:
+not_computable).
+
+Checks at the final state (HEAD 6817e82): `ruff check .` exit 0; `ruff format --check .
+--extend-exclude spec/archive --extend-exclude spec/process` 1153 files already formatted;
+`uv run --no-sync mypy` no issues in 104 source files; `python3 tools/publish_scrub.py` 0 violations
+(3161 tracked files); full default suite, extras fork (numpy 2.4.6), through the host queue:
+4297 passed, 1 skipped, 248 deselected in 673.66 s, exit 0 (suite-extras.log.txt). The no-extras fork
+(numpy 2.5.5, a scratch venv built with `UV_PROJECT_ENVIRONMENT=<tmp> uv sync --frozen`, removed
+afterwards), same command through the host queue: 4294 passed, 4 skipped, 248 deselected in 494.61 s,
+exit 0 (suite-noextras.log.txt). The extras run was at HEAD 6817e82 before the docs and record were added; the no-extras run was
+with them in the tree (uncommitted).
+
+Not covered: DFT (not run, per the slice); the verdict (slice 07); Tiers 1-4 were not rerun after
+slice 12 (its pinned face and sampler calls made 0 differences on 2035 calls).

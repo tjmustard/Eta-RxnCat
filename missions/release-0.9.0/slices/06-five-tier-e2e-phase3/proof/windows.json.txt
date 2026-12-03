@@ -1,0 +1,466 @@
+[
+ {
+  "run": "t3.gfn2__main",
+  "node": "TS1a_n",
+  "template": "TS1a_n",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     1,
+     2
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   },
+   {
+    "atoms": [
+     3,
+     5
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   }
+  ]
+ },
+ {
+  "run": "t3.gfn2__main",
+  "node": "TS1b_n",
+  "template": "TS1b_n",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     1,
+     2
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   },
+   {
+    "atoms": [
+     3,
+     5
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   }
+  ]
+ },
+ {
+  "run": "t3.uma__main",
+  "node": "TS1a_n",
+  "template": "TS1a_n",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     1,
+     2
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   },
+   {
+    "atoms": [
+     3,
+     5
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   }
+  ]
+ },
+ {
+  "run": "t3.uma__main",
+  "node": "TS1b_n",
+  "template": "TS1b_n",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     1,
+     2
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   },
+   {
+    "atoms": [
+     3,
+     5
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   }
+  ]
+ },
+ {
+  "run": "t4.gfn2__pruned",
+  "node": "TS1b_n",
+  "template": "TS1b_n",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     1,
+     2
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   },
+   {
+    "atoms": [
+     3,
+     5
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   }
+  ]
+ },
+ {
+  "run": "t4.gfn2__pruned",
+  "node": "TS1b_x",
+  "template": "TS1b_x",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     1,
+     2
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   },
+   {
+    "atoms": [
+     3,
+     5
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   }
+  ]
+ },
+ {
+  "run": "t4.gfn2__unmapped",
+  "node": "TS1a_n",
+  "template": "TS1a_n",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     1,
+     2
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   },
+   {
+    "atoms": [
+     3,
+     5
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   }
+  ]
+ },
+ {
+  "run": "t4.gfn2__unmapped",
+  "node": "TS1a_x",
+  "template": "TS1a_x",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     1,
+     2
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   },
+   {
+    "atoms": [
+     3,
+     5
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   }
+  ]
+ },
+ {
+  "run": "t4.uma__pruned",
+  "node": "TS1b_n",
+  "template": "TS1b_n",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     1,
+     2
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   },
+   {
+    "atoms": [
+     3,
+     5
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   }
+  ]
+ },
+ {
+  "run": "t4.uma__pruned",
+  "node": "TS1b_x",
+  "template": "TS1b_x",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     1,
+     2
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   },
+   {
+    "atoms": [
+     3,
+     5
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   }
+  ]
+ },
+ {
+  "run": "t4.uma__unmapped",
+  "node": "TS1a_n",
+  "template": "TS1a_n",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     1,
+     2
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   },
+   {
+    "atoms": [
+     3,
+     5
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   }
+  ]
+ },
+ {
+  "run": "t4.uma__unmapped",
+  "node": "TS1a_x",
+  "template": "TS1a_x",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     1,
+     2
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   },
+   {
+    "atoms": [
+     3,
+     5
+    ],
+    "elements": "C-C",
+    "window_angstrom": [
+     1.9,
+     2.9
+    ],
+    "source": "default"
+   }
+  ]
+ },
+ {
+  "run": "t5.uma__TS_dma_N",
+  "node": "TS_dma_N",
+  "template": "N_14_prime",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     2,
+     4
+    ],
+    "elements": "C-N",
+    "window_angstrom": [
+     1.55,
+     2.55
+    ],
+    "source": "element_pair"
+   }
+  ]
+ },
+ {
+  "run": "t5.uma__TS_dma_N14",
+  "node": "TS_dma_N14",
+  "template": "N_14",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     2,
+     4
+    ],
+    "elements": "C-N",
+    "window_angstrom": [
+     1.55,
+     2.55
+    ],
+    "source": "element_pair"
+   }
+  ]
+ },
+ {
+  "run": "t5.uma__TS_dma_O",
+  "node": "TS_dma_O",
+  "template": "O_13",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     11,
+     13
+    ],
+    "elements": "C-O",
+    "window_angstrom": [
+     1.55,
+     2.55
+    ],
+    "source": "element_pair"
+   }
+  ]
+ },
+ {
+  "run": "t5.uma__TS_proline_N",
+  "node": "TS_proline_N",
+  "template": "N_Anti_12",
+  "members": 1,
+  "forming_bonds": [
+   {
+    "atoms": [
+     8,
+     10
+    ],
+    "elements": "C-N",
+    "window_angstrom": [
+     1.55,
+     2.55
+    ],
+    "source": "element_pair"
+   }
+  ]
+ }
+]

@@ -1,0 +1,48 @@
+"""Window source per TS-identity verdict (slice 06): recomputed with the validator's own function.
+
+The scheduler record does not carry the validator's window (it is a function of the forming bond's
+element pair); for each candidate with TS members the chosen template's forming bonds are read from
+the run's plan, the symbols from the member's stored TS structure, and forming_window_for gives the
+window and its source. Usage: python windows.py <review dir> <candidates root> <out.json>.
+"""
+import json, sys
+from pathlib import Path
+from eta_rxncat.core.ts_models import TSValidationOptions, forming_window_for
+R = Path(sys.argv[1]); C = Path(sys.argv[2])
+opts = TSValidationOptions()
+out = []
+def find(o, tpl):
+    if isinstance(o, dict):
+        if o.get("template_id") == tpl and "forming_bonds" in o:
+            return o["forming_bonds"]
+        for v in o.values():
+            r = find(v, tpl)
+            if r: return r
+    elif isinstance(o, list):
+        for v in o:
+            r = find(v, tpl)
+            if r: return r
+for sub in sorted(p.name for p in R.iterdir() if p.is_dir()):
+    d = json.loads((R / sub / "run_data.json").read_text())
+    tier_engine, label = sub.split("__")
+    plan = json.loads((C / tier_engine / "runs" / label / "plan.json").read_text())
+    F = {f["frequency_id"]: f for f in d["frequencies"]}
+    for c in d["candidates"]:
+        if not c["members"]:
+            continue
+        tpl = c["chosen_template_id"]
+        fb = find(plan, tpl)
+        if not fb:
+            out.append({"run": sub, "node": c["node_id"], "template": tpl, "forming_bonds": None})
+            continue
+        species = {s["species_id"]: s for s in d["species"]}
+        sp = species[F[c["members"][0]["frequency_id"]]["species_id"]]
+        bonds = []
+        for i, j in fb:
+            lo, hi, src = forming_window_for(sp["symbols"][i], sp["symbols"][j], opts)
+            bonds.append({"atoms": [i, j], "elements": f"{sp['symbols'][i]}-{sp['symbols'][j]}", "window_angstrom": [lo, hi], "source": src})
+        out.append({"run": sub, "node": c["node_id"], "template": tpl, "members": len(c["members"]), "forming_bonds": bonds})
+Path(sys.argv[3]).write_text(json.dumps(out, indent=1))
+from collections import Counter
+print(len(out), Counter((b["elements"], b["source"], tuple(b["window_angstrom"])) for o in out if o["forming_bonds"] for b in o["forming_bonds"]))
+print([o for o in out if o["forming_bonds"] is None])
