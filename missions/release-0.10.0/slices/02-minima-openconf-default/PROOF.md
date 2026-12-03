@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: ruff, format oracle, mypy exit 0; pytest 4489 (extras) and 4486 (no extras) passed via the host line; 122 dump-stability tests; PM7 26 failures classified (a 18, b 5, c 3); scrub 0
+- proof/02-qa.md - qa PASS: audit worktree 318a4c7: ruff/format/mypy/scrub 0; host-line pytest 4488 (numpy 2.4.6) and 4485 (2.5.5) passed, exit 0; PM7 26 re-pins classified
 
 ## Residue / caveats
 

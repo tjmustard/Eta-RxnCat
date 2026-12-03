@@ -2,7 +2,7 @@
 id: OPR.0.10.0.2
 slice: 02-minima-openconf-default
 mission: release-0.10.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
@@ -10,7 +10,7 @@ intent: "Make openconf the dump-stable minima default with ETKDG as a keyed opti
 depends_on: [OPR.0.10.0.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: ["src/eta_rxncat/conformers/**", src/eta_rxncat/orchestrator/species.py, src/eta_rxncat/orchestrator/reporting.py, src/eta_rxncat/core/run_plan_models.py, "src/eta_rxncat/review/**", "tests/unit/**", "tests/integration/**", tests/e2e/test_e2e5_tier1_dimethoxybutadiene.py, spec/compiled/architecture.yml]

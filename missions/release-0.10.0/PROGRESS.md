@@ -14,7 +14,7 @@
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
 | OPR.0.10.0.1 | 01-openconf-dependency-adapter | audited |  | 2026-12-03T18:30:34+00:00 audited |
-| OPR.0.10.0.2 | 02-minima-openconf-default | executed | OPR.0.10.0.1 | 2026-12-03T18:53:50+00:00 executed |
+| OPR.0.10.0.2 | 02-minima-openconf-default | audited | OPR.0.10.0.1 | 2026-12-03T19:47:18+00:00 audited |
 | OPR.0.10.0.3 | 03-frozen-atoms-ts-default-caps | compiled | OPR.0.10.0.1, OPR.0.10.0.2 | 2026-12-03T16:37:22+00:00 compiled |
 | OPR.0.10.0.4 | 04-metal-species-cu-plans-tier-delta | compiled | OPR.0.10.0.2, OPR.0.10.0.3 | 2026-12-03T16:37:30+00:00 compiled |
 | OPR.0.10.0.5 | 05-heavy-t5-cu-reruns | compiled | OPR.0.10.0.4 | 2026-12-03T16:37:30+00:00 compiled |
