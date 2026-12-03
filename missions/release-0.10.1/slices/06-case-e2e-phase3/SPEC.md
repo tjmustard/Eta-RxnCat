@@ -2,7 +2,7 @@
 id: OPR.0.10.1.6
 slice: 06-case-e2e-phase3
 mission: release-0.10.1
-status: active
+status: done
 stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
@@ -10,7 +10,7 @@ intent: "Run the CPA case tutorial on UMA and the GFN2 case plan as the release'
 depends_on: [OPR.0.10.1.4, OPR.0.10.1.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_integration
 parent: null
 hacf_touches: [tests/e2e/acceptance_record_case.py, tests/e2e/test_case_studies.py, "docs/prd/v0.10.1/**", "tests/candidate_outputs/v0.10.1/**", "tests/unit/**", tests/e2e/data/cases/cpa-aza-cope-falcone2021/case.yaml, spec/compiled/architecture.yml]
