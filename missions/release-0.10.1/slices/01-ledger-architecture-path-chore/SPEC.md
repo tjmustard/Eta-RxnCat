@@ -10,7 +10,7 @@ intent: "Remove spec/compiled/architecture.yml from the files of the cli, core, 
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: [spec/compiled/architecture.yml]

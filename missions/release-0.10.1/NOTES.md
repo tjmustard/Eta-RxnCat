@@ -17,6 +17,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   `spec/archive/20261202_191845_release_0_10_1/RedTeam_Report.md` (sha256 `64d8dfd3…0657`).
 - 2026-12-03 - compile: lore proposals ADR-0078 (literature-value policy) and ADR-0079 (case-study
   shape) registered PROPOSED; TJ approves with `/hyper-lore-approve`.
+- 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.1) hypergraph_updater --from-diff <one rev> includes untracked files, so the untracked docs/ROADMAP.md marks eta_rxncat_scaffold dirty on every such run; the A..B form over the commit does not. anchors: none
 
 ## Lore capture
 

@@ -17,6 +17,7 @@ nodes:
   - tests/unit/test_package.py
   - tests/conftest.py
   - tests/json_close.py
+  - spec/compiled/architecture.yml
   - tools/**
   - tests/unit/tools/**
   - media/**
@@ -96,6 +97,7 @@ nodes:
   - tests/unit/core/**
   - tests/data/**
   - docs/prd/v0.1.0/DISCREPANCIES.md
+  - spec/compiled/architecture.yml
   - src/eta_rxncat/core/run_plan_models.py
   - src/eta_rxncat/core/__init__.py
   - tests/unit/test_dump_stability.py
@@ -151,6 +153,7 @@ nodes:
   - src/eta_rxncat/store/**
   - tests/unit/store/**
   - docs/prd/v0.1.0/DISCREPANCIES.md
+  - spec/compiled/architecture.yml
   - src/eta_rxncat/store/artifact_store.py
   description: >-
     eta_rxncat.store (v0.1.0): canonical per-stage cache keys and a WAL-mode SQLite
@@ -208,6 +211,7 @@ nodes:
   - tests/unit/utils/**
   - tests/gpu/**
   - docs/prd/v0.1.0/DISCREPANCIES.md
+  - spec/compiled/architecture.yml
   description: >-
     eta_rxncat.utils.hw_probe (v0.1.0): hardware probe and GPU smoke test. probe_hardware()
     returns a HardwareReport (pydantic, extra=forbid; report_schema 1) of python/platform,
@@ -258,6 +262,7 @@ nodes:
   - pyproject.toml
   - uv.lock
   - docs/prd/v0.1.0/DISCREPANCIES.md
+  - spec/compiled/architecture.yml
   description: >-
     eta_rxncat.cli: console script eta-rxncat (pyproject; python -m eta_rxncat via
     __main__.py, the only raise SystemExit(main())). main(argv, *, _engine_factory
@@ -1396,31 +1401,3 @@ nodes:
     reviewed_at: '2026-12-04T16:30:41+00:00'
     reviewed_by: audit:OPR.0.10.0.7
     summary: reviewed; nothing patched
-- id: eta_rxncat_casestudy
-  dimension: Module
-  status: dirty
-  files:
-  - src/eta_rxncat/casestudy/**
-  - tests/unit/casestudy/**
-  description: >-
-    Case-study harness (v0.10.1, planned): a strict case manifest (case.yaml schema
-    1: structures, SI energies, literature values with class, page-range locator,
-    verbatim quote, dual transcription and TJ confirmation, comparisons, plans), a
-    closed formula set, closed selectors over summary.json (node_difference on nodes.g_hartree,
-    the signed selectivity key, cycles), case check (sha256, formula, transcription,
-    derivation, consistency with known_mismatch, plausibility, gate rules) and case
-    compare (case_comparison.json and comparison.csv, byte-deterministic). Pure data
-    plumbing: pydantic, pyyaml, numpy and the stdlib; never imports review.
-  inputs: []
-  outputs: []
-  edges:
-    depends_on:
-    - eta_rxncat_core
-    - eta_rxncat_engines
-    - eta_rxncat_thermo
-    - eta_rxncat_reporting
-    - eta_rxncat_scheduler
-    implements: []
-    member_of: []
-  spec_refs:
-  - OPR.0.10.1
