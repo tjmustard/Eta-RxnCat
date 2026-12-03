@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 88
+  ADR: 90
   STORY: 0
   CANON: 0
 nodes:
@@ -4616,3 +4616,89 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.0
+- id: ADR-0089
+  type: decision
+  title: Literature values gate only as confirmed, measured-window UMA comparisons
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0089-literature-values-gate-only-as-confirmed-measured-window-uma.md
+  content_sha256: 72bf74828064052930568abb01373e28dff4e81e3817175c5f011ce7fc066cc8
+  anchors:
+    components:
+    - eta_rxncat_reporting
+    files: []
+    symbols: []
+  planned:
+    components:
+    - eta_rxncat_casestudy
+    files:
+    - src/eta_rxncat/casestudy/**
+    - docs/case-studies/POLICY.md
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-04T17:49:36+00:00'
+    source: OPR.0.10.1
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-04T17:49:36+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.1
+- id: ADR-0090
+  type: decision
+  title: A catalyst-family case study is a seeds-only case directory, a run-verbatim
+    tutorial and a case page
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0090-a-catalyst-family-case-study-is-a-seeds-only-case-directory.md
+  content_sha256: 9daaa033f813a0e8164189745330290e2cc0b5a8706e583cedd43cda4bc2d04c
+  anchors:
+    components:
+    - eta_rxncat_conformers
+    - eta_rxncat_review
+    files:
+    - src/eta_rxncat/conformers/generate.py
+    - src/eta_rxncat/conformers/ts_sampler.py
+    - src/eta_rxncat/review/bundle.py
+    symbols: []
+  planned:
+    components:
+    - eta_rxncat_casestudy
+    files:
+    - tests/e2e/data/cases/**
+    - tests/e2e/test_case_studies.py
+    - docs/tutorials/**
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-04T17:49:40+00:00'
+    source: OPR.0.10.1
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-04T17:49:40+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.1
