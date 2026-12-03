@@ -1,0 +1,24 @@
+---
+mission: OPR.0.10.1
+name: release-0.10.1
+created: "2026-12-03"
+---
+
+# Notes - release-0.10.1
+
+Context and observations that help the mission but do not change its `SPEC.md` contract or its
+`PROGRESS.md` acceptance checklist belong here. `hyper_lore.py note --mission <dir>` appends them.
+
+## Notes
+
+- 2026-12-03 - mission scaffolded.
+- 2026-12-03 - compile archive (`archive_specs.py`, for slice 07's design export, R22):
+  `spec/archive/20261202_191845_release_0_10_1/Draft_PRD.md` (sha256 `ce06a543…be98`) and
+  `spec/archive/20261202_191845_release_0_10_1/RedTeam_Report.md` (sha256 `64d8dfd3…0657`).
+- 2026-12-03 - compile: lore proposals ADR-0078 (literature-value policy) and ADR-0079 (case-study
+  shape) registered PROPOSED; TJ approves with `/hyper-lore-approve`.
+
+## Lore capture
+
+- replans: <filled by the lead at mission close>
+- stories: <STORY ids proposed by the scribe, or none>
