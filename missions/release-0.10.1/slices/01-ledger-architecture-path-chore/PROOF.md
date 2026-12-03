@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: dry updater over 2f7b09c~1..2f7b09c flags the five nodes before and none after; each list one shorter; validate ok
+- proof/02-execute.md - guard CLEAR: builder evidence only: dry updater over the slice commit flags no node; the applied run flags scaffold from an untracked file
 
 ## Residue / caveats
 
