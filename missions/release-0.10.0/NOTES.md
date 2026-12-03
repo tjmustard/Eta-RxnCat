@@ -193,13 +193,13 @@ v0.9.0's. `TS_proline_N` has an openconf sample where v0.9.0 embedded nothing.
 
 **For the lead before slice 05:** at the TS default preset (`rapid`, PM1) openconf gives **no
 sample** on the Cu TS, so its ensemble is the seed alone; `transition_metal` gives 36 (of which
-`max_research` 10 would be searched). The Cu plans keep the default preset (R14 names none).
+`max_research` 10 would be searched). The Cu plans keep the default preset (R14 names none). Replan 4 sets `transition_metal` on both; see "Cu TS walls re-derived".
 
 ### Cut possible, and `openconf_max_out`
 
 - Organic species (`ensemble`, max_out 50 < pool 500) and organic TS (`rapid`, 5 < 100): a cut
   is possible, so the second search runs; no measured pool was truncated.
-- Cu TS: `openconf_max_out: 100` (rapid's pool size, the metal default of R8): no cut possible.
+- Cu TS (slice 04): `openconf_max_out: 100` (rapid's pool size, the metal default of R8): no cut possible. **Replaced by replan 4:** `transition_metal` with max_out 4 (uma) and 1 (gfn2), below the pool of 36, so a cut is possible and the second seeded search runs (T19).
 - Cu minimum species (`ensemble`, 50 < 500): a cut is possible; 11 members, none truncated.
 - **No Tier 1–5 plan needs an explicit `openconf_max_out`:** every pool is no larger than
   v0.9.0's except `TS_proline_N`'s one added sample. No `plan_sha256` changes.
@@ -223,8 +223,8 @@ no earlier run: they are estimates from PM4a's 23.5 s UMA Hessian, not measureme
 | 05 | t5 uma TS_dma_O | yes | 1980 | 3960 |
 | 05 | t5 uma TS_dma_N | yes | 290 | 580 |
 | 05 | t5 uma TS_dma_N14 | yes | 460 | 920 |
-| 05 | cu_ts gfn2 (estimate) | no | 900 | 1800 |
-| 05 | cu_ts uma (estimate) | no | 600 | 1200 |
+| 05 | cu_ts gfn2, `transition_metal`, max_out 1 (estimate; replan 4) | yes | 1900 | 3800 |
+| 05 | cu_ts uma, `transition_metal`, max_out 4 (estimate; replan 4) | yes | 1870 | 3740 |
 | 05 | Cu minimum recipe + species, uma (estimate) | yes | 600 | 1200 |
 | 06 | t1 gfn2 | yes | 150 | 300 |
 | 06 | t1 uma | yes | 130 | 260 |
@@ -237,6 +237,38 @@ no earlier run: they are estimates from PM4a's 23.5 s UMA Hessian, not measureme
 
 With `transition_metal` on the Cu TS (10 samples searched) the estimates become about 2400 s
 (uma) and, much less certainly, 3 h (gfn2); the lead decides before slice 05.
+
+### Cu TS walls re-derived (replan 4, resolve, 2026-12-03)
+
+Lead ruling: both Cu TS plans use `transition_metal`, with an explicit `openconf_max_out` sized so
+that each job fits slice 05's per-job timeout. The mission names no other per-job ceiling, so the
+ceiling is slice 05's largest existing timeout, **3960 s** (t5 uma TS_dma_O), which slice 05
+already runs under the host rules. Timeout = 2 × projected, so projected ≤ 1980 s. Only the
+first `min(max_out, max_research)` samples are TS-searched (`run_ts_ensemble_detailed`), so
+`max_out` sets the number of searches.
+
+- **UMA.**
+  - Seed with start-up and model load: 600 s (slice 04's seed-only estimate).
+  - Per searched sample: about 310 s. This is a 255 s TS search, measured on v0.10.3's 100-atom
+    UMA TS_trans P-RFO (20 Hessians plus 98 gradients), plus about 30 s of pre-relax and PM4a's
+    23.5 s Hessian at 95 atoms.
+  - openconf: 2 × 4.14 s (the second search, T19).
+  - 600 + 4 × 310 + 8 = **1848 s** for max_out 4. Five samples would be 2158 s, over the ceiling.
+- **GFN2.**
+  - Seed: 900 s.
+  - Per searched sample: about 990 s (slice 04's 3 h for 10 searched, less the seed). This is less
+    certain: v0.10.3's 100-atom GFN2 TS_trans hit `max_steps`.
+  - 900 + 1 × 990 + 8 = **1898 s** for max_out 1. Two samples would be 2888 s, over the ceiling.
+- **Rounding:** projected 1870 s (uma) and 1900 s (gfn2), so the timeouts are 3740 s and 3800 s.
+  The `--wait-s` default stays 3600.
+- **Both are estimates, not measurements.** A timeout is stop-and-report (SR-2), never a retry with
+  a larger max_out.
+- **Sample choice:** openconf's `final_select: diverse` picks the samples kept by the cut. A kept
+  sample that merges into the seed leaves the ensemble at the seed, and slice 05 reports that as it
+  stands.
+- **Plan sha256 prefixes**, measured on scratch copies with the test's own method:
+  - uma `ff8fcae8fddb1cf7` → `90177e5a51867941`
+  - gfn2 `d59a7ee62b1fdfd0` → `9e5201a5697312d4`
 
 ## Lore capture
 

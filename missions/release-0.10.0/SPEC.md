@@ -176,6 +176,9 @@ replan 2 and builds between slices 03 and 04.
   one does);
 - re-running the v0.7.0/v0.8.0 enumeration and graft E2Es (T8);
 - Membrizard (a future design tool only);
+- a metal-aware TS default openconf preset (replan 4: `rapid` samples nothing on the Cu TS). This is
+  a polish and roadmap item for a later release. v0.10.0 keeps `rapid` as the TS default for every
+  plan, and the Cu TS plans set `transition_metal` explicitly (R14);
 - v0.10.1–v0.10.5 case data.
 
 ## 4. User Stories (Atomic)
@@ -487,6 +490,15 @@ replan 2 and builds between slices 03 and 04.
   selectivity are frozen too, but no source names any for this openconf reproducibility example, so the
   list is empty by that rule and not by omission. `topology_policy: report`; explicit
   `openconf_max_out` (PM5).
+  - **Replan 4 (slice 04 finding; lead ruling under TJ Q-O4 B and Q-T2 B).** At the TS default preset
+    `rapid` (PM1), openconf gives 0 samples on the 95-atom Cu TS, while `transition_metal` gives 36.
+    The ensemble would be the seed alone, which defeats Q-O4 B (openconf's own Cu TS as a
+    reproducibility example) and Q-T2 B (TS = openconf samples).
+  - Both plans therefore set `openconf_preset: transition_metal` explicitly, with `openconf_max_out`
+    **4 (uma)** and **1 (gfn2)**. The sizing is in NOTES, PM5 Cu rows: each Cu TS job's timeout stays
+    within slice 05's largest existing timeout, 3960 s.
+  - Slice 05 step 0 edits the plans and re-pins their sha256s. The code default stays `rapid`; a
+    metal-aware default is out of scope (§3).
 - **R14b Cu minimum recipe (Q-R1 B, T9; reactant side replanned by T15), code + offline test.** After
   the UMA re-location (slice 05): take the located TS's UMA imaginary mode; the **reactant side** is
   the displaced end at which H79–C81 is longer (H stays on Cu: PM4a's "minus" end), defined by that
