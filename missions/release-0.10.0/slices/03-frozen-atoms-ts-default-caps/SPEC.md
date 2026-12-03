@@ -10,7 +10,7 @@ intent: "Make frozen atoms (active, face closure, selectivity_atoms) a computed,
 depends_on: [OPR.0.10.0.1, OPR.0.10.0.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: ["src/eta_rxncat/conformers/**", "src/eta_rxncat/core/**", "src/eta_rxncat/orchestrator/**", "src/eta_rxncat/mapping/**", src/eta_rxncat/thermo/_geometry.py, "src/eta_rxncat/review/**", "tests/unit/**", "tests/integration/**", spec/compiled/architecture.yml]
@@ -114,15 +114,15 @@ be a reported finding for the lead, not a tuned threshold.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `python3 .agents/scripts/hyper_codegraph.py index`.
-- [ ] PM1 in a scratch venv; record the table and the chosen preset.
-- [ ] `FrozenAtoms` + `selectivity_atoms` + bind codes; thread `frozen_indices` through the sites.
-- [ ] `TSEnsembleOptions` keys + omission; openconf sampling branch; `sampler_used` on results.
-- [ ] Fallback / stop; `dedup_capped`; metal dedup.
-- [ ] Donor–metal dative bonds in `build_openconf_mol` + tests; re-pin slice 01's build pins.
-- [ ] Tests (frozen, sampler, fallback, caps, proline_N, PM2 within/across forks); extend the byte test.
-- [ ] PM7 (TS part) table.
-- [ ] Required checks; scrub; commit named files; updater once.
+- [x] `python3 .agents/scripts/hyper_codegraph.py index`.
+- [x] PM1 in a scratch venv; record the table and the chosen preset.
+- [x] `FrozenAtoms` + `selectivity_atoms` + bind codes; thread `frozen_indices` through the sites.
+- [x] `TSEnsembleOptions` keys + omission; openconf sampling branch; `sampler_used` on results.
+- [x] Fallback / stop; `dedup_capped`; metal dedup.
+- [x] Donor–metal dative bonds in `build_openconf_mol` + tests; re-pin slice 01's build pins.
+- [x] Tests (frozen, sampler, fallback, caps, proline_N, PM2 within/across forks); extend the byte test.
+- [x] PM7 (TS part) table.
+- [x] Required checks; scrub; commit named files; updater once.
 
 ## 4. The Negative Space (Constraints)
 
