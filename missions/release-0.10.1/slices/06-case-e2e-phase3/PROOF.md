@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: UMA E2E 1 passed 0 skipped, K1 and K2 pass, full suites exit 0 in both numpy forks
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
