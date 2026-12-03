@@ -6,10 +6,19 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+- Species and TS seeds-only tests with call counts: proof/01-execute.md, "Requirements 1–2".
+- Window tests on the direct and ensemble paths: proof/01-execute.md, "Requirement 3".
+- Digest pins, stage-key byte-equality and default-record equality: proof/01-execute.md,
+  "Requirements 4–5".
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: full suites exit 0 in both numpy forks; default digests, keys and records byte-equal to Start
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+- `review/export.py` re-validates with default thresholds, so a windowed node would read out of
+  window in the review bundle (proof/01-execute.md, open point 2; NOTES.md).
+- `plan_from_candidate` does not carry a template's window onto grafted templates (open point 3).
+- A GFN2 level gates no forming distance (ADR-0047; NOTES.md).
+- Default-record equality was compared by a scratch dump in the extras fork only.
