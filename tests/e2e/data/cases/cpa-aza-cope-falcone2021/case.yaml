@@ -1,0 +1,820 @@
+# cpa-aza-cope-falcone2021: case manifest, schema 1 (v0.10.1 slice 04). Citations: SOURCES.md.
+# Index order: every active_atoms, forming_bonds and breaking_bonds list below is SI order,
+# 0-based (index_order: si). The minima templates of graph/ are in AddHs(SMILES) order instead.
+# Transcription sha256: of the quote's NFC UTF-8 bytes (mission R6); sha256_a from the
+# mission's pinned strings, sha256_b from this slice's own extraction.
+schema_version: 1
+case_id: cpa-aza-cope-falcone2021
+family: organocatalysis
+title: Chiral phosphoric acid-catalysed 2-aza-Cope rearrangement (Falcone and Grayson)
+citations:
+- key: falcone2021
+  text: Falcone, B. N.; Grayson, M. N. Understanding the mechanism of the chiral phosphoric acid-catalyzed
+    aza-Cope rearrangement. Org. Biomol. Chem. 2021, 19, 3656-3664.
+  doi: 10.1039/d0ob02458a
+licence:
+  article: Licensed under CC-BY 3.0
+  article_locator: article p. 3656
+  si: none stated
+  verified_on: 2026-12-03
+  committed:
+  - xyz/A-1.xyz
+  - xyz/TS-1-major.xyz
+  - xyz/TS-1-minor.xyz
+  - xyz/B-1.xyz
+  - the cited printed energies and values in case.yaml
+structures:
+- id: A-1
+  file: xyz/A-1.xyz
+  sha256: 2efcbf9e957c665dbe08cea5b7cf7b87584ea3db206f3ff3027127291515c507
+  role: minimum
+  formula: C63H52Br2NO4P
+  charge: 0
+  multiplicity: 1
+  si_locator: S206-S208
+  smiles: C=CCC(/N=C/c1cc(Br)cc(Br)c1)(c1ccccc1)c1ccccc1.O=P1(O)Oc2c(-c3ccc4ccccc4c3)cc3c(c2-c2c4c(cc(-c5ccc6ccccc6c5)c2O1)CCCC4)CCCC3
+  index_order: si
+  si_energies:
+  - id: A-1.e_opt
+    quantity: e_opt
+    level: M06-2X/6-31G*
+    solvent: null
+    value_hartree: '-8271.56668124'
+    quote: M06-2X/6-31G* Energy = −8271.56668124
+    locator: SI p.S206
+    transcription:
+      method: text
+      sha256_a: 3766b052e34ffdbd571be7666e5da8549aa86836dd852cd2596fe23e59744778
+      sha256_b: 3766b052e34ffdbd571be7666e5da8549aa86836dd852cd2596fe23e59744778
+  - id: A-1.g_opt
+    quantity: g_opt
+    level: M06-2X/6-31G*
+    solvent: null
+    value_hartree: '-8270.684820'
+    quote: M06-2X/6-31G* Free Energy = −8270.684820
+    locator: SI p.S206
+    transcription:
+      method: text
+      sha256_a: ce98f6a4a3708d072d50b8d62c5140066459a8a497247b188a3cd67f5ceb1dd9
+      sha256_b: ce98f6a4a3708d072d50b8d62c5140066459a8a497247b188a3cd67f5ceb1dd9
+  - id: A-1.e_sp_dbe
+    quantity: e_sp
+    level: M06-2X/def2-TZVPP-SMD(dibutylether)
+    solvent: dibutylether
+    value_hartree: '-8277.54512916'
+    quote: M06-2X/def2-TZVPP-SMD(dibutylether) Energy = −8277.54512916
+    locator: SI p.S206
+    transcription:
+      method: text
+      sha256_a: 3c2e880ad3a5010c328f8aae155f48a2c511d995dd8b7dc1182961e1ce2461c5
+      sha256_b: 3c2e880ad3a5010c328f8aae155f48a2c511d995dd8b7dc1182961e1ce2461c5
+- id: TS-1-major
+  file: xyz/TS-1-major.xyz
+  sha256: 6966584a6cb7cbf373095738d8ba710aebcd12bf2253df35c002ab9e5216996c
+  role: ts
+  formula: C63H52Br2NO4P
+  charge: 0
+  multiplicity: 1
+  si_locator: S74-S76
+  index_order: si
+  active_atoms:
+  - 0
+  - 1
+  - 2
+  - 5
+  - 7
+  - 10
+  - 13
+  - 31
+  forming_bonds:
+  - - 5
+    - 10
+  breaking_bonds:
+  - - 0
+    - 1
+  si_energies:
+  - id: TS-1-major.e_opt
+    quantity: e_opt
+    level: M06-2X/6-31G*
+    solvent: null
+    value_hartree: '-8271.53713845'
+    quote: M06-2X/6-31G* Energy = −8271.53713845
+    locator: SI p.S74
+    transcription:
+      method: text
+      sha256_a: e23dcaaf9896dc16d9f7b9fdb4cd94fc8b75861a478f800426fe76547c2fa10b
+      sha256_b: e23dcaaf9896dc16d9f7b9fdb4cd94fc8b75861a478f800426fe76547c2fa10b
+  - id: TS-1-major.g_opt
+    quantity: g_opt
+    level: M06-2X/6-31G*
+    solvent: null
+    value_hartree: '-8270.650848'
+    quote: M06-2X/6-31G* Free Energy = −8270.650848
+    locator: SI p.S74
+    transcription:
+      method: text
+      sha256_a: d906f83f29f5b9be79b7667e82f05214d0e07c607e77c6181e9618f80dec8fbe
+      sha256_b: d906f83f29f5b9be79b7667e82f05214d0e07c607e77c6181e9618f80dec8fbe
+  - id: TS-1-major.e_sp_dbe
+    quantity: e_sp
+    level: M06-2X/def2-TZVPP-SMD(dibutylether)
+    solvent: dibutylether
+    value_hartree: '-8277.51448188'
+    quote: M06-2X/def2-TZVPP-SMD(dibutylether) Energy = −8277.51448188
+    locator: SI p.S74
+    transcription:
+      method: text
+      sha256_a: caf319ed686f1befea5acbba5eb2519d77b89d38694d11f8d9c52db4e3ef9a90
+      sha256_b: caf319ed686f1befea5acbba5eb2519d77b89d38694d11f8d9c52db4e3ef9a90
+  - id: TS-1-major.e_sp_tol
+    quantity: e_sp
+    level: M06-2X/def2-TZVPP-SMD(toluene)
+    solvent: toluene
+    value_hartree: '-8277.52146070'
+    quote: M06-2X/def2-TZVPP-SMD(toluene) Energy = −8277.52146070
+    locator: SI p.S74
+    transcription:
+      method: text
+      sha256_a: c387240d231f0041f18e5b0cf16337d8d5f5f2fe68169be4b415935379b319a9
+      sha256_b: c387240d231f0041f18e5b0cf16337d8d5f5f2fe68169be4b415935379b319a9
+- id: TS-1-minor
+  file: xyz/TS-1-minor.xyz
+  sha256: 23cdfc2ab58b579bc6170e2aca7fe66b635c4a5e766b71a16c2e1642fc339f21
+  role: ts
+  formula: C63H52Br2NO4P
+  charge: 0
+  multiplicity: 1
+  si_locator: S138-S141
+  index_order: si
+  active_atoms:
+  - 0
+  - 1
+  - 2
+  - 5
+  - 7
+  - 10
+  - 13
+  - 31
+  forming_bonds:
+  - - 5
+    - 10
+  breaking_bonds:
+  - - 0
+    - 1
+  si_energies:
+  - id: TS-1-minor.e_opt
+    quantity: e_opt
+    level: M06-2X/6-31G*
+    solvent: null
+    value_hartree: '-8271.53796019'
+    quote: M06-2X/6-31G* Energy = −8271.53796019
+    locator: SI p.S138
+    transcription:
+      method: text
+      sha256_a: 05fe99c98faaad0f4780be4a4605e763303f197e31c9501a032db290d6ea30ee
+      sha256_b: 05fe99c98faaad0f4780be4a4605e763303f197e31c9501a032db290d6ea30ee
+  - id: TS-1-minor.g_opt
+    quantity: g_opt
+    level: M06-2X/6-31G*
+    solvent: null
+    value_hartree: '-8270.651163'
+    quote: M06-2X/6-31G* Free Energy = −8270.651163
+    locator: SI p.S138
+    transcription:
+      method: text
+      sha256_a: 961538e3692994332ce2792650d1e282c2b3ee043d4705736bf0610e3503be43
+      sha256_b: 961538e3692994332ce2792650d1e282c2b3ee043d4705736bf0610e3503be43
+  - id: TS-1-minor.e_sp_dbe
+    quantity: e_sp
+    level: M06-2X/def2-TZVPP-SMD(dibutylether)
+    solvent: dibutylether
+    value_hartree: '-8277.51298199'
+    quote: M06-2X/def2-TZVPP-SMD(dibutylether) Energy = −8277.51298199
+    locator: SI p.S138
+    transcription:
+      method: text
+      sha256_a: 8cec41da95172ae907980333dd191142760380271dda3bcc6871967e4adee4fc
+      sha256_b: 8cec41da95172ae907980333dd191142760380271dda3bcc6871967e4adee4fc
+  - id: TS-1-minor.e_sp_tol
+    quantity: e_sp
+    level: M06-2X/def2-TZVPP-SMD(toluene)
+    solvent: toluene
+    value_hartree: '-8277.52003464'
+    quote: M06-2X/def2-TZVPP-SMD(toluene) Energy = −8277.52003464
+    locator: SI p.S139
+    transcription:
+      method: text
+      sha256_a: 896203bc520f1ee178e99a4a6c04cc473e2d311be61fdb3dedead17aa6e7065f
+      sha256_b: 896203bc520f1ee178e99a4a6c04cc473e2d311be61fdb3dedead17aa6e7065f
+- id: B-1
+  file: xyz/B-1.xyz
+  sha256: 2c78935a066d184936f9164321fefc5d2725aaa88ec4ab5a42133c59024323c2
+  role: minimum
+  formula: C63H52Br2NO4P
+  charge: 0
+  multiplicity: 1
+  si_locator: S335-S337
+  smiles: C=CC[C@@H]([NH+]=C(c1ccccc1)c1ccccc1)c1cc(Br)cc(Br)c1.O=P1([O-])Oc2c(-c3ccc4ccccc4c3)cc3c(c2-c2c4c(cc(-c5ccc6ccccc6c5)c2O1)CCCC4)CCCC3
+  index_order: si
+  si_energies:
+  - id: B-1.e_opt
+    quantity: e_opt
+    level: M06-2X/6-31G*
+    solvent: null
+    value_hartree: '-8271.58987569'
+    quote: M06-2X/6-31G* Energy = −8271.58987569
+    locator: SI p.S335
+    transcription:
+      method: text
+      sha256_a: c3d03108a97ae4c69d828905fa52fe98c62b393284bcb0cb4d76b782e89965e8
+      sha256_b: c3d03108a97ae4c69d828905fa52fe98c62b393284bcb0cb4d76b782e89965e8
+  - id: B-1.g_opt
+    quantity: g_opt
+    level: M06-2X/6-31G*
+    solvent: null
+    value_hartree: '-8270.703401'
+    quote: M06-2X/6-31G* Free Energy = −8270.703401
+    locator: SI p.S335
+    transcription:
+      method: text
+      sha256_a: 619df29f02af2311bd7dfb407c70e5eb491fb2dd4c7f4c9e0e9301a8a57ea0b7
+      sha256_b: 619df29f02af2311bd7dfb407c70e5eb491fb2dd4c7f4c9e0e9301a8a57ea0b7
+  - id: B-1.e_sp_dbe
+    quantity: e_sp
+    level: M06-2X/def2-TZVPP-SMD(dibutylether)
+    solvent: dibutylether
+    value_hartree: '-8277.56731784'
+    quote: M06-2X/def2-TZVPP-SMD(dibutylether) Energy = −8277.56731784
+    locator: SI p.S336
+    transcription:
+      method: text
+      sha256_a: e86aae36848cffe04d344b9d14c4697c6c89b1602954ba6ad2bb808711e04104
+      sha256_b: e86aae36848cffe04d344b9d14c4697c6c89b1602954ba6ad2bb808711e04104
+literature:
+- id: L1
+  quantity: ddG_dagger
+  value: '1.26'
+  unit: kcal_mol
+  class: reported
+  level: M06-2X/def2-TZVPP-SMD(dibutylether)//M06-2X/6-31G*
+  solvent: dibutylether
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: falcone2021
+    locator: article p. 3658
+    quote: TS-1-major was found to be 1.21 kcal mol−1 and 1.26 kcal mol−1 lower in energy in toluene and
+      dibutylether
+  transcription:
+    method: text
+    sha256_a: 70cd5bb9d56c08cf325105d8c4a8e27e8976f9e627e96b5db555d5778d8bc248
+    sha256_b: 70cd5bb9d56c08cf325105d8c4a8e27e8976f9e627e96b5db555d5778d8bc248
+  confirmation:
+    status: unconfirmed
+- id: L2
+  quantity: ddG_dagger
+  value: '1.21'
+  unit: kcal_mol
+  class: reported
+  level: M06-2X/def2-TZVPP-SMD(toluene)//M06-2X/6-31G*
+  solvent: toluene
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: falcone2021
+    locator: article p. 3658
+    quote: TS-1-major was found to be 1.21 kcal mol−1 and 1.26 kcal mol−1 lower in energy in toluene and
+      dibutylether
+  transcription:
+    method: text
+    sha256_a: 70cd5bb9d56c08cf325105d8c4a8e27e8976f9e627e96b5db555d5778d8bc248
+    sha256_b: 70cd5bb9d56c08cf325105d8c4a8e27e8976f9e627e96b5db555d5778d8bc248
+  confirmation:
+    status: unconfirmed
+- id: L3
+  quantity: dG_dagger
+  value: '21.9'
+  unit: kcal_mol
+  class: reported
+  level: M06-2X/def2-TZVPP-SMD(dibutylether)//M06-2X/6-31G*
+  solvent: dibutylether
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: falcone2021
+    locator: article p. 3658
+    quote: obtained activation barrier of 21.9 kcal mol−1
+  check_status: known_mismatch
+  recomputed_value: '22.011'
+  confirmation:
+    status: confirmed
+    confirmation_ref: Q-S1
+  transcription:
+    method: text
+    sha256_a: 95a1fd8e887dacc2c308bc977c943ca3bea039053d603aed1d5c3b72b8738496
+    sha256_b: 95a1fd8e887dacc2c308bc977c943ca3bea039053d603aed1d5c3b72b8738496
+- id: L3p
+  quantity: dG_dagger
+  value: '22.011'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/def2-TZVPP-SMD(dibutylether)//M06-2X/6-31G*
+  solvent: dibutylether
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: falcone2021
+    locator: SI S74-S76, S206-S208
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - formula: g_sp_plus_corr
+        inputs:
+        - A-1.e_sp_dbe
+        - A-1.e_opt
+        - A-1.g_opt
+      - formula: g_sp_plus_corr
+        inputs:
+        - TS-1-major.e_sp_dbe
+        - TS-1-major.e_opt
+        - TS-1-major.g_opt
+  confirmation:
+    status: unconfirmed
+- id: L4
+  quantity: dG_r
+  value: '-11.0'
+  unit: kcal_mol
+  class: reported
+  level: M06-2X/def2-TZVPP-SMD(dibutylether)//M06-2X/6-31G*
+  solvent: dibutylether
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: falcone2021
+    locator: SI Fig. S1, p. S2
+    quote: '-11.0'
+  transcription:
+    method: figure
+    sha256_a: fbbeb1b6463927b2e1a46811f8edc31121b678342bf89fc548c713760b8423d6
+    sha256_b: fbbeb1b6463927b2e1a46811f8edc31121b678342bf89fc548c713760b8423d6
+  confirmation:
+    status: unconfirmed
+- id: L4p
+  quantity: dG_r
+  value: '-11.029'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/def2-TZVPP-SMD(dibutylether)//M06-2X/6-31G*
+  solvent: dibutylether
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: falcone2021
+    locator: SI S206-S208, S335-S337
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - formula: g_sp_plus_corr
+        inputs:
+        - A-1.e_sp_dbe
+        - A-1.e_opt
+        - A-1.g_opt
+      - formula: g_sp_plus_corr
+        inputs:
+        - B-1.e_sp_dbe
+        - B-1.e_opt
+        - B-1.g_opt
+  confirmation:
+    status: unconfirmed
+- id: L5
+  quantity: ddG_dagger
+  value: '-0.198'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/6-31G*
+  solvent: null
+  temperature_k: null
+  standard_state: n/a
+  conformers: M06-2X/6-31G* gas at A-1/TS-1-major/TS-1-minor/B-1
+  source:
+    citation_key: falcone2021
+    locator: SI S74-S76, S138-S141
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - TS-1-major.g_opt
+      - TS-1-minor.g_opt
+  confirmation:
+    status: unconfirmed
+- id: L6
+  quantity: dG_dagger
+  value: '21.318'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/6-31G*
+  solvent: null
+  temperature_k: null
+  standard_state: n/a
+  conformers: M06-2X/6-31G* gas at A-1/TS-1-major/TS-1-minor/B-1
+  source:
+    citation_key: falcone2021
+    locator: SI S74-S76, S206-S208
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - A-1.g_opt
+      - TS-1-major.g_opt
+  confirmation:
+    status: unconfirmed
+- id: L7
+  quantity: dG_r
+  value: '-11.660'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/6-31G*
+  solvent: null
+  temperature_k: null
+  standard_state: n/a
+  conformers: M06-2X/6-31G* gas at A-1/TS-1-major/TS-1-minor/B-1
+  source:
+    citation_key: falcone2021
+    locator: SI S206-S208, S335-S337
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - A-1.g_opt
+      - B-1.g_opt
+  confirmation:
+    status: unconfirmed
+- id: L8
+  quantity: er
+  value: '97:3'
+  unit: ratio
+  class: experimental
+  level: experiment
+  solvent: MTBE
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: falcone2021
+    locator: article Table 1, p. 3657
+    quote: '3 2j 4j MTBE 75% 97 : 3'
+  transcription:
+    method: text
+    sha256_a: 9b824ae8eaf02acb2c27d9753bba9c7a3539f78f04d7b96078919e199d01a4d5
+    sha256_b: 9b824ae8eaf02acb2c27d9753bba9c7a3539f78f04d7b96078919e199d01a4d5
+  confirmation:
+    status: unconfirmed
+- id: L9
+  quantity: dE_dagger
+  value: '18.538'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/6-31G*
+  solvent: null
+  temperature_k: null
+  standard_state: n/a
+  conformers: M06-2X/6-31G* gas at A-1/TS-1-major/TS-1-minor/B-1
+  source:
+    citation_key: falcone2021
+    locator: SI S74-S76, S206-S208
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - A-1.e_opt
+      - TS-1-major.e_opt
+  confirmation:
+    status: unconfirmed
+- id: L10
+  quantity: ddE_dagger
+  value: '-0.516'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/6-31G*
+  solvent: null
+  temperature_k: null
+  standard_state: n/a
+  conformers: M06-2X/6-31G* gas at A-1/TS-1-major/TS-1-minor/B-1
+  source:
+    citation_key: falcone2021
+    locator: SI S74-S76, S138-S141
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - TS-1-major.e_opt
+      - TS-1-minor.e_opt
+  confirmation:
+    status: unconfirmed
+- id: C1
+  quantity: ddG_dagger
+  value: '1.2592'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/def2-TZVPP-SMD(dibutylether)//M06-2X/6-31G*
+  solvent: dibutylether
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: falcone2021
+    locator: SI S74-S76, S138-S141
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - formula: g_sp_plus_corr
+        inputs:
+        - TS-1-major.e_sp_dbe
+        - TS-1-major.e_opt
+        - TS-1-major.g_opt
+      - formula: g_sp_plus_corr
+        inputs:
+        - TS-1-minor.e_sp_dbe
+        - TS-1-minor.e_opt
+        - TS-1-minor.g_opt
+  check_only_bool: true
+  checks_id: L1
+  confirmation:
+    status: unconfirmed
+- id: C1b
+  quantity: ddG_dagger
+  value: '1.2129'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/def2-TZVPP-SMD(toluene)//M06-2X/6-31G*
+  solvent: toluene
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: falcone2021
+    locator: SI S74-S76, S138-S141
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - formula: g_sp_plus_corr
+        inputs:
+        - TS-1-major.e_sp_tol
+        - TS-1-major.e_opt
+        - TS-1-major.g_opt
+      - formula: g_sp_plus_corr
+        inputs:
+        - TS-1-minor.e_sp_tol
+        - TS-1-minor.e_opt
+        - TS-1-minor.g_opt
+  check_only_bool: true
+  checks_id: L2
+  confirmation:
+    status: unconfirmed
+- id: C2
+  quantity: dG_dagger
+  value: '22.011'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/def2-TZVPP-SMD(dibutylether)//M06-2X/6-31G*
+  solvent: dibutylether
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: falcone2021
+    locator: SI S74-S76, S206-S208
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - formula: g_sp_plus_corr
+        inputs:
+        - A-1.e_sp_dbe
+        - A-1.e_opt
+        - A-1.g_opt
+      - formula: g_sp_plus_corr
+        inputs:
+        - TS-1-major.e_sp_dbe
+        - TS-1-major.e_opt
+        - TS-1-major.g_opt
+  check_only_bool: true
+  checks_id: L3
+  confirmation:
+    status: unconfirmed
+- id: C3
+  quantity: dG_r
+  value: '-11.029'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/def2-TZVPP-SMD(dibutylether)//M06-2X/6-31G*
+  solvent: dibutylether
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: falcone2021
+    locator: SI S206-S208, S335-S337
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - formula: g_sp_plus_corr
+        inputs:
+        - A-1.e_sp_dbe
+        - A-1.e_opt
+        - A-1.g_opt
+      - formula: g_sp_plus_corr
+        inputs:
+        - B-1.e_sp_dbe
+        - B-1.e_opt
+        - B-1.g_opt
+  check_only_bool: true
+  checks_id: L4
+  confirmation:
+    status: unconfirmed
+comparisons:
+- id: K1
+  literature_id: L3p
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - A-1
+    to_node_ids:
+    - TS-1-major
+  gate:
+    kind: window
+    window_kcal_mol:
+    - 21.9
+    - 28.4
+    margin_kcal_mol: 1.5
+    basis:
+      path: ../../../../../docs/prd/v0.10.1/measurements/PM.json
+      sha256: c700da16ccf045c579f138a059aa849b8ff4f0bd3fdd266ba3c4b4410e5e8c79
+- id: K2
+  literature_id: L4p
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - A-1
+    to_node_ids:
+    - B-1
+  gate:
+    kind: window
+    window_kcal_mol:
+    - -10.7
+    - -5.2
+    margin_kcal_mol: 1.5
+    basis:
+      path: ../../../../../docs/prd/v0.10.1/measurements/PM.json
+      sha256: c700da16ccf045c579f138a059aa849b8ff4f0bd3fdd266ba3c4b4410e5e8c79
+- id: K3
+  literature_id: L1
+  plan: uma
+  selector:
+    kind: selectivity
+    column: signed_ddG_dagger_kcal_mol
+    key: minor_vs_major
+  gate: null
+- id: K4
+  literature_id: L6
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - A-1
+    to_node_ids:
+    - TS-1-major
+  gate: null
+- id: K5
+  literature_id: L7
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - A-1
+    to_node_ids:
+    - B-1
+  gate: null
+- id: K6
+  literature_id: L2
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: gfn2_alpb_toluene
+    from_node_ids:
+    - TS-1-major
+    to_node_ids:
+    - TS-1-minor
+  gate: null
+- id: K1g
+  literature_id: L3p
+  plan: gfn2
+  selector:
+    kind: node_difference
+    level_id: gfn2
+    from_node_ids:
+    - A-1
+    to_node_ids:
+    - TS-1-major
+  gate: null
+- id: K2g
+  literature_id: L4p
+  plan: gfn2
+  selector:
+    kind: node_difference
+    level_id: gfn2
+    from_node_ids:
+    - A-1
+    to_node_ids:
+    - B-1
+  gate: null
+- id: K3g
+  literature_id: L5
+  plan: gfn2
+  selector:
+    kind: selectivity
+    column: signed_ddG_dagger_kcal_mol
+    key: minor_vs_major
+  gate: null
+- id: K4g
+  literature_id: L6
+  plan: gfn2
+  selector:
+    kind: node_difference
+    level_id: gfn2
+    from_node_ids:
+    - A-1
+    to_node_ids:
+    - TS-1-major
+  gate: null
+- id: K5g
+  literature_id: L7
+  plan: gfn2
+  selector:
+    kind: node_difference
+    level_id: gfn2
+    from_node_ids:
+    - A-1
+    to_node_ids:
+    - B-1
+  gate: null
+plans:
+- id: uma
+  engine: uma
+  path: plans/uma.plan.yaml
+  role: tutorial
+- id: gfn2
+  engine: gfn2
+  path: plans/gfn2.plan.yaml
+  role: harness
+tutorial: ../../../../../docs/tutorials/cpa-aza-cope.md

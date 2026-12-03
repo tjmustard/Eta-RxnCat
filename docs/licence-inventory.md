@@ -15,3 +15,12 @@ judged by `tools/licence_gate.py` and are not listed here.
 Provisioning is a seat command recorded in each slice's handoff, never a test step.
 
 The FAIR Chemistry License incorporates the FAIR Chemistry Acceptable Use Policy; reading and accepting it is TJ's (OMol25 assessment §c). Credentials are recorded only as present: yes/no.
+
+## Third-party data
+
+Data from published work that the repository commits (coordinates and cited printed values only;
+never a PDF, prose, a table or a figure).
+
+| Data | Source | Licence | What is committed | Where |
+|---|---|---|---|---|
+| CPA 2-aza-Cope structures, energies and cited values | Falcone, B. N.; Grayson, M. N. *Org. Biomol. Chem.* **2021**, *19*, 3656-3664, DOI [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a), with its supporting information | Article: "Licensed under CC-BY 3.0" (p. 3656). Supporting information: none stated (© Royal Society of Chemistry 2021 footer, as on the article) | Four structures' coordinates (`A-1`, `TS-1-major`, `TS-1-minor`, `B-1`) and the cited printed values with their one-line quotes | `tests/e2e/data/cases/cpa-aza-cope-falcone2021/` (`SOURCES.md`) |
