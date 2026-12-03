@@ -31,6 +31,9 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.6) On GFN2 the scheduler ends both CPA TS searches seed:ts_search_failed:no_reaction_mode, while the pre-build P-RFO from TS-1-major ran to its wall limit; a pre-build engine run did not predict the scheduler path. anchors: none
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.6) A pytest junit report names the machine (hostname attribute), which the publish scrub does not catch; replace it before committing candidates. anchors: none
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.6) Once a case gates a value as confirmed, comparing a harness plan alone marks the tutorial plan gated rows fail (plan_run_missing); give case compare both summaries. anchors: none
+- 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.7) test_references scans the exported design docs, so run it again after the export: a DOI the draft names must be in README References. anchors: none
+- 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.7) ensure-node --from-spec re-adds a spec/compiled/architecture.yml touch to the node files that slice 01 removed (TJ C2); reset with --files. anchors: none
+- 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.7) At the v0.10.0 rebase, revisit test_identity roadmap_position (it says there is no v0.10.0), its 0.10.0 pin, the README Roadmap and CHANGELOG order. anchors: none
 
 ## Lore capture
 
