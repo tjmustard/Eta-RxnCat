@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 77
+  ADR: 84
   STORY: 0
   CANON: 0
 nodes:
@@ -4101,3 +4101,324 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.9.0
+- id: ADR-0078
+  type: decision
+  title: 'Frozen atoms: TS active atoms plus atoms that control selectivity or product
+    outcome'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0078-frozen-atoms-ts-active-atoms-plus-atoms-that-control-selecti.md
+  content_sha256: 6a0f637ae84fc7c85f6328345cc8b70d48bf9915c21b0583d9c3047178c3adf0
+  anchors:
+    components:
+    - eta_rxncat_scheduler
+    - eta_rxncat_selectivity
+    - eta_rxncat_mapping
+    - eta_rxncat_core
+    files:
+    - src/eta_rxncat/core/run_plan_models.py
+    - src/eta_rxncat/orchestrator/run_plan.py
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    - src/eta_rxncat/conformers/ts_sampler.py
+    - src/eta_rxncat/mapping/relax.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0032
+  - ADR-0043
+  - ADR-0035
+  - ADR-0047
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-03T16:38:43+00:00'
+    source: OPR.0.10.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-03T16:38:43+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.0
+- id: ADR-0079
+  type: decision
+  title: openconf-only minima default; supersedes ADR-0025's two-pass default (s-cis
+    Known issue)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0079-openconf-only-minima-default-supersedes-adr-0025-s-two-pass.md
+  content_sha256: a77d019e7d104b54cf89f3e1bab9b3b9d911fe125acc973f0ad4d6c4efd50110
+  anchors:
+    components:
+    - eta_rxncat_conformers
+    - eta_rxncat_species_runner
+    files:
+    - src/eta_rxncat/conformers/options.py
+    - src/eta_rxncat/conformers/generate.py
+    - src/eta_rxncat/orchestrator/species.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_rxncat/conformers/openconf_sampler.py
+  relates_to: []
+  supersedes:
+  - ADR-0025
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-03T16:38:43+00:00'
+    source: OPR.0.10.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-03T16:38:43+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.0
+- id: ADR-0080
+  type: decision
+  title: openconf frozen-pose search, samples only, is the default TS sampler (amends
+    ADR-0043)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0080-openconf-frozen-pose-search-samples-only-is-the-default-ts-s.md
+  content_sha256: 6f313d3af5c208efb1f8f47483549fce2dac825168ef88948c3dd9d2743d701b
+  anchors:
+    components:
+    - eta_rxncat_conformers
+    - eta_rxncat_selectivity
+    files:
+    - src/eta_rxncat/conformers/ts_sampler.py
+    - src/eta_rxncat/core/selectivity_models.py
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_rxncat/conformers/openconf_sampler.py
+  relates_to:
+  - ADR-0043
+  - ADR-0042
+  - ADR-0044
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-03T16:38:43+00:00'
+    source: OPR.0.10.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-03T16:38:43+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.0
+- id: ADR-0081
+  type: decision
+  title: Sampler keys omitted at default; records state the sampler (widens ADR-0041)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0081-sampler-keys-omitted-at-default-records-state-the-sampler-wi.md
+  content_sha256: 6097063ce99937f79e74cda58d11b0177f99d7ade663583357c2b80a9ab7f6a7
+  anchors:
+    components:
+    - eta_rxncat_conformers
+    - eta_rxncat_core
+    - eta_rxncat_species_runner
+    files:
+    - src/eta_rxncat/conformers/options.py
+    - src/eta_rxncat/core/selectivity_models.py
+    - src/eta_rxncat/core/run_plan_models.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0041
+  - ADR-0016
+  - ADR-0001
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-03T16:38:48+00:00'
+    source: OPR.0.10.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-03T16:38:48+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.0
+- id: ADR-0082
+  type: decision
+  title: 'openconf failure policy: recorded ETKDG fallback for organic inputs, clear
+    failure for metal inputs, CREST later'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0082-openconf-failure-policy-recorded-etkdg-fallback-for-organic.md
+  content_sha256: a5202f790afa9b9fa60b19da96c763751a8883fcbef35b17e8721532b2ec27df
+  anchors:
+    components:
+    - eta_rxncat_conformers
+    - eta_rxncat_species_runner
+    - eta_rxncat_selectivity
+    files:
+    - src/eta_rxncat/orchestrator/species.py
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_rxncat/conformers/openconf_sampler.py
+  relates_to:
+  - ADR-0050
+  - ADR-0025
+  - ADR-0043
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-03T16:38:49+00:00'
+    source: OPR.0.10.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-03T16:38:49+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.0
+- id: ADR-0083
+  type: decision
+  title: Species identity without SMILES (GW-1), with per-ligand bond orders for openconf
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0083-species-identity-without-smiles-gw-1-with-per-ligand-bond-or.md
+  content_sha256: 722eb38fbe5dc039797626ea76d6a1b21e93c3862726145a380d2bf3accbe502
+  anchors:
+    components:
+    - eta_rxncat_core
+    - eta_rxncat_species_runner
+    - eta_rxncat_thermo
+    - eta_rxncat_topology_audit
+    files:
+    - src/eta_rxncat/core/run_plan_models.py
+    - src/eta_rxncat/orchestrator/species.py
+    - src/eta_rxncat/thermo/_geometry.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_rxncat/conformers/openconf_sampler.py
+  relates_to:
+  - ADR-0036
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-03T16:38:49+00:00'
+    source: OPR.0.10.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-03T16:38:49+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.0
+- id: ADR-0084
+  type: decision
+  title: Keyed diene torsion supplement diene_v1 through openconf's public torsion_library=
+    (restores s-cis)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0084-keyed-diene-torsion-supplement-diene-v1-through-openconf-s-p.md
+  content_sha256: ccadd24a92d55ce040a80312f2c2a38c2a65cea1686c32a894f155c366da6e43
+  anchors:
+    components:
+    - eta_rxncat_conformers
+    - eta_rxncat_species_runner
+    - eta_rxncat_selectivity
+    files:
+    - src/eta_rxncat/conformers/options.py
+    - src/eta_rxncat/core/selectivity_models.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_rxncat/conformers/openconf_sampler.py
+  relates_to:
+  - ADR-0025
+  - ADR-0079
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-03T16:42:34+00:00'
+    source: OPR.0.10.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-03T16:42:34+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.0
