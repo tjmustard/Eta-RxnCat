@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: case check exit 0; full suites exit 0 in both numpy forks; four XYZ files byte-equal to the mission pins
+- proof/02-qa.md - qa PASS: independent R6 transcription byte-equal to the four pins; 19 hashes and 11 derived values recomputed; PM.json re-derived byte-equal; K2 [-10.7,-5.2] is T11's outward rounding; case check 0; both numpy forks exit 0 (4449 / 4446 passed)
 
 ## Residue / caveats
 
