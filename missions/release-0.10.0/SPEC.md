@@ -62,6 +62,8 @@ allow-list (T7). Seats propose; TJ approves with `/hyper-lore-approve`.
 | Q-N2 | `<queue-item>` | "B: openconf only" — "Please record that as a Known issue and in the CHANGELOG's Breaking section." | R5: openconf-only minima default; s-cis loss is Breaking (narrowed by Q-T1b A to dienes the supplement does not cover); ADR-0025 supersede **proposed** |
 | Q-R1 | `<queue-item>` | "B: Relax the Cu TS" — relax the re-located Cu TS downhill on UMA into a computed minimum; provenance "derived from openconf's Rowan example, with no paper behind it" | R14b: deterministic recipe (T9); a Phase 3 item |
 | Q-R2 | `<queue-item>` | "Fallback tip ETKDG for organic molecules now and in the future fall back to crest for all molecules" | R10b: automatic, recorded ETKDG fallback for organic inputs when openconf fails; metal inputs fail clearly; CREST on the README roadmap as its own later release (external subprocess, LGPL) |
+| Q-P4 | `<queue-item>` (replan, 2026-12-03) | After PM4a stopped (1 imaginary mode, 0 forming pairs at ±0.05 Å): "I think it's a combination of A and C. … let's go with option a but moving forward, we should start building out this combination that I've just described as a new option C" | T15: the Cu TS forming bonds are named from the chemistry and checked against the UMA mode (R14, R14b); option C is v0.11.0 (Q-C1) |
+| Q-C1…Q-C8 | `<queue-item>` (replan, 2026-12-03) | Q-C1 "A: v0.11.0, before CREST (Rec)"; Q-C2 "A: One reaction step (Rec)"; Q-C3 "A: Yours wins (Rec)"; Q-C4 "A: Global gate stays (Rec)"; Q-C5 "A: Page buttons + CLI (Rec)"; Q-C6 "A: Envelope from verdicts (Rec)"; Q-C7 "A: Flagged + 5% sample (Rec)"; Q-C8 "A: Start now (Rec)" | Option C (TS validation with human verdicts) is v0.11.0 and CREST moves to v0.12.0 (R21); only Q-C8 reaches this mission: T16, the TS confirm/reject table (R13b, R18). v0.10.0 scope is otherwise unchanged |
 | Standing | standing | Core licence MIT/BSD; PRDs read-only; Phase 3 on a page (the advisor builds it); cite every paper with verified DOIs (ΔG → Grimme 2012); no PDFs; clean room; scrub gate; host-queue heavy rule | SR-1…SR-7 |
 
 ### TJ's answers to the red team's rev 1 questions (verbatim where quoted; binding)
@@ -149,8 +151,9 @@ design; every frozen-set call site located at `2f7b09c` (R3).
 What stays open, and where it is caught (outcomes, not buildability):
 1. **The proline_N answer** may be "not handled" (1–4 samples offline). Reported either way (R17).
 2. **Fixture churn and TJ's review load:** every Tier result moves. One delta table per tier × engine.
-3. **The Cu TS on eta's engines** (eSEN-optimised): PM4a/PM4b may show it does not re-locate.
-   Stop-and-report (R14).
+3. **The Cu TS on eta's engines** (eSEN-optimised): PM4b may show it does not re-locate.
+   Stop-and-report (R14). PM4a is closed: UMA confirms one imaginary mode (−783.57 cm⁻¹, the hydride
+   H79 → C81), and TJ named the forming bonds (Q-P4 A, T15).
 4. **Walls** of the reruns with openconf members: PM5 in slice 04 sets the budgets. No descoping
    (Q-T3 B); a forced pause happens at a slice boundary and is reported.
 5. **GW-1** is about 10 `src/` files on the species path.
@@ -163,7 +166,9 @@ What stays open, and where it is caught (outcomes, not buildability):
 **Out:**
 - a `conformers search` command (dropped by Q-O3 B);
 - GW-2 metal bond perception (v0.10.4); charged species (v0.10.4);
-- CREST (a future release, roadmap line only, TJ Q-R2) and racerTS;
+- CREST (v0.12.0, a future release, roadmap line only, TJ Q-R2, Q-C1) and racerTS;
+- option C, TS validation with human verdicts and per-case rules (TJ Q-P4, Q-C1…Q-C7): v0.11.0, a
+  README roadmap line only (R21). Only Q-C8's confirm/reject table is in this mission (T16);
 - the pinned-bounds code, which R17 decides;
 - frozen atoms on minima (no v0.10.0 step freezes a minimum; the ADR says the concept applies when
   one does);
@@ -258,6 +263,11 @@ What stays open, and where it is caught (outcomes, not buildability):
 | T12 | Tier 1 | Plans unchanged (openconf default + `diene_v1`); the class row unchanged (both classes gated); a reported with/without-supplement row (R16b) | TJ Q-T1 B, Q-T1b A |
 | T14 | s-cis on the openconf default | An eta-side keyed torsion supplement `diene_v1`: openconf's default `TorsionLibrary` with rule `crystalff_205` widened to {180°, +40°, −40°} (equal weights), passed through the public `torsion_library=` argument; no fork, no vendoring; default on, keyed, recorded | TJ Q-T1b A; PM10 |
 | T13 | Fixture placement | C-1's builder and the Cu TS file land in slice 01, so slice 03's metal TS tests and slice 04's plans have them | Dependency order |
+| T15 | Cu TS forming bonds (replan; PM4a stopped) | Named from the chemistry, (P,P)Cu–H adding across the terminal alkene C80H2=C81: **H79–C81 and Cu78–C80** (0-based in the committed xyz), checked against the UMA mode, not derived by R14's old ±0.05 Å rule. `constrained_core` = Cu78, H79, C80, C81. R14b's reactant side = the end where H79–C81 lengthens. PM4a evidence: 1 imaginary mode at −783.57 cm⁻¹; largest mover H79, whose displacement has cos 0.984 to H79→C81; H79–C81 is 1.667 Å at the TS, 1.612 Å at plus and 1.723 Å at minus; Cu78 moves little (relative amplitude 0.02; Cu78–C80 2.071/2.076 Å), so Cu78–C80 is the chemistry's pair, not the mode's; `perceive_bonds` gives the same 104 bonds at the TS and both ends (H79–C81's cutoff is 1.52 Å) | TJ Q-P4 A. The old rule fails because the step is too small to cross the connect-the-dots cutoffs, not because the mode is wrong |
+| T16 | TS confirm/reject table (Q-C8) | Every gated TS in the Phase 3 batch (all tiers × engines, and the Cu TS) is listed with its id, imaginary frequency, bond-distance changes along the mode, its xyz and mode files, and an empty TJ verdict. All of it is computed on CPU from each run's own store (stored Hessian, `normal_modes`); there is no new heavy job. The step is built and tested offline in slice 04 (R13b), run by slices 05 and 06, and carried in the Phase 3 row (R18) | TJ Q-C8 A, the bridge to v0.11.0 |
+| T17 | PM2 across numpy forks (slice 01 audit F2) | Byte-equal **within** each fork (same fork, two calls). **Across** forks, equal within 1e-6 Å per coordinate | Measured: max \|Δ\| 1.1e-9 Å between 2.4.6 and 2.5.5, with differing coordinate sha256s. 1e-6 Å leaves about 900× margin and is still 5 orders below the 0.125 Å RMSD dedup and the 6-decimal xyz. v0.9.0 slice 11 precedent: last-bit fork noise is compared with a measured tolerance, never re-pinned |
+| T18 | Donor–metal bonds in the openconf build (slice 01 audit F4) | (a): in `build_openconf_mol`, a bond to a metal from a ligand atom whose ligand-only determination leaves it closed-shell (0 radical electrons) is added as DATIVE (donor → metal); any other metal bond stays SINGLE. So the Cu TS's P→Cu is dative like the alkene's, the P radicals go, and Cu–H79 stays single. Built in slice 03 (R10c) | (a) is preferred over recording radicals as harmless: openconf's FF should not see phantom radicals. Slice 03 already touches `src/eta_rxncat/conformers/**` |
+| T19 | openconf's second search (slice 01 audit F3) | PM5's projected walls (and so its timeouts) count the second seeded search that `generated_before_truncation` runs whenever a cut is possible (up to 2× openconf's wall) | Measured by the audit; a timeout must not be set from half the work |
 
 ### Requirements
 
@@ -411,7 +421,17 @@ What stays open, and where it is caught (outcomes, not buildability):
   (T10). Unit tests at about 100 atoms (a synthetic methyl-rich phosphine complex). Offline
   **proline_N test**: `N_Anti_12` with the R2 frozen atoms gives ≥ 1 **distinct** `openconf:` sample
   (after pre-dedup against the seed), faces kept, frozen atoms byte-equal.
-- **PM2:** the Cu TS `search_from_pose` byte-equal under both numpy forks (with R1c's build).
+- **R10c Donor–metal bonds (T18, slice 01 audit F4).** `build_openconf_mol` adds a metal bond as
+  DATIVE (ligand atom → metal) when the ligand atom is closed-shell in its ligand-only determination,
+  and as SINGLE otherwise. Connectivity is unchanged (the same pairs; §6). Tests on the Cu TS: 0
+  radical electrons on every P; P0/P1→Cu78 and C80/C81→Cu78 dative; Cu78–H79 single; R1c's
+  planarity and frozen-atom tests still pass. The slice 01 tests that pin the build (radical count,
+  sample count) are re-pinned here, before and after in the proof. If sanitize, planarity or sampling
+  fails, stop and report; there is no silent fallback to (b). GW-1 species (slice 04) use the same
+  builder.
+- **PM2 (T17):** the Cu TS `search_from_pose` (with R1c's build and R10c) is byte-equal within each
+  numpy fork (two calls), and equal across the 2.4.6 and 2.5.5 forks within 1e-6 Å per coordinate.
+  The proof records the measured max |Δ|.
 - **PM7 (TS part):** as slice 02's, for TS/graft tests.
 
 #### Slice 04 — metal species, capped σ, Cu plans and recipe, tier delta
@@ -434,18 +454,39 @@ What stays open, and where it is caught (outcomes, not buildability):
   `delta` step: per tier × engine, `tier_delta.json`
   lists each assertion row's v0.9.0 value and outcome (from the promoted `tests/fixtures/v0.9.0/`) beside
   v0.10.0's, plus member counts by origin and `sampler_used` per node. Candidates are never read.
-- **R14 Cu TS plans (M-9).** **PM4a** (heavy, lead-dispatched, one UMA job before this slice ends; the
-  lead may run it in any host gap): a UMA frequency on the as-given eSEN structure, then displace
-  ±0.05 Å (max-atom) along the normalised imaginary mode; **forming bonds** = pairs within 3.0 Å at the
-  TS that are bonded (`perceive_bonds`) at exactly one displaced end; 0 or > 2 such pairs, or ≠ 1
-  imaginary mode: stop-and-report. TS-only plans `tests/e2e/data/openconf_cu/cu_ts.{gfn2,uma}.plan.yaml`
+- **R13b TS review step (T16, TJ Q-C8 A).** The five-tier harness gains a `ts_review` step. It is
+  callable on any run's record and store, so it also covers the Cu plans, and it uses CPU only (no
+  engine). For every gated TS (each TS ensemble member that passed the TS gates, under the id the
+  bundle uses), it reads the stored frequency payload through the record's `frequency_key`. It runs
+  `normal_modes`, displaces ±0.05 Å (max-atom) along the normalised imaginary mode, and writes
+  `ts_review.json` plus, per TS, `<ts_id>.xyz` and `<ts_id>.mode.json` (geometry, every frequency, the
+  imaginary mode's vector) into the run's output directory. Each `ts_review.json` row holds: the id;
+  the imaginary frequency in cm⁻¹ (the count of modes below −20 cm⁻¹ too); and pairs as (i, j, 0-based,
+  elements, d at the TS, d₊, d₋). The pairs are the template's forming bonds, the template's breaking
+  bonds if any, and the 3 other pairs within 3.0 Å with the largest |d₊ − d₋|. It also holds the xyz
+  and mode paths relative to the run directory, and empty `tj_verdict` / `tj_note` fields. A TS
+  without a stored Hessian is listed with `mode_unavailable`, never skipped. It is tested offline on
+  fake-engine records (a fake Hessian with one known negative mode). Slices 05 and 06 run it after
+  each run, before the candidates commit.
+- **R14 Cu TS plans (M-9; replanned by T15, TJ Q-P4 A).** **PM4a** (closed): it ran one UMA
+  frequency on the as-given eSEN structure (1 imaginary mode, −783.57 cm⁻¹). The old rule (displace
+  ±0.05 Å and take the pairs bonded at exactly one end) found 0 pairs, so PM4a stopped and reported,
+  and TJ ruled. **Forming bonds = H79–C81 and Cu78–C80** (0-based in
+  `tests/e2e/data/openconf_cu/hydrocupration_ts.xyz`), named from the chemistry. Slice 04 checks them
+  offline against the committed xyz: elements Cu, H, C, C at 78–81; both pairs within 3.0 Å; H79–C81
+  is not perceived as bonded at the TS; C80–C81 is bonded. It cites PM4a's mode evidence (T15),
+  copied into the mission NOTES: largest mover H79, moving along H79→C81 (cos 0.984). TS-only plans `tests/e2e/data/openconf_cu/cu_ts.{gfn2,uma}.plan.yaml`
   (`reactant_node_ids: []`; **PM8** shows a TS-only plan runs end to end on the fake engine at this
   slice's base, else the slice fixes it and says so): the TS node's own seed search re-locates the
-  structure; `constrained_core` = Cu + the forming-bond atoms; `selectivity_atoms: []` (no source names
-  any); `topology_policy: report`; explicit `openconf_max_out` (PM5).
-- **R14b Cu minimum recipe (Q-R1 B, T9), code + offline test.** After the UMA re-location (slice 05):
-  take the located TS's UMA imaginary mode; the **reactant side** is the displaced end at which the
-  forming bonds are not bonded (as R14's rule reads them); displace 0.10 Å (max-atom) toward it; run
+  structure; `constrained_core` = Cu78, H79, C80, C81 (Cu + the forming-bond atoms);
+  `selectivity_atoms: []`. Under TJ's Q-O5, ligand atoms that a source names as controlling facial
+  selectivity are frozen too, but no source names any for this openconf reproducibility example, so the
+  list is empty by that rule and not by omission. `topology_policy: report`; explicit
+  `openconf_max_out` (PM5).
+- **R14b Cu minimum recipe (Q-R1 B, T9; reactant side replanned by T15), code + offline test.** After
+  the UMA re-location (slice 05): take the located TS's UMA imaginary mode; the **reactant side** is
+  the displaced end at which H79–C81 is longer (H stays on Cu: PM4a's "minus" end), defined by that
+  bond and not by R14's old two-end rule; displace 0.10 Å (max-atom) toward it; run
   eta's unconstrained `geometry_opt` on UMA; then `frequency`: 0 imaginary modes required, and the
   optimised geometry's `perceive_bonds` graph must equal the reactant-side displaced graph, else
   stop-and-report. The result seeds an `identity: perceived_graph` species (its own graph), searched by
@@ -457,7 +498,9 @@ What stays open, and where it is caught (outcomes, not buildability):
   would not fit its slot does slice 04 add an explicit `openconf_max_out` to that plan; that plan's
   `plan_sha256` change is listed for TJ. The Cu plans are new and always carry an explicit value. PM5
   also sets each heavy command's `timeout` = 2 × its projected wall (recorded in NOTES; the lead
-  confirms before slice 05).
+  confirms before slice 05). **T19:** every projected wall counts openconf's second seeded search
+  (`generated_before_truncation`, run whenever a cut is possible, up to 2× openconf's wall), and the
+  table says per command whether a cut is possible.
 
 #### Slices 05–06 — heavy reruns (SR-2)
 
@@ -494,7 +537,10 @@ What stays open, and where it is caught (outcomes, not buildability):
 - **R18 Phase 3.** One TJ row (the advisor builds the page): every changed fixture (Tier candidates
   vs v0.9.0, PM7's re-pins, the `diene_v1` supplement and R16b's row, every TS ensemble and
   selectivity change from Q-T2 B), the Cu TS and Cu minimum candidates, the frozen-atom design (with
-  L-c's sentence). Only TJ promotes to
+  L-c's sentence), and **the TS confirm/reject table (T16, TJ Q-C8 A)**: one line per gated TS of
+  every tier × engine and of the Cu TS, from R13b's `ts_review.json` rows. Slice 05's lines come from
+  its proof and slice 06's from its own scratch outputs. The TJ verdict column is left empty for the
+  advisor's page. Only TJ promotes to
   `tests/fixtures/v0.10.0/`. v0.9.0's fixtures stay as v0.9.0's record.
 
 #### Slice 07 — tutorial, docs, verdict
@@ -520,8 +566,11 @@ What stays open, and where it is caught (outcomes, not buildability):
   results differ from v0.9.0, TS ensembles shrink); CHANGELOG notes with the s-cis finding (the cause was
   one openconf torsion rule, `crystalff_205`, not energy: s-cis sits 1.31 kcal/mol above s-trans under
   MMFF) and the `diene_v1` supplement that restores it; README features, Known issues (s-cis can still
-  be missed for conjugated rotors the supplement does not cover, R5a), roadmap line for CREST as a future fallback release (external subprocess, LGPL, its own
-  ADR there); DISCREPANCIES; the scrubbed design export of the Draft and both red-team reports to
+  be missed for conjugated rotors the supplement does not cover, R5a), two roadmap lines after the
+  v0.10.x family list (TJ Q-C1 A): **v0.11.0**, TS validation with human verdicts (option C: an
+  automatic first pass, TJ's confirm/reject on a page and the CLI, per-case rules from confirmed TSs,
+  flagged plus a 5% sample of screening TSs), then **v0.12.0**, CREST as a future fallback release
+  (external subprocess, LGPL, its own ADR there); DISCREPANCIES; the scrubbed design export of the Draft and both red-team reports to
   `docs/prd/v0.10.0/design/`, made from the archive paths in this mission's NOTES (the lead names
   them; the export is the one sanctioned read of those three files, as in v0.9.0).
 
@@ -551,11 +600,11 @@ What stays open, and where it is caught (outcomes, not buildability):
 | Id | Question | Where | Status |
 |---|---|---|---|
 | PM1 | proline_N, all 7 presets, windows 10/100 → TS preset | slice 03 Task 1 (CPU seconds) | red team measured 3 presets (1–4 samples, sanitize OK); stop-and-report gate satisfied |
-| PM2 | TM determinism across numpy forks (Cu TS) | slice 03 | organic case done (L-3) |
+| PM2 | TM determinism across numpy forks (Cu TS) | slice 03 | organic case done (L-3); replanned by T17 (slice 01 audit measured 1.1e-9 Å across forks): byte-equal within a fork, 1e-6 Å across |
 | PM3 | Cu TS build, samples, ring planarity, automorphisms | slice 01 (R1c test) | red team: 6144 / 128 automorphisms; C-1 numbers |
-| PM4a | UMA frequency on the eSEN Cu TS → forming bonds | heavy, lead-dispatched before slice 04 closes | open; stop-and-report rule in R14 |
+| PM4a | UMA frequency on the eSEN Cu TS → forming bonds | heavy, lead-dispatched (ran 2026-12-03, 32 s in its slot) | **closed**: 1 imaginary mode (−783.57 cm⁻¹); the ±0.05 Å rule gave 0 pairs → stopped and reported; TJ Q-P4 A named the pairs (T15). Slice 04 copies the record into NOTES |
 | PM4b | Cu TS re-location on GFN2/UMA + walls | slice 05 | open; stop-and-report |
-| PM5 | pool sizes (offline) → `openconf_max_out`; walls | slice 04 (offline); first jobs of 05/06 record walls | open |
+| PM5 | pool sizes (offline) → `openconf_max_out`; walls (with T19's second search) | slice 04 (offline); first jobs of 05/06 record walls | open |
 | PM6 | `uv lock` diff | slice 01 | open; stop-and-report on a 3.12 version move |
 | PM7 | which tests pin default outputs | slices 02, 03 | open |
 | PM8 | TS-only plan end to end on the fake engine | slice 04 | open |
@@ -582,13 +631,13 @@ planned node: `eta_rxncat_openconf_sampler` (slice 01). No unmapped file.
 | 01 | openconf-dependency-adapter | no | — | PM6/PM9 stop-and-report |
 | 02 | minima-openconf-default | no | 01 | — |
 | 03 | frozen-atoms-ts-default-caps | no | 01, 02 (extends 02's byte test and `sampler_used`) | — (Q-T2 B in hand) |
-| 04 | metal-species-cu-plans-tier-delta | no (PM4a is one lead-dispatched job) | 02, 03 | PM4a |
+| 04 | metal-species-cu-plans-tier-delta | no (PM4a, the one lead-dispatched job, has run) | 02, 03 | — (PM4a closed by TJ Q-P4 A, T15) |
 | 05 | heavy-t5-cu-reruns (lead's 05a) | **yes** | 04 | proline_N row to the lead at once |
 | 06 | heavy-t1-t4-reruns-phase3 (lead's 05b) | **yes** | 05's runs done (its audit may run in parallel) | writes the Phase 3 row |
 | 07 | tutorial-docs-verdict | no | 06 + TJ's Phase 3 | Phase 3 |
 
-**Parallel:** 03 builds while 02 is in audit (it needs 02 committed, not audited). PM4a can run in any
-host gap once slice 01 lands. Slice 05 is audited while 06 runs. 07's prose can be drafted during
+**Parallel:** 03 builds while 02 is in audit (it needs 02 committed, not audited). PM4a ran after
+slice 01 landed (closed, T15). Slice 05 is audited while 06 runs. 07's prose can be drafted during
 05–06. **Critical path:** 01 → 02 → 03 → 04 → 05 → 06 → TJ Phase 3 → 07.
 
 **No descoping (TJ Q-T3 B):** v0.10.0 ships complete, even after the 12-06T02:00Z reset. The 60%
@@ -679,7 +728,8 @@ Filed at compile as ADR-0078 … ADR-0084 (items 1–7 in order).
 
 - **Pinned-bounds:** decided by R17 (H-D criterion). Not handled → TJ is asked; default the v0.10.2
   slot.
-- **CREST:** no longer shelved (TJ Q-R2): a future fallback release; roadmap line only here.
+- **CREST:** no longer shelved (TJ Q-R2): a future fallback release, now v0.12.0 after option C's
+  v0.11.0 (TJ Q-C1 A); roadmap line only here.
 - **v0.10.3:** GW-1 and both carries move here; v0.10.3 keeps its Ru case. Its 4atrans uses
   `perceived_graph` from v0.10.0, seeds-only for the literature comparison.
 - **v0.10.1 rebase (after this verdict):** its CPA case is seeds-only, so no sampler runs. It can still
@@ -707,7 +757,7 @@ rdkit, Pillow, all already present). Engines unchanged: `xtb_subprocess` GFN2 (A
 - DO NOT change `perceive_bonds` or connectivity (GW-2 belongs to v0.10.4). DO NOT bind charged
   species.
 - DO NOT invent `selectivity_atoms`, forming bonds or reaction metadata for a structure without a
-  source; the Cu TS forming bonds come only from R14's displacement rule.
+  source; the Cu TS forming bonds are exactly TJ's named pairs (T15, Q-P4 A), with no others added.
 - DO NOT key `sampler` in stage options; DO NOT change ETKDG-path stage options.
 - DO NOT touch v0.10.1–v0.10.5 case data. DO NOT read `spec/archive/` or `tests/candidate_outputs/`
   (v0.9.0's promoted fixtures are readable). No PDFs. Never open Eta_Scripts/nMap. `PRDs/` read-only.
@@ -723,7 +773,7 @@ rdkit, Pillow, all already present). Engines unchanged: `xtb_subprocess` GFN2 (A
 | TS ensembles shrink to 1–5 | TJ Q-T2 B: every selectivity change on the page |
 | openconf adds members, walls grow | PM5 budgets and timeouts, `openconf_max_out` only where PM5 needs it, R15 order; no descoping (Q-T3 B), pause at a slice boundary |
 | proline_N "not handled" | Reported; pinned-bounds returns; TJ asked where; CREST release informed |
-| Cu TS does not re-locate / downhill relax lands elsewhere | PM4a/PM4b and R14b stop-and-report |
+| Cu TS does not re-locate / downhill relax lands elsewhere | PM4b and R14b stop-and-report (PM4a closed, T15) |
 | Automorphism caps at ~100 atoms | Slice 03 owns them; tests at ~100 atoms |
 | openconf v0.0.x churn | Exact pin, guard, keyed version, public API only, vendoring fallback |
 | GW-1 size | Its own part of slice 04 |
@@ -736,8 +786,8 @@ rdkit, Pillow, all already present). Engines unchanged: `xtb_subprocess` GFN2 (A
 | G1 | Licence gate exit 0 listing openconf 0.0.21 MIT; adapter tests green in both numpy forks (determinism, RNG restored, seed 0 refused, NoImplicit, pool_max, C-1 planarity) |
 | G2 | Frozen-atom tests cover each reason and code; FrozenAtoms recorded in RunData; lore filed |
 | G3 | Byte-equality test green over every committed plan and fixture; ETKDG stage options = v0.9.0's; `diene_v1` s-cis recovery test green (≥ 1 with, 0 without); `sampler_used` in records, RunData, bundle and summary; fallback tests green; proline_N offline test ≥ 1 distinct `openconf:` sample; CPU suite green with PM7's re-pins |
-| G4 | GW-1 fake-engine tests pass; caps recorded, never crash, at ~100 atoms; Cu plans bind; R14b offline test green; delta step emits `tier_delta.json` |
-| G5 | `ACCEPTANCE_RESULT.json` has `tier_delta` for 5 tiers × 2 engines, `proline_n_openconf`, the Cu TS and Cu minimum rows, `t1_scis_supplement` (reported); TJ's Phase 3 answer |
+| G4 | GW-1 fake-engine tests pass; caps recorded, never crash, at ~100 atoms; Cu plans bind with T15's named pairs; R14b offline test green; delta step emits `tier_delta.json`; the R13b `ts_review` step's offline test green; R10c's donor-bond tests green (slice 03) |
+| G5 | `ACCEPTANCE_RESULT.json` has `tier_delta` for 5 tiers × 2 engines, `proline_n_openconf`, the Cu TS and Cu minimum rows, `t1_scis_supplement` (reported); the Phase 3 row carries the TS confirm/reject table (T16); TJ's Phase 3 answer |
 | G6 | Tutorial E2E green; scrub exit 0; verdict files and design export exist |
 
 ## Slices

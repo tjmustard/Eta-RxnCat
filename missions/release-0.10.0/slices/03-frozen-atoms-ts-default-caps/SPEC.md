@@ -73,7 +73,18 @@ Context the builder needs:
   `perturb:`/`fragment_embed:` source in an openconf ensemble; fallback (organic) and stop (metal); caps
   at ~100 atoms (a synthetic methyl-rich phosphine complex); **proline_N offline**: `N_Anti_12` gives ≥ 1
   **distinct** `openconf:` sample after pre-dedup against the seed, faces kept, frozen byte-equal;
-  **PM2:** the Cu TS `search_from_pose` byte-equal in both numpy forks.
+  **PM2 (replanned, mission T17; slice 01 audit F2):** the Cu TS `search_from_pose` is byte-equal
+  within each numpy fork (two calls in one fork) and equal across the 2.4.6 and 2.5.5 forks within
+  1e-6 Å per coordinate (the audit measured 1.1e-9 Å). Record the max |Δ| in the proof.
+- **Donor–metal bonds (replanned, mission R10c/T18; slice 01 audit F4 option (a)).**
+  `build_openconf_mol` (`src/eta_rxncat/conformers/openconf_sampler.py`, inside this slice's touches)
+  adds a metal bond as DATIVE (ligand atom → metal) when the ligand atom is closed-shell in its
+  ligand-only determination, and as SINGLE otherwise; the bonded pairs never change. Tests on the Cu TS:
+  0 radical electrons on every P; P0/P1→Cu78 and C80/C81→Cu78 dative; Cu78–H79 single; R1c's
+  planarity (< 0.1 Å) and frozen-atom tests still pass. Re-pin slice 01's tests that pin this build
+  (radical count, sample count), with before and after in the proof. If sanitize, planarity or
+  sampling fails, stop and report to the lead (no silent switch to "radicals accepted"). Do this
+  before PM2, so PM2 measures the final build.
 - **PM7 (TS part):** as slice 02's, for TS/graft/enumeration tests; v0.7.0/v0.8.0 E2E records are class
   (b) (mission T8).
 - **Seat rules (mission §5 Slice rules SR-1…SR-7 are normative):** SR-1 scrub exit 0, placeholders,
@@ -97,7 +108,9 @@ be a reported finding for the lead, not a tuned threshold.
    sampler; every committed TS-options dump is byte-equal.
 3. Organic openconf failures fall back recorded; metal failures stop with `openconf_failed:<code>`.
 4. The automorphism cap is a recorded outcome at ~100 atoms; metal dedup is heavy-atom and recorded.
-5. proline_N offline gives ≥ 1 distinct `openconf:` sample; PM1 sets the TS preset; PM2 holds in both forks.
+5. proline_N offline gives ≥ 1 distinct `openconf:` sample; PM1 sets the TS preset; PM2 holds (byte-equal
+   within a fork, 1e-6 Å across forks).
+6. The metal build marks closed-shell donor bonds dative: no P radicals on the Cu TS, planarity kept.
 
 ## 3. Implementation Plan (Task List)
 
@@ -106,7 +119,8 @@ be a reported finding for the lead, not a tuned threshold.
 - [ ] `FrozenAtoms` + `selectivity_atoms` + bind codes; thread `frozen_indices` through the sites.
 - [ ] `TSEnsembleOptions` keys + omission; openconf sampling branch; `sampler_used` on results.
 - [ ] Fallback / stop; `dedup_capped`; metal dedup.
-- [ ] Tests (frozen, sampler, fallback, caps, proline_N, PM2 both forks); extend the byte test.
+- [ ] Donor–metal dative bonds in `build_openconf_mol` + tests; re-pin slice 01's build pins.
+- [ ] Tests (frozen, sampler, fallback, caps, proline_N, PM2 within/across forks); extend the byte test.
 - [ ] PM7 (TS part) table.
 - [ ] Required checks; scrub; commit named files; updater once.
 
@@ -125,11 +139,15 @@ be a reported finding for the lead, not a tuned threshold.
 - [ ] The extended byte-equality test; an openconf ensemble's sources (requirement 2).
 - [ ] Fallback and stop tests (requirement 3).
 - [ ] Cap and metal-dedup tests at ~100 atoms (requirement 4).
-- [ ] PM1 table and choice; the proline_N offline test output; PM2 in both forks (requirement 5).
+- [ ] PM1 table and choice; the proline_N offline test output; PM2 within each fork and its
+      cross-fork max |Δ| (requirement 5).
+- [ ] The Cu TS build's bond types and radical counts before and after, and the re-pinned slice 01
+      tests (requirement 6).
 
 ## Source material
 
-- Mission §5 R2, R3, R7–R10, T5–T7, T10, PM1, PM2, PM7; ADR-0032, ADR-0035, ADR-0042, ADR-0043
+- Mission §5 R2, R3, R7–R10, R10c, T5–T7, T10, T17, T18, PM1, PM2, PM7; slice 01's QA proof
+  (`slices/01-openconf-dependency-adapter/proof/01-qa.md`, findings F2 and F4); ADR-0032, ADR-0035, ADR-0042, ADR-0043
   (proposed amend), ADR-0044, ADR-0047, ADR-0050; red team rev 0 H-5 and rev 1 H-B tables.
 
 ## Intent visual

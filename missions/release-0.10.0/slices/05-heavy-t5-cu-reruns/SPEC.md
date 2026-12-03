@@ -34,7 +34,9 @@ Context the builder needs:
 - **Order (R15).** (1) `t5` GFN2, then `t5` UMA (the five-tier harness, every TS node); (2) `cu_ts` GFN2,
   then `cu_ts` UMA; (3) the Cu minimum recipe on UMA from the UMA-located TS, then its openconf species
   search on UMA. Every command runs its plan's `openconf_max_out` as slice 04/PM5 left it and PM5's
-  `timeout` (mission NOTES). Nothing is descoped (TJ Q-T3 B).
+  `timeout` (mission NOTES; the walls count openconf's second seeded search, mission T19). Nothing is
+  descoped (TJ Q-T3 B). The Cu TS plans carry TJ's named forming bonds (mission T15), and R14b's
+  reactant side is the end where H79–C81 is longer.
 - **Acceptance record (mission R15).** Write `tests/e2e/acceptance_record_v0100.py` (as v0.9.0's
   `acceptance_record_v090.py`), producing `docs/prd/v0.10.0/ACCEPTANCE_RESULT.json` fail-closed with
   this slice's rows; slice 06 extends it. Derive the acceptance rows and this slice's Phase 3 row part
@@ -55,6 +57,14 @@ Context the builder needs:
   checked); never read other candidates; only TJ promotes. Write this slice's part of the Phase 3 row
   body (Tier 5 deltas, proline_N, the Cu TS and Cu minimum candidates) into the slice proof; slice 06
   assembles the one TJ row.
+- **TS confirm/reject lines (mission R13b/T16, TJ Q-C8 A).** After each of the four runs `t5` GFN2,
+  `t5` UMA, `cu_ts` GFN2 and `cu_ts` UMA, and before that run's candidates commit, run slice 04's
+  `ts_review` step on the run's record and store (CPU only, no new heavy job). Its `ts_review.json` and
+  per-TS `<ts_id>.xyz` / `<ts_id>.mode.json` go into that run's candidate directory and are committed
+  with it. Keep each run's store until its `ts_review` has run. Copy every row (id, imaginary frequency,
+  the pair distances, the file paths, empty TJ verdict) into this slice's Phase 3 part in the proof:
+  slice 06 takes them from there, never from candidates. A `mode_unavailable` row is reported as it
+  stands.
 - **Heavy-run rules (SR-2, normative):**
   `python3 <hacf-host.py> job run --job <name> --rig eta-rxncat-hacf --ram-mb <N> -- bash -c
   '<host check> && timeout <s> <command>'`. UMA `--ram-mb 6144`; GFN2 `--ram-mb 4096` inside
@@ -85,6 +95,8 @@ budgets them), and the Cu TS on eta's engines (a stop-and-report, by design).
    atoms and ensemble recorded.
 3. The Cu minimum is computed on UMA by R14b (0 imaginary modes, graph check) and searched by openconf.
 4. Every candidate set is committed alone; walls and job lines are in the proof.
+5. Every gated TS of the Tier 5 and Cu TS runs has a `ts_review` row and xyz/mode files in its
+   candidate directory, and the rows are in this slice's Phase 3 part of the proof (TJ Q-C8 A).
 
 ## 3. Implementation Plan (Task List)
 
@@ -92,7 +104,8 @@ budgets them), and the Cu TS on eta's engines (a stop-and-report, by design).
 - [ ] `t5` GFN2 → commit candidates; `t5` UMA → commit candidates; proline_N row to the lead.
 - [ ] `cu_ts` GFN2 → commit; `cu_ts` UMA → commit (stop-and-report on a failed re-location).
 - [ ] Cu minimum on UMA → commit (stop-and-report on a failed check).
-- [ ] Acceptance rows; this slice's Phase 3 row part in the proof.
+- [ ] `ts_review` after each Tier 5 and Cu TS run, before its candidates commit (CPU only).
+- [ ] Acceptance rows; this slice's Phase 3 row part in the proof, with the TS confirm/reject rows.
 - [ ] Required checks; scrub; updater once.
 
 ## 4. The Negative Space (Constraints)
@@ -109,10 +122,11 @@ budgets them), and the Cu TS on eta's engines (a stop-and-report, by design).
 - [ ] Cu TS re-location records on both engines, frozen atoms, ensemble (requirement 2).
 - [ ] Cu minimum record, frequencies, graph check, openconf search (requirement 3).
 - [ ] `git show --stat` of each candidate commit (requirement 4).
+- [ ] The `ts_review` rows per run (Tier 5 × 2, Cu TS × 2) in the Phase 3 part (requirement 5).
 
 ## Source material
 
-- Mission §5 R14, R14b, R15–R18, PM4b, PM5; `tests/e2e/five_tier.py`; `tests/e2e/data/e2e9/t5.*`;
+- Mission §5 R13b, R14, R14b, R15–R18, T15, T16, T19, PM4b, PM5; TJ Q-C8; `tests/e2e/five_tier.py`; `tests/e2e/data/e2e9/t5.*`;
   `tests/e2e/data/openconf_cu/`.
 
 ## Intent visual

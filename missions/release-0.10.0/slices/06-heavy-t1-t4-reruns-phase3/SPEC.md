@@ -38,7 +38,7 @@ Context the builder needs:
 - **Run order (R15):** (4) Tiers 1–4 on GFN2, then (5) Tiers 1–4 on UMA. One tier × engine per job, so
   a cap kill names one run. Each command runs its plan's `openconf_max_out` as slice 04/PM5 left it
   (the preset default unless PM5 added an explicit value to that plan) and PM5's `timeout` (2 ×
-  projected wall, mission NOTES; T11, R15).
+  projected wall, mission NOTES; T11, R15; the walls count openconf's second seeded search, T19).
 - **Gates (R16):** determinism (R1); frozen atoms byte-equal before the reset; each Tier 1–4 row's gate
   exactly as v0.9.0 defines it on the new default (openconf + `diene_v1`), Tier 1's s-cis and s-trans
   classes both gated (TJ Q-T1b A, R13). A pass that becomes a fail is a finding for TJ, never a tuned window
@@ -66,6 +66,21 @@ Context the builder needs:
   never in P-RFO). Tier 5 and Cu content comes from slice 05's proof and acceptance rows, never from
   candidates. Any ΔG, ΔG‡ or ΔΔG‡ shown cites Grimme 2012, DOI 10.1002/chem.201200497. Derive the
   Tiers 1–4 parts from this slice's scratch outputs **before** the candidates commit.
+- **TS confirm/reject table (mission R13b/R18/T16, TJ Q-C8 A: "Start now").** The Phase 3 row body
+  carries one table with a line for **every gated TS** in the batch: Tiers 1–4 × GFN2/UMA from this
+  slice, and Tier 5 × GFN2/UMA and the Cu TS × GFN2/UMA from slice 05's proof. Each line gives:
+  - the TS id (the node/template id the bundle uses);
+  - its imaginary frequency in cm⁻¹;
+  - the bond-distance changes along the imaginary mode, as (i, j, d at the TS, d₊, d₋) at ±0.05 Å
+    max-atom, with indices stated as **0-based**: the forming pairs, any breaking pairs, and the 3
+    other pairs within 3.0 Å that change most;
+  - the paths of its xyz file and mode file (relative to the repository, in its candidate directory);
+  - an empty TJ verdict column (confirm/reject + note).
+  The advisor builds TJ's page from it. For this slice's runs, run slice 04's `ts_review` step on each
+  run's record and store after the run (CPU only, no new heavy job). Its files go into the run's
+  candidate directory and are committed with the candidates; its rows are taken from scratch before
+  that commit (SR-3). Keep each run's store until `ts_review` has run. A `mode_unavailable` line stays
+  in the table, marked. The table is generated from the `ts_review.json` rows, never typed by hand.
 - **Seat rules (mission §5 SR-1…SR-7 are normative):**
   - **SR-1 Publish:** `python3 tools/publish_scrub.py` exits 0 before each commit; no baseline raise
     without a lead ruling; proofs use `<home>`/`<seat>`/`<queue-item>`/`<planning>`; commit messages
@@ -118,6 +133,9 @@ Context the builder needs:
    generated fail-closed; slice 05's rows unchanged.
 7. The Phase 3 row body covers every R18 item, derived before the candidates commit.
 8. Required checks exit 0; updater run once.
+9. The Phase 3 row carries the TS confirm/reject table: one line per gated TS of all 5 tiers × 2
+   engines and the Cu TS × 2 engines, with id, imaginary frequency, 0-based pair distances, xyz and
+   mode paths, and an empty TJ verdict (TJ Q-C8 A).
 
 ## 3. Implementation Plan (Task List)
 
@@ -125,8 +143,10 @@ Context the builder needs:
 - [ ] Record slice 05's candidates sha; read PM5's table, walls and timeouts from the mission NOTES.
 - [ ] Tiers 1–4 on GFN2, one job each through SR-2; record line, exit, wall.
 - [ ] Tiers 1–4 on UMA, one job each through SR-2; record line, exit, wall.
-- [ ] R16b CPU step (CPU suite slot); collect `tier_delta.json` per run.
-- [ ] Draft the Phase 3 row body from scratch outputs and slice 05's proof.
+- [ ] R16b CPU step (CPU suite slot); collect `tier_delta.json` per run; run `ts_review` per run
+  (CPU only) and collect its rows and files.
+- [ ] Draft the Phase 3 row body from scratch outputs and slice 05's proof, including the TS
+  confirm/reject table generated from the `ts_review.json` rows.
 - [ ] Candidates-only commit; verify with `git show --stat`.
 - [ ] Generate `ACCEPTANCE_RESULT.json` rows fail-closed; scrub gate.
 - [ ] Required checks (ruff check, format oracle, mypy, pytest, `publish_scrub.py`), commit, re-index,
@@ -154,11 +174,14 @@ Context the builder needs:
 - [ ] The generated acceptance rows and generator exit (requirement 6).
 - [ ] The Phase 3 row body (requirement 7).
 - [ ] Required-check exits, commit sha, updater output (requirement 8).
+- [ ] The TS confirm/reject table, with a count of lines per tier × engine and any `mode_unavailable`
+      (requirement 9).
 
 ## Source material
 
-- Mission `missions/release-0.10.0/SPEC.md` §5 R13, R15, R16, R16b, R18, T11, T12, SR-1…SR-7,
-  Measurements (PM5, PM7, PM10), §6, §8 G5; TJ Q-T1 B, Q-T1b A, Q-T2 B, Q-T3 B; lead rulings M-e, M-f.
+- Mission `missions/release-0.10.0/SPEC.md` §5 R13, R13b, R15, R16, R16b, R18, T11, T12, T16, T19,
+  SR-1…SR-7, Measurements (PM5, PM7, PM10), §6, §8 G5; TJ Q-T1 B, Q-T1b A, Q-T2 B, Q-T3 B, Q-C8 A;
+  lead rulings M-e, M-f.
 - `tests/e2e/five_tier.py` (slice 04's delta step and `t1_scis_supplement`); slice 04 PM5 proof;
   slice 05 proof and acceptance rows; slices 02/03 PM7 proofs; `tests/fixtures/v0.9.0/`.
 

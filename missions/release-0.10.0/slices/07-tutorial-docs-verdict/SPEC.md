@@ -26,7 +26,8 @@ hacf_legacy_order: null
 
 After TJ's Phase 3 answer, write the openconf tutorial and its verbatim-block E2E on GFN2, add the
 release's citations, set version 0.10.0, write the CHANGELOG (with its **Breaking** section) and README
-(features, Known issues, References, the CREST roadmap line), mark the DISCREPANCIES, export the
+(features, Known issues, References, the v0.11.0 option C and v0.12.0 CREST roadmap lines), mark the
+DISCREPANCIES, export the
 scrubbed design documents, and close the release on a verdict from real check runs (mission R19, R20,
 R21; G6; TJ Q-N2 B, Q-T1b A, Q-T2 B, Q-R2; red-team L-b, L-c, L-d).
 
@@ -65,8 +66,19 @@ Context the builder needs:
   issues. Every claim cites its test or record.
 - **README (R21):** features for v0.10.0 (openconf default, `sampler_used`, frozen atoms and
   `selectivity_atoms`, `identity: perceived_graph`, the tutorial); Known issues (what `diene_v1` does
-  NOT cover, from slice 02's coverage audit and mission R5a, with R16b's row; proline_N as measured); References (R19); a roadmap line for CREST as a future
-  fallback release for all molecules (external subprocess, LGPL, its own ADR there; TJ Q-R2, L-b).
+  NOT cover, from slice 02's coverage audit and mission R5a, with R16b's row; proline_N as measured); References (R19).
+  Under `## 🧭 Roadmap` → "Planned, not yet built", two lines after the whole v0.10.x family list
+  (v0.10.1–v0.10.6) and before v1.0.0 (TJ Q-C1 A, "v0.11.0, before CREST"):
+  - **v0.11.0**: TS validation with human verdicts (option C; TJ Q-P4, Q-C1…Q-C8). An automatic first
+    pass checks each TS's geometry, its one imaginary mode and what that mode moves, and its
+    bond-distance changes. TJ confirms or rejects on a review page or by the CLI, and TJ's verdict
+    wins, with both recorded. One reaction step per case. Confirmed TSs set that case's rules (an
+    envelope from verdicts), which are advisory until 3 are confirmed and then gate, with a human
+    override. The global gate stays. Screening TSs are reviewed when flagged, plus a 5% sample.
+    v0.10.0's Phase 3 page already carries a confirm/reject line per gated TS (Q-C8).
+  - **v0.12.0**: CREST as a future fallback release for all molecules (external subprocess, LGPL, its
+    own ADR there; TJ Q-R2, Q-C1, L-b).
+  Wherever the README or CHANGELOG names CREST's release, it is v0.12.0.
 - **DISCREPANCIES:** mark each DV row of `docs/prd/v0.10.0/DISCREPANCIES.md` (DV-01…DV-04 and any later
   row) with its resolution and resolving slice.
 - **Design export (R21):** the scrubbed export of the Draft_PRD and both red-team reports (rev 0 and
@@ -115,7 +127,8 @@ Residual risks:
    `test_references` green.
 4. Version 0.10.0 everywhere it is pinned; version tests green.
 5. CHANGELOG `[0.10.0]` Breaking lists the four R21 items with TS-ensemble shrinkage; Known issues cited.
-6. README features, Known issues, References and the CREST roadmap line present.
+6. README features, Known issues, References, and the v0.11.0 (option C) and v0.12.0 (CREST) roadmap
+   lines present, in that order after the v0.10.x list.
 7. DISCREPANCIES marked; three design files in `docs/prd/v0.10.0/design/`, no bare placeholders.
 8. Verdict generated fail-closed from real runs; every required check exits 0; scrub exit 0.
 
@@ -155,7 +168,7 @@ Residual risks:
 ## Source material
 
 - Mission `missions/release-0.10.0/SPEC.md` §5 R19–R21, R14b, R16b, R17, T7, SR-1…SR-7, Discrepancies,
-  Conflicts (CREST, L-b), §6, §8 G6; TJ Q-O5, Q-N2 B, Q-T1b A, Q-T2 B, Q-R2; PM10.
+  Conflicts (CREST, L-b), §6, §8 G6; TJ Q-O5, Q-N2 B, Q-T1b A, Q-T2 B, Q-R2, Q-P4, Q-C1…Q-C8; PM10.
 - `docs/prd/v0.10.0/ACCEPTANCE_RESULT.json`, `docs/prd/v0.10.0/DISCREPANCIES.md`, README, CHANGELOG,
   `tests/e2e/data/openconf_cu/SOURCES.md`, slices 05–06 proofs.
 

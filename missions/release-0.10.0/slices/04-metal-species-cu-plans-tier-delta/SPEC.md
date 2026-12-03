@@ -50,28 +50,59 @@ Context the builder needs:
 - **Delta step (R13).** Per tier × engine, `tier_delta.json`: each assertion row's v0.9.0 value and
   outcome (from the promoted `tests/fixtures/v0.9.0/`) beside v0.10.0's, member counts by origin,
   `sampler_used` per node, TS ensemble sizes per template. Offline test on fake-engine records.
-- **PM4a (heavy; the lead dispatches it once slice 01 lands; this slice consumes its record).** A UMA
-  frequency on the as-given Cu TS, displacement ±0.05 Å (max-atom) along the normalised imaginary mode;
-  forming bonds = pairs within 3.0 Å at the TS that are bonded (`perceive_bonds`) at exactly one
-  displaced end. ≠ 1 imaginary mode, or 0 or > 2 such pairs: stop and report. If PM4a's record is not
-  in the mission NOTES when the plans are written, ask the lead; never guess forming bonds.
+- **PM4a (closed; replanned by mission T15, TJ Q-P4 A).** The lead's UMA job ran: 1 imaginary mode at
+  −783.57 cm⁻¹ (the hydride H79 → C81). The old ±0.05 Å rule found 0 forming pairs, so it stopped and
+  reported, and TJ ruled. Copy the record (`<home>/.cache/eta-rxncat-tmp/pm4a/PM4a-record.md`, with
+  `PM4a-result.json` and `pm4a-modecheck.json` beside it) into the mission NOTES.md as this slice's
+  evidence, with home paths as `<home>`. The old "ask the lead; never guess forming bonds" gate is
+  satisfied by TJ's ruling.
 - **Cu plans (R14, PM8).** `tests/e2e/data/openconf_cu/cu_ts.{gfn2,uma}.plan.yaml`: one TS node, TS-only
-  (`reactant_node_ids: []`), the seed = the committed xyz; forming bonds from PM4a; `constrained_core` =
-  Cu + the forming-bond atoms; `selectivity_atoms: []`; `topology_policy: report`; explicit
-  `openconf_max_out` (PM5); UMA `engine_runtime: {device: cuda}` (M-e). **PM8:** a TS-only plan runs end
-  to end on the fake engine; if it does not at this slice's base, fix it here and say so.
-- **Cu minimum recipe (R14b, TJ Q-R1 B).** Code + offline fake-engine test, run for real in slice 05:
-  the located TS's UMA imaginary mode; the reactant side = the displaced end at which the forming bonds
-  are not bonded; displace 0.10 Å (max-atom) toward it; unconstrained `geometry_opt` on UMA;
+  (`reactant_node_ids: []`), the seed = the committed xyz. **Forming bonds = H79–C81 and Cu78–C80**
+  (0-based, TJ Q-P4 A, named from the chemistry: (P,P)Cu–H adds across the terminal alkene
+  C80H2=C81). `constrained_core` = Cu78, H79, C80, C81. `selectivity_atoms: []`: under TJ's Q-O5,
+  ligand atoms that a source names as controlling facial selectivity would be frozen too, but no source
+  names any for this openconf reproducibility example, so the list is empty by that rule and not by
+  omission. `topology_policy: report`; explicit `openconf_max_out` (PM5); UMA `engine_runtime: {device:
+  cuda}` (M-e). **Offline check (a test):** against the committed xyz (sha256 `09a88294…a604`), atoms
+  78–81 are Cu, H, C, C; both named pairs are within 3.0 Å; H79–C81 is not perceived as bonded and
+  C80–C81 is. The plans' forming bonds equal exactly the named pairs. The mode evidence (largest
+  mover H79, moving along H79→C81, cos 0.984) is cited from NOTES and not recomputed. **PM8:** a TS-only
+  plan runs end to end on the fake engine; if it does not at this slice's base, fix it here and say so.
+- **Cu minimum recipe (R14b, TJ Q-R1 B; reactant side per T15).** Code + offline fake-engine test, run
+  for real in slice 05: the located TS's UMA imaginary mode; the reactant side = the displaced end at
+  which H79–C81 is longer (H stays on Cu: PM4a's "minus" end), defined by that bond and not by the
+  old two-end rule; the offline test checks the choice both ways (a mode sign flip picks the other
+  end); displace 0.10 Å (max-atom) toward it; unconstrained `geometry_opt` on UMA;
   `frequency` with 0 imaginary modes; the optimised graph equals the reactant-side displaced graph, else
   stop and report. The result seeds an `identity: perceived_graph` species (its own graph) searched by
   openconf on UMA only, plan `tests/e2e/data/openconf_cu/cu_min.uma.plan.yaml` written by the recipe at
   run time. SOURCES gains: "derived from openconf's Rowan example; no paper".
+- **SOURCES DOIs (slice 01 audit F1).** In `tests/e2e/data/openconf_cu/SOURCES.md`, add the DOIs of the
+  two cited preprints: arXiv 2505.08762 → `10.48550/arXiv.2505.08762` and arXiv 2502.12147 →
+  `10.48550/arXiv.2502.12147` (verified by the slice 01 auditor; re-check on doi.org before commit, SR-6).
+- **TS review step (mission R13b, T16, TJ Q-C8 A).** Add `ts_review` to `tests/e2e/five_tier.py`. It is
+  callable on any run's record and store (so the Cu plans too), CPU only, with no engine. Per gated TS (each
+  ensemble member that passed the TS gates, under the bundle's id) it reads the stored frequency
+  payload via the record's `frequency_key`, runs `normal_modes`, displaces ±0.05 Å (max-atom) along the
+  normalised imaginary mode, and writes `ts_review.json` plus `<ts_id>.xyz` and `<ts_id>.mode.json`
+  (geometry, every frequency, the imaginary mode's vector) into the run's output directory. Each row
+  holds: the id; the imaginary frequency in cm⁻¹ and the count below −20 cm⁻¹; the pairs (i, j, 0-based,
+  elements, d at the TS, d₊, d₋) for the template's forming bonds, its breaking bonds if any, and the
+  3 other pairs within 3.0 Å with the largest |d₊ − d₋|; the xyz and mode paths relative to the run
+  directory; and empty `tj_verdict` / `tj_note`. A TS without a stored Hessian gets `mode_unavailable`,
+  never skipped. Offline test on fake-engine records with a fake Hessian of one known negative mode:
+  the frequency, the pair distances and the files match, and a missing payload gives `mode_unavailable`.
+- **Metal build (slice 03, mission R10c/T18).** GW-1 species are built by `build_openconf_mol` after
+  slice 03 made closed-shell donor bonds dative; nothing to change here. If a GW-1 test shows a radical
+  on a donor atom, report it to the lead.
 - **PM5 (offline).** openconf vs v0.9.0 ETKDG pool sizes for every Tier 1–5 species and TS template (CPU),
-  and each heavy command's projected wall. Tier plans keep the preset's `openconf_max_out` (unchanged
-  files) unless a job would not fit its slot; only then add an explicit value to that plan and list its
-  `plan_sha256` change for TJ. The Cu plans carry an explicit value. Each heavy command's `timeout` = 2
-  × its projected wall. Table in the proof and the mission NOTES; the lead confirms before slice 05.
+  and each heavy command's projected wall. **Each projected wall counts openconf's second seeded search**
+  (`generated_before_truncation`, run whenever a cut is possible, up to 2× openconf's wall; mission T19,
+  slice 01 audit F3), and the table says per command whether a cut is possible. Tier plans keep the
+  preset's `openconf_max_out` (unchanged files) unless a job would not fit its slot; only then add an
+  explicit value to that plan and list its `plan_sha256` change for TJ. The Cu plans carry an explicit
+  value. Each heavy command's `timeout` = 2 × its projected wall. Table in the proof and the mission
+  NOTES; the lead confirms before slice 05.
 - **Seat rules (mission §5 Slice rules SR-1…SR-7 are normative):** SR-1 scrub exit 0, placeholders,
   clean commit messages; SR-2 no heavy runs in this slice (PM4a is the lead's job), CPU suite via the
   host line, exit 75 = resubmit; SR-3 never read `spec/archive/` or `tests/candidate_outputs/` (v0.9.0's
@@ -82,8 +113,10 @@ Context the builder needs:
 ## 1. The Confidence Mandate
 
 **Score: 9/10.** GW-1's contract comes from the v0.10.3 amendment with one stated change (≥ 1 seed,
-openconf search); the recipe and forming-bond rule are deterministic. Residual: GW-1's size (~10 files on
-the species path) and PM4a's outcome (a stop-and-report if the eSEN TS is not a UMA saddle).
+openconf search); the recipe is deterministic, and the Cu TS forming bonds are TJ's named pairs
+(Q-P4 A), checked offline against the committed xyz. PM4a is closed: it found a UMA saddle with one
+imaginary mode. The TS review step reuses `normal_modes` on stored payloads. Residual: GW-1's size (~10
+files on the species path).
 
 ## Mini-requirements
 
@@ -93,8 +126,11 @@ the species path) and PM4a's outcome (a stop-and-report if the eSEN TS is not a 
 3. Tier 1's class row is unchanged (both classes); `t1_scis_supplement` reports and never gates; tier plans
    unchanged.
 4. `tier_delta.json` is emitted per tier × engine from fake-engine records.
-5. The Cu TS plans bind with PM4a's forming bonds; a TS-only plan runs on the fake engine; the Cu
-   minimum recipe passes its offline test.
+5. The Cu TS plans bind with TJ's named forming bonds (H79–C81, Cu78–C80; core Cu78/H79/C80/C81) and
+   pass the offline xyz check; a TS-only plan runs on the fake engine; the Cu minimum recipe (reactant
+   side by H79–C81) passes its offline test; PM4a's record is in NOTES; SOURCES carries both DOIs.
+6. The `ts_review` step writes its table and per-TS xyz/mode files from fake-engine records, and lists
+   `mode_unavailable` rather than skipping.
 
 ## 3. Implementation Plan (Task List)
 
@@ -103,13 +139,16 @@ the species path) and PM4a's outcome (a stop-and-report if the eSEN TS is not a 
 - [ ] Capped σ + propagation.
 - [ ] `t1_scis_supplement` row and its offline proof.
 - [ ] Delta step + test.
-- [ ] PM5 offline table; PM8; read PM4a's record; Cu plans; recipe + offline test; SOURCES line.
+- [ ] `ts_review` step + offline test.
+- [ ] PM5 offline table (with the second search); PM8; copy PM4a's record into NOTES; Cu plans with the
+      named pairs + offline xyz check; recipe + offline test; SOURCES line and the two DOIs.
 - [ ] Required checks; scrub; commit named files; updater once.
 
 ## 4. The Negative Space (Constraints)
 
 - **DO NOT** change `perceive_bonds` or bind charged species.
-- **DO NOT** invent forming bonds, `selectivity_atoms` or reaction metadata for the Cu TS.
+- **DO NOT** invent forming bonds, `selectivity_atoms` or reaction metadata for the Cu TS: use exactly
+  TJ's named pairs (mission T15).
 - **DO NOT** change any Tier 1–5 plan file or any Tier 2–5 assertion row.
 - **DO NOT** run any engine heavy job (slices 05–06 and PM4a do).
 
@@ -119,11 +158,14 @@ the species path) and PM4a's outcome (a stop-and-report if the eSEN TS is not a 
 - [ ] Capped-σ tests at ≥ 95 atoms (requirement 2).
 - [ ] Tier 1 row unchanged, `t1_scis_supplement` offline proof, plan sha256s unchanged (requirement 3).
 - [ ] A `tier_delta.json` from fake records (requirement 4).
-- [ ] PM4a's record cited, the Cu plans binding, PM8, the recipe test, PM5's table (requirement 5).
+- [ ] PM4a's record in NOTES, the Cu plans binding with the named pairs and the xyz check, PM8, the
+      recipe test (both mode signs), PM5's table with the second search, the SOURCES DOIs (requirement 5).
+- [ ] The `ts_review` test output and a sample `ts_review.json` row from fake records (requirement 6).
 
 ## Source material
 
-- Mission §5 R11–R14b, R16b, T7, T9, T10, PM4a, PM5, PM8, PM10; v0.10.3 amendment 1 §3 (GW-1);
+- Mission §5 R11–R14b (R13b), R16b, T7, T9, T10, T15, T16, T18, T19, PM4a, PM5, PM8, PM10; TJ Q-P4,
+  Q-C8; slice 01's QA proof (findings F1, F3, F4); v0.10.3 amendment 1 §3 (GW-1);
   `tests/e2e/five_tier.py`, `tests/unit/test_five_tier_harness.py`, `tests/e2e/data/openconf_cu/`.
 
 ## Intent visual
@@ -137,4 +179,5 @@ N/A (non-visual slice).
 ## Dependencies
 
 - OPR.0.10.0.2 (minima default, `sampler_used`), OPR.0.10.0.3 (frozen atoms, TS default, metal
-  dedup). PM4a (lead-dispatched heavy job) before the Cu plans are written.
+  dedup, and the R10c dative donor bonds). PM4a is closed (TJ Q-P4 A); its record is copied into NOTES
+  here.
