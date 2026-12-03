@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 84
+  ADR: 85
   STORY: 0
   CANON: 0
 nodes:
@@ -4422,3 +4422,49 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.0
+- id: ADR-0085
+  type: decision
+  title: Structure identity is the heavy-atom bond graph plus H count per heavy atom;
+    hydrogens may be relabelled (amends ADR-0074 and the TS identity checks)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0085-structure-identity-is-the-heavy-atom-bond-graph-plus-h-count.md
+  content_sha256: d74d553f001fa5aed0d3818b5bf37f2e6475ee68717016d159dbd8b0b6be5ffb
+  anchors:
+    components:
+    - eta_rxncat_topology_audit
+    - eta_rxncat_selectivity
+    files:
+    - src/eta_rxncat/orchestrator/topology_audit.py
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    - src/eta_rxncat/core/selectivity_models.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0074
+  - ADR-0042
+  - ADR-0044
+  - ADR-0035
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-03T20:33:18+00:00'
+    source: OPR.0.10.0.8
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-03T20:33:18+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.0.8

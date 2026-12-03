@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
 intent: "Make metal minima plannable as perceived_graph species searched by openconf, record capped sigma as provisional, write the Cu TS plans from PM4a's forming bonds and the offline-tested Cu minimum recipe, apply TJ's Tier 1 change and add the tier delta step and reported s-cis row."
-depends_on: [OPR.0.10.0.2, OPR.0.10.0.3]
+depends_on: [OPR.0.10.0.2, OPR.0.10.0.3, OPR.0.10.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -89,9 +89,12 @@ Context the builder needs:
   holds: the id; the imaginary frequency in cm⁻¹ and the count below −20 cm⁻¹; the pairs (i, j, 0-based,
   elements, d at the TS, d₊, d₋) for the template's forming bonds, its breaking bonds if any, and the
   3 other pairs within 3.0 Å with the largest |d₊ − d₋|; the xyz and mode paths relative to the run
-  directory; and empty `tj_verdict` / `tj_note`. A TS without a stored Hessian gets `mode_unavailable`,
-  never skipped. Offline test on fake-engine records with a fake Hessian of one known negative mode:
-  the frequency, the pair distances and the files match, and a missing payload gives `mode_unavailable`.
+  directory; the identity rule that accepted the TS (`identity_rule`: `exact` or `h_relabel`, plus
+  the moved `(label, found index)` pairs, read from the member's record as slice 08 writes it; mission
+  R22, T20, TJ Q-C10 B); and empty `tj_verdict` / `tj_note`. A TS without a stored Hessian gets
+  `mode_unavailable`, never skipped. Offline test on fake-engine records with a fake Hessian of one
+  known negative mode: the frequency, the pair distances and the files match, a missing payload gives
+  `mode_unavailable`, and a member accepted by `h_relabel` shows that rule and its pairs.
 - **Metal build (slice 03, mission R10c/T18).** GW-1 species are built by `build_openconf_mol` after
   slice 03 made closed-shell donor bonds dative; nothing to change here. If a GW-1 test shows a radical
   on a donor atom, report it to the lead.
@@ -179,5 +182,6 @@ N/A (non-visual slice).
 ## Dependencies
 
 - OPR.0.10.0.2 (minima default, `sampler_used`), OPR.0.10.0.3 (frozen atoms, TS default, metal
-  dedup, and the R10c dative donor bonds). PM4a is closed (TJ Q-P4 A); its record is copied into NOTES
+  dedup, and the R10c dative donor bonds), OPR.0.10.0.8 (replan 2: the H-relabel identity rule and
+  the `identity_rule` record the `ts_review` row reads; slice 08 builds before this one). PM4a is closed (TJ Q-P4 A); its record is copied into NOTES
   here.

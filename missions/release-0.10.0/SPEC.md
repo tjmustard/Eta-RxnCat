@@ -64,6 +64,7 @@ allow-list (T7). Seats propose; TJ approves with `/hyper-lore-approve`.
 | Q-R2 | `<queue-item>` | "Fallback tip ETKDG for organic molecules now and in the future fall back to crest for all molecules" | R10b: automatic, recorded ETKDG fallback for organic inputs when openconf fails; metal inputs fail clearly; CREST on the README roadmap as its own later release (external subprocess, LGPL) |
 | Q-P4 | `<queue-item>` (replan, 2026-12-03) | After PM4a stopped (1 imaginary mode, 0 forming pairs at ±0.05 Å): "I think it's a combination of A and C. … let's go with option a but moving forward, we should start building out this combination that I've just described as a new option C" | T15: the Cu TS forming bonds are named from the chemistry and checked against the UMA mode (R14, R14b); option C is v0.11.0 (Q-C1) |
 | Q-C1…Q-C8 | `<queue-item>` (replan, 2026-12-03) | Q-C1 "A: v0.11.0, before CREST (Rec)"; Q-C2 "A: One reaction step (Rec)"; Q-C3 "A: Yours wins (Rec)"; Q-C4 "A: Global gate stays (Rec)"; Q-C5 "A: Page buttons + CLI (Rec)"; Q-C6 "A: Envelope from verdicts (Rec)"; Q-C7 "A: Flagged + 5% sample (Rec)"; Q-C8 "A: Start now (Rec)" | Option C (TS validation with human verdicts) is v0.11.0 and CREST moves to v0.12.0 (R21); only Q-C8 reaches this mission: T16, the TS confirm/reject table (R13b, R18). v0.10.0 scope is otherwise unchanged |
+| Q-C9…Q-C12 | `<queue-item>` (replan 2, 2026-12-03) | Q-C9 "A: Re-look at s4 (Rec)" (TJ re-judged O_13 s4 **bad**, `tj_verdicts_v2.json`); **Q-C10 "B: Fix now in v0.10.x"**: "heavy-atom bonds must match and each heavy atom must keep the same number of H's, but H labels may swap"; Q-C11 "B: Advisory until v1.2"; Q-C12 "B: A + 3 paper seeds" | Q-C10 B → slice 08, the H-relabel identity rule (R22, T20, PM11), built after slice 03 and before 04–06 (lead placement), with a PROPOSED ADR amending ADR-0074 (lore item 8). Q-C9, Q-C11 and Q-C12 are v0.11.0 inputs or review-page work, outside this mission |
 | Standing | standing | Core licence MIT/BSD; PRDs read-only; Phase 3 on a page (the advisor builds it); cite every paper with verified DOIs (ΔG → Grimme 2012); no PDFs; clean room; scrub gate; host-queue heavy rule | SR-1…SR-7 |
 
 ### TJ's answers to the red team's rev 1 questions (verbatim where quoted; binding)
@@ -161,7 +162,8 @@ What stays open, and where it is caught (outcomes, not buildability):
 
 ## 3. Scope
 
-**In:** R1–R21 in 7 slices (§5 Execution checklist).
+**In:** R1–R22 in 8 slices (§5 Execution checklist). Slice 08 (R22, TJ Q-C10 B) was added by
+replan 2 and builds between slices 03 and 04.
 
 **Out:**
 - a `conformers search` command (dropped by Q-O3 B);
@@ -268,6 +270,7 @@ What stays open, and where it is caught (outcomes, not buildability):
 | T17 | PM2 across numpy forks (slice 01 audit F2) | Byte-equal **within** each fork (same fork, two calls). **Across** forks, equal within 1e-6 Å per coordinate | Measured: max \|Δ\| 1.1e-9 Å between 2.4.6 and 2.5.5, with differing coordinate sha256s. 1e-6 Å leaves about 900× margin and is still 5 orders below the 0.125 Å RMSD dedup and the 6-decimal xyz. v0.9.0 slice 11 precedent: last-bit fork noise is compared with a measured tolerance, never re-pinned |
 | T18 | Donor–metal bonds in the openconf build (slice 01 audit F4) | (a): in `build_openconf_mol`, a bond to a metal from a ligand atom whose ligand-only determination leaves it closed-shell (0 radical electrons) is added as DATIVE (donor → metal); any other metal bond stays SINGLE. So the Cu TS's P→Cu is dative like the alkene's, the P radicals go, and Cu–H79 stays single. Built in slice 03 (R10c) | (a) is preferred over recording radicals as harmless: openconf's FF should not see phantom radicals. Slice 03 already touches `src/eta_rxncat/conformers/**` |
 | T19 | openconf's second search (slice 01 audit F3) | PM5's projected walls (and so its timeouts) count the second seeded search that `generated_before_truncation` runs whenever a cut is possible (up to 2× openconf's wall) | Measured by the audit; a timeout must not be set from half the work |
+| T20 | Structure identity allows H relabelling (replan 2; TJ Q-C10 B) | One deterministic rule, `same_chemistry`: same chemistry iff the heavy-atom bonds match by index (forming pairs ignored) and each heavy atom has the same H count; H labels may permute (each heavy atom's own H keep their labels; incoming H take its missing labels in ascending order). Closed reasons otherwise: `heavy_bonds_differ`, `h_not_single_parent`, `h_count_differs`, `protected_h_moved` (an H in a forming bond or the active atoms never moves). Used at `connectivity_changed`, `bond_changed:pre_relax`, `bond_changed:ts`, the seed check and `audit_structure` (ADR-0074 amended, lore item 8). An accepted sample's coordinates are relabelled before the face, orientation and merge steps; no engine input is permuted, so keys, cache rows and G are unchanged. Recorded as `identity_rule` + moved pairs, omitted at defaults. Slice 08, built after 03 and before 04, so the 05/06 reruns use it | TJ: "Fix now in v0.10.x". PM11: 11/11 against TJ's v2 verdicts; dedup merges O_13 s2/s10 onto s7 only after relabelling. The lead placed it in v0.10.0 because openconf's 1–5 samples per template make a false rejection costly |
 
 ### Requirements
 
@@ -464,7 +467,8 @@ What stays open, and where it is caught (outcomes, not buildability):
   the imaginary frequency in cm⁻¹ (the count of modes below −20 cm⁻¹ too); and pairs as (i, j, 0-based,
   elements, d at the TS, d₊, d₋). The pairs are the template's forming bonds, the template's breaking
   bonds if any, and the 3 other pairs within 3.0 Å with the largest |d₊ − d₋|. It also holds the xyz
-  and mode paths relative to the run directory, and empty `tj_verdict` / `tj_note` fields. A TS
+  and mode paths relative to the run directory, the identity rule that accepted the TS
+  (`identity_rule` and its moved H pairs, R22, replan 2), and empty `tj_verdict` / `tj_note` fields. A TS
   without a stored Hessian is listed with `mode_unavailable`, never skipped. It is tested offline on
   fake-engine records (a fake Hessian with one known negative mode). Slices 05 and 06 run it after
   each run, before the candidates commit.
@@ -501,6 +505,21 @@ What stays open, and where it is caught (outcomes, not buildability):
   confirms before slice 05). **T19:** every projected wall counts openconf's second seeded search
   (`generated_before_truncation`, run whenever a cut is possible, up to 2× openconf's wall), and the
   table says per command whether a cut is possible.
+
+#### Slice 08 — H-relabel identity (replan 2; TJ Q-C10 B; builds after 03, before 04)
+
+- **R22 Identity allows H relabelling (T20).** `same_chemistry` is one deterministic rule. It
+  replaces the by-index pair comparison at `connectivity_changed`, `bond_changed:pre_relax`,
+  `bond_changed:ts` and `seed:bond_changed:ts`, and in `audit_structure` (ADR-0074, amended by lore
+  item 8). `exact` is checked first, so nothing that passes today can fail.
+  - An `h_relabel` acceptance permutes the sample's coordinates to the reference's H labels before
+    the face, orientation, RMSD-to-seed and merge steps. No engine input is permuted.
+  - `identity_rule` and the moved pairs are recorded on members, merges, the seed check, RunData
+    (`accepted_h_relabel`) and the bundle, all omitted at their defaults.
+  - Offline fixtures: 11 v0.9.0 Tier 5 UMA TS geometries (`tests/data/ts_h_relabel/`, copied from
+    the planning `ts_inventory_v2.json`, never from candidates). Tests reproduce PM11.
+  - Slice 04's `ts_review` row and slice 06's TS table show the rule. Slice 05 reports R17's counts
+    split by `identity_rule`.
 
 #### Slices 05–06 — heavy reruns (SR-2)
 
@@ -610,6 +629,7 @@ What stays open, and where it is caught (outcomes, not buildability):
 | PM8 | TS-only plan end to end on the fake engine | slice 04 | open |
 | PM9 | OMol25/eSEN model terms | slice 01 | open; stop-and-report if restrictive |
 | PM10 | Tier 1 s-cis vs openconf window, all presets; cause | resolve, before compile | **done** (§ TJ's answers): 0 at every window; cause is torsion rule `crystalff_205`; a widened rule recovers it |
+| PM11 | T20's rule on TJ's 11 v0.9.0 Tier 5 UMA verdicts (v2) | resolve, replan 2 (CPU only, eta `b42f3f8`, `perceive_bonds`, automorphism RMSD, face descriptor) | **done**: 11/11 agree. Accepted: O_13 s2, s6, s10 (`h_relabel`) and s7, N_Anti_12 s8 (`exact`). Rejected: O_13 s4 and N_Anti_12 s3 (`h_count_differs`), O_13 s8 and N_Anti_12 s4, s7, s9 (`heavy_bonds_differ`). RMSD to s7 after/before relabelling: s2 0.0/0.72 Å, s10 4e-5/0.86 Å (merge at 0.125 only after relabelling), s6 1.875 Å (a new member); faces equal. Slice 08's tests re-derive it |
 
 Resolve ran PM10 only (TJ's Q-T1 B request). PM1/PM2/PM3's stop-and-report facts are already in the
 red team's measurements, and the rest need this mission's code or a heavy slot. PM10's scripts and
@@ -631,14 +651,16 @@ planned node: `eta_rxncat_openconf_sampler` (slice 01). No unmapped file.
 | 01 | openconf-dependency-adapter | no | — | PM6/PM9 stop-and-report |
 | 02 | minima-openconf-default | no | 01 | — |
 | 03 | frozen-atoms-ts-default-caps | no | 01, 02 (extends 02's byte test and `sampler_used`) | — (Q-T2 B in hand) |
-| 04 | metal-species-cu-plans-tier-delta | no (PM4a, the one lead-dispatched job, has run) | 02, 03 | — (PM4a closed by TJ Q-P4 A, T15) |
-| 05 | heavy-t5-cu-reruns (lead's 05a) | **yes** | 04 | proline_N row to the lead at once |
-| 06 | heavy-t1-t4-reruns-phase3 (lead's 05b) | **yes** | 05's runs done (its audit may run in parallel) | writes the Phase 3 row |
+| 08 | h-relabel-identity (replan 2, TJ Q-C10 B) | no | 03 | — (its ADR is PROPOSED; the build does not wait for approval) |
+| 04 | metal-species-cu-plans-tier-delta | no (PM4a, the one lead-dispatched job, has run) | 02, 03, 08 (its `ts_review` reads `identity_rule`) | — (PM4a closed by TJ Q-P4 A, T15) |
+| 05 | heavy-t5-cu-reruns (lead's 05a) | **yes** | 04, 08 | proline_N row to the lead at once |
+| 06 | heavy-t1-t4-reruns-phase3 (lead's 05b) | **yes** | 05's runs done (its audit may run in parallel), 08 | writes the Phase 3 row |
 | 07 | tutorial-docs-verdict | no | 06 + TJ's Phase 3 | Phase 3 |
 
 **Parallel:** 03 builds while 02 is in audit (it needs 02 committed, not audited). PM4a ran after
 slice 01 landed (closed, T15). Slice 05 is audited while 06 runs. 07's prose can be drafted during
-05–06. **Critical path:** 01 → 02 → 03 → 04 → 05 → 06 → TJ Phase 3 → 07.
+05–06. Slice 08 keeps its number (ids are never renumbered) but builds fourth. **Critical path:**
+01 → 02 → 03 → 08 → 04 → 05 → 06 → TJ Phase 3 → 07.
 
 **No descoping (TJ Q-T3 B):** v0.10.0 ships complete, even after the 12-06T02:00Z reset. The 60%
 weekly usage ceiling and the host FIFO rules stand; if the meter forces a pause, the builder pauses at
@@ -719,6 +741,13 @@ a slice boundary and reports to the lead.
 
 Filed at compile as ADR-0078 … ADR-0084 (items 1–7 in order).
 
+8. **Structure identity allows H relabelling (amends ADR-0074 and the TS ensemble's identity checks;
+   TJ Q-C10 B; replan 2).** Identity is the heavy-atom bond graph by index plus the H count on each heavy atom;
+   hydrogens may be relabelled; a real H or proton transfer still fails; an H in a forming bond or the
+   active atoms never moves; no engine input is permuted; evidence PM11. Filed by replan 2 as
+   **ADR-0085**. Slice 08 builds on it as PROPOSED; TJ approves at his lore
+   session.
+
 ### Polish list (TJ's call later; not in this mission)
 
 - Report `crystalff_205`'s single 180° angle upstream to openconf (rowansci/openconf) with PM10's
@@ -754,7 +783,8 @@ rdkit, Pillow, all already present). Engines unchanged: `xtb_subprocess` GFN2 (A
 - DO NOT widen `active_atom_indices`, freeze atoms in P-RFO, change a TS gate threshold or tune a Tier
   window to absorb a change.
 - DO NOT fall back to ETKDG silently, for a metal-containing input, or on a code outside T7's list.
-- DO NOT change `perceive_bonds` or connectivity (GW-2 belongs to v0.10.4). DO NOT bind charged
+- DO NOT change `perceive_bonds` or bond perception (GW-2 belongs to v0.10.4). The only change to
+  identity comparisons is slice 08's H-relabel rule (R22, T20, TJ Q-C10 B). DO NOT bind charged
   species.
 - DO NOT invent `selectivity_atoms`, forming bonds or reaction metadata for a structure without a
   source; the Cu TS forming bonds are exactly TJ's named pairs (T15, Q-P4 A), with no others added.
@@ -786,7 +816,7 @@ rdkit, Pillow, all already present). Engines unchanged: `xtb_subprocess` GFN2 (A
 | G1 | Licence gate exit 0 listing openconf 0.0.21 MIT; adapter tests green in both numpy forks (determinism, RNG restored, seed 0 refused, NoImplicit, pool_max, C-1 planarity) |
 | G2 | Frozen-atom tests cover each reason and code; FrozenAtoms recorded in RunData; lore filed |
 | G3 | Byte-equality test green over every committed plan and fixture; ETKDG stage options = v0.9.0's; `diene_v1` s-cis recovery test green (≥ 1 with, 0 without); `sampler_used` in records, RunData, bundle and summary; fallback tests green; proline_N offline test ≥ 1 distinct `openconf:` sample; CPU suite green with PM7's re-pins |
-| G4 | GW-1 fake-engine tests pass; caps recorded, never crash, at ~100 atoms; Cu plans bind with T15's named pairs; R14b offline test green; delta step emits `tier_delta.json`; the R13b `ts_review` step's offline test green; R10c's donor-bond tests green (slice 03) |
+| G4 | GW-1 fake-engine tests pass; caps recorded, never crash, at ~100 atoms; Cu plans bind with T15's named pairs; R14b offline test green; delta step emits `tier_delta.json`; the R13b `ts_review` step's offline test green; R10c's donor-bond tests green (slice 03); slice 08's PM11 fixture tests green (11/11, s2/s10 merge onto s7) and every committed dump byte-equal |
 | G5 | `ACCEPTANCE_RESULT.json` has `tier_delta` for 5 tiers × 2 engines, `proline_n_openconf`, the Cu TS and Cu minimum rows, `t1_scis_supplement` (reported); the Phase 3 row carries the TS confirm/reject table (T16); TJ's Phase 3 answer |
 | G6 | Tutorial E2E green; scrub exit 0; verdict files and design export exist |
 
@@ -802,6 +832,7 @@ rdkit, Pillow, all already present). Engines unchanged: `xtb_subprocess` GFN2 (A
 | OPR.0.10.0.5 | slices/05-heavy-t5-cu-reruns | Run Tier 5 on GFN2 then UMA with the proline_N row sent to the lead at once, then re-locate the Cu TS on GFN2 and UMA and compute the Cu minimum on UMA, committing each candidate set alone with its tier delta, walls and acceptance rows. |
 | OPR.0.10.0.6 | slices/06-heavy-t1-t4-reruns-phase3 | Rerun Tiers 1-4 on GFN2 then UMA on the openconf default, record the reported Tier 1 s-cis supplement row, commit candidates alone with tier deltas, extend the acceptance record and write TJ's one Phase 3 row body. |
 | OPR.0.10.0.7 | slices/07-tutorial-docs-verdict | After TJ's Phase 3 answer, write the openconf tutorial and its GFN2 E2E, the citations, version 0.10.0, CHANGELOG Breaking, README Known issues and the CREST roadmap line, the DISCREPANCIES and the scrubbed design export, and close on a verdict. |
+| OPR.0.10.0.8 | slices/08-h-relabel-identity | Accept TS samples and topology-audit structures whose only difference from the reference is relabelled hydrogens (same heavy-atom bonds, same H count per heavy atom), relabel their coordinates before face, orientation and dedup, and record the identity rule that accepted each one. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
