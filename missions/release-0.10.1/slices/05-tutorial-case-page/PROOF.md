@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: full suites exit 0 in both numpy forks; windowless exports byte-equal to 7b55c8d
+- proof/02-qa.md - qa PASS: suites exit 0 in both numpy forks at d7cc14d; 7/7 export-window mutations caught; windowless exports byte-equal with TS rows
 
 ## Residue / caveats
 
