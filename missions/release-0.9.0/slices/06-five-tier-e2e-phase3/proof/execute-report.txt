@@ -56,3 +56,16 @@ with them in the tree (uncommitted).
 
 Not covered: DFT (not run, per the slice); the verdict (slice 07); Tiers 1-4 were not rerun after
 slice 12 (its pinned face and sampler calls made 0 differences on 2035 calls).
+
+Fix round 1 (audit FAIL iteration 1; artefact fixes only, no engine run, no candidate change)
+- U1: acceptance_record_v090.py named each stall source `<key>/<label>/scheduler_run.json`; the file
+  is `<key>/runs/<label>/scheduler_run.json`. Fixed. New test
+  `test_every_candidate_file_the_record_names_exists` builds a whole candidate tree (ten tier x
+  engine directories with one real scheduler run each, and a bundle), builds the record, walks it for
+  every tests/candidate_outputs path and asserts each exists. Both ways: with the old line restored
+  it FAILS (`missing` lists the stall sources); with the fix 12 passed. The record was regenerated
+  from the same candidate root (the 77e6d51 bytes): the only difference from the first record is the
+  22 stall-source paths (`runs/` inserted; everything else, including the count 0 over 22 runs, is
+  equal); all 54 distinct tests/candidate_outputs paths it names are in `git ls-tree 77e6d51`.
+- U2: host-checks.txt (scrubbed: time, engine, node, MemAvailable, verdict, job run line and exits for
+  all 20 jobs). The retired announcements are not owed.

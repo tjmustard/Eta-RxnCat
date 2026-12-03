@@ -1,0 +1,36 @@
+Host checks and job-queue lines for slice 06 (scrubbed; audit U2).
+
+One line per host-queue job that produced a committed candidate: Tiers 1-4 on both engines (8 jobs,
+the 12-02 17:00-18:05Z driver) and the Tier 5 rerun on the slice 12 code (10 node jobs and 2
+assembles). Each job ran the host check first inside its slot (floors: UMA 12288 MB MemAvailable,
+GFN2 6144 MB; refuses on a long-lived foreign engine process, a foreign pytest above 2 GiB, or an
+eta engine PID on the GPU), then the command. Columns: UTC time of the check | engine | run or TS
+node | MemAvailable | verdict | the `hacf-host.py job run` line (the slot body is elided) and its
+exit and wall. The raw checks hold host process lists and are not committed. Exit 75 (host busy)
+was re-submitted and is never a verdict. The announcements of the old rule are retired by the
+host-queue rule (TJ, 12-01) and are not owed.
+
+The two assembles run no engine: they are gfn2-mode jobs (4096 MB, floor 6144) that only read the
+records; their engine column is the tier's engine. Lowest UMA MemAvailable: 15405 MB.
+
+Tiers 1-4 (jobs named s06r-<run>; the T4 jobs ran first), then Tier 5 rerun (jobs s06r3-<run>):
+2026-12-02T16:30:45Z | gfn2 | t4-gfn2 | MemAvailable 16381 MB (floor 6144) | host check passed | hacf-host.py job run --job s06r-t4-gfn2 --rig eta-rxncat-hacf --ram-mb 4096 -- <slot> -> job exit 0, test exit 0, wall 364 s
+2026-12-02T16:49:09Z | uma | t4-uma | MemAvailable 16711 MB (floor 12288) | host check passed | hacf-host.py job run --job s06r-t4-uma --rig eta-rxncat-hacf --ram-mb 10240 -- <slot> -> job exit 0, test exit 0, wall 316 s
+2026-12-02T17:04:56Z | gfn2 | t1-gfn2 | MemAvailable 16528 MB (floor 6144) | host check passed | hacf-host.py job run --job s06r-t1-gfn2 --rig eta-rxncat-hacf --ram-mb 4096 -- <slot> -> job exit 0, test exit 0, wall 89 s
+2026-12-02T17:07:35Z | uma | t1-uma | MemAvailable 16318 MB (floor 12288) | host check passed | hacf-host.py job run --job s06r-t1-uma --rig eta-rxncat-hacf --ram-mb 10240 -- <slot> -> job exit 0, test exit 0, wall 80 s
+2026-12-02T17:19:15Z | gfn2 | t2-gfn2 | MemAvailable 14206 MB (floor 6144) | host check passed | hacf-host.py job run --job s06r-t2-gfn2 --rig eta-rxncat-hacf --ram-mb 4096 -- <slot> -> job exit 0, test exit 0, wall 8 s
+2026-12-02T17:20:33Z | uma | t2-uma | MemAvailable 16183 MB (floor 12288) | host check passed | hacf-host.py job run --job s06r-t2-uma --rig eta-rxncat-hacf --ram-mb 10240 -- <slot> -> job exit 0, test exit 0, wall 50 s
+2026-12-02T17:47:54Z | gfn2 | t3-gfn2 | MemAvailable 17533 MB (floor 6144) | host check passed | hacf-host.py job run --job s06r-t3-gfn2 --rig eta-rxncat-hacf --ram-mb 4096 -- <slot> -> job exit 0, test exit 0, wall 183 s
+2026-12-02T18:00:47Z | uma | t3-uma | MemAvailable 17321 MB (floor 12288) | host check passed | hacf-host.py job run --job s06r-t3-uma --rig eta-rxncat-hacf --ram-mb 10240 -- <slot> -> job exit 0, test exit 0, wall 240 s
+2026-12-02T19:42:51Z | uma | uma-TS_proline_O | MemAvailable 16229 MB (floor 12288) | host check passed | hacf-host.py job run --job s06r3-t5-uma-TS_proline_O --rig eta-rxncat-hacf --ram-mb 10240 -- <slot> -> job exit 0, test exit 0, wall 262 s
+2026-12-02T19:47:13Z | uma | uma-TS_proline_N | MemAvailable 16696 MB (floor 12288) | host check passed | hacf-host.py job run --job s06r3-t5-uma-TS_proline_N --rig eta-rxncat-hacf --ram-mb 10240 -- <slot> -> job exit 0, test exit 0, wall 1127 s
+2026-12-02T20:25:50Z | uma | uma-TS_dma_O | MemAvailable 15405 MB (floor 12288) | host check passed | hacf-host.py job run --job s06r3-t5-uma-TS_dma_O --rig eta-rxncat-hacf --ram-mb 10240 -- <slot> -> job exit 0, test exit 0, wall 1916 s
+2026-12-02T21:08:46Z | uma | uma-TS_dma_N | MemAvailable 16765 MB (floor 12288) | host check passed | hacf-host.py job run --job s06r3-t5-uma-TS_dma_N --rig eta-rxncat-hacf --ram-mb 10240 -- <slot> -> job exit 0, test exit 0, wall 122 s
+2026-12-02T21:24:48Z | uma | uma-TS_dma_N14 | MemAvailable 17387 MB (floor 12288) | host check passed | hacf-host.py job run --job s06r3-t5-uma-TS_dma_N14 --rig eta-rxncat-hacf --ram-mb 10240 -- <slot> -> job exit 0, test exit 0, wall 112 s
+2026-12-02T21:28:40Z | gfn2 | gfn2-TS_proline_O | MemAvailable 17302 MB (floor 6144) | host check passed | hacf-host.py job run --job s06r3-t5-gfn2-TS_proline_O --rig eta-rxncat-hacf --ram-mb 4096 -- <slot> -> job exit 0, test exit 0, wall 136 s
+2026-12-02T21:53:26Z | gfn2 | gfn2-TS_proline_N | MemAvailable 17314 MB (floor 6144) | host check passed | hacf-host.py job run --job s06r3-t5-gfn2-TS_proline_N --rig eta-rxncat-hacf --ram-mb 4096 -- <slot> -> job exit 0, test exit 0, wall 128 s
+2026-12-02T22:09:35Z | gfn2 | gfn2-TS_dma_O | MemAvailable 17271 MB (floor 6144) | host check passed | hacf-host.py job run --job s06r3-t5-gfn2-TS_dma_O --rig eta-rxncat-hacf --ram-mb 4096 -- <slot> -> job exit 0, test exit 0, wall 109 s
+2026-12-02T22:11:24Z | gfn2 | gfn2-TS_dma_N | MemAvailable 17357 MB (floor 6144) | host check passed | hacf-host.py job run --job s06r3-t5-gfn2-TS_dma_N --rig eta-rxncat-hacf --ram-mb 4096 -- <slot> -> job exit 0, test exit 0, wall 87 s
+2026-12-02T22:12:51Z | gfn2 | gfn2-TS_dma_N14 | MemAvailable 17260 MB (floor 6144) | host check passed | hacf-host.py job run --job s06r3-t5-gfn2-TS_dma_N14 --rig eta-rxncat-hacf --ram-mb 4096 -- <slot> -> job exit 0, test exit 0, wall 44 s
+2026-12-02T22:23:16Z | gfn2 | gfn2-assemble | MemAvailable 17210 MB (floor 6144) | host check passed | hacf-host.py job run --job s06r3-t5-gfn2-assemble --rig eta-rxncat-hacf --ram-mb 4096 -- <slot> -> job exit 0, test exit 0, wall 0 s
+2026-12-02T22:23:16Z | uma | uma-assemble | MemAvailable 17187 MB (floor 6144) | host check passed | hacf-host.py job run --job s06r3-t5-uma-assemble --rig eta-rxncat-hacf --ram-mb 4096 -- <slot> -> job exit 0, test exit 0, wall 1 s
