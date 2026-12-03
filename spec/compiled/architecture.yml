@@ -1401,3 +1401,31 @@ nodes:
     reviewed_at: '2026-12-04T16:30:41+00:00'
     reviewed_by: audit:OPR.0.10.0.7
     summary: reviewed; nothing patched
+- id: eta_rxncat_casestudy
+  dimension: Module
+  status: dirty
+  files:
+  - src/eta_rxncat/casestudy/**
+  - tests/unit/casestudy/**
+  description: >-
+    Case-study harness (v0.10.1, planned): a strict case manifest (case.yaml schema
+    1: structures, SI energies, literature values with class, page-range locator,
+    verbatim quote, dual transcription and TJ confirmation, comparisons, plans), a
+    closed formula set, closed selectors over summary.json (node_difference on nodes.g_hartree,
+    the signed selectivity key, cycles), case check (sha256, formula, transcription,
+    derivation, consistency with known_mismatch, plausibility, gate rules) and case
+    compare (case_comparison.json and comparison.csv, byte-deterministic). Pure data
+    plumbing: pydantic, pyyaml, numpy and the stdlib; never imports review.
+  inputs: []
+  outputs: []
+  edges:
+    depends_on:
+    - eta_rxncat_core
+    - eta_rxncat_engines
+    - eta_rxncat_thermo
+    - eta_rxncat_reporting
+    - eta_rxncat_scheduler
+    implements: []
+    member_of: []
+  spec_refs:
+  - OPR.0.10.1
