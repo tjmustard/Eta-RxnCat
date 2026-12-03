@@ -10,7 +10,7 @@ intent: "Add eta_rxncat.casestudy with the strict case.yaml schema 1 models, clo
 depends_on: [OPR.0.10.1.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: eta_rxncat_casestudy
 parent: null
 hacf_touches: ["src/eta_rxncat/casestudy/**", src/eta_rxncat/cli.py, "tests/unit/casestudy/**", "tests/unit/cli/**", docs/case-studies/POLICY.md, docs/prd/v0.10.1/DISCREPANCIES.md, spec/compiled/architecture.yml]
@@ -145,10 +145,10 @@ quote-digit tolerance parser must handle U+2212 and trailing zeros; cover both i
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; models and loader with strictness tests.
-- [ ] Formulas, checks and codes with mutated-manifest tests.
-- [ ] Selectors and compare on real-writer summaries; determinism tests.
-- [ ] CLI group; POLICY.md; DISCREPANCIES.md; required checks; commit; updater once.
+- [x] Index; models and loader with strictness tests.
+- [x] Formulas, checks and codes with mutated-manifest tests.
+- [x] Selectors and compare on real-writer summaries; determinism tests.
+- [x] CLI group; POLICY.md; DISCREPANCIES.md; required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
