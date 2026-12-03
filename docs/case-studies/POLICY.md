@@ -44,7 +44,7 @@ value) is transcribed twice, independently, with the same column-aware procedure
 Never use `pdftotext -layout`: it interleaves the columns.
 
 A **quote** is the one printed line that holds the number, kept as printed and normalised to NFC. A
-number parsed from it reads U+2212 as `-`. A quote must contain the value it supports; where a line
+quote's sha256 is of its NFC UTF-8 bytes. A number parsed from it reads U+2212 as `-`. A quote must contain the value it supports; where a line
 holds two numbers, the value must equal one of them exactly.
 
 **SI text** means a supporting information's prose, its tables beyond the cited rows, and its

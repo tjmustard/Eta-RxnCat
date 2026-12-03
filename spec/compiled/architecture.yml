@@ -43,6 +43,8 @@ nodes:
   - docs/prd/v0.8.0/ACCEPTANCE_RESULT.json
   - docs/prd/v0.8.0/DISCREPANCIES.md
   - tests/unit/test_publish_scrub.py
+  - docs/tutorials/cpa-aza-cope.md
+  - docs/case-studies/POLICY.md
   description: >-
     uv MIT package eta-rxncat 0.10.0 (hatchling, src, Py >=3.12,<3.14 from v0.10.0,
     uv.lock). Deps openconf==0.0.21 (MIT; record docs/licences/openconf.md), numpy,

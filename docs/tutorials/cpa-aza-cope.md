@@ -130,7 +130,7 @@ comparison["title"] = spec.title
 comparison["licence_note"] = (
     f"Article: {licence.article} ({licence.article_locator}). "
     f"Supporting information licence: {licence.si}. "
-    f"Committed from the paper: {', '.join(licence.committed)} and the cited printed values. "
+    f"Committed from the paper: {', '.join(licence.committed)}. "
     f"Checked {licence.verified_on}."
 )
 for row in comparison["rows"]:
@@ -152,8 +152,9 @@ Open `bundle/index.html`. The output directory of a bundle must be new or empty.
 
 ## Reading the comparison
 
-Every free energy below is quasi-RRHO (Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI
-[`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)).
+Eta's ΔG, ΔG‡ and ΔΔG‡ below are quasi-RRHO free energies (Grimme, S. *Chem. Eur. J.* **2012**,
+*18*, 9955-9964, DOI [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)); the
+literature values follow the paper's own method, as the next paragraph states.
 
 The paper's geometries and thermal corrections are M06-2X/6-31G* in the gas phase, with
 M06-2X/def2-TZVPP and SMD single points. Eta computes none of those: a UMA value and a literature
@@ -184,11 +185,12 @@ the printed 21.9 is recorded as a known mismatch and never gates; `K1` compares 
 ### Selectivity is reported, not gated
 
 The paper's ΔΔG‡ (minor minus major) is 1.26 kcal/mol in dibutyl ether and 1.21 in toluene, and
-its experiment gives an enantiomer ratio of 97:3. The gas-phase sign differs at these structures:
-from the printed M06-2X/6-31G* gas energies ΔΔG‡ is -0.20 kcal/mol at these structures, and -2.48
-among the supporting information's gas-lowest transition states. UMA at the printed geometries
-gave +2.64 kcal/mol, favouring the major transition state. A gas-phase UMA sign therefore tests
-nothing that the paper settles, and the row is reported.
+its experiment gives an enantiomer ratio of 97:3. The gas-phase sign differs: from the printed
+M06-2X/6-31G* gas energies ΔΔG‡ is -0.20 kcal/mol at these structures. In the supporting
+information, the gas-lowest TS-1 conformers also favour the minor transition state, a pointer that
+no row compares. UMA at the printed geometries gave +2.64 kcal/mol, favouring the major transition
+state. A gas-phase UMA sign therefore tests nothing that the paper settles, and the row is
+reported.
 
 ### Electronic barriers
 
