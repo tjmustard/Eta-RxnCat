@@ -17,10 +17,11 @@
 - transition-state ensembles and selectivity between competing pathways (v0.6.0);
 - library enumeration with ranked template fallback and an offline HTML review page (v0.7.0);
 - a quality point release: integration tests at the module seams and known-issue fixes (v0.7.1);
-- a catalytic-cycle orchestrator that runs a whole reaction graph from one run plan, with crash recovery, the energetic span model, an out-of-process optimizer and a network view on the review page (v0.8.0).
+- a catalytic-cycle orchestrator that runs a whole reaction graph from one run plan, with crash recovery, the energetic span model, an out-of-process optimizer and a network view on the review page (v0.8.0);
+- a covalent topology audit, deterministic summary reports, topology and conformer views, and a five-tier end-to-end harness (v0.9.0).
 
 <p align="center">
-    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.8.0-blue" alt="Latest Release"/></a>
+    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.9.0-blue" alt="Latest Release"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml"><img src="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/stargazers"><img src="https://img.shields.io/github/stars/tjmustard/Eta-RxnCat?style=social" alt="GitHub stars"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/tjmustard/Eta-RxnCat" alt="License"/></a>
@@ -58,8 +59,9 @@ activation free energy; `v0.6.0` sums transition-state conformers into selectivi
 competing pathways and prunes the losing branch; `v0.7.0` enumerates library combinations onto
 those transition states, falls back through ranked templates and writes a run's review bundle;
 `v0.8.0` runs a whole reaction graph from one run plan, tier by tier, resumes it from its store,
-analyses a catalytic cycle with the energetic span model and draws its network on the review page.
-Everything beyond it is listed under
+analyses a catalytic cycle with the energetic span model and draws its network on the review page;
+`v0.9.0` audits the covalent bonds of every optimised structure, writes sortable summary reports and
+runs all five fixture tiers through one harness. Everything beyond it is listed under
 [Roadmap](#-roadmap) and is not built yet.
 
 ## ✨ Features
@@ -314,7 +316,9 @@ runs. Every free energy and barrier below is quasi-RRHO: Grimme, S. *Chem. Eur. 
   DFT-optimised cyclopentadiene and cyclopropene: ΔG‡ 17.00 kcal/mol (1 M, 298.15 K) against
   17.74 for Liu et al. (J. Am. Chem. Soc. **2013**, *135*, 15642, DOI:
   [`10.1021/ja408437u`](https://doi.org/10.1021/ja408437u)), inside the 10.7–24.7 window
-  (`g9`; reported, not gated).
+  (`g9`; reported, not gated). After a `reoptimize` level, a conformer whose re-optimisation
+  stalled is retried by a later `single_point` level, because stalls are not cached (eta's
+  existing retry rule, kept by TJ; `test_cure_adoption.py`).
 - **Energetic span** (`eta_rxncat.orchestrator.energetic_span`). A pure analyzer for the
   energetic span (δE), the turnover-determining intermediate and transition state (TDI, TDTS),
   the sum-over-states turnover frequency and the degrees of TOF control. It reproduces worked
@@ -349,6 +353,44 @@ runs. Every free energy and barrier below is quasi-RRHO: Grimme, S. *Chem. Eur. 
   the store holds rows, and writes `scheduler_run.json` (and with `--out`, `run_data.json`).
   A completed run exits 0 even when nodes were pruned, failed or stopped: the record says so.
   A failure prints one `error: <code>` line and exits 1.
+
+### Topology audit, summary reports and the five-tier harness (v0.9.0)
+
+The release record is [ACCEPTANCE_RESULT.json](docs/prd/v0.9.0/ACCEPTANCE_RESULT.json), written by
+`tests/e2e/acceptance_record_v090.py` from the E2E candidates and the verdict runs; the E2E is
+described in [E2E_FIVE_TIER.md](docs/prd/v0.9.0/E2E_FIVE_TIER.md). Every free energy, ΔG‡ and
+ΔΔG‡ below is quasi-RRHO: Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955–9964, DOI:
+[`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497).
+
+- **Covalent topology audit** (`eta_rxncat.orchestrator.topology_audit`). The bonds of every
+  optimised species member, transition-state sample and refined transition state are compared with
+  the declared SMILES graph or the seed, using the one perceiver eta already has (RDKit
+  `DetermineConnectivity`: covalent-radius sum + 0.45 Å, a hydrogen takes one bond). **By default
+  (`topology_policy: gate`) a minimum whose bonds changed is dropped** `topology_changed:<kind>`
+  before deduplication and the energy window; `report` keeps it and records the change. TS samples
+  are recorded only, and their gates are unchanged (`test_topology_audit.py`,
+  `test_species_topology.py`, `test_scheduler_topology.py`, `test_ts_topology_record.py`,
+  `test_refine_topology.py`).
+- **Forming-distance window per element pair.** A forming C–N or C–O bond uses [1.55, 2.55] Å
+  (TJ confirmed it); C–C is unchanged (`test_ts_pair_windows.py`, `test_ts_windows.py`).
+- **Summary reports** (`eta_rxncat.orchestrator.reporting`). `eta-rxncat summary RUN_JSON...
+  --plan PLAN... --out DIR` writes `summary.json` and fixed-column CSVs from `scheduler_run.json`
+  files and their plans, matched by digest; two writes give the same bytes, and candidates are
+  ranked by ΔΔG‡, largest first (`test_reporting.py`, `test_summary_cli.py`).
+- **Views** (`test_views_v090.py`). The review bundle adds a topology table, a conformer table and a
+  frequency mode table. There is no spectrum or stick plot: eta stores no IR intensities.
+- **Failures that used to end a run are recorded.** A transition state or species that cannot embed
+  is `no_embedding` and falls through to the next template (`test_no_embedding_ensemble.py`,
+  `test_no_embedding_plan.py`, `test_no_embedding_refine.py`); a forming bond to a terminal atom
+  now has a face (`test_terminal_face_ensemble.py`).
+- **Tier 5 and the five-tier harness** (`tests/e2e/five_tier.py`). Tiers 1–5 run through the v0.8.0
+  scheduler on GFN2 and UMA. Tier 5 is the proline and dimethylamine nitroso-aldol structures of
+  Cheong, P. H.-Y.; Houk, K. N. (*J. Am. Chem. Soc.* **2004**, *126*, 13912–13913, DOI:
+  [`10.1021/ja0464746`](https://doi.org/10.1021/ja0464746)). Over the ten runs: 82 rows, 45 pass,
+  0 fail, 21 reported, 16 not computable (`totals`). On UMA the dimethylamine gap
+  ΔG‡(N) − ΔG‡(O) is −6.85 kcal/mol, gated on its sign and reported beside the literature −3.7
+  (`tiers.t5.uma`). The proline O/N pair is reported, never gated: no O-attack transition state
+  converged on either engine, so eta has not yet computed a catalytic cycle with real engines.
 
 ## ⚡ Installation
 
@@ -449,6 +491,7 @@ $ uv run eta-rxncat hardware-check --smoke
 | `validate <path>` | valid | invalid, unreadable or unsupported file | usage error | — |
 | `review-bundle` | bundle written | record, store or output directory refused | usage error | — |
 | `run <plan> --store <store>` | run completed (nodes may be pruned, failed or stopped) | invalid plan, binding, store or engine error | usage error | — |
+| `summary <run>... --plan <plan>... --out <dir>` | files written | run, plan or pairing refused | usage error | — |
 
 `python -m eta_rxncat` is the same command line.
 
@@ -582,12 +625,12 @@ higher total (a count moved between files is written, then fails the checks unti
 - **v0.7.1**: a quality point release with no new features: integration tests at the module seams,
   known-issue fixes, and a dead-code and docs pass.
 - **v0.8.0**: the catalytic-cycle orchestrator: a run plan and priority-ordered scheduler with crash recovery and incremental stages, refinement up to DFT, the energetic span model, geomeTRIC in its own process, and a read-only reaction-network view on the review page.
+- **v0.9.0**: a covalent topology audit, CSV/JSON summary reports with candidate ranking, topology and conformer views, and the five-tier human-fixture E2E harness.
 
 ### Planned, not yet built
 
 The full plan is `PRDs/Eta-RxnCat_Living_Master_Plan.md`.
 
-- **v0.9.0**: covalent topology audit, CSV/JSON summary reports and the five-tier human-fixture E2E harness.
 - **v0.10.x**: catalyst-family case studies, one point release per family, each with a tutorial, an E2E that runs the tutorial, and a review page. Each family's case is chosen at planning from these published studies:
   - **v0.10.1**: organocatalysis, plus the case-study harness and the literature-value policy: Wang, J. et al. *Nat. Commun.* **2020**, *11*, 5527, DOI: [`10.1038/s41467-020-19294-8`](https://doi.org/10.1038/s41467-020-19294-8); Falcone, B. N.; Grayson, M. N. *Org. Biomol. Chem.* **2021**, *19*, 3656–3664, DOI: [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a);
   - **v0.10.2**: NHC: Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. *J. Org. Chem.* **2020**, *85*, 8437–8446, DOI: [`10.1021/acs.joc.0c00769`](https://doi.org/10.1021/acs.joc.0c00769); Yu, Y. et al. *J. Phys. Chem. A* **2025**, *129*, 10507–10515, DOI: [`10.1021/acs.jpca.5c06433`](https://doi.org/10.1021/acs.jpca.5c06433);

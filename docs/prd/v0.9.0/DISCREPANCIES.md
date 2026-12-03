@@ -82,20 +82,20 @@ fff8b525139897cb6d84b8539093cb3d13de9fd8d6e9dad6630892d088455d3d  Eta-RxnCat-v0.
 
 | Row | Starter | Starter does | eta v0.9.0 | Slice | Status |
 |---|---|---|---|---|---|
-| DV-01 | `orchestrator/topology_audit.py` | hardcodes covalent radii, factor 1.25 | `perceive_bonds` only (R1, T1); no radii table. The rule is the covalent-radius sum + 0.45 A, not a covFactor (DV-14) | 01 | open |
-| DV-02 | `TopologyDiffReport` | free-text `warnings` | code-only reasons (R2, Contracts) | 01 | open |
-| DV-03 | audit scope | audits only edges touching a non-active atom | whole-graph diff vs the declared graph, then classify (R2, H-4) | 01 | open |
-| DV-04 | `reporting.py` | CSV only | JSON + CSV (R9) | 03 | open |
-| DV-05 | `WorkflowExecutionReport`, `GraphOrchestrator` | starter types | `SchedulerRun`, `run_plan` (R9, R17) | 03, 05 | open |
-| DV-06 | report columns | `delta_g_dagger_kcal`, `ddg_dagger_kcal`, `ee_percent`, `tof_s_inv`, `cache_misses` | `ddG_dagger_kcal_mol`, `selectivity_percent`, `tof_span_per_s`; no `cache_misses` (Contracts) | 03 | open |
-| DV-07 | `MolecularState` use | `MolecularState(name=…)`, `coords_array()` | no such field or method; the real model | 01, 03 | open |
-| DV-08 | fixture YAML | `node_id`, `template_id`, `stage:`, engines `uma`/`pyscf`, `concentration_mol_l` | schema 1 (`id`, `kind:`, `uma_direct`, `standard_state_mol_l`) (R30, R18) | 02, 05 | open |
-| DV-09 | harness | one `e2e` marker, `tests/e2e/fixtures/`, no tiers | `e2e`+`slow`+engine markers; `tests/e2e/data/` (R17, R18) | 05 | open |
-| DV-10 | zip `pyproject.toml` | `geometric` core dependency, one `mlip` extra, version 0.9.0 | `opt-geometric` extra, `mlip-mace` ⟂ `mlip-uma` (ADR-0010); bump in slice 07 | 07 | open (not adopted) |
-| DV-11 | plan PR #16 | names both modules under `orchestrator` | same | 01, 03 | open (adopted) |
-| DV-12 | PD-011/PD-012 | zips put Tier 5 at v0.8.0 | plan puts it at v0.9.0 (Q-E1 A) | 02, 05, 06 | open (this release) |
-| DV-13 | TJ builder's O-Anti TS literal | 35 atoms | SI: 37 atoms (C14H18N2O3) (R14, SOURCES) | 02 | open |
-| DV-14 | mission SPEC, slice 01 SPEC, PROPOSED ADR-0074 and ADR-0035 context, docstrings of `mapping/report.py` (`perceive_bonds`) and `mapping/graft.py` (`CONTACT_FACTOR`) | say the perceiver runs "covFactor 1.3" | `perceive_bonds` runs RDKit `DetermineConnectivity` with its defaults; with `useVdw=False` the cutoff is the covalent-radius sum + 0.45 A and a hydrogen takes one bond. `covFactor` is inert (probe, slice 01 proof). Behaviour is unchanged. The two docstrings are corrected in slice 01; the mission and slice SPEC text is resolve-owned and is not edited, and the ADR text gets a lore field note | 01 | open |
+| DV-01 | `orchestrator/topology_audit.py` | hardcodes covalent radii, factor 1.25 | `perceive_bonds` only (R1, T1); no radii table. The rule is the covalent-radius sum + 0.45 A, not a covFactor (DV-14) | 01 | resolved (slice 01) |
+| DV-02 | `TopologyDiffReport` | free-text `warnings` | code-only reasons (R2, Contracts) | 01 | resolved (slice 01) |
+| DV-03 | audit scope | audits only edges touching a non-active atom | whole-graph diff vs the declared graph, then classify (R2, H-4) | 01 | resolved (slice 01) |
+| DV-04 | `reporting.py` | CSV only | JSON + CSV (R9) | 03 | resolved (slice 03) |
+| DV-05 | `WorkflowExecutionReport`, `GraphOrchestrator` | starter types | `SchedulerRun`, `run_plan` (R9, R17) | 03, 05 | resolved (slices 03, 05) |
+| DV-06 | report columns | `delta_g_dagger_kcal`, `ddg_dagger_kcal`, `ee_percent`, `tof_s_inv`, `cache_misses` | `ddG_dagger_kcal_mol`, `selectivity_percent`, `tof_span_per_s`; no `cache_misses` (Contracts) | 03 | resolved (slice 03) |
+| DV-07 | `MolecularState` use | `MolecularState(name=…)`, `coords_array()` | no such field or method; the real model | 01, 03 | resolved (slices 01, 03) |
+| DV-08 | fixture YAML | `node_id`, `template_id`, `stage:`, engines `uma`/`pyscf`, `concentration_mol_l` | schema 1 (`id`, `kind:`, `uma_direct`, `standard_state_mol_l`) (R30, R18) | 02, 05 | resolved (slices 02, 05) |
+| DV-09 | harness | one `e2e` marker, `tests/e2e/fixtures/`, no tiers | `e2e`+`slow`+engine markers; `tests/e2e/data/` (R17, R18) | 05 | resolved (slice 05) |
+| DV-10 | zip `pyproject.toml` | `geometric` core dependency, one `mlip` extra, version 0.9.0 | `opt-geometric` extra, `mlip-mace` ⟂ `mlip-uma` (ADR-0010); bump in slice 07 | 07 | resolved (slice 07; not adopted) |
+| DV-11 | plan PR #16 | names both modules under `orchestrator` | same | 01, 03 | resolved (slices 01, 03; adopted) |
+| DV-12 | PD-011/PD-012 | zips put Tier 5 at v0.8.0 | plan puts it at v0.9.0 (Q-E1 A) | 02, 05, 06 | resolved (slices 02, 05, 06; this release) |
+| DV-13 | TJ builder's O-Anti TS literal | 35 atoms | SI: 37 atoms (C14H18N2O3) (R14, SOURCES) | 02 | resolved (slice 02) |
+| DV-14 | mission SPEC, slice 01 SPEC, PROPOSED ADR-0074 and ADR-0035 context, docstrings of `mapping/report.py` (`perceive_bonds`) and `mapping/graft.py` (`CONTACT_FACTOR`) | say the perceiver runs "covFactor 1.3" | `perceive_bonds` runs RDKit `DetermineConnectivity` with its defaults; with `useVdw=False` the cutoff is the covalent-radius sum + 0.45 A and a hydrogen takes one bond. `covFactor` is inert (probe, slice 01 proof). Behaviour is unchanged. The two docstrings are corrected in slice 01; the mission and slice SPEC text is resolve-owned and is not edited, and the ADR text gets a lore field note | 01 | resolved (slice 01) |
 
 ## DV-14 detail
 
