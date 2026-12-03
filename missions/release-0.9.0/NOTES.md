@@ -23,6 +23,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-02 [field-note] (agent:hyper-execute, slice OPR.0.9.0.10) golden_record writes ts_sample audits even for a failed TS and cannot fail TS1b_x in the pruned command (pruning needs both pathways computed); the strict-row test strips TS1a_x audits instead. anchors: none
 - 2026-12-02 [field-note] (agent:hyper-execute, slice OPR.0.9.0.11) Snapshots are the exact pinned bytes (thermo: model_dump_json, others: canonical_json), taken per fork; the loader asserts sha256 == the unchanged pin. Run any pytest/mypy as uv run --no-sync; the no-extras fork needs a scratch venv. anchors: none
 - 2026-12-02 [field-note] (agent:hyper-execute, slice OPR.0.9.0.12) Forming pairs are not bonds: the sampler strips them itself and the face ignores them as neighbours; a terminal end is undefined and the sign comes from the defined end. Known: TS_proline_N still fails to embed (5-atom anchor map; 10/10 with <=3 anchors). anchors: none
+- 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.9.0.7) A pinned scheduler_run.json holds eta_version, so every release bump breaks such a pin; compare with eta_version set aside (checked against __version__). The record verdict step now needs both numpy forks (default, default_noextras). anchors: none
 
 ## Lore capture
 
