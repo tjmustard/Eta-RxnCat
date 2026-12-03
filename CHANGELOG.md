@@ -37,7 +37,8 @@ ensemble gates dropped, 16 over the ten runs
   proline O/N pair is reported, never gated.
 
 ### Phase 3 (TJ's review, 2026-12-02)
-TJ reviewed the bundle and answered **all of Part A "A"** (A1–A7), which clears the release gate.
+TJ reviewed the bundle and answered **all of Part A "A"** (A1–A5, A5b and A7 all A; items 6, 8 and
+9 were information only), which clears the release gate.
 - **A1** the visual audit holds, with his notes recorded as observations; **A2** the forming-bond
   window for C–N and C–O is confirmed at [1.55, 2.55] Å; **A3** the eight Tier 1–4 runs are
   promoted; **A4** the gated UMA dimethylamine result is accepted: the gap ΔG(N-14′) − ΔG(O-13) is
@@ -124,8 +125,12 @@ TJ reviewed the bundle and answered **all of Part A "A"** (A1–A7), which clear
 - **The selectivity runner's downstream species call** (`run_species` in
   `orchestrator/selectivity.py`) catches no failure: an empty ensemble or an embedding failure
   there still ends the run, unlike scheduler nodes. This predates v0.9.0, and Tier 4 passes.
-- **The T1 constrained geometric case** reaches one of two minima depending on numpy's last bits
-  (slice 11 pins it per numpy fork).
+- **The T1 constrained geometric case** reaches one of two different minima, at 0.0160 or 0.0224 Eh
+  (about 4 kcal/mol apart), depending on numpy's last bits (2.4.6 or 2.5.5); both converge with
+  |φ| ≤ 0.01°. Slice 11 did not pin it per fork: its test accepts either fork's documented
+  recovery-ladder prefix, starting at `tric`
+  (`test_optimize_geometric.py::test_planar_t1_dihedral_constraint`). It is not fixed in v0.9.0
+  (mission `SPEC.md` T19).
 - **Carried, deferred** (mission §3): the integration policy scanner residuals (R44); multi-site
   forming bonds; the `mace` environment guard (R14); `PotentialResult` floats; the review page's red
   frequency-failure box; CSP tightening; the finite-difference Hessian's missing grid response;
