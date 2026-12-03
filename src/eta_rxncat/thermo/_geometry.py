@@ -112,6 +112,10 @@ def permuted_rmsds(coords: ArrayLike, permutations: ArrayLike) -> FloatArray:
     return _proper_rotation_rmsd(centred, centred[perms])
 
 
+class AutomorphismCapError(ThermoInputError):
+    """The molecule has more graph automorphisms than the cap (v0.10.0: a recorded outcome)."""
+
+
 def automorphisms(mol: Any, max_automorphisms: int) -> list[tuple[int, ...]]:
     """Return every graph automorphism of an RDKit molecule (hydrogens as given).
 
@@ -123,13 +127,13 @@ def automorphisms(mol: Any, max_automorphisms: int) -> list[tuple[int, ...]]:
         max_automorphisms: The largest number of automorphisms accepted.
 
     Raises:
-        ThermoInputError: If the molecule has more than ``max_automorphisms`` automorphisms.
+        AutomorphismCapError: If the molecule has more than ``max_automorphisms`` automorphisms.
     """
     matches = mol.GetSubstructMatches(
         mol, uniquify=False, useChirality=False, maxMatches=max_automorphisms + 1
     )
     if len(matches) > max_automorphisms:
-        raise ThermoInputError(
+        raise AutomorphismCapError(
             f"automorphism cap reached: more than {max_automorphisms} graph automorphisms "
             "(raise ThermoAnalysisOptions.max_automorphisms)"
         )

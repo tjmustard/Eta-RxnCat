@@ -8,13 +8,17 @@ its own, so a rerun re-derives the same ``FallbackRecord`` from the cached rows.
 """
 
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 
 from rdkit import Chem
 from rdkit.Chem import rdDetermineBonds
 
-from eta_rxncat.conformers import FaceDescriptorError, forming_bond_configuration
+from eta_rxncat.conformers import (
+    FaceDescriptorError,
+    forming_bond_configuration,
+    frozen_atoms,
+)
 from eta_rxncat.core import (
     EnumeratedCandidate,
     FallbackAttempt,
@@ -266,6 +270,14 @@ def enumerated_pathway_inputs(
     )
 
 
+def _default_frozen(inputs: PathwayInputs) -> list[int]:
+    """The frozen atoms of an enumerated template: it declares no ``selectivity_atoms``."""
+    forming = _sorted_pairs(inputs.seed.forming_bonds)
+    bonds = [b for b in perceive_bonds(inputs.seed.start) if tuple(sorted(b)) not in forming]
+    found = frozen_atoms(len(inputs.seed.start.symbols), forming, inputs.core_indices, [], bonds)
+    return list(found.indices)
+
+
 def run_ts_with_fallback(
     candidate: EnumeratedCandidate,
     node_id: str,
@@ -277,11 +289,13 @@ def run_ts_with_fallback(
     options: TSEnsembleOptions,
     member_gates: MemberGates,
     orientation_centers: Sequence[int] = (),
+    frozen: Mapping[str, Sequence[int]] | None = None,
 ) -> tuple[FallbackRecord, TSEnsembleRun | None]:
     """Try a node's templates in rank order until one seeds a TS ensemble.
 
     Per template: a graft record with close contacts is ``seed:seed_clash`` with no engine call;
-    then the cached core-frozen pre-relaxation (a stalled geomeTRIC worker stops the node with
+    then the cached pre-relaxation with the frozen atoms held (a stalled geomeTRIC worker stops
+    the node with
     ``graft_pre_relax_stall``, not cached, and an old cached timeout row with
     ``graft_pre_relax_timeout``; a worker that dies, there or in the ensemble, stops it with
     ``optimizer_worker_died``, not cached); a bond made or broken by it outside the forming bonds is
@@ -303,6 +317,9 @@ def run_ts_with_fallback(
         options: The keyed TS ensemble options.
         member_gates: The recipe's member gates.
         orientation_centers: Product indices whose orientation every member must keep (R24).
+        frozen: Per template id, the atoms the pre-relaxations and the sampler hold fixed
+            (v0.10.0, R2); a run plan passes its bound sets. For a template not named, the
+            forming-bond atoms, the template's core and the face closure.
 
     Returns:
         The record, and the chosen template's ensemble run (``None`` if the node stopped or every
@@ -361,7 +378,8 @@ def run_ts_with_fallback(
             clash = SeedCheckDetail(check="clash", close_contact_count=contacts)
             note("fell_through", "seed:seed_clash", 0.0, clash)
             continue
-        pre_relax = _PreRelax(recipe, store, optimizer, inputs.core_indices)
+        held = (frozen or {}).get(template.id) or _default_frozen(inputs)
+        pre_relax = _PreRelax(recipe, store, optimizer, held)
         try:
             relaxed, reason, wall = pre_relax.run(inputs.seed.start)
         except OptimizerWorkerDiedError:
@@ -402,7 +420,7 @@ def run_ts_with_fallback(
                 recipe,
                 store,
                 optimizer=optimizer,
-                core_indices=inputs.core_indices,
+                core_indices=held,
                 pathway=pathway.pathway,
                 reactant_key=inputs.reactant_key,
                 options=options,

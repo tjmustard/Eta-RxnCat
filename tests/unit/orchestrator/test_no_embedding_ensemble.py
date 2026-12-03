@@ -1,7 +1,7 @@
 """A TS sampler that cannot embed is a recorded ensemble failure (v0.9.0, slice 09, R32, T17).
 
 ``run_ts_ensemble_detailed`` returns the failed ensemble ``seed:no_embedding`` when
-``sample_ts_conformers`` raises ``EmbeddingFailedError``; every other sampler error still raises.
+``search_ts_samples`` raises ``EmbeddingFailedError``; every other sampler error still raises.
 The stub surface is ``test_ts_ensemble``'s TS1a_n.
 """
 
@@ -28,7 +28,7 @@ def test_an_unembeddable_fragment_fails_the_ensemble_with_the_seed_kept(
 ) -> None:
     """Requirement 1: ``seed:no_embedding``, no members, the seed's keys and result."""
     monkeypatch.setattr(
-        module, "sample_ts_conformers", _raising(EmbeddingFailedError({"fragment": (0,)}))
+        module, "search_ts_samples", _raising(EmbeddingFailedError({"fragment": (0,)}))
     )
     relax = TagRelax()
     result = run(tmp_path / "s.sqlite", relax)
@@ -47,6 +47,6 @@ def test_every_other_sampler_error_still_raises(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error: Exception
 ) -> None:
     """T17: only ``EmbeddingFailedError`` is caught."""
-    monkeypatch.setattr(module, "sample_ts_conformers", _raising(error))
+    monkeypatch.setattr(module, "search_ts_samples", _raising(error))
     with pytest.raises(type(error)):
         run(tmp_path / "s.sqlite", TagRelax())

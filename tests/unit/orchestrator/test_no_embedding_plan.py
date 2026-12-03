@@ -16,6 +16,7 @@ import pytest
 from json_close import assert_json_close, first_string_key, scale_first_float, snapshot_bytes
 from test_scheduler import (
     etkdg_plan,
+    freeze_core_only,
     run,
     stubs,  # noqa: F401  (an autouse fixture)
     toy_plan,
@@ -53,14 +54,14 @@ def attempts(record: SchedulerRun, node_id: str) -> list[tuple[int, str, str | N
 
 def no_embedding_for(monkeypatch: pytest.MonkeyPatch, *tags: str) -> None:
     """The TS sampler raises for a seed whose script tag is in ``tags`` and runs otherwise."""
-    real = ts_module.sample_ts_conformers
+    real = ts_module.search_ts_samples
 
     def sampler(seed: Any, *args: Any, **kwargs: Any) -> Any:
         if tag_of(seed) in tags:
             raise EmbeddingFailedError({"fragment": (0,)})
         return real(seed, *args, **kwargs)
 
-    monkeypatch.setattr(ts_module, "sample_ts_conformers", sampler)
+    monkeypatch.setattr(ts_module, "search_ts_samples", sampler)
 
 
 def test_the_reason_is_on_the_fall_through_list() -> None:
@@ -237,14 +238,15 @@ def zero_walls(value: Any) -> Any:
 
 @pytest.mark.parametrize("name", sorted(PINS))
 def test_a_run_whose_embedding_succeeds_is_byte_equal_to_the_start_sha(
-    tmp_path: Path, name: str
+    tmp_path: Path, name: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The record (wall times zeroed) and projection equal the pins of 33e1cd7 (floats 1e-12).
 
-    The pins predate v0.10.0, so the species run on ``sampler: etkdg``. That plan key moves
-    ``plan_sha256`` and the record now states ``sampler_used``; both are checked, then set to the
-    pinned form.
+    The pins predate v0.10.0, so every sampler is ``etkdg`` and only the core is frozen. Those
+    plan keys move ``plan_sha256``, and the record now states ``sampler_used``, the sampler option
+    and the frozen atoms; each is checked, then set to the pinned form.
     """
+    freeze_core_only(monkeypatch)
     args, record_sha256, projection_sha256 = PINS[name]
     record_snapshot = snapshot_bytes(DATA / f"no_embedding_{name}_record.json", record_sha256)
     projection_snapshot = snapshot_bytes(
@@ -257,8 +259,25 @@ def test_a_run_whose_embedding_succeeds_is_byte_equal_to_the_start_sha(
     dumped["plan_sha256"] = plan_digest(toy_plan(**args))
     for conformers in dumped["species_conformers"]:
         assert conformers.pop("sampler_used") == "etkdg"
+    for unit in dumped["ts_units"]:
+        assert unit.pop("frozen_atoms")["indices"]
+    _pop_ts_sampler(dumped)
     assert_record_matches_start(dumped, json.loads(record_snapshot))
     assert_json_close(result_projection(record), json.loads(projection_snapshot))
+
+
+def _pop_ts_sampler(node: Any) -> None:
+    """Drop what v0.10.0 adds to every TS ensemble in a dump: the option and ``sampler_used``."""
+    if isinstance(node, dict):
+        if "sampler_used" in node and "pathway" in node:
+            assert node.pop("sampler_used") == "etkdg"
+        if "n_perturb" in node:
+            assert node.pop("sampler") == "etkdg"
+        for value in node.values():
+            _pop_ts_sampler(value)
+    elif isinstance(node, list):
+        for value in node:
+            _pop_ts_sampler(value)
 
 
 def assert_record_matches_start(dumped: dict[str, Any], expected: dict[str, Any]) -> None:

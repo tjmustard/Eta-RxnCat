@@ -14,7 +14,13 @@ from typing import Any
 
 import pytest
 
-from eta_rxncat.core import RunPlan, SchedulerRun
+from eta_rxncat.core import (
+    EngineIdentity,
+    RunPlan,
+    SchedulerRun,
+    TSEnsemble,
+    TSEnsembleOptions,
+)
 from eta_rxncat.orchestrator.reporting import SummaryReport, summary_text
 from eta_rxncat.orchestrator.run_plan import load_run_plan
 from eta_rxncat.orchestrator.scheduler import canonical_json
@@ -87,3 +93,44 @@ def test_a_committed_yaml_plan_keeps_its_sha256(name: str) -> None:
     dump = canonical_json(plan.model_dump(mode="json"))
     assert hashlib.sha256(dump).hexdigest()[:16] == PLAN_SHA256[name]
     assert b"sampler" not in dump and b"openconf" not in dump
+    assert b"selectivity_atoms" not in dump
+
+
+V090_TS_OPTIONS = (
+    '{"n_embed":10,"n_perturb":10,"perturb_sigma_angstrom":0.3,"pre_dedup_rmsd_angstrom":0.125,'
+    '"random_seed":42,"max_research":10,"rmsd_dedup_angstrom":0.125,"flag_dG_kcal_mol":0.05,'
+    '"energy_window_kcal_mol":3.0,"max_automorphisms":100000}'
+)
+"""``TSEnsembleOptions()``'s dump at v0.9.0 (slice 03 adds keys, all omitted at defaults)."""
+
+
+def test_default_ts_options_dump_as_v090() -> None:
+    """A plan without new keys keeps its bytes; a new key appears only off its default."""
+    options = TSEnsembleOptions()
+    assert options.model_dump_json() == V090_TS_OPTIONS
+    assert TSEnsembleOptions.model_validate_json(V090_TS_OPTIONS) == options
+    etkdg = TSEnsembleOptions(sampler="etkdg").model_dump(mode="json")
+    assert set(etkdg) - set(options.model_dump()) == {"sampler"}
+
+
+def test_a_ts_ensemble_without_new_fields_dumps_none_of_them() -> None:
+    """A v0.9.0 TS ensemble (a failed one here) keeps its keys and reads as ETKDG."""
+    ensemble = TSEnsemble(
+        pathway="endo",
+        temperature_k=298.15,
+        reactant_key=(("C=C", 1),),
+        recipe_identity=EngineIdentity(name="rdkit_ff", model="uff", version="1"),
+        failed_reason="seed:no_embedding",
+    )
+    dumped = ensemble.model_dump(mode="json")
+    assert ensemble.sampler == "etkdg"
+    assert not {
+        "sampler_used",
+        "sampler_fallback_reason",
+        "torsion_supplement",
+        "torsion_supplement_sha256",
+        "generated_before_truncation",
+        "truncated_by_ff_energy",
+        "rmsd_heavy_atom_only",
+    } & set(dumped)
+    assert dumped["options"] == TSEnsembleOptions().model_dump(mode="json")

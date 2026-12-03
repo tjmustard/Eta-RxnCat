@@ -373,8 +373,32 @@ def _unit_summary(run_data: RunData, candidate: Candidate) -> str:
     return (
         f"<h3>Pathway {_text(candidate.pathway)}, engine {_text(candidate.engine_id)}</h3>"
         f"<p>Charge {candidate.charge}, multiplicity {candidate.spin_multiplicity}</p>"
-        f"<p>Gates: {_gates(gates)}</p>{groups}"
+        f"<p>Gates: {_gates(gates)}</p>"
+        f"{_sampling_table(candidate, species[candidate.species_id].symbols)}{groups}"
     )
+
+
+def _sampling_table(candidate: Candidate, symbols: Sequence[str]) -> str:
+    """Return the unit's sampler and frozen atoms (v0.10.0), or nothing for an older document."""
+    if candidate.sampler_used is None and candidate.frozen_atoms is None:
+        return ""
+    frozen = candidate.frozen_atoms
+    atoms = (
+        ABSENT
+        if frozen is None
+        else "<br>".join(
+            _text(f"{symbols[i] if i < len(symbols) else ''}{i}: {', '.join(frozen.reasons[i])}")
+            for i in frozen.indices
+        )
+    )
+    row = [
+        _optional(candidate.chosen_template_id),
+        _optional(candidate.sampler_used),
+        _optional(candidate.sampler_fallback_reason),
+        atoms,
+    ]
+    header = ["Template used", "Sampler", "Fallback reason", "Frozen atoms (reasons)"]
+    return f"<h4>Transition-state sampling</h4>{_table(header, [row])}"
 
 
 def _candidate_sections(run_data: RunData) -> str:

@@ -34,8 +34,9 @@ from typing import Any, Literal
 from pydantic import Field, SerializerFunctionWrapHandler, model_serializer
 
 import eta_rxncat
-from eta_rxncat.core import RunPlan, SchedulerRun
+from eta_rxncat.core import RunPlan, SchedulerRun, TSEnsemble
 from eta_rxncat.core.models import CoreModel
+from eta_rxncat.core.run_plan_models import SpeciesConformerRecord
 from eta_rxncat.orchestrator.report import _check_floats
 from eta_rxncat.orchestrator.scheduler import canonical_json
 
@@ -173,8 +174,9 @@ class RunSummary(CoreModel):
         selectivity: The one selectivity row, or ``None`` when the run scored none.
         topology: One row per topology audit record, in record order.
         candidates: The run's candidate row (at most one), with its global ``rank``.
-        samplers: One row per species conformer record, in record order (v0.10.0); omitted from
-            the dump while empty, so a v0.9.0 ``summary.json`` keeps its bytes.
+        samplers: One row per species conformer record, then one per sampled TS ensemble, in
+            record order (v0.10.0); omitted from the dump while empty, so a v0.9.0
+            ``summary.json`` keeps its bytes.
     """
 
     plan_sha256: str
@@ -349,16 +351,29 @@ def _topology_rows(plan_sha256: str, record: Mapping[str, Any]) -> list[Row]:
 
 
 def _sampler_rows(run: SchedulerRun) -> list[Row]:
+    """Species conformer records, then TS ensembles that state a sampler (v0.10.0, US-7).
+
+    A TS ensemble that failed before sampling states none, and neither does one written before
+    v0.10.0, so an older run's table is unchanged.
+    """
+    found: list[tuple[str, str, str, SpeciesConformerRecord | TSEnsemble]] = [
+        (r.node_id, r.level_id, "species", r) for r in run.species_conformers
+    ]
+    found.extend(
+        (unit.node_id, unit.level_id, "ts", unit.ensemble)
+        for unit in run.ts_units
+        if unit.ensemble is not None and unit.ensemble.sampler_used is not None
+    )
     return [
         {
             "plan_sha256": run.plan_sha256,
-            "node_id": record.node_id,
-            "level_id": record.level_id,
-            "kind": "species",
+            "node_id": node_id,
+            "level_id": level_id,
+            "kind": kind,
             "sampler_used": record.sampler,
             "sampler_fallback_reason": record.sampler_fallback_reason,
         }
-        for record in run.species_conformers
+        for node_id, level_id, kind, record in found
     ]
 
 

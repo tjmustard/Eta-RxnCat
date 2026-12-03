@@ -16,6 +16,7 @@ from eta_rxncat.conformers.ensemble import build_ensemble
 from eta_rxncat.conformers.errors import (
     ConformerError,
     ConformerInputError,
+    DedupCappedError,
     EmbeddingFailedError,
     EnsembleEmptyError,
     OpenconfFailedError,
@@ -41,8 +42,12 @@ from eta_rxncat.conformers.options import ConformerOptions
 from eta_rxncat.conformers.ts_sampler import (
     FaceDescriptorError,
     TSSample,
+    TSSampling,
     forming_bond_configuration,
+    frozen_atoms,
     sample_ts_conformers,
+    search_ts_samples,
+    ts_openconf_settings,
 )
 
 __all__ = [
@@ -50,6 +55,7 @@ __all__ = [
     "ConformerInputError",
     "ConformerOptions",
     "ConformerPool",
+    "DedupCappedError",
     "EmbeddingFailedError",
     "EnsembleEmptyError",
     "FaceDescriptorError",
@@ -62,6 +68,7 @@ __all__ = [
     "PoolMember",
     "SamplerUsed",
     "TSSample",
+    "TSSampling",
     "assign_degeneracy",
     "build_ensemble",
     "build_openconf_mol",
@@ -71,10 +78,13 @@ __all__ = [
     "drop_mirror_partners",
     "energy_window",
     "forming_bond_configuration",
+    "frozen_atoms",
     "generate",
     "graph_achiral",
     "sample_ts_conformers",
     "search_from_pose",
     "search_minimum",
+    "search_ts_samples",
     "seed_geometries_sha256",
+    "ts_openconf_settings",
 ]

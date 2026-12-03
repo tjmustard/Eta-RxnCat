@@ -33,10 +33,9 @@ from typing import Any, Final, cast
 import numpy as np
 
 from eta_rxncat.conformers import EmbeddingFailedError, EnsembleEmptyError
-from eta_rxncat.conformers._rmsd import min_rmsds
+from eta_rxncat.conformers._rmsd import min_rmsds, permutations_and_atoms
 from eta_rxncat.conformers.ts_sampler import (
     FaceDescriptorError,
-    _automorphism_permutations,
     _digest,
     forming_bond_configuration,
 )
@@ -393,7 +392,24 @@ def _summed(
         flagged_merges=list(flagged),
         options=options,
         G_pathway_hartree=g,
+        **_sampler_record(source),
     )
+
+
+def _sampler_record(source: TSEnsemble) -> dict[str, Any]:
+    """How the samples were made: a refinement re-searches them, so it keeps the record."""
+    return {
+        name: getattr(source, name)
+        for name in (
+            "sampler_used",
+            "sampler_fallback_reason",
+            "torsion_supplement",
+            "torsion_supplement_sha256",
+            "generated_before_truncation",
+            "truncated_by_ff_energy",
+            "rmsd_heavy_atom_only",
+        )
+    }
 
 
 def _failed_ensemble(source: TSEnsemble, job: TSJob, reason: str) -> TSEnsemble:
@@ -404,6 +420,7 @@ def _failed_ensemble(source: TSEnsemble, job: TSJob, reason: str) -> TSEnsemble:
         recipe_identity=job.identity,
         options=source.options,
         failed_reason=reason,
+        **_sampler_record(source),
     )
 
 
@@ -598,6 +615,7 @@ def refine_ts_ensemble(
                 None,
                 run.keys.get("ts_opt"),
                 run.keys.get("frequency"),
+                sample.ff_energy_kcal_mol,
             )
         )
         if run.record is not None:  # R4: a record of the refined TS, no gate
@@ -679,8 +697,7 @@ def _merge_shapes(
     options = source.options
     assert results[0][1].record is not None
     first = results[0][1].record.state
-    perms = _automorphism_permutations(first.symbols, bonds, options.max_automorphisms)
-    everything = np.arange(len(first.symbols), dtype=np.intp)
+    perms, atoms = permutations_and_atoms(first.symbols, bonds, options.max_automorphisms)
     kept: list[tuple[TSEnsembleMember, np.ndarray]] = []
     merges: list[TSEnsembleMerge] = []
     flagged: list[TSEnsembleMerge] = []
@@ -688,7 +705,7 @@ def _merge_shapes(
         assert run.record is not None
         xyz = np.asarray(run.record.state.coordinates, dtype=np.float64)
         for other, other_xyz in kept:
-            distance = float(min_rmsds(other_xyz, [xyz], perms, everything)[0])
+            distance = float(min_rmsds(other_xyz, [xyz], perms, atoms)[0])
             if distance < options.rmsd_dedup_angstrom and other.face == member.face:
                 merge = TSEnsembleMerge(
                     kept_index=other.index,

@@ -42,6 +42,7 @@ from typing import Any, Final, Literal, Self
 
 import eta_rxncat
 from eta_rxncat.conformers import EmbeddingFailedError, EnsembleEmptyError
+from eta_rxncat.conformers.openconf_sampler import contains_metal
 from eta_rxncat.core import (
     EnergeticSpanResult,
     EngineIdentity,
@@ -128,6 +129,7 @@ SPECIES_REASONS: Final[Mapping[str, SpeciesReasonClass]] = {
     "scf_convergence": "host",
     "optimizer_stall": "host",
     "no_embedding": "template",
+    "dedup_capped": "host",
 }
 """Every drop reason of the species runner (R10); an unlisted reason counts as ``host``."""
 
@@ -500,6 +502,7 @@ def _conformer_record(
         sampler_fallback_reason=result.sampler_fallback_reason,
         torsion_supplement=result.torsion_supplement,
         torsion_supplement_sha256=result.torsion_supplement_sha256,
+        rmsd_heavy_atom_only=True if contains_metal(ensemble.records[0].state.symbols) else None,
     )
 
 
@@ -836,6 +839,7 @@ class _Scheduler:
         runs: Mapping[str, object],
     ) -> None:
         """Record one unit per attempted template; ``runs`` maps a template to its run."""
+        frozen = {t.template_id: t.frozen for t in self.bound.ts[work.node_id].templates}
         for attempt in fallback.attempts:
             run = runs.get(attempt.template_id)
             ensemble: TSEnsemble | None = None
@@ -886,6 +890,7 @@ class _Scheduler:
                     ensemble=ensemble,
                     samples=samples,
                     stall_cap_reached_bool=capped,
+                    frozen_atoms=frozen.get(attempt.template_id),
                 )
             )
 
@@ -1056,7 +1061,7 @@ class _Scheduler:
                     recipe,
                     self.store,
                     optimizer=minimizer,
-                    core_indices=template.core_indices,
+                    core_indices=template.frozen_indices,
                     pathway=node.pathway or node.id,
                     reactant_key=bound.reactant_key,
                     options=self.plan.ensemble_options,
@@ -1134,6 +1139,7 @@ class _Scheduler:
             options=self.plan.ensemble_options,
             member_gates=gates,
             orientation_centers=templates[0].orientation_centers,
+            frozen={t.template_id: t.frozen_indices for t in templates},
         )
         events = self.log.take()
         starts = {

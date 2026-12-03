@@ -1,14 +1,17 @@
-"""The TS conformer sampler and the relative-configuration face descriptor (v0.6.0, slice 05).
+"""The TS conformer sampler, frozen atoms and the face descriptor (v0.6.0; v0.10.0).
 
-Mission R1, R11, R16 and §5 "Face check". A sample never moves the reactive core and never crosses
-to the other diastereomeric face:
+Mission R1, R11, R16 and §5 "Face check"; v0.10.0 R2, R7-R10. A sample never moves a frozen atom
+and never crosses to the other diastereomeric face:
 
 * ``forming_bond_configuration`` is the relative configuration across each forming bond, a sign
   per bond, invariant under rigid motion and reflection and flipped between diastereomers.
-* ``sample_ts_conformers`` embeds every connected fragment of the seed's perceived graph on its
-  own (ETKDGv3 with a coordinate map on its anchor atoms; a map across disconnected fragments is
-  ignored by RDKit, HF-4), places it on the seed by the anchor, and adds seeded perturbations of
-  the non-core atoms. In every sample the core coordinates are then the seed's, exactly.
+* ``frozen_atoms`` gives the active atoms, the face closure and the declared selectivity atoms.
+* ``search_ts_samples`` searches the whole seed with openconf from its pose, the frozen atoms
+  fixed (the default). Its ETKDG path (``sampler: etkdg``, and the organic fallback) embeds every
+  connected fragment of the seed's perceived graph on its own (ETKDGv3 with a coordinate map on
+  its anchor atoms; a map across disconnected fragments is ignored by RDKit, HF-4), places it on
+  the seed by the anchor, and adds seeded perturbations of the unfrozen atoms. In every sample the
+  frozen coordinates are then the seed's, exactly.
 
 Pure: no engine, no geomeTRIC, no torch, no PySCF (G8).
 """
@@ -21,16 +24,34 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
+from openconf import preset_config
 from rdkit import Chem, rdBase
 from rdkit.Chem import rdDetermineBonds, rdDistGeom
 from rdkit.Geometry import Point3D
 
-from eta_rxncat.conformers._rmsd import min_rmsds
-from eta_rxncat.conformers.errors import ConformerInputError, EmbeddingFailedError
-from eta_rxncat.core import MolecularState, TSEnsembleOptions
+from eta_rxncat.conformers._rmsd import min_rmsds, permutations_and_atoms
+from eta_rxncat.conformers.errors import (
+    ConformerInputError,
+    EmbeddingFailedError,
+    OpenconfFailedError,
+)
+from eta_rxncat.conformers.openconf_sampler import (
+    DIENE_V1_SHA256,
+    OpenconfError,
+    OpenconfSettings,
+    build_openconf_mol,
+    contains_metal,
+    is_fallback_code,
+    search_from_pose,
+)
+from eta_rxncat.core import (
+    FrozenAtoms,
+    FrozenReason,
+    MolecularState,
+    SamplerUsedName,
+    TSEnsembleOptions,
+)
 from eta_rxncat.store.keys import geometry_payload
-from eta_rxncat.thermo import ThermoInputError
-from eta_rxncat.thermo._geometry import automorphisms
 
 FloatArray = NDArray[np.float64]
 
@@ -50,14 +71,16 @@ class TSSample:
     """One sampled start geometry for a TS re-search.
 
     Attributes:
-        source: ``fragment_embed:<k>`` or ``perturb:<k>`` (``k`` counts from 0).
-        state: The geometry; its core atoms equal the seed's exactly.
+        source: ``openconf:<k>``, ``fragment_embed:<k>`` or ``perturb:<k>`` (``k`` from 0).
+        state: The geometry; its frozen atoms equal the seed's exactly.
         face: ``forming_bond_configuration`` of ``state`` on the seed's perceived graph.
         start_sha256: Hex digest of the keyed geometry (``store.keys.geometry_payload``).
-        bond_orders: For a ``fragment_embed`` sample, ``determined`` if every fragment's bond
-            orders came from ``rdDetermineBonds.DetermineBonds`` (``charge=0``), else
-            ``connectivity`` (the fallback: single bonds from the seed's perceived graph,
-            recorded here); ``none`` for a ``perturb`` sample, which uses no bond orders.
+        bond_orders: ``determined`` for an ``openconf`` sample (``build_openconf_mol``). For a
+            ``fragment_embed`` sample, ``determined`` if every fragment's bond orders came from
+            ``rdDetermineBonds.DetermineBonds`` (``charge=0``), else ``connectivity`` (single
+            bonds from the seed's perceived graph, recorded here); ``none`` for a ``perturb``
+            sample, which uses no bond orders.
+        ff_energy_kcal_mol: openconf's force-field energy, provenance only (v0.10.0, R8).
     """
 
     source: str
@@ -65,6 +88,32 @@ class TSSample:
     face: tuple[int, ...]
     start_sha256: str
     bond_orders: str = "none"
+    ff_energy_kcal_mol: float | None = None
+
+
+@dataclass(frozen=True)
+class TSSampling:
+    """The samples of one seed and the sampler's record (v0.10.0, R7, R8, R10).
+
+    Attributes:
+        samples: The kept samples, in the sampler's order.
+        sampler_used: ``openconf``, ``etkdg`` or ``etkdg_fallback``.
+        sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``.
+        torsion_supplement: The openconf torsion supplement, when openconf made the samples.
+        torsion_supplement_sha256: The sha256 of the supplement's rule; ``None`` for ``none``.
+        generated_before_truncation: Conformers openconf's pool held before the ``max_out`` cut.
+        truncated_by_ff_energy: Whether that cut dropped any.
+        rmsd_heavy_atom_only: ``True`` for a metal-containing seed.
+    """
+
+    samples: tuple[TSSample, ...]
+    sampler_used: SamplerUsedName
+    sampler_fallback_reason: str | None = None
+    torsion_supplement: str | None = None
+    torsion_supplement_sha256: str | None = None
+    generated_before_truncation: int | None = None
+    truncated_by_ff_energy: bool | None = None
+    rmsd_heavy_atom_only: bool | None = None
 
 
 def _sorted_forming_bonds(forming_bonds: Sequence[tuple[int, int]]) -> list[tuple[int, int]]:
@@ -77,6 +126,13 @@ def _neighbours(bonds: Sequence[tuple[int, int]], n_atoms: int) -> list[list[int
         result[i].append(j)
         result[j].append(i)
     return [sorted(set(row)) for row in result]
+
+
+def _others(
+    neighbours: list[list[int]], forming: set[tuple[int, int]], c: int, p: int
+) -> list[int]:
+    """The *others* of end ``c``: its neighbours but ``p`` and any forming-bond partner."""
+    return [n for n in neighbours[c] if n != p and (min(c, n), max(c, n)) not in forming]
 
 
 def forming_bond_configuration(
@@ -122,7 +178,7 @@ def forming_bond_configuration(
     forming = set(pairs)
 
     def others_of(c: int, p: int) -> list[int]:
-        return [n for n in neighbours[c] if n != p and (min(c, n), max(c, n)) not in forming]
+        return _others(neighbours, forming, c, p)
 
     def volume(c: int, p: int, others: list[int]) -> float:
         a, b = others[0], others[1]
@@ -146,6 +202,58 @@ def forming_bond_configuration(
         else:
             signs.append(1 if positive[0] else -1)
     return tuple(signs)
+
+
+def frozen_atoms(
+    n_atoms: int,
+    forming_bonds: Sequence[tuple[int, int]],
+    constrained_core: Sequence[int],
+    selectivity_atoms: Sequence[int],
+    bonds: Sequence[tuple[int, int]],
+) -> FrozenAtoms:
+    """Return the atoms that never move around a TS, with their reasons (v0.10.0, R2).
+
+    ``active``: every forming-bond atom and the constrained core. ``face_closure``: for every
+    forming-bond end that ``forming_bond_configuration`` treats as defined (two or more other
+    neighbours), the end c, its partner p and its two lowest-index others a and b.
+    ``selectivity``: the declared atoms. Topology only: no geometry is judged.
+
+    Args:
+        n_atoms: Atoms of the template.
+        forming_bonds: Pairs of atoms whose bond forms.
+        constrained_core: The template's constrained core.
+        selectivity_atoms: Atoms the plan declares as controlling selectivity or the outcome.
+        bonds: The perceived covalent bonds; any forming pair among them is ignored.
+
+    Raises:
+        ConformerInputError: An index outside the molecule, or no atom at all.
+    """
+    pairs = _sorted_forming_bonds(forming_bonds)
+    declared = [*(a for pair in pairs for a in pair), *constrained_core, *selectivity_atoms]
+    outside = sorted({a for a in declared if not 0 <= a < n_atoms})
+    if outside:
+        raise ConformerInputError(f"frozen atom indices outside the molecule: {outside}")
+    active = {a for pair in pairs for a in pair} | set(constrained_core)
+    neighbours = _neighbours(bonds, n_atoms)
+    forming = set(pairs)
+    closure: set[int] = set()
+    for i, j in pairs:
+        for c, p in ((i, j), (j, i)):
+            others = _others(neighbours, forming, c, p)
+            if len(others) >= 2:
+                closure.update((c, p, *others[:2]))
+    indices = sorted(active | closure | set(selectivity_atoms))
+    if not indices:
+        raise ConformerInputError("no frozen atom: no forming bond, core or selectivity atom")
+    reasons: dict[int, list[FrozenReason]] = {}
+    for atom in indices:
+        why: list[tuple[FrozenReason, set[int]]] = [
+            ("active", active),
+            ("face_closure", closure),
+            ("selectivity", set(selectivity_atoms)),
+        ]
+        reasons[atom] = [name for name, members in why if atom in members]
+    return FrozenAtoms(indices=indices, reasons=reasons)
 
 
 def _components(bonds: Sequence[tuple[int, int]], n_atoms: int) -> list[list[int]]:
@@ -297,80 +405,58 @@ def _embed_fragment(
     return placed, determined
 
 
-def _automorphism_permutations(
-    symbols: Sequence[str], bonds: Sequence[tuple[int, int]], cap: int
-) -> NDArray[np.intp]:
-    mol = Chem.RWMol()
-    for symbol in symbols:
-        mol.AddAtom(Chem.Atom(symbol))
-    for i, j in bonds:
-        mol.AddBond(i, j, Chem.BondType.SINGLE)
-    try:
-        perms = automorphisms(mol.GetMol(), cap)
-    except ThermoInputError as exc:
-        raise ConformerInputError(str(exc)) from exc
-    return np.asarray(perms, dtype=np.intp)
-
-
 def _digest(state: MolecularState) -> str:
     text = json.dumps(geometry_payload(state), sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def sample_ts_conformers(
-    seed: MolecularState,
-    core_indices: Sequence[int],
-    forming_bonds: Sequence[tuple[int, int]],
-    bonds: Sequence[tuple[int, int]],
-    options: TSEnsembleOptions,
-) -> list[TSSample]:
-    """Sample start geometries around a verified TS, core frozen, deterministic.
+def ts_openconf_settings(options: TSEnsembleOptions, metal_bool: bool) -> OpenconfSettings:
+    """Return the adapter's settings of the TS options.
 
-    Per connected fragment of ``bonds`` (forming bonds are not bonds): embed ``n_embed`` conformers
-    with ETKDGv3 (``randomSeed``, one thread) and a coordinate map on the fragment's anchor, then
-    place each on the seed by the anchor (proper Kabsch fit); sample ``k`` combines every
-    fragment's ``k``-th embedding. Then ``n_perturb`` samples add ``N(0, sigma)`` noise to every
-    non-core atom of the seed. In every sample the core coordinates are the seed's, exactly.
-    Samples within ``pre_dedup_rmsd_angstrom`` of the seed or of a kept sample (proper-rotation
-    RMSD over the seed graph's automorphisms, hydrogens included) are dropped. The seed is not
-    returned.
-
-    Args:
-        seed: The verified TS.
-        core_indices: Atoms that never move (the active core).
-        forming_bonds: Pairs of atoms whose bond forms.
-        bonds: The seed's perceived covalent bonds. Any forming pair among them is dropped on
-            entry (a forming bond is not a bond), so a caller may pass the perceived graph as is.
-        options: The keyed sampler options.
-
-    Returns:
-        The kept samples: ``fragment_embed:<k>`` by index, then ``perturb:<k>`` by index.
+    For a metal-containing seed an unset ``openconf_max_out`` is the pool size, so openconf's
+    force-field energy cuts nothing a plan did not ask it to cut (v0.10.0, R8).
 
     Raises:
-        ConformerInputError: A fragment has no usable anchor, or the automorphism cap is reached.
-        EmbeddingFailedError: A fragment embedded no conformer.
-        FaceDescriptorError: The seed's face cannot be judged.
+        OpenconfError: ``openconf_seed_not_positive`` or ``openconf_max_out_exceeds_pool``.
     """
+    max_out = options.openconf_max_out
+    if max_out is None and metal_bool:
+        max_out = options.openconf_pool_max or preset_config(options.openconf_preset).pool_max
+    return OpenconfSettings(
+        preset=options.openconf_preset,
+        random_seed=options.random_seed,
+        max_out=max_out,
+        pool_max=options.openconf_pool_max,
+        n_steps=options.openconf_n_steps,
+        energy_window_kcal_mol=options.openconf_energy_window_kcal_mol,
+        torsion_supplement=options.openconf_torsion_supplement,
+    )
+
+
+_Candidate = tuple[str, FloatArray, str, float | None]
+"""A start before the pre-dedup: source, coordinates, bond orders, openconf's FF energy."""
+
+
+def _etkdg_candidates(
+    seed: MolecularState,
+    frozen: set[int],
+    bonds: Sequence[tuple[int, int]],
+    options: TSEnsembleOptions,
+) -> list[_Candidate]:
+    """v0.9.0's starts: per-fragment embeddings, then perturbations of the unfrozen atoms."""
     symbols = list(seed.symbols)
     n_atoms = len(symbols)
     xyz = np.asarray(seed.coordinates, dtype=np.float64)
-    core = {int(i) for i in core_indices}
-    # a forming pair is not a bond, even when the perceiver's cutoff sees it at the TS (C-N and
-    # C-O forming bonds sit at 1.7-1.8 A): drop it so the reactants stay separate fragments
-    forming = set(_sorted_forming_bonds(forming_bonds))
-    bonds = [b for b in bonds if (min(b), max(b)) not in forming]
-    forming_bond_configuration(seed, forming_bonds, bonds)  # the seed itself must be judgeable
     neighbours = _neighbours(bonds, n_atoms)
-    core_sorted = sorted(core)
-    noncore = [a for a in range(n_atoms) if a not in core]
+    unfrozen = [a for a in range(n_atoms) if a not in frozen]
 
-    candidates: list[tuple[str, FloatArray, bool | None]] = []
+    candidates: list[_Candidate] = []
     embeddings: list[tuple[list[int], list[FloatArray]]] = []
     all_determined = True
     for fragment in _components(bonds, n_atoms):
-        if not core & set(fragment):
+        if not frozen & set(fragment):
             continue  # a spectator fragment keeps the seed's geometry in every embedding
-        anchor = _anchor(fragment, core, xyz, symbols, neighbours)
+        anchor = _anchor(fragment, frozen, xyz, symbols, neighbours)
         placed, fragment_determined = _embed_fragment(
             fragment, anchor, symbols, xyz, bonds, options
         )
@@ -383,22 +469,100 @@ def sample_ts_conformers(
             coords = xyz.copy()
             for fragment, placed in embeddings:
                 coords[fragment] = placed[k]
-            candidates.append((f"fragment_embed:{k}", coords, all_determined))
+            found = "determined" if all_determined else "connectivity"
+            candidates.append((f"fragment_embed:{k}", coords, found, None))
     rng = np.random.default_rng(options.random_seed)
     for k in range(options.n_perturb):
-        noise = rng.normal(0.0, options.perturb_sigma_angstrom, size=(len(noncore), 3))
+        noise = rng.normal(0.0, options.perturb_sigma_angstrom, size=(len(unfrozen), 3))
         coords = xyz.copy()
-        coords[noncore] += noise
-        candidates.append((f"perturb:{k}", coords, None))
+        coords[unfrozen] += noise
+        candidates.append((f"perturb:{k}", coords, "none", None))
+    return candidates
 
-    perms = _automorphism_permutations(symbols, bonds, options.max_automorphisms)
-    everything = np.arange(n_atoms, dtype=np.intp)
+
+def search_ts_samples(
+    seed: MolecularState,
+    frozen_indices: Sequence[int],
+    forming_bonds: Sequence[tuple[int, int]],
+    bonds: Sequence[tuple[int, int]],
+    options: TSEnsembleOptions,
+) -> TSSampling:
+    """Sample start geometries around a verified TS, frozen atoms fixed, and say how.
+
+    ``sampler: openconf`` (default): one molecule of the whole seed (``build_openconf_mol`` on the
+    perceived graph, forming bonds removed) is searched from the seed's pose with the frozen atoms
+    fixed; the samples are ``openconf:<k>``, with no perturbation and no ETKDG embedding. A
+    fallback-code failure of openconf on an organic seed runs the ETKDG path below with the same
+    options instead and records why; a metal-containing seed never falls back.
+
+    ``sampler: etkdg``: per connected fragment of ``bonds``, ``n_embed`` ETKDGv3 conformers placed
+    on the seed by the fragment's anchor (``fragment_embed:<k>``), then ``n_perturb`` samples with
+    ``N(0, sigma)`` noise on every unfrozen atom (``perturb:<k>``).
+
+    In every sample the frozen coordinates are then the seed's, exactly. Samples within
+    ``pre_dedup_rmsd_angstrom`` of the seed or of a kept sample (proper-rotation RMSD over the
+    seed graph's automorphisms; heavy atoms only for a metal-containing seed) are dropped. The
+    seed is not returned. Forming bonds are not bonds.
+
+    Args:
+        seed: The verified TS.
+        frozen_indices: Atoms that never move.
+        forming_bonds: Pairs of atoms whose bond forms.
+        bonds: The seed's perceived covalent bonds. Any forming pair among them is dropped on
+            entry (a forming bond is not a bond), so a caller may pass the perceived graph as is.
+        options: The keyed sampler options.
+
+    Raises:
+        ConformerInputError: A fragment has no usable anchor (ETKDG path).
+        DedupCappedError: The automorphism cap is reached.
+        OpenconfFailedError: openconf failed on a metal-containing seed.
+        OpenconfError: ``openconf_version_mismatch``, ``openconf_torsion_supplement_mismatch``,
+            ``openconf_seed_not_positive`` or ``openconf_max_out_exceeds_pool``.
+        EmbeddingFailedError: A fragment embedded no conformer (ETKDG path or fallback).
+        FaceDescriptorError: The seed's face cannot be judged.
+    """
+    symbols = list(seed.symbols)
+    xyz = np.asarray(seed.coordinates, dtype=np.float64)
+    frozen = {int(i) for i in frozen_indices}
+    # a forming pair is not a bond, even when the perceiver's cutoff sees it at the TS (C-N and
+    # C-O forming bonds sit at 1.7-1.8 A): drop it so the reactants stay separate fragments
+    forming = set(_sorted_forming_bonds(forming_bonds))
+    bonds = [b for b in bonds if (min(b), max(b)) not in forming]
+    forming_bond_configuration(seed, forming_bonds, bonds)  # the seed itself must be judgeable
+    metal = contains_metal(symbols)
+    frozen_sorted = sorted(frozen)
+
+    used: SamplerUsedName = options.sampler
+    fallback_reason: str | None = None
+    generated: int | None = None
+    truncated: bool | None = None
+    candidates: list[_Candidate] = []
+    if options.sampler == "openconf":
+        settings = ts_openconf_settings(options, metal)
+        try:
+            found = search_from_pose(build_openconf_mol(seed, bonds), frozen_sorted, settings)
+        except OpenconfError as exc:
+            if not is_fallback_code(exc.code):
+                raise
+            if metal:
+                raise OpenconfFailedError(exc.code) from exc
+            used, fallback_reason = "etkdg_fallback", exc.code
+        else:
+            generated = found.generated_before_truncation
+            truncated = generated > settings.config().max_out
+            candidates = [
+                (f"openconf:{k}", c.coordinates.copy(), "determined", c.ff_energy_kcal_mol)
+                for k, c in enumerate(found.conformers)
+            ]
+    if used != "openconf":
+        candidates = _etkdg_candidates(seed, frozen, bonds, options)
+
+    perms, atoms = permutations_and_atoms(symbols, bonds, options.max_automorphisms)
     kept: list[FloatArray] = [xyz]
     samples: list[TSSample] = []
-    for source, coords, determined in candidates:
-        coords[core_sorted] = xyz[core_sorted]
-        distance = min_rmsds(coords, kept, perms, everything)
-        if kept and float(distance.min()) < options.pre_dedup_rmsd_angstrom:
+    for source, coords, bond_orders, energy in candidates:
+        coords[frozen_sorted] = xyz[frozen_sorted]
+        if float(min_rmsds(coords, kept, perms, atoms).min()) < options.pre_dedup_rmsd_angstrom:
             continue
         kept.append(coords)
         state = seed.model_copy(update={"coordinates": coords.tolist()})
@@ -408,9 +572,29 @@ def sample_ts_conformers(
                 state=state,
                 face=forming_bond_configuration(state, forming_bonds, bonds),
                 start_sha256=_digest(state),
-                bond_orders="none"
-                if determined is None
-                else ("determined" if determined else "connectivity"),
+                bond_orders=bond_orders,
+                ff_energy_kcal_mol=energy,
             )
         )
-    return samples
+    supplemented = used == "openconf" and options.openconf_torsion_supplement == "diene_v1"
+    return TSSampling(
+        samples=tuple(samples),
+        sampler_used=used,
+        sampler_fallback_reason=fallback_reason,
+        torsion_supplement=options.openconf_torsion_supplement if used == "openconf" else None,
+        torsion_supplement_sha256=DIENE_V1_SHA256 if supplemented else None,
+        generated_before_truncation=generated,
+        truncated_by_ff_energy=truncated,
+        rmsd_heavy_atom_only=True if metal else None,
+    )
+
+
+def sample_ts_conformers(
+    seed: MolecularState,
+    frozen_indices: Sequence[int],
+    forming_bonds: Sequence[tuple[int, int]],
+    bonds: Sequence[tuple[int, int]],
+    options: TSEnsembleOptions,
+) -> list[TSSample]:
+    """Return the samples of ``search_ts_samples`` alone (its arguments and errors)."""
+    return list(search_ts_samples(seed, frozen_indices, forming_bonds, bonds, options).samples)

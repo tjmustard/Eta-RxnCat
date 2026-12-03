@@ -11,27 +11,75 @@ import numpy as np
 from numpy.typing import NDArray
 from rdkit import Chem
 
-from eta_rxncat.conformers.errors import ConformerInputError
+from eta_rxncat.conformers.errors import ConformerInputError, DedupCappedError
+from eta_rxncat.conformers.openconf_sampler import contains_metal
 from eta_rxncat.core import MolecularState
 from eta_rxncat.thermo import ThermoInputError
-from eta_rxncat.thermo._geometry import _proper_rotation_rmsd, automorphisms
+from eta_rxncat.thermo._geometry import (
+    AutomorphismCapError,
+    _proper_rotation_rmsd,
+    automorphisms,
+)
 
 FloatArray = NDArray[np.float64]
 
 
+def _checked_automorphisms(mol: Chem.Mol, max_automorphisms: int) -> list[tuple[int, ...]]:
+    try:
+        return automorphisms(mol, max_automorphisms)
+    except AutomorphismCapError as exc:
+        raise DedupCappedError(str(exc)) from exc
+    except ThermoInputError as exc:
+        raise ConformerInputError(str(exc)) from exc
+
+
+def permutations_and_atoms(
+    symbols: Sequence[str], bonds: Sequence[tuple[int, int]], max_automorphisms: int
+) -> tuple[NDArray[np.intp], NDArray[np.intp]]:
+    """Return the automorphisms of a bond graph and the atoms its RMSD uses (v0.10.0, T10).
+
+    Without a metal: every automorphism of the graph with hydrogens, over all atoms. With a metal:
+    the automorphisms of the H-suppressed graph, over heavy atoms only (each permutation leaves
+    the hydrogens in place; no RMSD reads them), so methyl rotors make no duplicate and the count
+    stays under the cap for large ligands. Bond orders are not used.
+
+    Returns:
+        ``(permutations, atoms)``: M x N and the atom indices.
+
+    Raises:
+        DedupCappedError: More than ``max_automorphisms`` automorphisms.
+    """
+    heavy_only = contains_metal(symbols)
+    kept = [i for i, s in enumerate(symbols) if not (heavy_only and s == "H")]
+    local = {atom: k for k, atom in enumerate(kept)}
+    mol = Chem.RWMol()
+    for atom in kept:
+        mol.AddAtom(Chem.Atom(symbols[atom]))
+    for i, j in bonds:
+        if i in local and j in local:
+            mol.AddBond(local[i], local[j], Chem.BondType.SINGLE)
+    found = np.asarray(_checked_automorphisms(mol.GetMol(), max_automorphisms), dtype=np.intp)
+    atoms = np.asarray(kept, dtype=np.intp)
+    perms = np.tile(np.arange(len(symbols), dtype=np.intp), (len(found), 1))
+    perms[:, atoms] = atoms[found]
+    return perms, atoms
+
+
 @lru_cache(maxsize=64)
 def _graph(smiles: str, max_automorphisms: int) -> tuple[tuple[str, ...], NDArray[np.intp]]:
-    """Return the AddHs element order and the automorphism permutations of ``smiles``."""
+    """Return the AddHs element order and the automorphism permutations of ``smiles``.
+
+    For a metal-containing molecule they are those of ``permutations_and_atoms`` (H suppressed).
+    """
     parsed = Chem.MolFromSmiles(smiles)
     if parsed is None:
         raise ConformerInputError(f"SMILES does not parse: {smiles!r}")
     mol = Chem.AddHs(parsed)
-    try:
-        perms = automorphisms(mol, max_automorphisms)
-    except ThermoInputError as exc:
-        raise ConformerInputError(str(exc)) from exc
     symbols = tuple(atom.GetSymbol() for atom in mol.GetAtoms())
-    return symbols, np.asarray(perms, dtype=np.intp)
+    if contains_metal(symbols):
+        bonds = [(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in mol.GetBonds()]
+        return symbols, permutations_and_atoms(symbols, bonds, max_automorphisms)[0]
+    return symbols, np.asarray(_checked_automorphisms(mol, max_automorphisms), dtype=np.intp)
 
 
 def graph_permutations(smiles: str, max_automorphisms: int) -> NDArray[np.intp]:
@@ -40,9 +88,15 @@ def graph_permutations(smiles: str, max_automorphisms: int) -> NDArray[np.intp]:
 
 
 def atom_subset(smiles: str, include_h: bool, max_automorphisms: int) -> NDArray[np.intp]:
-    """Return the atom indices an RMSD uses: all atoms, or the heavy atoms only."""
+    """Return the atom indices an RMSD uses: all atoms, or the heavy atoms only.
+
+    A metal-containing molecule's RMSD is heavy-atom only whatever ``include_h`` says (T10).
+    """
     symbols = _graph(smiles, max_automorphisms)[0]
-    return np.asarray([i for i, s in enumerate(symbols) if include_h or s != "H"], dtype=np.intp)
+    heavy_only = not include_h or contains_metal(symbols)
+    return np.asarray(
+        [i for i, s in enumerate(symbols) if not (heavy_only and s == "H")], dtype=np.intp
+    )
 
 
 def check_order(state: MolecularState, smiles: str, max_automorphisms: int) -> None:

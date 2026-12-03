@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-from eta_rxncat.conformers._rmsd import min_rmsds
+from eta_rxncat.conformers._rmsd import min_rmsds, permutations_and_atoms
 from eta_rxncat.conformers.errors import ConformerInputError
 from eta_rxncat.conformers.ts_sampler import (
     FaceDescriptorError,
@@ -22,7 +22,7 @@ from eta_rxncat.mapping import perceive_bonds
 XYZ = Path(__file__).resolve().parents[2] / "e2e" / "data" / "e2e5" / "xyz"
 FORMING = [(1, 2), (3, 5)]
 CORE = [0, 1, 2, 3, 4, 5]
-OPTIONS = TSEnsembleOptions()
+OPTIONS = TSEnsembleOptions(sampler="etkdg")  # v0.9.0's sampler; openconf: test_ts_openconf.py
 Array = NDArray[np.float64]
 
 
@@ -246,11 +246,8 @@ def test_order_and_pre_dedup(name: str) -> None:
     for kind in ("fragment_embed", "perturb"):
         indices = [int(s.source.split(":")[1]) for s in samples if s.source.startswith(kind)]
         assert indices == sorted(indices)
-    from eta_rxncat.conformers.ts_sampler import _automorphism_permutations
-
     bonds = perceive_bonds(seed)
-    perms = _automorphism_permutations(seed.symbols, bonds, OPTIONS.max_automorphisms)
-    everything = np.arange(len(seed.symbols), dtype=np.intp)
+    perms, everything = permutations_and_atoms(seed.symbols, bonds, OPTIONS.max_automorphisms)
     arrays = [np.asarray(seed.coordinates)] + [np.asarray(s.state.coordinates) for s in samples]
     for k, coords in enumerate(arrays[1:], start=1):
         distances = min_rmsds(coords, arrays[:k], perms, everything)
@@ -265,7 +262,7 @@ def test_deterministic_and_seed_dependent(name: str) -> None:
     assert [s.state.coordinates for s in first] == [s.state.coordinates for s in second]
     assert [s.start_sha256 for s in first] == [s.start_sha256 for s in second]
     assert [s.source for s in first] == [s.source for s in second]
-    other = TSEnsembleOptions(random_seed=7)
+    other = TSEnsembleOptions(random_seed=7, sampler="etkdg")
     _, third = sample(name, other)
     a = {s.source: s.state.coordinates for s in first if s.source.startswith("perturb")}
     b = {s.source: s.state.coordinates for s in third if s.source.startswith("perturb")}
@@ -282,17 +279,17 @@ def test_digests_identify_geometries() -> None:
 
 def test_options_drive_the_count_and_the_dedup() -> None:
     """``n_perturb=0`` leaves only embeddings; a huge dedup radius drops every sample."""
-    _, embeds = sample("TS1a_n", TSEnsembleOptions(n_perturb=1))
-    only = TSEnsembleOptions(n_perturb=1, n_embed=1)
+    _, embeds = sample("TS1a_n", OPTIONS.model_copy(update={"n_perturb": 1}))
+    only = OPTIONS.model_copy(update={"n_perturb": 1, "n_embed": 1})
     _, one = sample("TS1a_n", only)
     assert len(one) <= 2 and len(one) <= len(embeds)
-    _, none = sample("TS1a_n", TSEnsembleOptions(pre_dedup_rmsd_angstrom=50.0))
+    _, none = sample("TS1a_n", OPTIONS.model_copy(update={"pre_dedup_rmsd_angstrom": 50.0}))
     assert none == []
 
 
 def test_perturbations_move_only_non_core_atoms() -> None:
     """With a large sigma the non-core atoms move, the core does not."""
-    seed, samples = sample("TS1a_n", TSEnsembleOptions(perturb_sigma_angstrom=0.5))
+    seed, samples = sample("TS1a_n", OPTIONS.model_copy(update={"perturb_sigma_angstrom": 0.5}))
     seed_xyz = np.asarray(seed.coordinates)
     moved = [s for s in samples if s.source.startswith("perturb")]
     assert moved

@@ -103,6 +103,17 @@
           "title": "Frequency Ids",
           "type": "array"
         },
+        "frozen_atoms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FrozenAtoms"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "graft_refusals": {
           "items": {
             "$ref": "#/$defs/GraftRefusal"
@@ -145,6 +156,36 @@
           },
           "title": "Sample Dispositions",
           "type": "array"
+        },
+        "sampler_fallback_reason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sampler Fallback Reason"
+        },
+        "sampler_used": {
+          "anyOf": [
+            {
+              "enum": [
+                "etkdg",
+                "openconf",
+                "etkdg_fallback"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sampler Used"
         },
         "species_id": {
           "minLength": 1,
@@ -1030,6 +1071,42 @@
         "stage_key"
       ],
       "title": "FrequencyMissing",
+      "type": "object"
+    },
+    "FrozenAtoms": {
+      "additionalProperties": false,
+      "description": "The atoms that never move around one TS template, with why (v0.10.0, R2).\n\n``active`` is every forming-bond atom and the constrained core; ``face_closure`` is the atoms\nc, p, a, b of every defined forming-bond end, as the face check uses them; ``selectivity`` is\nthe template's declared ``selectivity_atoms``. Frozen atoms are held while sampling and in the\npre- and graft relaxation, never in the TS search itself.\n\nAttributes:\n    indices: Ascending atom indices, each once.\n    reasons: Per index, its reasons in the order ``active``, ``face_closure``, ``selectivity``.",
+      "properties": {
+        "indices": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "minItems": 1,
+          "title": "Indices",
+          "type": "array"
+        },
+        "reasons": {
+          "additionalProperties": {
+            "items": {
+              "enum": [
+                "active",
+                "face_closure",
+                "selectivity"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Reasons",
+          "type": "object"
+        }
+      },
+      "required": [
+        "indices",
+        "reasons"
+      ],
+      "title": "FrozenAtoms",
       "type": "object"
     },
     "Gate": {

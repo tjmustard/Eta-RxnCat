@@ -667,6 +667,11 @@ class _Export:
             endpoint_trajectory_ids=_distinct(endpoint_trajectory_ids),
             sample_dispositions=sample_dispositions,
             endpoint_dispositions=list(endpoint_dispositions.values()),
+            sampler_used=None if run.ensemble is None else run.ensemble.sampler_used,
+            sampler_fallback_reason=(
+                None if run.ensemble is None else run.ensemble.sampler_fallback_reason
+            ),
+            frozen_atoms=run.frozen_atoms,
         )
 
 
@@ -1068,6 +1073,8 @@ def _shared_run(
         ),
         samples=samples,
         endpoints=endpoints,
+        # a refined level samples nothing: the template's set is on its opt-level unit
+        frozen_atoms=(chosen or ordered[0]).frozen_atoms if ordered else None,
     )
 
 

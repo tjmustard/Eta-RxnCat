@@ -290,6 +290,26 @@ def _out_of_plane(coordinates: np.ndarray, ring: Sequence[int]) -> float:
     return float(np.abs(points @ normal).max())
 
 
+def test_the_cu_ts_donor_bonds_are_dative_and_cu_hydride_is_single() -> None:
+    """R10c (T18): closed-shell donors point to Cu; the hydride stays single; no radical on P."""
+    state = read_xyz(CU_TS / "hydrocupration_ts.xyz")
+    mol = build_openconf_mol(state, perceive_bonds(state))
+    copper = state.symbols.index("Cu")
+    found = {
+        (b.GetBeginAtomIdx(), b.GetEndAtomIdx()): b.GetBondType()
+        for b in mol.GetAtomWithIdx(copper).GetBonds()
+    }
+    assert found == {
+        (0, copper): Chem.BondType.DATIVE,
+        (1, copper): Chem.BondType.DATIVE,
+        (80, copper): Chem.BondType.DATIVE,
+        (81, copper): Chem.BondType.DATIVE,
+        (copper, 79): Chem.BondType.SINGLE,
+    }
+    assert [mol.GetAtomWithIdx(i).GetNumRadicalElectrons() for i in (0, 1)] == [0, 0]
+    assert [state.symbols[i] for i in (0, 1, 79, 80, 81)] == ["P", "P", "H", "C", "C"]
+
+
 def test_the_cu_ts_builds_and_searches_with_planar_aryl_rings() -> None:
     """C-1 on the Cu TS: sanitizes, planar aryl rings, frozen Cu shell byte-equal."""
     state = read_xyz(CU_TS / "hydrocupration_ts.xyz")
@@ -298,9 +318,9 @@ def test_the_cu_ts_builds_and_searches_with_planar_aryl_rings() -> None:
     assert pairs(mol) == set(bonds)
     Chem.SanitizeMol(Chem.Mol(mol))
 
-    # Recorded, not chosen: one radical on each phosphorus.
-    radicals = [(a.GetSymbol(), a.GetNumRadicalElectrons()) for a in mol.GetAtoms()]
-    assert [r for r in radicals if r[1]] == [("P", 1), ("P", 1)]
+    # v0.10.0 R10c: closed-shell donors are dative, so no atom carries a radical
+    # (slice 01 pinned one radical on each phosphorus).
+    assert not [a.GetIdx() for a in mol.GetAtoms() if a.GetNumRadicalElectrons()]
     rings = [
         ring
         for ring in mol.GetRingInfo().AtomRings()
@@ -317,8 +337,9 @@ def test_the_cu_ts_builds_and_searches_with_planar_aryl_rings() -> None:
         shell,
         OpenconfSettings(preset="transition_metal", random_seed=42, energy_window_kcal_mol=100.0),
     )
-    assert len(search.conformers) == 7
-    assert search.generated_before_truncation == 7
+    # v0.10.0 R10c: the dative build gives 10 samples (slice 01 pinned 7 with the radicals).
+    assert len(search.conformers) == 10
+    assert search.generated_before_truncation == 10
     for conformer in search.conformers:
         assert conformer.coordinates.shape == start.shape
         assert max(_out_of_plane(conformer.coordinates, ring) for ring in rings) < 0.1

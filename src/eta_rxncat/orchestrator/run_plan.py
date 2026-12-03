@@ -1,11 +1,11 @@
 """Bind and load a ``RunPlan`` before any engine call (v0.8.0, mission R1, R11, R26, R38, R51, R52).
 
 ``load_run_plan`` reads a plan file, embeds the graph and seed geometries it names, and refuses
-five defects from the raw mapping. ``bind_plan`` checks a validated plan's chemistry, refuses seven
+five defects from the raw mapping. ``bind_plan`` checks a validated plan's chemistry, refuses ten
 more and returns the ``BoundPlan`` the scheduler runs. ``plan_from_candidate`` builds a plan from
 a v0.7.0 enumerated candidate. Binding is pure: no engine is constructed and no store is opened.
 
-The refusals are a closed set of twelve codes (``PlanBindingError.code``). Every other plan defect
+The refusals are a closed set of fifteen codes (``PlanBindingError.code``). Every other plan defect
 is a pydantic ``ValidationError`` from the contracts, or a plain ``ValueError`` where the contracts
 admit a binding this module would otherwise drop.
 """
@@ -21,14 +21,22 @@ from typing import Any, Final
 import yaml
 from rdkit import Chem
 
-from eta_rxncat.conformers import ConformerOptions
+from eta_rxncat.conformers import (
+    ConformerInputError,
+    ConformerOptions,
+    OpenconfError,
+    frozen_atoms,
+    ts_openconf_settings,
+)
 from eta_rxncat.conformers.generate import _check_seed, _parse
+from eta_rxncat.conformers.openconf_sampler import contains_metal
 from eta_rxncat.core import (
     CycleSpec,
     CycleState,
     EnumeratedCandidate,
     EnumerationPlan,
     FreeSpecies,
+    FrozenAtoms,
     GraphValidationError,
     MolecularState,
     ReactionGraph,
@@ -55,7 +63,7 @@ _NOT_CODE: Final = re.compile(r"[^A-Za-z0-9_.:+=,@-]")
 
 
 class PlanBindingError(ValueError):
-    """A plan refused by one of the twelve closed binder codes.
+    """A plan refused by one of the fifteen closed binder codes.
 
     Attributes:
         code: ``<name>:<id>[:...]``, matching RunData ``Code`` (``/`` and spaces become ``_``).
@@ -126,9 +134,11 @@ class BoundTSTemplate:
         rank: Its rank.
         spec: The TS request: ``ts_id`` is the template id, the start is the graph template's
             geometry with the constrained core as active atoms, and there is no reference.
-        core_indices: Atoms the ensemble never moves.
+        core_indices: The template's constrained core.
         expected_face: The face the pathway must have, or ``None``.
         orientation_centers: Atoms whose orientation every member must keep.
+        frozen: The frozen atoms with their reasons (v0.10.0, R2): forming-bond atoms and the
+            core, the face closure, and the declared ``selectivity_atoms``.
     """
 
     template_id: str
@@ -137,6 +147,12 @@ class BoundTSTemplate:
     core_indices: tuple[int, ...]
     expected_face: tuple[int, ...] | None
     orientation_centers: tuple[int, ...]
+    frozen: FrozenAtoms
+
+    @property
+    def frozen_indices(self) -> tuple[int, ...]:
+        """Atoms the ensemble and its relaxations never move."""
+        return tuple(self.frozen.indices)
 
 
 @dataclass(frozen=True)
@@ -186,7 +202,7 @@ def bind_plan(plan: RunPlan) -> BoundPlan:
 
     The checks run in this order and the first failure wins: duplicate level ids, cycle ids and
     bindings; species atom order; neutral closed-shell templates; cycle compositions; reactant
-    priority.
+    priority; then, per TS template, its ``selectivity_atoms`` and frozen atoms.
 
     Args:
         plan: The plan.
@@ -198,10 +214,14 @@ def bind_plan(plan: RunPlan) -> BoundPlan:
         PlanBindingError: ``duplicate_level:<id>``, ``duplicate_cycle:<id>``,
             ``duplicate_binding:<node>``, ``binding_atom_order_mismatch:<node>:<template>:<i>``,
             ``charged_run_not_supported_v080:<node>``, ``composition_mismatch:<cycle>:<state>``
-            (``<state>`` is ``overall`` for the overall reaction) or
-            ``reactant_priority_after_ts:<ts>:<species>``.
+            (``<state>`` is ``overall`` for the overall reaction),
+            ``reactant_priority_after_ts:<ts>:<species>``,
+            ``selectivity_atom_out_of_range:<node>:<template>:<i>``,
+            ``selectivity_atom_duplicate:<node>:<template>:<i>`` or
+            ``frozen_atoms_cover_all:<node>:<template>``.
         ValueError: A species binding on a TS node, a TS binding on another node, a TS template
-            that is not a single species, or invalid conformer options or atom indices.
+            that is not a single species, invalid conformer options or atom indices, or TS
+            ensemble options openconf refuses (``openconf_max_out_exceeds_pool``).
     """
     _check_duplicates(plan)
     nodes = {node.id: node for node in plan.graph.nodes}
@@ -216,6 +236,7 @@ def bind_plan(plan: RunPlan) -> BoundPlan:
                 raise PlanBindingError("reactant_priority_after_ts", ts.node_id, reactant)
 
     species = _bind_species(plan, nodes)
+    _check_ts_openconf_options(plan, nodes)
     return BoundPlan(
         plan=plan,
         levels={
@@ -233,6 +254,19 @@ def bind_plan(plan: RunPlan) -> BoundPlan:
         tiers=_tiers(plan.graph),
         cycles=tuple(plan.cycles),
     )
+
+
+def _check_ts_openconf_options(plan: RunPlan, nodes: Mapping[str, ReactionNode]) -> None:
+    """Refuse TS openconf settings the sampler would refuse only after the seed search."""
+    if plan.ensemble_options.sampler != "openconf":
+        return
+    for ts in plan.ts:
+        for node_template in nodes[ts.node_id].templates:
+            symbols = [s for c in node_template.components for s in c.state.symbols]
+            try:
+                ts_openconf_settings(plan.ensemble_options, contains_metal(symbols))
+            except OpenconfError as exc:
+                raise ValueError(str(exc)) from exc
 
 
 def _first_duplicate(values: Iterable[Any]) -> Any:
@@ -359,6 +393,33 @@ def _bind_species(
     }
 
 
+def _bind_frozen(
+    node_id: str, template_id: str, start: MolecularState, binding: TSTemplateBinding
+) -> FrozenAtoms:
+    """Check ``selectivity_atoms`` and compute the template's frozen atoms (v0.10.0, R2, R3)."""
+    n_atoms = len(start.symbols)
+    declared = binding.selectivity_atoms
+    outside = sorted(a for a in declared if a >= n_atoms)
+    if outside:
+        raise PlanBindingError(
+            "selectivity_atom_out_of_range", node_id, template_id, str(outside[0])
+        )
+    repeated = _first_duplicate(declared)
+    if repeated is not None:
+        raise PlanBindingError("selectivity_atom_duplicate", node_id, template_id, str(repeated))
+    forming = {tuple(sorted(pair)) for pair in binding.forming_bonds}
+    bonds = [b for b in perceive_bonds(start) if tuple(sorted(b)) not in forming]
+    try:
+        frozen = frozen_atoms(
+            n_atoms, binding.forming_bonds, binding.constrained_core, declared, bonds
+        )
+    except ConformerInputError as exc:
+        raise ValueError(f"node '{node_id}', template '{template_id}': {exc}") from exc
+    if len(frozen.indices) == n_atoms:
+        raise PlanBindingError("frozen_atoms_cover_all", node_id, template_id)
+    return frozen
+
+
 def _bind_ts(
     nodes: Mapping[str, ReactionNode],
     binding: TSBinding,
@@ -390,6 +451,7 @@ def _bind_ts(
                 core_indices=tuple(bound.constrained_core),
                 expected_face=bound.expected_face,
                 orientation_centers=tuple(bound.orientation_centers),
+                frozen=_bind_frozen(node.id, template.id, start, bound),
             )
         )
     key: Counter[str] = Counter()

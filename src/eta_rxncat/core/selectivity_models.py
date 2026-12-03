@@ -7,7 +7,7 @@ weights and the closed reason sets (mission R7, R8, R16-R19, R25, §5 "Contracts
 
 import re
 from collections.abc import Iterable
-from typing import Annotated, Any, Literal, Self
+from typing import Annotated, Any, Literal, Self, get_args
 
 from pydantic import (
     Field,
@@ -33,7 +33,7 @@ _WEIGHT_SUM_TOL = 1e-12
 _SHA256 = r"^[0-9a-f]{64}$"
 _PATHWAY = r"^[A-Za-z][A-Za-z0-9_.-]*$"
 
-_SOURCE = re.compile(r"^(seed|fragment_embed:(0|[1-9][0-9]*)|perturb:(0|[1-9][0-9]*))$")
+_SOURCE = re.compile(r"^(seed|(openconf|fragment_embed|perturb):(0|[1-9][0-9]*))$")
 _EXCLUSION_REASON = re.compile(
     r"^(ts_search_failed:\S.*|scf_convergence|engine_error|ts_validation_failed"
     r"|gate_failed:\S.*|face_mismatch|pre_relax_failed:\S.*|outside_window"
@@ -61,8 +61,75 @@ def _check_signed_keys(keys: Iterable[str], pathways: Iterable[str]) -> None:
 
 def _check_source(value: str) -> str:
     if not _SOURCE.match(value):
-        raise ValueError(f"source must be 'seed', 'fragment_embed:<k>' or 'perturb:<k>': {value!r}")
+        raise ValueError(
+            "source must be 'seed', 'openconf:<k>', 'fragment_embed:<k>' or 'perturb:<k>': "
+            f"{value!r}"
+        )
     return value
+
+
+FrozenReason = Literal["active", "face_closure", "selectivity"]
+"""Why an atom is frozen around a TS (v0.10.0, R2), in this order."""
+
+TSSampler = Literal["openconf", "etkdg"]
+"""The TS conformer sampler a plan asks for (v0.10.0, R7)."""
+
+OpenconfPreset = Literal[
+    "rapid",
+    "ensemble",
+    "spectroscopic",
+    "docking",
+    "analogue",
+    "macrocycle",
+    "transition_metal",
+]
+"""openconf 0.0.21's presets (``core`` never imports openconf; a test compares the two)."""
+
+SamplerUsedName = Literal["etkdg", "openconf", "etkdg_fallback"]
+"""Which sampler made an ensemble's samples."""
+
+TS_OPENCONF_PRESET: OpenconfPreset = "rapid"
+"""The TS default preset, chosen by PM1 on proline_N's ``N_Anti_12`` (v0.10.0, slice 03)."""
+
+_TS_ADDED_KEYS = (
+    "sampler",
+    "openconf_preset",
+    "openconf_max_out",
+    "openconf_pool_max",
+    "openconf_n_steps",
+    "openconf_energy_window_kcal_mol",
+    "openconf_torsion_supplement",
+)
+"""The v0.10.0 option keys, each omitted from a dump at its default."""
+
+
+class FrozenAtoms(CoreModel):
+    """The atoms that never move around one TS template, with why (v0.10.0, R2).
+
+    ``active`` is every forming-bond atom and the constrained core; ``face_closure`` is the atoms
+    c, p, a, b of every defined forming-bond end, as the face check uses them; ``selectivity`` is
+    the template's declared ``selectivity_atoms``. Frozen atoms are held while sampling and in the
+    pre- and graft relaxation, never in the TS search itself.
+
+    Attributes:
+        indices: Ascending atom indices, each once.
+        reasons: Per index, its reasons in the order ``active``, ``face_closure``, ``selectivity``.
+    """
+
+    indices: list[NonNegativeInt] = Field(min_length=1)
+    reasons: dict[Annotated[int, Field(ge=0)], list[FrozenReason]]  # lax: JSON keys are text
+
+    @model_validator(mode="after")
+    def _check_frozen(self) -> Self:
+        if self.indices != sorted(set(self.indices)):
+            raise ValueError(f"frozen indices must be ascending and unique, got {self.indices}")
+        if sorted(self.reasons) != self.indices:
+            raise ValueError("frozen reasons must name exactly the frozen indices")
+        order = get_args(FrozenReason)
+        for index, reasons in self.reasons.items():
+            if not reasons or reasons != [r for r in order if r in reasons]:
+                raise ValueError(f"atom {index}: reasons {reasons} empty, repeated or unordered")
+        return self
 
 
 class SeedCheckDetail(CoreModel):
@@ -93,17 +160,33 @@ class SeedCheckDetail(CoreModel):
 class TSEnsembleOptions(CoreModel):
     """Every keyed number of the TS conformer search (mission R16-R18); all are recorded.
 
+    ``sampler`` picks openconf's frozen-pose search (the default; samples only, no perturbation
+    and no ETKDG embedding) or v0.9.0's per-fragment ETKDG plus perturbations (v0.10.0, R7). The
+    keys added in v0.10.0 are omitted from a dump while they hold their defaults.
+
     Attributes:
-        n_embed: Per-fragment ETKDG embeddings.
-        n_perturb: Seeded Cartesian perturbations of the non-core atoms.
-        perturb_sigma_angstrom: Perturbation standard deviation.
+        n_embed: Per-fragment ETKDG embeddings (ETKDG path and fallback only).
+        n_perturb: Seeded perturbations of the non-frozen atoms (ETKDG path and fallback only).
+        perturb_sigma_angstrom: Perturbation standard deviation (ETKDG path and fallback only).
         pre_dedup_rmsd_angstrom: RMSD below which two samples are one before the search.
-        random_seed: Seed of the sampler.
+        random_seed: Seed of the sampler (openconf needs at least 1).
         max_research: Samples re-searched with P-RFO, besides the seed.
         rmsd_dedup_angstrom: RMSD below which two validated members may merge.
         flag_dG_kcal_mol: Free-energy difference above which a merge is flagged.
         energy_window_kcal_mol: Members above the lowest by more than this are not summed.
         max_automorphisms: Cap on the automorphism count used by the RMSD comparison.
+        sampler: ``openconf`` (default) or ``etkdg``.
+        openconf_preset: openconf's named preset.
+        openconf_max_out: Most conformers openconf returns; ``None`` is the preset's, and the
+            pool size for a metal-containing seed.
+        openconf_pool_max: openconf's largest pool; ``None`` is ``max(preset's, max_out)``.
+        openconf_n_steps: openconf's exploration steps; ``None`` is the preset's.
+        openconf_energy_window_kcal_mol: openconf's force-field window; ``None`` is the preset's.
+        openconf_torsion_supplement: ``diene_v1`` (default) or ``none`` (openconf's own library).
+
+    Raises:
+        pydantic.ValidationError: Naming ``openconf_option_with_etkdg``,
+            ``openconf_seed_not_positive`` or ``openconf_max_out_exceeds_pool``.
     """
 
     n_embed: PositiveInt = 10
@@ -116,6 +199,39 @@ class TSEnsembleOptions(CoreModel):
     flag_dG_kcal_mol: PositiveFiniteFloat = 0.05
     energy_window_kcal_mol: PositiveFiniteFloat = 3.0
     max_automorphisms: PositiveInt = 100000
+    sampler: TSSampler = "openconf"
+    openconf_preset: OpenconfPreset = TS_OPENCONF_PRESET
+    openconf_max_out: PositiveInt | None = None
+    openconf_pool_max: PositiveInt | None = None
+    openconf_n_steps: PositiveInt | None = None
+    openconf_energy_window_kcal_mol: PositiveFiniteFloat | None = None
+    openconf_torsion_supplement: Literal["diene_v1", "none"] = "diene_v1"
+
+    @model_validator(mode="after")
+    def _check_sampler(self) -> Self:
+        if self.sampler == "etkdg":
+            given = sorted(
+                name
+                for name in self.model_fields_set
+                if name.startswith("openconf_") and getattr(self, name) is not None
+            )
+            if given:
+                raise ValueError(f"openconf_option_with_etkdg: {given} with sampler 'etkdg'")
+            return self
+        if self.random_seed < 1:
+            raise ValueError(f"openconf_seed_not_positive: random_seed={self.random_seed}")
+        max_out, pool = self.openconf_max_out, self.openconf_pool_max
+        if max_out is not None and pool is not None and max_out > pool:
+            raise ValueError(f"openconf_max_out_exceeds_pool: max_out={max_out} pool_max={pool}")
+        return self
+
+    @model_serializer(mode="wrap")
+    def _omit_defaults_added(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for name in _TS_ADDED_KEYS:
+            if getattr(self, name) == type(self).model_fields[name].default:
+                data.pop(name, None)
+        return data
 
 
 class TSEnsembleMember(CoreModel):
@@ -239,6 +355,18 @@ class TSEnsemble(CoreModel):
         failed_reason: Why the pathway failed; ``None`` when it did not.
         failed_detail: What a seed check found on a failed seed; left out of the serialised form
             when ``None``.
+        sampler_used: Which sampler made the samples (v0.10.0). ``None`` when nothing was sampled
+            or on an ensemble written before v0.10.0, which used ETKDG (``sampler`` reads that).
+        sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``.
+        torsion_supplement: The openconf torsion supplement, when openconf made the samples.
+        torsion_supplement_sha256: The sha256 of the supplement's rule (absent for ``none``).
+        generated_before_truncation: Conformers openconf's pool held before the ``max_out`` cut.
+        truncated_by_ff_energy: ``True`` when that cut dropped conformers, by openconf's
+            force-field energy, which eta otherwise never uses.
+        rmsd_heavy_atom_only: ``True`` for a metal-containing seed: every RMSD of the ensemble is
+            over heavy atoms and the H-suppressed graph's automorphisms.
+
+    The seven v0.10.0 fields are omitted from a dump while ``None``.
     """
 
     pathway: str = Field(pattern=_PATHWAY)
@@ -253,12 +381,34 @@ class TSEnsemble(CoreModel):
     G_pathway_hartree: FiniteFloat | None = None
     failed_reason: str | None = Field(default=None, min_length=1)
     failed_detail: SeedCheckDetail | None = None
+    sampler_used: SamplerUsedName | None = None
+    sampler_fallback_reason: str | None = Field(default=None, min_length=1)
+    torsion_supplement: str | None = Field(default=None, min_length=1)
+    torsion_supplement_sha256: str | None = Field(default=None, pattern=_SHA256)
+    generated_before_truncation: NonNegativeInt | None = None
+    truncated_by_ff_energy: bool | None = None
+    rmsd_heavy_atom_only: bool | None = None
+
+    @property
+    def sampler(self) -> SamplerUsedName:
+        """The sampler of this ensemble; one without ``sampler_used`` reads as ETKDG."""
+        return "etkdg" if self.sampler_used is None else self.sampler_used
 
     @model_serializer(mode="wrap")
     def _omit_absent_detail(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
-        if self.failed_detail is None:
-            data.pop("failed_detail", None)
+        for name in (
+            "failed_detail",
+            "sampler_used",
+            "sampler_fallback_reason",
+            "torsion_supplement",
+            "torsion_supplement_sha256",
+            "generated_before_truncation",
+            "truncated_by_ff_energy",
+            "rmsd_heavy_atom_only",
+        ):
+            if getattr(self, name) is None:
+                data.pop(name, None)
         return data
 
     @model_validator(mode="after")

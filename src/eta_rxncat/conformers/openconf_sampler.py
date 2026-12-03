@@ -439,6 +439,17 @@ def _determine(
     return None
 
 
+def _closed_shell(ligand: Chem.Mol) -> list[int]:
+    """Return the atoms of a determined ligand that sanitize without a radical electron."""
+    probe = Chem.Mol(ligand)
+    try:
+        with rdBase.BlockLogs():
+            Chem.SanitizeMol(probe)
+    except (RuntimeError, ValueError):
+        return []
+    return [a.GetIdx() for a in probe.GetAtoms() if a.GetNumRadicalElectrons() == 0]
+
+
 def _components(atoms: Sequence[int], bonds: set[frozenset[int]]) -> list[list[int]]:
     """Return the connected components of ``atoms`` under ``bonds``, each sorted."""
     left = set(atoms)
@@ -469,9 +480,11 @@ def build_openconf_mol(state: MolecularState, bonds: Sequence[tuple[int, int]]) 
     The connectivity is exactly ``bonds``; nothing here perceives or changes it. A fragment
     without a metal gets its bond orders from ``DetermineBonds`` at charge 0. In a fragment with a
     metal, the metals are removed, each remaining ligand is determined on its own at charge 0,
-    then +1, then -1 (the first whose connectivity equals ``bonds``), and every bond to a metal is
-    single. Every atom is ``NoImplicit``; the molecule is sanitized, and RDKit's sanitizer may
-    turn a single bond into a donor atom into a dative one (the bonded pairs are unchanged).
+    then +1, then -1 (the first whose connectivity equals ``bonds``). A bond from a ligand atom
+    that is closed-shell in that ligand-only determination (sanitized on its own: no radical
+    electron) to a metal is dative, ligand to metal; every other bond to a metal is single
+    (v0.10.0, R10c), so a donor such as a phosphine gets no phantom radical. Every atom is
+    ``NoImplicit``; the molecule is sanitized, and the bonded pairs are always ``bonds``.
 
     Args:
         state: The geometry, in eta's atom order.
@@ -490,6 +503,7 @@ def build_openconf_mol(state: MolecularState, bonds: Sequence[tuple[int, int]]) 
     mol = Chem.RWMol()
     for symbol in state.symbols:
         mol.AddAtom(_new_atom(symbol))
+    donors: set[int] = set()  # ligand atoms that are closed-shell in their ligand
 
     for fragment in _components(range(len(state.symbols)), wanted):
         has_metal = any(a in metals for a in fragment)
@@ -508,6 +522,8 @@ def build_openconf_mol(state: MolecularState, bonds: Sequence[tuple[int, int]]) 
                     "openconf_ligand_bond_orders_failed",
                     f"atoms {part}: no bond orders at charge {list(charges)}",
                 )
+            if has_metal:
+                donors.update(part[k] for k in _closed_shell(determined))
             # Formal charges are copied; radicals are not, because sanitizing assigns them from
             # the final valences (a ligand's open valence is filled by its bond to the metal).
             for k, atom in enumerate(part):
@@ -521,7 +537,13 @@ def build_openconf_mol(state: MolecularState, bonds: Sequence[tuple[int, int]]) 
                 )
 
     for pair in sorted(sorted(p) for p in wanted):
-        if pair[0] in metals or pair[1] in metals:
+        metal_ends = [a for a in pair if a in metals]
+        if not metal_ends:
+            continue
+        ligand_ends = [a for a in pair if a not in metals]
+        if ligand_ends and ligand_ends[0] in donors:
+            mol.AddBond(ligand_ends[0], metal_ends[0], Chem.BondType.DATIVE)  # donor -> metal
+        else:
             mol.AddBond(pair[0], pair[1], Chem.BondType.SINGLE)
 
     conformer = Chem.Conformer(len(state.symbols))

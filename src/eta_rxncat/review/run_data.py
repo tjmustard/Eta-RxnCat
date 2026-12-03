@@ -33,6 +33,7 @@ from eta_rxncat.core import (
     BondChangeKind,
     EngineIdentity,
     FallbackRecord,
+    FrozenAtoms,
     GraftRecord,
     MolecularState,
     OptimizerIdentity,
@@ -53,6 +54,11 @@ CHANGES: tuple[tuple[int, str], ...] = (
         "trajectory's missing_reason.",
     ),
     (1, "v0.9.0: optional topology and conformers sections."),
+    (
+        1,
+        "v0.10.0: optional sampler_used and sampler_fallback_reason on conformer sets, and "
+        "those plus frozen_atoms on candidates.",
+    ),
 )
 """``(schema_version, what changed)``, oldest first."""
 
@@ -210,6 +216,8 @@ class RecordRun(_Record):
         endpoints: The rows of every endpoint species.
         validation: The thresholds the run validated its transition states with; ``None``
             means the defaults, and is left out of the serialised form.
+        frozen_atoms: The atoms held while sampling and pre-relaxing, with their reasons
+            (v0.10.0); ``None`` in an older record, and then left out.
     """
 
     candidate_id: Name
@@ -225,12 +233,15 @@ class RecordRun(_Record):
     samples: list[RecordSample] = Field(default_factory=list)
     endpoints: list[RecordEndpoint] = Field(default_factory=list)
     validation: TSValidationOptions | None = None
+    frozen_atoms: FrozenAtoms | None = None
 
     @model_serializer(mode="wrap")
     def _omit_absent(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
         if self.validation is None:
             data.pop("validation", None)
+        if self.frozen_atoms is None:
+            data.pop("frozen_atoms", None)
         return data
 
 
@@ -634,10 +645,22 @@ class Candidate(_Strict):
     endpoint_trajectory_ids: list[Name]
     sample_dispositions: list[SampleDisposition] = Field(default_factory=list)
     endpoint_dispositions: list[EndpointDisposition] = Field(default_factory=list)
+    sampler_used: Literal["etkdg", "openconf", "etkdg_fallback"] | None = None
+    sampler_fallback_reason: Code | None = None
+    frozen_atoms: FrozenAtoms | None = None
 
     @model_serializer(mode="wrap")
     def _omit_empty(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        return _without(handler(self), ("sample_dispositions", "endpoint_dispositions"))
+        return _without(
+            handler(self),
+            (
+                "sample_dispositions",
+                "endpoint_dispositions",
+                "sampler_used",
+                "sampler_fallback_reason",
+                "frozen_atoms",
+            ),
+        )
 
 
 class Gate(_Strict):
