@@ -101,13 +101,16 @@ def test_transcription_hashes_are_of_the_quote_bytes() -> None:
         assert (transcription.sha256_a, transcription.sha256_b) == (digest, digest)
 
 
-def test_only_the_known_mismatch_is_confirmed() -> None:
-    """Every value but L3 stays unconfirmed."""
+def test_every_value_is_confirmed_and_the_known_mismatch_keeps_its_own_item() -> None:
+    """The person's E1 answer confirms every row; L3 stays the Q-S1 known mismatch."""
     spec = load_case(CASE / "case.yaml")
-    confirmed = {r.id for r in spec.literature if r.confirmation.status == "confirmed"}
-    assert confirmed == {"L3"}
+    assert len(spec.literature) == 16
+    for row in spec.literature:
+        confirmation = row.confirmation
+        assert confirmation.status == "confirmed", row.id
+        assert str(confirmation.confirmed_on) == "2026-12-03", row.id
+        assert confirmation.confirmation_ref == ("Q-S1" if row.id == "L3" else "E1"), row.id
     assert spec.literature_row("L3").check_status == "known_mismatch"
-    assert spec.literature_row("L3").confirmation.confirmation_ref == "Q-S1"
 
 
 @pytest.mark.parametrize("name", ["uma", "gfn2"])
