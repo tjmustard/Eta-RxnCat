@@ -1,0 +1,34 @@
+"""Every sample the ensemble excluded, with its structure, from the review bundle's own data (slice 06).
+
+Reads <bundles>/<sub>/run_data.json (exported from this slice's scratch store); a sample with a
+frequency row has a stored TS geometry (species coordinates). Writes a multi-frame XYZ and a JSON
+summary. Samples that failed before a geometry exists (ts_search_failed, no frequency row) are listed
+in the summary without a structure.
+"""
+import json, sys
+from pathlib import Path
+R = Path(sys.argv[1]); OUT = Path(sys.argv[2])
+frames, rows = [], []
+for sub in sorted(p.name for p in R.iterdir() if p.is_dir()):
+    d = json.loads((R / sub / "run_data.json").read_text())
+    freq = {f["frequency_id"]: f for f in d["frequencies"]}
+    species = {s["species_id"]: s for s in d["species"]}
+    for c in d["candidates"]:
+        for x in c["sample_dispositions"]:
+            if x["kind"] != "excluded":
+                continue
+            row = {"run": sub, "node": c["node_id"], "template": x["template_id"],
+                   "sample_index": x["sample_index"], "reason": x["reason_code"], "structure": None}
+            fid = x.get("frequency_id")
+            if fid and fid in freq:
+                sp = species[freq[fid]["species_id"]]
+                xyz = sp["coordinates_angstrom"]; sym = sp["symbols"]
+                tag = f"{sub} {c['node_id']} {x['template_id']}:{x['sample_index']} {x['reason_code']}"
+                frames.append(f"{len(sym)}\n{tag}\n" + "\n".join(
+                    f"{s} {a:.6f} {b:.6f} {z:.6f}" for s, (a, b, z) in zip(sym, xyz)))
+                row["structure"] = f"frame {len(frames)} of the xyz"
+            rows.append(row)
+OUT.with_suffix(".xyz").write_text("\n".join(frames) + "\n")
+OUT.with_suffix(".json").write_text(json.dumps(rows, indent=1, sort_keys=True) + "\n")
+from collections import Counter
+print(len(rows), "excluded samples;", len(frames), "with structures;", dict(Counter(r["reason"] for r in rows)))

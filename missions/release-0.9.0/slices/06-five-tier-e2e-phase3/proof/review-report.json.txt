@@ -1,0 +1,1330 @@
+{
+ "data_counts": {
+  "t1.gfn2__main": {},
+  "t1.uma__main": {},
+  "t2.gfn2__gas": {},
+  "t2.gfn2__main": {},
+  "t2.uma__gas": {},
+  "t2.uma__main": {},
+  "t3.gfn2__main": {
+   "stored": 48
+  },
+  "t3.uma__main": {
+   "stored": 48,
+   "stored_without_frames": 1
+  },
+  "t4.gfn2__pruned": {
+   "stored": 48
+  },
+  "t4.gfn2__unmapped": {
+   "stored": 45
+  },
+  "t4.uma__pruned": {
+   "stored": 48
+  },
+  "t4.uma__unmapped": {
+   "stored": 45,
+   "stored_without_frames": 1
+  },
+  "t5.gfn2__TS_dma_N": {
+   "stored": 23
+  },
+  "t5.gfn2__TS_dma_N14": {
+   "stored": 23
+  },
+  "t5.gfn2__TS_dma_O": {
+   "stored": 23
+  },
+  "t5.gfn2__TS_proline_N": {
+   "stored": 25
+  },
+  "t5.gfn2__TS_proline_O": {
+   "stored": 24,
+   "stored_without_frames": 2
+  },
+  "t5.uma__TS_dma_N": {
+   "stored": 43
+  },
+  "t5.uma__TS_dma_N14": {
+   "stored": 43
+  },
+  "t5.uma__TS_dma_O": {
+   "stored": 42,
+   "stored_without_frames": 1
+  },
+  "t5.uma__TS_proline_N": {
+   "stored": 46
+  },
+  "t5.uma__TS_proline_O": {
+   "stored": 26,
+   "stored_without_frames": 2
+  }
+ },
+ "decimation_statement": "No trajectory is decimated: every trajectory is at decimation_stride 1, so a viewer shows all of its n_frames_total frames.",
+ "files_scanned": 178,
+ "html_pages_with_csp": 23,
+ "limit_bytes": 25000000,
+ "manifest_files": {
+  "<root>": 177,
+  "t1.gfn2__main": 7,
+  "t1.uma__main": 7,
+  "t2.gfn2__gas": 7,
+  "t2.gfn2__main": 7,
+  "t2.uma__gas": 7,
+  "t2.uma__main": 7,
+  "t3.gfn2__main": 7,
+  "t3.uma__main": 7,
+  "t4.gfn2__pruned": 7,
+  "t4.gfn2__unmapped": 7,
+  "t4.uma__pruned": 7,
+  "t4.uma__unmapped": 7,
+  "t5.gfn2__TS_dma_N": 7,
+  "t5.gfn2__TS_dma_N14": 7,
+  "t5.gfn2__TS_dma_O": 7,
+  "t5.gfn2__TS_proline_N": 7,
+  "t5.gfn2__TS_proline_O": 7,
+  "t5.uma__TS_dma_N": 7,
+  "t5.uma__TS_dma_N14": 7,
+  "t5.uma__TS_dma_O": 7,
+  "t5.uma__TS_proline_N": 7,
+  "t5.uma__TS_proline_O": 7
+ },
+ "root_manifest_sha256": "540fb70f374d69124514e455c752f5d2293e4f1f5f2aa46ea8c6769f79a3b595",
+ "runs": {
+  "t1.gfn2__main": {
+   "candidates": 0,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {},
+   "energy_level_id": "gfn2",
+   "frequencies": 1,
+   "levels": {},
+   "network_nodes": 1,
+   "non_kept": {},
+   "strides": {},
+   "trajectories": 0
+  },
+  "t1.uma__main": {
+   "candidates": 0,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {},
+   "energy_level_id": "uma",
+   "frequencies": 1,
+   "levels": {},
+   "network_nodes": 1,
+   "non_kept": {},
+   "strides": {},
+   "trajectories": 0
+  },
+  "t2.gfn2__gas": {
+   "candidates": 0,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {},
+   "energy_level_id": "gfn2",
+   "frequencies": 3,
+   "levels": {},
+   "network_nodes": 3,
+   "non_kept": {},
+   "strides": {},
+   "trajectories": 0
+  },
+  "t2.gfn2__main": {
+   "candidates": 0,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {},
+   "energy_level_id": "gfn2_alpb_dioxane",
+   "frequencies": 3,
+   "levels": {},
+   "network_nodes": 3,
+   "non_kept": {},
+   "strides": {},
+   "trajectories": 0
+  },
+  "t2.uma__gas": {
+   "candidates": 0,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {},
+   "energy_level_id": "uma",
+   "frequencies": 3,
+   "levels": {},
+   "network_nodes": 3,
+   "non_kept": {},
+   "strides": {},
+   "trajectories": 0
+  },
+  "t2.uma__main": {
+   "candidates": 0,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {},
+   "energy_level_id": "gfn2_alpb_dioxane",
+   "frequencies": 3,
+   "levels": {},
+   "network_nodes": 3,
+   "non_kept": {},
+   "strides": {},
+   "trajectories": 0
+  },
+  "t3.gfn2__main": {
+   "candidates": 2,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {
+    "plan|TS1a_n|xtb_subprocess|xtb 6.8.0|none": null,
+    "plan|TS1b_n|xtb_subprocess|xtb 6.8.0|none": null
+   },
+   "energy_level_id": "gfn2",
+   "frequencies": 24,
+   "levels": {
+    "plan|TS1a_n|xtb_subprocess|xtb 6.8.0|none": "gfn2",
+    "plan|TS1b_n|xtb_subprocess|xtb 6.8.0|none": "gfn2"
+   },
+   "network_nodes": 5,
+   "non_kept": {
+    "optimization failed: pre_relax_failed:CoreDisplacementError": 1,
+    "sample excluded: pre_relax_failed:CoreDisplacementError": 1,
+    "sample merged into: another sample": 19
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 13,
+     "n_frames_total_min": 5,
+     "n_frames_total_sum": 61,
+     "strides": [
+      1
+     ],
+     "trajectories": 7
+    },
+    "pre_relax": {
+     "n_frames_total_max": 121,
+     "n_frames_total_min": 10,
+     "n_frames_total_sum": 550,
+     "strides": [
+      1
+     ],
+     "trajectories": 20
+    },
+    "ts_search": {
+     "n_frames_total_max": 6,
+     "n_frames_total_min": 1,
+     "n_frames_total_sum": 40,
+     "strides": [
+      1
+     ],
+     "trajectories": 21
+    }
+   },
+   "trajectories": 48
+  },
+  "t3.uma__main": {
+   "candidates": 2,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {
+    "plan|TS1a_n|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": null,
+    "plan|TS1b_n|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": null
+   },
+   "energy_level_id": "uma",
+   "frequencies": 24,
+   "levels": {
+    "plan|TS1a_n|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": "uma",
+    "plan|TS1b_n|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": "uma"
+   },
+   "network_nodes": 5,
+   "non_kept": {
+    "optimization failed: ts_search_failed:no_reaction_mode": 1,
+    "sample excluded: ts_search_failed:no_reaction_mode": 1,
+    "sample merged into: another sample": 19
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 13,
+     "n_frames_total_min": 4,
+     "n_frames_total_sum": 58,
+     "strides": [
+      1
+     ],
+     "trajectories": 7
+    },
+    "pre_relax": {
+     "n_frames_total_max": 93,
+     "n_frames_total_min": 11,
+     "n_frames_total_sum": 511,
+     "strides": [
+      1
+     ],
+     "trajectories": 20
+    },
+    "ts_search": {
+     "n_frames_total_max": 8,
+     "n_frames_total_min": 0,
+     "n_frames_total_sum": 38,
+     "strides": [
+      1
+     ],
+     "trajectories": 22
+    }
+   },
+   "trajectories": 49
+  },
+  "t4.gfn2__pruned": {
+   "candidates": 2,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {
+    "plan|endo|xtb_subprocess|xtb 6.8.0|none": 1.7532247,
+    "plan|exo|xtb_subprocess|xtb 6.8.0|none": 1.7532247
+   },
+   "energy_level_id": "gfn2",
+   "frequencies": 24,
+   "levels": {
+    "plan|endo|xtb_subprocess|xtb 6.8.0|none": "gfn2",
+    "plan|exo|xtb_subprocess|xtb 6.8.0|none": "gfn2"
+   },
+   "network_nodes": 5,
+   "non_kept": {
+    "node downstream_exo_minor pruned: endo_exo_ddG ddG_dagger_above_threshold": 1,
+    "sample merged into: another sample": 20
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 13,
+     "n_frames_total_min": 5,
+     "n_frames_total_sum": 56,
+     "strides": [
+      1
+     ],
+     "trajectories": 6
+    },
+    "pre_relax": {
+     "n_frames_total_max": 51,
+     "n_frames_total_min": 9,
+     "n_frames_total_sum": 512,
+     "strides": [
+      1
+     ],
+     "trajectories": 20
+    },
+    "ts_search": {
+     "n_frames_total_max": 4,
+     "n_frames_total_min": 1,
+     "n_frames_total_sum": 41,
+     "strides": [
+      1
+     ],
+     "trajectories": 22
+    }
+   },
+   "trajectories": 48
+  },
+  "t4.gfn2__unmapped": {
+   "candidates": 2,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {
+    "plan|endo|xtb_subprocess|xtb 6.8.0|none": 3.9772901,
+    "plan|exo|xtb_subprocess|xtb 6.8.0|none": 3.9772901
+   },
+   "energy_level_id": "gfn2",
+   "frequencies": 23,
+   "levels": {
+    "plan|endo|xtb_subprocess|xtb 6.8.0|none": "gfn2",
+    "plan|exo|xtb_subprocess|xtb 6.8.0|none": "gfn2"
+   },
+   "network_nodes": 4,
+   "non_kept": {
+    "optimization failed: pre_relax_failed:CoreDisplacementError": 1,
+    "sample excluded: pre_relax_failed:CoreDisplacementError": 1,
+    "sample merged into: another sample": 19
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 13,
+     "n_frames_total_min": 5,
+     "n_frames_total_sum": 34,
+     "strides": [
+      1
+     ],
+     "trajectories": 4
+    },
+    "pre_relax": {
+     "n_frames_total_max": 121,
+     "n_frames_total_min": 10,
+     "n_frames_total_sum": 517,
+     "strides": [
+      1
+     ],
+     "trajectories": 20
+    },
+    "ts_search": {
+     "n_frames_total_max": 6,
+     "n_frames_total_min": 1,
+     "n_frames_total_sum": 39,
+     "strides": [
+      1
+     ],
+     "trajectories": 21
+    }
+   },
+   "trajectories": 45
+  },
+  "t4.uma__pruned": {
+   "candidates": 2,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {
+    "plan|endo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": 1.4103305,
+    "plan|exo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": 1.4103305
+   },
+   "energy_level_id": "uma",
+   "frequencies": 25,
+   "levels": {
+    "plan|endo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": "uma",
+    "plan|exo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": "uma"
+   },
+   "network_nodes": 5,
+   "non_kept": {
+    "pruning rule endo_exo_ddG pruned nothing: ddG_dagger_not_above_threshold": 1,
+    "sample merged into: another sample": 20
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 13,
+     "n_frames_total_min": 4,
+     "n_frames_total_sum": 54,
+     "strides": [
+      1
+     ],
+     "trajectories": 6
+    },
+    "pre_relax": {
+     "n_frames_total_max": 38,
+     "n_frames_total_min": 10,
+     "n_frames_total_sum": 494,
+     "strides": [
+      1
+     ],
+     "trajectories": 20
+    },
+    "ts_search": {
+     "n_frames_total_max": 8,
+     "n_frames_total_min": 1,
+     "n_frames_total_sum": 45,
+     "strides": [
+      1
+     ],
+     "trajectories": 22
+    }
+   },
+   "trajectories": 48
+  },
+  "t4.uma__unmapped": {
+   "candidates": 2,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {
+    "plan|endo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": 4.6019723,
+    "plan|exo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": 4.6019723
+   },
+   "energy_level_id": "uma",
+   "frequencies": 23,
+   "levels": {
+    "plan|endo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": "uma",
+    "plan|exo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": "uma"
+   },
+   "network_nodes": 4,
+   "non_kept": {
+    "optimization failed: ts_search_failed:no_reaction_mode": 1,
+    "sample excluded: ts_search_failed:no_reaction_mode": 1,
+    "sample merged into: another sample": 19
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 13,
+     "n_frames_total_min": 4,
+     "n_frames_total_sum": 33,
+     "strides": [
+      1
+     ],
+     "trajectories": 4
+    },
+    "pre_relax": {
+     "n_frames_total_max": 101,
+     "n_frames_total_min": 11,
+     "n_frames_total_sum": 492,
+     "strides": [
+      1
+     ],
+     "trajectories": 20
+    },
+    "ts_search": {
+     "n_frames_total_max": 4,
+     "n_frames_total_min": 0,
+     "n_frames_total_sum": 33,
+     "strides": [
+      1
+     ],
+     "trajectories": 22
+    }
+   },
+   "trajectories": 46
+  },
+  "t5.gfn2__TS_dma_N": {
+   "candidates": 1,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {
+    "plan|TS_dma_N|xtb_subprocess|xtb 6.8.0|none": null
+   },
+   "energy_level_id": "gfn2",
+   "frequencies": 3,
+   "levels": {
+    "plan|TS_dma_N|xtb_subprocess|xtb 6.8.0|none": "gfn2"
+   },
+   "network_nodes": 3,
+   "non_kept": {
+    "minimum dropped: mirror_partner": 1,
+    "node TS_dma_N failed: all_templates_failed": 1,
+    "optimization failed: ts_search_failed:max_steps": 1,
+    "sample fell_through: seed:ts_search_failed:max_steps": 1,
+    "template fell_through: seed:ts_search_failed:max_steps": 1,
+    "unit stopped: all_templates_failed": 1
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 31,
+     "n_frames_total_min": 8,
+     "n_frames_total_sum": 509,
+     "strides": [
+      1
+     ],
+     "trajectories": 22
+    },
+    "ts_search": {
+     "n_frames_total_max": 100,
+     "n_frames_total_min": 100,
+     "n_frames_total_sum": 100,
+     "strides": [
+      1
+     ],
+     "trajectories": 1
+    }
+   },
+   "trajectories": 23
+  },
+  "t5.gfn2__TS_dma_N14": {
+   "candidates": 1,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {
+    "plan|TS_dma_N14|xtb_subprocess|xtb 6.8.0|none": null
+   },
+   "energy_level_id": "gfn2",
+   "frequencies": 4,
+   "levels": {
+    "plan|TS_dma_N14|xtb_subprocess|xtb 6.8.0|none": "gfn2"
+   },
+   "network_nodes": 3,
+   "non_kept": {
+    "minimum dropped: mirror_partner": 1,
+    "node TS_dma_N14 failed: all_templates_failed": 1,
+    "sample fell_through: seed:gate_failed:forming_overlap": 1,
+    "template fell_through: seed:gate_failed:forming_overlap": 1,
+    "unit stopped: all_templates_failed": 1
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 31,
+     "n_frames_total_min": 8,
+     "n_frames_total_sum": 509,
+     "strides": [
+      1
+     ],
+     "trajectories": 22
+    },
+    "ts_search": {
+     "n_frames_total_max": 34,
+     "n_frames_total_min": 34,
+     "n_frames_total_sum": 34,
+     "strides": [
+      1
+     ],
+     "trajectories": 1
+    }
+   },
+   "trajectories": 23
+  },
+  "t5.gfn2__TS_dma_O": {
+   "candidates": 1,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {
+    "plan|TS_dma_O|xtb_subprocess|xtb 6.8.0|none": null
+   },
+   "energy_level_id": "gfn2",
+   "frequencies": 3,
+   "levels": {
+    "plan|TS_dma_O|xtb_subprocess|xtb 6.8.0|none": "gfn2"
+   },
+   "network_nodes": 3,
+   "non_kept": {
+    "minimum dropped: mirror_partner": 1,
+    "node TS_dma_O failed: all_templates_failed": 1,
+    "optimization failed: ts_search_failed:max_steps": 1,
+    "sample fell_through: seed:ts_search_failed:max_steps": 1,
+    "template fell_through: seed:ts_search_failed:max_steps": 1,
+    "unit stopped: all_templates_failed": 1
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 31,
+     "n_frames_total_min": 8,
+     "n_frames_total_sum": 509,
+     "strides": [
+      1
+     ],
+     "trajectories": 22
+    },
+    "ts_search": {
+     "n_frames_total_max": 100,
+     "n_frames_total_min": 100,
+     "n_frames_total_sum": 100,
+     "strides": [
+      1
+     ],
+     "trajectories": 1
+    }
+   },
+   "trajectories": 23
+  },
+  "t5.gfn2__TS_proline_N": {
+   "candidates": 1,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {
+    "plan|N|xtb_subprocess|xtb 6.8.0|none": null
+   },
+   "energy_level_id": "gfn2",
+   "frequencies": 10,
+   "levels": {
+    "plan|N|xtb_subprocess|xtb 6.8.0|none": "gfn2"
+   },
+   "network_nodes": 3,
+   "non_kept": {
+    "node TS_proline_N failed: all_templates_failed": 1,
+    "optimization failed: ts_search_failed:max_steps": 1,
+    "sample fell_through: seed:ts_search_failed:max_steps": 1,
+    "template fell_through: seed:ts_search_failed:max_steps": 1,
+    "unit stopped: all_templates_failed": 1
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 57,
+     "n_frames_total_min": 8,
+     "n_frames_total_sum": 733,
+     "strides": [
+      1
+     ],
+     "trajectories": 24
+    },
+    "ts_search": {
+     "n_frames_total_max": 100,
+     "n_frames_total_min": 100,
+     "n_frames_total_sum": 100,
+     "strides": [
+      1
+     ],
+     "trajectories": 1
+    }
+   },
+   "trajectories": 25
+  },
+  "t5.gfn2__TS_proline_O": {
+   "candidates": 1,
+   "cycles": [
+    {
+     "cycle_id": "minimal_one_pair_cycle",
+     "refused_reason": "missing_state:TS_proline_O",
+     "state_keys": [
+      "proline_enamine",
+      "TS_proline_O"
+     ]
+    }
+   ],
+   "ddG_dagger_kcal_mol": {
+    "plan|O|xtb_subprocess|xtb 6.8.0|none": null
+   },
+   "energy_level_id": "gfn2",
+   "frequencies": 12,
+   "levels": {
+    "plan|O|xtb_subprocess|xtb 6.8.0|none": "gfn2"
+   },
+   "network_nodes": 5,
+   "non_kept": {
+    "node TS_proline_O failed: all_templates_failed": 1,
+    "optimization failed: ts_search_failed:no_reaction_mode": 2,
+    "sample fell_through: seed:ts_search_failed:no_reaction_mode": 2,
+    "template fell_through: seed:ts_search_failed:no_reaction_mode": 2,
+    "unit stopped: all_templates_failed": 1
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 57,
+     "n_frames_total_min": 8,
+     "n_frames_total_sum": 733,
+     "strides": [
+      1
+     ],
+     "trajectories": 24
+    },
+    "ts_search": {
+     "n_frames_total_max": 0,
+     "n_frames_total_min": 0,
+     "n_frames_total_sum": 0,
+     "strides": [
+      1
+     ],
+     "trajectories": 2
+    }
+   },
+   "trajectories": 26
+  },
+  "t5.uma__TS_dma_N": {
+   "candidates": 1,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {
+    "plan|TS_dma_N|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": null
+   },
+   "energy_level_id": "uma",
+   "frequencies": 15,
+   "levels": {
+    "plan|TS_dma_N|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": "uma"
+   },
+   "network_nodes": 3,
+   "non_kept": {
+    "minimum dropped: mirror_partner": 1,
+    "sample merged into: another sample": 10
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 43,
+     "n_frames_total_min": 8,
+     "n_frames_total_sum": 466,
+     "strides": [
+      1
+     ],
+     "trajectories": 22
+    },
+    "pre_relax": {
+     "n_frames_total_max": 59,
+     "n_frames_total_min": 31,
+     "n_frames_total_sum": 411,
+     "strides": [
+      1
+     ],
+     "trajectories": 10
+    },
+    "ts_search": {
+     "n_frames_total_max": 15,
+     "n_frames_total_min": 1,
+     "n_frames_total_sum": 34,
+     "strides": [
+      1
+     ],
+     "trajectories": 11
+    }
+   },
+   "trajectories": 43
+  },
+  "t5.uma__TS_dma_N14": {
+   "candidates": 1,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {
+    "plan|TS_dma_N14|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": null
+   },
+   "energy_level_id": "uma",
+   "frequencies": 15,
+   "levels": {
+    "plan|TS_dma_N14|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": "uma"
+   },
+   "network_nodes": 3,
+   "non_kept": {
+    "minimum dropped: mirror_partner": 1,
+    "sample merged into: another sample": 10
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 43,
+     "n_frames_total_min": 8,
+     "n_frames_total_sum": 466,
+     "strides": [
+      1
+     ],
+     "trajectories": 22
+    },
+    "pre_relax": {
+     "n_frames_total_max": 43,
+     "n_frames_total_min": 21,
+     "n_frames_total_sum": 313,
+     "strides": [
+      1
+     ],
+     "trajectories": 10
+    },
+    "ts_search": {
+     "n_frames_total_max": 24,
+     "n_frames_total_min": 1,
+     "n_frames_total_sum": 41,
+     "strides": [
+      1
+     ],
+     "trajectories": 11
+    }
+   },
+   "trajectories": 43
+  },
+  "t5.uma__TS_dma_O": {
+   "candidates": 1,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {
+    "plan|TS_dma_O|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": null
+   },
+   "energy_level_id": "uma",
+   "frequencies": 13,
+   "levels": {
+    "plan|TS_dma_O|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": "uma"
+   },
+   "network_nodes": 3,
+   "non_kept": {
+    "minimum dropped: mirror_partner": 1,
+    "optimization failed: ts_search_failed:mode_lost": 1,
+    "optimization failed: ts_search_failed:no_reaction_mode": 1,
+    "sample excluded: connectivity_changed": 4,
+    "sample excluded: gate_failed:active_core": 1,
+    "sample excluded: ts_search_failed:mode_lost": 1,
+    "sample excluded: ts_search_failed:no_reaction_mode": 1,
+    "sample merged into: another sample": 3
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 43,
+     "n_frames_total_min": 8,
+     "n_frames_total_sum": 466,
+     "strides": [
+      1
+     ],
+     "trajectories": 22
+    },
+    "pre_relax": {
+     "n_frames_total_max": 695,
+     "n_frames_total_min": 47,
+     "n_frames_total_sum": 2768,
+     "strides": [
+      1
+     ],
+     "trajectories": 10
+    },
+    "ts_search": {
+     "n_frames_total_max": 82,
+     "n_frames_total_min": 0,
+     "n_frames_total_sum": 185,
+     "strides": [
+      1
+     ],
+     "trajectories": 11
+    }
+   },
+   "trajectories": 43
+  },
+  "t5.uma__TS_proline_N": {
+   "candidates": 1,
+   "cycles": [],
+   "ddG_dagger_kcal_mol": {
+    "plan|N|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": null
+   },
+   "energy_level_id": "uma",
+   "frequencies": 23,
+   "levels": {
+    "plan|N|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": "uma"
+   },
+   "network_nodes": 3,
+   "non_kept": {
+    "minimum: superseded_by_push": 1,
+    "optimization failed: pre_relax_failed:OptimizationFailedError": 1,
+    "sample excluded: connectivity_changed": 4,
+    "sample excluded: pre_relax_failed:OptimizationFailedError": 1,
+    "sample merged into: another sample": 5
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 45,
+     "n_frames_total_min": 8,
+     "n_frames_total_sum": 742,
+     "strides": [
+      1
+     ],
+     "trajectories": 26
+    },
+    "pre_relax": {
+     "n_frames_total_max": 825,
+     "n_frames_total_min": 57,
+     "n_frames_total_sum": 2011,
+     "strides": [
+      1
+     ],
+     "trajectories": 10
+    },
+    "ts_search": {
+     "n_frames_total_max": 98,
+     "n_frames_total_min": 2,
+     "n_frames_total_sum": 274,
+     "strides": [
+      1
+     ],
+     "trajectories": 10
+    }
+   },
+   "trajectories": 46
+  },
+  "t5.uma__TS_proline_O": {
+   "candidates": 1,
+   "cycles": [
+    {
+     "cycle_id": "minimal_one_pair_cycle",
+     "refused_reason": "missing_state:TS_proline_O",
+     "state_keys": [
+      "proline_enamine",
+      "TS_proline_O"
+     ]
+    }
+   ],
+   "ddG_dagger_kcal_mol": {
+    "plan|O|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": null
+   },
+   "energy_level_id": "uma",
+   "frequencies": 15,
+   "levels": {
+    "plan|O|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce": "uma"
+   },
+   "network_nodes": 5,
+   "non_kept": {
+    "minimum: superseded_by_push": 1,
+    "node TS_proline_O failed: all_templates_failed": 1,
+    "optimization failed: ts_search_failed:no_reaction_mode": 2,
+    "sample fell_through: seed:ts_search_failed:no_reaction_mode": 2,
+    "template fell_through: seed:ts_search_failed:no_reaction_mode": 2,
+    "unit stopped: all_templates_failed": 1
+   },
+   "strides": {
+    "endpoint_opt": {
+     "n_frames_total_max": 45,
+     "n_frames_total_min": 8,
+     "n_frames_total_sum": 742,
+     "strides": [
+      1
+     ],
+     "trajectories": 26
+    },
+    "ts_search": {
+     "n_frames_total_max": 0,
+     "n_frames_total_min": 0,
+     "n_frames_total_sum": 0,
+     "strides": [
+      1
+     ],
+     "trajectories": 2
+    }
+   },
+   "trajectories": 28
+  }
+ },
+ "sub_bundle_bytes": {
+  "t1.gfn2__main": 1126075,
+  "t1.uma__main": 1126221,
+  "t2.gfn2__gas": 1065493,
+  "t2.gfn2__main": 1068797,
+  "t2.uma__gas": 1065830,
+  "t2.uma__main": 1069136,
+  "t3.gfn2__main": 2508890,
+  "t3.uma__main": 2433650,
+  "t4.gfn2__pruned": 2522322,
+  "t4.gfn2__unmapped": 2337733,
+  "t4.uma__pruned": 2502828,
+  "t4.uma__unmapped": 2281752,
+  "t5.gfn2__TS_dma_N": 2241279,
+  "t5.gfn2__TS_dma_N14": 2071040,
+  "t5.gfn2__TS_dma_O": 2239963,
+  "t5.gfn2__TS_proline_N": 3112063,
+  "t5.gfn2__TS_proline_O": 2846842,
+  "t5.uma__TS_dma_N": 3275342,
+  "t5.uma__TS_dma_N14": 3029464,
+  "t5.uma__TS_dma_O": 10125682,
+  "t5.uma__TS_proline_N": 10537132,
+  "t5.uma__TS_proline_O": 2895926
+ },
+ "total_bytes": 63573666,
+ "vendored_network_literals": {
+  "t1.gfn2__main/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t1.gfn2__main/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t1.gfn2__main/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t1.gfn2__main/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t1.uma__main/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t1.uma__main/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t1.uma__main/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t1.uma__main/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t2.gfn2__gas/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t2.gfn2__gas/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t2.gfn2__gas/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t2.gfn2__gas/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t2.gfn2__main/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t2.gfn2__main/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t2.gfn2__main/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t2.gfn2__main/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t2.uma__gas/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t2.uma__gas/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t2.uma__gas/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t2.uma__gas/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t2.uma__main/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t2.uma__main/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t2.uma__main/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t2.uma__main/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t3.gfn2__main/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t3.gfn2__main/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t3.gfn2__main/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t3.gfn2__main/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t3.uma__main/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t3.uma__main/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t3.uma__main/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t3.uma__main/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t4.gfn2__pruned/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t4.gfn2__pruned/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t4.gfn2__pruned/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t4.gfn2__pruned/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t4.gfn2__unmapped/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t4.gfn2__unmapped/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t4.gfn2__unmapped/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t4.gfn2__unmapped/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t4.uma__pruned/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t4.uma__pruned/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t4.uma__pruned/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t4.uma__pruned/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t4.uma__unmapped/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t4.uma__unmapped/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t4.uma__unmapped/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t4.uma__unmapped/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t5.gfn2__TS_dma_N/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t5.gfn2__TS_dma_N/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t5.gfn2__TS_dma_N/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t5.gfn2__TS_dma_N/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t5.gfn2__TS_dma_N14/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t5.gfn2__TS_dma_N14/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t5.gfn2__TS_dma_N14/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t5.gfn2__TS_dma_N14/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t5.gfn2__TS_dma_O/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t5.gfn2__TS_dma_O/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t5.gfn2__TS_dma_O/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t5.gfn2__TS_dma_O/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t5.gfn2__TS_proline_N/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t5.gfn2__TS_proline_N/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t5.gfn2__TS_proline_N/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t5.gfn2__TS_proline_N/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t5.gfn2__TS_proline_O/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t5.gfn2__TS_proline_O/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t5.gfn2__TS_proline_O/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t5.gfn2__TS_proline_O/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t5.uma__TS_dma_N/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t5.uma__TS_dma_N/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t5.uma__TS_dma_N/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t5.uma__TS_dma_N/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t5.uma__TS_dma_N14/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t5.uma__TS_dma_N14/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t5.uma__TS_dma_N14/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t5.uma__TS_dma_N14/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t5.uma__TS_dma_O/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t5.uma__TS_dma_O/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t5.uma__TS_dma_O/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t5.uma__TS_dma_O/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t5.uma__TS_proline_N/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t5.uma__TS_proline_N/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t5.uma__TS_proline_N/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t5.uma__TS_proline_N/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  },
+  "t5.uma__TS_proline_O/assets/3Dmol-min.js": {
+   "//host": 1,
+   "http:": 3,
+   "https:": 12
+  },
+  "t5.uma__TS_proline_O/assets/LICENSE-3Dmol.txt": {
+   "http:": 1,
+   "https:": 1
+  },
+  "t5.uma__TS_proline_O/assets/LICENSE-cytoscape.txt": {
+   "http:": 2,
+   "https:": 2
+  },
+  "t5.uma__TS_proline_O/assets/cytoscape.min.js": {
+   "http:": 4,
+   "https:": 1
+  }
+ }
+}

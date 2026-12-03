@@ -1,0 +1,34 @@
+"""Triage (slice 06): the two driver-assumption claims, measured in Chrome on one bundle each."""
+import json, sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+R = Path("<home>/.cache/<tmp>/exec090-06/review-scratch")
+out = {}
+with sync_playwright() as p:
+    b = p.chromium.launch(channel="chrome", args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+    for sub in ("t5.gfn2__TS_proline_O", "t5.uma__TS_dma_N"):
+        d = json.loads((R / sub / "run_data.json").read_text())
+        page = b.new_page()
+        page.goto((R / sub / "index.html").as_uri(), wait_until="load"); page.wait_for_timeout(1500)
+        cid = d["candidates"][0]["candidate_id"]
+        page.locator(".eta-candidates a", has_text=cid).first.click(); page.wait_for_timeout(1200)
+        sec = page.locator(f'.eta-panels[data-candidate="{cid}"]')
+        row = {"canvases_on_mount": sec.locator("canvas").count()}
+        left = sec.locator(".eta-left select").locator("option").evaluate_all("els => els.map(e => e.value)")
+        c = d["candidates"][0]
+        exp = [*c["frequency_ids"], *c["endpoint_frequency_ids"]]
+        row["freq_options_equal_as_multiset"] = sorted(left) == sorted(exp)
+        row["freq_options_equal_in_order"] = left == exp
+        row["n"] = len(left)
+        T = {t["trajectory_id"]: t for t in d["trajectories"]}
+        right = sec.locator(".eta-right select")
+        opts = right.locator("option").evaluate_all("els => els.map(e => e.value)")
+        row["first_trajectory_frames"] = len(T[opts[0]].get("frames", []))
+        framed = next((o for o in opts if T[o].get("frames")), None)
+        if framed:
+            right.select_option(framed); page.wait_for_timeout(600)
+            row["canvases_after_selecting_a_framed_trajectory"] = sec.locator("canvas").count()
+        out[sub] = row
+        page.close()
+    b.close()
+print(json.dumps(out, indent=1))

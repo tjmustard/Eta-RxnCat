@@ -10,7 +10,7 @@ intent: "Run the five-tier harness on GFN2 and UMA as the release's only heavy s
 depends_on: [OPR.0.9.0.4, OPR.0.9.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: ["tests/candidate_outputs/v0.9.0/**", tests/e2e/acceptance_record_v090.py, tests/e2e/five_tier.py, "tests/unit/**", "docs/prd/v0.9.0/**", README.md, spec/compiled/architecture.yml]
@@ -138,11 +138,11 @@ Residual: host contention and UMA stalls (stop-and-report, stall cap kept).
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; PM2 timeouts into the run script; environment asserted.
-- [ ] R35 `evaluate_row` scope fix + unit tests; full oracle; commit; then rerun both T5 assembles.
-- [ ] Tier 5 UMA run (host check, announce, run, announce); then the other nine.
-- [ ] Bundle + render check; record generator; Phase 3 body (all from scratch outputs).
-- [ ] Candidates-only commit; docs + record commit; required checks; updater once.
+- [x] Index; PM2 timeouts into the run script; environment asserted.
+- [x] R35 `evaluate_row` scope fix + unit tests; full oracle; commit; then rerun both T5 assembles.
+- [x] Tier 5 UMA run (host check, announce, run, announce); then the other nine.
+- [x] Bundle + render check; record generator; Phase 3 body (all from scratch outputs).
+- [x] Candidates-only commit; docs + record commit; required checks; updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -155,12 +155,12 @@ Residual: host contention and UMA stalls (stop-and-report, stall cap kept).
 
 ## Proof contract
 
-- [ ] Per-command host check, announcement, command, exit and wall (requirement 1).
-- [ ] `git show --stat` of the candidates commit (requirement 2).
-- [ ] Render check output and the record (requirements 3–4).
-- [ ] The E2E doc citations and `test_references` (requirement 5).
-- [ ] The Phase 3 row body (requirement 6).
-- [ ] R35: the `evaluate_row` diff, the new tests' names and results, the `ROW_FUNCTION_DIGESTS`
+- [x] Per-command host check, announcement, command, exit and wall (requirement 1).
+- [x] `git show --stat` of the candidates commit (requirement 2).
+- [x] Render check output and the record (requirements 3–4).
+- [x] The E2E doc citations and `test_references` (requirement 5).
+- [x] The Phase 3 row body (requirement 6).
+- [x] R35: the `evaluate_row` diff, the new tests' names and results, the `ROW_FUNCTION_DIGESTS`
   test green, the fix commit sha, and both T5 assembles' `assertions.json` statuses for
   `t5.dma_gap_negative` after it (requirement 7).
 

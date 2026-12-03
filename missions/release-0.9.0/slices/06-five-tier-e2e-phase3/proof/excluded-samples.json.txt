@@ -1,0 +1,130 @@
+[
+ {
+  "node": "TS1a_n",
+  "reason": "pre_relax_failed:CoreDisplacementError",
+  "run": "t3.gfn2__main",
+  "sample_index": 5,
+  "structure": null,
+  "template": "TS1a_n"
+ },
+ {
+  "node": "TS1a_n",
+  "reason": "ts_search_failed:no_reaction_mode",
+  "run": "t3.uma__main",
+  "sample_index": 5,
+  "structure": null,
+  "template": "TS1a_n"
+ },
+ {
+  "node": "TS1a_n",
+  "reason": "pre_relax_failed:CoreDisplacementError",
+  "run": "t4.gfn2__unmapped",
+  "sample_index": 5,
+  "structure": null,
+  "template": "TS1a_n"
+ },
+ {
+  "node": "TS1a_n",
+  "reason": "ts_search_failed:no_reaction_mode",
+  "run": "t4.uma__unmapped",
+  "sample_index": 5,
+  "structure": null,
+  "template": "TS1a_n"
+ },
+ {
+  "node": "TS_dma_O",
+  "reason": "ts_search_failed:no_reaction_mode",
+  "run": "t5.uma__TS_dma_O",
+  "sample_index": 1,
+  "structure": null,
+  "template": "O_13"
+ },
+ {
+  "node": "TS_dma_O",
+  "reason": "connectivity_changed",
+  "run": "t5.uma__TS_dma_O",
+  "sample_index": 2,
+  "structure": "frame 1 of the xyz",
+  "template": "O_13"
+ },
+ {
+  "node": "TS_dma_O",
+  "reason": "ts_search_failed:mode_lost",
+  "run": "t5.uma__TS_dma_O",
+  "sample_index": 3,
+  "structure": null,
+  "template": "O_13"
+ },
+ {
+  "node": "TS_dma_O",
+  "reason": "gate_failed:active_core",
+  "run": "t5.uma__TS_dma_O",
+  "sample_index": 4,
+  "structure": "frame 2 of the xyz",
+  "template": "O_13"
+ },
+ {
+  "node": "TS_dma_O",
+  "reason": "connectivity_changed",
+  "run": "t5.uma__TS_dma_O",
+  "sample_index": 6,
+  "structure": "frame 3 of the xyz",
+  "template": "O_13"
+ },
+ {
+  "node": "TS_dma_O",
+  "reason": "connectivity_changed",
+  "run": "t5.uma__TS_dma_O",
+  "sample_index": 8,
+  "structure": "frame 4 of the xyz",
+  "template": "O_13"
+ },
+ {
+  "node": "TS_dma_O",
+  "reason": "connectivity_changed",
+  "run": "t5.uma__TS_dma_O",
+  "sample_index": 10,
+  "structure": "frame 5 of the xyz",
+  "template": "O_13"
+ },
+ {
+  "node": "TS_proline_N",
+  "reason": "connectivity_changed",
+  "run": "t5.uma__TS_proline_N",
+  "sample_index": 3,
+  "structure": "frame 6 of the xyz",
+  "template": "N_Anti_12"
+ },
+ {
+  "node": "TS_proline_N",
+  "reason": "connectivity_changed",
+  "run": "t5.uma__TS_proline_N",
+  "sample_index": 4,
+  "structure": "frame 7 of the xyz",
+  "template": "N_Anti_12"
+ },
+ {
+  "node": "TS_proline_N",
+  "reason": "connectivity_changed",
+  "run": "t5.uma__TS_proline_N",
+  "sample_index": 7,
+  "structure": "frame 8 of the xyz",
+  "template": "N_Anti_12"
+ },
+ {
+  "node": "TS_proline_N",
+  "reason": "connectivity_changed",
+  "run": "t5.uma__TS_proline_N",
+  "sample_index": 9,
+  "structure": "frame 9 of the xyz",
+  "template": "N_Anti_12"
+ },
+ {
+  "node": "TS_proline_N",
+  "reason": "pre_relax_failed:OptimizationFailedError",
+  "run": "t5.uma__TS_proline_N",
+  "sample_index": 10,
+  "structure": null,
+  "template": "N_Anti_12"
+ }
+]
