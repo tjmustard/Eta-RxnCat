@@ -1,0 +1,62 @@
+[
+ {
+  "bound": 2,
+  "engine": "gfn2",
+  "id": "t1.conformers",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "count",
+  "value": 5
+ },
+ {
+  "bound": true,
+  "engine": "gfn2",
+  "id": "t1.lowest_has_no_imaginary_mode",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ },
+ {
+  "bound": 1e-12,
+  "engine": "gfn2",
+  "id": "t1.weights_sum_to_one",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "dimensionless",
+  "value": 0.0
+ },
+ {
+  "bound": 1e-12,
+  "engine": "gfn2",
+  "id": "t1.boltzmann_g_not_above_lowest",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "hartree",
+  "value": -0.00025821951943072463
+ },
+ {
+  "bound": true,
+  "engine": "gfn2",
+  "id": "t1.kept_members_topology_intact",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ },
+ {
+  "bound": true,
+  "engine": "gfn2",
+  "id": "t1.summary_written",
+  "kind": "wiring",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ }
+]

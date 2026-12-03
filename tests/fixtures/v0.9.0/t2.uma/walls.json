@@ -1,0 +1,24 @@
+{
+ "commands": [
+  {
+   "label": "gas",
+   "phase_a_wall_time_s": 31.32280550408177,
+   "scheduler_wall_time_s": 31.717094351071864,
+   "stall_cap_reached_node_ids": [],
+   "stall_count": 0,
+   "wall_time_s": 31.72686281008646
+  },
+  {
+   "label": "main",
+   "phase_a_wall_time_s": 1.0547271249815822,
+   "scheduler_wall_time_s": 2.7771342750638723,
+   "stall_cap_reached_node_ids": [],
+   "stall_count": 0,
+   "wall_time_s": 2.77836443297565
+  }
+ ],
+ "engine": "uma",
+ "nodes": {},
+ "stall_count": 0,
+ "tier": "t2"
+}
