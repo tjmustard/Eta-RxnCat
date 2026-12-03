@@ -55,6 +55,21 @@ Context the builder needs:
   v0.7.0–v0.9.0 documents unchanged (test on committed examples). `export_scheduler_run`
   (`review/export.py:1323`) gains keyword `case_comparison: Mapping[str, Any] | None = None`; absent →
   no section. `review` never imports `casestudy` (L-3).
+- **Export honours the per-TS forming window (lead scope fix 12-03, after slice 03).** The scheduler
+  path of `review/export.py` builds every `RecordRun` with validation at its defaults (`:1060`), so
+  `identity()` (`:436-475`, `validate_transition_state(... options=run.validation or
+  TSValidationOptions())`) judges a TS accepted under slice 03's R24 window against the default
+  [1.90, 2.90] Å and reads it out of window in the bundle and the case page. Set each TS
+  `RecordRun.validation` to the window the run itself used for that TS: the same substitution as
+  `orchestrator/ts.py:110` `with_forming_window` (only `forming_distance_min_angstrom` /
+  `forming_distance_max_angstrom` replaced; an element-pair table entry still wins for its pair), read
+  from the bound template's `forming_window_angstrom` (as `scheduler.py:1322`) and, for fallback
+  templates, each template's own window (as `ts_fallback.py:405`). Without a window the options stay
+  the defaults, so every existing export stays byte-equal (test on a committed v0.9.0 example). Correct
+  the `:1060` comment. **Grafted templates** carry no window of their own; the slice 03 audit is
+  ruling on which window a grafted TS is judged with. The export follows that ruling exactly (the same
+  lookup the run used, never a second rule). If the ruling has not landed when this slice starts, stop
+  and ask the lead.
 - **Case page (R17):** a section in `_index_html` (`review/bundle.py:674`, beside `_views_section`
   `:659`), Python-rendered, escaped; links only to views that exist; "eta favours the minor TS" in words
   when the signed value is negative. CSP (`review/bundle.py:46-49`) and every JS/asset byte-equal
@@ -102,12 +117,18 @@ Context the builder needs:
 4. Offline runner tests: changed command, non-zero exit and gated fail each fail.
 5. RunData `case` optional, schema 1, old documents read unchanged; `export_scheduler_run` keyword.
 6. The case page renders; CSP and assets byte-equal; no JS change.
+7. The export judges each TS with the forming window its run used. Offline test with a fake-engine
+   plan whose TS binding sets `forming_window_angstrom` and whose saddle's forming distance lies inside
+   it but below 1.90 Å: the exported `TSIdentity` has `passed_bool: true` and no forming-distance
+   reason, and with the window removed the same record reads out of window. Fallback (and grafted, per
+   the slice 03 ruling) templates are covered; a v0.9.0 example re-exports byte-equal.
 
 ## 3. Implementation Plan (Task List)
 
 - [ ] Index; runner + unit tests.
 - [ ] Tutorial; parametrized E2E (collection-only check offline).
 - [ ] RunData section, schema, export keyword + tests.
+- [ ] Export per-TS forming window (requirement 7) + tests.
 - [ ] Case page + render/CSP tests; required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
@@ -123,6 +144,8 @@ Context the builder needs:
 - [ ] The tutorial path, its fenced block list and the citations check (requirement 1).
 - [ ] E2E collection output (requirement 3).
 - [ ] RunData compatibility tests and the case page render with CSP/asset equality (requirements 5–6).
+- [ ] The forming-window export tests (in window with it, out without it; fallback/grafted), the
+  byte-equal v0.9.0 re-export, and which grafted ruling was applied (requirement 7).
 
 ## Source material
 
