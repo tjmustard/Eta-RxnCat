@@ -4134,8 +4134,8 @@ nodes:
   - ADR-0047
   supersedes: []
   superseded_by: null
-  stale: false
-  stale_reason: null
+  stale: true
+  stale_reason: impact
   legacy: null
   provenance:
     created_by: agent
@@ -4178,8 +4178,8 @@ nodes:
   supersedes:
   - ADR-0025
   superseded_by: null
-  stale: false
-  stale_reason: null
+  stale: true
+  stale_reason: impact
   legacy: null
   provenance:
     created_by: agent
@@ -4224,8 +4224,8 @@ nodes:
   - ADR-0044
   supersedes: []
   superseded_by: null
-  stale: false
-  stale_reason: null
+  stale: true
+  stale_reason: impact
   legacy: null
   provenance:
     created_by: agent
@@ -4269,8 +4269,8 @@ nodes:
   - ADR-0001
   supersedes: []
   superseded_by: null
-  stale: false
-  stale_reason: null
+  stale: true
+  stale_reason: impact
   legacy: null
   provenance:
     created_by: agent
@@ -4315,8 +4315,8 @@ nodes:
   - ADR-0043
   supersedes: []
   superseded_by: null
-  stale: false
-  stale_reason: null
+  stale: true
+  stale_reason: impact
   legacy: null
   provenance:
     created_by: agent
@@ -4360,8 +4360,8 @@ nodes:
   - ADR-0036
   supersedes: []
   superseded_by: null
-  stale: false
-  stale_reason: null
+  stale: true
+  stale_reason: impact
   legacy: null
   provenance:
     created_by: agent
@@ -4405,8 +4405,8 @@ nodes:
   - ADR-0079
   supersedes: []
   superseded_by: null
-  stale: false
-  stale_reason: null
+  stale: true
+  stale_reason: impact
   legacy: null
   provenance:
     created_by: agent

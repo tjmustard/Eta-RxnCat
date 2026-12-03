@@ -26,6 +26,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-03 - lore proposed at compile: ADR-0078 … ADR-0084 (mission SPEC "PROPOSED lore" items 1–7).
 - 2026-12-03 - TJ Q-T1b A folded in at compile (R5a, T14, ADR-0084): the `diene_v1` supplement
   restores Tier 1's s-cis gate. PM10 scripts and outputs stay in resolve's scratch, outside the repo.
+- 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.1) openconf has no __version__ (use importlib.metadata); max_out only cuts its final selection, and it seeds random and numpy.random globally anchors: none
+- 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.1) Cu TS pose search yields 7 samples only with preset transition_metal at 100 kcal/mol (1 with ensemble/analogue); relevant to slice 03 PM1 and slice 04 PM5 anchors: none
 
 ## Lore capture
 
