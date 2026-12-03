@@ -1,6 +1,8 @@
 """Conformer generation, dedup, degeneracy and ensembles (v0.3.0); TS sampler (v0.6.0).
 
-RDKit and numpy are imported here; geomeTRIC, torch, PySCF and fairchem are not.
+The openconf adapter and metal-molecule builder (v0.10.0).
+
+RDKit, numpy and openconf are imported here; geomeTRIC, torch, PySCF and fairchem are not.
 """
 
 from eta_rxncat.conformers.dedup import Kept, dedup, energy_window
@@ -24,6 +26,15 @@ from eta_rxncat.conformers.generate import (
     seed_geometries_sha256,
 )
 from eta_rxncat.conformers.geometry import dihedral_deg
+from eta_rxncat.conformers.openconf_sampler import (
+    OpenconfConformer,
+    OpenconfError,
+    OpenconfSearch,
+    OpenconfSettings,
+    build_openconf_mol,
+    search_from_pose,
+    search_minimum,
+)
 from eta_rxncat.conformers.options import ConformerOptions
 from eta_rxncat.conformers.ts_sampler import (
     FaceDescriptorError,
@@ -41,10 +52,15 @@ __all__ = [
     "EnsembleEmptyError",
     "FaceDescriptorError",
     "Kept",
+    "OpenconfConformer",
+    "OpenconfError",
+    "OpenconfSearch",
+    "OpenconfSettings",
     "PoolMember",
     "TSSample",
     "assign_degeneracy",
     "build_ensemble",
+    "build_openconf_mol",
     "conformer_chiral",
     "dedup",
     "dihedral_deg",
@@ -54,5 +70,7 @@ __all__ = [
     "generate",
     "graph_achiral",
     "sample_ts_conformers",
+    "search_from_pose",
+    "search_minimum",
     "seed_geometries_sha256",
 ]
