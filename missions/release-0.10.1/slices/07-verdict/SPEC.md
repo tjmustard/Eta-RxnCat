@@ -10,7 +10,7 @@ intent: "After TJ's Phase 3 answer, set version 0.10.1, write the CHANGELOG with
 depends_on: [OPR.0.10.1.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, README.md, CHANGELOG.md, "docs/prd/v0.10.1/**", tests/e2e/data/cases/cpa-aza-cope-falcone2021/SOURCES.md, docs/tutorials/cpa-aza-cope.md, docs/case-studies/POLICY.md, docs/licence-inventory.md, src/eta_rxncat/orchestrator/run_plan.py, spec/compiled/architecture.yml]

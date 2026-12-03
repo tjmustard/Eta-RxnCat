@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: ruff, format oracle, mypy, scrub exit 0; pytest 4562 (extras) and 4559 (no extras) passed at f35df3c; no engine run
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
