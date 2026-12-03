@@ -21,6 +21,7 @@ from test_scheduler import (
 )
 from test_ts_ensemble import tag_of
 
+import eta_rxncat
 import eta_rxncat.orchestrator.species as species_module
 import eta_rxncat.orchestrator.ts_ensemble as ts_module
 from eta_rxncat.conformers import EmbeddingFailedError
@@ -243,8 +244,34 @@ def test_a_run_whose_embedding_succeeds_is_byte_equal_to_the_start_sha(
         DATA / f"no_embedding_{name}_projection.json", projection_sha256
     )
     record = run(toy_plan(**args), tmp_path / "s.sqlite")
-    assert_json_close(zero_walls(record.model_dump(mode="json")), json.loads(record_snapshot))
+    assert_record_matches_start(record.model_dump(mode="json"), json.loads(record_snapshot))
     assert_json_close(result_projection(record), json.loads(projection_snapshot))
+
+
+def assert_record_matches_start(dumped: dict[str, Any], expected: dict[str, Any]) -> None:
+    """``dumped`` equals the start sha's record, but for wall times and ``eta_version``.
+
+    A record names the eta that wrote it, so a release bump is the one expected difference: the
+    live value must be this version, and every other field is compared with the snapshot.
+    """
+    live = zero_walls(dumped)
+    assert live["eta_version"] == eta_rxncat.__version__
+    assert_json_close(live, expected | {"eta_version": live["eta_version"]})
+
+
+def test_the_record_comparison_still_catches_a_real_change() -> None:
+    """With ``eta_version`` set aside, a moved float or a changed string still fails."""
+    _, record_sha256, _ = PINS["default"]
+    snapshot = json.loads(snapshot_bytes(DATA / "no_embedding_default_record.json", record_sha256))
+    live = snapshot | {"eta_version": eta_rxncat.__version__}
+    assert_record_matches_start(live, snapshot)
+    with pytest.raises(AssertionError, match="beyond tolerance"):
+        assert_record_matches_start(scale_first_float(live, 1 + 1e-9), snapshot)
+    changed, path = first_string_key({k: v for k, v in live.items() if k != "eta_version"})
+    with pytest.raises(AssertionError, match=re.escape(path)):
+        assert_record_matches_start(changed | {"eta_version": live["eta_version"]}, snapshot)
+    with pytest.raises(AssertionError):
+        assert_record_matches_start(live | {"eta_version": "0.0.0"}, snapshot)
 
 
 def test_the_start_sha_pins_still_catch_a_real_change() -> None:
