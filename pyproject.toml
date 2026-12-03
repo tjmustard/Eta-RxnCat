@@ -9,9 +9,10 @@ description = "Permissively licensed computational catalysis and reaction-mechan
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.11,<3.14"
+requires-python = ">=3.12,<3.14"
 authors = [{ name = "Thomas J. L. Mustard Ph.D." }]
 dependencies = [
+    "openconf==0.0.21",
     "numpy",
     "scipy",
     "pydantic>=2",
@@ -79,7 +80,7 @@ files = ["src", "tools"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["torch.*", "gpu4pyscf.*", "cupy.*", "pyscf.*", "rdkit.*", "geometric.*"]
+module = ["torch.*", "gpu4pyscf.*", "cupy.*", "pyscf.*", "rdkit.*", "geometric.*", "openconf.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
 

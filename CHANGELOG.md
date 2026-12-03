@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Breaking
+
+- Python 3.12 or 3.13 is required; 3.11 is no longer supported. The new core dependency openconf
+  0.0.21 needs Python 3.12 or newer.
+
 ## [0.9.0] - 2026-12-02
 
 v0.9.0 audits the covalent bonds of every optimised structure, writes sortable summary reports, adds

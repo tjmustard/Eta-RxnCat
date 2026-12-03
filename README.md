@@ -394,7 +394,7 @@ described in [E2E_FIVE_TIER.md](docs/prd/v0.9.0/E2E_FIVE_TIER.md). Every free en
 
 ## ⚡ Installation
 
-Eta-RxnCat uses [`uv`](https://docs.astral.sh/uv/). It declares Python 3.11–3.13
+Eta-RxnCat uses [`uv`](https://docs.astral.sh/uv/). It declares Python 3.12–3.13
 (`requires-python` in `pyproject.toml`); development and CI use 3.12 (`.python-version`).
 
 ```bash
@@ -737,6 +737,7 @@ what it is used for. A detail not yet confirmed from the repository or the paper
 #### Conformers and alignment
 
 - ETKDG and ETKDGv3 conformer embedding. Riniker, S.; Landrum, G. A. Better Informed Distance Geometry: Using What We Know To Improve Conformation Generation. *J. Chem. Inf. Model.* **2015**, *55*, 2562–2574. DOI: [`10.1021/acs.jcim.5b00654`](https://doi.org/10.1021/acs.jcim.5b00654) (ETKDG); Wang, S.; Witek, J.; Landrum, G. A.; Riniker, S. Improving Conformer Generation for Small Rings and Macrocycles Based on Distance Geometry and Experimental Torsional-Angle Preferences. *J. Chem. Inf. Model.* **2020**, *60*, 2044–2058. DOI: [`10.1021/acs.jcim.0c00025`](https://doi.org/10.1021/acs.jcim.0c00025) (ETKDGv3). Used for: conformer search and transition-state sampling through RDKit.
+- openconf. Wagen, C. *openconf* (Rowan), version 0.0.21, <https://github.com/rowansci/openconf>, commit `fdc1af5`, MIT; software, no paper. Used for: the conformer-search adapter (`eta_rxncat.conformers.openconf_sampler`) and the Cu transition-state example in `tests/e2e/data/openconf_cu/`.
 - Horn, B. K. P. Closed-form solution of absolute orientation using unit quaternions. *J. Opt. Soc. Am. A* **1987**, *4*, 629. DOI: [`10.1364/josaa.4.000629`](https://doi.org/10.1364/josaa.4.000629). Used for: the quaternion superposition of the conserved-core mapper.
 - Kabsch superposition. Kabsch, W. A solution for the best rotation to relate two sets of vectors. *Acta Crystallogr. A* **1976**, *32*, 922–923. DOI: [`10.1107/s0567739476001873`](https://doi.org/10.1107/s0567739476001873). Used for:
   RMSD fits in conformer deduplication and transition-state sampling.
