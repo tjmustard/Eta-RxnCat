@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any, Final
 
 import numpy as np
+from pydantic import ValidationError
 
 import eta_rxncat
 from eta_rxncat.core import (
@@ -38,6 +39,7 @@ from eta_rxncat.core import (
 from eta_rxncat.review.run_data import (
     SCHEMA_VERSION,
     Candidate,
+    CaseView,
     Clash,
     ConformerMember,
     ConformerSet,
@@ -456,7 +458,9 @@ class _Export:
             search.final_state.model_copy(update={"coordinates": entry.coordinates_angstrom}),
             hessian["hessian_hartree_per_bohr2"],
             forming_bonds=[(bond.i, bond.j) for bond in search.forming_bonds],
-            options=run.validation or TSValidationOptions(),
+            options=run.validation_by_template.get(sample.template_id)
+            or run.validation
+            or TSValidationOptions(),
             analysis=run.analysis,
         )
         distances = sorted(
@@ -1025,6 +1029,41 @@ def _plan_species(plan: RunPlan) -> tuple[dict[_Slot, str], list[RecordSpecies]]
     return ids, sorted(species, key=lambda s: s.species_id)
 
 
+def _window_options(window: tuple[float, float]) -> TSValidationOptions:
+    """The default thresholds with ``window`` as the forming-distance window (R24).
+
+    The substitution of ``orchestrator.ts.with_forming_window``: only the two default bounds
+    change, so an element-pair table entry still wins for its pair.
+    """
+    return TSValidationOptions.model_validate(
+        {
+            **TSValidationOptions().model_dump(),
+            "forming_distance_min_angstrom": window[0],
+            "forming_distance_max_angstrom": window[1],
+        }
+    )
+
+
+def _validation(
+    units: Sequence[TSUnitRecord], windows: Mapping[str, tuple[float, float] | None]
+) -> tuple[TSValidationOptions | None, dict[str, TSValidationOptions]]:
+    """The thresholds of a node's units: ``(shared by all, per template)``.
+
+    ``windows`` is each bound template's forming window. When every unit's template has the same
+    one it is the run's ``validation``; otherwise each windowed template has its own entry.
+    """
+    own: dict[str, TSValidationOptions] = {}
+    for unit in units:
+        window = windows.get(unit.template_id)
+        if window is not None:
+            own[unit.template_id] = _window_options(window)
+    first = next(iter(own.values()), None)
+    templates = {unit.template_id for unit in units}
+    if set(own) == templates and all(options == first for options in own.values()):
+        return first, {}
+    return None, own
+
+
 def _shared_run(
     plan: RunPlan,
     run: SchedulerRun,
@@ -1033,8 +1072,12 @@ def _shared_run(
     units: Sequence[TSUnitRecord],
     ids: Mapping[_Slot, str],
     candidate_id: str,
+    windows: Mapping[str, tuple[float, float] | None],
 ) -> RecordRun:
-    """One ``RecordRun`` for a TS node at a level, merging its units (R63, Q1 A)."""
+    """One ``RecordRun`` for a TS node at a level, merging its units (R63, Q1 A).
+
+    ``windows`` is the forming window of each template the node binds.
+    """
     fallback = units[0].fallback
     engine = units[0].engine
     if any(u.engine != engine for u in units):
@@ -1079,14 +1122,18 @@ def _shared_run(
         for u in run.species_units
         if u.node_id == reactant and u.level_id == level_id
     ]
+    validation, validation_by_template = _validation(units, windows)
     return RecordRun(
         candidate_id=candidate_id,
         pathway=node.pathway or node.id,
         engine=engine,
         optimizers=[optimizers[k] for k in sorted(optimizers)],
         species_id=ids[(node_id, first, None)],
-        # the scheduler's recipes leave the analysis and validation options at their defaults
+        # the scheduler's recipes leave the analysis options at their defaults, and their
+        # validation options too, except for a template's forming window (v0.10.1, R24)
         analysis=ThermoAnalysisOptions(),
+        validation=validation,
+        validation_by_template=validation_by_template,
         fallback=fallback,
         ensemble=None if chosen is None else chosen.ensemble,
         stall_cap_reached_bool=(
@@ -1356,12 +1403,36 @@ def _conformers(
     return [sets[k] for k in sorted(sets)], [rows[k] for k in sorted(rows)]
 
 
+def _case_view(comparison: Mapping[str, Any]) -> CaseView:
+    """The ``case`` section of a comparison mapping (v0.10.1, R16).
+
+    ``review`` never imports ``casestudy`` (L-3): the caller passes plain data.
+    """
+    try:
+        if comparison["schema_version"] != 1:
+            raise ExportError("case_comparison: unsupported schema_version")
+        return CaseView.model_validate(
+            {
+                "case_id": comparison["case_id"],
+                "title": comparison["title"],
+                "citations": comparison["references"],
+                "licence_note": comparison["licence_note"],
+                "rows": [{"node_ids": [], **row} for row in comparison["rows"]],
+            }
+        )
+    except KeyError as exc:
+        raise ExportError(f"case_comparison has no {exc} key") from exc
+    except (TypeError, ValidationError) as exc:
+        raise ExportError("case_comparison is not a case comparison") from exc
+
+
 def export_scheduler_run(
     run: SchedulerRun,
     plan: RunPlan,
     store: ArtifactStore,
     *,
     trajectory_byte_budget: int | None = None,
+    case_comparison: Mapping[str, Any] | None = None,
 ) -> RunData:
     """Export a scheduler run: v0.7.0's per-node content and the network, cycles and summary.
 
@@ -1375,21 +1446,27 @@ def export_scheduler_run(
         plan: The plan it ran.
         store: The store holding the rows.
         trajectory_byte_budget: As ``export_run_data``.
+        case_comparison: A case study's comparison of this run (v0.10.1, R16): the content of
+            ``case_comparison.json`` plus the case's ``title`` and ``licence_note``, each row
+            optionally with the ``node_ids`` it reads. ``None`` adds no ``case`` section.
 
     Returns:
         The document, with the ``network``, ``cycles`` and ``run_summary`` sections.
 
     Raises:
-        ExportError: ``plan`` is not the plan ``run`` ran, or the units of a node disagree on the
-            engine or fallback; otherwise as ``export_run_data``.
+        ExportError: ``plan`` is not the plan ``run`` ran, the units of a node disagree on the
+            engine or fallback, or ``case_comparison`` is not such a mapping; otherwise as
+            ``export_run_data``.
         ExportBudgetError: No decimation fits the budget.
         PlanBindingError: The plan does not bind.
     """
+    from eta_rxncat.orchestrator.run_plan import bind_plan
     from eta_rxncat.orchestrator.scheduler import canonical_json
 
     digest = hashlib.sha256(canonical_json(plan.model_dump(mode="json"))).hexdigest()
     if digest != run.plan_sha256:
         raise ExportError("the plan is not the one the run ran (plan_sha256 differs)")
+    case = None if case_comparison is None else _case_view(case_comparison)
     ids, species = _plan_species(plan)
     candidate = plan.candidate
     candidate_id = _NO_CANDIDATE if candidate is None else candidate.candidate_id
@@ -1402,8 +1479,17 @@ def export_scheduler_run(
     grouped: dict[tuple[str, str], list[TSUnitRecord]] = {}
     for unit in run.ts_units:
         grouped.setdefault((unit.node_id, unit.level_id), []).append(unit)
+    bound = bind_plan(plan)
     records = {
-        key: _shared_run(plan, run, *key, units, ids, candidate_id)
+        key: _shared_run(
+            plan,
+            run,
+            *key,
+            units,
+            ids,
+            candidate_id,
+            {t.template_id: t.forming_window_angstrom for t in bound.ts[key[0]].templates},
+        )
         for key, units in sorted(grouped.items())
     }
     nodes_of: dict[str, set[str]] = {}
@@ -1466,6 +1552,7 @@ def export_scheduler_run(
             "run_summary": _run_summary(run),
             "topology": _topology(run, ids, species) or None,
             "conformers": conformer_sets or None,
+            "case": case,
         },
         gap_unit_ids={
             unit_id

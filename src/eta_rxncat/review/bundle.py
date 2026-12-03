@@ -17,6 +17,8 @@ from urllib.parse import quote
 from eta_rxncat.review.export import canonical_run_data_json
 from eta_rxncat.review.run_data import (
     Candidate,
+    CaseRow,
+    CaseView,
     ConformerSet,
     CycleResult,
     EndpointDisposition,
@@ -720,7 +722,9 @@ def _mode_table(run_data: RunData) -> str:
     shown.
     """
     parts = ["<h2>Frequency modes</h2>"]
-    for structure, note, entry, candidate_id in _mode_sources(run_data):
+    for index, (structure, note, entry, candidate_id) in enumerate(_mode_sources(run_data)):
+        # the case section links to a table by its position; without a case there is no link
+        anchor = "" if run_data.case is None else f' id="view-modes-{index}"'
         link = f'<a href="{_text(_anchor(candidate_id))}">animate</a>' if candidate_id else ABSENT
         rows = [
             [
@@ -732,7 +736,7 @@ def _mode_table(run_data: RunData) -> str:
             for i, f in enumerate(entry.frequencies_cm1, start=1)
         ]
         parts.append(
-            f"<h3>{_text(structure)} ({_text(note)}; {entry.n_imaginary} imaginary)</h3>"
+            f"<h3{anchor}>{_text(structure)} ({_text(note)}; {entry.n_imaginary} imaginary)</h3>"
             + _table(["Mode", "Frequency / cm-1", "Imaginary", "Animation"], rows)
         )
     if len(parts) == 1:
@@ -747,12 +751,125 @@ def _views_section(run_data: RunData) -> str:
     labels = {s.species_id: s.label for s in run_data.species}
     parts = []
     if run_data.topology is not None:
-        parts.append(_topology_view(run_data.topology))
+        topology = _topology_view(run_data.topology)
+        if run_data.case is not None:
+            topology = f'<div id="view-topology">{topology}</div>'
+        parts.append(topology)
     if run_data.conformers is not None:
         parts.append(_conformer_view(run_data.conformers, labels))
     if run_data.candidates and _mode_sources(run_data):
         parts.append(_mode_table(run_data))
     return f'<div class="eta-views-static">{"".join(parts)}</div>\n' if parts else ""
+
+
+def _node_links(run_data: RunData, node_id: str) -> list[str]:
+    """Return links to the views the document holds for one network node, and no others."""
+    units = [c for c in run_data.candidates if c.node_id == node_id]
+    links = [
+        f'<a href="{_text(_anchor(candidate_id))}">structure</a>'
+        for candidate_id in dict.fromkeys(c.candidate_id for c in units)
+    ]
+    # the mode tables exist exactly when _views_section writes them
+    shown = run_data.topology is not None or run_data.conformers is not None
+    if shown and run_data.candidates:
+        ts_frequencies = {i for c in units for i in c.frequency_ids}
+        for index, (_, _, entry, _) in enumerate(_mode_sources(run_data)):
+            # a species id is its node id, or names the node (``_plan_species``)
+            species = entry.species_id
+            if (
+                entry.frequency_id in ts_frequencies
+                or species == node_id
+                or species.startswith(f"{node_id}.")
+                or f"@{node_id}." in species
+            ):
+                links.append(f'<a href="#view-modes-{index}">frequencies</a>')
+    if any(e.node_id == node_id for e in run_data.topology or []):
+        links.append('<a href="#view-topology">topology</a>')
+    return links
+
+
+def _case_quantity(row: CaseRow) -> str:
+    """Return the quantity cell: the row, and for a free energy its citation (SR-6)."""
+    text = _text(f"{row.id}: {row.quantity} ({row.engine_scope})")
+    if row.quantity.startswith(("dG", "ddG")):
+        text += f"<br><small>quasi-RRHO free energy, {_text(GRIMME_2012)}</small>"
+    return text
+
+
+def _case_value(row: CaseRow) -> str:
+    """Return eta's value, saying in words when a signed selectivity favours the minor TS."""
+    if row.eta_value_kcal_mol is None:
+        return ABSENT
+    text = f"{row.eta_value_kcal_mol:.2f} kcal/mol"
+    if row.quantity.startswith("dd") and row.eta_value_kcal_mol < 0:
+        text += "<br>eta favours the minor TS"
+    return text
+
+
+def _case_gate(row: CaseRow) -> str:
+    """Return the gate cell; a window is on eta's value and bounds its reproducibility only."""
+    if row.gate_kind is None:
+        return "none (reported)"
+    if row.window_kcal_mol is None:
+        return _text(row.gate_kind)
+    low, high = row.window_kcal_mol
+    return _text(
+        f"window [{low:g}, {high:g}] kcal/mol on eta's value: "
+        "UMA reproducibility at the paper's structures"
+    )
+
+
+def _case_verdict(row: CaseRow) -> str:
+    text = row.verdict if row.code is None else f"{row.verdict} [{row.code}]"
+    if row.verdict in ("pass", "fail"):
+        return f'<span class="{row.verdict}">{_text(text)}</span>'
+    return _text(text)
+
+
+def _case_section(run_data: RunData) -> str:
+    """Return the "Case study" section (v0.10.1, R17), or nothing without a case."""
+    case: CaseView | None = run_data.case
+    if case is None:
+        return ""
+    rows = []
+    for row in case.rows:
+        views = [
+            f"{_text(node_id)}: {', '.join(links)}"
+            for node_id in row.node_ids
+            if (links := _node_links(run_data, node_id))
+        ]
+        delta = ABSENT if row.delta_kcal_mol is None else f"{row.delta_kcal_mol:+.2f} kcal/mol"
+        rows.append(
+            [
+                _case_quantity(row),
+                _case_value(row),
+                _text(f"{row.literature_value} {row.literature_unit.replace('_', '/')}"),
+                delta,
+                _text(row.value_class),
+                _text(row.locator),
+                _case_gate(row),
+                _case_verdict(row),
+                "<br>".join(views) or ABSENT,
+            ]
+        )
+    headers = [
+        "Quantity",
+        "eta value",
+        "Literature value",
+        "eta − literature",
+        "Class",
+        "Locator",
+        "Gate",
+        "Verdict",
+        "Views",
+    ]
+    citations = "".join(f"<li>{_text(c.citation)} DOI {_text(c.doi)}</li>" for c in case.citations)
+    return (
+        f'<section id="case"><h2>Case study</h2><p>{_text(case.title)} '
+        f"({_text(case.case_id)})</p>{_table(headers, rows)}"
+        f"<h3>Citations</h3><ul>{citations}</ul>"
+        f"<h3>Licence</h3><p>{_text(case.licence_note)}</p></section>\n"
+    )
 
 
 def _index_html(run_data: RunData, data: bytes) -> bytes:
@@ -770,6 +887,7 @@ def _index_html(run_data: RunData, data: bytes) -> bytes:
         f"{_text(provenance.store_file_name)}, run-data schema "
         f"{run_data.schema_version}</p>\n"
         f"{_index_table(run_data)}\n"
+        f"{_case_section(run_data)}"
         f"{_network_section(run_data)}"
         f"{_views_section(run_data)}"
         f"{_candidate_sections(run_data)}\n"

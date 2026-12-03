@@ -293,6 +293,223 @@
       "title": "Candidate",
       "type": "object"
     },
+    "CaseCitation": {
+      "additionalProperties": false,
+      "description": "One paper behind a case study's comparison.",
+      "properties": {
+        "citation": {
+          "minLength": 1,
+          "title": "Citation",
+          "type": "string"
+        },
+        "doi": {
+          "minLength": 1,
+          "title": "Doi",
+          "type": "string"
+        }
+      },
+      "required": [
+        "citation",
+        "doi"
+      ],
+      "title": "CaseCitation",
+      "type": "object"
+    },
+    "CaseRow": {
+      "additionalProperties": false,
+      "description": "One row of ``case_comparison.json`` and the network nodes it reads (v0.10.1, R16).\n\n``value_class`` is written as ``class``. ``literature_value`` is the printed string, in\n``literature_unit``.",
+      "properties": {
+        "class": {
+          "enum": [
+            "reported",
+            "derived",
+            "experimental"
+          ],
+          "title": "Class",
+          "type": "string"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Code"
+        },
+        "delta_kcal_mol": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Delta Kcal Mol"
+        },
+        "engine_scope": {
+          "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+          "title": "Engine Scope",
+          "type": "string"
+        },
+        "eta_value_kcal_mol": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Eta Value Kcal Mol"
+        },
+        "gate_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "sign",
+                "window"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Gate Kind"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "literature_unit": {
+          "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+          "title": "Literature Unit",
+          "type": "string"
+        },
+        "literature_value": {
+          "minLength": 1,
+          "title": "Literature Value",
+          "type": "string"
+        },
+        "locator": {
+          "minLength": 1,
+          "title": "Locator",
+          "type": "string"
+        },
+        "node_ids": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "quantity": {
+          "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+          "title": "Quantity",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "pass",
+            "fail",
+            "reported",
+            "missing"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "window_kcal_mol": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Window Kcal Mol"
+        }
+      },
+      "required": [
+        "id",
+        "quantity",
+        "engine_scope",
+        "eta_value_kcal_mol",
+        "literature_value",
+        "literature_unit",
+        "delta_kcal_mol",
+        "class",
+        "locator",
+        "gate_kind",
+        "window_kcal_mol",
+        "verdict",
+        "code",
+        "node_ids"
+      ],
+      "title": "CaseRow",
+      "type": "object"
+    },
+    "CaseView": {
+      "additionalProperties": false,
+      "description": "A case study's comparison of this run with the literature (v0.10.1, R16).",
+      "properties": {
+        "case_id": {
+          "minLength": 1,
+          "title": "Case Id",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/CaseCitation"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "licence_note": {
+          "minLength": 1,
+          "title": "Licence Note",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/CaseRow"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "title",
+        "citations",
+        "licence_note",
+        "rows"
+      ],
+      "title": "CaseView",
+      "type": "object"
+    },
     "Clash": {
       "additionalProperties": false,
       "description": "The clashing atom pair of a seed check.",
@@ -2765,6 +2982,17 @@
       },
       "title": "Candidates",
       "type": "array"
+    },
+    "case": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CaseView"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "conformers": {
       "anyOf": [
