@@ -2,7 +2,7 @@
 id: OPR.0.10.0.1
 slice: 01-openconf-dependency-adapter
 mission: release-0.10.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
@@ -10,7 +10,7 @@ intent: "Add openconf 0.0.21 as a core dependency on Python 3.12+ behind a deter
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, README.md, src/eta_rxncat/conformers/openconf_sampler.py, src/eta_rxncat/conformers/__init__.py, tests/unit/test_openconf_sampler.py, "tests/e2e/data/openconf_cu/**", "docs/prd/v0.10.0/**", "docs/licences/**", tools/licence_gate.py, spec/compiled/architecture.yml]

@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: ruff, format oracle, mypy exit 0; pytest 4324 (extras) and 4321 (no extras) passed via the host line; base licence gate 14 packages 0 failures; Cu TS 7 samples worst ring 0.0255 A
+- proof/01-qa.md - qa PASS: PM6 lock: only openconf added and <3.12 forks removed; licence gate exit 0; 23 adapter tests and full suites (4323/4320) pass in both numpy forks; Cu TS 7 samples, worst ring 0.0255 A, frozen byte-equal; PM9 terms re-read, no output restriction
 
 ## Residue / caveats
 
