@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
 intent: "Rerun Tiers 1-4 on GFN2 then UMA on the openconf default, record the reported Tier 1 s-cis supplement row, commit candidates alone with tier deltas, extend the acceptance record and write TJ's one Phase 3 row body."
-depends_on: [OPR.0.10.0.4, OPR.0.10.0.5]
+depends_on: [OPR.0.10.0.4, OPR.0.10.0.5, OPR.0.10.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -75,6 +75,10 @@ Context the builder needs:
     max-atom, with indices stated as **0-based**: the forming pairs, any breaking pairs, and the 3
     other pairs within 3.0 Å that change most;
   - the paths of its xyz file and mode file (relative to the repository, in its candidate directory);
+  - **identity** (replan 2, mission R22/T20, TJ Q-C10 B): `exact`, or `H relabel` with the moved
+    `(label, found index)` pairs, 0-based, from the `ts_review` row's `identity_rule`. TJ sees which TS
+    entered only because H labels were allowed to swap. The table's header line gives the count of
+    `H relabel` lines per tier × engine;
   - an empty TJ verdict column (confirm/reject + note).
   The advisor builds TJ's page from it. For this slice's runs, run slice 04's `ts_review` step on each
   run's record and store after the run (CPU only, no new heavy job). Its files go into the run's
@@ -197,4 +201,5 @@ N/A (TJ's page is built by the advisor from this slice's Phase 3 row).
 
 Depends on OPR.0.10.0.5 (05-heavy-t5-cu-reruns: its runs done and candidates committed; its audit may
 run in parallel) and OPR.0.10.0.4 (04-metal-species-cu-plans-tier-delta: the delta step, the
-`t1_scis_supplement` row and PM5's `openconf_max_out` budgets).
+`t1_scis_supplement` row and PM5's `openconf_max_out` budgets), and OPR.0.10.0.8 (replan 2: the
+H-relabel identity rule these reruns use and the `identity_rule` the TS table shows).

@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
 intent: "Run Tier 5 on GFN2 then UMA with the proline_N row sent to the lead at once, then re-locate the Cu TS on GFN2 and UMA and compute the Cu minimum on UMA, committing each candidate set alone with its tier delta, walls and acceptance rows."
-depends_on: [OPR.0.10.0.4]
+depends_on: [OPR.0.10.0.4, OPR.0.10.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -44,8 +44,12 @@ Context the builder needs:
 - **proline_N (R17, H-D).** From the Tier 5 records on UMA and GFN2: (a) `openconf:` samples; (b)
   **distinct, unmerged** `openconf:` members that pass the unchanged gates on the seed's face; (b′) the
   merged count, separately; (c) whether the proline O/N gap becomes computable; (d) slice 03's PM1
-  per-preset counts. `ACCEPTANCE_RESULT.json` row `proline_n_openconf` = `handled` iff (b) ≥ 1 on UMA.
-  Send the row to the lead the moment UMA Tier 5 finishes (before the Cu runs), by queue.
+  per-preset counts; (e) (replan 2, mission R22/T20, TJ Q-C10 B) (b) and (b′) each split by
+  `identity_rule` (`exact` / `h_relabel`), and every exclusion's closed identity reason, per engine.
+  Slice 08's rule can only admit samples. A relabelled duplicate merges (b′); a distinct relabelled
+  sample counts in (b). `ACCEPTANCE_RESULT.json` row `proline_n_openconf` = `handled` iff (b) ≥ 1 on
+  UMA (unchanged; (e) is reported beside it). Send the row to the lead the moment UMA Tier 5 finishes
+  (before the Cu runs), by queue.
 - **Gates (R16).** Each Tier 5 row exactly as v0.9.0 defines it on the new default; a pass that becomes a
   fail is a finding for TJ, never a tuned window. The Cu TS must re-locate on UMA with one imaginary mode
   and pass the TS gates; else stop and report (PM4b). The Cu minimum: 0 imaginary modes and the
@@ -118,7 +122,7 @@ budgets them), and the Cu TS on eta's engines (a stop-and-report, by design).
 ## Proof contract
 
 - [ ] Tier 5 job lines, exits, walls, `tier_delta.json` per engine (requirement 1).
-- [ ] The `proline_n_openconf` row with (a), (b), (b′), (c), (d) and when it was sent (requirement 1).
+- [ ] The `proline_n_openconf` row with (a), (b), (b′), (c), (d), (e) and when it was sent (requirement 1).
 - [ ] Cu TS re-location records on both engines, frozen atoms, ensemble (requirement 2).
 - [ ] Cu minimum record, frequencies, graph check, openconf search (requirement 3).
 - [ ] `git show --stat` of each candidate commit (requirement 4).
@@ -139,5 +143,6 @@ N/A (non-visual slice).
 
 ## Dependencies
 
-- OPR.0.10.0.4 (plans, recipe, delta step, PM5) and everything before it. Slice 06 runs after this
+- OPR.0.10.0.4 (plans, recipe, delta step, PM5) and everything before it, including OPR.0.10.0.8
+  (replan 2: the H-relabel identity rule these reruns use). Slice 06 runs after this
   slice's runs finish; this slice's audit may run in parallel with 06.
