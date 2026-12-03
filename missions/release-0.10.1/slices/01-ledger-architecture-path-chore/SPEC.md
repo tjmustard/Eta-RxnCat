@@ -10,7 +10,7 @@ intent: "Remove spec/compiled/architecture.yml from the files of the cli, core, 
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: null
 parent: null
 hacf_touches: [spec/compiled/architecture.yml]
@@ -92,9 +92,9 @@ updater run before and after. No code.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; record the five nodes' current `files:` lists and the "before" dry run.
-- [ ] Five `ensure-node --files … --allow-shared` calls; per-node before/after diff; validate.
-- [ ] The "after" dry run; proof; commit (named files only); updater once.
+- [x] Index; record the five nodes' current `files:` lists and the "before" dry run.
+- [x] Five `ensure-node --files … --allow-shared` calls; per-node before/after diff; validate.
+- [x] The "after" dry run; proof; commit (named files only); updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -104,9 +104,9 @@ updater run before and after. No code.
 
 ## Proof contract
 
-- [ ] The five nodes' lists before and after, with counts (requirement 1).
-- [ ] `validate: ok` (requirement 2).
-- [ ] Both dry updater outputs with commands and exit codes (requirement 3).
+- [x] The five nodes' lists before and after, with counts (requirement 1).
+- [x] `validate: ok` (requirement 2).
+- [x] Both dry updater outputs with commands and exit codes (requirement 3).
 
 ## Source material
 

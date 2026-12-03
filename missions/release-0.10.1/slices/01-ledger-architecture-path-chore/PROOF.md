@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: dry updater over 2f7b09c~1..2f7b09c flags the five nodes before and none after; each list one shorter; validate ok
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
