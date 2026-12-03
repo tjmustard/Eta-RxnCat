@@ -542,6 +542,11 @@ class Member(_Strict):
     rmsd_to_seed_angstrom: NonNegative
     frequency_id: Name | None
     trajectory_ids: list[Name]
+    sigma_provisional_reason: Code | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_firm_sigma(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return _without(handler(self), ("sigma_provisional_reason",))
 
 
 class Clash(_Strict):
@@ -659,6 +664,7 @@ class Candidate(_Strict):
     sampler_used: Literal["etkdg", "openconf", "etkdg_fallback"] | None = None
     sampler_fallback_reason: Code | None = None
     frozen_atoms: FrozenAtoms | None = None
+    sigma_provisional_reason: Code | None = None
 
     @model_serializer(mode="wrap")
     def _omit_empty(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
@@ -670,6 +676,7 @@ class Candidate(_Strict):
                 "sampler_used",
                 "sampler_fallback_reason",
                 "frozen_atoms",
+                "sigma_provisional_reason",
             ),
         )
 
@@ -701,6 +708,11 @@ class NetworkNode(_Strict):
     status: NetworkNodeStatus
     template_id_used: Name | None
     g_hartree_by_level: dict[str, FiniteFloat]
+    sigma_provisional_reason: Code | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_firm_sigma(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return _without(handler(self), ("sigma_provisional_reason",))
 
 
 class NetworkEdge(_Strict):
@@ -732,6 +744,11 @@ class NetworkPruning(_Strict):
     threshold_kcal_mol: FiniteFloat
     pruned_node_ids: list[Name]
     reason_code: Code
+    sigma_provisional_reason: Code | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_firm_sigma(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return _without(handler(self), ("sigma_provisional_reason",))
 
 
 class Network(_Strict):
@@ -909,11 +926,16 @@ class ConformerSet(_Strict):
     members: list[ConformerMember]
     sampler_used: Literal["etkdg", "openconf", "etkdg_fallback"] | None = None
     sampler_fallback_reason: Code | None = None
+    sigma_provisional_reason: Code | None = None
 
     @model_serializer(mode="wrap")
     def _omit_absent_sampler(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
-        for name in ("sampler_used", "sampler_fallback_reason"):
+        for name in (
+            "sampler_used",
+            "sampler_fallback_reason",
+            "sigma_provisional_reason",
+        ):
             if getattr(self, name) is None:
                 data.pop(name, None)
         return data

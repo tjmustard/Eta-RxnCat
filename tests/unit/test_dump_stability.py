@@ -63,6 +63,12 @@ PLAN_SHA256 = {
 }
 """The first 16 hex digits of each YAML run plan's ``plan_sha256`` at ``e909056``."""
 
+PLAN_SHA256_V0100 = {
+    "openconf_cu/cu_ts.gfn2.plan.yaml": "d59a7ee62b1fdfd0",
+    "openconf_cu/cu_ts.uma.plan.yaml": "ff8fcae8fddb1cf7",
+}
+"""The plans added in v0.10.0 (slice 04); they may name v0.10.0 keys."""
+
 
 def committed(name: str) -> list[Path]:
     """The committed files called ``name``."""
@@ -88,7 +94,15 @@ def test_a_committed_record_re_dumps_byte_equal(path: Path) -> None:
 def test_every_committed_yaml_plan_is_pinned() -> None:
     """A YAML run plan added under ``tests/e2e/data`` must be pinned here."""
     found = sorted(str(p.relative_to(TESTS / "e2e" / "data")) for p in committed("*.plan.yaml"))
-    assert found == sorted(PLAN_SHA256)
+    assert found == sorted(PLAN_SHA256 | PLAN_SHA256_V0100)
+
+
+@pytest.mark.parametrize("name", sorted(PLAN_SHA256_V0100))
+def test_a_v0100_yaml_plan_keeps_its_sha256(name: str) -> None:
+    """The digest of a plan added in v0.10.0 is pinned too."""
+    plan = load_run_plan(TESTS / "e2e" / "data" / name)
+    dump = canonical_json(plan.model_dump(mode="json"))
+    assert hashlib.sha256(dump).hexdigest()[:16] == PLAN_SHA256_V0100[name]
 
 
 @pytest.mark.parametrize("name", sorted(PLAN_SHA256))

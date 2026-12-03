@@ -7,7 +7,7 @@ Every model forbids unknown keys and is frozen. Integers that carry chemistry ar
 import math
 from collections.abc import Iterable, Mapping
 from types import MappingProxyType
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, StrictInt, model_validator
 
@@ -42,6 +42,13 @@ class CoreModel(BaseModel):
     """Base for every core contract: unknown keys rejected, instances immutable."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+def omit_unset_provisional(data: dict[str, Any]) -> dict[str, Any]:
+    """Drop ``sigma_provisional_reason`` from a dump while ``None``, so older records keep bytes."""
+    if data.get("sigma_provisional_reason") is None:
+        data.pop("sigma_provisional_reason", None)
+    return data
 
 
 def _duplicates(values: Iterable[int]) -> list[int]:

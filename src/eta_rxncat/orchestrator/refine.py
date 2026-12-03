@@ -397,6 +397,9 @@ def _summed(
         flagged_merges=list(flagged),
         options=options,
         G_pathway_hartree=g,
+        sigma_provisional_reason=next(
+            (m.sigma_provisional_reason for m in inside if m.sigma_provisional_reason), None
+        ),
         **_sampler_record(source),
     )
 
@@ -692,6 +695,7 @@ def refine_ts_ensemble(
             pre_relax_wall_time_s=None,
             identity_rule="h_relabel" if moved else "exact",
             h_relabel=moved,
+            sigma_provisional_reason=run.record.thermo.sigma_provisional_reason,
         )
         results.append((refined, run, sample.source))
     assert bonds is not None  # an ensemble that was not failed has a member to refine

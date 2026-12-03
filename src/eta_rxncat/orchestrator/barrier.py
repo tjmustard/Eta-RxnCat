@@ -15,14 +15,26 @@ energies, so both sides are the engine's energy at the stationary geometry.
 import math
 from collections import Counter
 from collections.abc import Mapping
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 from rdkit import Chem
 
 from eta_rxncat.core import ConformerEnsemble, ThermoConfig, TransitionStateRecord
-from eta_rxncat.core.models import PositiveInt
+from eta_rxncat.core.models import PositiveInt, omit_unset_provisional
 from eta_rxncat.engines import HARTREE_KCAL_MOL
-from eta_rxncat.orchestrator.reaction import _weighted, standard_state_shift_kcal_mol
+from eta_rxncat.orchestrator.reaction import (
+    _weighted,
+    sigma_reason,
+    standard_state_shift_kcal_mol,
+)
 
 
 class BarrierSpec(BaseModel):
@@ -80,6 +92,12 @@ class BarrierEnergies(BaseModel):
     dG_dagger_1atm_kcal_mol: float
     dG_dagger_1M_kcal_mol: float
     delta_n: int
+    sigma_provisional_reason: str | None = None
+    """Set when the TS's or a reactant's free energy rests on a provisional sigma (R12)."""
+
+    @model_serializer(mode="wrap")
+    def _omit_firm_sigma(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return omit_unset_provisional(handler(self))
 
 
 def activation_free_energy(
@@ -127,6 +145,8 @@ def activation_free_energy(
         dG_dagger_1M_kcal_mol=dg_1m,
         dG_dagger_1atm_kcal_mol=dg_1m - spec.delta_n * standard_state_shift_kcal_mol(config),
         delta_n=spec.delta_n,
+        sigma_provisional_reason=thermo.sigma_provisional_reason
+        or sigma_reason(ensembles[s] for s, _ in spec.reactants),
     )
 
 

@@ -222,6 +222,8 @@ class _Candidate:
     wall_time: float | None
     coords: FloatArray
     h_relabel: list[tuple[int, int]] = field(default_factory=list)
+    provisional: str | None = None
+    """Why its G rests on a provisional sigma (v0.10.0, R12)."""
 
 
 def _identity_fields(moved: list[tuple[int, int]], prefix: str = "") -> dict[str, Any]:
@@ -597,6 +599,7 @@ def run_ts_ensemble_detailed(
             validation_passed=seed_result.record.validation.passed_bool,
             wall_time=None,
             coords=seed_xyz,
+            provisional=seed_result.record.thermo.sigma_provisional_reason,
         )
     ]
     excluded: list[TSEnsembleExclusion] = []
@@ -756,6 +759,7 @@ def run_ts_ensemble_detailed(
                 wall_time=wall,
                 coords=coords,
                 h_relabel=found.moved,
+                provisional=result.record.thermo.sigma_provisional_reason,
             )
         )
     _add(metrics[PRE_RELAX_KIND], pre_relax.metrics)
@@ -809,6 +813,7 @@ def run_ts_ensemble_detailed(
             validation_passed_bool=c.validation_passed,
             weight=term / total,
             pre_relax_wall_time_s=c.wall_time,
+            sigma_provisional_reason=c.provisional,
             **_identity_fields(c.h_relabel),
         )
         for c, term in zip(summed, terms, strict=True)
@@ -831,6 +836,7 @@ def run_ts_ensemble_detailed(
         generated_before_truncation=sampling.generated_before_truncation,
         truncated_by_ff_energy=sampling.truncated_by_ff_energy,
         rmsd_heavy_atom_only=sampling.rmsd_heavy_atom_only,
+        sigma_provisional_reason=next((c.provisional for c in summed if c.provisional), None),
         **seed_identity,
     )
     return TSEnsembleRun(

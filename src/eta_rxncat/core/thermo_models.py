@@ -4,11 +4,23 @@ Data only: pydantic and the standard library, no numpy. ``eta_rxncat.thermo`` co
 numbers; these models validate their shape and internal consistency and never change them.
 """
 
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
-from pydantic import Field, FiniteFloat, model_validator
+from pydantic import (
+    Field,
+    FiniteFloat,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
-from eta_rxncat.core.models import CoreModel, PositiveFiniteFloat, PositiveInt, ThermoConfig
+from eta_rxncat.core.models import (
+    CoreModel,
+    PositiveFiniteFloat,
+    PositiveInt,
+    ThermoConfig,
+    omit_unset_provisional,
+)
 
 EntropyComponent = Literal["translational", "rotational", "vibrational", "electronic"]
 """The four entropy contributions every ``ThermoResult`` reports."""
@@ -36,7 +48,8 @@ class ThermoAnalysisOptions(CoreModel):
         sym_tol_angstrom: Distance tolerance of the rotational-symmetry search (Angstrom).
         linear_tol_angstrom: Largest distance of any atom from the molecular axis for which the
             molecule counts as linear (Angstrom).
-        max_automorphisms: Cap on graph automorphisms enumerated; reaching it is an error.
+        max_automorphisms: Cap on graph automorphisms enumerated. Past it a sigma function
+            raises, and the thermochemistry records sigma = 1 as provisional (v0.10.0, R12).
     """
 
     imag_tol_cm1: PositiveFiniteFloat = 20.0
@@ -72,6 +85,9 @@ class ThermoResult(CoreModel):
         config: The thermochemistry settings used.
         analysis: The analysis tolerances used.
         masses_source: Where the atomic masses came from.
+        sigma_provisional_reason: ``automorphism_cap`` when sigma is a provisional 1 (v0.10.0,
+            R12): every free energy built on this one carries it too. Omitted from a dump while
+            ``None``.
     """
 
     n_atoms: PositiveInt
@@ -92,6 +108,11 @@ class ThermoResult(CoreModel):
     config: ThermoConfig
     analysis: ThermoAnalysisOptions
     masses_source: str = Field(min_length=1)
+    sigma_provisional_reason: str | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_firm_sigma(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return omit_unset_provisional(handler(self))
 
     @model_validator(mode="after")
     def _check_thermo(self) -> Self:

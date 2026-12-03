@@ -77,6 +77,7 @@ def test_tier(recipes: Callable[[str], Recipe], tier: str, engine: str) -> None:
     )
     results = ft.evaluate(ft.case_for(tier), evidence)
     ft.write_assertions(out, results)
+    ft.write_tier_delta(out, tier, engine, results)
     _report(tier, engine, results)
     ft.assert_rows(results)
 
@@ -104,5 +105,6 @@ def test_t5_assemble(engine: str) -> None:
     evidence = ft.assemble(out, "t5", engine)
     results = ft.evaluate(ft.case_for("t5"), evidence)
     ft.write_assertions(out, results)
+    ft.write_tier_delta(out, "t5", engine, results)
     _report("t5", engine, results)
     ft.assert_rows(results)

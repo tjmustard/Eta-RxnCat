@@ -187,6 +187,19 @@
           "default": null,
           "title": "Sampler Used"
         },
+        "sigma_provisional_reason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sigma Provisional Reason"
+        },
         "species_id": {
           "minLength": 1,
           "title": "Species Id",
@@ -415,6 +428,19 @@
           ],
           "default": null,
           "title": "Sampler Used"
+        },
+        "sigma_provisional_reason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sigma Provisional Reason"
         },
         "species_id": {
           "minLength": 1,
@@ -1295,6 +1321,19 @@
           "title": "Rmsd To Seed Angstrom",
           "type": "number"
         },
+        "sigma_provisional_reason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sigma Provisional Reason"
+        },
         "source": {
           "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
           "title": "Source",
@@ -1431,6 +1470,19 @@
           ],
           "title": "Pathway"
         },
+        "sigma_provisional_reason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sigma Provisional Reason"
+        },
         "status": {
           "enum": [
             "computed",
@@ -1513,6 +1565,19 @@
           "minLength": 1,
           "title": "Rule Id",
           "type": "string"
+        },
+        "sigma_provisional_reason": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sigma Provisional Reason"
         },
         "signed_ddG_dagger_kcal_mol": {
           "additionalProperties": {

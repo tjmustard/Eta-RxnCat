@@ -9,11 +9,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from eta_rxncat.conformers._rmsd import (
-    atom_subset,
     check_order,
     coords,
-    graph_permutations,
     min_rmsds,
+    molecule_permutations,
 )
 from eta_rxncat.conformers.errors import ConformerInputError
 from eta_rxncat.conformers.options import ConformerOptions
@@ -40,6 +39,7 @@ def dedup(
     options: ConformerOptions,
     *,
     smiles: str,
+    bonds: Sequence[tuple[int, int]] | None = None,
 ) -> list[Kept]:
     """Merge optimized conformers within ``rmsd_dedup_angstrom`` into the lower-energy one.
 
@@ -51,16 +51,23 @@ def dedup(
         energies: Their electronic energies (Eh).
         options: ``rmsd_dedup_angstrom``, ``include_h_in_rmsd``, ``max_automorphisms``.
         smiles: The molecule (for its automorphisms).
+        bonds: The bond graph of a species identified by its graph; ``smiles`` is then not read.
 
     Raises:
-        ConformerInputError: On a length mismatch or a state not in SMILES atom order.
+        ConformerInputError: On a length mismatch or a state not in SMILES (or seed) atom order.
     """
     if len(states) != len(energies):
         raise ConformerInputError(f"{len(states)} states but {len(energies)} energies")
+    if not states:
+        return []
     for state in states:
-        check_order(state, smiles, options.max_automorphisms)
-    perms = graph_permutations(smiles, options.max_automorphisms)
-    atoms = atom_subset(smiles, options.include_h_in_rmsd, options.max_automorphisms)
+        if bonds is None:
+            check_order(state, smiles, options.max_automorphisms)
+        elif state.symbols != states[0].symbols:
+            raise ConformerInputError("states of one graph species differ in atom order")
+    perms, atoms = molecule_permutations(
+        states[0], smiles, bonds, options.include_h_in_rmsd, options.max_automorphisms
+    )
     order = sorted(range(len(states)), key=lambda i: (energies[i], i))
     reps: list[int] = []
     groups: dict[int, list[int]] = {}

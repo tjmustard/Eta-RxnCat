@@ -26,6 +26,7 @@ from eta_rxncat.conformers.generate import (
     PoolMember,
     SamplerUsed,
     generate,
+    generate_graph,
     seed_geometries_sha256,
 )
 from eta_rxncat.conformers.geometry import dihedral_deg
@@ -39,6 +40,7 @@ from eta_rxncat.conformers.openconf_sampler import (
     search_minimum,
 )
 from eta_rxncat.conformers.options import ConformerOptions
+from eta_rxncat.conformers.species_graph import graph_key, match_graph
 from eta_rxncat.conformers.ts_sampler import (
     FaceDescriptorError,
     TSSample,
@@ -80,7 +82,10 @@ __all__ = [
     "forming_bond_configuration",
     "frozen_atoms",
     "generate",
+    "generate_graph",
     "graph_achiral",
+    "graph_key",
+    "match_graph",
     "sample_ts_conformers",
     "search_from_pose",
     "search_minimum",

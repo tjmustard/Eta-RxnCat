@@ -2,14 +2,21 @@
 
 import math
 from collections import Counter
-from collections.abc import Mapping
-from typing import Self
+from collections.abc import Iterable, Mapping
+from typing import Any, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 from rdkit import Chem
 
 from eta_rxncat.core import ConformerEnsemble, ThermoConfig
-from eta_rxncat.core.models import PositiveInt
+from eta_rxncat.core.models import PositiveInt, omit_unset_provisional
 from eta_rxncat.engines import HARTREE_KCAL_MOL
 from eta_rxncat.thermo.constants import ATM_PA, J_PER_MOL_TO_HARTREE, R_GAS
 
@@ -76,6 +83,25 @@ class ReactionEnergies(BaseModel):
     dG_1atm_kcal_mol: float
     dG_1M_kcal_mol: float
     delta_n: int
+    sigma_provisional_reason: str | None = None
+    """Set when a species' free energy rests on a provisional sigma (v0.10.0, R12)."""
+
+    @model_serializer(mode="wrap")
+    def _omit_firm_sigma(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return omit_unset_provisional(handler(self))
+
+
+def sigma_reason(ensembles: Iterable[ConformerEnsemble]) -> str | None:
+    """The first provisional-sigma reason among the ensembles' records, else ``None``."""
+    return next(
+        (
+            record.thermo.sigma_provisional_reason
+            for ensemble in ensembles
+            for record in ensemble.records
+            if record.thermo.sigma_provisional_reason
+        ),
+        None,
+    )
 
 
 def standard_state_shift_kcal_mol(config: ThermoConfig) -> float:
@@ -126,4 +152,5 @@ def reaction_free_energy(
         dG_1M_kcal_mol=dg_1m,
         dG_1atm_kcal_mol=dg_1m - spec.delta_n * standard_state_shift_kcal_mol(config),
         delta_n=spec.delta_n,
+        sigma_provisional_reason=sigma_reason(ensembles[s] for s in ids),
     )

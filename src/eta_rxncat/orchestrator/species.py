@@ -42,7 +42,9 @@ from eta_rxncat.conformers import (
     drop_mirror_partners,
     energy_window,
     generate,
+    generate_graph,
 )
+from eta_rxncat.conformers.openconf_sampler import contains_metal
 from eta_rxncat.core import (
     ConformerEnsemble,
     ConformerRecord,
@@ -270,6 +272,9 @@ class SpeciesSpec:
             the SMILES graph, before dedup and the energy window; ``report`` keeps it and records
             the change (v0.9.0, R3).
         spectator_rings: Atom sets of rings that must stay intact (v0.9.0, R6).
+        bonds: Set for a species identified by its bond graph (v0.10.0, R11): the graph in the
+            seeds' atom order. ``smiles`` is then the graph key ``graph:<sha256-12>``, a seed is
+            required, sigma comes from the graph and every degeneracy is 1.
     """
 
     species_id: str
@@ -280,6 +285,7 @@ class SpeciesSpec:
     seed_geometries: tuple[MolecularState, ...] = ()
     topology_policy: Literal["gate", "report"] = "gate"
     spectator_rings: tuple[tuple[int, ...], ...] = ()
+    bonds: tuple[tuple[int, int], ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -569,17 +575,23 @@ class _Runner:
         end: MolecularState,
         check: Literal["after_optimize", "after_push"],
     ) -> str | None:
-        """Audit ``end`` against the SMILES graph (R3, H-4); return the drop code or ``None``.
+        """Audit ``end`` against the declared graph (R3, H-4); return the drop code or ``None``.
 
-        The audit is recorded either way. Under ``gate`` a changed member is excluded and its code
-        is ``topology_changed:<kind of the first change>``; under ``report`` it is kept with that
-        code on its record.
+        The graph is the SMILES's, or the species' own bond graph. The audit is recorded either
+        way. Under ``gate`` a changed member is excluded and its code is
+        ``topology_changed:<kind of the first change>``; under ``report`` it is kept with that
+        code on its record. A metal-containing graph species is always record-only (v0.10.0, M-3).
 
         Raises:
             TopologyReferenceError: The member's atom order does not tie to the SMILES graph.
         """
         if self._declared is None:
-            self._declared = declared_bonds_from_smiles(self.spec.smiles, start.symbols)
+            self._declared = (
+                declared_bonds_from_smiles(self.spec.smiles, start.symbols)
+                if self.spec.bonds is None
+                else sorted((min(b), max(b)) for b in self.spec.bonds)
+            )
+        report_only = self.spec.bonds is not None and contains_metal(start.symbols)
         result = audit_structure(
             self._declared,
             end,
@@ -588,7 +600,7 @@ class _Runner:
             start=start,
         )
         code = None if result.intact_bool else f"topology_changed:{result.changes[0].kind}"
-        excluded = code is not None and self.spec.topology_policy == "gate"
+        excluded = code is not None and self.spec.topology_policy == "gate" and not report_only
         self.audits.append(
             SpeciesAudit(
                 member_index=member_index,
@@ -651,12 +663,21 @@ class _Runner:
         """Generate the pool (always; RDKit runs before the lookup) and cache its payload."""
         spec = self.spec
         with self._timed("conformer_search"):
-            pool = generate(
-                spec.smiles,
-                charge=spec.charge,
-                spin_multiplicity=spec.spin_multiplicity,
-                options=spec.conformer_options,
-                seed_geometries=spec.seed_geometries,
+            pool = (
+                generate(
+                    spec.smiles,
+                    charge=spec.charge,
+                    spin_multiplicity=spec.spin_multiplicity,
+                    options=spec.conformer_options,
+                    seed_geometries=spec.seed_geometries,
+                )
+                if spec.bonds is None
+                else generate_graph(
+                    spec.smiles,
+                    spec.bonds,
+                    options=spec.conformer_options,
+                    seed_geometries=spec.seed_geometries,
+                )
             )
             options: dict[str, ScalarValue] = dict(spec.conformer_options.as_stage_options())
             options.update(
@@ -946,7 +967,11 @@ def _run_species(
     # dedup and window
     states = [r.final_state for _, r in optimized]
     energies = [r.final_energy_hartree for _, r in optimized]
-    kept = dedup(states, energies, spec.conformer_options, smiles=spec.smiles) if optimized else []
+    kept = (
+        dedup(states, energies, spec.conformer_options, smiles=spec.smiles, bonds=spec.bonds)
+        if optimized
+        else []
+    )
     inside, outside = energy_window(kept, energies, spec.conformer_options)
     for k in outside:
         dropped.append((optimized[k.index][0].source_id, "energy_window"))
@@ -965,7 +990,12 @@ def _run_species(
             records.append(done[0])
 
     records = _dedup_after_push(records, spec, dropped)
-    kept_records, mirrored = drop_mirror_partners(records, spec.smiles, spec.conformer_options)
+    # a graph species has g = 1 and no mirror enumeration, so both mirror images stay (R11)
+    kept_records, mirrored = (
+        drop_mirror_partners(records, spec.smiles, spec.conformer_options)
+        if spec.bonds is None
+        else (records, [])
+    )
     for index, reason in mirrored:
         dropped.append((records[index].source_ids[0], reason))
     if not kept_records:
@@ -1043,6 +1073,7 @@ def _dedup_after_push(
         [r.thermo.gibbs_free_energy_hartree for r in records],
         spec.conformer_options,
         smiles=spec.smiles,
+        bonds=spec.bonds,
     )
     survivors = sorted(k.index for k in kept)
     for k in kept:
@@ -1060,6 +1091,7 @@ def _thermo(
         hessian,
         energy,
         smiles=spec.smiles,
+        bonds=spec.bonds,
         energy_source="optimization",
         config=recipe.thermo_config,
         analysis=recipe.analysis,
@@ -1120,7 +1152,11 @@ def _frequency_and_thermo(
         state=result.final_state,
         optimization=result,
         thermo=thermo,
-        degeneracy=assign_degeneracy(result.final_state, spec.smiles, spec.conformer_options),
+        degeneracy=(
+            assign_degeneracy(result.final_state, spec.smiles, spec.conformer_options)
+            if spec.bonds is None
+            else 1
+        ),
         source_ids=source_ids,
     )
     return record, freq[2], key

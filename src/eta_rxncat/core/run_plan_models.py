@@ -31,6 +31,7 @@ from eta_rxncat.core.models import (
     ScalarValue,
     StageConfig,
     _non_finite_keys,
+    omit_unset_provisional,
 )
 from eta_rxncat.core.optimization_models import OptimizerIdentity
 from eta_rxncat.core.selectivity_models import (
@@ -121,30 +122,42 @@ class SpeciesBinding(CoreModel):
         node_id: The graph node.
         template_id: The node's template.
         component_index: Index of the component within the template.
-        smiles: SMILES of the species.
+        smiles: SMILES of the species; empty (and omitted) for a ``perceived_graph`` species.
         seed_geometries: Embedded starting geometries.
         conformer_options: Scalar conformer-search settings.
         spectator_rings: Atom sets of rings that must stay intact (v0.9.0, R6); omitted from the
             dump while empty, so a plan without any keeps its ``plan_sha256``.
+        identity: ``smiles``, or ``perceived_graph``: the species is the bond graph perceived from
+            its first seed, for a molecule with no usable SMILES such as a metal complex (v0.10.0,
+            R11). Omitted from the dump at ``smiles``.
     """
 
     node_id: str
     template_id: str
     component_index: NonNegativeInt
-    smiles: str
+    smiles: str = ""
     seed_geometries: list[MolecularState] = Field(default_factory=list)
     conformer_options: dict[str, ScalarValue] = Field(default_factory=dict)
     spectator_rings: list[list[NonNegativeInt]] = Field(default_factory=list)
+    identity: Literal["smiles", "perceived_graph"] = "smiles"
 
     @model_validator(mode="after")
     def _check_options(self) -> Self:
         _check_finite_options("conformer_options", self.conformer_options)
         _check_rings(self.spectator_rings)
+        if self.identity == "smiles" and not self.smiles:
+            raise ValueError("smiles is required with identity 'smiles'")
+        if self.identity == "perceived_graph" and self.smiles:
+            raise ValueError("smiles must be absent with identity 'perceived_graph'")
         return self
 
     @model_serializer(mode="wrap")
     def _omit_default_rings(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
+        if self.identity == "smiles":
+            data.pop("identity", None)
+        else:
+            data.pop("smiles", None)
         return _without_empty_rings(data, self.spectator_rings)
 
 
@@ -499,6 +512,8 @@ class GraphNodeResult(CoreModel):
         fallback: The ranked attempts, when the node fell back.
         g_hartree_by_level: Free energy (Eh) per level id.
         reason_code: Why, when a reason applies.
+        sigma_provisional_reason: Why a free energy of this node rests on a provisional sigma
+            (v0.10.0, R12); omitted from the dump while ``None``.
     """
 
     node_id: str
@@ -507,6 +522,11 @@ class GraphNodeResult(CoreModel):
     fallback: FallbackRecord | None
     g_hartree_by_level: dict[str, FiniteFloat]
     reason_code: _Code | None
+    sigma_provisional_reason: _Code | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_firm_sigma(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return omit_unset_provisional(handler(self))
 
 
 def _check_ordered(name: str, keys: list[Any], *, unique: bool) -> None:
@@ -771,7 +791,9 @@ class SpeciesConformerRecord(CoreModel):
         rmsd_heavy_atom_only: ``True`` for a metal-containing species: its conformers were
             deduplicated by heavy-atom RMSD over H-suppressed automorphisms (v0.10.0, T10).
 
-    The sampler fields and ``rmsd_heavy_atom_only`` are omitted from a dump while ``None``.
+    The sampler fields and ``rmsd_heavy_atom_only`` are omitted from a dump while ``None``, as is
+    ``sigma_provisional_reason`` (v0.10.0, R12): set when any member's sigma is a provisional 1,
+    so every free energy of the set carries it.
     """
 
     node_id: str
@@ -788,6 +810,7 @@ class SpeciesConformerRecord(CoreModel):
     torsion_supplement: _Code | None = None
     torsion_supplement_sha256: str | None = None
     rmsd_heavy_atom_only: bool | None = None
+    sigma_provisional_reason: _Code | None = None
 
     @property
     def sampler(self) -> Literal["etkdg", "openconf", "etkdg_fallback"]:
@@ -803,6 +826,7 @@ class SpeciesConformerRecord(CoreModel):
             "torsion_supplement",
             "torsion_supplement_sha256",
             "rmsd_heavy_atom_only",
+            "sigma_provisional_reason",
         ):
             if getattr(self, name) is None:
                 data.pop(name, None)

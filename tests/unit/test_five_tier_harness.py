@@ -296,6 +296,7 @@ class Tweaks:
     cycle_refused: str | None = None
     ring_broken_node: str | None = None
     gas_stage_keys: int = 3
+    scis_with: int = 2
 
 
 def _digest(plan: Any) -> str:
@@ -753,6 +754,10 @@ def build_evidence(
         first = tier == "t2" and label == "gas"
         record = golden_record(plan, engine, label, tw, first_run=first)
         ft.write_run(out, label, order, plan, record, 10.0 + order)
+    if tier == "t1":
+        # the supplement file the store-reading step writes, with golden counts
+        scis = {"openconf": {"diene_v1": {"s_cis": tweaks["*"].scis_with, "total": 3}}}
+        (out / ft.SCIS_FILE).write_text(json.dumps(scis), encoding="utf-8")
     return ft.assemble(out, tier, engine)
 
 
@@ -844,6 +849,7 @@ BREAKS: dict[str, Tweaks] = {
 wiring rows by a wrong cycle value, summary rows by a bad summary file, report rows by a change."""
 
 REPORT_CHANGES: dict[str, Tweaks] = {
+    "t1.scis_supplement_reported": Tweaks(scis_with=0),
     "t2.dG_r_solvated_reported": Tweaks(g_shift_kcal={"P1a_n": +3.0}),
     "t2.second_run_gas_cache_hits_reported": Tweaks(gas_stage_keys=5),
     "t4.pruning_fired_reported": Tweaks(prune_fires=False),
@@ -1255,6 +1261,13 @@ def test_tier1_runs_end_to_end_on_a_real_scheduler_record(tmp_path: Path, v090_s
         "t1.summary_written",
     ):
         assert results[row_id].status == "pass", results[row_id]
+    supplement = results["t1.scis_supplement_reported"]
+    assert supplement.status == "reported", supplement
+    counts = supplement.value["openconf"]
+    assert counts["diene_v1"]["s_cis"] >= 1 and counts["none"]["s_cis"] == 0, counts
+    (members,) = supplement.value["engine_members"]
+    assert members["total"] >= 2 and members["without_geometry"] == 0, members
+    assert 0 <= members["s_cis"] <= members["total"]
     walls = json.loads((ft.tier_dir("t1", "uma", tmp_path / "out") / "walls.json").read_text())
     assert walls["commands"][0]["wall_time_s"] > 0 and walls["stall_count"] == 0
 
@@ -1488,3 +1501,48 @@ def test_the_tier4_row_functions_are_unchanged_from_the_start_commit() -> None:
         for name in ("obs_ts_topology", "obs_t4_ts_status")
     }
     assert digests == ROW_FUNCTION_DIGESTS
+
+
+# --- v0.10.0: the tier delta (R13) ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("tier", "engine"), [("t1", "gfn2"), ("t3", "uma")])
+def test_tier_delta_sets_v090_beside_this_run(tmp_path: Path, tier: str, engine: str) -> None:
+    """Every row of both sides, the member counts, the samplers and the TS ensemble sizes."""
+    evidence = build_evidence(tmp_path, tier, engine)
+    out = ft.tier_dir(tier, engine, tmp_path)
+    results = ft.evaluate(ft.case_for(tier), evidence)
+    delta = json.loads(ft.write_tier_delta(out, tier, engine, results).read_text())
+
+    old = ft.V090_FIXTURES / f"{tier}.{engine}" / "assertions.json"
+    promoted = {r["id"]: r for r in json.loads(old.read_text())}
+    rows = {r["id"]: r for r in delta["rows"]}
+    assert set(rows) == set(promoted) | {r.id for r in results}
+    for row_id, row in promoted.items():
+        assert rows[row_id]["v0.9.0"] == {"status": row["status"], "value": row["value"]}
+    for result in results:
+        assert rows[result.id]["v0.10.0"]["status"] == result.status
+    assert delta["changed_row_ids"] == sorted(
+        r["id"] for r in delta["rows"] if r["v0.9.0"] != r["v0.10.0"]
+    )
+    assert set(delta["v0.9.0"]) == set(delta["v0.10.0"])
+    new = delta["v0.10.0"]
+    assert new["sampler_used"]
+    if tier == "t1":
+        assert set(new["species_member_counts"].values()) == {3}
+    else:
+        assert new["ts_ensemble_sizes"]
+        for key, size in new["ts_ensemble_sizes"].items():
+            assert sum(new["ts_member_counts_by_origin"][key].values()) == size
+
+
+def test_tier_delta_without_a_v090_fixture_has_null_on_that_side(tmp_path: Path) -> None:
+    """Tier 5 has no promoted v0.9.0 record."""
+    evidence = build_evidence(tmp_path, "t5", "uma")
+    out = ft.tier_dir("t5", "uma", tmp_path)
+    results = ft.evaluate(ft.case_for("t5"), evidence)
+    delta = json.loads(
+        ft.write_tier_delta(out, "t5", "uma", results, fixtures=tmp_path / "none").read_text()
+    )
+    assert delta["v0.9.0"] is None
+    assert {r["v0.9.0"] for r in delta["rows"]} == {None}

@@ -4,9 +4,10 @@ One ``TierCase`` per tier holds a table of named ``TierAssertion`` rows (target,
 engine scope, kind, source). A tier x engine run is a list of commands (plans on one store); each
 command writes ``runs/<label>/{plan.json,scheduler_run.json,command.json}``; ``assemble`` then runs
 ``eta-rxncat summary`` over those files, writes ``walls.json`` and returns the ``Evidence`` that
-``evaluate`` reads. The harness reads only records: ``scheduler_run.json`` and its plan, and the
-written ``summary.json`` (R20); it never reads a store. Slice 06 runs it on the engines; slice 05
-proves it offline (``tests/unit/test_five_tier_harness.py``).
+``evaluate`` reads. The rows read only records: ``scheduler_run.json`` and its plan, and the
+written ``summary.json`` (R20). Only the two v0.10.0 steps that need geometries read the store,
+and they write files: ``ts_review`` and ``write_t1_scis_supplement``. Slice 06 runs it on the
+engines; slice 05 proves it offline (``tests/unit/test_five_tier_harness.py``).
 
 Directory layout (``<candidates>/v0.9.0/<tier>.<engine>/``, which slice 06's generator reads)::
 
@@ -21,6 +22,9 @@ TS1b_x start is the committed pure graft relaxed on the engine at run time by
 ``t4.grafted_exo_start`` (R33), exactly as v0.8.0 ran it (``../e2e8/SOURCES.md``).
     summary/                        ``eta-rxncat summary`` over every run of the tier x engine
     walls.json                      per command and per node wall, stall count
+    t1_scis_supplement.json         Tier 1 only: openconf s-cis counts (reported, R16b)
+    tier_delta.json                 v0.9.0 beside v0.10.0 (``write_tier_delta``, R13)
+    runs/<label>/ts_review.json     per gated TS, with <ts_id>.xyz and .mode.json (R13b)
     assertions.json                 every row's outcome
 
 Row outcomes: ``pass``/``fail`` for a gated row; ``reported`` for a row that is report-only or whose
@@ -46,7 +50,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import yaml
+from derived import dihedral_deg
 from e2e_env import REPO, engine_for, recipe_for
 from fixtures import DATA, t2, t3
 from fixtures import t4 as t4_fixture
@@ -63,6 +69,7 @@ from plans import (
 )
 from t4 import grafted_exo_start
 
+from eta_rxncat.conformers import ConformerOptions, generate
 from eta_rxncat.core import (
     LevelOfTheory,
     MolecularState,
@@ -73,12 +80,17 @@ from eta_rxncat.core import (
     SchedulerRun,
     Solvation,
     StageConfig,
+    ThermoAnalysisOptions,
     TSBinding,
     TSEnsembleOptions,
     TSTemplateBinding,
 )
 from eta_rxncat.orchestrator.run_plan import load_run_plan
 from eta_rxncat.orchestrator.scheduler import canonical_json, run_plan
+from eta_rxncat.review import export_scheduler_run
+from eta_rxncat.review.export import _Rows
+from eta_rxncat.store import ArtifactStore
+from eta_rxncat.thermo.modes import normal_modes
 
 E2E9 = DATA / "e2e9"
 ENGINES = ("gfn2", "uma")
@@ -469,6 +481,16 @@ def _t1_rows() -> tuple[TierAssertion, ...]:
             True,
             "bool",
             "R19 T1; topology audit of every kept member",
+        ),
+        _row(
+            "t1",
+            "scis_supplement_reported",
+            "t1.scis_supplement",
+            "report",
+            None,
+            "count",
+            "mission R16b (t1_scis_supplement): openconf s-cis / total with diene_v1 and none, "
+            "seed 42, and the s-cis count among engine-optimised members; never gated",
         ),
         _summary_row("t1"),
     )
@@ -1140,6 +1162,14 @@ def obs_kept_members_intact(ev: Evidence) -> bool:
     return True
 
 
+def obs_t1_scis_supplement(ev: Evidence) -> dict[str, Any]:
+    """The written ``t1_scis_supplement.json`` (``write_t1_scis_supplement``)."""
+    path = None if ev.summary_dir is None else ev.summary_dir.parent / SCIS_FILE
+    if path is None or not path.is_file():
+        raise NotComputable("no_scis_supplement")
+    return dict(json.loads(path.read_text(encoding="utf-8")))
+
+
 def _t2_runs(ev: Evidence) -> tuple[TierRun, TierRun]:
     return ev.run("gas"), ev.run("main")
 
@@ -1418,6 +1448,7 @@ OBSERVERS: dict[str, Callable[[Evidence], Any]] = {
     "t1.weights_sum_deviation": obs_weights_deviation,
     "t1.gba_minus_glow_hartree": obs_gba_minus_glow,
     "t1.kept_members_intact": obs_kept_members_intact,
+    "t1.scis_supplement": obs_t1_scis_supplement,
     "t2.dG_r_gas_kcal_mol": obs_dg_r_gas,
     "t2.dG_r_solvated_kcal_mol": obs_dg_r_solvated,
     "t2.second_run_gas_cached": obs_second_run_gas_cached,
@@ -1585,6 +1616,352 @@ def assert_rows(results: Sequence[RowResult]) -> None:
     )
 
 
+# --- v0.10.0 steps: Tier 1 diene supplement, tier delta, TS review -------------------------------
+
+SCIS_FILE = "t1_scis_supplement.json"
+SCIS_SEED = 42
+"""PM10's ``random_seed`` (``ConformerOptions.seed``)."""
+DIENE = (0, 1, 2, 3)
+"""The diene's backbone atoms of Tier 1's species (``C=C(/C=C/OC)OC``)."""
+
+
+def is_s_cis(state: MolecularState) -> bool:
+    """``derived.diene_class``'s s-cis side: ``|phi(0-1-2-3)| <= 90`` degrees."""
+    return bool(abs(dihedral_deg(state, *DIENE)) <= 90.0)
+
+
+def openconf_scis_counts(smiles: str) -> dict[str, dict[str, int]]:
+    """The openconf s-cis / total for ``smiles`` with and without ``diene_v1`` (CPU, no engine).
+
+    Default preset and window, ``random_seed`` 42 (mission R16b).
+    """
+    counts = {}
+    for supplement in ("diene_v1", "none"):
+        options = ConformerOptions.model_validate(
+            {"openconf_torsion_supplement": supplement, "seed": SCIS_SEED}
+        )
+        pool = generate(smiles, charge=0, spin_multiplicity=1, options=options)
+        states = [member.state for member in pool.members]
+        counts[supplement] = {
+            "s_cis": sum(is_s_cis(state) for state in states),
+            "total": len(states),
+        }
+    return counts
+
+
+def write_t1_scis_supplement(out: Path, runs: Sequence[TierRun], store: Path) -> Path:
+    """Write ``<out>/t1_scis_supplement.json``; reported only, never gated (R16b).
+
+    ``engine_members`` counts, per species record of each run, the kept engine-optimised members on
+    the s-cis side, read at the geometry of each member's stored frequency row.
+    """
+    smiles = runs[0].plan.species[0].smiles
+    engine_members = []
+    with ArtifactStore(store) as opened:
+        rows = _Rows(opened)
+        for run in runs:
+            for record in run.record.species_conformers:
+                states = []
+                for member in record.members:
+                    key = member.frequency_key
+                    payload = rows.get("frequency", key) if key else None
+                    if payload is not None and "geometry" in payload:
+                        states.append(_stored_state(payload["geometry"]))
+                engine_members.append(
+                    {
+                        "label": run.label,
+                        "node_id": record.node_id,
+                        "level_id": record.level_id,
+                        "s_cis": sum(is_s_cis(state) for state in states),
+                        "total": len(record.members),
+                        "without_geometry": len(record.members) - len(states),
+                    }
+                )
+    payload = {
+        "smiles": smiles,
+        "random_seed": SCIS_SEED,
+        "openconf": openconf_scis_counts(smiles),
+        "engine_members": engine_members,
+    }
+    path = out / SCIS_FILE
+    path.write_text(json.dumps(payload, sort_keys=True, indent=1) + "\n", encoding="utf-8")
+    return path
+
+
+def _stored_state(geometry: Mapping[str, Any]) -> MolecularState:
+    return MolecularState(
+        symbols=list(geometry["symbols"]),
+        coordinates=[[float(x) for x in row] for row in geometry["coordinates"]],
+        charge=int(geometry.get("charge", 0)),
+        spin_multiplicity=int(geometry.get("spin_multiplicity", 1)),
+    )
+
+
+V090_FIXTURES = REPO / "tests" / "fixtures" / "v0.9.0"
+"""The promoted v0.9.0 acceptance records the delta reads; candidates are never read."""
+
+
+def _member_summary(runs: Sequence[TierRun]) -> dict[str, Any]:
+    """Member counts (TS ones by origin), samplers per node and TS ensemble sizes per template."""
+    species: dict[str, int] = {}
+    origins: dict[str, dict[str, int]] = {}
+    sizes: dict[str, int] = {}
+    samplers: dict[str, list[str]] = {}
+    for run in runs:
+        for record in run.record.species_conformers:
+            key = f"{run.label}/{record.node_id}.{record.component_index}/{record.level_id}"
+            species[key] = len(record.members)
+            samplers.setdefault(record.node_id, []).append(record.sampler)
+        for unit in run.record.ts_units:
+            if unit.ensemble is None:
+                continue
+            key = f"{run.label}/{unit.node_id}/{unit.template_id}/{unit.level_id}"
+            sizes[key] = len(unit.ensemble.members)
+            found = origins.setdefault(key, {})
+            for member in unit.ensemble.members:
+                origin = member.source.split(":")[0]
+                found[origin] = found.get(origin, 0) + 1
+            samplers.setdefault(unit.node_id, []).append(unit.ensemble.sampler)
+    return {
+        "species_member_counts": species,
+        "ts_member_counts_by_origin": origins,
+        "ts_ensemble_sizes": sizes,
+        "sampler_used": {node: sorted(set(used)) for node, used in samplers.items()},
+    }
+
+
+def _assertion_rows(path: Path) -> dict[str, dict[str, Any]]:
+    file = path / "assertions.json"
+    if not file.is_file():
+        return {}
+    return {row["id"]: row for row in json.loads(file.read_text(encoding="utf-8"))}
+
+
+def write_tier_delta(
+    out: Path,
+    tier: str,
+    engine: str,
+    results: Sequence["RowResult"],
+    *,
+    fixtures: Path = V090_FIXTURES,
+) -> Path:
+    """Write ``<out>/tier_delta.json``: v0.9.0 beside v0.10.0, per row and per ensemble (R13).
+
+    A tier x engine without a promoted v0.9.0 fixture has ``null`` on that side.
+    """
+    old = fixtures / f"{tier}.{engine}"
+    before = _assertion_rows(old)
+    after = {r.id: r.as_json() for r in results}
+
+    def side(rows: Mapping[str, Mapping[str, Any]], row_id: str) -> dict[str, Any] | None:
+        row = rows.get(row_id)
+        return None if row is None else {"status": row["status"], "value": row["value"]}
+
+    rows = [
+        {"id": row_id, "v0.9.0": side(before, row_id), "v0.10.0": side(after, row_id)}
+        for row_id in sorted(set(before) | set(after))
+    ]
+    payload = {
+        "tier": tier,
+        "engine": engine,
+        "rows": rows,
+        "changed_row_ids": [r["id"] for r in rows if r["v0.9.0"] != r["v0.10.0"]],
+        "v0.9.0": _member_summary(read_runs(old)) if (old / "runs").is_dir() else None,
+        "v0.10.0": _member_summary(read_runs(out)),
+    }
+    path = out / "tier_delta.json"
+    path.write_text(json.dumps(payload, sort_keys=True, indent=1) + "\n", encoding="utf-8")
+    return path
+
+
+TS_REVIEW_STEP_ANGSTROM = 0.05
+TS_REVIEW_PAIR_CUTOFF_ANGSTROM = 3.0
+TS_REVIEW_OTHER_PAIRS = 3
+
+
+def _pairs(
+    state: MolecularState,
+    plus: np.ndarray,
+    minus: np.ndarray,
+    forming: Sequence[tuple[int, int]],
+) -> list[dict[str, Any]]:
+    """The forming pairs, then the other close pairs that change most along the mode.
+
+    No TS template declares a breaking bond, so there is no row of that role.
+    """
+    xyz = np.asarray(state.coordinates, dtype=np.float64)
+
+    def row(i: int, j: int, role: str) -> dict[str, Any]:
+        return {
+            "i": i,
+            "j": j,
+            "elements": [state.symbols[i], state.symbols[j]],
+            "role": role,
+            "d_ts_angstrom": float(np.linalg.norm(xyz[i] - xyz[j])),
+            "d_plus_angstrom": float(np.linalg.norm(plus[i] - plus[j])),
+            "d_minus_angstrom": float(np.linalg.norm(minus[i] - minus[j])),
+        }
+
+    named = {tuple(sorted(pair)) for pair in forming}
+    others = [
+        row(i, j, "other")
+        for i in range(len(xyz))
+        for j in range(i + 1, len(xyz))
+        if (i, j) not in named and np.linalg.norm(xyz[i] - xyz[j]) <= TS_REVIEW_PAIR_CUTOFF_ANGSTROM
+    ]
+    others.sort(key=lambda r: (-abs(r["d_plus_angstrom"] - r["d_minus_angstrom"]), r["i"], r["j"]))
+    return [row(i, j, "forming") for i, j in sorted(named)] + others[:TS_REVIEW_OTHER_PAIRS]
+
+
+def labelled_mode(
+    payload: Mapping[str, Any], moved: Sequence[tuple[int, int]] = ()
+) -> tuple[MolecularState, list[float], list[int], np.ndarray]:
+    """A stored frequency row's geometry and lowest imaginary mode, in the template's labels.
+
+    An ``h_relabel`` member's ``(label, found index)`` pairs are applied: label takes the stored
+    atom ``found``. The mode is scaled so its largest atomic displacement is 1, with its largest
+    component positive (the eigenvector's sign is arbitrary).
+
+    Returns:
+        The geometry, every frequency (cm^-1), the imaginary indices (below the default
+        tolerance) and the (N, 3) mode of the most negative one; zeros when there is none.
+    """
+    stored = _stored_state(payload["geometry"])
+    analysis = ThermoAnalysisOptions()
+    modes = normal_modes(
+        stored.symbols,
+        stored.coordinates,
+        payload["hessian_hartree_per_bohr2"],
+        analysis=analysis,
+    )
+    frequencies = [float(f) for f in modes.frequencies_cm1]
+    imaginary = [k for k, f in enumerate(frequencies) if f < -analysis.imag_tol_cm1]
+    order = list(range(len(stored.symbols)))
+    for label, found in moved:
+        order[label] = found
+    xyz = np.asarray(stored.coordinates, dtype=np.float64)[order]
+    state = stored.model_copy(update={"coordinates": xyz.tolist()})
+    if not imaginary:
+        return state, frequencies, imaginary, np.zeros_like(xyz)
+    lowest = min(imaginary, key=lambda k: frequencies[k])
+    vector = np.asarray(modes.modes_cartesian[:, lowest], dtype=np.float64).reshape(-1, 3)
+    vector = vector * np.sign(vector.flat[np.argmax(np.abs(vector))])
+    vector = vector[order] / np.linalg.norm(vector, axis=1).max()
+    return state, frequencies, imaginary, vector
+
+
+def _review_mode(
+    out: Path,
+    stem: str,
+    payload: Mapping[str, Any],
+    moved: Sequence[tuple[int, int]],
+    forming: Sequence[tuple[int, int]],
+) -> dict[str, Any]:
+    """The mode columns of one row, and its two files."""
+    state, frequencies, imaginary, vector = labelled_mode(payload, moved)
+    if not imaginary:
+        return {"status": "no_imaginary_mode", "n_imaginary": 0}
+    lowest = min(imaginary, key=lambda k: frequencies[k])
+    xyz = np.asarray(state.coordinates, dtype=np.float64)
+    step = TS_REVIEW_STEP_ANGSTROM * vector
+    xyz_name, mode_name = f"{stem}.xyz", f"{stem}.mode.json"
+    lines = [str(len(state.symbols)), stem]
+    lines += [
+        f"{symbol} {x:.6f} {y:.6f} {z:.6f}"
+        for symbol, (x, y, z) in zip(state.symbols, state.coordinates, strict=True)
+    ]
+    (out / xyz_name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    mode = {
+        "symbols": list(state.symbols),
+        "coordinates_angstrom": state.coordinates,
+        "frequencies_cm1": frequencies,
+        "imaginary_frequency_cm1": frequencies[lowest],
+        "imaginary_mode_max_atom_normalised": vector.tolist(),
+    }
+    (out / mode_name).write_text(json.dumps(mode, sort_keys=True) + "\n", encoding="utf-8")
+    return {
+        "status": "ok",
+        "imaginary_frequency_cm1": frequencies[lowest],
+        "n_imaginary": len(imaginary),
+        "pairs": _pairs(state, xyz + step, xyz - step, forming),
+        "xyz": xyz_name,
+        "mode_file": mode_name,
+    }
+
+
+def ts_review(out: Path, plan: RunPlan, record: SchedulerRun, store: Path) -> list[dict[str, Any]]:
+    """Write ``<out>/ts_review.json`` and each gated TS's xyz and mode files (R13b, CPU only).
+
+    A gated TS is a member of a TS ensemble: it passed the TS gates. Its Hessian is the stored
+    frequency row its record's ``frequency_key`` names; a member without one is listed as
+    ``mode_unavailable``, never skipped. ``bundle_id`` is the review bundle's candidate entry.
+    ``tj_verdict`` and ``tj_note`` are left empty for TJ (Q-C8).
+    """
+    forming = {
+        (ts.node_id, template.template_id): template.forming_bonds
+        for ts in plan.ts
+        for template in ts.templates
+    }
+    entries: list[dict[str, Any]] = []
+    out.mkdir(parents=True, exist_ok=True)
+    with ArtifactStore(store) as opened:
+        rows = _Rows(opened)
+        bundle, bundle_error = None, None
+        if record.ts_units:
+            try:
+                bundle = export_scheduler_run(record, plan, opened)
+            except ValueError as exc:  # the bundle is refused: the rows still list the TSs
+                bundle_error = type(exc).__name__
+        for unit in record.ts_units:
+            if unit.ensemble is None:
+                continue
+            samples = {sample.index: sample for sample in unit.samples}
+            for member in unit.ensemble.members:
+                sample = samples.get(member.index)
+                key = None if sample is None else sample.frequency_key
+                bundle_id = next(
+                    (
+                        c.candidate_entry_id
+                        for c in (bundle.candidates if bundle else [])
+                        for m in c.members
+                        if key and m.frequency_id and f":{key}:" in m.frequency_id
+                    ),
+                    None,
+                )
+                ts_id = f"{unit.node_id}.{unit.template_id}.{unit.level_id}.m{member.index}"
+                entry: dict[str, Any] = {
+                    "ts_id": ts_id,
+                    "bundle_id": bundle_id,
+                    **({} if bundle_error is None else {"bundle_error": bundle_error}),
+                    "node_id": unit.node_id,
+                    "template_id": unit.template_id,
+                    "level_id": unit.level_id,
+                    "member_index": member.index,
+                    "identity_rule": member.identity_rule,
+                    "h_relabel": [list(pair) for pair in member.h_relabel],
+                    "tj_verdict": "",
+                    "tj_note": "",
+                }
+                payload = rows.get("frequency", key) if key else None
+                if payload is None or "hessian_hartree_per_bohr2" not in payload:
+                    entry["status"] = "mode_unavailable"
+                else:
+                    entry.update(
+                        _review_mode(
+                            out,
+                            ts_id,
+                            payload,
+                            member.h_relabel,
+                            forming.get((unit.node_id, unit.template_id), []),
+                        )
+                    )
+                entries.append(entry)
+    (out / "ts_review.json").write_text(
+        json.dumps(entries, sort_keys=True, indent=1) + "\n", encoding="utf-8"
+    )
+    return entries
+
+
 # --- Running (slice 06) ---------------------------------------------------------------------------
 
 
@@ -1716,7 +2093,8 @@ def run_tier(
 ) -> Evidence:
     """Run a tier x engine (or one Tier 5 TS node), write its files and return the evidence.
 
-    The commands of one tier share one store (T2's second command needs the first's rows). The
+    The commands of one tier share one store (T2's second command needs the first's rows). Each
+    command with TS units gets its ``ts_review`` files, and Tier 1 its supplement file. The
     caller checks the host first (SR-2); this function runs no engine unless called.
     ``commands`` replaces the committed plans (the offline fake-engine proof passes its own, and
     then nothing is relaxed). Tier 4 runs the unmapped command, then relaxes the exo graft on the
@@ -1736,7 +2114,11 @@ def run_tier(
         started = time.monotonic()
         with scratch_cwd(f"{tier}.{engine}.{label}"):
             record = run_plan(plan, store, _engine_factory=engine_factory)
-        write_run(out, label, order, plan, record, time.monotonic() - started)
+        run_dir = write_run(out, label, order, plan, record, time.monotonic() - started)
+        if record.ts_units:
+            ts_review(run_dir, plan, record, store)
+    if tier == "t1":
+        write_t1_scis_supplement(out, read_runs(out), store)
     return assemble(out, tier, engine)
 
 
