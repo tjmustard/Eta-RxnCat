@@ -271,7 +271,9 @@ literature:
     sha256_a: 70cd5bb9d56c08cf325105d8c4a8e27e8976f9e627e96b5db555d5778d8bc248
     sha256_b: 70cd5bb9d56c08cf325105d8c4a8e27e8976f9e627e96b5db555d5778d8bc248
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 - id: L2
   quantity: ddG_dagger
   value: '1.21'
@@ -292,7 +294,9 @@ literature:
     sha256_a: 70cd5bb9d56c08cf325105d8c4a8e27e8976f9e627e96b5db555d5778d8bc248
     sha256_b: 70cd5bb9d56c08cf325105d8c4a8e27e8976f9e627e96b5db555d5778d8bc248
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 - id: L3
   quantity: dG_dagger
   value: '21.9'
@@ -311,6 +315,7 @@ literature:
   recomputed_value: '22.011'
   confirmation:
     status: confirmed
+    confirmed_on: 2026-12-03
     confirmation_ref: Q-S1
   transcription:
     method: text
@@ -347,7 +352,9 @@ literature:
         - TS-1-major.e_opt
         - TS-1-major.g_opt
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 - id: L4
   quantity: dG_r
   value: '-11.0'
@@ -367,7 +374,9 @@ literature:
     sha256_a: fbbeb1b6463927b2e1a46811f8edc31121b678342bf89fc548c713760b8423d6
     sha256_b: fbbeb1b6463927b2e1a46811f8edc31121b678342bf89fc548c713760b8423d6
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 - id: L4p
   quantity: dG_r
   value: '-11.029'
@@ -399,7 +408,9 @@ literature:
         - B-1.e_opt
         - B-1.g_opt
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 - id: L5
   quantity: ddG_dagger
   value: '-0.198'
@@ -423,7 +434,9 @@ literature:
       - TS-1-major.g_opt
       - TS-1-minor.g_opt
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 - id: L6
   quantity: dG_dagger
   value: '21.318'
@@ -447,7 +460,9 @@ literature:
       - A-1.g_opt
       - TS-1-major.g_opt
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 - id: L7
   quantity: dG_r
   value: '-11.660'
@@ -471,7 +486,9 @@ literature:
       - A-1.g_opt
       - B-1.g_opt
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 - id: L8
   quantity: er
   value: '97:3'
@@ -491,7 +508,9 @@ literature:
     sha256_a: 9b824ae8eaf02acb2c27d9753bba9c7a3539f78f04d7b96078919e199d01a4d5
     sha256_b: 9b824ae8eaf02acb2c27d9753bba9c7a3539f78f04d7b96078919e199d01a4d5
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 - id: L9
   quantity: dE_dagger
   value: '18.538'
@@ -515,7 +534,9 @@ literature:
       - A-1.e_opt
       - TS-1-major.e_opt
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 - id: L10
   quantity: ddE_dagger
   value: '-0.516'
@@ -539,7 +560,9 @@ literature:
       - TS-1-major.e_opt
       - TS-1-minor.e_opt
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 - id: C1
   quantity: ddG_dagger
   value: '1.2592'
@@ -573,7 +596,9 @@ literature:
   check_only_bool: true
   checks_id: L1
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 - id: C1b
   quantity: ddG_dagger
   value: '1.2129'
@@ -607,7 +632,9 @@ literature:
   check_only_bool: true
   checks_id: L2
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 - id: C2
   quantity: dG_dagger
   value: '22.011'
@@ -641,7 +668,9 @@ literature:
   check_only_bool: true
   checks_id: L3
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 - id: C3
   quantity: dG_r
   value: '-11.029'
@@ -675,7 +704,9 @@ literature:
   check_only_bool: true
   checks_id: L4
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: 2026-12-03
+    confirmation_ref: E1
 comparisons:
 - id: K1
   literature_id: L3p
