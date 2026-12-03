@@ -1,0 +1,759 @@
+---
+id: OPR.0.10.0
+mission: release-0.10.0
+stage: wip
+verified: "2026-12-03 against scaffold (hyper_scope mission create)"
+created: "2026-12-03"
+intent: "eta v0.10.0: openconf (MIT, pinned 0.0.21, Python 3.12+) becomes the default conformer search for minima (openconf only, recorded ETKDG fallback for organic inputs) and TS ensembles (frozen-pose samples only); frozen atoms become a project concept; metal species become plannable through graph-identity species with per-ligand bond orders; every record states its sampler; Tiers 1-5 rerun with a reported proline_N check, openconf's Cu TS re-located and relaxed into a Cu minimum, a tutorial and Phase 3 deltas for TJ."
+depends_on: []
+hacf_schema: 1
+hacf_type: SuperPRD
+hacf_status: compiled
+node_id: null
+lore_refs: [ADR-0001, ADR-0010, ADR-0013, ADR-0014, ADR-0016, ADR-0019, ADR-0025, ADR-0026, ADR-0027, ADR-0035, ADR-0036, ADR-0041, ADR-0042, ADR-0043, ADR-0044, ADR-0047, ADR-0049, ADR-0050]
+hacf_source: {draft: spec/active/Draft_PRD.md}
+---
+
+# SuperPRD: eta v0.10.0 — openconf as the Default Conformer Search, Frozen Atoms, Metal Species
+
+## Intent
+
+eta v0.10.0: openconf (MIT, pinned 0.0.21, Python 3.12+) becomes eta's default conformer search, for
+minima (openconf only, with a recorded automatic ETKDG fallback for organic species when openconf
+fails) and for TS ensembles (openconf's frozen-pose search only). Frozen
+atoms become a project concept (TS active atoms plus atoms that control selectivity or product
+outcome). Metal species become plannable through graph-identity species (GW-1), fed to openconf with
+per-ligand bond orders. Every record states which sampler ran. Tiers 1–5 rerun on the new default,
+with a reported proline_N check, openconf's own Cu TS re-located on eta's engines and relaxed downhill
+into a computed Cu minimum, a tutorial, and Phase 3 deltas for TJ on a page.
+
+**Base.** origin/main `2f7b09c` (the v0.9.0 release), branch `feature/eta-rxncat-v0.10.0`. Every
+code fact below was re-read at `2f7b09c` by resolve (2026-12-03); a slice that finds a cited line
+moved re-derives it from the file and says so in its proof. Version 0.9.0 → 0.10.0. v0.10.1 stays
+paused (built, unpushed) and is rebased onto this release after its verdict (§5 Conflicts).
+
+**Inputs (sha256 checked by resolve before compile, all match):**
+- Draft_PRD rev 1 `e8a50a6e…42e4` (architect). Rev 0 `fed866d1…a4ea` is superseded and not used.
+- RedTeam_Report rev 0 `a8c10459…4992` (0C/6H/8M/7L + M-9) and rev 1 delta `0fb950ea…a6` (1C/4H/9M/4L).
+  The rev 1 verdict table (its §1) says which rev 0 items stay open; both are mediated below.
+- CONFLICTS_rev1 `5f44a683…4445`; licence-verification (architect, openconf 0.0.21).
+The Draft and both reports are archived by this compile; their scrubbed design export is slice 07's.
+
+**Lore.** `hyper_lore.py list --json` (2026-12-03): 77 nodes (49 CANON, 22 PROPOSED, 5 SUPERSEDED,
+1 RETIRED). CANON binds; PROPOSED is context. `lore_refs` lists the CANON nodes this mission leans on.
+This mission **proposes** changes to three CANON nodes and never edits them: ADR-0025 (superseded in
+its two-pass-on-the-default-path sentence, TJ Q-N2 B), ADR-0043 (amended: openconf is the TS
+default), ADR-0041 (its "omit at default" exception widened to the sampler keys). ADR-0032's "core"
+becomes the frozen atoms (amended). ADR-0050 is **not** amended: openconf faults never join its
+allow-list (T7). Seats propose; TJ approves with `/hyper-lore-approve`.
+
+### TJ decisions (verbatim; binding)
+
+| Id | Source | Text (verbatim) | Effect |
+|---|---|---|---|
+| Ask | `<queue-item>` | "I want to try out this confirmational search, and I want to make sure that it gets into ETA's v0.10.0. … Check its licensing and everything to ensure that it can be used seems to cover both organic and transition metal complexes" | The release |
+| Placement | `<queue-item>` | "I'd actually like to delay v0.10.1 and add this to v0.10.0 as its own release. Pause v0.10.1 …" | Own release, v0.10.1 paused |
+| Q-O1 | `<queue-item>` | "A: Core dep, py≥3.12 (Rec)" | R1 |
+| Q-O2 | `<queue-item>` | "B: Default now" | openconf default; Tier 1–5 reruns; every changed fixture a Phase 3 delta on a page |
+| Q-O3 | `<queue-item>` | "B: Pull metal work in" | GW-1 + both large-complex carries move here; GW-2 stays v0.10.4 (TJ Q-U1 A, 12-01) |
+| Q-O4 | `<queue-item>` | "B: openconf's Cu TS" | R14: a reproducibility example, not a literature comparison |
+| Q-O5 | `<queue-item>` | "A: Core + face closure", and: "Just because an atom is not part of the transition state bond forming or breaking process. If it controls the facial selectivity, it should be part of the frozen atoms in a transition state search, confirmational search, etc. So we need to define the meaning of frozen atoms to not only include the transition state active atoms, but also atoms that control selectivity or any kind of product outcome" | R2–R3; lore proposal quoting TJ |
+| Q-O6 | `<queue-item>` | "C: Drop if openconf works" | R17 decides pinned-bounds |
+| Q-N2 | `<queue-item>` | "B: openconf only" — "Please record that as a Known issue and in the CHANGELOG's Breaking section." | R5: openconf-only minima default; s-cis loss is Breaking (narrowed by Q-T1b A to dienes the supplement does not cover); ADR-0025 supersede **proposed** |
+| Q-R1 | `<queue-item>` | "B: Relax the Cu TS" — relax the re-located Cu TS downhill on UMA into a computed minimum; provenance "derived from openconf's Rowan example, with no paper behind it" | R14b: deterministic recipe (T9); a Phase 3 item |
+| Q-R2 | `<queue-item>` | "Fallback tip ETKDG for organic molecules now and in the future fall back to crest for all molecules" | R10b: automatic, recorded ETKDG fallback for organic inputs when openconf fails; metal inputs fail clearly; CREST on the README roadmap as its own later release (external subprocess, LGPL) |
+| Standing | standing | Core licence MIT/BSD; PRDs read-only; Phase 3 on a page (the advisor builds it); cite every paper with verified DOIs (ΔG → Grimme 2012); no PDFs; clean room; scrub gate; host-queue heavy rule | SR-1…SR-7 |
+
+### TJ's answers to the red team's rev 1 questions (verbatim where quoted; binding)
+
+| Id | Question | TJ's answer | Effect |
+|---|---|---|---|
+| Q-T1 | Tier 1 under openconf-only minima: its "both diene classes" gate fails (red team H-A) | **B:** Tier 1 runs openconf only and its s-cis assertion is dropped for now; the gap is a Known issue. TJ: "Drop the s-cis check for now, but understand that this is likely just a very high energy comforter, and you may potentially find it if you increase the energy window of openconf" | Tier 1 runs openconf only (kept). The dropped check is **superseded by Q-T1b A** below. Resolve's measurement **PM10** (below) tested TJ's window hypothesis |
+| Q-T1b | After PM10: restore s-cis through a keyed diene torsion supplement? | **A:** "A: Restore via supplement (Rec)" | R5a (T14): `openconf_torsion_supplement: diene_v1` by default, through openconf's public `torsion_library=`; recorded in every result; Tier 1's full class gate (s-cis **and** s-trans) **restored** on the openconf default; the s-cis Known issue narrows to dienes the supplement does not cover; an upstream openconf issue is a polish item for TJ, not now |
+| Q-T2 | openconf TS samples are 1–2 per Tier TS template (red team H-B) | **B:** openconf samples only; no `n_perturb` beside them. Ensembles shrink to 1–5 per template; every TS ensemble and Boltzmann-weighted selectivity change goes to TJ on the page | R7, T5 |
+| Q-T3 | Descope order before the 12-06T02:00Z reset | **B:** no descoping; v0.10.0 ships complete, even after the reset. Keep the 60% weekly ceiling and the host FIFO rules; if the meter forces a pause, pause at a slice boundary and report | No descope order; SR-2 pause rule |
+
+**PM10 (resolve, 2026-12-03; Q-T1 B's measurement).** CPU only, scratch venv (openconf 0.0.21,
+rdkit 2026.9.2, numpy 2.5.5), `random_seed` 42, one thread, Tier 1's SMILES `C=C(/C=C/OC)OC`, s-cis =
+|φ(0-1-2-3)| < 90°.
+- **0 s-cis** in all 35 preset × `energy_window_kcal` pairs (7 presets × 12, 20, 30, 50, 100). The red
+  team's own settings (`ensemble`/`rapid`/`spectroscopic` × 10/100) reproduce its 0. With `max_out`
+  2000, `pool_max` 2500 and dedup 0.05 Å it is still 0 (up to 239 members, every |φ| ≥ 157°).
+- **Not energy:** after MMFF, the gauche s-cis minimum (φ ≈ ±41°) lies 1.31 kcal/mol above s-trans
+  (ADR-0025's torsion-free ETKDG pass, 40 embeds: 27 s-cis, 13 s-trans).
+- **Cause:** openconf's torsion rule `crystalff_205` (`[CX3H2:1]=[CX3:2]!@;-[CX3:3]=[C:4]`) gives that
+  rotor one angle, 180° (± 10° jitter), and openconf's ETKDG seeding uses experimental torsion
+  preferences (0/40 s-cis, ADR-0025).
+- **What recovers it:** that one rule widened to {180°, +40°, −40°} through openconf's public
+  `torsion_library=` argument gives 4/5 s-cis (`rapid`) and 8/10 (`ensemble`, `spectroscopic`) at
+  windows 12 and 100. No window setting alone does.
+- TJ chose this (Q-T1b A): it is R5a, built in slice 02. Scripts and output stay in resolve's scratch.
+
+### Lead rulings (binding; the lead's brief)
+
+| Id | Ruling |
+|---|---|
+| C-1 | Metal inputs to openconf use per-ligand bond orders perceived with the metal removed, in R7 (TS) and R11 (species), with a ring-planarity test. Covers the Cu TS, the Q-R1 minimum and GW-1. |
+| H-C | An explicit `sampler_used` in records; Q-R2 needs it; re-loaded v0.9.0 records must not claim openconf. |
+| H-D | The proline_N test counts DISTINCT, UNMERGED openconf-sourced members only. |
+| M-e | "No `--gpu`" means the scheduler's `--gpu` flag is not passed. UMA still runs on the GPU (`device: cuda`, as the Tier plans say) and the in-slot host check does the GPU check. No CPU-UMA plan. |
+| M-f | The heavy slice splits: 05 (the lead's "05a": Tier 5 incl. proline_N, the Cu TS and the Cu minimum) and 06 ("05b": Tiers 1–4 reruns). |
+| M-h | Correct US-6's claim, or rerun what frozen atoms touch; state which (resolved in T8). |
+
+## 1. Introduction & Goals
+
+**Problem.**
+- eta samples conformers only by ETKDG distance geometry, which rebuilds the molecule from bond
+  orders: proline_N's anchor embeds 0/10, so Tier 5's proline O/N pair is never gated; a metal minimum
+  cannot even be bound (`DetermineBonds` has no d-block valences).
+- Frozen atoms are implicit: a template's `constrained_core` is frozen in pre-relaxation and anchors
+  the sampler, but nothing says which atoms *must* be frozen. Selectivity-controlling atoms are frozen
+  only by an author's choice.
+- No record says which sampler produced an ensemble.
+
+**Solution.**
+1. openconf 0.0.21 is a core dependency behind a pure adapter (slice 01): deterministic, RNG-isolated,
+   version-guarded, with a metal-molecule builder that perceives per-ligand bond orders (C-1).
+2. Minima default to openconf only; ETKDG is a keyed option and the recorded automatic fallback for
+   organic species (slice 02).
+3. Frozen atoms (TJ's definition) are computed, declared through `selectivity_atoms`, recorded, and
+   used wherever eta freezes atoms around a TS; TS ensembles default to openconf's frozen-pose search
+   only (Q-T2 B); automorphism caps become recorded outcomes (slice 03).
+4. Graph-identity species (GW-1) make metal minima plannable; the Cu TS gets TS-only plans and a
+   downhill-relaxation recipe; the five-tier harness gains a delta step (slice 04).
+5. Two heavy slices rerun everything (05: Tier 5 + Cu; 06: Tiers 1–4), then docs and the verdict (07).
+
+**Audience.** TJ (one delta page per tier × engine; the proline_N answer; the frozen-atom design),
+plan authors (`selectivity_atoms`, `identity: perceived_graph`, `sampler`), the v0.10.1–v0.10.5 work
+(metal species, the rebase).
+
+### Goals (each gated in §8)
+
+- **G1** Dependency, adapter, determinism, RNG isolation, metal molecule build (R1).
+- **G2** Frozen atoms (R2–R3).
+- **G3** openconf defaults for minima (R4–R6, R10b) and TS ensembles (R7–R10), dump-stable plans,
+  `sampler_used` everywhere, ETKDG kept as an option.
+- **G4** Metal species, caps, the Cu data and plans, the delta step (R11–R14).
+- **G5** Reruns, proline_N, the Cu TS and minimum, Phase 3 (R15–R18).
+- **G6** Docs and verdict (R19–R21).
+
+## 2. Confidence Mandate
+
+**Score: 9/10** (buildability). Raised from the draft's 5 by: the licence closure verified twice
+(architect, red team at eta's locked rdkit 2026.9.2); determinism measured across both numpy forks for
+the organic case (red team L-3); sanitize passing on proline_N (H-5); the C-1 failure found and its fix
+measured (7 samples, worst aryl ring 0.026 Å vs 0.448 Å); the Cu TS automorphism counts measured
+(6144 full, 128 H-suppressed, below the 100k cap); TJ's Q-N2/Q-R1/Q-R2 answers removing the union
+design; every frozen-set call site located at `2f7b09c` (R3).
+
+What stays open, and where it is caught (outcomes, not buildability):
+1. **The proline_N answer** may be "not handled" (1–4 samples offline). Reported either way (R17).
+2. **Fixture churn and TJ's review load:** every Tier result moves. One delta table per tier × engine.
+3. **The Cu TS on eta's engines** (eSEN-optimised): PM4a/PM4b may show it does not re-locate.
+   Stop-and-report (R14).
+4. **Walls** of the reruns with openconf members: PM5 in slice 04 sets the budgets. No descoping
+   (Q-T3 B); a forced pause happens at a slice boundary and is reported.
+5. **GW-1** is about 10 `src/` files on the species path.
+6. **TS ensembles shrink** to 1–5 members per template (Q-T2 B): every selectivity moves; reported.
+
+## 3. Scope
+
+**In:** R1–R21 in 7 slices (§5 Execution checklist).
+
+**Out:**
+- a `conformers search` command (dropped by Q-O3 B);
+- GW-2 metal bond perception (v0.10.4); charged species (v0.10.4);
+- CREST (a future release, roadmap line only, TJ Q-R2) and racerTS;
+- the pinned-bounds code, which R17 decides;
+- frozen atoms on minima (no v0.10.0 step freezes a minimum; the ADR says the concept applies when
+  one does);
+- re-running the v0.7.0/v0.8.0 enumeration and graft E2Es (T8);
+- Membrizard (a future design tool only);
+- v0.10.1–v0.10.5 case data.
+
+## 4. User Stories (Atomic)
+
+- **US-1** As TJ, I see every Tier 1–5 assertion row, v0.9.0 → v0.10.0, per tier and engine on one
+  page, and approve or reject each changed fixture.
+- **US-2** As TJ, I see in one reported row whether proline_N now gets **distinct, unmerged**
+  openconf-sourced TS members, with the per-preset counts.
+- **US-3** As TJ, I see eta re-locate openconf's Cu TS on UMA and GFN2, its frozen atoms per atom
+  with their reasons, its ensemble, and the computed Cu minimum relaxed downhill from it on UMA. No
+  crash at the automorphism cap.
+- **US-4** As a plan author, I declare `selectivity_atoms` on a TS template and see the computed
+  frozen atoms in the record. The TS sampler choice is one plan-wide `ensemble_options` setting.
+- **US-5** As a plan author, I bind a metal complex as `identity: perceived_graph` with a seed, and
+  openconf searches it from that seed with per-ligand bond orders.
+- **US-6 (corrected, M-h)** As a maintainer, `sampler: etkdg` gives me v0.9.0's **sampler** with
+  v0.9.0's stage options. It does not give v0.9.0's results where the frozen set grew (pre-relaxation
+  and graft relaxation now freeze the face closure and `selectivity_atoms`); those differences are
+  listed in the Phase 3 deltas.
+- **US-7** As TJ, the summary and the review page show which sampler ran for every species and TS
+  ensemble, and the reason whenever the ETKDG fallback ran (Q-R2).
+
+## 5. Technical Specifications
+
+### Finding dispositions
+
+**Rev 0 report** (status per rev 1's verdict table; superseded items are closed by TJ's answers):
+
+| Id | Disposition |
+|---|---|
+| H-1 | Accepted, with H-C's correction: omit-at-default serializers + the byte-equality test (R4, R7), plus `sampler_used` in records (R4c) |
+| H-2 | Accepted: flat scalar keys; TS sampling plan-wide; US-4 corrected (R4, R7) |
+| H-3 | Accepted: seed ≥ 1 under openconf, RNG save/restore, not thread-safe (R1) |
+| H-4 | Closed by TJ Q-N2 B (openconf only); consequences in H-A, M-b |
+| H-5 | Accepted, tightened by H-D (R17) |
+| H-6 | Accepted (R10, R12); the Cu TS does not reach the cap (128 / 6144), so the cap path is proven by synthetic tests |
+| M-1 | Superseded (Q-O4 B); the wording note is carried to v0.10.3 |
+| M-2 | Accepted with M-e's precedence (R8) |
+| M-3 | Accepted: topology record-only for metal species (R11) |
+| M-4 | Accepted: derived `pool_max`; refusal at plan validation (R1) |
+| M-5 | Accepted, replaced by C-1 (R7) |
+| M-6 | Accepted (SR-2, SR-5) |
+| M-7 | Done by resolve: `git grep -l max_research feature/eta-rxncat-v0.10.1 -- tests/fixtures/v0.10.1` lists `cpa-aza-cope-falcone2021.{gfn2,uma}/scheduler_run.json`; the rebase's byte test must cover them (§5 Conflicts) |
+| M-8 | Accepted, refined by M-f (7 slices, two heavy) |
+| M-9 | Accepted: SOURCES with the file sha256 `09a88294cc6db72d788264a90e7a62d6a35dfbc35eab03aaa619e4247eb9a604`; re-location; PM9 (R14) |
+| L-1…L-7 | Accepted as the rev 1 §0.2 rows; L-6 is now the default path (R5) |
+| Q-N1 | Closed: TJ un-shelved CREST as a future fallback (Q-R2) |
+
+**Rev 1 delta report:**
+
+| Id | Disposition |
+|---|---|
+| C-1 | Accepted (lead ruling): per-ligand bond orders with the metal removed, `DetermineBonds` at charge 0 then +1 then −1, accepted only if connectivity equals the perceived graph; metal–ligand bonds single; an undeterminable ligand is the closed failure `openconf_ligand_bond_orders_failed`; Cu TS ring-planarity test < 0.1 Å (R1c, R7, R11) |
+| H-A | PM10 found the cause (torsion rule `crystalff_205`); TJ Q-T1b A: the diene supplement restores s-cis and Tier 1's full gate on the openconf default (R5a, R13) |
+| H-B | TJ Q-T2 B: openconf samples only; shrinkage reported (R7) |
+| H-C | Accepted (lead ruling): `sampler_used` (+ `sampler_fallback_reason`) on every conformer set and TS ensemble result; absent reads as legacy `etkdg` and is omitted from dumps, so re-loaded v0.9.0 records say ETKDG (R4c) |
+| H-D | Accepted (lead ruling): `handled` iff ≥ 1 distinct, unmerged `openconf:` member passes the unchanged gates on the seed's face on UMA (R17) |
+| M-a | Accepted: `sampler` never enters stage options; the openconf path adds its keys and the openconf version; the ETKDG path is v0.9.0's exactly; both tested (R4) |
+| M-b | Accepted: ADR-0025 supersede **proposed** (kept: own dedup, mirror degeneracy, seeds never removed); §6's "DO NOT drop the ETKDG passes" deleted; the s-cis test shows recovery with the supplement and 0 without it (R5a) |
+| M-c | Accepted with resolve's scope (T7): the fallback covers organic minima **and** organic TS ensembles; closed trigger list; payload carries `sampler_used`; metal inputs stop clearly; ADR-0050 not amended |
+| M-d | Accepted: the deterministic recipe T9 (R14b) |
+| M-e | Lead ruling (above); and an explicit `openconf_max_out` in a heavy plan takes precedence over R8's metal default (R8) |
+| M-f | Lead ruling: slices 05 and 06 |
+| M-g | TJ Q-T3 B: no descoping, so no TJ decision can be undone by a cut; the date's source is the lead's brief (TJ's goal "ship as many versions as possible before the reset") |
+| M-h | Resolved by T8: US-6 corrected; v0.7.0/v0.8.0 enumeration/graft E2Es are not rerun; their unit/integration tests are classified by PM7; Tier 4 (e2e8) is the rerun that exercises the graft path |
+| M-i | Accepted: for metal-containing inputs the post-optimisation and merge RMSD is heavy-atom only over H-suppressed automorphisms, recorded `rmsd_heavy_atom_only: true` (R10) |
+| L-a | Accepted: `provisional` σ propagates to every ΔG/ΔG‡/ΔΔG‡ row that uses it (R12) |
+| L-b | Accepted: CREST wording updated (CONFLICTS stale), README roadmap line (R21); rebased v0.10.1 tests may lose classes (§5 Conflicts) |
+| L-c | Accepted: the page and tutorial say frozen atoms are held in sampling and pre-/graft relaxation, never in P-RFO (R3) |
+| L-d | Accepted: the tutorial declares only atoms a source names; proline's acid O/H are already in `N_Anti_12`'s `constrained_core` and it says so (R20) |
+
+### Resolved trade-off log
+
+| # | Trade-off | Decision | Why |
+|---|---|---|---|
+| T1 | Minima default | `ConformerOptions.sampler: Literal["openconf","etkdg"] = "openconf"` (TJ Q-N2 B) | TJ |
+| T2 | Plan stability | Every new key omitted from dumps at its default; `plan_sha256` of every committed plan unchanged; byte-equality test over all committed plans and fixtures (H-1) | Keeps old plans addressable |
+| T3 | Absent key meaning changes | Records carry `sampler_used`; absent = legacy `etkdg`; the ADR states `plan_sha256` does not identify the sampler across eta versions (H-C) | Honest records |
+| T4 | Stage options | `sampler` never keyed; ETKDG path = v0.9.0 bytes; openconf path = v0.9.0's dict ∪ the effective `openconf_*` keys ∪ `openconf_version` (rdkit already keyed) (M-a) | ETKDG cache rows stay valid; the two paths never collide |
+| T5 | TS default | `TSEnsembleOptions.sampler: Literal["openconf","etkdg"] = "openconf"`; openconf frozen-pose samples only; no perturbations, no ETKDG embeds (`n_embed`, `n_perturb`, `perturb_sigma_angstrom` unused under openconf, kept in dumps) | TJ Q-T2 B |
+| T6 | Frozen atoms | active ∪ face closure ∪ `selectivity_atoms`, recorded with reasons; used by sampler, ensemble pre-relaxation and run-plan graft relaxation; `active_atom_indices` unchanged | TJ Q-O5; ADR-0035/0047 gate meaning kept |
+| T7 | Q-R2 scope | Trigger codes (closed): `openconf_sanitize_failed`, `openconf_no_conformers`, `openconf_atom_order_changed`, `openconf_ligand_bond_orders_failed`, `openconf_error:<Class>`. Organic (no atom with Z in 21–30, 39–48, 57–80, 89–112) minima **and** TS ensembles fall back to v0.9.0's ETKDG path with the same options, recorded `sampler_used: etkdg_fallback` + reason. Metal-containing inputs never fall back: a species node fails `openconf_failed:<code>`; a TS node stops `stopped:openconf_failed:<code>` (not on ADR-0050's allow-list, so no amendment). `openconf_version_mismatch` and plan-validation codes are never fallback triggers | TJ: "fall back to ETKDG for organic molecules"; "metal-containing species … fails with a clear error". Resolve's reading of "organic" includes TS ensembles (the red team's recommendation); the lead may route a different reading to TJ |
+| T8 | M-h reach | US-6 corrected; frozen atoms reach the TS sampler, ensemble pre-relaxation and run-plan graft relaxation; EnumerationPlan templates get parts 1+2 (no declared field; DISCREPANCIES follow-on). v0.7.0/v0.8.0 E2E fixtures stay as their releases' records and are not rerun; PM7 classifies their unit/integration tests | Bounded heavy spend; honest claim |
+| T9 | Q-R1 recipe | See R14b | Deterministic, invents no chemistry |
+| T10 | Metal dedup | heavy-atom RMSD over H-suppressed automorphisms, recorded (M-i) | No methyl-rotor duplicates in the Boltzmann sum |
+| T11 | Heavy runs | Two heavy slices (M-f); UMA on `device: cuda` without the `--gpu` flag (M-e); Tier plans keep the preset's `openconf_max_out` unless PM5 says a job would not fit; the Cu plans set it explicitly; PM5 sets the timeouts | Lead rulings; R13's unchanged plans |
+| T12 | Tier 1 | Plans unchanged (openconf default + `diene_v1`); the class row unchanged (both classes gated); a reported with/without-supplement row (R16b) | TJ Q-T1 B, Q-T1b A |
+| T14 | s-cis on the openconf default | An eta-side keyed torsion supplement `diene_v1`: openconf's default `TorsionLibrary` with rule `crystalff_205` widened to {180°, +40°, −40°} (equal weights), passed through the public `torsion_library=` argument; no fork, no vendoring; default on, keyed, recorded | TJ Q-T1b A; PM10 |
+| T13 | Fixture placement | C-1's builder and the Cu TS file land in slice 01, so slice 03's metal TS tests and slice 04's plans have them | Dependency order |
+
+### Requirements
+
+#### Slice 01 — dependency, adapter, metal molecule build, Cu data
+
+- **R1 Dependency (Q-O1 A).** `openconf==0.0.21` in `dependencies`; `requires-python =
+  ">=3.12,<3.14"`; the lock regenerated in the same commit (L-4). **PM6:** the lock diff changes only
+  openconf and the removed `< '3.12'` forks; any version move on 3.12 is stop-and-report. Licence
+  inventory row: openconf MIT; closure numpy / rdkit 2026.9.2 / Pillow (L-1); "CSD-derived torsion
+  statistics as redistributed in RDKit (BSD-3)" (L-2). `tools/licence_gate.py --profile base` exits 0
+  listing openconf 0.0.21 MIT. README Installation: Python 3.12–3.13. CHANGELOG gets a **Breaking**
+  section (filled by slice 07).
+- **R1a Adapter** `eta_rxncat.conformers.openconf_sampler` (public openconf names only:
+  `generate_conformers`, `generate_conformers_from_pose`, `ConformerConfig`, preset configs).
+  - Input contract: an RDKit mol with explicit H and `NoImplicit` on every atom (L-5), in eta's atom
+    order; a test shows a mol without `NoImplicit` is refused.
+  - `search_minimum(mol, settings)` and `search_from_pose(mol, frozen, settings)` return coordinates in
+    eta's atom order, `ff_energy_kcal_mol` (provenance only) and `generated_before_truncation` (M-2).
+  - Settings from the flat keys: `preset`, `max_out`, `pool_max = max(preset.pool_max, max_out)` unless
+    set, `n_steps`, `energy_window_kcal_mol`, `random_seed` (≥ 1), `num_threads = 1`.
+  - Determinism (H-3): saves and restores `random.getstate()` and `np.random.get_state()` in a
+    `finally`; not thread-safe (docstring: one call at a time per process). Tests: two calls
+    byte-equal; global RNG state unchanged across a call; seed 0 refused.
+  - Version guard: `importlib.metadata.version("openconf") == "0.0.21"` else
+    `openconf_version_mismatch` (an install fault, never a fallback trigger).
+  - Errors map to the closed codes of T7 (`openconf_error:<Class>` for anything else openconf raises).
+  - Exit plan (L-7): exact pin + lock hash; an upgrade is its own slice; fallback is vendoring the MIT
+    package with its and RDKit's notices.
+- **R1b Determinism across forks:** the adapter tests pass under both uv.lock numpy forks (2.4.6 with
+  the extras, 2.5.5 without); the proof runs both (SR-4).
+- **R1c Metal molecule build (C-1).** `build_openconf_mol(state, bonds)` in the adapter module:
+  - organic fragment: `DetermineBonds` at charge 0 (as `ts_sampler._fragment_mol` does);
+  - a fragment containing a metal (T7's Z set): remove the metal(s), split into ligands, run
+    `DetermineBonds` per ligand at charge 0, then +1, then −1, accepting the first whose connectivity
+    equals the perceived graph's; metal–ligand bonds single; `NoImplicit` everywhere;
+  - a ligand that cannot be determined: `openconf_ligand_bond_orders_failed` (closed; metal inputs
+    therefore fail clearly under Q-R2);
+  - connectivity and `perceive_bonds` are never changed (§6).
+  - Test on the Cu TS: the build sanitizes; with Cu plus its first shell frozen, every
+    `search_from_pose` sample has its worst aryl ring < 0.1 Å out of plane (red team: 0.026 Å with
+    this build vs 0.448 Å single-bond) and frozen atoms byte-equal; the radical count is recorded.
+- **R1d Cu TS data (Q-O4 B, M-9).** `tests/e2e/data/openconf_cu/hydrocupration_ts.xyz`, byte-exact
+  from openconf tag v0.0.21 (sha256 `09a88294cc6db72d788264a90e7a62d6a35dfbc35eab03aaa619e4247eb9a604`;
+  added in commit `73090f0`; a test fixture, not in the wheel). `SOURCES.md`: repo URL, tag, commit,
+  sha256; the MIT notice (Rowan / Corin Wagen); "optimised with OMol25 eSEN-small; no paper; a
+  reproducibility example, not a literature comparison"; **PM9**: the OMol25 / eSEN-small model terms
+  read at their source (URL and the relevant text quoted). If they restrict use or redistribution of
+  model outputs: stop-and-report before committing the file.
+
+#### Slice 02 — openconf minima default, fallback, `sampler_used`
+
+- **R4 Flat keys and dump stability (H-1, H-2, M-a).** `ConformerOptions` gains `sampler:
+  Literal["openconf","etkdg"] = "openconf"`, `openconf_preset` (default `"ensemble"`),
+  `openconf_max_out: int | None`, `openconf_pool_max: int | None`, `openconf_n_steps: int | None`,
+  `openconf_energy_window_kcal_mol: float | None` (None = the preset's),
+  `openconf_torsion_supplement: Literal["diene_v1","none"] = "diene_v1"` (R5a). All scalars, written in
+  `conformer_options`. Each is omitted from every dump at its default.
+  - Validation codes: `openconf_option_with_etkdg` (an `openconf_*` key with `sampler: etkdg`);
+    `openconf_seed_not_positive` (seed 0 under openconf); `openconf_max_out_exceeds_pool`.
+  - Stage options: `sampler` never; ETKDG path exactly v0.9.0's (`as_stage_options()` byte-equal,
+    tested); openconf path = v0.9.0's dict ∪ effective `openconf_*` values (including
+    `openconf_torsion_supplement`) ∪ `openconf_torsion_supplement_sha256` ∪ `openconf_version`.
+  - A unit test re-dumps every committed plan and fixture (YAML and JSON) under `tests/fixtures/` and
+    `tests/e2e/data/` and asserts byte equality (slice 03 extends it to `TSEnsembleOptions`).
+- **R4c `sampler_used` (H-C, Q-R2).** `SpeciesConformerRecord` (`run_plan_models.py`) and the
+  `conformer_search` payload gain `sampler_used: Literal["etkdg","openconf","etkdg_fallback"] | None`
+  and `sampler_fallback_reason: str | None`, plus `torsion_supplement: str | None` and
+  `torsion_supplement_sha256: str | None` (set whenever openconf ran; Q-T1b A), all omitted when None.
+  New results always set
+  `sampler_used`; a loaded record without it reads as `etkdg` (a property; a test loads a v0.9.0
+  fixture and asserts `etkdg`). RunData v1 conformer section gains both (additive, ADR-0049); the
+  bundle's conformer view shows them; `eta-rxncat summary` gains a `samplers` table
+  (`plan_sha256,node_id,level_id,kind,sampler_used,sampler_fallback_reason`) and the matching
+  `summary.json` key; existing CSVs unchanged.
+- **R5 Pool (Q-N2 B).** `openconf`: seeds first (never removed), then openconf members
+  (`origin="openconf"`), then eta's pre-dedup; ETKDG not run. `etkdg`: v0.9.0 exactly. Stage key
+  (L-6): under `openconf`, `species.py:658`'s first-`etkdg`-member line becomes the first `openconf`
+  member (named code change); under `etkdg` unchanged.
+- **R5a Diene torsion supplement (TJ Q-T1b A, T14).** In the adapter module: `DIENE_V1` = openconf's
+  default library (`openconf.TorsionLibrary()`, public) with the rule named `crystalff_205` (SMARTS
+  `[CX3H2:1]=[CX3:2]!@;-[CX3:3]=[C:4]`) replaced by a `TorsionRule` with the same SMARTS, angles
+  {180, 40, −40} and equal weights; every other rule unchanged and in order. If openconf's library has
+  no rule of that name and SMARTS: `openconf_torsion_supplement_mismatch` (a guard, never a fallback
+  trigger). Its sha256 is over the canonical JSON of the replacement rule. Passed through the public
+  `torsion_library=` argument of both adapter calls (minima here; slice 03's TS path uses the same
+  key). `none` passes openconf's default library.
+  - **Tests (PM10's numbers):** on `C=C(/C=C/OC)OC` and butadiene, `diene_v1` gives ≥ 1 s-cis member
+    and `none` gives 0, at `random_seed` 42, one thread (PM10 measured 8/10 for `ensemble`, 4/5 for
+    `rapid`, 0 without); exact counts recorded in the proof for both numpy forks; a test that
+    `etkdg` still gives > 0.
+  - **Coverage, stated in docs:** it covers a single bond between two sp² carbons where one end is a
+    terminal `=CH2` (the rule's SMARTS). It does **not** cover conjugated rotors that match another
+    CrystalFF rule first or none (e.g. dienes without a terminal `=CH2`, enones and other heteroatom
+    conjugation, aryl–vinyl), and openconf's ETKDG seeding still uses experimental torsion preferences.
+    The slice records, for every Tier 1–5 species, which rule each conjugated rotor matches.
+- **R6** Downstream unchanged: engine optimisation of every survivor, topology audit, dedup, mirror
+  degeneracy, window, weights. Fake-engine species tests run on the new default.
+- **R10b Organic fallback (T7).** On a trigger code for an organic species, run v0.9.0's two-pass
+  ETKDG with the same options, record `etkdg_fallback` + reason; for a metal-containing species, the
+  node fails `openconf_failed:<code>` naming the reason. Tests: a forced sanitize failure on an
+  organic species falls back and records; the same on a metal species fails clearly.
+- **PM7 (minima part):** run the CPU suite after the flip; classify each failure: (a) tests ETKDG
+  itself → `sampler: etkdg`; (b) a historical per-release E2E record → `sampler: etkdg` test-side;
+  (c) default behaviour → re-pin, listed for TJ's Phase 3 row. The list goes in the proof.
+
+#### Slice 03 — frozen atoms, openconf TS default, caps
+
+- **R2 Frozen atoms (TJ Q-O5).** For a TS template bound to a seed: (1) active atoms = every
+  forming-bond atom ∪ `constrained_core`; (2) face closure = c, p, a, b of every defined forming-bond
+  end as `forming_bond_configuration` uses them; (3) declared `selectivity_atoms`. Each atom recorded
+  once with all its reasons (`active`, `face_closure`, `selectivity`).
+- **R3 Schema, validation, use.** `MolecularState.active_atom_indices` stays the gate's active core
+  (ADR-0035/0047; `run_plan.py:380` unchanged). New `TSTemplateBinding.selectivity_atoms:
+  list[NonNegativeInt] = []`, omitted from the dump while empty (as `_omit_default_rings` does).
+  `BoundTSTemplate` gains `frozen_indices` beside `core_indices` (`run_plan.py:137, 390`). Validation at
+  bind: `selectivity_atom_out_of_range`, `selectivity_atom_duplicate`, `frozen_atoms_cover_all`.
+  Recorded: `FrozenAtoms` (indices + reasons) per TS node in the scheduler record and RunData v1
+  (additive) and the bundle's TS table. **Used** (the exact call sites at `2f7b09c`):
+  `scheduler.py:1055` (passes the template's set into the ensemble), `ts_ensemble.py:565`
+  (`sample_ts_conformers`), `ts_ensemble.py:569` (`_PreRelax`, frozen in `constrained_preopt` and
+  `relax_constrained_core` at `:397`), and the run-plan graft path through `run_plan.py:732`
+  (`constrained_core=list(inputs.core_indices)` — the graft keeps writing the core; the frozen set is
+  recomputed at bind). The sampler's core reset resets the frozen atoms. EnumerationPlan templates get
+  parts 1 + 2 (DISCREPANCIES follow-on for a declared field). Frozen atoms are never applied in P-RFO
+  (L-c). Lore: proposed at compile (§5 PROPOSED lore).
+- **R7 TS sampler default (TJ Q-T2 B).** `TSEnsembleOptions` gains the same flat keys with `sampler:
+  Literal["openconf","etkdg"] = "openconf"` and `openconf_torsion_supplement` (R5a, default `diene_v1`,
+  recorded on the result), all omitted at defaults; plan-wide via `ensemble_options`
+  (H-2). Under `openconf`, `sample_ts_conformers` builds one mol of the whole seed with R1c's builder
+  (perceived graph without forming bonds), calls `search_from_pose` with the frozen atoms and names
+  samples `openconf:<k>`. **No perturbations and no ETKDG embeds:** `n_embed`, `n_perturb` and
+  `perturb_sigma_angstrom` are unused under openconf, stay in the options (dumps unchanged), and drive
+  only the ETKDG path and the T7 fallback (v0.9.0's per-fragment ETKDG + perturbations, exactly). A
+  unit test shows an openconf ensemble has no `perturb:`/`fragment_embed:` source. Then unchanged: core
+  reset (now the frozen set), pre-dedup, pre-relax, P-RFO, gates, connectivity, face check (ADR-0042),
+  merge (ADR-0044). `TSEnsembleResult` gains `sampler_used` / `sampler_fallback_reason` as R4c. The
+  byte-equality test covers `TSEnsembleOptions` dumps. The TS default preset is chosen by **PM1** (the
+  first task): all 7 presets on proline_N's seed `N_Anti_12` with the R2 frozen atoms, windows 10 and
+  100; pick the preset with the most distinct samples whose frozen drift is 0 and faces kept, ties to
+  the smaller wall; record the table.
+- **R8 Record.** Per sample `ff_energy_kcal_mol`; per ensemble `generated_before_truncation`. For
+  metal seeds, the default `openconf_max_out` is `pool_max`; an explicit `openconf_max_out` in a plan
+  wins (M-e), and the record flags `truncated_by_ff_energy` when `generated_before_truncation` exceeds
+  it (M-2).
+- **R9** ADR amend of ADR-0043 proposed at compile.
+- **R10 Failures, caps, metal dedup.** Organic TS: T7 fallback to v0.9.0's per-fragment ETKDG,
+  recorded. Metal TS: `stopped:openconf_failed:<code>`. `ConformerInputError` at the
+  automorphism cap (`thermo/_geometry.py` `automorphisms`, which already raises at `max_automorphisms`)
+  becomes the recorded per-node outcome `dedup_capped`; the plan continues. For metal-containing
+  inputs, automorphisms come from the H-suppressed graph and RMSD is heavy-atom only, recorded
+  (T10). Unit tests at about 100 atoms (a synthetic methyl-rich phosphine complex). Offline
+  **proline_N test**: `N_Anti_12` with the R2 frozen atoms gives ≥ 1 **distinct** `openconf:` sample
+  (after pre-dedup against the seed), faces kept, frozen atoms byte-equal.
+- **PM2:** the Cu TS `search_from_pose` byte-equal under both numpy forks (with R1c's build).
+- **PM7 (TS part):** as slice 02's, for TS/graft tests.
+
+#### Slice 04 — metal species, capped σ, Cu plans and recipe, tier delta
+
+- **R11 GW-1** (v0.10.3 amendment 1 §3, no perception change). `SpeciesBinding.identity:
+  Literal["smiles","perceived_graph"] = "smiles"`, omitted at default. Graph key `graph:<sha256-12>`
+  from `perceive_bonds`. Seed check by isomorphism (`seed_graph_mismatch`). σ from bonds; g = 1. A
+  metal under `identity: smiles` is refused (`metal_requires_perceived_graph`). `perceived_graph` needs
+  ≥ 1 seed; openconf searches from the first seed with R1c's build (TM moves via its
+  `transition_metal`-capable presets; the input seed kept); `sampler: etkdg` on it is refused
+  (`etkdg_needs_smiles`). Topology record-only for metal species (`topology_policy: report`, flipped
+  pairs listed; M-3). Metal dedup per T10. ADR proposed at compile.
+- **R12 Capped σ.** σ at the cap is 1, recorded `provisional` with the reason; thermo proceeds;
+  `provisional` propagates to every ΔG/ΔG‡/ΔΔG‡ row that uses it (L-a). Tested at ≥ 95 atoms.
+- **R13 Tier delta and Tier 1 (TJ Q-T1b A).** Every Tier 1–5 plan file unchanged (their `plan_sha256`
+  too); they run openconf with the default `diene_v1` supplement. Tier 1's class row in
+  `tests/e2e/five_tier.py` is **unchanged**: both diene classes stay gated on the openconf default. The
+  v0.5.0 test `tests/e2e/test_e2e5_tier1_dimethoxybutadiene.py` is classified by PM7 like any other.
+  The harness gains a **reported** row `t1_scis_supplement` (R16b). The five-tier harness gains a
+  `delta` step: per tier × engine, `tier_delta.json`
+  lists each assertion row's v0.9.0 value and outcome (from the promoted `tests/fixtures/v0.9.0/`) beside
+  v0.10.0's, plus member counts by origin and `sampler_used` per node. Candidates are never read.
+- **R14 Cu TS plans (M-9).** **PM4a** (heavy, lead-dispatched, one UMA job before this slice ends; the
+  lead may run it in any host gap): a UMA frequency on the as-given eSEN structure, then displace
+  ±0.05 Å (max-atom) along the normalised imaginary mode; **forming bonds** = pairs within 3.0 Å at the
+  TS that are bonded (`perceive_bonds`) at exactly one displaced end; 0 or > 2 such pairs, or ≠ 1
+  imaginary mode: stop-and-report. TS-only plans `tests/e2e/data/openconf_cu/cu_ts.{gfn2,uma}.plan.yaml`
+  (`reactant_node_ids: []`; **PM8** shows a TS-only plan runs end to end on the fake engine at this
+  slice's base, else the slice fixes it and says so): the TS node's own seed search re-locates the
+  structure; `constrained_core` = Cu + the forming-bond atoms; `selectivity_atoms: []` (no source names
+  any); `topology_policy: report`; explicit `openconf_max_out` (PM5).
+- **R14b Cu minimum recipe (Q-R1 B, T9), code + offline test.** After the UMA re-location (slice 05):
+  take the located TS's UMA imaginary mode; the **reactant side** is the displaced end at which the
+  forming bonds are not bonded (as R14's rule reads them); displace 0.10 Å (max-atom) toward it; run
+  eta's unconstrained `geometry_opt` on UMA; then `frequency`: 0 imaginary modes required, and the
+  optimised geometry's `perceive_bonds` graph must equal the reactant-side displaced graph, else
+  stop-and-report. The result seeds an `identity: perceived_graph` species (its own graph), searched by
+  openconf (R1c) on UMA only. Provenance: "derived from openconf's Rowan example; no paper". A novel
+  output → Phase 3. Tested offline on the fake engine.
+- **PM5 (offline part):** openconf vs v0.9.0 ETKDG pool sizes for every Tier 1–5 species and TS
+  template (CPU), plus each heavy command's projected wall. **The Tier 1–5 plans run at the preset's
+  default `openconf_max_out`** (they stay byte-unchanged, R13). Only if PM5 projects that a Tier job
+  would not fit its slot does slice 04 add an explicit `openconf_max_out` to that plan; that plan's
+  `plan_sha256` change is listed for TJ. The Cu plans are new and always carry an explicit value. PM5
+  also sets each heavy command's `timeout` = 2 × its projected wall (recorded in NOTES; the lead
+  confirms before slice 05).
+
+#### Slices 05–06 — heavy reruns (SR-2)
+
+- **R15 Run order.** Slice 05: (1) Tier 5 GFN2 then UMA — the proline_N result goes to the lead as
+  soon as it exists; (2) **PM4b**: the Cu TS GFN2 then UMA (re-location + ensemble); (3) the Cu minimum
+  (R14b) on UMA. Slice 06: (4) Tiers 1–4 GFN2; (5) Tiers 1–4 UMA. Nothing is descoped (TJ Q-T3 B).
+  Every command runs the plan's `openconf_max_out` as PM5 left it and PM5's `timeout`. Each run's
+  `tier_delta.json` is written beside its candidates and committed with them (ADR-0027, candidates
+  alone). Before that commit, the slice derives its Phase 3 row part and acceptance rows from its own
+  scratch outputs (the v0.9.0 precedent), because SR-3 forbids reading committed candidates later.
+  Slice 06 takes slice 05's part from slice 05's proof and `ACCEPTANCE_RESULT.json`. A cap kill is
+  stop-and-report.
+- **Acceptance record.** A new `tests/e2e/acceptance_record_v0100.py` (written in slice 05, extended in
+  slice 06, as v0.9.0's `acceptance_record_v090.py` was) writes `docs/prd/v0.10.0/ACCEPTANCE_RESULT.json`
+  fail-closed. TJ's Phase 3 answer is a done-condition recorded by slice 07, not a field the generator
+  invents.
+- **R16 Gates.** Gated: determinism (R1); frozen atoms byte-equal before the reset; each Tier row's
+  gate exactly as v0.9.0 defines it on the new default, Tier 1's both-classes row included (TJ
+  Q-T1b A) — a pass that becomes a fail is a finding for TJ, never a tuned window; the Cu TS
+  re-locates on UMA with one imaginary mode and passes the TS gates (else stop-and-report). Reported:
+  every v0.9.0 → v0.10.0 change, the walls, member counts by origin, `sampler_used`, TS ensemble sizes
+  per template (Q-T2 B).
+- **R16b Tier 1 supplement row (reported, never gated; TJ Q-T1b A).** Slice 06 records, for Tier 1's
+  species, the openconf s-cis / total counts with `diene_v1` and with `none` at the default preset and
+  window, `random_seed` 42 (PM10's) (a CPU step in the harness, no engine), plus the s-cis count among
+  the engine-optimised members of each Tier 1 run. PM10's numbers and cause sit beside it. The row is on
+  TJ's page and in the verdict's CHANGELOG notes.
+- **R17 proline_N (Q-O6 C, H-D).** In Tier 5 on UMA and GFN2: (a) `openconf:` samples; (b) **distinct,
+  unmerged** `openconf:` members that pass the unchanged gates on the seed's face; (b′) the merged
+  count, reported separately; (c) whether the proline O/N gap becomes computable; (d) PM1's per-preset
+  counts. `ACCEPTANCE_RESULT.json` row `proline_n_openconf` = `handled` iff (b) ≥ 1 on UMA. Handled →
+  the lead records pinned-bounds dropped. Not handled → a TJ row asks where (default: the v0.10.2 slot).
+  The release proceeds either way; the numbers also inform CREST's release.
+- **R18 Phase 3.** One TJ row (the advisor builds the page): every changed fixture (Tier candidates
+  vs v0.9.0, PM7's re-pins, the `diene_v1` supplement and R16b's row, every TS ensemble and
+  selectivity change from Q-T2 B), the Cu TS and Cu minimum candidates, the frozen-atom design (with
+  L-c's sentence). Only TJ promotes to
+  `tests/fixtures/v0.10.0/`. v0.9.0's fixtures stay as v0.9.0's record.
+
+#### Slice 07 — tutorial, docs, verdict
+
+- **R19 Citations.** openconf as software: Wagen, C. openconf (Rowan), version 0.0.21,
+  github.com/rowansci/openconf, commit `fdc1af5`, MIT; no paper. Guba, Meyder, Rarey, Hert, *J. Chem.
+  Inf. Model.* **2016**, *56*, 1–5, DOI `10.1021/acs.jcim.5b00522`. Halgren, *J. Comput. Chem.*
+  **1999**, *20*, 720–729, DOI `10.1002/(SICI)1096-987X(199905)20:7<720::AID-JCC7>3.0.CO;2-X`. Re-cited
+  in the tutorial: Riniker & Landrum 2015, Halgren 1996, Rappé 1992, Cheong & Houk 2004, with the DOIs
+  README `### References` already carries (re-checked on Crossref). The Cu TS
+  cites no paper (SOURCES says why). Any ΔG cites Grimme 2012 (10.1002/chem.201200497). DOIs verified
+  on Crossref before commit.
+- **R20 Tutorial** `docs/tutorials/openconf-conformers.md` (GFN2, small `openconf_max_out`): the
+  openconf default and `sampler: etkdg`; the recorded fallback; frozen atoms (TJ's definition, worked
+  on proline_N; the acid O/H already in the core, L-d); a metal species with `identity:
+  perceived_graph`; the Cu TS and Cu minimum; limits: FF energies select openconf's output but are
+  never reported or used; the `diene_v1` supplement, why it exists (PM10) and what it does not cover
+  (R5a); proline_N's result as measured. An E2E runs its
+  GFN2 blocks verbatim, through the SR-2 line (`--ram-mb 4096`). The Cu minimum is UMA-only (R14b):
+  the tutorial shows its command and slice 05's recorded result, and that block is marked not run by
+  the E2E. Prose may be drafted while slices 05–06 run.
+- **R21 Verdict.** 0.10.0; CHANGELOG **Breaking** (Python 3.11 dropped; default search changed;
+  results differ from v0.9.0, TS ensembles shrink); CHANGELOG notes with the s-cis finding (the cause was
+  one openconf torsion rule, `crystalff_205`, not energy: s-cis sits 1.31 kcal/mol above s-trans under
+  MMFF) and the `diene_v1` supplement that restores it; README features, Known issues (s-cis can still
+  be missed for conjugated rotors the supplement does not cover, R5a), roadmap line for CREST as a future fallback release (external subprocess, LGPL, its own
+  ADR there); DISCREPANCIES; the scrubbed design export of the Draft and both red-team reports to
+  `docs/prd/v0.10.0/design/`, made from the archive paths in this mission's NOTES (the lead names
+  them; the export is the one sanctioned read of those three files, as in v0.9.0).
+
+### Contracts (named once; slices cite by name)
+
+- `ConformerOptions` / `TSEnsembleOptions` new keys: `sampler`, `openconf_preset`, `openconf_max_out`,
+  `openconf_pool_max`, `openconf_n_steps`, `openconf_energy_window_kcal_mol`,
+  `openconf_torsion_supplement ∈ {diene_v1, none}` (R4, R5a, R7).
+- Record fields: `sampler_used ∈ {etkdg, openconf, etkdg_fallback}`, `sampler_fallback_reason`
+  (closed T7 code), `torsion_supplement`, `torsion_supplement_sha256`, `generated_before_truncation`, `truncated_by_ff_energy`, `ff_energy_kcal_mol`,
+  `rmsd_heavy_atom_only`, `dedup_capped`, σ `provisional` + reason.
+- `FrozenAtoms`: `indices: list[int]` ascending; `reasons: dict[int, list[Literal["active",
+  "face_closure","selectivity"]]]`.
+- Plan fields: `TSTemplateBinding.selectivity_atoms`, `SpeciesBinding.identity`; both omitted at
+  defaults.
+- Codes: T7's trigger list; `openconf_version_mismatch`; `openconf_torsion_supplement_mismatch`;
+  `openconf_option_with_etkdg`;
+  `openconf_seed_not_positive`; `openconf_max_out_exceeds_pool`; `openconf_failed:<code>`;
+  `selectivity_atom_out_of_range`; `selectivity_atom_duplicate`; `frozen_atoms_cover_all`;
+  `seed_graph_mismatch`; `metal_requires_perceived_graph`; `etkdg_needs_smiles`.
+- Sample sources: `openconf:<k>` (openconf path); `fragment_embed:<k>`, `perturb:<k>` (ETKDG path and
+  its fallback only); `seed`.
+- Metal predicate (T7): any atom with Z in 21–30, 39–48, 57–80, 89–112.
+
+### Measurements
+
+| Id | Question | Where | Status |
+|---|---|---|---|
+| PM1 | proline_N, all 7 presets, windows 10/100 → TS preset | slice 03 Task 1 (CPU seconds) | red team measured 3 presets (1–4 samples, sanitize OK); stop-and-report gate satisfied |
+| PM2 | TM determinism across numpy forks (Cu TS) | slice 03 | organic case done (L-3) |
+| PM3 | Cu TS build, samples, ring planarity, automorphisms | slice 01 (R1c test) | red team: 6144 / 128 automorphisms; C-1 numbers |
+| PM4a | UMA frequency on the eSEN Cu TS → forming bonds | heavy, lead-dispatched before slice 04 closes | open; stop-and-report rule in R14 |
+| PM4b | Cu TS re-location on GFN2/UMA + walls | slice 05 | open; stop-and-report |
+| PM5 | pool sizes (offline) → `openconf_max_out`; walls | slice 04 (offline); first jobs of 05/06 record walls | open |
+| PM6 | `uv lock` diff | slice 01 | open; stop-and-report on a 3.12 version move |
+| PM7 | which tests pin default outputs | slices 02, 03 | open |
+| PM8 | TS-only plan end to end on the fake engine | slice 04 | open |
+| PM9 | OMol25/eSEN model terms | slice 01 | open; stop-and-report if restrictive |
+| PM10 | Tier 1 s-cis vs openconf window, all presets; cause | resolve, before compile | **done** (§ TJ's answers): 0 at every window; cause is torsion rule `crystalff_205`; a widened rule recovers it |
+
+Resolve ran PM10 only (TJ's Q-T1 B request). PM1/PM2/PM3's stop-and-report facts are already in the
+red team's measurements, and the rest need this mission's code or a heavy slot. PM10's scripts and
+output stay in resolve's scratch (not committed).
+
+### Blast radius (measured: `hyper_ledger.py impact --files` at `2f7b09c`)
+
+Files: `conformers/{options,ts_sampler,generate}.py`, `core/{selectivity_models,run_plan_models}.py`,
+`orchestrator/{species,ts_ensemble,run_plan,scheduler,ts_fallback}.py`, `mapping/relax.py`,
+`thermo/_geometry.py`, `review/run_data.py`, `pyproject.toml`. Nodes touched: cli, conformers, core,
+mapping, review, scaffold, scheduler, selectivity, species_runner, thermo. Blast radius adds:
+energetic_span, engines, enumerator, integration, optimize, reporting, store, topology_audit. New
+planned node: `eta_rxncat_openconf_sampler` (slice 01). No unmapped file.
+
+### Execution checklist (one builder, one slice at a time; each separately audited)
+
+| Slice | Name | Heavy | Depends on | TJ / lead needed |
+|---|---|---|---|---|
+| 01 | openconf-dependency-adapter | no | — | PM6/PM9 stop-and-report |
+| 02 | minima-openconf-default | no | 01 | — |
+| 03 | frozen-atoms-ts-default-caps | no | 01, 02 (extends 02's byte test and `sampler_used`) | — (Q-T2 B in hand) |
+| 04 | metal-species-cu-plans-tier-delta | no (PM4a is one lead-dispatched job) | 02, 03 | PM4a |
+| 05 | heavy-t5-cu-reruns (lead's 05a) | **yes** | 04 | proline_N row to the lead at once |
+| 06 | heavy-t1-t4-reruns-phase3 (lead's 05b) | **yes** | 05's runs done (its audit may run in parallel) | writes the Phase 3 row |
+| 07 | tutorial-docs-verdict | no | 06 + TJ's Phase 3 | Phase 3 |
+
+**Parallel:** 03 builds while 02 is in audit (it needs 02 committed, not audited). PM4a can run in any
+host gap once slice 01 lands. Slice 05 is audited while 06 runs. 07's prose can be drafted during
+05–06. **Critical path:** 01 → 02 → 03 → 04 → 05 → 06 → TJ Phase 3 → 07.
+
+**No descoping (TJ Q-T3 B):** v0.10.0 ships complete, even after the 12-06T02:00Z reset. The 60%
+weekly usage ceiling and the host FIFO rules stand; if the meter forces a pause, the builder pauses at
+a slice boundary and reports to the lead.
+
+### Slice rules (every slice SPEC carries these)
+
+- **SR-1 Publish.** `python3 tools/publish_scrub.py` exits 0 before each commit; no baseline raise
+  without a lead ruling. Proofs use `<home>`/`<seat>`/`<queue-item>`/`<planning>`. Commit messages carry
+  no queue ids, seat addresses or home paths.
+- **SR-2 Heavy runs** (slices 05–06, PM4a, slice 07's GFN2 tutorial E2E, and their audits only).
+  Through the shared line: `hacf-host.py job run --job <name> --rig eta-rxncat-hacf --ram-mb <N> -- bash
+  -c '<host check> && timeout <s> <command>'` (`<s>` from PM5, R15). `--ram-mb` is the job's own peak;
+  the line admits at MemAvailable ≥ max(6144, N + 2048) MB, so UMA `--ram-mb 6144` gives the 8 GiB
+  admission floor; GFN2 `--ram-mb 4096` inside `systemd-run
+  --user --scope -p MemoryMax=3G -p MemorySwapMax=0`; CPU suites `--ram-mb 4096`. **No `--gpu` flag
+  (M-e): UMA still runs on `device: cuda`; the in-slot host check does the GPU check.** The host check
+  runs first inside the slot and blocks; a refusal is reported, not looped on. Exit 75 = busy:
+  resubmit; never a verdict. `--wait-s` at most 3600. A cap kill or timeout is stop-and-report; never
+  lower a floor or retry larger. `TMPDIR` on disk (never /tmp), `PYTHONFAULTHANDLER=1` for UMA,
+  `ETA_RXNCAT_XTB` set (without it the xtb E2E silently skips). A background run ends by waking the lead.
+  The 60% weekly usage ceiling stands (TJ Q-T3 B): a forced pause happens at a slice boundary and is
+  reported. If the meter forces it inside slice 05 or 06, the running job finishes (never killed
+  mid-job), no new job starts, and the builder asks the lead whether to pause there.
+- **SR-3 Candidates.** Never read `spec/archive/` or `tests/candidate_outputs/`; candidates committed
+  alone and checked with `git show --stat`; only TJ promotes; Phase 3 is TJ's, on a page.
+- **SR-4 Determinism.** seed ≥ 1 under openconf, `num_threads=1`, the global RNG saved and restored;
+  float pins checked in both uv.lock numpy forks (2.4.6 extras / 2.5.5 none). Unit-suffixed keys;
+  order-free compared lists; measured tolerances; doc claims derived from records.
+- **SR-5 Process.** In the main checkout always `uv run --no-sync`; the only sync is `uv sync --extra
+  gpu --extra mlip-uma --extra opt-geometric` (after slice 01's lock change); worktree runs use
+  `PYTHONPATH=<wt>/src` with the main `.venv` python, never `uv` in a worktree. Task 1
+  `python3 .agents/scripts/hyper_codegraph.py index`; `hypergraph_updater.py --from-diff <start>
+  --apply` once after the commit (re-index first); ruff format oracle only `uv run --no-sync ruff
+  format --check . --extend-exclude spec/archive --extend-exclude spec/process`; edits via Write/Edit;
+  literal `rm -f` only; stage named files; no push, tag or promote; never touch older missions or
+  `PRDs/`; no new dependency beyond openconf (slice 01). Commits under the machine's git identity with
+  the two footer lines (`Agentic-Assistant: OpenRig (Claude Code harness) · model <model-id>`,
+  `Agentic-Framework: HACF v<version> (OpenRig)`, version from `.agents/hacf-manifest.json`), no
+  co-author trailer, never `--no-verify`. Ledger description cap 2000 chars.
+- **SR-6 Citations.** Any ΔG, ΔG‡ or ΔΔG‡ shown cites Grimme 2012, DOI 10.1002/chem.201200497; every
+  paper relied on is in README `### References` and re-cited in E2E docs and tutorials; openconf cited
+  as software (repo + version + commit); verified DOIs only; never commit PDFs;
+  `tests/unit/test_references.py` green.
+- **SR-7 Clean room.** Never open, clone, fetch or search Eta_Scripts or nMap; geomeTRIC stays a black
+  box through eta's wrapper.
+
+### Discrepancies (slice 01 opens `docs/prd/v0.10.0/DISCREPANCIES.md`)
+
+| Id | Item | Resolution |
+|---|---|---|
+| DV-01 | No PRD zip for v0.10.0 (TJ inserted the release) | Recorded; nothing to unpack |
+| DV-02 | EnumerationPlan templates have no `selectivity_atoms` field | Follow-on; parts 1+2 applied (R3) |
+| DV-03 | v0.10.3 draft: GW-1 seeds-only | Changed here: `perceived_graph` searched by openconf from ≥ 1 seed (R11) |
+| DV-04 | v0.7.0/v0.8.0 E2E fixtures under the larger frozen set | Not rerun (T8); listed for TJ |
+
+### PROPOSED lore (registered at compile; TJ approves with `/hyper-lore-approve`)
+
+1. **Frozen atoms** — TS active atoms plus atoms that control selectivity or product outcome; quotes
+   TJ's Q-O5 text verbatim; the three parts and their reasons; never in P-RFO; `active_atom_indices`
+   keeps its gate meaning; applies to minima when a step freezes one. (Amends ADR-0032's "core".)
+2. **openconf-only minima default; supersedes ADR-0025's two-pass default** (kept: own proper-rotation
+   dedup, mirror degeneracy, seeds never removed, two-pass as `sampler: etkdg`); filed as ADR-0079.
+   Its last consequence line ("TJ's open choice (Q-T1b)") is stale: TJ chose A, recorded in item 7.
+3. **openconf frozen-pose search is the default TS sampler** (amends ADR-0043): frozen atoms held;
+   openconf samples only (TJ Q-T2 B); deterministic, uncached.
+4. **Sampler keys omitted at default; records state the sampler** (widens ADR-0041's exception;
+   `plan_sha256` does not identify the sampler across eta versions; absent `sampler_used` = legacy
+   `etkdg`).
+5. **openconf failure policy** (TJ Q-R2): organic minima and TS ensembles fall back to ETKDG,
+   recorded; metal inputs fail clearly; ADR-0050's allow-list unchanged; CREST is a future fallback
+   for all molecules in its own release.
+6. **Species identity without SMILES (GW-1)** with per-ligand bond orders for openconf (C-1).
+7. **Diene torsion supplement `diene_v1`** (TJ Q-T1b A): `crystalff_205` widened to {180°, ±40°}
+   through openconf's public `torsion_library=`, keyed, default on, recorded by name and sha256;
+   coverage limits stated; restores ADR-0025's s-cis class on the openconf default for the dienes it
+   covers.
+
+Filed at compile as ADR-0078 … ADR-0084 (items 1–7 in order).
+
+### Polish list (TJ's call later; not in this mission)
+
+- Report `crystalff_205`'s single 180° angle upstream to openconf (rowansci/openconf) with PM10's
+  numbers. TJ decides whether and when (Q-T1b A: "not now").
+
+### Conflicts with other plans (updates `CONFLICTS_rev1`)
+
+- **Pinned-bounds:** decided by R17 (H-D criterion). Not handled → TJ is asked; default the v0.10.2
+  slot.
+- **CREST:** no longer shelved (TJ Q-R2): a future fallback release; roadmap line only here.
+- **v0.10.3:** GW-1 and both carries move here; v0.10.3 keeps its Ru case. Its 4atrans uses
+  `perceived_graph` from v0.10.0, seeds-only for the literature comparison.
+- **v0.10.1 rebase (after this verdict):** its CPA case is seeds-only, so no sampler runs. It can still
+  move through (1) a TS pre-relax or graft step under the larger frozen set; (2) its two fixtures that
+  dump `TSEnsembleOptions` (`tests/fixtures/v0.10.1/cpa-aza-cope-falcone2021.{gfn2,uma}/scheduler_run.json`,
+  M-7), which the byte test must cover after the rebase; (3) unit tests on default species paths, which
+  are now openconf-only and can lose classes, not just members (L-b). The rebase reruns its gates and
+  diffs its records; every change is a Phase 3 delta. uv.lock is re-locked, never text-merged.
+
+### Dependencies
+
+Runtime: numpy, scipy, pydantic, pyyaml, rdkit, pyscf core **+ openconf 0.0.21** (MIT; closure numpy,
+rdkit, Pillow, all already present). Engines unchanged: `xtb_subprocess` GFN2 (ADR-0021),
+`uma_direct` (ADR-0020). Python ≥ 3.12, < 3.14.
+
+## 6. Negative Constraints
+
+- openconf's FF energies select its output; eta never reports, windows, weights or thermo-uses them
+  (M-2).
+- DO NOT import openconf private modules. DO NOT run it multithreaded, with seed < 1, or without
+  restoring the global RNG (H-3).
+- DO NOT widen `active_atom_indices`, freeze atoms in P-RFO, change a TS gate threshold or tune a Tier
+  window to absorb a change.
+- DO NOT fall back to ETKDG silently, for a metal-containing input, or on a code outside T7's list.
+- DO NOT change `perceive_bonds` or connectivity (GW-2 belongs to v0.10.4). DO NOT bind charged
+  species.
+- DO NOT invent `selectivity_atoms`, forming bonds or reaction metadata for a structure without a
+  source; the Cu TS forming bonds come only from R14's displacement rule.
+- DO NOT key `sampler` in stage options; DO NOT change ETKDG-path stage options.
+- DO NOT touch v0.10.1–v0.10.5 case data. DO NOT read `spec/archive/` or `tests/candidate_outputs/`
+  (v0.9.0's promoted fixtures are readable). No PDFs. Never open Eta_Scripts/nMap. `PRDs/` read-only.
+- No heavy work outside SR-2. No `--gpu` flag. No syncing `uv run`. No `uv` in a worktree.
+
+## 7. Risks & Mitigation
+
+| Risk | Mitigation |
+|---|---|
+| Every result changes; TJ's review load grows | One delta table per tier × engine; the page leads with rows whose outcome changed |
+| A Tier pass flips to fail | Reported as a finding, never tuned; TJ decides per row |
+| Tier 1 s-cis lost under openconf | TJ Q-T1b A: `diene_v1` restores it (PM10: 8/10 vs 0/2); Tier 1's full gate kept; uncovered rotors stated as a Known issue |
+| TS ensembles shrink to 1–5 | TJ Q-T2 B: every selectivity change on the page |
+| openconf adds members, walls grow | PM5 budgets and timeouts, `openconf_max_out` only where PM5 needs it, R15 order; no descoping (Q-T3 B), pause at a slice boundary |
+| proline_N "not handled" | Reported; pinned-bounds returns; TJ asked where; CREST release informed |
+| Cu TS does not re-locate / downhill relax lands elsewhere | PM4a/PM4b and R14b stop-and-report |
+| Automorphism caps at ~100 atoms | Slice 03 owns them; tests at ~100 atoms |
+| openconf v0.0.x churn | Exact pin, guard, keyed version, public API only, vendoring fallback |
+| GW-1 size | Its own part of slice 04 |
+| A future openconf changes or drops `crystalff_205` | `openconf_torsion_supplement_mismatch` guard; exact pin; upgrade is its own slice |
+
+## 8. Success Metrics
+
+| Goal | Done when |
+|---|---|
+| G1 | Licence gate exit 0 listing openconf 0.0.21 MIT; adapter tests green in both numpy forks (determinism, RNG restored, seed 0 refused, NoImplicit, pool_max, C-1 planarity) |
+| G2 | Frozen-atom tests cover each reason and code; FrozenAtoms recorded in RunData; lore filed |
+| G3 | Byte-equality test green over every committed plan and fixture; ETKDG stage options = v0.9.0's; `diene_v1` s-cis recovery test green (≥ 1 with, 0 without); `sampler_used` in records, RunData, bundle and summary; fallback tests green; proline_N offline test ≥ 1 distinct `openconf:` sample; CPU suite green with PM7's re-pins |
+| G4 | GW-1 fake-engine tests pass; caps recorded, never crash, at ~100 atoms; Cu plans bind; R14b offline test green; delta step emits `tier_delta.json` |
+| G5 | `ACCEPTANCE_RESULT.json` has `tier_delta` for 5 tiers × 2 engines, `proline_n_openconf`, the Cu TS and Cu minimum rows, `t1_scis_supplement` (reported); TJ's Phase 3 answer |
+| G6 | Tutorial E2E green; scrub exit 0; verdict files and design export exist |
+
+## Slices
+
+<!-- BEGIN HACF GENERATED: slices -->
+| id | slice | intent |
+|---|---|---|
+| OPR.0.10.0.1 | slices/01-openconf-dependency-adapter | Add openconf 0.0.21 as a core dependency on Python 3.12+ behind a deterministic, RNG-isolated, version-guarded adapter with a per-ligand metal-molecule builder, and commit openconf's Cu TS with its provenance and model terms. |
+| OPR.0.10.0.2 | slices/02-minima-openconf-default | Make openconf the dump-stable minima default with ETKDG as a keyed option whose stage options stay v0.9.0's, a recorded automatic ETKDG fallback for organic species, and sampler_used in every record, the bundle and the summary. |
+| OPR.0.10.0.3 | slices/03-frozen-atoms-ts-default-caps | Make frozen atoms (active, face closure, selectivity_atoms) a computed, recorded set used by the TS sampler and pre- and graft relaxation, make openconf frozen-pose samples the TS default with a recorded organic fallback and clear metal failure, and record automorphism caps with metal-safe dedup. |
+| OPR.0.10.0.4 | slices/04-metal-species-cu-plans-tier-delta | Make metal minima plannable as perceived_graph species searched by openconf, record capped sigma as provisional, write the Cu TS plans from PM4a's forming bonds and the offline-tested Cu minimum recipe, apply TJ's Tier 1 change and add the tier delta step and reported s-cis row. |
+| OPR.0.10.0.5 | slices/05-heavy-t5-cu-reruns | Run Tier 5 on GFN2 then UMA with the proline_N row sent to the lead at once, then re-locate the Cu TS on GFN2 and UMA and compute the Cu minimum on UMA, committing each candidate set alone with its tier delta, walls and acceptance rows. |
+| OPR.0.10.0.6 | slices/06-heavy-t1-t4-reruns-phase3 | Rerun Tiers 1-4 on GFN2 then UMA on the openconf default, record the reported Tier 1 s-cis supplement row, commit candidates alone with tier deltas, extend the acceptance record and write TJ's one Phase 3 row body. |
+| OPR.0.10.0.7 | slices/07-tutorial-docs-verdict | After TJ's Phase 3 answer, write the openconf tutorial and its GFN2 E2E, the citations, version 0.10.0, CHANGELOG Breaking, README Known issues and the CREST roadmap line, the DISCREPANCIES and the scrubbed design export, and close on a verdict. |
+<!-- END HACF GENERATED: slices -->
+
+## Status
+
+- compiled
