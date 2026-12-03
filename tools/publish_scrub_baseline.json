@@ -12,6 +12,9 @@
     ".agents/scripts/hyper_executors.py": {
       "home_path": 1
     },
+    ".agents/scripts/hyper_lore.py": {
+      "rig_address": 1
+    },
     ".agents/scripts/hyper_openrig.py": {
       "home_path": 1
     },
@@ -1252,6 +1255,13 @@
         "rig_address": 2
       },
       "reason": "v0.8.0 slices 01-14, 18-20 committed before the scrub gate (resume merge, TJ 12-01); one email is TJ's kept author address in a slice 18 proof"
+    },
+    {
+      "date": "2026-12-03",
+      "increase": {
+        "rig_address": 1
+      },
+      "reason": "HACF v0.6.9 kit: the framework lore script passes a fixed literal source tag (apply-review, at-sign, external) to the rig CLI; not an agent seat or rig address"
     }
   ],
   "totals": {
@@ -1259,7 +1269,7 @@
     "home_path": 1393,
     "private_planning": 198,
     "queue_id": 373,
-    "rig_address": 35
+    "rig_address": 36
   },
   "version": 1
 }
