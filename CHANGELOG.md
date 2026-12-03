@@ -4,6 +4,137 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-02
+
+v0.9.0 audits the covalent bonds of every optimised structure, writes sortable summary reports, adds
+topology and conformer views, and runs Tiers 1–5 through one harness. The release record is
+`docs/prd/v0.9.0/ACCEPTANCE_RESULT.json`, written by `tests/e2e/acceptance_record_v090.py` from the
+E2E candidates and the verdict runs; the counts, exit codes and skips of those runs are its
+`verdict` key. Every free energy, ΔG‡ and ΔΔG‡ quoted here is quasi-RRHO: Grimme, S. *Chem. Eur.
+J.* **2012**, *18*, 9955–9964, DOI `10.1002/chem.201200497`. Where a claim names a test or a record
+key, that is its evidence.
+
+**Changed default: minima are gated on topology.** A conformer whose covalent bonds differ from its
+declared SMILES graph is now dropped before deduplication and the energy window
+(`topology_policy: gate`, the default; `report` keeps it and records the change;
+`test_species_topology.py`). In this release's E2E it excluded no species member: all 523 species
+audits were kept and intact. The exclusions the E2E did make are transition-state samples the
+ensemble gates dropped, 16 over the ten runs
+(`missions/release-0.9.0/slices/06-five-tier-e2e-phase3/proof/excluded-samples.json.txt` and
+`PHASE3-BODY.md` item 7).
+
+### TJ decisions
+- **Q-C1 B** eta computes the cycle's closing minima; **Q-C2 B** the nitrosobenzene-dimer pathway
+  is out of scope; **Q-C3 A** the dimethylamine pair runs unmapped; **Q-C4 A** minima are gated per
+  conformer member; **Q-C5 B** topology, conformer and frequency views; **Q-C6 A** candidates are
+  ranked by a declared objective; **Q-C7 A** GFN2 and UMA run all five tiers.
+- **Q-R1 A** if UMA misses a window margin the row checks the direction only; **Q-R2 C** the
+  frequency view is a mode table only.
+- **Part C (v0.8.0 review), "A: Keep it"**: the stalled-conformer retry is kept (documented below).
+- **Tier 5 transcription, Decision 1 "C: Run both", Decision 2 "A: All correct"**: N-14 runs as a
+  fifth transition-state node, report-only.
+- **Tier 5 PM1, Decision 2 "A: Default per element pair"**; **Decision 1 "A: Report-only"**: the
+  proline O/N pair is reported, never gated.
+
+### Phase 3 (TJ's review, 2026-12-02)
+TJ reviewed the bundle and answered **all of Part A "A"** (A1–A7), which clears the release gate.
+- **A1** the visual audit holds, with his notes recorded as observations; **A2** the forming-bond
+  window for C–N and C–O is confirmed at [1.55, 2.55] Å; **A3** the eight Tier 1–4 runs are
+  promoted; **A4** the gated UMA dimethylamine result is accepted: the gap ΔG(N-14′) − ΔG(O-13) is
+  −6.85 kcal/mol against the literature −3.7 (Cheong, P. H.-Y.; Houk, K. N. *J. Am. Chem. Soc.*
+  **2004**, *126*, 13912–13913, DOI `10.1021/ja0464746`; `tiers.t5.uma`); **A5** the proline pair
+  is accepted as report-only; **A5b** the latent embedding issue ships and is fixed in the next
+  release; **A7** the exclusions are accepted as they stand.
+- The promotion is commit `7ac5598`: `tests/fixtures/v0.9.0/`, the eight Tier 1–4 runs, 118 files,
+  byte-equal to the candidates. Tier 5 stays a candidate (accepted as reported or report-only).
+
+### Added
+- **Covalent topology audit** (slice 01): `eta_rxncat.orchestrator.topology_audit` compares each
+  species member, transition-state sample and refined transition state with the declared graph using
+  `perceive_bonds` (RDKit `DetermineConnectivity` defaults: covalent-radius sum + 0.45 Å, one bond
+  per hydrogen). Plan fields `topology_policy` and `spectator_rings` are digest-neutral, so every
+  committed v0.8.0 plan keeps its `plan_sha256` and `export` accepts a v0.8.0 run and plan
+  (`test_topology_audit.py`, `test_plan_compat_v090.py`, `test_plan_digest_pins.py`).
+  `SchedulerRun.topology_audits` records them. The TS gates, exclusions and results are unchanged
+  (`test_ts_topology_record.py`, `test_refine_topology.py`, `test_scheduler_topology.py`).
+- **Tier 5 data and cycle** (slice 02): the nine structures of Cheong and Houk, transcribed twice
+  and pinned by sha256, with a checker, `tests/e2e/data/e2e9/SOURCES.md`, run plans and a minimal
+  one-pair cycle (`test_e2e9_tier5_data.py`).
+- **Summary reports** (slice 03): `eta_rxncat.orchestrator.reporting` and `eta-rxncat summary`
+  write byte-deterministic `summary.json` and CSVs, pair runs with plans by digest and rank
+  candidates by ΔΔG‡ (kcal/mol), largest first, then `candidate_id` (`test_reporting.py`,
+  `test_summary_cli.py`).
+- **Bundle views** (slice 04): optional RunData `topology` and `conformers` sections and the
+  topology, conformer and frequency mode tables, under the unchanged Content-Security-Policy
+  (`test_views_v090.py`).
+- **Five-tier harness** (slice 05): `tests/e2e/five_tier.py`, one named row per assertion, each
+  shown to fail on a mutated record (`test_five_tier_harness.py`).
+- **Forming-distance window per element pair** (slice 08): C–N and C–O use [1.55, 2.55] Å, C–C is
+  unchanged (`test_ts_pair_windows.py`, `test_ts_windows.py`, `test_pair_window_invariance.py`).
+- **Five-tier E2E and record** (slice 06): ten tier × engine runs, 82 rows, 45 pass, 0 fail, 21
+  reported and 16 not computable, no stall, with the review bundle of 22 sub-bundles (177 files,
+  63.6 MB) and `docs/prd/v0.9.0/E2E_FIVE_TIER.md` (`totals`, `stalls`, `bundle`). The M12 browser
+  smoke passed 1037 checks in Chrome and in Firefox.
+- **Design export** (slice 07): the v0.9.0 Draft PRD and Red Team report in
+  `docs/prd/v0.9.0/design/`.
+
+### Changed
+- **Version 0.9.0** in `pyproject.toml`, `src/eta_rxncat/__init__.py` and `uv.lock`
+  (`test_identity.py`, `test_package.py`).
+- **Topology gate default** (above).
+- **Tier 4 in the harness** relaxes the exo graft on the run's engine before the pruned run, as
+  v0.8.0's E2E did (slice 10, harness only).
+- **Float-output pins** are snapshots compared at `rel_tol=1e-12`, so the suite passes in both
+  `uv.lock` numpy forks (slice 11, tests only).
+- **A row scoped to one engine** that the other engine cannot compute is `not_computable`, not
+  `fail` (slice 06).
+
+### Fixed
+- **A transition state or species that cannot embed no longer ends the run** (slice 09): it is
+  recorded as `seed:no_embedding` or `no_embedding` and falls through to the next template
+  (`test_no_embedding_ensemble.py`, `test_no_embedding_plan.py`, `test_no_embedding_refine.py`).
+- **A forming bond to a terminal atom has a face** (slice 12; a limitation since v0.7.0), and a
+  forming bond the perceiver sees is no longer counted as a bond by the sampler or the face
+  descriptor (`test_terminal_face_ensemble.py`).
+
+### Documentation
+- **The stalled-conformer retry**: after a `reoptimize` level, a conformer whose re-optimisation
+  stalled is retried by a later `single_point` level, because stalls are not cached (eta's existing
+  retry rule, kept by TJ; README, v0.8.0 Features; `test_cure_adoption.py`). No code change.
+- README: the v0.9.0 Features section, Roadmap and `eta-rxncat summary`; the v0.1.0–v0.7.1 design
+  records were re-exported with the fixed placeholder exporter.
+
+### Known issues
+- **Latent: the proline-enamine fragment does not embed with the 5-atom anchor map.** It embeds 10
+  of 10 with no map or at most 3 anchors and 0 of 10 with 5; the E2E run itself computed that node.
+  The next release fixes it with pinned-bounds ETKDG, then CREST (TJ).
+- **The connectivity check may be too strict (TJ's observation, Phase 3 A7).** Of the samples
+  excluded `connectivity_changed`, TJ judged `TS_dma_O` O_13 samples 6 and 10 to be good transition
+  states; sample 8 is bad, which agrees with the exclusion; N_14 sample 0 is good. He also sees
+  conformer search producing unrealistic geometries that change bonding on optimisation. Both are
+  carried to the conformer-search work; the exclusions stand.
+- **Tier 5's proline O/N selectivity is report-only.** UMA gets the sign wrong at the SI geometries,
+  and neither UMA nor GFN2 finds an O-attack saddle from the SI O-Anti-10 structure (UMA reports
+  `no_reaction_mode`; `tiers.t5.uma`, `tiers.t5.gfn2`), so no proline gap, span or cycle value was
+  computed. At B3LYP/6-31G(d) that structure is a stationary point whose imaginary mode is not the
+  C–O formation (overlap 0.33; mission `SPEC.md` T16). GFN2 does not converge the dimethylamine
+  transition states either; its gated rows are reported (ADR-0047).
+- **The C–N and C–O forming window** is a core default per element pair, [1.55, 2.55] Å, not a
+  per-template value; X–H windows are left to v0.10.5.
+- **The selectivity runner's downstream species call** (`run_species` in
+  `orchestrator/selectivity.py`) catches no failure: an empty ensemble or an embedding failure
+  there still ends the run, unlike scheduler nodes. This predates v0.9.0, and Tier 4 passes.
+- **The T1 constrained geometric case** reaches one of two minima depending on numpy's last bits
+  (slice 11 pins it per numpy fork).
+- **Carried, deferred** (mission §3): the integration policy scanner residuals (R44); multi-site
+  forming bonds; the `mace` environment guard (R14); `PotentialResult` floats; the review page's red
+  frequency-failure box; CSP tightening; the finite-difference Hessian's missing grid response;
+  promoting private helpers to public; `PLAN_VERSIONS` lacks v0.10.x.
+
+### Process and plans (no change in this release)
+- From v0.10.1 the build and E2E UMA memory floor is 8 GiB (`--ram-mb 6144`), TJ's Part C.
+- Planned: a ledger chore slice, and the viewer's default trajectory on the v0.10.x polish list.
+
 ## [0.8.0] - 2026-12-01
 
 v0.8.0 runs a whole `ReactionGraph` as a graph: one run plan, a scheduler with crash recovery, the
