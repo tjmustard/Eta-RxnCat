@@ -270,7 +270,7 @@ replan 2 and builds between slices 03 and 04.
 | T17 | PM2 across numpy forks (slice 01 audit F2) | Byte-equal **within** each fork (same fork, two calls). **Across** forks, equal within 1e-6 Å per coordinate | Measured: max \|Δ\| 1.1e-9 Å between 2.4.6 and 2.5.5, with differing coordinate sha256s. 1e-6 Å leaves about 900× margin and is still 5 orders below the 0.125 Å RMSD dedup and the 6-decimal xyz. v0.9.0 slice 11 precedent: last-bit fork noise is compared with a measured tolerance, never re-pinned |
 | T18 | Donor–metal bonds in the openconf build (slice 01 audit F4) | (a): in `build_openconf_mol`, a bond to a metal from a ligand atom whose ligand-only determination leaves it closed-shell (0 radical electrons) is added as DATIVE (donor → metal); any other metal bond stays SINGLE. So the Cu TS's P→Cu is dative like the alkene's, the P radicals go, and Cu–H79 stays single. Built in slice 03 (R10c) | (a) is preferred over recording radicals as harmless: openconf's FF should not see phantom radicals. Slice 03 already touches `src/eta_rxncat/conformers/**` |
 | T19 | openconf's second search (slice 01 audit F3) | PM5's projected walls (and so its timeouts) count the second seeded search that `generated_before_truncation` runs whenever a cut is possible (up to 2× openconf's wall) | Measured by the audit; a timeout must not be set from half the work |
-| T20 | Structure identity allows H relabelling (replan 2; TJ Q-C10 B) | One deterministic rule, `same_chemistry`: same chemistry iff the heavy-atom bonds match by index (forming pairs ignored) and each heavy atom has the same H count; H labels may permute (each heavy atom's own H keep their labels; incoming H take its missing labels in ascending order). Closed reasons otherwise: `heavy_bonds_differ`, `h_not_single_parent`, `h_count_differs`, `protected_h_moved` (an H in a forming bond or the active atoms never moves). Used at `connectivity_changed`, `bond_changed:pre_relax`, `bond_changed:ts`, the seed check and `audit_structure` (ADR-0074 amended, lore item 8). An accepted sample's coordinates are relabelled before the face, orientation and merge steps; no engine input is permuted, so keys, cache rows and G are unchanged. Recorded as `identity_rule` + moved pairs, omitted at defaults. Slice 08, built after 03 and before 04, so the 05/06 reruns use it | TJ: "Fix now in v0.10.x". PM11: 11/11 against TJ's v2 verdicts; dedup merges O_13 s2/s10 onto s7 only after relabelling. The lead placed it in v0.10.0 because openconf's 1–5 samples per template make a false rejection costly |
+| T20 | Structure identity allows H relabelling (replan 2; TJ Q-C10 B) | One deterministic rule, `same_chemistry`: same chemistry iff the heavy-atom bonds match by index (forming pairs ignored) and each heavy atom has the same H count; H labels may permute (each heavy atom's own H keep their labels; incoming H take its missing labels in ascending order). Closed reasons otherwise: `heavy_bonds_differ`, `h_not_single_parent`, `h_count_differs`, `protected_h_moved` (an H in a forming bond or the active atoms never moves). Used at `connectivity_changed`, `bond_changed:pre_relax`, `bond_changed:ts`, the seed check and `audit_structure` (ADR-0074 amended, lore item 8). An accepted sample's coordinates are relabelled before the face, orientation and merge steps; no engine input is permuted, so keys, cache rows and G are unchanged (replan 3, R22b: one exception, the template-fallback seed start accepted by relabelling at `seed:bond_changed:pre_relax`, which is relabelled to the template labels; that template fell through before, so no existing key changes). Recorded as `identity_rule` + moved pairs, omitted at defaults. Slice 08, built after 03 and before 04, so the 05/06 reruns use it | TJ: "Fix now in v0.10.x". PM11: 11/11 against TJ's v2 verdicts; dedup merges O_13 s2/s10 onto s7 only after relabelling. The lead placed it in v0.10.0 because openconf's 1–5 samples per template make a false rejection costly |
 
 ### Requirements
 
@@ -520,6 +520,15 @@ replan 2 and builds between slices 03 and 04.
     the planning `ts_inventory_v2.json`, never from candidates). Tests reproduce PM11.
   - Slice 04's `ts_review` row and slice 06's TS table show the rule. Slice 05 reports R17's counts
     split by `identity_rule`.
+- **R22b The template-fallback pre-relax check (replan 3; slice 08 audit; lead routing under TJ
+  Q-C10 B).** R22's list left out `run_ts_with_fallback`'s `seed:bond_changed:pre_relax`, which stayed
+  exact-only although the Intent covers every TS identity comparison. Slice 05 extends `same_chemistry`
+  to it as an offline step 0, before its heavy runs, with the same protected set (forming atoms ∪ core),
+  admit-only, recorded on `FallbackAttempt` (omitted at defaults). An accepted pre-relaxed start is
+  relabelled to the template's labels before the face check and is the ensemble's seed start: the one
+  permuted engine input (T20). Everything downstream indexes atoms by template label, and the template
+  fell through before, so no existing key changes. The same step adds the missing test for the relabel
+  before `refine.py`'s refined face (mutant M7).
 
 #### Slices 05–06 — heavy reruns (SR-2)
 
@@ -653,7 +662,7 @@ planned node: `eta_rxncat_openconf_sampler` (slice 01). No unmapped file.
 | 03 | frozen-atoms-ts-default-caps | no | 01, 02 (extends 02's byte test and `sampler_used`) | — (Q-T2 B in hand) |
 | 08 | h-relabel-identity (replan 2, TJ Q-C10 B) | no | 03 | — (its ADR is PROPOSED; the build does not wait for approval) |
 | 04 | metal-species-cu-plans-tier-delta | no (PM4a, the one lead-dispatched job, has run) | 02, 03, 08 (its `ts_review` reads `identity_rule`) | — (PM4a closed by TJ Q-P4 A, T15) |
-| 05 | heavy-t5-cu-reruns (lead's 05a) | **yes** | 04, 08 | proline_N row to the lead at once |
+| 05 | heavy-t5-cu-reruns (lead's 05a) | **yes** | 04, 08 | step 0 offline first (R22b, replan 3); proline_N row to the lead at once |
 | 06 | heavy-t1-t4-reruns-phase3 (lead's 05b) | **yes** | 05's runs done (its audit may run in parallel), 08 | writes the Phase 3 row |
 | 07 | tutorial-docs-verdict | no | 06 + TJ's Phase 3 | Phase 3 |
 
