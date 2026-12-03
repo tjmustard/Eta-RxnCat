@@ -162,7 +162,7 @@ they arrive.
 - [x] Audit doc fixes: SOURCES, tutorial (quasi-RRHO, −2.48, block 5), POLICY, licence inventory,
   `run_plan` docstring (requirements 6–12).
 - [x] Design export; scrub.
-- [ ] Suite runs; verdict block; commit; updater once.
+- [x] Suite runs; verdict block; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
