@@ -7,12 +7,26 @@ wrong engine, a bundle whose file differs from its manifest. Unit-suffixed keys,
 
 import hashlib
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
-import acceptance_record_v090 as module
 import pytest
-from acceptance_record_v090 import Candidates, RecordError, bundle_block, tier_block
+
+UNIT = Path(__file__).resolve().parents[1] / "unit"
+sys.path.insert(0, str(UNIT / "orchestrator"))
+sys.path.insert(0, str(UNIT / "mapping"))
+
+import acceptance_record_v090 as module  # noqa: E402
+from acceptance_record_v090 import (  # noqa: E402
+    CANDIDATE_PATH,
+    Candidates,
+    RecordError,
+    build_record,
+    bundle_block,
+    tier_block,
+)
+from test_scheduler import run, stubs, toy_plan  # noqa: E402, F401  (stubs: autouse)
 
 
 def row(status: str = "pass", engine: str = "uma", **extra: Any) -> dict[str, Any]:
@@ -95,7 +109,7 @@ def bundle(root: Path, text: bytes = b"data") -> None:
             (sub / "run_data.json").write_bytes(text)
             digest = hashlib.sha256(text).hexdigest()
             lines.append(f"{digest}  {sub.name}/run_data.json")
-            (root / f"{tier}.{engine}" / "runs" / "main").mkdir(parents=True)
+            (root / f"{tier}.{engine}" / "runs" / "main").mkdir(parents=True, exist_ok=True)
     (review / "MANIFEST.sha256").write_text("\n".join(lines) + "\n")
 
 
@@ -129,3 +143,47 @@ def test_the_verdict_is_refused_for_another_version(tmp_path: Path) -> None:
     record.write_text(json.dumps({"version": "0.8.0"}))
     with pytest.raises(RecordError, match="not a v0.9.0 record"):
         module.write_verdict(record, tmp_path)
+
+
+def named_paths(value: Any) -> set[str]:
+    """Every string in the record that names a candidate file."""
+    if isinstance(value, str):
+        return {value} if value.startswith(f"{CANDIDATE_PATH}/") else set()
+    if isinstance(value, dict):
+        keys = {k for k in value if isinstance(k, str) and k.startswith(f"{CANDIDATE_PATH}/")}
+        return keys.union(*(named_paths(v) for v in value.values()))
+    if isinstance(value, list):
+        return set().union(*(named_paths(v) for v in value))
+    return set()
+
+
+def test_every_candidate_file_the_record_names_exists(tmp_path: Path) -> None:
+    """Slice 06 audit U1: the stall sources (and every other named input) are real files.
+
+    A whole candidate tree is built (ten tier x engine directories, each with one real scheduler
+    run, and a bundle); the record built from it is walked for every ``tests/candidate_outputs``
+    path, and each must exist below the root. The 22 stall sources of the first record named
+    ``<key>/<label>/scheduler_run.json`` instead of ``<key>/runs/<label>/scheduler_run.json``.
+    """
+    plan = toy_plan()
+    store = tmp_path / "toy.sqlite"
+    record = run(plan, store)
+    root = tmp_path / "v0.9.0"
+    for tier in module.TIERS:
+        for engine in module.ENGINES:
+            write(root, f"{tier}.{engine}", [row(engine=engine)])
+            target = root / f"{tier}.{engine}" / "runs" / "main"
+            target.mkdir(parents=True, exist_ok=True)
+            (target / "scheduler_run.json").write_text(record.model_dump_json())
+    bundle(root)
+    result = build_record(root)
+    named = named_paths(result)
+    assert len(result["stalls"]["sources"]) == 10
+    assert named >= set(result["stalls"]["sources"])
+    missing = sorted(
+        p
+        for p in named
+        for target in [root / p.removeprefix(f"{CANDIDATE_PATH}/")]
+        if not (target.is_dir() if p.endswith("/") else target.is_file())
+    )
+    assert missing == []
