@@ -2,7 +2,9 @@
 
 Stages, each cached in the v0.1.0 ``ArtifactStore`` under ``build_stage_key``:
 
-- ``conformer_search`` (0 engine calls): the two-pass ETKDG pool, keyed on pass-1 embedding 0.
+- ``conformer_search`` (0 engine calls): the openconf pool, keyed on its first openconf member,
+  or the two-pass ETKDG pool (``sampler: etkdg`` or the recorded fallback), keyed on pass-1
+  embedding 0.
 - ``geometry_opt`` per pre-dedup survivor (and per imaginary-mode push, and per constrained point).
 - ``frequency`` per kept conformer: energy and Hessian. Thermochemistry is recomputed from the
   stored Hessian every time and never stored.
@@ -32,6 +34,7 @@ from eta_rxncat.conformers import (
     ConformerPool,
     EnsembleEmptyError,
     PoolMember,
+    SamplerUsed,
     assign_degeneracy,
     build_ensemble,
     dedup,
@@ -466,6 +469,10 @@ class SpeciesResult:
         frequency_keys: For each kept conformer record, the ``frequency`` stage key the runner
             used for it, keyed by the record's ``source_ids`` (v0.9.0, T15). In memory only: no
             result, key or record of the runner depends on it.
+        sampler_used: Which sampler made the pool (v0.10.0, R4c); ``run_species`` always sets it.
+        sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``, else ``None``.
+        torsion_supplement: The openconf torsion supplement, when openconf made the pool.
+        torsion_supplement_sha256: The sha256 of the supplement's rule; ``None`` for ``none``.
     """
 
     ensemble: ConformerEnsemble
@@ -477,6 +484,10 @@ class SpeciesResult:
     stalls: tuple[SpeciesStall, ...] = ()
     topology_audits: tuple[SpeciesAudit, ...] = ()
     frequency_keys: dict[tuple[int, ...], str] = field(default_factory=dict)
+    sampler_used: SamplerUsed | None = None
+    sampler_fallback_reason: str | None = None
+    torsion_supplement: str | None = None
+    torsion_supplement_sha256: str | None = None
 
 
 @dataclass(frozen=True)
@@ -655,7 +666,8 @@ class _Runner:
                 }
             )
             stage = _with_kind(self.engine.stage, "conformer_search", options)
-            first = next((m for m in pool.members if m.origin == "etkdg"), pool.members[0])
+            origin = "openconf" if pool.sampler_used == "openconf" else "etkdg"
+            first = next((m for m in pool.members if m.origin == origin), pool.members[0])
             key = build_stage_key(first.state, stage, self.engine.identity)
             if self._lookup("conformer_search", key) is None:
                 self._save("conformer_search", key, _pool_payload(pool))
@@ -793,7 +805,19 @@ def _pool_payload(pool: ConformerPool) -> dict[str, Any]:
         "options": pool.options.as_stage_options(),
         "canonical_smiles": pool.canonical_smiles,
         "seed_geometries_sha256": pool.seed_geometries_sha256,
+        **_sampler_fields(pool),
     }
+
+
+def _sampler_fields(pool: ConformerPool) -> dict[str, str]:
+    """The pool's sampler record; a field that is ``None`` is omitted (v0.10.0 R4c)."""
+    fields = {
+        "sampler_used": pool.sampler_used,
+        "sampler_fallback_reason": pool.sampler_fallback_reason,
+        "torsion_supplement": pool.torsion_supplement,
+        "torsion_supplement_sha256": pool.torsion_supplement_sha256,
+    }
+    return {key: value for key, value in fields.items() if value is not None}
 
 
 def _frames_entry(frames: Sequence[OptimizationFrame] | None) -> dict[str, Any]:
@@ -974,6 +998,10 @@ def run_species(
         stalls=tuple(runner.stalls),
         topology_audits=tuple(runner.audits),
         frequency_keys={ids: freq_key[ids] for ids in sorted(final)},
+        sampler_used=pool.sampler_used,
+        sampler_fallback_reason=pool.sampler_fallback_reason,
+        torsion_supplement=pool.torsion_supplement,
+        torsion_supplement_sha256=pool.torsion_supplement_sha256,
     )
 
 

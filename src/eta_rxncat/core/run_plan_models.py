@@ -735,6 +735,13 @@ class SpeciesConformerRecord(CoreModel):
         lowest_index: Index of the lowest-G member.
         members: The kept conformers, in ensemble order.
         dropped: The dropped conformers, sorted by ``source_id``.
+        sampler_used: Which sampler made the pool (v0.10.0, R4c). ``None`` only on a record
+            written before v0.10.0, which used ETKDG (``sampler`` reads that).
+        sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``.
+        torsion_supplement: The openconf torsion supplement, when openconf made the pool.
+        torsion_supplement_sha256: The sha256 of the supplement's rule (absent for ``none``).
+
+    The four sampler fields are omitted from a dump while ``None``.
     """
 
     node_id: str
@@ -746,6 +753,28 @@ class SpeciesConformerRecord(CoreModel):
     lowest_index: NonNegativeInt
     members: list[ConformerMemberRecord] = Field(min_length=1)
     dropped: list[DroppedConformerRecord] = Field(default_factory=list)
+    sampler_used: Literal["etkdg", "openconf", "etkdg_fallback"] | None = None
+    sampler_fallback_reason: _Code | None = None
+    torsion_supplement: _Code | None = None
+    torsion_supplement_sha256: str | None = None
+
+    @property
+    def sampler(self) -> Literal["etkdg", "openconf", "etkdg_fallback"]:
+        """The sampler of this record; a record without ``sampler_used`` is a legacy ETKDG one."""
+        return "etkdg" if self.sampler_used is None else self.sampler_used
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_sampler(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for name in (
+            "sampler_used",
+            "sampler_fallback_reason",
+            "torsion_supplement",
+            "torsion_supplement_sha256",
+        ):
+            if getattr(self, name) is None:
+                data.pop(name, None)
+        return data
 
 
 def species_conformer_order(record: SpeciesConformerRecord) -> tuple[str, str, int, str]:

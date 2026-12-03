@@ -14,8 +14,8 @@ UFF_SP = StageConfig(kind="single_point", engine="rdkit_ff", method="uff")
 
 
 def butane(n_embed: int = 4) -> SpeciesSpec:
-    """n-butane with a small pool."""
-    return SpeciesSpec("n_butane", "CCCC", 0, 1, ConformerOptions(n_embed=n_embed))
+    """n-butane with a small ETKDG pool: the runner tests count its two records and its calls."""
+    return SpeciesSpec("n_butane", "CCCC", 0, 1, ConformerOptions(sampler="etkdg", n_embed=n_embed))
 
 
 def water() -> SpeciesSpec:

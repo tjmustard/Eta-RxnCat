@@ -549,7 +549,9 @@ def _conformer_view(sets: Sequence[ConformerSet], labels: dict[str, str]) -> str
     """Return the conformer view: one table per species and level.
 
     The free energies are quasi-RRHO (Grimme 2012), so the section and each table cite it. A set
-    the run did not record weights for says so and lists only its members' dispositions.
+    the run did not record weights for says so and lists only its members' dispositions. A set
+    that states its sampler (v0.10.0) adds the columns ``Sampler`` and ``Fallback reason``; a
+    document written before has none and renders as it did.
     """
     parts = [
         "<h2>Conformers</h2>"
@@ -570,10 +572,13 @@ def _conformer_view(sets: Sequence[ConformerSet], labels: dict[str, str]) -> str
             ]
             for m in c.members
         ]
-        parts.append(
-            f"<h3>{_text(caption)}</h3>"
-            + _table(["Member", "G_rel / kcal mol-1", "Boltzmann weight", "Disposition"], rows)
-        )
+        header = ["Member", "G_rel / kcal mol-1", "Boltzmann weight", "Disposition"]
+        if c.sampler_used is not None:
+            header += ["Sampler", "Fallback reason"]
+            reason = c.sampler_fallback_reason
+            sampler = [_text(c.sampler_used), ABSENT if reason is None else _text(reason)]
+            rows = [row + sampler for row in rows]
+        parts.append(f"<h3>{_text(caption)}</h3>" + _table(header, rows))
     return "".join(parts)
 
 

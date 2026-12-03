@@ -38,3 +38,18 @@ class EnsembleEmptyError(ConformerError):
         """Record why each conformer was dropped and name the reasons in the message."""
         self.reasons = tuple(reasons)
         super().__init__(f"every conformer was dropped: {list(self.reasons)}")
+
+
+class OpenconfFailedError(EnsembleEmptyError):
+    """openconf failed on a metal-containing species, which never falls back to ETKDG (R10b).
+
+    It is an empty ensemble with the single reason ``openconf_failed:<code>``, so the node fails
+    with that reason.
+
+    Attributes:
+        reasons: ``((0, "openconf_failed:<code>"),)``.
+    """
+
+    def __init__(self, code: str) -> None:
+        """Name openconf's closed ``code``."""
+        super().__init__(((0, f"openconf_failed:{code}"),))

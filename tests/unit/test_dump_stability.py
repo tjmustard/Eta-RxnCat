@@ -1,0 +1,89 @@
+"""Every committed plan and record re-dumps byte-equal (v0.10.0, slice 02, R4, T2, H-1).
+
+JSON files eta wrote (plans, scheduler runs, run data, summaries) are read by their model and
+written by the writer that wrote them; the bytes must not move. A hand-written YAML run plan has
+no canonical bytes of its own, so its ``plan_sha256`` is pinned instead, at the values computed at
+the start of the slice (``e909056``), before any v0.10.0 plan key existed. Slice 03 extends the
+list to the TS options.
+"""
+
+import hashlib
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from eta_rxncat.core import RunPlan, SchedulerRun
+from eta_rxncat.orchestrator.reporting import SummaryReport, summary_text
+from eta_rxncat.orchestrator.run_plan import load_run_plan
+from eta_rxncat.orchestrator.scheduler import canonical_json
+from eta_rxncat.review import RunData, canonical_run_data_json
+
+TESTS = Path(__file__).resolve().parents[1]
+ROOTS = (TESTS / "fixtures", TESTS / "e2e" / "data")
+
+WRITERS: dict[str, tuple[Any, Callable[[Any], bytes]]] = {
+    "plan.json": (RunPlan, lambda m: canonical_json(m.model_dump(mode="json"))),
+    "scheduler_run.json": (SchedulerRun, lambda m: canonical_json(m.model_dump(mode="json"))),
+    "run_data.json": (RunData, canonical_run_data_json),
+    "summary.json": (SummaryReport, lambda m: summary_text(m).encode("utf-8")),
+}
+COUNTS = {"plan.json": 38, "run_data.json": 19, "scheduler_run.json": 39, "summary.json": 8}
+"""Committed files of each kind; a new one is covered by name and counted here."""
+
+PLAN_SHA256 = {
+    "e2e8/hf13_ts1b_x_graft.uma.plan.yaml": "ac534e5893f5c53d",
+    "e2e8/t3_ts1a_n_dft.plan.yaml": "78af1daad63ebc1a",
+    "e2e8/t4_endo_exo_unmapped.gfn2.plan.yaml": "f2408075bd220449",
+    "e2e8/t4_endo_exo_unmapped.uma.plan.yaml": "f4a446926deca5e2",
+    "e2e8/t4_mapped_selectivity_pruned.gfn2.plan.yaml": "f5c56caf38946dcd",
+    "e2e8/t4_mapped_selectivity_pruned.uma.plan.yaml": "31f88e7fd6be1263",
+    "e2e9/t1.gfn2.plan.yaml": "6ab60da7434cf52b",
+    "e2e9/t1.uma.plan.yaml": "3ab318dcf43663af",
+    "e2e9/t2.gfn2.gas.plan.yaml": "f28ba0b62d463d6f",
+    "e2e9/t2.gfn2.plan.yaml": "53c0449d99a0be5b",
+    "e2e9/t2.uma.gas.plan.yaml": "e7e6abbe2cbc5062",
+    "e2e9/t2.uma.plan.yaml": "5c78a04fdc56a413",
+    "e2e9/t3.gfn2.plan.yaml": "8c43918f4aa922be",
+    "e2e9/t3.uma.plan.yaml": "31d5ccdcf066024b",
+    "e2e9/t5.gfn2.plan.yaml": "482978951c21f665",
+    "e2e9/t5.uma.plan.yaml": "64d7c0ec37288d3b",
+}
+"""The first 16 hex digits of each YAML run plan's ``plan_sha256`` at ``e909056``."""
+
+
+def committed(name: str) -> list[Path]:
+    """The committed files called ``name``."""
+    return sorted(path for root in ROOTS for path in root.rglob(name))
+
+
+RECORDS = [path for name in WRITERS for path in committed(name)]
+
+
+def test_the_record_files_are_all_there() -> None:
+    """The parametrized list below is the whole of it."""
+    assert {name: len(committed(name)) for name in WRITERS} == COUNTS
+
+
+@pytest.mark.parametrize("path", RECORDS, ids=lambda p: str(p.relative_to(TESTS)))
+def test_a_committed_record_re_dumps_byte_equal(path: Path) -> None:
+    """Read by its model, written by its writer: the same bytes."""
+    model, write = WRITERS[path.name]
+    raw = path.read_bytes()
+    assert write(model.model_validate_json(raw)) == raw
+
+
+def test_every_committed_yaml_plan_is_pinned() -> None:
+    """A YAML run plan added under ``tests/e2e/data`` must be pinned here."""
+    found = sorted(str(p.relative_to(TESTS / "e2e" / "data")) for p in committed("*.plan.yaml"))
+    assert found == sorted(PLAN_SHA256)
+
+
+@pytest.mark.parametrize("name", sorted(PLAN_SHA256))
+def test_a_committed_yaml_plan_keeps_its_sha256(name: str) -> None:
+    """The digest ``run_plan`` records is unchanged, and the dump names no v0.10.0 key."""
+    plan = load_run_plan(TESTS / "e2e" / "data" / name)
+    dump = canonical_json(plan.model_dump(mode="json"))
+    assert hashlib.sha256(dump).hexdigest()[:16] == PLAN_SHA256[name]
+    assert b"sampler" not in dump and b"openconf" not in dump

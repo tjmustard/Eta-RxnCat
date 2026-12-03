@@ -12,17 +12,25 @@ only. The adapter
 
 openconf's force-field energies are provenance only; eta never reports or uses them.
 
+**The diene torsion supplement** ``diene_v1`` (v0.10.0, R5a). openconf's CrystalFF rule
+``crystalff_205`` gives the single bond of a terminal diene one angle, 180°, so no s-cis conformer
+is ever sampled. ``diene_v1`` is openconf's default library with that one rule's angles widened to
+180°, +40° and -40° (equal weights), passed through openconf's public ``torsion_library=``.
+
 **Not thread-safe: one call at a time per process** (the global random states are swapped).
 
 Pure: no engine, no geomeTRIC, no torch, no PySCF.
 """
 
 import dataclasses
+import hashlib
 import importlib.metadata
+import json
 import math
 import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 from numpy.typing import NDArray
@@ -30,6 +38,8 @@ from openconf import (
     ConformerConfig,
     ConformerEnsemble,
     ConformerPreset,
+    TorsionLibrary,
+    TorsionRule,
     generate_conformers,
     generate_conformers_from_pose,
     preset_config,
@@ -53,6 +63,93 @@ _LIGAND_CHARGES = (0, 1, -1)
 """Charges tried for each ligand of a metal fragment, in this order (C-1)."""
 
 
+_FALLBACK_CODES = frozenset(
+    (
+        "openconf_sanitize_failed",
+        "openconf_no_conformers",
+        "openconf_atom_order_changed",
+        "openconf_ligand_bond_orders_failed",
+    )
+)
+"""With every ``openconf_error:<Class>``, the closed list that triggers a fallback (T7)."""
+
+TorsionSupplement = Literal["diene_v1", "none"]
+"""``diene_v1`` or openconf's default library."""
+
+_DIENE_RULE_NAME = "crystalff_205"
+_DIENE_RULE_SMARTS = "[CX3H2:1]=[CX3:2]!@;-[CX3:3]=[C:4]"
+_DIENE_ANGLES_DEG = (180.0, 40.0, -40.0)
+_DIENE_WEIGHTS = (1.0, 1.0, 1.0)
+
+DIENE_V1_SHA256 = hashlib.sha256(
+    json.dumps(
+        {
+            "angles_deg": list(_DIENE_ANGLES_DEG),
+            "name": _DIENE_RULE_NAME,
+            "smarts": _DIENE_RULE_SMARTS,
+            "weights": list(_DIENE_WEIGHTS),
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("ascii")
+).hexdigest()
+"""sha256 of the canonical JSON of ``diene_v1``'s replacement rule."""
+
+
+def is_fallback_code(code: str) -> bool:
+    """Whether an :class:`OpenconfError` code may trigger the ETKDG fallback (T7).
+
+    ``openconf_version_mismatch``, ``openconf_torsion_supplement_mismatch`` and the option codes
+    are faults of the install or the plan and never do.
+    """
+    return code in _FALLBACK_CODES or code.startswith("openconf_error:")
+
+
+def contains_metal(symbols: Sequence[str]) -> bool:
+    """Whether any atom is a metal (T7: Z in 21-30, 39-48, 57-80 or 89-112)."""
+    return any(ATOMIC_NUMBERS[s] in _METAL_Z for s in symbols)
+
+
+def torsion_library(
+    supplement: TorsionSupplement, base: TorsionLibrary | None = None
+) -> TorsionLibrary | None:
+    """Return the ``torsion_library=`` argument of ``supplement``.
+
+    Args:
+        supplement: ``diene_v1`` or ``none``.
+        base: The library to supplement; openconf's default if ``None``.
+
+    Returns:
+        ``None`` (openconf's default) for ``none``. For ``diene_v1``, ``base`` with the one rule
+        named ``crystalff_205`` of the same SMARTS replaced, every other rule unchanged and in
+        order.
+
+    Raises:
+        OpenconfError: ``openconf_torsion_supplement_mismatch`` if ``base`` does not hold exactly
+            one rule of that name and SMARTS.
+    """
+    if supplement == "none":
+        return None
+    rules = list((TorsionLibrary() if base is None else base).rules)
+    found = [
+        i
+        for i, rule in enumerate(rules)
+        if rule.name == _DIENE_RULE_NAME and rule.smarts == _DIENE_RULE_SMARTS
+    ]
+    if len(found) != 1:
+        raise OpenconfError(
+            "openconf_torsion_supplement_mismatch",
+            f"{len(found)} rules named {_DIENE_RULE_NAME} with SMARTS {_DIENE_RULE_SMARTS}",
+        )
+    rules[found[0]] = TorsionRule(
+        smarts=_DIENE_RULE_SMARTS,
+        angles_deg=list(_DIENE_ANGLES_DEG),
+        weights=list(_DIENE_WEIGHTS),
+        name=_DIENE_RULE_NAME,
+    )
+    return TorsionLibrary(rules=rules)
+
+
 class OpenconfError(ConformerError):
     """A refusal or failure of the openconf path, with a closed code.
 
@@ -60,7 +157,8 @@ class OpenconfError(ConformerError):
         code: ``openconf_sanitize_failed``, ``openconf_no_conformers``,
             ``openconf_atom_order_changed``, ``openconf_ligand_bond_orders_failed``,
             ``openconf_error:<Class>``, ``openconf_version_mismatch``,
-            ``openconf_seed_not_positive`` or ``openconf_max_out_exceeds_pool``.
+            ``openconf_torsion_supplement_mismatch``, ``openconf_seed_not_positive`` or
+            ``openconf_max_out_exceeds_pool``.
     """
 
     def __init__(self, code: str, detail: str) -> None:
@@ -80,6 +178,7 @@ class OpenconfSettings:
         pool_max: Largest pool during generation; ``max(preset's, max_out)`` if ``None``.
         n_steps: Exploration steps.
         energy_window_kcal_mol: openconf's force-field energy window.
+        torsion_supplement: ``diene_v1`` or ``none`` (openconf's default torsion library).
 
     Raises:
         OpenconfError: ``openconf_seed_not_positive`` or ``openconf_max_out_exceeds_pool``.
@@ -91,6 +190,7 @@ class OpenconfSettings:
     pool_max: int | None = None
     n_steps: int | None = None
     energy_window_kcal_mol: float | None = None
+    torsion_supplement: TorsionSupplement = "none"
 
     def __post_init__(self) -> None:
         """Refuse an unseeded search and an output larger than the pool."""
@@ -252,8 +352,13 @@ def search_minimum(mol: Chem.Mol, settings: OpenconfSettings) -> OpenconfSearch:
     _check_version()
     _check_input(mol)
     _check_sanitizes(mol)
+    library = torsion_library(settings.torsion_supplement)
     return _search(
-        mol, settings, lambda config: generate_conformers(mol, config=config, add_hs=False)
+        mol,
+        settings,
+        lambda config: generate_conformers(
+            mol, config=config, add_hs=False, torsion_library=library
+        ),
     )
 
 
@@ -286,10 +391,13 @@ def search_from_pose(
         raise ConformerInputError(f"frozen atom indices outside the molecule: {outside}")
     _check_sanitizes(mol)
     atoms = sorted(set(frozen))
+    library = torsion_library(settings.torsion_supplement)
     return _search(
         mol,
         settings,
-        lambda config: generate_conformers_from_pose(mol, atoms, config=config),
+        lambda config: generate_conformers_from_pose(
+            mol, atoms, config=config, torsion_library=library
+        ),
     )
 
 
