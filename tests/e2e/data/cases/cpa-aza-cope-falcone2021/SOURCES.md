@@ -63,8 +63,12 @@ L3' and L4'.
 The four structures and every printed value were transcribed column-aware (`pdftotext -bbox`, split
 at the page mid-x; `docs/case-studies/POLICY.md`) twice and independently. For each value, `sha256_a`
 and `sha256_b` in `case.yaml` are the sha256 of the quote's NFC UTF-8 bytes; `sha256_a` from the
-pinned strings of the release's specification, `sha256_b` from the second extraction. Values are
-`unconfirmed` (so never gated) until the person confirms them, except the known mismatch L3.
+pinned strings of the release's specification, `sha256_b` from the second extraction.
+
+Confirmation, as `case.yaml` records it: on 2026-12-03 TJ confirmed every printed value (E1) and the
+four structures with their index lists (E2). The derived and check rows are confirmed through their
+SI inputs (E1). L3 keeps its Q-S1 confirmation and stays a known mismatch. L4 (read from a figure)
+and L8 (experimental) are confirmed but never gate.
 
 ## Measurements
 
@@ -81,7 +85,8 @@ formed or broken), so the plans keep `topology_policy: gate` and K2 stays gated.
 - Methods: UMA, [`10.52202/085713-4310`](https://doi.org/10.52202/085713-4310); GFN2-xTB,
   [`10.1021/acs.jctc.8b01176`](https://doi.org/10.1021/acs.jctc.8b01176); ALPB,
   [`10.1021/acs.jctc.1c00471`](https://doi.org/10.1021/acs.jctc.1c00471).
-- Every ΔG, ΔG‡ or ΔΔG‡ of this case uses the quasi-RRHO free energy of Grimme, S. *Chem. Eur. J.*
+- Eta's ΔG, ΔG‡ and ΔΔG‡ of this case are quasi-RRHO free energies: Grimme, S. *Chem. Eur. J.*
   **2012**, *18*, 9955-9964, DOI [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497).
+  The literature values follow the paper's own method (its M06-2X thermal corrections, above).
 
 All of them are in README `### References`.

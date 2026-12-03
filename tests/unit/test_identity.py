@@ -568,6 +568,17 @@ def test_roadmap_position(version: str, position: int) -> None:
     assert roadmap_position(version) == position
 
 
+def test_version_identity_0101_readme() -> None:
+    """At 0.10.1, Built through 0.10.0 plus its own line passes; v1.0.0 under Built fails."""
+    built = (*PLAN_VERSIONS[:10], "0.10.1")
+    good = synthetic_readme("0.10.1", built, PLAN_VERSIONS[10:])
+    assert check_version_identity(good, "0.10.1") == []
+    early = synthetic_readme("0.10.1", (*built, "1.0.0"), ())
+    problems = check_version_identity(early, "0.10.1")
+    assert any("lists planned ['1.0.0']" in p for p in problems), problems
+    assert any("does not list ['1.0.0']" in p for p in problems), problems
+
+
 def test_readme_features_pitch_and_roadmap_agree() -> None:
     """The real README's Features subsections, pitch bullets and Built list agree."""
     assert listing_problems(readme()) == []

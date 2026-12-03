@@ -2,6 +2,98 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.1] - 2026-12-03
+
+v0.10.1 adds a case-study harness and a literature-value policy, and runs the first catalyst-family
+case, the chiral phosphoric acid-catalysed 2-aza-Cope rearrangement of Falcone, B. N.; Grayson,
+M. N. *Org. Biomol. Chem.* **2021**, *19*, 3656-3664, DOI `10.1039/d0ob02458a`. The release record
+is `docs/prd/v0.10.1/ACCEPTANCE_RESULT.json`, written by `tests/e2e/acceptance_record_case.py` from
+the E2E candidates. Eta's free energies, ΔG‡ and ΔΔG‡ quoted here are quasi-RRHO: Grimme, S.
+*Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI `10.1002/chem.201200497`; the literature values
+follow the paper's own method (its M06-2X thermal corrections).
+
+### TJ decisions
+- **Q-V1 A**: the case's two transition states take a per-node forming window of [1.55, 2.55] Å for
+  C5-C10. The default C-C window is [1.90, 2.90] Å; the printed structures are at 1.813 and 1.770 Å.
+- **Q-S1** confirms the paper's printed 21.9 kcal/mol as a known mismatch. **E1** confirmed every
+  printed value and **E2** the four structures with their index lists (2026-12-03).
+- The windows K1 [21.9, 28.4] and K2 [-10.7, -5.2] kcal/mol are accepted at Phase 3.
+
+### Phase 3 (TJ's review, 2026-12-03)
+TJ reviewed the bundle on a rendered page and answered, verbatim:
+
+> "The geometries look good. The TS looks good. Seems like the energy difference may be due to a
+> conformational change in A-1 or the method used. Approve these."
+
+- The answer is A: the 29 candidates of `8ad7883` are promoted to `tests/fixtures/v0.10.1/`
+  (commit `5092806`, byte-equal to the candidates), and the K1 and K2 windows are accepted.
+
+### Results (UMA, `engines.uma.rows`)
+
+| Row | Quantity | Eta | Literature | Window / verdict |
+|---|---|---|---|---|
+| K1 | ΔG‡, A-1 to TS-1-major | 27.27 | 22.011 (derived) | [21.9, 28.4], pass |
+| K2 | ΔG, A-1 to B-1 | -6.38 | -11.029 (derived) | [-10.7, -5.2], pass |
+| K3 | ΔΔG‡, minor minus major | 2.08 | 1.26 | reported |
+| K6 | ΔΔG‡ with GFN2 ALPB(toluene) single points | 4.25 | 1.21 | reported |
+
+Values are in kcal/mol. A window is eta's UMA reproducibility at the paper's structures, not
+agreement with the paper: the paper's -11.029 lies outside K2's window. K2 is gated, not
+report-only, because optimising B-1 on UMA and on GFN2 neither breaks N7-H13 nor forms O31-H13
+(release specification, T9). On GFN2 both minima computed (ΔG of A-1 to B-1 -2.95, reported) and
+neither transition state did (below). No GFN2 value or experimental value gates.
+
+### Added
+- **Case-study harness** (`eta_rxncat.casestudy`): a strict `case.yaml` (schema 1) of structures,
+  literature values, derivations and comparisons; `eta-rxncat case check` and `case compare`
+  (`tests/unit/casestudy/`, `test_case_cli.py`).
+- **Literature-value policy** (`docs/case-studies/POLICY.md`): two independent transcriptions, a
+  page locator and quote, confirmation before a row gates, windows from a committed measurement
+  basis (ADR-0078, proposed).
+- **Seeds-only runs** (`seeds_only_bool`, conformer and TS ensemble options) and a
+  **per-transition-state forming window** (`forming_window_angstrom`). Both are off by default and
+  change no existing plan digest or stage key (`test_seeds_only_window.py`,
+  `test_export_forming_window.py`).
+- **The CPA 2-aza-Cope case**: four 123-atom structures from the paper's supporting information,
+  UMA and GFN2 plans, measurements and `SOURCES.md` (`test_cpa_case.py`).
+- **Case page** in the review bundle, from an optional RunData `case` section
+  (`test_case_section.py`), and a **tutorial**, `docs/tutorials/cpa-aza-cope.md`, that
+  `tests/e2e/test_case_studies.py` runs block by block (`test_tutorial_runner.py`).
+- **Acceptance record** generator for a case (`test_acceptance_record_case.py`).
+- **Design export**: the v0.10.1 Draft PRD and Red Team report in `docs/prd/v0.10.1/design/`.
+
+### Changed
+- **Version 0.10.1** in `pyproject.toml`, `src/eta_rxncat/__init__.py` and `uv.lock`.
+- `tests/unit/test_identity.py` gives a 0.10.x release the Roadmap position of 0.9.0 (the series
+  is point releases only).
+
+### Documentation
+- README: the Case studies section, the Roadmap's v0.10.1 line, and the Falcone & Grayson
+  reference; `SOURCES.md`, the tutorial, the policy and the licence inventory corrected after the
+  slice audits.
+
+### Known issues
+- **GFN2 finds neither transition state.** Both end `seed:ts_search_failed:no_reaction_mode`: at
+  the first P-RFO step no initial-Hessian mode overlaps the forming stretch by 0.60
+  (`optimize/prfo.py:513`). It is deterministic and report-only; it is not
+  `wall_time_exceeded`, which the pre-build runs gave.
+- **No transition-state topology records exist** under the seeds-only plan: the audit compares
+  searched samples with the seed, and a seeds-only node has none. The "four structures" of topology
+  records in the release specification over-asked; the identity validation applies to the
+  transition states instead.
+- **The third figure of the reported-only rows varies between GPU runs.** A rerun gave K3 2.09
+  and ee 94.3 % against 2.08 and 94.2 %.
+- **The v0.10.1 candidate case page repeats "and the cited printed values"** in its licence line.
+  The tutorial source is fixed; the next run's page reads it once. The reviewed bundle is not
+  rebuilt.
+- **TJ's observation, not a finding: the offset from the paper's ΔG.** Eta's offset of about 5
+  kcal/mol from the paper's ΔG may come from a conformational change in A-1, or from the method.
+  The paper's A-1 against eta's UMA-optimised A-1 (SI atom order, from 0) gives C5-C10 3.356 against
+  3.645 Å, N7-H13 1.676 against 1.605 Å and H13-O31 1.020 against 1.024 Å; the transition-state and
+  B-1 geometries stay close to the paper's. A relaxed A-1 that ends up lower would raise both K1 and
+  K2, which fits the offset. A later release may test this (for example, UMA single points at the
+  paper's A-1 against eta's A-1), on TJ's call. Nothing is added to v0.10.1.
+
 ## [0.10.0] - 2026-12-04
 
 v0.10.0 makes openconf the default conformer search for minima and transition-state (TS)

@@ -19,10 +19,11 @@
 - a quality point release: integration tests at the module seams and known-issue fixes (v0.7.1);
 - a catalytic-cycle orchestrator that runs a whole reaction graph from one run plan, with crash recovery, the energetic span model, an out-of-process optimizer and a network view on the review page (v0.8.0);
 - a covalent topology audit, deterministic summary reports, topology and conformer views, and a five-tier end-to-end harness (v0.9.0);
-- openconf as the default conformer search, frozen atoms, metal-complex species and an opt-in CREST transition-state sampler (v0.10.0).
+- openconf as the default conformer search, frozen atoms, metal-complex species and an opt-in CREST transition-state sampler (v0.10.0);
+- a case-study harness with a literature-value policy, and its first case, a chiral phosphoric acid-catalysed 2-aza-Cope rearrangement (v0.10.1).
 
 <p align="center">
-    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.10.0-blue" alt="Latest Release"/></a>
+    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.10.1-blue" alt="Latest Release"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml"><img src="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/stargazers"><img src="https://img.shields.io/github/stars/tjmustard/Eta-RxnCat?style=social" alt="GitHub stars"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/tjmustard/Eta-RxnCat" alt="License"/></a>
@@ -64,7 +65,8 @@ analyses a catalytic cycle with the energetic span model and draws its network o
 `v0.9.0` audits the covalent bonds of every optimised structure, writes sortable summary reports and
 runs all five fixture tiers through one harness; `v0.10.0` searches conformers with openconf,
 freezes the atoms that must not move, plans metal complexes and can sample transition states with
-CREST. Everything beyond it is listed under
+CREST; `v0.10.1` checks and compares a published case study with the `eta-rxncat case` commands.
+Everything beyond it is listed under
 [Roadmap](#-roadmap) and is not built yet.
 
 ## ✨ Features
@@ -427,6 +429,36 @@ run as an E2E). Every free energy,
   sampled by its seed only.
 - Metal transition-state searches need openconf's `transition_metal` preset.
 
+### Case studies (v0.10.1)
+
+One case so far: **the [chiral phosphoric acid-catalysed 2-aza-Cope
+rearrangement](docs/tutorials/cpa-aza-cope.md)** of Falcone, B. N.; Grayson, M. N. (*Org.
+Biomol. Chem.* **2021**, *19*, 3656–3664, DOI:
+[`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a)). The tutorial walks through it. The
+release record is [ACCEPTANCE_RESULT.json](docs/prd/v0.10.1/ACCEPTANCE_RESULT.json). Eta's ΔG,
+ΔG‡ and ΔΔG‡ below are quasi-RRHO (Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955–9964, DOI:
+[`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)); the literature values follow
+the paper's own method.
+
+- **A harness for any catalyst family** (`eta_rxncat.casestudy`). A strict `case.yaml` holds the
+  structures, the literature values and the comparisons; `eta-rxncat case check` verifies it
+  offline and `eta-rxncat case compare` puts a run's `summary.json` beside the literature. The
+  [literature-value policy](docs/case-studies/POLICY.md) requires two independent
+  transcriptions, a page locator, confirmation before a row gates, and a measured window
+  (`tests/unit/casestudy/`).
+- **Seeds-only runs and a per-transition-state forming window.** A large complex starts from its
+  printed geometry with no conformer search or embedding, and a plan can widen one TS node's
+  forming-distance window.
+- **The case's result.** On UMA, ΔG‡ from the reactant complex to the major transition state is
+  27.27 kcal/mol (literature 22.011, derived) and ΔG to the product complex is −6.38 kcal/mol
+  (literature −11.029, derived). Both lie inside their measured windows, [21.9, 28.4] and
+  [−10.7, −5.2] (`engines.uma.rows`). A window is eta's UMA reproducibility at the paper's
+  structures, not agreement with the paper. The selectivity is reported, never gated. On GFN2
+  neither transition state converged.
+- **A case page** in the review bundle, with the comparison table, the citations and the licence
+  facts, and a [tutorial](docs/tutorials/cpa-aza-cope.md) that one end-to-end test runs block by
+  block.
+
 ## ⚡ Installation
 
 Eta-RxnCat uses [`uv`](https://docs.astral.sh/uv/). It declares Python 3.12–3.13
@@ -663,13 +695,14 @@ higher total (a count moved between files is written, then fails the checks unti
 - **v0.8.0**: the catalytic-cycle orchestrator: a run plan and priority-ordered scheduler with crash recovery and incremental stages, refinement up to DFT, the energetic span model, geomeTRIC in its own process, and a read-only reaction-network view on the review page.
 - **v0.9.0**: a covalent topology audit, CSV/JSON summary reports with candidate ranking, topology and conformer views, and the five-tier human-fixture E2E harness.
 - **v0.10.0**: openconf as the default conformer search, frozen atoms, metal-complex species, a copper transition-state example and CREST as an opt-in transition-state sampler.
+- **v0.10.1**: the case-study harness, the literature-value policy and the first catalyst-family
+  case, organocatalysis (the CPA-catalysed 2-aza-Cope).
 
 ### Planned, not yet built
 
 The full plan is `PRDs/Eta-RxnCat_Living_Master_Plan.md`.
 
-- **v0.10.x**: catalyst-family case studies, one point release per family, each with a tutorial, an E2E that runs the tutorial, and a review page. Each family's case is chosen at planning from these published studies:
-  - **v0.10.1**: organocatalysis, plus the case-study harness and the literature-value policy: Wang, J. et al. *Nat. Commun.* **2020**, *11*, 5527, DOI: [`10.1038/s41467-020-19294-8`](https://doi.org/10.1038/s41467-020-19294-8); Falcone, B. N.; Grayson, M. N. *Org. Biomol. Chem.* **2021**, *19*, 3656–3664, DOI: [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a);
+- **v0.10.x**: more catalyst-family case studies, one point release per family, each with a tutorial, an E2E that runs the tutorial, and a review page. Each family's case is chosen at planning from these published studies:
   - **v0.10.2**: NHC: Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. *J. Org. Chem.* **2020**, *85*, 8437–8446, DOI: [`10.1021/acs.joc.0c00769`](https://doi.org/10.1021/acs.joc.0c00769); Yu, Y. et al. *J. Phys. Chem. A* **2025**, *129*, 10507–10515, DOI: [`10.1021/acs.jpca.5c06433`](https://doi.org/10.1021/acs.jpca.5c06433);
   - **v0.10.3**: Ru: Peschek, N.; Wannowius, K.-J.; Plenio, H. *ACS Catal.* **2019**, *9*, 951–959, DOI: [`10.1021/acscatal.8b03445`](https://doi.org/10.1021/acscatal.8b03445); Martínez, J. P.; Trzaskowski, B. *J. Phys. Chem. A* **2022**, *126*, 720–732, DOI: [`10.1021/acs.jpca.1c09336`](https://doi.org/10.1021/acs.jpca.1c09336);
   - **v0.10.4**: Pd, where charged-species support lands: Melvin, P. R. et al. *Organometallics* **2017**, *36*, 3664–3675, DOI: [`10.1021/acs.organomet.7b00642`](https://doi.org/10.1021/acs.organomet.7b00642); and, as a reference only, with no data taken from it, Kim, S.-T.; Kim, S.; Baik, M.-H. *Chem. Sci.* **2020**, *11*, 1017–1025, DOI: [`10.1039/c9sc03095f`](https://doi.org/10.1039/c9sc03095f);

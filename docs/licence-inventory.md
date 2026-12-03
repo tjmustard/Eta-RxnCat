@@ -1,8 +1,9 @@
 # Licence inventory: external components
 
-Components Eta-RxnCat uses but never ships. None is vendored, copied, committed or imported by
-the core. Each is downloaded by the user and used only through its engine. Python wheels are
-judged by `tools/licence_gate.py` and are not listed here.
+Components Eta-RxnCat uses but never ships. None of these external components is vendored, copied,
+committed or imported by the core. Each is downloaded by the user and used only through its engine.
+Python wheels are judged by `tools/licence_gate.py` and are not listed here. The published data that
+the repository does commit is listed under [Third-party data](#third-party-data).
 
 | Component | Version | Licence | Bundled third-party parts | How Eta-RxnCat uses it | Provenance | Decision |
 |---|---|---|---|---|---|---|
