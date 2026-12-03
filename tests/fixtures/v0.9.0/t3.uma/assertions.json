@@ -1,0 +1,64 @@
+[
+ {
+  "bound": {
+   "TS1a_n": "computed",
+   "TS1b_n": "computed"
+  },
+  "engine": "uma",
+  "id": "t3.ts_gates_pass",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "status",
+  "value": {
+   "TS1a_n": "computed",
+   "TS1b_n": "computed"
+  }
+ },
+ {
+  "bound": [
+   10.7,
+   24.7
+  ],
+  "engine": "uma",
+  "id": "t3.TS1a_n_dG_dagger_window",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "kcal_mol",
+  "value": 19.58211063182229
+ },
+ {
+  "bound": [
+   20.0,
+   34.0
+  ],
+  "engine": "uma",
+  "id": "t3.TS1b_n_dG_dagger_window",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "kcal_mol",
+  "value": 29.09443567069264
+ },
+ {
+  "bound": true,
+  "engine": "uma",
+  "id": "t3.ts_topology_records_allowed_forming",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ },
+ {
+  "bound": true,
+  "engine": "uma",
+  "id": "t3.summary_written",
+  "kind": "wiring",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ }
+]

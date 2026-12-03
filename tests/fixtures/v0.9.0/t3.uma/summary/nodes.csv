@@ -1,0 +1,6 @@
+plan_sha256,node_id,status,template_id_used,level_id,g_hartree,reason_code
+31d5ccdcf066024baff5d7633ee2ff62be60e0a1950bb2f61c2502aeb531a049,TS1a_n,computed,TS1a_n,uma,-310.54739921333464,
+31d5ccdcf066024baff5d7633ee2ff62be60e0a1950bb2f61c2502aeb531a049,TS1b_n,computed,TS1b_n,uma,-349.8466882273241,
+31d5ccdcf066024baff5d7633ee2ff62be60e0a1950bb2f61c2502aeb531a049,cyclobutene,computed,t1,uma,-155.88241459728573,
+31d5ccdcf066024baff5d7633ee2ff62be60e0a1950bb2f61c2502aeb531a049,cyclopentadiene,computed,t1,uma,-194.0106385645505,
+31d5ccdcf066024baff5d7633ee2ff62be60e0a1950bb2f61c2502aeb531a049,cyclopropene,computed,t1,uma,-116.56796672843905,
