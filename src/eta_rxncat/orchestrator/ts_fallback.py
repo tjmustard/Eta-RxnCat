@@ -40,7 +40,7 @@ from eta_rxncat.optimize.errors import TSSearchFailureReason
 from eta_rxncat.orchestrator._deadline import PreRelaxTimeout
 from eta_rxncat.orchestrator.selectivity import PathwayInputs
 from eta_rxncat.orchestrator.topology_audit import relabelled
-from eta_rxncat.orchestrator.ts import TSRecipe, TSSpec, _sorted_pairs
+from eta_rxncat.orchestrator.ts import TSRecipe, TSSpec, _sorted_pairs, with_forming_window
 from eta_rxncat.orchestrator.ts_ensemble import (
     STALL_REASON,
     MemberGates,
@@ -293,6 +293,7 @@ def run_ts_with_fallback(
     member_gates: MemberGates,
     orientation_centers: Sequence[int] = (),
     frozen: Mapping[str, Sequence[int]] | None = None,
+    forming_windows: Mapping[str, tuple[float, float]] | None = None,
 ) -> tuple[FallbackRecord, TSEnsembleRun | None]:
     """Try a node's templates in rank order until one seeds a TS ensemble.
 
@@ -327,6 +328,8 @@ def run_ts_with_fallback(
         frozen: Per template id, the atoms the pre-relaxations and the sampler hold fixed
             (v0.10.0, R2); a run plan passes its bound sets. For a template not named, the
             forming-bond atoms, the template's core and the face closure.
+        forming_windows: Forming-distance window per template id (v0.10.1, R24); a template
+            without one validates with the recipe's.
 
     Returns:
         The record, and the chosen template's ensemble run (``None`` if the node stopped or every
@@ -434,7 +437,7 @@ def run_ts_with_fallback(
                 TSSpec(
                     ts_id=inputs.seed.ts_id, start=start, forming_bonds=inputs.seed.forming_bonds
                 ),
-                recipe,
+                with_forming_window(recipe, (forming_windows or {}).get(template.id)),
                 store,
                 optimizer=optimizer,
                 core_indices=held,

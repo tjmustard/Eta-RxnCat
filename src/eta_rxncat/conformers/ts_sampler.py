@@ -75,7 +75,8 @@ class TSSample:
 
     Attributes:
         source: ``openconf:<k>``, ``fragment_embed:<k>``, ``perturb:<k>`` or ``crest:<k>``
-            (``k`` from 0; a ``crest`` sample's ``k`` is CREST's order index).
+            (``k`` from 0; a ``crest`` sample's ``k`` is CREST's order index); ``seed`` for the
+            one sample of a seeds-only search.
         state: The geometry; its frozen atoms equal the seed's exactly.
         face: ``forming_bond_configuration`` of ``state`` on the seed's perceived graph.
         start_sha256: Hex digest of the keyed geometry (``store.keys.geometry_payload``).
@@ -102,7 +103,8 @@ class TSSampling:
 
     Attributes:
         samples: The kept samples, in the sampler's order.
-        sampler_used: ``openconf``, ``etkdg``, ``etkdg_fallback`` or ``crest``.
+        sampler_used: ``openconf``, ``etkdg``, ``etkdg_fallback`` or ``crest``; ``None`` when
+            seeds-only, where nothing is sampled.
         sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``.
         torsion_supplement: The openconf torsion supplement, when openconf made the samples.
         torsion_supplement_sha256: The sha256 of the supplement's rule; ``None`` for ``none``.
@@ -116,7 +118,7 @@ class TSSampling:
     """
 
     samples: tuple[TSSample, ...]
-    sampler_used: SamplerUsedName
+    sampler_used: SamplerUsedName | None
     sampler_fallback_reason: str | None = None
     torsion_supplement: str | None = None
     torsion_supplement_sha256: str | None = None
@@ -592,6 +594,9 @@ def search_ts_samples(
     seed graph's automorphisms; heavy atoms only for a metal-containing seed) are dropped. The
     seed is not returned. Forming bonds are not bonds.
 
+    With ``options.seeds_only_bool`` (v0.10.1) no sampler runs, whatever ``sampler`` says: the one
+    sample is the seed itself, source ``seed``, and ``sampler_used`` is ``None``.
+
     Args:
         seed: The verified TS.
         frozen_indices: Atoms that never move.
@@ -620,7 +625,10 @@ def search_ts_samples(
     # C-O forming bonds sit at 1.7-1.8 A): drop it so the reactants stay separate fragments
     forming = set(_sorted_forming_bonds(forming_bonds))
     bonds = [b for b in bonds if (min(b), max(b)) not in forming]
-    forming_bond_configuration(seed, forming_bonds, bonds)  # the seed itself must be judgeable
+    face = forming_bond_configuration(seed, forming_bonds, bonds)  # the seed must be judgeable
+    if options.seeds_only_bool:
+        only = TSSample(source="seed", state=seed, face=face, start_sha256=_digest(seed))
+        return TSSampling(samples=(only,), sampler_used=None)
     metal = contains_metal(symbols)
     frozen_sorted = sorted(frozen)
 

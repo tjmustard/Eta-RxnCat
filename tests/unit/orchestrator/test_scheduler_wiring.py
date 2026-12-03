@@ -332,6 +332,10 @@ def test_a_candidate_ts_node_reaches_run_ts_with_fallback(
 ) -> None:
     """Each grafted TS node calls the v0.7.0 fallback with the plan's candidate and face."""
     candidate, plan = candidate_plan()
+    first, second = plan.ts
+    windowed = first.templates[0].model_copy(update={"forming_window_angstrom": (1.55, 2.55)})
+    first = first.model_copy(update={"templates": [windowed, *first.templates[1:]]})
+    plan = plan.model_copy(update={"ts": [first, second]})
     calls: list[dict[str, Any]] = []
 
     def fallback(cand: Any, node_id: str, pathway: Any, recipe: Any, store: Any, **kw: Any) -> Any:
@@ -353,6 +357,11 @@ def test_a_candidate_ts_node_reaches_run_ts_with_fallback(
         assert call["candidate"] == candidate
         assert call["pathway"].expected_face == face
         assert list(call["orientation_centers"]) == [7]
+    # v0.10.1 R24: each template's window reaches the fallback; a node without one passes none
+    assert [c["forming_windows"] for c in calls] == [
+        {windowed.template_id: (1.55, 2.55)},
+        {},
+    ]
     assert record.nodes["TS1a_n"].reason_code == "stopped:stub"
 
 

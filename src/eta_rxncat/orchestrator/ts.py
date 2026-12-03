@@ -13,7 +13,7 @@ engine, so ``optimize/prfo.py``, whose bytes key the ``ts_opt`` stage, is unchan
 
 import time
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -105,6 +105,25 @@ class TSRecipe:
     analysis: ThermoAnalysisOptions = field(default_factory=ThermoAnalysisOptions)
     validation_options: TSValidationOptions = field(default_factory=TSValidationOptions)
     engine_runtime: Mapping[str, Any] = field(default_factory=dict)
+
+
+def with_forming_window(recipe: TSRecipe, window: tuple[float, float] | None) -> TSRecipe:
+    """Return ``recipe`` validating with ``window`` as its forming-distance window (R24).
+
+    ``None`` returns ``recipe`` itself. The window replaces the validator's default one, so an
+    element-pair table entry still wins for its pair (``forming_window_for``). It keys no stage:
+    cached searches and Hessians are judged again with it.
+    """
+    if window is None:
+        return recipe
+    options = TSValidationOptions.model_validate(
+        {
+            **recipe.validation_options.model_dump(),
+            "forming_distance_min_angstrom": window[0],
+            "forming_distance_max_angstrom": window[1],
+        }
+    )
+    return replace(recipe, validation_options=options)
 
 
 @dataclass(frozen=True)
