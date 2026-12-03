@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: eta_rxncat_scaffold
 parent: null
-hacf_touches: [pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, README.md, CHANGELOG.md, "docs/prd/v0.10.1/**", spec/compiled/architecture.yml]
+hacf_touches: [pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, README.md, CHANGELOG.md, "docs/prd/v0.10.1/**", tests/e2e/data/cases/cpa-aza-cope-falcone2021/SOURCES.md, docs/tutorials/cpa-aza-cope.md, docs/case-studies/POLICY.md, docs/licence-inventory.md, src/eta_rxncat/orchestrator/run_plan.py, spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, "--no-sync", ruff, check, .], [uv, run, "--no-sync", ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, "--no-sync", mypy], [uv, run, "--no-sync", pytest], [python3, tools/publish_scrub.py]]
 lore_refs: []
 hacf_legacy_source: null
@@ -38,8 +38,49 @@ Context the builder needs:
   `docs/tutorials/cpa-aza-cope.md`; References carry Falcone & Grayson 2021 (slice 04) and every DOI
   the tutorial cites (`test_references`).
 - **CHANGELOG `[0.10.1]`:** the harness, the policy, seeds-only, the per-TS-node window, the case;
-  Known issues: GFN2 TS non-convergence (T10), Q-V1's value and basis, K2's status (T9), anything TJ's
-  Phase 3 answer names. ΔG claims cite Grimme 2012.
+  Known issues: Q-V1's value and basis, K2's status (T9), the audit items of requirement 13, anything
+  TJ's Phase 3 answer names. ΔG claims cite Grimme 2012.
+- **Audit doc and record fixes (lead scope amendment 12-03; slices 01–06 PASSED).** Documentation
+  and one docstring only; no product behaviour changes, and no committed record or candidate output
+  changes. No test pins any of the changed sentences (checked 12-03: `licence_note`, "cited printed
+  values", "2.48" and "quasi-RRHO" occur in no test as these strings).
+  1. **SOURCES confirmation:** `tests/e2e/data/cases/cpa-aza-cope-falcone2021/SOURCES.md` § Transcription
+     (`:67`) still says the values stay `unconfirmed` until the person confirms them. Replace it with
+     the state of `case.yaml` (66afb9c): TJ confirmed every printed value (E1) and the four structures
+     with their index lists (E2) on 2026-12-03; derived and check rows are confirmed through their SI
+     inputs (E1); L3 keeps its Q-S1 confirmation and stays a known mismatch; L4 (read from a figure)
+     and L8 (experimental) are confirmed but never gate.
+  2. **Quasi-RRHO scope (slice 04 audit N1):** `SOURCES.md` § Citations (`:84`) and the tutorial
+     (`docs/tutorials/cpa-aza-cope.md` "Reading the comparison", `:155`) say every ΔG of this case is
+     quasi-RRHO (Grimme 2012). That holds for eta's values only. Say so: eta's ΔG, ΔG‡ and ΔΔG‡ are
+     quasi-RRHO (Grimme 2012, DOI kept); the literature values follow the paper's own method (its
+     M06-2X thermal corrections, as the next paragraph of the tutorial states).
+  3. **The tutorial's −2.48 (slice 05 audit; resolve's choice: reword).** No committed record holds
+     −2.48, and a new derived record would need two new SI energies (TS-1-minor-5, TS-1-major-3),
+     each with a fresh two-way transcription and a confirmation TJ has not given (E1 covered the values
+     then in `case.yaml`). So reword the "Selectivity is reported, not gated" paragraph
+     (`:186-191`) to cite `case.yaml` values only: keep −0.20 at these structures (row L5, −0.198),
+     drop the number −2.48, and say only that the supporting information's gas-lowest TS-1 conformers
+     also favour the minor TS, a pointer that no row compares. Every other number in the paragraph
+     must already be in a committed record (L1, L2, L8, the PM record's +2.64).
+  4. **Licence line repeat (slice 06 audit, builder item 9).** Tutorial block 5 (`:133`) appends " and
+     the cited printed values" to `licence.committed`, whose last entry is already "the cited printed
+     energies and values in case.yaml". Fix the source: drop the appended phrase so the line joins
+     `licence.committed` as written. Do **not** rebuild the committed v0.10.1 candidate bundle: per
+     the slice 06 audit it carries the repeated phrase, but a rebuild would need TJ to look again and
+     promotion follows his Phase 3 answer. Record the repeat as a Known issue (requirement 13). The
+     tutorial's blocks still extract and its `case check` block still passes offline
+     (`tests/unit/test_tutorial_runner.py`).
+  5. **POLICY NFC sentence (slice 02 audit N1):** `docs/case-studies/POLICY.md` gains mission R6's
+     sentence that a quote's sha256 is of its NFC UTF-8 bytes, beside the quote definition (`:46`).
+  6. **Licence inventory opening (slice 04 audit N2):** `docs/licence-inventory.md`'s opening says
+     "None is vendored, copied, committed or imported by the core", which predates § Third-party data
+     (`:18`). Scope it: the external components are not vendored, copied, committed or imported by
+     the core; the published data that the repository does commit is listed under Third-party data.
+  7. **`run_plan` docstring:** `src/eta_rxncat/orchestrator/run_plan.py:3-8` says `bind_plan` refuses
+     "seven more" and the set is "twelve codes"; after slice 03 they are eight and thirteen. Correct
+     the two words from the code (count the refusals `bind_plan` raises and the
+     `PlanBindingError.code` values; the audit counted 8 and 13). Docstring only.
 - **DISCREPANCIES:** mark DV-01…DV-09 with their resolution and slice.
 - **Design export (R22):** `python3 tools/publish_scrub.py export <archived Draft_PRD> 
   docs/prd/v0.10.1/design/Draft_PRD.md` and the same for RedTeam_Report, one call each; the archived
@@ -90,11 +131,36 @@ they arrive.
 3. CHANGELOG `[0.10.1]` with Known issues; DISCREPANCIES marked.
 4. Design export of both documents; scrub exit 0.
 5. A verdict block from real runs.
+6. `SOURCES.md` states the E1/E2 confirmation of 2026-12-03 (L3 Q-S1; L4, L8 never gate); no
+   "unconfirmed" claim about the case's values remains (`grep -n unconfirmed` shown).
+7. `SOURCES.md` and the tutorial scope quasi-RRHO to eta's values; the literature follows the
+   paper's method; the Grimme 2012 DOI stays in both; `test_references` green.
+8. The tutorial no longer prints −2.48; its selectivity paragraph names only numbers held by a
+   committed record and says "the gas-lowest TS-1 conformers" (`grep -n '2\.48'` empty).
+9. Tutorial block 5 no longer repeats the phrase; blocks extract and `case check` passes offline;
+   the committed candidates are unchanged (`git diff --stat` names no `tests/candidate_outputs/`
+   path).
+10. `POLICY.md` carries the NFC UTF-8 sha256 sentence.
+11. `docs/licence-inventory.md`'s opening is scoped to external components and points to Third-party
+    data.
+12. `run_plan.py`'s docstring counts match the code; `git diff` of the file is docstring lines only.
+13. CHANGELOG `[0.10.1]` Known issues include, each in its own bullet:
+    - GFN2 `seed:ts_search_failed:no_reaction_mode` on both TSs: at the first P-RFO step the initial
+      forming-stretch overlap is below 0.60 (`prfo.py:513`); deterministic; report-only (T10). It is
+      not `wall_time_exceeded`.
+    - No TS topology records exist under the seeds-only plan; R20's "four structures" over-asked;
+      identity validation applies to the TSs instead.
+    - The third figure of reported-only rows varies between GPU runs (the rerun gave K3 2.09 and
+      ee 94.3 % against 2.08 and 94.2 %).
+    - The v0.10.1 candidate case page repeats "and the cited printed values" in its licence line;
+      the tutorial source is fixed and the next run's page reads once (requirement 9).
 
 ## 3. Implementation Plan (Task List)
 
 - [ ] Index; version files and lock.
-- [ ] README, CHANGELOG, DISCREPANCIES.
+- [ ] README, CHANGELOG (Known issues per requirement 13), DISCREPANCIES.
+- [ ] Audit doc fixes: SOURCES, tutorial (quasi-RRHO, −2.48, block 5), POLICY, licence inventory,
+  `run_plan` docstring (requirements 6–12).
 - [ ] Design export; scrub.
 - [ ] Suite runs; verdict block; commit; updater once.
 
@@ -110,6 +176,9 @@ they arrive.
 - [ ] README/CHANGELOG/DISCREPANCIES diffs and `test_references` (requirements 2–3).
 - [ ] Export commands and scrub result (requirement 4).
 - [ ] Suite commands, counts, skips and exit codes (requirement 5).
+- [ ] The diffs of the five audit-fix files with the greps of requirements 6 and 8, the tutorial
+  runner test, and `git diff --stat` showing no candidate path (requirements 6–12); the Known issues
+  bullets (requirement 13).
 
 ## Source material
 
