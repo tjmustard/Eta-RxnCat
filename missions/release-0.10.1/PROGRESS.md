@@ -18,6 +18,6 @@
 | OPR.0.10.1.3 | 03-seeds-only-ts-window | audited | OPR.0.10.1.1 | 2026-12-03T04:52:34+00:00 audited |
 | OPR.0.10.1.4 | 04-cpa-case-data | audited | OPR.0.10.1.2, OPR.0.10.1.3 | 2026-12-03T07:38:39+00:00 audited |
 | OPR.0.10.1.5 | 05-tutorial-case-page | audited | OPR.0.10.1.2, OPR.0.10.1.4 | 2026-12-03T08:55:53+00:00 audited |
-| OPR.0.10.1.6 | 06-case-e2e-phase3 | executed | OPR.0.10.1.4, OPR.0.10.1.5 | 2026-12-03T08:52:35+00:00 executed |
+| OPR.0.10.1.6 | 06-case-e2e-phase3 | audited | OPR.0.10.1.4, OPR.0.10.1.5 | 2026-12-03T09:40:06+00:00 audited |
 | OPR.0.10.1.7 | 07-verdict | compiled | OPR.0.10.1.6 | 2026-12-03T03:17:54+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->
