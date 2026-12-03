@@ -32,7 +32,8 @@ v0.10.2 carry-ins).
 
 Context the builder needs:
 - **Contracts:** mission §5 Contracts exactly, field by field: `CaseSpec`, `Citation`, `LicenceNote`,
-  `CaseStructure`, `SIEnergy`, `LiteratureValue`, `CaseComparison`, `Selector`, `Gate`, `CasePlan`,
+  `CaseStructure`, `SIEnergy`, `LiteratureValue`, `Transcription`, `Derivation`, `CaseComparison`,
+  `Selector`, `Gate`, `CasePlan`,
   the closed codes, `case_comparison.json` (`CASE_COMPARISON_SCHEMA = 1`), `comparison.csv`. Models
   frozen, `extra=forbid` (ADR-0003). Module files `casestudy/{__init__,models,derive,check,compare}.py`
   (ledger node `eta_rxncat_casestudy`, added at compile).
@@ -41,9 +42,15 @@ Context the builder needs:
   (`R_GAS`, `ATM_PA`); the standard-state rule of `orchestrator/reaction.py:81-86`; the plan digest
   rule of `orchestrator/reporting.py:209-211` with `load_run_plan`. **Never import
   `eta_rxncat.review`** (L-3).
+- **Contract amendment A1 (mission §5, after Contracts; normative, supersedes this slice's earlier
+  wording where they differ).** Nested `Derivation` (`formula`, `inputs: list[str | Derivation]`,
+  `constants_source`, `delta_n`); `checks_id` on check rows, with `check_status`/`recomputed_value`/
+  `confirmation` on the checked row; `value`/`recomputed_value`/`value_hartree` as decimal strings;
+  derived rows with `quote: null` and `transcription: null`; `SIEnergy.transcription`; the closed
+  code `manifest_invalid` for load-time errors; rulings a–h.
 - **Formulas (R7, closed):** `difference`, `g_sp_plus_corr`, `e_opt_from_g` (H-1), `hartree_to_kcal_mol`,
-  `kj_mol_to_kcal_mol`, `standard_state_shift` (H-2; Δn, T, from/to state), `er_to_ddg` (needs a
-  printed temperature). A derived value records `formula`, `inputs`, `constants_source`.
+  `kj_mol_to_kcal_mol`, `standard_state_shift` (H-2; `delta_n`, T, from/to state), `er_to_ddg` (needs a
+  printed temperature). Inputs in order, units, result unit and sign per the A1 formula table.
 - **Selectors (C-1, M-4, M-7):** `node_difference` with **lists** `from_node_ids` / `to_node_ids`
   over the `nodes` table rows at one `level_id` (`reporting.py:47-55`: columns `plan_sha256, node_id,
   status, template_id_used, level_id, g_hartree, reason_code`); `selectivity` reading
@@ -52,13 +59,18 @@ Context the builder needs:
   v0.10.2); `cycle` (`cycle_id`, `delta_g_rxn_kcal_mol|energetic_span_kcal_mol`). The run is the one
   whose `plan_sha256` equals the recomputed digest of the row's case plan; none → `missing` with
   `plan_run_missing`. A gated `missing` is a `fail`.
-- **Checks (R3):** consistency tolerance = half the last printed digit of the compared value,
-  computed from the quote's digits (0.05 for "21.9", 0.005 for "1.26"), never typed or widened;
-  `check_status: known_mismatch` needs `confirmation.status: confirmed` and `recomputed_value`, else
-  `known_mismatch_unconfirmed`; plausibility runs on the quantities present (`implausible_energy`);
+- **Checks (R3, A1 G2/b/c):** a check row's recomputed value is compared with the `value` of the row
+  its `checks_id` names, at half the last digit of that value string, which must equal a token of its
+  quote (0.05 for "21.9", 0.005 for "1.26"); never typed or widened. A derived row's stated `value` is
+  checked against its own recomputation at its own digits (`derivation_mismatch`). The checked row's
+  `known_mismatch` needs exactly one check row, `recomputed_value` equal to that check row's `value`
+  and `confirmation.status: confirmed`, else `known_mismatch_unconfirmed`; a stale `known_mismatch`
+  is `check_mismatch`; plausibility runs on the quantities present (`implausible_energy`);
   `doi_not_in_readme` reads README `### References`.
 - **Gates (R8):** on eta's value; refuse `gate_on_experimental`, `gate_on_gfn2`, `gate_on_figure`,
-  `gate_on_known_mismatch`, `gate_without_basis`, `margin_below_1`, `basis_outside_window`; compare
+  `gate_on_known_mismatch`, `gate_without_basis`, `margin_below_1`, `basis_outside_window` (a `sign`
+  gate needs a basis of non-zero same-sign values, A1 d; `gate_on_gfn2` also reads the selector's
+  level, A1 e); compare
   downgrades an unconfirmed gate to `reported` with `unconfirmed_not_gated`. The basis record format:
   a JSON file with `values_kcal_mol` keyed by comparison id (list of basis values); `case check`
   verifies its sha256 and that every value lies inside the window by ≥ the margin.
@@ -67,8 +79,11 @@ Context the builder needs:
 - **CLI:** `eta-rxncat case check CASE` and `eta-rxncat case compare CASE SUMMARY_JSON... --out DIR`
   as a `case` subparser group beside `summary` (`cli.py:73-87`, dispatch `:247-248`).
 - **Synthetic cases (G1):** at least two data-only cases under `tests/unit/casestudy/data/`: one
-  exercising every formula, a Δn ≠ 0 `standard_state_shift` row, a `cycle` row and a
-  `minor_vs_major` selectivity row; mutated copies prove each closed code fires once. Synthetic
+  exercising every formula, a nested derivation at least three deep (the L3′ shape), a Δn ≠ 0
+  `standard_state_shift` row in each direction, a two-number quote, a value with a trailing zero, a
+  `known_mismatch` with its check row, a `sign` gate, a `cycle` row and a `minor_vs_major` selectivity
+  row; mutated copies prove each closed code fires once (including `manifest_invalid` for a YAML float
+  `value`, a broken `checks_id` and an input cycle). Synthetic
   `summary.json` inputs are built from the real writer (`orchestrator/reporting.py`) on fake records,
   never hand-typed JSON.
 - **POLICY.md (R5–R9):** classes; the column-aware transcription procedure exactly as mission R6 (H-4;
@@ -118,8 +133,9 @@ quote-digit tolerance parser must handle U+2212 and trailing zeros; cover both i
 
 1. The models load a synthetic case strictly; unknown fields, duplicate keys and bad enums refused.
 2. Every closed code fires from one mutated synthetic manifest (one test per code).
-3. Every formula recomputes a synthetic value; `standard_state_shift` matches
-   `orchestrator/reaction.py`'s 1.8943 kcal/mol at 298.15 K, 1 M, 1 atm for Δn = 1.
+3. Every formula recomputes a synthetic value, nested derivations included; `standard_state_shift`
+   matches `orchestrator/reaction.py`'s 1.8943 kcal/mol at 298.15 K, 1 M, 1 atm for Δn = 1, with
+   the A1 sign in both directions; `er_to_ddg` has the `minor_vs_major` sign.
 4. `node_difference` (lists), `selectivity` (signed key) and `cycle` read real-writer `summary.json`;
    absent rows give `missing`; a gated `missing` fails.
 5. `case compare` writes byte-identical JSON/CSV across two writes and both argument orders; exit 1 on

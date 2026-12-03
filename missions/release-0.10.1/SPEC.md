@@ -265,9 +265,10 @@ The residual 1 point: Q-V1 and PM2b are open; both are data, not design, for eve
 - **R3 `eta-rxncat case check CASE`.** Offline; exit 0 only if: the manifest loads; every file's
   sha256 matches; each XYZ parses and its element multiset equals the formula; charge parity is
   valid; every transcription pair is present and equal; every derived value recomputes through the
-  closed formula set and matches its stated value within half the stated value's last digit; every
-  check row matches its reported value within half the reported value's last printed digit (computed
-  from the quote's digits, never typed, never widened) or is a confirmed `known_mismatch`; the
+  closed formula set (nested, A1 G1) and matches its stated value within half the last digit of its
+  `value` string; every check row (`checks_id`, A1 G2) recomputes to within half the last digit of
+  the value it checks (the matching token of that row's quote, A1 b; never typed, never widened) or
+  the checked row is a confirmed `known_mismatch`; the
   plausibility check holds on the quantities present (`|e_sp − e_opt| / |e_opt| < 0.005` and
   `0 < g_opt − e_opt < 2` Eh); every gate satisfies R8; every citation DOI is in README References.
   Failures print closed codes, one per line, exit 1.
@@ -282,8 +283,9 @@ The residual 1 point: Q-V1 and PM2b are open; both are data, not design, for eve
   10.1002/chem.201200497) whenever a ΔG row is present.
 - **R5 Classes.** `reported`, `derived`, `experimental`; no other; no value from memory or from a
   paper outside `citations`.
-- **R6 Transcription (column-aware, H-4).** Every structure file and literature value is transcribed
-  twice, independently: first by resolve (pins below), then by slice 04's builder without reading the
+- **R6 Transcription (column-aware, H-4).** Every structure file and every printed value (each
+  `SIEnergy`, each `reported` or `experimental` literature value) is transcribed twice, independently
+  (a `derived` value is recomputed, never transcribed; A1 a): first by resolve (pins below), then by slice 04's builder without reading the
   first. Procedure, also written into POLICY.md: `pdftotext -bbox -f P -l P` per page of the record's
   page range; split words at the page mid-x (width / 2) into a left and a right column; group each
   column's words into lines by `yMin` (tolerance 2.0 pt), words in a line sorted by `xMin` and joined
@@ -296,11 +298,15 @@ The residual 1 point: Q-V1 and PM2b are open; both are data, not design, for eve
   E_opt)), `e_opt_from_g` (G_opt − G_corr; H-1), `hartree_to_kcal_mol`, `kj_mol_to_kcal_mol`,
   `standard_state_shift` (Δn·RT ln(c·RT/p) with `eta_rxncat.thermo.constants` and the
   `orchestrator/reaction.py:81-86` rule; H-2), `er_to_ddg` (RT ln(major/minor), only with a printed
-  temperature). Hartree → kcal/mol uses `HARTREE_KCAL_MOL` (`engines/units.py:11`).
+  temperature). Hartree → kcal/mol uses `HARTREE_KCAL_MOL` (`engines/units.py:11`). Derivations nest;
+  every formula's inputs (order, unit), result and sign convention are fixed by the A1 formula table
+  below, which is normative.
 - **R8 Gates.** A row may gate only if: its literature value is `reported` or `derived`, never
   `experimental`, never `method: figure`, never `check_status: known_mismatch`; its
   `confirmation.status` is `confirmed` (else compare downgrades it to `reported` with code
-  `unconfirmed_not_gated`); `engine_scope` is `uma`; a `sign` gate has PM1 support of the same sign;
+  `unconfirmed_not_gated`); `engine_scope` is `uma` and the selector's level is not a GFN2 level
+  (A1 e); a `sign` gate has a `basis` whose every value is non-zero with the literature value's sign
+  (else `basis_outside_window`), and null `window_kcal_mol` / `margin_kcal_mol` (A1 d);
   a `window` gate has `window_kcal_mol` [lo, hi] on **eta's value**, `margin_kcal_mol ≥ 1.0` and a
   `basis` (committed record path + sha256) whose every basis value lies inside the window by at least
   the margin (ADR-0040). The window is TJ-approved at Phase 3.
@@ -426,19 +432,32 @@ The residual 1 point: Q-V1 and PM2b are open; both are data, not design, for eve
   (`si|smiles`), `active_atoms` (ts; sorted ints), `forming_bonds` / `breaking_bonds` (ts; sorted
   pairs), `si_energies` (list[`SIEnergy`]).
 - **`SIEnergy`**: `id`, `quantity` (`e_opt|g_opt|e_sp|g_corr`), `level` (verbatim), `solvent`
-  (verbatim or null), `value_hartree`, `quote` (the printed line), `locator`.
+  (verbatim or null), `value_hartree` (decimal string, A1 c), `quote` (the printed line), `locator`,
+  `transcription` (`Transcription`, A1 h).
 - **`LiteratureValue`**: `id`, `quantity` (`dG_dagger|ddG_dagger|dG_r|dE_dagger|ddE_dagger|er|ee|dr`),
-  `value`, `unit` (`kcal_mol|kj_mol|ratio|percent`), `class` (`reported|derived|experimental`),
-  `level`, `solvent`, `temperature_k` (float|null), `standard_state` (`1 atm|1 M|n/a`), `conformers`
-  (str|null: the structures a per-conformer value belongs to), `source` (`Source`: `citation_key`,
-  `locator`, `quote`), `derivation` (`formula`, `inputs` ids, `constants_source`; derived only),
-  `check_only_bool`, `check_status` (`match|known_mismatch`, default `match`), `recomputed_value`
-  (required for `known_mismatch`), `transcription` (`method` `text|figure`, `sha256_a`, `sha256_b`),
-  `confirmation` (`status` `unconfirmed|confirmed`, `confirmed_on`, `confirmation_ref`: a Phase 3 or
-  early-row item label, never a queue id).
-- **`CaseComparison`**: `id`, `literature_id`, `plan` (a `CasePlan.id`), `selector` (`Selector`),
-  `gate` (null | `Gate`: `kind` `sign|window`, `window_kcal_mol` [lo, hi], `margin_kcal_mol`, `basis`
-  (`path`, `sha256`)). `engine_scope` is the plan's engine.
+  `value` (string, A1 c: a decimal `^-?\d+(\.\d+)?$` with ASCII `-`; for `unit: ratio` the printed
+  `M:m` form, e.g. `97:3`), `unit` (`kcal_mol|kj_mol|ratio|percent`), `class`
+  (`reported|derived|experimental`), `level`, `solvent`, `temperature_k` (float|null),
+  `standard_state` (`1 atm|1 M|n/a`), `conformers` (str|null: the structures a per-conformer value
+  belongs to), `source` (`Source`: `citation_key`, `locator`, `quote`; `quote` null exactly when
+  `derived`, A1 a), `derivation` (`Derivation`; required exactly when `derived`), `check_only_bool`
+  (default false), `checks_id` (str|null; required exactly when `check_only_bool`, A1 G2),
+  `check_status` (`match|known_mismatch`, default `match`), `recomputed_value` (decimal string|null;
+  required exactly when `known_mismatch`), `transcription` (`Transcription`|null; null exactly when
+  `derived`), `confirmation` (`status` `unconfirmed|confirmed`, `confirmed_on`, `confirmation_ref`: a
+  Phase 3 or early-row item label, never a queue id; required on every row).
+- **`Transcription`**: `method` (`text|figure`), `sha256_a`, `sha256_b`.
+- **`Derivation`** (A1 G1, G3): `formula` (the closed set), `inputs` (list[str | `Derivation`]; a str
+  is an `SIEnergy.id` or a non-check `LiteratureValue.id`), `constants_source` (str|null; required
+  exactly for `hartree_to_kcal_mol`, `kj_mol_to_kcal_mol`, `standard_state_shift`, `er_to_ddg`: the
+  dotted names of the constants used), `delta_n` (int|null; required exactly for
+  `standard_state_shift`). Frozen, `extra=forbid`. Arity, input units and result unit per the A1
+  formula table; only the outermost result is in the row's `unit`.
+- **`CaseComparison`**: `id`, `literature_id` (a non-check row whose `unit` is `kcal_mol` or `kj_mol`,
+  A1 f), `plan` (a `CasePlan.id`), `selector` (`Selector`), `gate` (null | `Gate`: `kind`
+  `sign|window`, `window_kcal_mol` [lo, hi], `margin_kcal_mol`, `basis` (`path`, `sha256`); `window`
+  needs all three, `sign` needs `basis` and null window and margin, A1 d). `engine_scope` is the plan's
+  engine.
 - **`Selector`** (closed kinds): `node_difference` (`level_id`, `from_node_ids` list ≥ 1,
   `to_node_ids` list ≥ 1; value = (Σ `g_hartree`(to) − Σ `g_hartree`(from)) × `HARTREE_KCAL_MOL` from
   the `nodes` table rows of that level; any absent row → `missing`); `selectivity` (`column`
@@ -449,8 +468,8 @@ The residual 1 point: Q-V1 and PM2b are open; both are data, not design, for eve
   `transcription_missing`, `derivation_mismatch`, `check_mismatch`, `known_mismatch_unconfirmed`,
   `implausible_energy`, `gate_without_basis`, `gate_on_experimental`, `gate_on_gfn2`,
   `gate_on_figure`, `gate_on_known_mismatch`, `margin_below_1`, `basis_outside_window`,
-  `doi_not_in_readme`, `unconfirmed_not_gated` (compare-time), `quantity_missing` (compare-time),
-  `plan_run_missing` (compare-time).
+  `doi_not_in_readme`, `manifest_invalid` (A1 g), `unconfirmed_not_gated` (compare-time),
+  `quantity_missing` (compare-time), `plan_run_missing` (compare-time).
 - **`case_comparison.json`** (`CASE_COMPARISON_SCHEMA = 1`): `schema_version`, `eta_version`,
   `case_id`, `case_sha256`, `summary_sha256s` (sorted), `rows` (sorted by `id`: `id`, `quantity`,
   `engine_scope`, `eta_value_kcal_mol`, `literature_value`, `literature_unit`, `delta_kcal_mol`,
@@ -462,6 +481,102 @@ The residual 1 point: Q-V1 and PM2b are open; both are data, not design, for eve
 - **Tutorial fence:** info string exactly `sh eta-run`.
 - **Plan fields (slice 03):** `ConformerOptions.seeds_only_bool`, `TSEnsembleOptions.seeds_only_bool`,
   `TSTemplateBinding.forming_window_angstrom`; bind code `seeds_only_without_seed:<node>`.
+
+### Contract amendment A1 (2026-12-03; slice 02 halted before code on G1–G3; rulings normative)
+
+Scope: `casestudy` models, check and compare only (slice 02's node); slice 04 writes its rows to it.
+No TJ decision is reopened (Q-S1, Q-S2 stand); nothing here needs TJ.
+
+**A1 formula table** (the closed set; a str input's unit is `hartree` for an `SIEnergy`, the row's
+`unit` for a `LiteratureValue`; a nested input's unit is its result unit; any arity or unit mismatch
+is `manifest_invalid`; arithmetic in float64 from the strings):
+
+| `formula` | `inputs` (exact order) | Input unit | Result unit | Result and sign |
+|---|---|---|---|---|
+| `difference` | `[a, b]` | both the same: `hartree`, `kcal_mol` or `kj_mol` | that unit | b − a (the quantity from a to b) |
+| `g_sp_plus_corr` | `[e_sp, e_opt, g_opt]` | `hartree` | `hartree` | e_sp + (g_opt − e_opt) |
+| `e_opt_from_g` | `[g_opt, g_corr]` | `hartree` | `hartree` | g_opt − g_corr |
+| `hartree_to_kcal_mol` | `[x]` | `hartree` | `kcal_mol` | x · `HARTREE_KCAL_MOL` (`engines/units.py:11`) |
+| `kj_mol_to_kcal_mol` | `[x]` | `kj_mol` | `kcal_mol` | x / `CAL_J` (`thermo/constants.py:34`, 4.184) |
+| `standard_state_shift` | `[id]`: one str, a `LiteratureValue` in `kcal_mol` with `standard_state` `1 atm` or `1 M` | `kcal_mol` | `kcal_mol` | x + s · Δn · RT ln(c·RT/p) |
+| `er_to_ddg` | `[id]`: one str, a `ratio` row printed `M:m` | `ratio` | `kcal_mol` | RT ln(M/m) |
+
+- **`standard_state_shift` (G3).** Δn = `derivation.delta_n` = moles of products − moles of reactants
+  (the sign of `orchestrator/reaction.py` `delta_n`). from = the input row's `standard_state`, to = this
+  row's; equal or `n/a` is `manifest_invalid`. s = +1 for `1 atm` → `1 M`, −1 for `1 M` → `1 atm`
+  (`reaction.py:127`: ΔG(1 atm) = ΔG(1 M) − Δn·shift). T = this row's `temperature_k` (required, equal
+  to the input's); c = 1 mol/L, p = 1 atm, `R_GAS`, `ATM_PA`; the shift is
+  `standard_state_shift_kcal_mol` or its identical expression (1.8943 at 298.15 K; the shift for
+  Δn = 1).
+- **`er_to_ddg`.** T = this row's `temperature_k`, required and equal to the `er` row's
+  `temperature_k`, which must be non-null (a printed temperature). Result ≥ 0 when M ≥ m, the same
+  sign as the `minor_vs_major` selectivity key (G(minor) − G(major), `selectivity.py:179-188`).
+
+**G1 (nested derivations): adopted as recommended.** `Derivation.inputs: list[str | Derivation]`; a
+nested derivation is the intermediate step and has no id; the unit enum is unchanged; only the
+outermost result is in the row's `unit`. L3′ in `case.yaml` (`SIEnergy` ids are
+`<structure id>.<quantity>`, with `_dbe` / `_tol` on `e_sp` for SMD dibutylether / toluene):
+
+```yaml
+derivation:
+  formula: hartree_to_kcal_mol
+  constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+  inputs:
+    - formula: difference
+      inputs:
+        - {formula: g_sp_plus_corr, inputs: [A-1.e_sp_dbe, A-1.e_opt, A-1.g_opt]}
+        - {formula: g_sp_plus_corr, inputs: [TS-1-major.e_sp_dbe, TS-1-major.e_opt, TS-1-major.g_opt]}
+```
+
+**G2 (check rows): adopted, and placement fixed.** `checks_id` is required exactly when
+`check_only_bool`; the check row is `class: derived`; it names one `reported` or `experimental`,
+non-check row. `check_status`, `recomputed_value` and `confirmation` for a known mismatch sit on the
+**checked (reported) row**; the check row carries only its `value`, `derivation`, `checks_id` and the
+fields every row carries. `case check` recomputes the check row's derivation and compares the
+**recomputed value** with the checked row's `value`, at half the last digit of that `value` (A1 b).
+The checked row's `match` with a disagreement is `check_mismatch`. Its `known_mismatch` passes only
+when exactly one check row names it, `recomputed_value` equals that check row's `value` string and
+`confirmation.status` is `confirmed`; else `known_mismatch_unconfirmed`. A `known_mismatch` whose check
+in fact agrees is `check_mismatch` (a stale declaration). `gate_on_known_mismatch` reads the
+comparison's literature row. A comparison never names a check row (`manifest_invalid`). In this case:
+C1 checks L1, C1b checks L2, C2 checks L3 (L3: `known_mismatch`, `recomputed_value: "22.011"`,
+confirmed, `confirmation_ref: Q-S1`), C3 checks L4.
+
+**G3 (Δn): adopted** as `Derivation.delta_n`, with the table's inputs and sign conventions for every
+formula.
+
+**Smaller points a–g (each ruled), and h (added):**
+
+- **a. Derived rows: default replaced.** A `derived` row has `source.citation_key` (the paper its inputs
+  come from), `source.locator` (its inputs' locators, e.g. `SI S74-S76, S206-S208`), `source.quote:
+  null` and `transcription: null`: it has no printed line, and its inputs are the transcribed values.
+  `confirmation` is required on every row. A `reported` or `experimental` row has a non-null quote and
+  transcription (else `transcription_missing`).
+- **b. Two-number quotes: default adopted, code changed.** Tokenise the NFC quote with U+2212 mapped to
+  `-` by `-?\d+(?:\.\d+)?`; the tolerance comes from the token equal to the row's `value` string; no
+  equal token is `transcription_unequal` (the value disagrees with its own quote; not
+  `check_mismatch`). The same holds for `SIEnergy.value_hartree` against its quote.
+- **c. Digits: default replaced.** `value`, `recomputed_value` and `value_hartree` are YAML strings;
+  a YAML number there is `manifest_invalid` (strict `str`). The tolerance is half of 10^−(digits after
+  the point) of the string, so "-11.660" gives 0.0005, never the 0.005 of a float's repr.
+- **d. Sign gates: default adopted.** A `sign` gate needs `basis` (path + sha256; the same JSON as a
+  window basis) whose every value is non-zero with the literature value's sign, else
+  `basis_outside_window`; non-null `window_kcal_mol` or `margin_kcal_mol` on a sign gate is
+  `manifest_invalid`; no basis is `gate_without_basis`.
+- **e. GFN2 levels: default adopted.** `gate_on_gfn2` also fires when the level the selector reads has
+  an xtb engine in the row's plan (`load_run_plan`): `node_difference` → its `level_id`;
+  `selectivity` → the plan's `gate_level_id`; `cycle` → the plan's `energy_level_id`. So K6
+  (`gfn2_alpb_toluene` on the UMA plan) can never gate.
+- **f. Units: default adopted.** A comparison against a `ratio` or `percent` row is `manifest_invalid`;
+  a `kj_mol` literature value is converted by `CAL_J` for `delta_kcal_mol`, and the JSON keeps the
+  printed value and unit.
+- **g. Broken references: default adopted, with a code.** Duplicate ids (across `SIEnergy` and
+  `LiteratureValue`), an unknown input, `checks_id`, `literature_id` or plan id, an input cycle, and an
+  unreadable XYZ are load-time validation errors. `case check` prints the single closed code
+  `manifest_invalid` (with the message on stderr) and exits 1; `case compare` exits 1 likewise.
+- **h. `SIEnergy` transcription (added; same gap as G1).** The SI energies feeding every derived value
+  had no dual-transcription record, so `SIEnergy` gains `transcription` (`Transcription`, required);
+  `transcription_missing` / `transcription_unequal` apply to it as to a literature row.
 
 ### Case pins (resolve's first transcription, R6/R11; slice 04 must match byte for byte)
 
@@ -524,6 +639,11 @@ C5–C2–C0–C1–N7–C10.
 | C1b | check L2 | 1.2129 | check (0.005) | match | — |
 | C2 | check L3 | 22.011 vs 21.9 | `known_mismatch`, TJ-confirmed (Q-S1) | — | — |
 | C3 | check L4 | −11.029 | check (0.05) | match | — |
+
+Each C row is `check_only_bool: true` with `checks_id` the L row it checks (A1 G2). Every `value` is
+written as the string printed in this table (ASCII `-`; A1 c). Recomputed in float64 with the code's
+constants at compile: L3′ 22.010830, L4′ −11.028623, C1 1.259179, C1b 1.212850 (inside its own
+0.00005 by 3×10⁻⁷), all inside their stated digits.
 
 **Comparisons:** K1 ΔG‡ `node_difference` uma [A-1] → [TS-1-major] vs L3′, `window` (T11; proposed
 [21.9, 28.4]); K2 ΔG [A-1] → [B-1] vs L4′, `window` from PM2b by T11 (or report-only per T9); K3

@@ -39,8 +39,12 @@ Context the builder needs:
   each value's canonical-JSON sha256 is `transcription.sha256_b` against the mission-derived
   `sha256_a` (the slice computes `sha256_a` from the mission's pinned strings with the same canonical
   JSON rule and records how).
-- **Values:** mission §5 Literature values table (L1–L10, C1, C1b, C2, C3). `case check` recomputes
-  every derived value; L3′/L4′ and C-rows must come out as listed. C2 is `known_mismatch`, confirmed
+- **Values:** mission §5 Literature values table (L1–L10, C1, C1b, C2, C3), written to the A1
+  contract (mission §5): nested derivations (the L3′ example), `SIEnergy` ids
+  `<structure id>.<quantity>` (`_dbe`/`_tol` on `e_sp`) each with its own `transcription`, values as
+  strings with their printed digits, C rows `check_only_bool: true` with `checks_id`, derived rows with
+  `quote: null` and `transcription: null`. `case check` recomputes every derived value; L3′/L4′ and
+  C-rows must come out as listed. C2 is `known_mismatch`, confirmed
   (Q-S1, `confirmation_ref` "Q-S1"); every other value `unconfirmed` until TJ's early row.
   L5–L7, L9, L10 carry `conformers` "M06-2X/6-31G* gas at A-1/TS-1-major/TS-1-minor/B-1" (M-2).
 - **M1 + graphs (R12, M-9):** derive A-1 and B-1 SMILES from the SI geometry (`DetermineBonds(charge=0)`,
