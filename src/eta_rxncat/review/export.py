@@ -1292,6 +1292,8 @@ def _conformers(
                 temperature_k=c.temperature_k,
                 weights_recorded_bool=True,
                 members=members,
+                sampler_used=c.sampler,
+                sampler_fallback_reason=c.sampler_fallback_reason,
             ),
         )
     if not run.species_conformers:
@@ -1315,6 +1317,7 @@ def _conformers(
                         temperature_k=None,
                         weights_recorded_bool=False,
                         members=members,
+                        sampler_used="etkdg",  # a run without ensembles predates openconf
                     ),
                 )
     return [sets[k] for k in sorted(sets)], [rows[k] for k in sorted(rows)]

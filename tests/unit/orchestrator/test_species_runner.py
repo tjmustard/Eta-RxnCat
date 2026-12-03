@@ -18,7 +18,7 @@ from orchestrator_helpers import (
     water_state,
 )
 
-from eta_rxncat.conformers import ConformerOptions, EnsembleEmptyError, dihedral_deg, generate
+from eta_rxncat.conformers import EnsembleEmptyError, dihedral_deg, generate
 from eta_rxncat.core import StageConfig
 from eta_rxncat.engines import EngineInputError, RDKitFFEngine
 from eta_rxncat.optimize import DihedralConstraint, OptimizerInputError, constraints_text
@@ -193,7 +193,7 @@ def test_constrained_point(tmp_path: Path) -> None:
     path = tmp_path / "s.sqlite"
     spec, recipe = butane(), uff_recipe()
     start = (
-        generate("CCCC", charge=0, spin_multiplicity=1, options=ConformerOptions(n_embed=1))
+        generate("CCCC", charge=0, spin_multiplicity=1, options=spec.conformer_options)
         .members[0]
         .state
     )

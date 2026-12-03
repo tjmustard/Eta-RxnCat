@@ -14,6 +14,7 @@ from typing import Any
 import pytest
 from json_close import assert_json_close, first_string_key, scale_first_float, snapshot_bytes
 from test_scheduler import (
+    etkdg_plan,
     run,
     stubs,  # noqa: F401  (an autouse fixture)
     toy_plan,
@@ -54,9 +55,12 @@ def projection_sha256(record: SchedulerRun) -> str:
 
 @pytest.mark.parametrize("name", sorted(PROJECTION_SHA256))
 def test_the_projection_is_byte_equal_to_the_base(name: str, tmp_path: Path) -> None:
-    """R29: no audit changes any node, task, pruning, cycle or selectivity of a run."""
+    """R29: no audit changes any node, task, pruning, cycle or selectivity of a run.
+
+    The pins predate v0.10.0, so the species run on ``sampler: etkdg``.
+    """
     snapshot = snapshot_bytes(DATA / f"plan_compat_v090_{name}.json", PROJECTION_SHA256[name])
-    record = run(variants()[name], tmp_path / "s.sqlite")
+    record = run(etkdg_plan(variants()[name]), tmp_path / "s.sqlite")
     assert_json_close(result_projection(record), json.loads(snapshot))
 
 

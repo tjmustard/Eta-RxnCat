@@ -1,9 +1,13 @@
-"""Two-pass ETKDGv3 conformer pools from a SMILES, with stereo-checked seeds (R21, R24, R28).
+"""Conformer pools from a SMILES, with stereo-checked seeds (R21, R24, R28; v0.10.0 R5, R10b).
+
+The default sampler is openconf (v0.10.0): seeds, then openconf's conformers, and no ETKDG. With
+``sampler: etkdg`` the pool is the two-pass ETKDGv3 one described next, which is also the recorded
+fallback when openconf fails on an organic species. A metal-containing species never falls back.
 
 Pass 1 is ETKDGv3 with experimental torsion preferences; pass 2 (``torsion_free_pass``) is
 identical but without them, because pass 1 never samples the s-cis-side class of a conjugated
 diene (F21). Seeds are user geometries that must be the same molecule with the same stereo. RDKit
-is BSD-3-Clause.
+is BSD-3-Clause; openconf is MIT (see ``openconf_sampler``).
 """
 
 import hashlib
@@ -18,11 +22,25 @@ from rdkit.Chem import rdDetermineBonds, rdDistGeom
 from rdkit.Geometry import Point3D
 
 from eta_rxncat.conformers._rmsd import atom_subset, coords, graph_permutations, min_rmsds
-from eta_rxncat.conformers.errors import ConformerInputError, EmbeddingFailedError
+from eta_rxncat.conformers.errors import (
+    ConformerInputError,
+    EmbeddingFailedError,
+    OpenconfFailedError,
+)
+from eta_rxncat.conformers.openconf_sampler import (
+    DIENE_V1_SHA256,
+    OpenconfError,
+    contains_metal,
+    is_fallback_code,
+    search_minimum,
+)
 from eta_rxncat.conformers.options import ConformerOptions
 from eta_rxncat.core import MolecularState
 
-Origin = Literal["etkdg", "etkdg_free", "seed"]
+Origin = Literal["etkdg", "etkdg_free", "openconf", "seed"]
+
+SamplerUsed = Literal["etkdg", "openconf", "etkdg_fallback"]
+"""Which sampler made a pool."""
 
 
 @dataclass(frozen=True)
@@ -30,8 +48,9 @@ class PoolMember:
     """One starting geometry.
 
     Attributes:
-        source_id: Pass-1 embeddings ``0..n-1``, pass 2 ``n..2n-1``, seeds ``2n..``.
-        origin: ``etkdg``, ``etkdg_free`` or ``seed``.
+        source_id: ETKDG: pass-1 embeddings ``0..n-1``, pass 2 ``n..2n-1``, seeds ``2n..``.
+            openconf: its ``m`` conformers ``0..m-1``, seeds ``m..``.
+        origin: ``etkdg``, ``etkdg_free``, ``openconf`` or ``seed``.
         state: The geometry, atoms in ``AddHs(smiles)`` order.
     """
 
@@ -47,11 +66,15 @@ class ConformerPool:
     Attributes:
         smiles: The input SMILES.
         canonical_smiles: RDKit's canonical isomeric SMILES of the input.
-        members: Every embedding and seed, seeds first, then by ``source_id``.
+        members: Every sampled conformer and seed, seeds first, then by ``source_id``.
         failure_counts: RDKit's ETKDG failure counts per pass (``pass1``, ``pass2``).
         pre_dedup_survivors: ``source_id`` of the members kept by pre-dedup, in visit order.
         seed_geometries_sha256: ``seed_geometries_sha256`` of the seeds (``""`` if none).
         options: The options used.
+        sampler_used: ``openconf``, ``etkdg`` or ``etkdg_fallback``.
+        sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``, else ``None``.
+        torsion_supplement: The openconf torsion supplement, set when openconf made the pool.
+        torsion_supplement_sha256: The sha256 of the supplement's rule; ``None`` for ``none``.
     """
 
     smiles: str
@@ -61,6 +84,10 @@ class ConformerPool:
     pre_dedup_survivors: tuple[int, ...]
     seed_geometries_sha256: str
     options: ConformerOptions
+    sampler_used: SamplerUsed = "etkdg"
+    sampler_fallback_reason: str | None = None
+    torsion_supplement: str | None = None
+    torsion_supplement_sha256: str | None = None
 
     def member(self, source_id: int) -> PoolMember:
         """Return the member with ``source_id``."""
@@ -183,6 +210,19 @@ def _check_seed(
     )
 
 
+def _openconf(mol_h: Any, options: ConformerOptions) -> list[list[list[float]]]:
+    """Return openconf's conformers of ``mol_h``, in its atom order.
+
+    Raises:
+        OpenconfError: With a closed code.
+    """
+    work = Chem.Mol(mol_h)
+    for atom in work.GetAtoms():
+        atom.SetNoImplicit(True)
+    found = search_minimum(work, options.openconf_settings())
+    return [c.coordinates.tolist() for c in found.conformers]
+
+
 def generate(
     smiles: str,
     *,
@@ -191,17 +231,24 @@ def generate(
     options: ConformerOptions,
     seed_geometries: Sequence[MolecularState] = (),
 ) -> ConformerPool:
-    """Return the two-pass ETKDGv3 pool of ``smiles`` plus any seeds, with pre-dedup applied.
+    """Return the conformer pool of ``smiles`` plus any seeds, with pre-dedup applied.
 
-    Pre-dedup visits seeds first, then embeddings by id, and keeps a member unless it is within
-    ``pre_dedup_rmsd_angstrom`` (with H, min over automorphisms, proper rotation) of a kept one.
-    A seed is never removed.
+    ``options.sampler`` picks openconf (no ETKDG is run) or the two-pass ETKDGv3. A fallback-code
+    failure of openconf on an organic species runs the two-pass ETKDGv3 with the same options
+    instead and records why.
+
+    Pre-dedup visits seeds first, then the other members by id, and keeps a member unless it is
+    within ``pre_dedup_rmsd_angstrom`` (with H, min over automorphisms, proper rotation) of a
+    kept one. A seed is never removed.
 
     Raises:
         ConformerInputError: Unparsable SMILES, an isotope label, a formal charge other than
             ``charge``, impossible electron parity, or any seed failure (charge or multiplicity,
             connectivity, stereo).
         EmbeddingFailedError: Neither pass produced an embedding.
+        OpenconfFailedError: openconf failed on a metal-containing species.
+        OpenconfError: ``openconf_version_mismatch`` or
+            ``openconf_torsion_supplement_mismatch``.
     """
     _, mol_h, canonical = _parse(smiles, charge, spin_multiplicity)
     symbols = [a.GetSymbol() for a in mol_h.GetAtoms()]
@@ -209,24 +256,44 @@ def generate(
         _check_seed(i, s, mol_h, canonical, charge, spin_multiplicity)
         for i, s in enumerate(seed_geometries)
     ]
-    n = options.n_embed
-    pass1, fail1 = _embed(mol_h, options, free=False)
-    counts: dict[str, tuple[int, ...]] = {"pass1": fail1}
-    pass2: list[list[list[float]]] = []
-    if options.torsion_free_pass:
-        pass2, fail2 = _embed(mol_h, options, free=True)
-        counts["pass2"] = fail2
-    if not pass1 and not pass2:
-        raise EmbeddingFailedError(counts)
 
     def state(xyz: list[list[float]]) -> MolecularState:
         return MolecularState(
             symbols=symbols, coordinates=xyz, charge=charge, spin_multiplicity=spin_multiplicity
         )
 
-    members = [PoolMember(2 * n + i, "seed", s) for i, s in enumerate(seeds)]
-    members += [PoolMember(i, "etkdg", state(xyz)) for i, xyz in enumerate(pass1)]
-    members += [PoolMember(n + i, "etkdg_free", state(xyz)) for i, xyz in enumerate(pass2)]
+    counts: dict[str, tuple[int, ...]] = {}
+    sampled: list[PoolMember] = []
+    used: SamplerUsed = options.sampler
+    fallback_reason: str | None = None
+    if options.sampler == "openconf":
+        try:
+            found = _openconf(mol_h, options)
+        except OpenconfError as exc:
+            if not is_fallback_code(exc.code):
+                raise
+            if contains_metal(symbols):
+                raise OpenconfFailedError(exc.code) from exc
+            used, fallback_reason = "etkdg_fallback", exc.code
+        else:
+            sampled = [PoolMember(i, "openconf", state(xyz)) for i, xyz in enumerate(found)]
+            first_seed_id = len(sampled)
+    if used != "openconf":
+        n = options.n_embed
+        pass1, fail1 = _embed(mol_h, options, free=False)
+        counts["pass1"] = fail1
+        pass2: list[list[list[float]]] = []
+        if options.torsion_free_pass:
+            pass2, fail2 = _embed(mol_h, options, free=True)
+            counts["pass2"] = fail2
+        if not pass1 and not pass2:
+            raise EmbeddingFailedError(counts)
+        sampled = [PoolMember(i, "etkdg", state(xyz)) for i, xyz in enumerate(pass1)]
+        sampled += [PoolMember(n + i, "etkdg_free", state(xyz)) for i, xyz in enumerate(pass2)]
+        first_seed_id = 2 * n
+
+    members = [PoolMember(first_seed_id + i, "seed", s) for i, s in enumerate(seeds)]
+    members += sampled
 
     perms = graph_permutations(smiles, options.max_automorphisms)
     atoms = atom_subset(smiles, True, options.max_automorphisms)
@@ -248,4 +315,12 @@ def generate(
         pre_dedup_survivors=tuple(m.source_id for m in kept),
         seed_geometries_sha256=seed_geometries_sha256(seeds),
         options=options,
+        sampler_used=used,
+        sampler_fallback_reason=fallback_reason,
+        torsion_supplement=options.openconf_torsion_supplement if used == "openconf" else None,
+        torsion_supplement_sha256=(
+            DIENE_V1_SHA256
+            if used == "openconf" and options.openconf_torsion_supplement == "diene_v1"
+            else None
+        ),
     )

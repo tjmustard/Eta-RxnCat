@@ -43,6 +43,7 @@ EXPECTED_FILES = [
     "selectivity.csv",
     "topology.csv",
     "candidates.csv",
+    "samplers.csv",
 ]
 
 
@@ -89,7 +90,7 @@ def synthetic(
 
 
 def test_the_files_and_the_contract_columns(tmp_path: Path) -> None:
-    """Requirement 1: ``summary.json`` and five CSVs, with the contract's columns in order."""
+    """Requirement 1: ``summary.json`` and six CSVs, with the contract's columns in order."""
     report = summarize(real_pairs())
     paths = write_summary(report, tmp_path / "out")
     assert [p.name for p in paths] == EXPECTED_FILES

@@ -21,6 +21,7 @@ from eta_rxncat.conformers import (
 from eta_rxncat.core import MolecularState
 
 DEFAULT = ConformerOptions()
+ETKDG = ConformerOptions(sampler="etkdg")  # the tests of the ETKDG pool itself (v0.10.0, PM7)
 
 
 def s_cis_side(pool_members: list, origin: str) -> int:  # type: ignore[type-arg]
@@ -34,8 +35,8 @@ def s_cis_side(pool_members: list, origin: str) -> int:  # type: ignore[type-arg
 
 
 def test_option_defaults_and_stage_options() -> None:
-    """Defaults per mission §5; as_stage_options is sorted and complete."""
-    stage = DEFAULT.as_stage_options()
+    """ETKDG options per mission §5; as_stage_options is sorted and complete."""
+    stage = ETKDG.as_stage_options()
     assert stage == {
         "energy_window_kcal_mol": 6.0,
         "include_h_in_rmsd": True,
@@ -95,7 +96,8 @@ def test_bad_inputs(smiles: str, charge: int, mult: int, fragment: str) -> None:
 @pytest.mark.parametrize(("smiles", "n", "pass2"), [(T1, 40, 24), (BUTADIENE, 50, 26)])
 def test_torsion_free_pass_samples_s_cis_side(smiles: str, n: int, pass2: int) -> None:
     """Seed 42: pass 1 has 0 s-cis-side members, pass 2 the measured count (R21)."""
-    pool = generate(smiles, charge=0, spin_multiplicity=1, options=ConformerOptions(n_embed=n))
+    options = ConformerOptions(sampler="etkdg", n_embed=n)
+    pool = generate(smiles, charge=0, spin_multiplicity=1, options=options)
     assert s_cis_side(list(pool.members), "etkdg") == 0
     assert s_cis_side(list(pool.members), "etkdg_free") == pass2
     ids = sorted(m.source_id for m in pool.members)
@@ -109,7 +111,7 @@ def test_without_torsion_free_pass_no_s_cis_side(smiles: str) -> None:
         smiles,
         charge=0,
         spin_multiplicity=1,
-        options=ConformerOptions(torsion_free_pass=False),
+        options=ConformerOptions(sampler="etkdg", torsion_free_pass=False),
     )
     assert all(m.origin == "etkdg" for m in pool.members)
     assert sum(abs(dihedral_deg(m.state, 0, 1, 2, 3)) <= 90.0 for m in pool.members) == 0
@@ -127,7 +129,8 @@ def test_generation_is_deterministic(smiles: str) -> None:
 
 def test_members_in_smiles_atom_order() -> None:
     """Every member's symbols are the AddHs order of the SMILES."""
-    pool = generate(T1, charge=0, spin_multiplicity=1, options=ConformerOptions(n_embed=5))
+    options = ConformerOptions(sampler="etkdg", n_embed=5)
+    pool = generate(T1, charge=0, spin_multiplicity=1, options=options)
     order = [a.GetSymbol() for a in Chem.AddHs(Chem.MolFromSmiles(T1)).GetAtoms()]
     assert all(m.state.symbols == order for m in pool.members)
     assert set(pool.failure_counts) == {"pass1", "pass2"}
@@ -142,7 +145,7 @@ def test_embedding_failure_is_typed(monkeypatch: pytest.MonkeyPatch) -> None:
     ]  # the package exports a function of that name
     monkeypatch.setattr(gen, "_embed", lambda mol_h, options, free: ([], (3, 1, 4)))
     with pytest.raises(EmbeddingFailedError) as info:
-        generate("CCCC", charge=0, spin_multiplicity=1, options=DEFAULT)
+        generate("CCCC", charge=0, spin_multiplicity=1, options=ETKDG)
     assert info.value.counts == {"pass1": (3, 1, 4), "pass2": (3, 1, 4)}
 
 
@@ -151,7 +154,7 @@ def test_embedding_failure_is_typed(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_pre_dedup_keeps_distinct_and_drops_duplicates() -> None:
     """Butane: survivors are a strict, ordered subset; no two survivors coincide."""
-    pool = generate("CCCC", charge=0, spin_multiplicity=1, options=DEFAULT)
+    pool = generate("CCCC", charge=0, spin_multiplicity=1, options=ETKDG)
     survivors = pool.pre_dedup_survivors
     assert 0 < len(survivors) < len(pool.members)
     assert list(survivors) == sorted(survivors)
@@ -180,7 +183,7 @@ def test_seed_is_reordered_and_always_survives() -> None:
         T1,
         charge=0,
         spin_multiplicity=1,
-        options=ConformerOptions(n_embed=10),
+        options=ConformerOptions(sampler="etkdg", n_embed=10),
         seed_geometries=[seed],
     )
     seeds = [m for m in pool.members if m.origin == "seed"]
@@ -195,13 +198,14 @@ def test_seed_is_reordered_and_always_survives() -> None:
 
 def test_seed_survives_even_when_duplicating_an_embedding() -> None:
     """A seed equal to pass-1 embedding 0 is kept, and the embedding is the one dropped."""
-    pool0 = generate(T1, charge=0, spin_multiplicity=1, options=ConformerOptions(n_embed=3))
+    options = ConformerOptions(sampler="etkdg", n_embed=3)
+    pool0 = generate(T1, charge=0, spin_multiplicity=1, options=options)
     duplicate = pool0.member(0).state
     pool = generate(
         T1,
         charge=0,
         spin_multiplicity=1,
-        options=ConformerOptions(n_embed=3),
+        options=options,
         seed_geometries=[duplicate],
     )
     assert 6 in pool.pre_dedup_survivors

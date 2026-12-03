@@ -496,6 +496,10 @@ def _conformer_record(
             DroppedConformerRecord(source_id=source_id, reason_code=reason)
             for source_id, reason in sorted(result.dropped)
         ],
+        sampler_used=result.sampler_used,
+        sampler_fallback_reason=result.sampler_fallback_reason,
+        torsion_supplement=result.torsion_supplement,
+        torsion_supplement_sha256=result.torsion_supplement_sha256,
     )
 
 

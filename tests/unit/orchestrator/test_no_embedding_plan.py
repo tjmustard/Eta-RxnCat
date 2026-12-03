@@ -15,6 +15,7 @@ from typing import Any
 import pytest
 from json_close import assert_json_close, first_string_key, scale_first_float, snapshot_bytes
 from test_scheduler import (
+    etkdg_plan,
     run,
     stubs,  # noqa: F401  (an autouse fixture)
     toy_plan,
@@ -26,6 +27,7 @@ import eta_rxncat.orchestrator.species as species_module
 import eta_rxncat.orchestrator.ts_ensemble as ts_module
 from eta_rxncat.conformers import EmbeddingFailedError
 from eta_rxncat.core import RunPlan, SchedulerRun
+from eta_rxncat.orchestrator.reporting import plan_digest
 from eta_rxncat.orchestrator.scheduler import SPECIES_REASONS, canonical_json, result_projection
 from eta_rxncat.orchestrator.ts_fallback import falls_through
 
@@ -237,14 +239,25 @@ def zero_walls(value: Any) -> Any:
 def test_a_run_whose_embedding_succeeds_is_byte_equal_to_the_start_sha(
     tmp_path: Path, name: str
 ) -> None:
-    """The record (wall times zeroed) and projection equal the pins of 33e1cd7 (floats 1e-12)."""
+    """The record (wall times zeroed) and projection equal the pins of 33e1cd7 (floats 1e-12).
+
+    The pins predate v0.10.0, so the species run on ``sampler: etkdg``. That plan key moves
+    ``plan_sha256`` and the record now states ``sampler_used``; both are checked, then set to the
+    pinned form.
+    """
     args, record_sha256, projection_sha256 = PINS[name]
     record_snapshot = snapshot_bytes(DATA / f"no_embedding_{name}_record.json", record_sha256)
     projection_snapshot = snapshot_bytes(
         DATA / f"no_embedding_{name}_projection.json", projection_sha256
     )
-    record = run(toy_plan(**args), tmp_path / "s.sqlite")
-    assert_record_matches_start(record.model_dump(mode="json"), json.loads(record_snapshot))
+    plan = etkdg_plan(toy_plan(**args))
+    record = run(plan, tmp_path / "s.sqlite")
+    dumped = record.model_dump(mode="json")
+    assert dumped["plan_sha256"] == plan_digest(plan)
+    dumped["plan_sha256"] = plan_digest(toy_plan(**args))
+    for conformers in dumped["species_conformers"]:
+        assert conformers.pop("sampler_used") == "etkdg"
+    assert_record_matches_start(dumped, json.loads(record_snapshot))
     assert_json_close(result_projection(record), json.loads(projection_snapshot))
 
 

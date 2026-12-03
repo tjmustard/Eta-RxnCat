@@ -1,4 +1,7 @@
-"""Summary reports of scheduler runs: ``summary.json`` and five CSVs (v0.9.0, R9, R10).
+"""Summary reports of scheduler runs: ``summary.json`` and six CSVs (v0.9.0, R9, R10).
+
+``samplers`` (v0.10.0, R4c) states, per species conformer record, which sampler made its pool and
+why a fallback ran; a record written before v0.10.0 reads ``etkdg``.
 
 The input is only what a run leaves behind: its ``scheduler_run.json`` and the plan it ran, never
 the store (mission trade-off T6). A run and a plan are paired by the plan's recomputed
@@ -27,6 +30,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
+
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer
 
 import eta_rxncat
 from eta_rxncat.core import RunPlan, SchedulerRun
@@ -100,6 +105,14 @@ CSV_COLUMNS: dict[str, tuple[str, ...]] = {
         "ranking_value_kcal_mol",
         "status",
     ),
+    "samplers": (
+        "plan_sha256",
+        "node_id",
+        "level_id",
+        "kind",
+        "sampler_used",
+        "sampler_fallback_reason",
+    ),
 }
 """Each table's columns, in file order (mission §Contracts)."""
 
@@ -160,6 +173,8 @@ class RunSummary(CoreModel):
         selectivity: The one selectivity row, or ``None`` when the run scored none.
         topology: One row per topology audit record, in record order.
         candidates: The run's candidate row (at most one), with its global ``rank``.
+        samplers: One row per species conformer record, in record order (v0.10.0); omitted from
+            the dump while empty, so a v0.9.0 ``summary.json`` keeps its bytes.
     """
 
     plan_sha256: str
@@ -169,6 +184,14 @@ class RunSummary(CoreModel):
     selectivity: Row | None
     topology: list[Row]
     candidates: list[Row]
+    samplers: list[Row] = Field(default_factory=list)
+
+    @model_serializer(mode="wrap")
+    def _omit_empty_samplers(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if not self.samplers:
+            data.pop("samplers", None)
+        return data
 
 
 class Reference(CoreModel):
@@ -325,6 +348,20 @@ def _topology_rows(plan_sha256: str, record: Mapping[str, Any]) -> list[Row]:
     return rows
 
 
+def _sampler_rows(run: SchedulerRun) -> list[Row]:
+    return [
+        {
+            "plan_sha256": run.plan_sha256,
+            "node_id": record.node_id,
+            "level_id": record.level_id,
+            "kind": "species",
+            "sampler_used": record.sampler,
+            "sampler_fallback_reason": record.sampler_fallback_reason,
+        }
+        for record in run.species_conformers
+    ]
+
+
 def summarize(pairs: Sequence[RunPair]) -> SummaryReport:
     """Summarize paired runs (R9), sorted so that the order of ``pairs`` never matters (M-4a).
 
@@ -379,6 +416,7 @@ def summarize(pairs: Sequence[RunPair]) -> SummaryReport:
                 selectivity=_selectivity_row(sha, record),
                 topology=_topology_rows(sha, record),
                 candidates=ranked.get(pair.run_file_sha256, []),
+                samplers=_sampler_rows(pair.run),
             )
         )
     return SummaryReport(
@@ -445,11 +483,11 @@ def csv_text(report: SummaryReport, table: str) -> str:
 
 
 def write_summary(report: SummaryReport, out_dir: Path) -> list[Path]:
-    """Write ``summary.json`` and the five CSVs into ``out_dir`` (created if absent).
+    """Write ``summary.json`` and the six CSVs into ``out_dir`` (created if absent).
 
     Returns:
         The written paths: ``summary.json``, then ``nodes``, ``cycles``, ``selectivity``,
-        ``topology`` and ``candidates`` ``.csv``.
+        ``topology``, ``candidates`` and ``samplers`` ``.csv``.
 
     Raises:
         ValueError: A non-finite float (nothing is written then).

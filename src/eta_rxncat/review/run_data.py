@@ -862,6 +862,10 @@ class ConformerSet(_Strict):
     ``weights_recorded_bool`` is false for a record written before v0.9.0 (no stored ensemble):
     its members then come from the frequency dispositions, with no energy and no weight, and
     ``temperature_k`` is ``None``.
+
+    ``sampler_used`` (v0.10.0) is which sampler made the set's pool; ``etkdg`` for a run written
+    before v0.10.0. ``sampler_fallback_reason`` is openconf's code behind an ``etkdg_fallback``.
+    Both are omitted when ``None``, so a document written before v0.10.0 keeps its bytes.
     """
 
     species_id: Name
@@ -869,6 +873,16 @@ class ConformerSet(_Strict):
     temperature_k: FiniteFloat | None
     weights_recorded_bool: bool
     members: list[ConformerMember]
+    sampler_used: Literal["etkdg", "openconf", "etkdg_fallback"] | None = None
+    sampler_fallback_reason: Code | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_sampler(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for name in ("sampler_used", "sampler_fallback_reason"):
+            if getattr(self, name) is None:
+                data.pop(name, None)
+        return data
 
 
 def _require_unique(name: str, ids: Iterable[str]) -> set[str]:

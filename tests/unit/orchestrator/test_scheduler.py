@@ -209,6 +209,14 @@ def toy_plan(
     return RunPlan.model_validate(data)
 
 
+def etkdg_plan(plan: RunPlan) -> RunPlan:
+    """``plan`` with every species on ``sampler: etkdg``, for pins taken before v0.10.0."""
+    data = plan.model_dump(mode="json")
+    for binding in data["species"]:
+        binding["conformer_options"]["sampler"] = "etkdg"
+    return RunPlan.model_validate(data)
+
+
 def run(plan: RunPlan, path: Path) -> SchedulerRun:
     """Run ``plan`` on the fake engine."""
     return run_plan(plan, path, _engine_factory=factory)

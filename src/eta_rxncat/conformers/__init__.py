@@ -18,10 +18,12 @@ from eta_rxncat.conformers.errors import (
     ConformerInputError,
     EmbeddingFailedError,
     EnsembleEmptyError,
+    OpenconfFailedError,
 )
 from eta_rxncat.conformers.generate import (
     ConformerPool,
     PoolMember,
+    SamplerUsed,
     generate,
     seed_geometries_sha256,
 )
@@ -54,9 +56,11 @@ __all__ = [
     "Kept",
     "OpenconfConformer",
     "OpenconfError",
+    "OpenconfFailedError",
     "OpenconfSearch",
     "OpenconfSettings",
     "PoolMember",
+    "SamplerUsed",
     "TSSample",
     "assign_degeneracy",
     "build_ensemble",

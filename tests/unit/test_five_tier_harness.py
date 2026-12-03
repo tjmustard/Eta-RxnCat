@@ -806,6 +806,7 @@ def test_summary_is_byte_deterministic_across_assemblies(tmp_path: Path) -> None
         "candidates.csv",
         "cycles.csv",
         "nodes.csv",
+        "samplers.csv",
         "selectivity.csv",
         "summary.json",
         "topology.csv",
