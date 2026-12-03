@@ -6,14 +6,14 @@ status: active
 stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
-intent: "Run Tier 5 on GFN2 then UMA with the proline_N row sent to the lead at once, then re-locate the Cu TS on GFN2 and UMA and compute the Cu minimum on UMA, committing each candidate set alone with its tier delta, walls and acceptance rows."
+intent: "First, offline, extend the H-relabel identity rule to the template-fallback pre-relax check and test the refined-face relabel (replan 3); then run Tier 5 on GFN2 then UMA with the proline_N row sent to the lead at once, then re-locate the Cu TS on GFN2 and UMA and compute the Cu minimum on UMA, committing each candidate set alone with its tier delta, walls and acceptance rows."
 depends_on: [OPR.0.10.0.4, OPR.0.10.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
 node_id: null
 parent: null
-hacf_touches: ["tests/candidate_outputs/v0.10.0/**", tests/e2e/acceptance_record_v0100.py, "tests/e2e/data/openconf_cu/**", "docs/prd/v0.10.0/**", spec/compiled/architecture.yml]
+hacf_touches: [src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/core/enumeration_models.py, tests/unit/orchestrator/test_h_relabel.py, tests/unit/orchestrator/test_ts_fallback.py, tests/unit/orchestrator/test_ts_fallback_seed_checks.py, tests/unit/core/test_seed_check_models.py, "tests/candidate_outputs/v0.10.0/**", tests/e2e/acceptance_record_v0100.py, "tests/e2e/data/openconf_cu/**", "docs/prd/v0.10.0/**", spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, "--no-sync", ruff, check, .], [uv, run, "--no-sync", ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, "--no-sync", mypy], [uv, run, "--no-sync", pytest], [python3, tools/publish_scrub.py]]
 lore_refs: []
 hacf_legacy_source: null
@@ -31,6 +31,50 @@ relaxed downhill from the UMA TS (R14b), committing each candidate set alone wit
 US-3; TJ Q-O4 B, Q-O6 C, Q-R1 B, Q-T2 B, Q-T3 B; lead rulings H-D, M-e, M-f).
 
 Context the builder needs:
+- **Step 0, offline, before any heavy job (replan 3; mission R22b; slice 08 audit, lead routing under
+  TJ Q-C10 B).** Slice 08 left one TS identity check exact-only: `run_ts_with_fallback`'s
+  `seed:bond_changed:pre_relax` (`orchestrator/ts_fallback.py`, the `bond_changes(start,
+  perceive_bonds(inputs.seed.start), pairs)` call). v0.10.0 seeds every template through it, and the
+  O_13 H swaps happen in pre-relax or TS optimisation, so a false rejection there loses a whole
+  template in the reruns below.
+  - **(i) The site.** Replace that call with slice 08's `chemistry_check(start,
+    perceive_bonds(inputs.seed.start), pairs, protected)`, protected = the forming-bond atoms ∪
+    `inputs.core_indices` (the seed check's own set). `exact` is checked first, so a template that is
+    chosen today is chosen with the same bytes and keys. A rejection still falls through as
+    `seed:bond_changed:pre_relax`; its `detail` gains the closed `identity_reason`, as at
+    `seed:bond_changed:ts`.
+  - **(ii) An `h_relabel` acceptance.** `start = relabelled(start, found.perm)` before the face check
+    against the pathway, and that relabelled state is the ensemble's seed start. This is the **one
+    engine input that is permuted** (mission T20, amended by R22b). The frozen atoms, forming bonds,
+    core indices, orientation centres, expected face and the ensemble's reference graph
+    (`perceive_bonds(seed.start)`) are all in the template's labels. The template fell through before,
+    so no existing cache row or key changes. `seed_pre_relax_key` stays the pre-relax's own key.
+  - **(iii) The record.** `FallbackAttempt` gains `identity_rule` and `h_relabel` (moved
+    `(label, found)` pairs), set on the attempt whose pre-relax check accepted by relabelling, whatever
+    its later outcome. Both are omitted at their defaults (`exact`, `[]`), so every existing serialised
+    record is byte-identical. The review export (`FallbackAttemptCode`) is unchanged.
+  - **(iv) Tests, CPU only**, in `tests/unit/orchestrator/test_h_relabel.py` with its stubs:
+    - A pre-relax that swaps two non-protected H between heavy atoms is accepted, the attempt records
+      the pairs, and the ensemble's seed start carries the template's labels.
+    - An H-count change still falls through with `identity_reason` `h_count_differs`.
+    - A swap of a core or forming-bond H still falls through (`protected_h_moved`).
+    - An exact pre-relax gives a byte-identical `FallbackRecord` and the same keys as before.
+    - An existing assertion on that `detail` may gain only `identity_reason`.
+  - **(v) The refined face (audit polish, M7).** A test in which a refined member's TS swaps a
+    non-protected H bonded to a forming-bond end with another heavy atom's H, placed so that the face
+    computed on the unrelabelled coordinates (`refine.py`, the relabel before
+    `forming_bond_configuration`) has the other sign. With the relabel it passes; without it, it fails
+    `face_mismatch`. The face reads the two lowest-index other neighbours of each end, so such an H
+    exists only when it is outside the core.
+  - **(vi) Mutation pins**, in a throwaway worktree, each recorded in the proof with old and new
+    results, all caught:
+    - P1: the site reverted to `bond_changes`.
+    - P2: no relabel before the face and the ensemble.
+    - P3: `core_indices` dropped from protected.
+    - P4: the attempt record not set.
+    - M7: the refined-face relabel removed.
+  - Then the five oracle commands are green and step 0 is committed (named files, code only) before
+    the first `job run`.
 - **Order (R15).** (1) `t5` GFN2, then `t5` UMA (the five-tier harness, every TS node); (2) `cu_ts` GFN2,
   then `cu_ts` UMA; (3) the Cu minimum recipe on UMA from the UMA-located TS, then its openconf species
   search on UMA. Every command runs its plan's `openconf_max_out` as slice 04/PM5 left it and PM5's
@@ -101,10 +145,15 @@ budgets them), and the Cu TS on eta's engines (a stop-and-report, by design).
 4. Every candidate set is committed alone; walls and job lines are in the proof.
 5. Every gated TS of the Tier 5 and Cu TS runs has a `ts_review` row and xyz/mode files in its
    candidate directory, and the rows are in this slice's Phase 3 part of the proof (TJ Q-C8 A).
+6. (Replan 3, R22b) Before any heavy job, the fallback's `seed:bond_changed:pre_relax` uses
+   `same_chemistry` (admit-only, protected H, relabelled seed start, recorded on the attempt), and the
+   refined-face relabel has a test; mutants P1–P4 and M7 are caught.
 
 ## 3. Implementation Plan (Task List)
 
 - [ ] `python3 .agents/scripts/hyper_codegraph.py index`; read PM5's `openconf_max_out` from NOTES.
+- [ ] Step 0 (offline): the fallback pre-relax site, its record and tests, the refined-face test,
+      the mutation pins; oracles green; commit the code before any `job run`.
 - [ ] `t5` GFN2 → commit candidates; `t5` UMA → commit candidates; proline_N row to the lead.
 - [ ] `cu_ts` GFN2 → commit; `cu_ts` UMA → commit (stop-and-report on a failed re-location).
 - [ ] Cu minimum on UMA → commit (stop-and-report on a failed check).
@@ -118,6 +167,8 @@ budgets them), and the Cu TS on eta's engines (a stop-and-report, by design).
 - **DO NOT** tune a window, gate or preset to turn a fail into a pass.
 - **DO NOT** promote, read other candidates, or read `spec/archive/`.
 - **DO NOT** run Tiers 1–4 (slice 06).
+- **DO NOT** start a heavy job before step 0 is committed with green oracles. **DO NOT** change any
+  other identity site, `perceive_bonds`, a gate or a cache key in step 0.
 
 ## Proof contract
 
@@ -127,6 +178,8 @@ budgets them), and the Cu TS on eta's engines (a stop-and-report, by design).
 - [ ] Cu minimum record, frequencies, graph check, openconf search (requirement 3).
 - [ ] `git show --stat` of each candidate commit (requirement 4).
 - [ ] The `ts_review` rows per run (Tier 5 × 2, Cu TS × 2) in the Phase 3 part (requirement 5).
+- [ ] Step 0: test names and exits, the mutation table (P1–P4, M7, old and new), and the code commit's
+      sha, which comes before the first job line (requirement 6).
 
 ## Source material
 
@@ -144,5 +197,6 @@ N/A (non-visual slice).
 ## Dependencies
 
 - OPR.0.10.0.4 (plans, recipe, delta step, PM5) and everything before it, including OPR.0.10.0.8
-  (replan 2: the H-relabel identity rule these reruns use). Slice 06 runs after this
+  (replan 2: the H-relabel identity rule these reruns use; replan 3 adds the fallback site this slice
+  extends it to, from slice 08's audit, proof `08-h-relabel-identity/proof/02-qa.md`). Slice 06 runs after this
   slice's runs finish; this slice's audit may run in parallel with 06.
