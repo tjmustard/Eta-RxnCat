@@ -31,6 +31,212 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.2) openconf finds both mirror conformers that a small ETKDG pool can miss (n-butane: anti, g+, g-), so tests that count records or engine calls on a small pool must say sampler: etkdg; openconf ignores n_embed. anchors: tests/unit/orchestrator/orchestrator_helpers.py
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.3) An openconf TS sample can re-converge onto the seed saddle and absorb the seed in the lowest-G merge (the seed index is then no member), or give nothing distinct; tests that need a separate sample must say sampler: etkdg. anchors: tests/integration/test_seams_ts_gfn2.py anchors: none
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.8) Accepting a structure by relabelled H is not local to the gate that admits it: every later face, RMSD or merge on the stored (unpermuted) geometry, refine.py included, must apply the recorded pairs first, or the refined node fails face_mismatch or sums one shape twice. anchors: none
+- 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.4) OPR.0.10.0.4: openconf's TS default preset (rapid) returns no sample on the 95-atom Cu hydrocupration TS (transition_metal gives 36), so the committed Cu plans' TS ensemble is the seed alone; see PM5 in NOTES. anchors: none
+- 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.4) A perceived_graph species' graph key replaces SMILES in reports and RunData; reaction-energy and barrier element conservation stay SMILES-only, so a graph species cannot enter them yet. anchors: none
+
+## PM4a record (R14)
+
+Copied by slice 04 from the scratch record (headings demoted two levels, home paths written
+as `<home>`). The scratch files are not committed:
+
+- `PM4a-record.md` sha256 `b3c008dfecb0aefbcb18c979c16fb16ff818410206dafbfc3d28c1aa78a8c92f`
+- `PM4a-result.json` sha256 `495c7b191d0c1ace5bdbfdbaa7683261ee2647b7de372796163c8376b69312aa`
+- `pm4a-modecheck.json` sha256 `c82078d8a7023ab0d691b20385e78c45d4eae3d38342ba78a1ae4a09231999da`
+
+`pm4a-modecheck.json` (CPU, from the saved Hessian): imaginary mode
+−783.5731896697964 cm⁻¹; largest mover atom 79 (H); cos(H79 displacement, H79→C81) = 0.9844
+on the plus direction; atoms 78–81 are Cu, H, C, C.
+
+**Ruling (TJ, Q-P4 A, 2026-12-03, relayed by the advisor):** after this record's
+stop-and-report; slice 04 names the Cu forming bonds H79–C81 and Cu78–C80 (0-based), as its
+SPEC states.
+
+### PM4a record — UMA frequency on the as-given eSEN Cu TS (v0.10.0, mission R14)
+
+**Outcome: STOP-AND-REPORT.** Exactly 1 imaginary mode (pass), but **0 forming-bond pairs** at ±0.05 Å
+(R14's rule needs 1–2). No forming bonds are recorded. Slice 04 must not write the Cu TS plans from this
+record until the lead rules.
+
+#### Input
+- `tests/e2e/data/openconf_cu/hydrocupration_ts.xyz`, read from a worktree at e909056. 95 atoms; comment:
+  `charge: 0; multiplicity: 1; description: hydrocupration transition state structure optimized with OMol25's eSEN conserving small;`
+- sha256 `09a88294cc6db72d788264a90e7a62d6a35dfbc35eab03aaa619e4247eb9a604` (matches the expected value).
+
+#### Versions
+- eta_rxncat at e909056 (`__version__` 0.9.0; the fairchem log shows `v0.9.0-3-ge909056`). Worktree
+  `<home>/.cache/eta-rxncat-tmp/wt-pm4a`, run with the main `.venv` python and `PYTHONPATH=<wt>/src`.
+- fairchem-core 2.26.0; torch 2.13.0+cu129 (CUDA 12.9); numpy 2.4.6; rdkit 2026.9.2.
+- Engine `uma_direct`, model `uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce`.
+  The checkpoint is in the fairchem HF cache (`models--facebook--UMA/.../checkpoints/uma-s-1p2p1.pt`).
+- Stage keyed as eta's UMA plans use it: kind `frequency`, method `uma-s-1p2p1`, task `omol`,
+  `inference_settings: high-precision`, `fd_step_bohr` 0.005, engine_impl 1. atom_refs sha
+  `8d6b57a3…`, form_elem_refs sha `6de4f510…`. Device **cuda** (NVIDIA GeForce RTX 5060 Ti).
+- Path: `orchestrator.species.build_engine(stage, {device: cuda}).evaluate(hessian=True)`, which gives
+  a finite-difference Hessian (max asymmetry 2.9e-5), then `thermo.modes.normal_modes` with the default
+  `ThermoAnalysisOptions` (an imaginary mode is below −20 cm⁻¹).
+- E(UMA) = −4216.204231641 Eh.
+
+#### Host job
+- `python3 <home>/.openrig/specs/eta-rxncat-hacf/bin/hacf-host.py job run --job pm4a-cu-uma-freq --rig eta-rxncat-hacf --ram-mb 6144 -- bash <home>/.cache/eta-rxncat-tmp/pm4a/pm4a-run.sh`
+- Job name `pm4a-cu-uma-freq`. **job run exit 3**: the script's own stop-and-report code, passed
+  through. It is not a crash, OOM or cap kill.
+- The job waited behind a hacf pytest from about 17:49 to 17:56Z. It started in its slot at 17:56:12Z
+  and ended at 17:56:44Z. Wall time in the slot was 32 s (model load 6.4 s, Hessian 23.5 s). Total
+  time including the wait was 432 s. The command ran under `timeout 3600`.
+- In-slot host check (`pm4a-hostcheck.py`, blocking): MemAvailable 18712 MB (floor 8192), no foreign
+  heavy process, no eta engine on the GPU, result `ok`. Recorded GPU clients: gnome-remote-desktop,
+  ptyxis, handy, nautilus, marktext and chrome GPU processes.
+
+#### Frequencies below +50 cm⁻¹
+| # | cm⁻¹ |
+|---|---|
+| 1 | **−783.5731896697964** (the only imaginary mode; it is the only negative value) |
+| 2–8 | 10.358, 24.982, 25.573, 29.135, 40.273, 42.707, 48.367 |
+
+#### Displacement
+The imaginary mode is eta's unit-norm Cartesian column, scaled so the largest per-atom displacement is
+**0.05 Å**. The largest mover is atom 79 (H), 0-based. "plus" = TS + d and "minus" = TS − d, using
+the sign of the column as `normal_modes` returns it.
+
+The mode is the hydride shift H79 → C81. Relative amplitudes: H79 1.00, H86 0.19, H87 0.18, C81 0.13,
+H85 0.11, H89 0.10, C80 0.06, Cu78 0.02.
+
+#### Bonds (`perceive_bonds`, 0-based indices)
+**There are 104 bonds at the TS, at plus and at minus, and the three sets are identical** (all
+diffs are empty). The full lists are in `PM4a-result.json` under `bonds_0based`. The bonds at the
+reacting centre are the same at the TS and at both ends:
+P0–Cu78, P1–Cu78, **Cu78–H79**, Cu78–C80, Cu78–C81, C80–C81, C81–C82, C81–H87, C80–H85, C80–H86.
+
+| pair (0-based) | TS Å | plus Å | minus Å | perceive threshold (Rcov + 0.45) Å |
+|---|---|---|---|---|
+| Cu78–H79 | 1.6228 | 1.6252 | 1.6220 | 2.08 (bonded) |
+| **H79–C81** | **1.6673** | **1.6121** | **1.7226** | **1.52 (not bonded at any of the three)** |
+| Cu78–C80 | 2.0732 | 2.0708 | 2.0756 | bonded |
+| Cu78–C81 | 2.1238 | 2.1222 | 2.1255 | bonded |
+| C80–C81 | 1.4275 | 1.4329 | 1.4220 | bonded |
+
+**Forming-bond pairs: none** (R14's rule needs 1–2). Product and reactant sides are therefore **not
+assigned by R14's rule**.
+
+#### Why the rule finds nothing (diagnosis only; this is not a ruling)
+- At ±0.05 Å the H79–C81 distance only reaches 1.612 Å. The connect-the-dots threshold is
+  0.31 + 0.76 + 0.45 = 1.52 Å. A linear estimate puts the crossing at a max-atom displacement of about
+  **0.13 Å**. The next nearest pair would need more than 1.0 Å, so a larger scale would cross H79–C81
+  alone first.
+- `perceive_bonds` gives each H one bond, to its nearest atom. If H79–C81 crossed, Cu78–H79 would also
+  drop, which makes 2 pairs. That is still within R14's 1–2 limit, though R14 calls both "forming".
+- Cu78–C80 and Cu78–C81 are already bonded at the TS, so the Cu–C formation of the 4-centre step is
+  invisible to this perceiver at any small displacement.
+- The geometry suggests plus is the H-on-C (product) direction: H79–C81 shortens along plus. That is
+  an observation, not R14's rule.
+
+The lead's options (for the lead or TJ to decide; resolve picks none): a larger displacement scale; a
+different forming-bond rule for this TS; or naming the forming pair (H79–C81, and possibly Cu78–C80)
+from the chemistry. Any of these changes R14 and slice 04.
+
+#### Files (scratch, not committed)
+`<home>/.cache/eta-rxncat-tmp/pm4a/`:
+- `PM4a-record.md` (this file) and `PM4a-result.json` (the full record, including bond lists and
+  frequencies);
+- `pm4a-diag.json` (the CPU-only diagnosis from the saved Hessian);
+- `pm4a-hessian.npy`, `pm4a-plus.xyz`, `pm4a-minus.xyz`;
+- `pm4a.py`, `pm4a-diag.py`, `pm4a-hostcheck.py`, `pm4a-run.sh`, `pm4a-submit.sh`, `pm4a-job.log`.
+
+## PM5 offline table (slice 04)
+
+Measured 2026-12-03 on the working tree of slice 04, CPU, one thread, no engine, seed 42. Pool =
+members after pre-dedup (species) or samples besides the seed (TS), `openconf` (v0.10.0 default)
+against `etkdg` (v0.9.0's sampler). TS seeds are the plans' unsearched template geometries, so a
+run's verified seed can give different counts. Each openconf wall includes the second seeded
+search openconf runs whenever a cut is possible (T19).
+
+### Species pools (rows identical across tiers are listed once)
+
+| node | tiers | openconf | etkdg | openconf wall s | etkdg wall s |
+|---|---|---|---|---|---|
+| dimethoxybutadiene | t1 | 11 | 81 | 0.28 | 0.5 |
+| cyclopentadiene | t2, t3, t4 | 2 | 21 | 0.09 | 0.01 |
+| cyclopropene | t2, t3, t4 | 2 | 21 | 0.04 | 0.0 |
+| P1a_n | t2 | 2 | 21 | 0.25 | 0.02 |
+| cyclobutene | t3 | 2 | 21 | 0.06 | 0.01 |
+| proline_enamine | t5 | 9 | 21 | 0.42 | 0.05 |
+| nitrosobenzene | t5 | 3 | 21 | 0.16 | 0.01 |
+| dimethylamine_enamine | t5 | 3 | 21 | 0.18 | 0.18 |
+| propanal | t5 | 3 | 20 | 0.03 | 0.01 |
+| product | t5 | 21 | 20 | 0.47 | 0.03 |
+
+### TS templates (`max_research` 10)
+
+| template | tiers | openconf | etkdg | openconf sampler used | wall s (openconf / etkdg) |
+|---|---|---|---|---|---|
+| TS1a_n `TS1a_n` | t3, t4 | 1 | 11 | openconf | 0.02 / 0.01 |
+| TS1b_n `TS1b_n` | t3 | 1 | 11 | openconf | 0.02 / 0.01 |
+| TS1a_x `TS1a_x` | t4 | 1 | 11 | openconf | 0.02 / 0.01 |
+| TS_proline_O `O_Anti_10` | t5 | 20 | 20 | etkdg_fallback | 0.14 / 0.14 |
+| TS_proline_O `O_Syn_11` | t5 | 20 | 20 | etkdg_fallback | 0.15 / 0.14 |
+| TS_proline_N `N_Anti_12` | t5 | 1 | none (no conformer embedded) | openconf | 0.04 / 5.11 |
+| TS_dma_O `O_13` | t5 | 2 | 20 | openconf | 0.05 / 0.51 |
+| TS_dma_N `N_14_prime` | t5 | 1 | 20 | openconf | 0.04 / 0.48 |
+| TS_dma_N14 `N_14` | t5 | 1 | 20 | openconf | 0.04 / 0.48 |
+
+`TS_proline_O` falls back to ETKDG (`etkdg_fallback`) on both templates, so its samples are
+v0.9.0's. `TS_proline_N` has an openconf sample where v0.9.0 embedded nothing.
+
+### Cu structures
+
+| what | openconf preset | samples / members | openconf wall s |
+|---|---|---|---|
+| Cu TS (95 atoms) | rapid | 0 | 0.59 |
+| Cu TS (95 atoms) | transition_metal | 36 | 4.14 |
+| Cu TS (95 atoms) | transition_metal, window 100.0 | 36 | 4.14 |
+| Cu minimum, seeded from PM4a's reactant-side end | ensemble (minima default) | 11 | 7.48 |
+
+**For the lead before slice 05:** at the TS default preset (`rapid`, PM1) openconf gives **no
+sample** on the Cu TS, so its ensemble is the seed alone; `transition_metal` gives 36 (of which
+`max_research` 10 would be searched). The Cu plans keep the default preset (R14 names none).
+
+### Cut possible, and `openconf_max_out`
+
+- Organic species (`ensemble`, max_out 50 < pool 500) and organic TS (`rapid`, 5 < 100): a cut
+  is possible, so the second search runs; no measured pool was truncated.
+- Cu TS: `openconf_max_out: 100` (rapid's pool size, the metal default of R8): no cut possible.
+- Cu minimum species (`ensemble`, 50 < 500): a cut is possible; 11 members, none truncated.
+- **No Tier 1–5 plan needs an explicit `openconf_max_out`:** every pool is no larger than
+  v0.9.0's except `TS_proline_N`'s one added sample. No `plan_sha256` changes.
+
+### Projected walls and timeouts (timeout = 2 × projected)
+
+Basis: v0.9.0's measured walls (`tests/fixtures/v0.9.0/*/walls.json` for Tiers 1–4; the largest
+per-node `job_exit` wall of v0.9.0 slice 06 for Tier 5), plus 60 s start-up and model load.
+openconf's own walls are under 1 s per command. Smaller pools are not credited. The Cu rows have
+no earlier run: they are estimates from PM4a's 23.5 s UMA Hessian, not measurements.
+
+| slice | command | cut possible | projected s | timeout s |
+|---|---|---|---|---|
+| 05 | t5 gfn2 TS_proline_O | yes | 200 | 400 |
+| 05 | t5 gfn2 TS_proline_N | yes | 220 | 440 |
+| 05 | t5 gfn2 TS_dma_O | yes | 170 | 340 |
+| 05 | t5 gfn2 TS_dma_N | yes | 150 | 300 |
+| 05 | t5 gfn2 TS_dma_N14 | yes | 110 | 220 |
+| 05 | t5 uma TS_proline_O | yes | 330 | 660 |
+| 05 | t5 uma TS_proline_N (one added sample, +200 s) | yes | 1400 | 2800 |
+| 05 | t5 uma TS_dma_O | yes | 1980 | 3960 |
+| 05 | t5 uma TS_dma_N | yes | 290 | 580 |
+| 05 | t5 uma TS_dma_N14 | yes | 460 | 920 |
+| 05 | cu_ts gfn2 (estimate) | no | 900 | 1800 |
+| 05 | cu_ts uma (estimate) | no | 600 | 1200 |
+| 05 | Cu minimum recipe + species, uma (estimate) | yes | 600 | 1200 |
+| 06 | t1 gfn2 | yes | 150 | 300 |
+| 06 | t1 uma | yes | 130 | 260 |
+| 06 | t2 gfn2 (gas + main) | yes | 70 | 140 |
+| 06 | t2 uma (gas + main) | yes | 100 | 200 |
+| 06 | t3 gfn2 | yes | 250 | 500 |
+| 06 | t3 uma | yes | 290 | 580 |
+| 06 | t4 gfn2 (unmapped, exo relax, pruned) | yes | 480 | 960 |
+| 06 | t4 uma (unmapped, exo relax, pruned) | yes | 420 | 840 |
+
+With `transition_metal` on the Cu TS (10 samples searched) the estimates become about 2400 s
+(uma) and, much less certainly, 3 h (gfn2); the lead decides before slice 05.
 
 ## Lore capture
 

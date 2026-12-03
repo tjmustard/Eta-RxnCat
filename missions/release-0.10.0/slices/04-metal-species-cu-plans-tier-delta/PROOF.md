@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: Both numpy forks green on d1f03c8 (4611 and 4608 passed); Cu TS plans bind TJ's forming bonds H79-C81 and Cu78-C80; no heavy engine run
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

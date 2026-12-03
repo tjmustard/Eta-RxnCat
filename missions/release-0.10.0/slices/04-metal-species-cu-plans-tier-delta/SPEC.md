@@ -10,7 +10,7 @@ intent: "Make metal minima plannable as perceived_graph species searched by open
 depends_on: [OPR.0.10.0.2, OPR.0.10.0.3, OPR.0.10.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: ["src/eta_rxncat/**", "tests/unit/**", "tests/integration/**", tests/e2e/five_tier.py, tests/e2e/test_e2e9_five_tier.py, "tests/e2e/data/openconf_cu/**", spec/compiled/architecture.yml]
@@ -137,15 +137,15 @@ files on the species path).
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `python3 .agents/scripts/hyper_codegraph.py index`.
-- [ ] GW-1 identity, graph key, seed check, refusals, openconf search, topology report.
-- [ ] Capped σ + propagation.
-- [ ] `t1_scis_supplement` row and its offline proof.
-- [ ] Delta step + test.
-- [ ] `ts_review` step + offline test.
-- [ ] PM5 offline table (with the second search); PM8; copy PM4a's record into NOTES; Cu plans with the
+- [x] `python3 .agents/scripts/hyper_codegraph.py index`.
+- [x] GW-1 identity, graph key, seed check, refusals, openconf search, topology report.
+- [x] Capped σ + propagation.
+- [x] `t1_scis_supplement` row and its offline proof.
+- [x] Delta step + test.
+- [x] `ts_review` step + offline test.
+- [x] PM5 offline table (with the second search); PM8; copy PM4a's record into NOTES; Cu plans with the
       named pairs + offline xyz check; recipe + offline test; SOURCES line and the two DOIs.
-- [ ] Required checks; scrub; commit named files; updater once.
+- [x] Required checks; scrub; commit named files; updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -157,13 +157,13 @@ files on the species path).
 
 ## Proof contract
 
-- [ ] GW-1 tests and a fake-engine metal species record (requirement 1).
-- [ ] Capped-σ tests at ≥ 95 atoms (requirement 2).
-- [ ] Tier 1 row unchanged, `t1_scis_supplement` offline proof, plan sha256s unchanged (requirement 3).
-- [ ] A `tier_delta.json` from fake records (requirement 4).
-- [ ] PM4a's record in NOTES, the Cu plans binding with the named pairs and the xyz check, PM8, the
+- [x] GW-1 tests and a fake-engine metal species record (requirement 1).
+- [x] Capped-σ tests at ≥ 95 atoms (requirement 2).
+- [x] Tier 1 row unchanged, `t1_scis_supplement` offline proof, plan sha256s unchanged (requirement 3).
+- [x] A `tier_delta.json` from fake records (requirement 4).
+- [x] PM4a's record in NOTES, the Cu plans binding with the named pairs and the xyz check, PM8, the
       recipe test (both mode signs), PM5's table with the second search, the SOURCES DOIs (requirement 5).
-- [ ] The `ts_review` test output and a sample `ts_review.json` row from fake records (requirement 6).
+- [x] The `ts_review` test output and a sample `ts_review.json` row from fake records (requirement 6).
 
 ## Source material
 

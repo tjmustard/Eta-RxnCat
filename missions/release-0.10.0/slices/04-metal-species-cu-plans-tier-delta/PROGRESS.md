@@ -6,11 +6,13 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: compiled
+- hacf_status: executed
 - status: active
-- last event: 2026-12-03T16:37:30+00:00 compiled
+- last event: 2026-12-03T23:30:47+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
 
 - 2026-12-03T16:37:30+00:00 compiled - created by hyper_scope.py slice create
+- 2026-12-03T21:28:23+00:00 executing - escape_tracking: v1 Start bf6e359. Recorded after edits began: the first attempt failed on an empty TMPDIR (exit 1, nothing written).
+- 2026-12-03T23:30:47+00:00 executed
