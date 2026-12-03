@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="497.978" timestamp="2026-12-02T23:41:28.330427-08:00" hostname="&lt;host&gt;"><testcase classname="tests.e2e.test_case_studies" name="test_the_case_tutorial[cpa-aza-cope-falcone2021]" time="497.885" /></testsuite></testsuites>
