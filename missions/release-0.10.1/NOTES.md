@@ -28,6 +28,9 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.4) Precompute records number atoms from 1; case files and PM.json use SI order from 0. Convert in one place and test it against the committed geometry. anchors: none
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.5) Slice 06: export_scheduler_run(case_comparison=) needs case_comparison.json plus title and licence_note; the tutorial block 5 builds it, so the E2E scratch dir already holds the bundle (bundle/) and tutorial_blocks.json (per-block walls). run_blocks has no timeout: wrap the pytest command. anchors: none
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.5) One RecordRun merges a node fallback templates, so per-template forming windows need RecordRun.validation_by_template; a lenient-reader twin drops pydantic aliases on required fields unless kept explicitly. anchors: none
+- 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.6) On GFN2 the scheduler ends both CPA TS searches seed:ts_search_failed:no_reaction_mode, while the pre-build P-RFO from TS-1-major ran to its wall limit; a pre-build engine run did not predict the scheduler path. anchors: none
+- 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.6) A pytest junit report names the machine (hostname attribute), which the publish scrub does not catch; replace it before committing candidates. anchors: none
+- 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.1.6) Once a case gates a value as confirmed, comparing a harness plan alone marks the tutorial plan gated rows fail (plan_run_missing); give case compare both summaries. anchors: none
 
 ## Lore capture
 
