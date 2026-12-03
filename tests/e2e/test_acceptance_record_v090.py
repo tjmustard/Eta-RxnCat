@@ -26,6 +26,7 @@ from acceptance_record_v090 import (  # noqa: E402
     bundle_block,
     tier_block,
 )
+from test_acceptance_record_v080 import verdict_evidence  # noqa: E402
 from test_scheduler import run, stubs, toy_plan  # noqa: E402, F401  (stubs: autouse)
 
 
@@ -143,6 +144,24 @@ def test_the_verdict_is_refused_for_another_version(tmp_path: Path) -> None:
     record.write_text(json.dumps({"version": "0.8.0"}))
     with pytest.raises(RecordError, match="not a v0.9.0 record"):
         module.write_verdict(record, tmp_path)
+
+
+def test_the_verdict_holds_both_numpy_forks_or_writes_nothing(tmp_path: Path) -> None:
+    """The no-extras suite is required, counted and refused like the others (slice 07)."""
+    record = tmp_path / "r.json"
+    record.write_text(json.dumps({"version": "0.9.0"}))
+    evidence = verdict_evidence(tmp_path / "e")
+    before = record.read_text()
+    with pytest.raises(RecordError, match="missing verdict evidence default_noextras"):
+        module.write_verdict(record, evidence)
+    assert record.read_text() == before
+    for suffix in ("exit", "log", "xml"):
+        (evidence / f"default_noextras.{suffix}").write_text(
+            (evidence / f"default.{suffix}").read_text()
+        )
+    block = module.write_verdict(record, evidence)["verdict"]
+    assert block["suites"]["default_noextras"]["passed"] == 3
+    assert "verdict/default_noextras.xml" in block["inputs"]
 
 
 def named_paths(value: Any) -> set[str]:

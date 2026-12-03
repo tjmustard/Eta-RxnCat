@@ -6,7 +6,8 @@ Usage::
     uv run python tests/e2e/acceptance_record_v090.py verdict <record.json> <evidence_dir>
 
 The second form adds the ``verdict`` block (tool checks, suite counts, skips, the run sha) from the
-evidence of the verdict runs; it fails closed and writes nothing on a refusal.
+evidence of the verdict runs, which hold the default suite in both numpy forks
+(``default_noextras``); it fails closed and writes nothing on a refusal.
 
 ``<candidates_root>`` is ``tests/candidate_outputs/v0.9.0``: ten ``<tier>.<engine>/`` directories
 (the five-tier harness layout) and the ``review/`` bundle. Every value is read from a file below it
@@ -221,6 +222,23 @@ def build_record(root: Path) -> dict[str, Any]:
     return record
 
 
+NOEXTRAS_SUITE = "default_noextras"
+"""The default suite run in the second ``uv.lock`` numpy fork (no extras, slice 11 R34)."""
+
+
+def two_fork_verdict_block(evidence: Path) -> dict[str, Any]:
+    """The v0.8.0 verdict block plus the no-extras default suite; fails closed like the rest.
+
+    Raises:
+        RecordError: Any refusal of ``verdict_block``, or of the same checks on the no-extras suite.
+    """
+    block = verdict_block(evidence)
+    inputs = dict(block["inputs"])
+    block["suites"][NOEXTRAS_SUITE] = v080._suite_block(evidence, NOEXTRAS_SUITE, inputs)
+    block["inputs"] = dict(sorted(inputs.items()))
+    return block
+
+
 def write_verdict(record_path: Path, evidence: Path) -> dict[str, Any]:
     """Add the ``verdict`` block to the record at ``record_path`` and write it back.
 
@@ -234,7 +252,7 @@ def write_verdict(record_path: Path, evidence: Path) -> dict[str, Any]:
         raise RecordError(f"cannot read the record {record_path.name}") from exc
     if not isinstance(record, dict) or record.get("version") != "0.9.0":
         raise RecordError("the record is not a v0.9.0 record")
-    record["verdict"] = verdict_block(evidence)
+    record["verdict"] = two_fork_verdict_block(evidence)
     record_path.write_text(
         json.dumps(record, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8"
     )
