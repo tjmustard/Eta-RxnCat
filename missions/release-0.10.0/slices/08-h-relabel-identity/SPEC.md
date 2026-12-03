@@ -10,7 +10,7 @@ intent: "Accept TS samples and topology-audit structures whose only difference f
 depends_on: [OPR.0.10.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: ["src/eta_rxncat/orchestrator/**", "src/eta_rxncat/core/**", "src/eta_rxncat/review/**", "src/eta_rxncat/conformers/**", "tests/unit/**", "tests/integration/**", "tests/data/ts_h_relabel/**", spec/compiled/architecture.yml]
@@ -156,20 +156,20 @@ the lead, not a re-pin.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `python3 .agents/scripts/hyper_codegraph.py index`.
-- [ ] Copy the 11 geometries from `ts_inventory_v2.json`; verify; write `SOURCES.md`.
-- [ ] `same_chemistry` + unit tests: each reason, the protected-H refusal, deterministic labels for a
+- [x] `python3 .agents/scripts/hyper_codegraph.py index`.
+- [x] Copy the 11 geometries from `ts_inventory_v2.json`; verify; write `SOURCES.md`.
+- [x] `same_chemistry` + unit tests: each reason, the protected-H refusal, deterministic labels for a
       methyl that receives two foreign H's.
-- [ ] Wire sites (a), (b), (c); relabel the coordinates before face/orientation/RMSD/merge.
-- [ ] Record fields + omission; RunData additive; the bundle column; extend the byte-equality test.
-- [ ] `audit_structure` amendment and tests (a minimum with a swapped methyl H stays intact; a proton
+- [x] Wire sites (a), (b), (c); relabel the coordinates before face/orientation/RMSD/merge.
+- [x] Record fields + omission; RunData additive; the bundle column; extend the byte-equality test.
+- [x] `audit_structure` amendment and tests (a minimum with a swapped methyl H stays intact; a proton
       shift still fails).
-- [ ] Fake-engine ensemble test: a sample whose TS is the seed with two H's of different heavy
+- [x] Fake-engine ensemble test: a sample whose TS is the seed with two H's of different heavy
       parents swapped is merged into the seed with `identity_rule: h_relabel`. The same swap of a
       forming-bond H stays `connectivity_changed`. A swap at pre-relax under `seed_checks` is accepted,
       and the TS search input is the unpermuted state (same `ts_opt` key).
-- [ ] Fixture tests reproducing PM11 (accept/reject, reasons, s2/s10 merge, s6 distinct, faces equal).
-- [ ] Required checks (CPU suite through the host line); scrub; commit named files; updater once.
+- [x] Fixture tests reproducing PM11 (accept/reject, reasons, s2/s10 merge, s6 distinct, faces equal).
+- [x] Required checks (CPU suite through the host line); scrub; commit named files; updater once.
 
 ## 4. The Negative Space (Constraints)
 

@@ -30,6 +30,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.1) Cu TS pose search yields 7 samples only with preset transition_metal at 100 kcal/mol (1 with ensemble/analogue); relevant to slice 03 PM1 and slice 04 PM5 anchors: none
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.2) openconf finds both mirror conformers that a small ETKDG pool can miss (n-butane: anti, g+, g-), so tests that count records or engine calls on a small pool must say sampler: etkdg; openconf ignores n_embed. anchors: tests/unit/orchestrator/orchestrator_helpers.py
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.3) An openconf TS sample can re-converge onto the seed saddle and absorb the seed in the lowest-G merge (the seed index is then no member), or give nothing distinct; tests that need a separate sample must say sampler: etkdg. anchors: tests/integration/test_seams_ts_gfn2.py anchors: none
+- 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.8) Accepting a structure by relabelled H is not local to the gate that admits it: every later face, RMSD or merge on the stored (unpermuted) geometry, refine.py included, must apply the recorded pairs first, or the refined node fails face_mismatch or sums one shape twice. anchors: none
 
 ## Lore capture
 

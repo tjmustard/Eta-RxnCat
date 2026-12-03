@@ -6,10 +6,20 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+| Proof contract item | Evidence in `proof/01-execute.md` (builder record) |
+|---|---|
+| The `same_chemistry` tests and their output | section 1 |
+| Site tests, unchanged exclusion codes and `ts_opt` key | section 2 |
+| PM11 from the committed fixtures: table and RMSDs | section 3 |
+| Fake-engine record and RunData excerpt; byte-equality test | section 4 |
+| Topology-audit tests; no committed fixture's audit changed | section 5 |
+| Fixtures' sha256s and SOURCES | section 6 and `tests/data/ts_h_relabel/SOURCES.md` |
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: ruff, format oracle, mypy exit 0; pytest 4571 (extras) and 4568 (no extras) passed via the host line; PM11 reproduced from the 11 fixtures; 619 committed audits all intact; scrub 0
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+No engine run: the rule is exercised on stubs and on the committed geometries. Slices 05 and 06 run
+it for real. Deviations for the audit are listed at the end of `proof/01-execute.md`.
