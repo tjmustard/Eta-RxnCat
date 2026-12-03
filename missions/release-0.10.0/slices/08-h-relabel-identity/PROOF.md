@@ -18,6 +18,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: ruff, format oracle, mypy exit 0; pytest 4571 (extras) and 4568 (no extras) passed via the host line; PM11 reproduced from the 11 fixtures; 619 committed audits all intact; scrub 0
+- proof/02-qa.md - qa PASS: audit PASS 8dc2f4c..bf6e359: suites 0/0 (4572 at numpy 2.4.6, 4569 at 2.5.5), PM11 11/11 vs TJ v2 from byte-equal fixtures, 10 of 11 mutants caught (refine face relabel unguarded), 03 carry + 08 ledger applied
 
 ## Residue / caveats
 
