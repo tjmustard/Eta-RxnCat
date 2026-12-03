@@ -45,6 +45,31 @@ SelectivityKind = Literal["ee", "de", "regio"]
 """The selectivity quantity a result reports."""
 
 
+IdentityRule = Literal["exact", "h_relabel"]
+"""Which rule accepted a structure as its reference's chemistry (v0.10.0, slice 08)."""
+
+IdentityReason = Literal[
+    "heavy_bonds_differ", "h_not_single_parent", "h_count_differs", "protected_h_moved"
+]
+"""Why a structure is not its reference's chemistry, even with hydrogens relabelled."""
+
+
+def _check_identity(rule: str, pairs: list[tuple[int, int]]) -> None:
+    """Raise unless ``pairs`` is empty for ``exact`` and ascending, non-empty for ``h_relabel``."""
+    if (rule == "h_relabel") != bool(pairs):
+        raise ValueError(f"identity_rule {rule!r} disagrees with {len(pairs)} relabelled pairs")
+    if pairs != sorted(set(pairs)):
+        raise ValueError(f"h_relabel pairs must be ascending and unique, got {pairs}")
+
+
+def _omit_exact(data: dict[str, Any], rule_key: str, pairs_key: str) -> dict[str, Any]:
+    """Drop the identity keys at their defaults, so an older dump keeps its bytes."""
+    if data.get(rule_key) == "exact":
+        data.pop(rule_key, None)
+        data.pop(pairs_key, None)
+    return data
+
+
 def _signed_key(b: str, a: str) -> str:
     """Return the key of ``G_b - G_a`` in a signed-gap mapping: ``"<b>_vs_<a>"`` (mission R7)."""
     return f"{b}_vs_{a}"
@@ -146,6 +171,8 @@ class SeedCheckDetail(CoreModel):
         bonds_formed: Bonds the geometry has that were not intended, sorted ``(i, j)`` pairs.
         bonds_broken: Intended bonds the geometry lacks, sorted ``(i, j)`` pairs.
         close_contact_count: Close contacts the graft recorded.
+        identity_reason: Why the bonds are not the same chemistry even with hydrogens relabelled
+            (v0.10.0); left out of the serialised form when ``None``.
     """
 
     check: Literal["clash", "bond_changed"]
@@ -155,6 +182,14 @@ class SeedCheckDetail(CoreModel):
     bonds_formed: list[tuple[NonNegativeInt, NonNegativeInt]] | None = None
     bonds_broken: list[tuple[NonNegativeInt, NonNegativeInt]] | None = None
     close_contact_count: NonNegativeInt | None = None
+    identity_reason: IdentityReason | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_reason(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.identity_reason is None:
+            data.pop("identity_reason", None)
+        return data
 
 
 class TSEnsembleOptions(CoreModel):
@@ -248,6 +283,11 @@ class TSEnsembleMember(CoreModel):
         validation_passed_bool: Whether the TS validation passed.
         weight: Boltzmann weight in [0, 1]; the weights of an ensemble sum to 1.
         pre_relax_wall_time_s: Wall time of the pre-relaxation, if one ran (mission R25).
+        identity_rule: ``h_relabel`` when the member is the seed's chemistry only with hydrogens
+            relabelled (v0.10.0); its face and RMSDs are of the relabelled coordinates.
+        h_relabel: The ``(label, found index)`` pairs that moved, ascending.
+
+    ``identity_rule`` and ``h_relabel`` are omitted from a dump at ``exact``.
     """
 
     index: NonNegativeInt
@@ -260,6 +300,17 @@ class TSEnsembleMember(CoreModel):
     validation_passed_bool: bool
     weight: UnitInterval
     pre_relax_wall_time_s: NonNegativeFiniteFloat | None = None
+    identity_rule: IdentityRule = "exact"
+    h_relabel: list[tuple[NonNegativeInt, NonNegativeInt]] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _check_member_identity(self) -> Self:
+        _check_identity(self.identity_rule, self.h_relabel)
+        return self
+
+    @model_serializer(mode="wrap")
+    def _omit_exact_identity(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return _omit_exact(handler(self), "identity_rule", "h_relabel")
 
     @field_validator("source")
     @classmethod
@@ -323,18 +374,29 @@ class TSEnsembleMerge(CoreModel):
         merged_index: Index of the member folded into it.
         dG_kcal_mol: Free-energy difference between the two (kcal/mol).
         rmsd_angstrom: Their RMSD (Angstrom).
+        identity_rule: Which rule accepted the merged sample (v0.10.0).
+        h_relabel: The merged sample's moved ``(label, found index)`` pairs, ascending.
+
+    ``identity_rule`` and ``h_relabel`` are omitted from a dump at ``exact``.
     """
 
     kept_index: NonNegativeInt
     merged_index: NonNegativeInt
     dG_kcal_mol: FiniteFloat
     rmsd_angstrom: NonNegativeFiniteFloat
+    identity_rule: IdentityRule = "exact"
+    h_relabel: list[tuple[NonNegativeInt, NonNegativeInt]] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _distinct(self) -> Self:
         if self.kept_index == self.merged_index:
             raise ValueError("a member cannot merge into itself")
+        _check_identity(self.identity_rule, self.h_relabel)
         return self
+
+    @model_serializer(mode="wrap")
+    def _omit_exact_identity(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return _omit_exact(handler(self), "identity_rule", "h_relabel")
 
 
 class TSEnsemble(CoreModel):
@@ -365,8 +427,12 @@ class TSEnsemble(CoreModel):
             force-field energy, which eta otherwise never uses.
         rmsd_heavy_atom_only: ``True`` for a metal-containing seed: every RMSD of the ensemble is
             over heavy atoms and the H-suppressed graph's automorphisms.
+        seed_identity_rule: ``h_relabel`` when the seed check accepted the seed TS only with
+            hydrogens relabelled against its start (v0.10.0, slice 08).
+        seed_h_relabel: The seed's moved ``(label, found index)`` pairs, ascending.
 
-    The seven v0.10.0 fields are omitted from a dump while ``None``.
+    The seven v0.10.0 sampling fields are omitted from a dump while ``None``, and the two seed
+    identity fields while the rule is ``exact``.
     """
 
     pathway: str = Field(pattern=_PATHWAY)
@@ -388,6 +454,8 @@ class TSEnsemble(CoreModel):
     generated_before_truncation: NonNegativeInt | None = None
     truncated_by_ff_energy: bool | None = None
     rmsd_heavy_atom_only: bool | None = None
+    seed_identity_rule: IdentityRule = "exact"
+    seed_h_relabel: list[tuple[NonNegativeInt, NonNegativeInt]] = Field(default_factory=list)
 
     @property
     def sampler(self) -> SamplerUsedName:
@@ -409,10 +477,11 @@ class TSEnsemble(CoreModel):
         ):
             if getattr(self, name) is None:
                 data.pop(name, None)
-        return data
+        return _omit_exact(data, "seed_identity_rule", "seed_h_relabel")
 
     @model_validator(mode="after")
     def _check_ensemble(self) -> Self:
+        _check_identity(self.seed_identity_rule, self.seed_h_relabel)
         if self.G_pathway_hartree is not None and self.failed_reason is not None:
             raise ValueError("G_pathway_hartree and failed_reason are mutually exclusive")
         if not self.members and self.G_pathway_hartree is not None:

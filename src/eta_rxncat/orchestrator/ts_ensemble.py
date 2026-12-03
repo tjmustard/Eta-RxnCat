@@ -70,7 +70,12 @@ from eta_rxncat.orchestrator.species import (
     _state,
     build_engine,
 )
-from eta_rxncat.orchestrator.topology_audit import audit_structure
+from eta_rxncat.orchestrator.topology_audit import (
+    ChemistryIdentity,
+    audit_structure,
+    relabelled,
+    same_chemistry,
+)
 from eta_rxncat.orchestrator.ts import (
     TSRecipe,
     TSRunResult,
@@ -216,6 +221,14 @@ class _Candidate:
     validation_passed: bool
     wall_time: float | None
     coords: FloatArray
+    h_relabel: list[tuple[int, int]] = field(default_factory=list)
+
+
+def _identity_fields(moved: list[tuple[int, int]], prefix: str = "") -> dict[str, Any]:
+    """The record fields of an accepted structure; none for an ``exact`` one."""
+    if not moved:
+        return {}
+    return {f"{prefix}identity_rule": "h_relabel", f"{prefix}h_relabel": moved}
 
 
 def _unordered(pairs: Sequence[tuple[int, int]]) -> set[tuple[int, int]]:
@@ -284,6 +297,31 @@ def bond_changes(
     return SeedCheckDetail(check="bond_changed", bonds_formed=formed, bonds_broken=broken)
 
 
+def chemistry_check(
+    state: MolecularState,
+    intended: Sequence[tuple[int, int]],
+    forming: Sequence[tuple[int, int]],
+    protected: set[int],
+) -> tuple[ChemistryIdentity, SeedCheckDetail | None]:
+    """Judge ``state`` against ``intended`` by ``same_chemistry`` (v0.10.0, slice 08).
+
+    Returns the identity and, only when the chemistry differs, the bond changes with the closed
+    reason; ``None`` accepts the structure (``exact`` or ``h_relabel``).
+    """
+    identity = same_chemistry(
+        state.symbols,
+        perceive_bonds(state),
+        intended,
+        ignored_pairs=forming,
+        protected_atoms=protected,
+    )
+    if identity.rule is not None:
+        return identity, None
+    changed = bond_changes(state, intended, forming)
+    assert changed is not None  # a non-exact result has a differing pair
+    return identity, changed.model_copy(update={"identity_reason": identity.reason})
+
+
 def _failed(
     *,
     pathway: str,
@@ -293,6 +331,7 @@ def _failed(
     options: TSEnsembleOptions,
     reason: str,
     detail: SeedCheckDetail | None = None,
+    seed_identity: Mapping[str, Any] | None = None,
 ) -> TSEnsemble:
     return TSEnsemble(
         pathway=pathway,
@@ -302,6 +341,7 @@ def _failed(
         options=options,
         failed_reason=reason,
         failed_detail=detail,
+        **(seed_identity or {}),
     )
 
 
@@ -479,6 +519,7 @@ def run_ts_ensemble_detailed(
     rt = R_GAS * temperature_k * J_PER_MOL_TO_HARTREE
     metrics = {kind: StageMetrics() for kind in STAGE_KINDS}
     sample_keys: list[SampleKeys] = []
+    seed_identity: dict[str, Any] = {}
 
     def fail(
         reason: str, seed_result: TSRunResult, detail: SeedCheckDetail | None = None
@@ -491,6 +532,7 @@ def run_ts_ensemble_detailed(
             options=options,
             reason=reason,
             detail=detail,
+            seed_identity=seed_identity,
         )
         return TSEnsembleRun(ensemble, metrics, seed_result, samples=tuple(sample_keys))
 
@@ -509,16 +551,20 @@ def run_ts_ensemble_detailed(
     if seed_result.record is None:
         return fail(f"seed:{seed_result.failed_reason}", seed_result)
     pairs = _sorted_pairs(seed.forming_bonds)
+    # an H on the reaction coordinate or in the active core is never relabelled
+    protected = {a for p in pairs for a in p} | set(seed.start.active_atom_indices)
     if seed_checks:
-        changed = bond_changes(seed_result.record.state, perceive_bonds(seed.start), pairs)
+        found, changed = chemistry_check(
+            seed_result.record.state, perceive_bonds(seed.start), pairs, protected
+        )
         if changed is not None:
             return fail("seed:bond_changed:ts", seed_result, changed)
+        seed_identity.update(_identity_fields(found.moved, "seed_"))
     failed_gate = _first_failed_gate(member_gates(seed_result))
     if failed_gate is not None:
         return fail(f"seed:gate_failed:{failed_gate}", seed_result)
     seed_final = seed_result.record.state
     seed_bonds = perceive_bonds(seed_final)
-    forming_pairs = {(min(p), max(p)) for p in pairs}
     try:
         seed_face = forming_bond_configuration(seed_final, pairs, seed_bonds)
     except FaceDescriptorError:
@@ -628,10 +674,11 @@ def run_ts_ensemble_detailed(
                     break
             continue
         if seed_checks:
-            changed = bond_changes(relaxed, seed_bonds, pairs)
+            _, changed = chemistry_check(relaxed, seed_bonds, pairs, protected)
             if changed is not None:
                 exclude(index, sample.source, "bond_changed:pre_relax", wall, changed)
                 continue
+        # the search starts from the pre-relaxed state as it is: no engine input is permuted
         result = run_transition_state(
             TSSpec(
                 ts_id=f"{seed.ts_id}:{sample.source}",
@@ -665,22 +712,24 @@ def run_ts_ensemble_detailed(
                 ),
             )
         )
-        if seed_checks:
-            changed = bond_changes(result.record.state, seed_bonds, pairs)
-            if changed is not None:
-                exclude(index, sample.source, "bond_changed:ts", wall, changed)
-                continue
+        final = result.record.state
+        # a forming bond may cross the perceiver's cutoff either way: it is the one bond allowed
+        # to change, so forming pairs are ignored on both sides
+        found, changed = chemistry_check(final, seed_bonds, pairs, protected)
+        if seed_checks and changed is not None:
+            exclude(index, sample.source, "bond_changed:ts", wall, changed)
+            continue
         failed_gate = _first_failed_gate(member_gates(result))
         if failed_gate is not None:
             exclude(index, sample.source, f"gate_failed:{failed_gate}", wall)
             continue
-        final = result.record.state
-        # a forming bond may cross the perceiver's cutoff either way: it is the one bond allowed
-        # to change, so forming pairs are ignored on both sides
-        if sorted(
-            b for b in perceive_bonds(final) if (min(b), max(b)) not in forming_pairs
-        ) != sorted(b for b in seed_bonds if (min(b), max(b)) not in forming_pairs):
-            exclude(index, sample.source, "connectivity_changed", wall)
+        if changed is None and found.rule == "h_relabel":
+            # once, before face, orientation and dedup; the bonds are then compared again
+            final = relabelled(final, found.perm)
+            again, changed = chemistry_check(final, seed_bonds, pairs, protected)
+            assert changed is not None or again.rule == "exact"
+        if changed is not None:
+            exclude(index, sample.source, "connectivity_changed", wall, changed)
             continue
         try:
             face = forming_bond_configuration(final, pairs, seed_bonds)
@@ -706,6 +755,7 @@ def run_ts_ensemble_detailed(
                 validation_passed=result.record.validation.passed_bool,
                 wall_time=wall,
                 coords=coords,
+                h_relabel=found.moved,
             )
         )
     _add(metrics[PRE_RELAX_KIND], pre_relax.metrics)
@@ -730,6 +780,7 @@ def run_ts_ensemble_detailed(
             merged_index=candidate.index,
             dG_kcal_mol=(candidate.g_hartree - member.g_hartree) * HARTREE_KCAL_MOL,
             rmsd_angstrom=distance,
+            **_identity_fields(candidate.h_relabel),
         )
         merges.append(merge)
         if abs(merge.dG_kcal_mol) > options.flag_dG_kcal_mol:
@@ -758,6 +809,7 @@ def run_ts_ensemble_detailed(
             validation_passed_bool=c.validation_passed,
             weight=term / total,
             pre_relax_wall_time_s=c.wall_time,
+            **_identity_fields(c.h_relabel),
         )
         for c, term in zip(summed, terms, strict=True)
     ]
@@ -779,6 +831,7 @@ def run_ts_ensemble_detailed(
         generated_before_truncation=sampling.generated_before_truncation,
         truncated_by_ff_energy=sampling.truncated_by_ff_energy,
         rmsd_heavy_atom_only=sampling.rmsd_heavy_atom_only,
+        **seed_identity,
     )
     return TSEnsembleRun(
         ensemble,
@@ -849,7 +902,11 @@ def run_ts_ensemble(
             start clashes is excluded ``seed_clash`` before any engine call, and a bond made or
             broken outside the forming bonds excludes a sample ``bond_changed:pre_relax`` or
             ``bond_changed:ts`` (the seed fails ``seed:bond_changed:ts``). Each carries its
-            detail. ``False`` is v0.6.0 behaviour. Not part of any stage key.
+            detail. ``False`` is v0.6.0 behaviour. Not part of any stage key. Here and in the
+            ``connectivity_changed`` check, a structure that differs only by relabelled
+            hydrogens is accepted (``same_chemistry``, v0.10.0); an accepted sample's
+            coordinates are relabelled before its face, orientation and RMSDs, and the member or
+            merge records ``identity_rule`` and ``h_relabel``.
 
     Returns:
         The ensemble.

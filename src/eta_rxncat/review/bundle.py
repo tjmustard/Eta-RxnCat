@@ -124,13 +124,21 @@ def _pair(symbols: Sequence[str], i: int, j: int) -> str:
     return f"{_atom(symbols, i)}\u2013{_atom(symbols, j)}"
 
 
+def _h_relabel_text(pairs: Sequence[tuple[int, int]], symbols: Sequence[str]) -> str:
+    """Return ``H relabel (label←found, …)`` for the pairs a sample was accepted with."""
+    moved = ", ".join(f"{_atom(symbols, label)}←{_atom(symbols, found)}" for label, found in pairs)
+    return f"H relabel ({moved})"
+
+
 def _sample_label(disposition: SampleDisposition, symbols: Sequence[str]) -> str:
     """Return what became of a transition-state sample, as its block heading names it."""
+    pairs = disposition.accepted_h_relabel
+    relabel = f", {_h_relabel_text(pairs, symbols)}" if pairs else ""
     if disposition.kind == "member":
         weight = disposition.weight_fraction
-        return "member" if weight is None else f"member (weight {weight:.3f})"
+        return ("member" if weight is None else f"member (weight {weight:.3f})") + relabel
     if disposition.kind == "merged":
-        return f"merged into sample {disposition.merged_into_index}"
+        return f"merged into sample {disposition.merged_into_index}{relabel}"
     prefix = "excluded" if disposition.kind == "excluded" else "fell through"
     reason = disposition.reason_code or "no reason recorded"
     clash = disposition.clash
@@ -210,11 +218,32 @@ def _n_imaginary(candidate: Candidate, frequencies: dict[str, FrequencyEntry]) -
     return ", ".join(cells) or "none"
 
 
+def _identity_cell(candidate: Candidate, symbols: Sequence[str]) -> str:
+    """Return the samples of a unit accepted with relabelled hydrogens, else ``exact``."""
+    cells = [
+        _text(f"sample {d.sample_index}: {_h_relabel_text(d.accepted_h_relabel, symbols)}")
+        for d in candidate.sample_dispositions
+        if d.accepted_h_relabel
+    ]
+    return "<br>".join(cells) or "exact"
+
+
 def _index_table(run_data: RunData) -> str:
     frequencies = {f.frequency_id: f for f in run_data.frequencies}
+    species = {s.species_id: s for s in run_data.species}
+    # the identity column appears only when some sample was accepted by relabelling (v0.10.0),
+    # so a document without one renders as before
+    relabelled_bool = any(
+        d.accepted_h_relabel for c in run_data.candidates for d in c.sample_dispositions
+    )
     rows = []
     for candidate in run_data.candidates:
         gates = [g for g in run_data.gates if g.candidate_entry_id == candidate.candidate_entry_id]
+        identity = (
+            f"<td>{_identity_cell(candidate, species[candidate.species_id].symbols)}</td>"
+            if relabelled_bool
+            else ""
+        )
         rows.append(
             "<tr>"
             f'<td><a href="{_text(_anchor(candidate.candidate_id))}">'
@@ -222,13 +251,15 @@ def _index_table(run_data: RunData) -> str:
             f"<td>{_text(candidate.pathway)}</td>"
             f"<td>{_text(candidate.engine_id)}</td>"
             f"<td>{_n_imaginary(candidate, frequencies)}</td>"
+            f"{identity}"
             f"<td>{_gates(gates)}</td>"
             "</tr>"
         )
     run_gates = [g for g in run_data.gates if g.candidate_entry_id is None]
     return (
         "<table><thead><tr><th>Candidate</th><th>Pathway</th><th>Engine</th>"
-        "<th>TS imaginary modes</th><th>Gates</th></tr></thead>"
+        "<th>TS imaginary modes</th>"
+        f"{'<th>TS identity</th>' if relabelled_bool else ''}<th>Gates</th></tr></thead>"
         f"<tbody>{''.join(rows)}</tbody></table>"
         f"<p>Gates over the whole record: {_gates(run_gates)}</p>"
     )

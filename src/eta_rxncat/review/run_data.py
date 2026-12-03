@@ -59,6 +59,7 @@ CHANGES: tuple[tuple[int, str], ...] = (
         "v0.10.0: optional sampler_used and sampler_fallback_reason on conformer sets, and "
         "those plus frozen_atoms on candidates.",
     ),
+    (1, "v0.10.0: optional accepted_h_relabel on sample dispositions."),
 )
 """``(schema_version, what changed)``, oldest first."""
 
@@ -582,6 +583,8 @@ class SampleDisposition(_Strict):
 
     ``merged_into_index`` is set for ``merged`` and ``weight_fraction`` for ``member``;
     ``clash``, ``bonds_formed`` and ``bonds_broken`` hold a seed check's finding.
+    ``accepted_h_relabel`` (v0.10.0) holds the ``(label, found index)`` pairs of a sample accepted
+    as its reference's chemistry with hydrogens relabelled; omitted when ``None``.
     """
 
     template_id: Name
@@ -596,6 +599,14 @@ class SampleDisposition(_Strict):
     bonds_formed: list[tuple[Index, Index]] | None = None
     bonds_broken: list[tuple[Index, Index]] | None = None
     identity: TSIdentity | None = None
+    accepted_h_relabel: list[tuple[Index, Index]] | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_relabel(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.accepted_h_relabel is None:
+            data.pop("accepted_h_relabel", None)
+        return data
 
 
 class EndpointDisposition(_Strict):

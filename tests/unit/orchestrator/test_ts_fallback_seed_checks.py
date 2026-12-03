@@ -326,7 +326,9 @@ def test_without_seed_checks_nothing_is_checked(
     result = run(tmp_path / "s.sqlite", relax, ts=MovingTS, seed_checks=False)
     assert relax.calls == 1
     assert reasons(result.ensemble) == {1: "connectivity_changed"}
-    assert all("detail" not in e for e in result.ensemble.model_dump()["excluded"])
+    # v0.10.0 (slice 08): the exclusion says why even relabelled hydrogens would not do
+    (excluded,) = result.ensemble.excluded
+    assert excluded.detail is not None and excluded.detail.identity_reason is not None
 
 
 def test_the_plain_entry_point_passes_seed_checks(tmp_path: Path) -> None:

@@ -35,6 +35,7 @@ from eta_rxncat.core.models import (
 from eta_rxncat.core.optimization_models import OptimizerIdentity
 from eta_rxncat.core.selectivity_models import (
     FrozenAtoms,
+    IdentityRule,
     PruningDecision,
     SelectivityKind,
     SelectivityResult,
@@ -862,6 +863,12 @@ class TopologyAudit(CoreModel):
         fragments_reference: Connected components of the reference graph.
         fragments_end: Connected components of the perceived graph.
         intact_bool: No change remains once the allowed ones are removed.
+        identity_rule: ``h_relabel`` when the structure is the reference's chemistry with
+            hydrogens relabelled; the changes, counts and fragments are then those of the
+            relabelled structure (v0.10.0, slice 08).
+        h_relabel: The ``(label, found index)`` pairs that moved, ascending.
+
+    ``identity_rule`` and ``h_relabel`` are omitted from a dump at ``exact``.
     """
 
     n_bonds_reference: NonNegativeInt
@@ -871,9 +878,23 @@ class TopologyAudit(CoreModel):
     fragments_reference: PositiveInt
     fragments_end: PositiveInt
     intact_bool: bool
+    identity_rule: IdentityRule = "exact"
+    h_relabel: list[tuple[NonNegativeInt, NonNegativeInt]] = Field(default_factory=list)
+
+    @model_serializer(mode="wrap")
+    def _omit_exact_identity(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.identity_rule == "exact":
+            data.pop("identity_rule", None)
+            data.pop("h_relabel", None)
+        return data
 
     @model_validator(mode="after")
     def _check_audit(self) -> Self:
+        if (self.identity_rule == "h_relabel") != bool(self.h_relabel):
+            raise ValueError("identity_rule disagrees with the relabelled pairs")
+        if self.h_relabel != sorted(set(self.h_relabel)):
+            raise ValueError("h_relabel pairs are not ascending and unique")
         pairs = [c.atoms for c in self.changes]
         if pairs != sorted(pairs) or len(set(pairs)) != len(pairs):
             raise ValueError("changes are not sorted by atoms or repeat a pair")
