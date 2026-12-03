@@ -1,0 +1,219 @@
+# Tutorial: the chiral phosphoric acid-catalysed 2-aza-Cope rearrangement
+
+This tutorial runs Eta-RxnCat on one organocatalytic step and compares the result with the paper
+that studied it: Falcone, B. N.; Grayson, M. N. *Org. Biomol. Chem.* **2021**, *19*, 3656-3664,
+DOI [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a).
+
+## The reaction
+
+A chiral phosphoric acid (CPA) protonates an *N*-homoallyl imine, and the iminium undergoes a
+[3,3]-sigmatropic (2-aza-Cope) rearrangement through a chair-like transition state. The new
+C-C bond decides the enantiomer of the product.
+
+## Why one step and four structures
+
+The rearrangement is the step that sets the selectivity, so the case models that step alone:
+
+| Id | Structure | Role |
+|---|---|---|
+| `A-1` | imine-acid complex | reactant |
+| `TS-1-major` | [3,3] transition state to the major enantiomer | transition state |
+| `TS-1-minor` | [3,3] transition state to the minor enantiomer | transition state |
+| `B-1` | product complex | product |
+
+Each is the whole 123-atom complex, C63H52Br2NO4P, from the paper's supporting information. In
+that atom order, numbered from 0, the forming bond is C5-C10 and the breaking bond C0-C1. A
+complex of this size is run **seeds only**: no conformer search and no embedding, every structure
+starting from its printed geometry. The case's files and where each is printed are listed in
+`tests/e2e/data/cases/cpa-aza-cope-falcone2021/SOURCES.md`.
+
+## Before you start
+
+You need to run **from a source checkout**: the case data is not installed with the package. The
+run needs the UMA weights and a CUDA GPU (`uv sync --extra gpu --extra mlip-uma --extra
+opt-geometric`) and the xtb 6.8.0 binary (on `PATH`, or named by `ETA_RXNCAT_XTB`). From the
+repository root:
+
+```sh
+. .venv/bin/activate
+export ETA_CASES="$PWD/tests/e2e/data/cases"
+mkdir -p ~/eta-cpa-case
+cd ~/eta-cpa-case
+```
+
+The blocks below are the ones the case's end-to-end test runs, word for word.
+
+## 1. Check the case
+
+`case check` reads the case offline: every file hash and formula, every printed value transcribed
+twice, every derived value recomputed, and every gate's rules and measured basis.
+
+```sh eta-run
+eta-rxncat case check "$ETA_CASES/cpa-aza-cope-falcone2021/case.yaml"
+```
+
+Run it **before** `case compare`. `case compare` does not apply the gate rules again: it trusts
+that `case check` passed, so a manifest that breaks them would otherwise be compared as if it
+were sound.
+
+## 2. Run the UMA plan
+
+The plan optimises the two minima, searches both transition states from their printed geometries
+on UMA (`uma-s-1p2p1`), and adds a GFN2-xTB single point with the ALPB model for toluene on each
+structure.
+
+```sh eta-run
+eta-rxncat run "$ETA_CASES/cpa-aza-cope-falcone2021/plans/uma.plan.yaml" \
+  --store cpa.sqlite --out run-uma
+```
+
+The C-C forming window of each transition state is widened to [1.55, 2.55] angstrom in this plan
+only: the printed transition states have C5-C10 distances near 1.8 angstrom, below the default
+[1.90, 2.90].
+
+## 3. Summarise the run
+
+```sh eta-run
+eta-rxncat summary run-uma/scheduler_run.json \
+  --plan "$ETA_CASES/cpa-aza-cope-falcone2021/plans/uma.plan.yaml" --out summary-uma
+```
+
+## 4. Compare with the paper
+
+```sh eta-run
+eta-rxncat case compare "$ETA_CASES/cpa-aza-cope-falcone2021/case.yaml" \
+  summary-uma/summary.json --out comparison
+```
+
+This writes `comparison/case_comparison.json` and `comparison/comparison.csv`. It exits 1 when a
+gated row fails. The rows of the GFN2 plan read `missing` here, because that plan is not run.
+
+## 5. Build the review bundle
+
+The review bundle is an offline HTML folder. This step adds the comparison to it as the "Case
+study" section.
+
+```sh eta-run
+python - <<'EOF'
+import json
+import os
+from pathlib import Path
+
+from eta_rxncat.casestudy import load_case
+from eta_rxncat.core import SchedulerRun
+from eta_rxncat.orchestrator.run_plan import load_run_plan
+from eta_rxncat.review import TRAJECTORY_BYTE_BUDGET, export_scheduler_run, write_review_bundle
+from eta_rxncat.store import ArtifactStore
+
+case_dir = Path(os.environ["ETA_CASES"]) / "cpa-aza-cope-falcone2021"
+spec = load_case(case_dir / "case.yaml")
+plan = load_run_plan(case_dir / "plans" / "uma.plan.yaml")
+run = SchedulerRun.model_validate_json(Path("run-uma/scheduler_run.json").read_bytes())
+comparison = json.loads(Path("comparison/case_comparison.json").read_bytes())
+
+
+def nodes_read(item):
+    """The network nodes a comparison reads, for the rows of this run's plan."""
+    selector = item.selector
+    if item.plan != "uma":
+        return []
+    if selector.kind == "node_difference":
+        return [*selector.from_node_ids, *selector.to_node_ids]
+    if selector.kind == "selectivity":
+        return [binding.node_id for binding in plan.ts]
+    return []
+
+
+nodes = {item.id: nodes_read(item) for item in spec.comparisons}
+licence = spec.licence
+comparison["title"] = spec.title
+comparison["licence_note"] = (
+    f"Article: {licence.article} ({licence.article_locator}). "
+    f"Supporting information licence: {licence.si}. "
+    f"Committed from the paper: {', '.join(licence.committed)} and the cited printed values. "
+    f"Checked {licence.verified_on}."
+)
+for row in comparison["rows"]:
+    row["node_ids"] = nodes[row["id"]]
+
+with ArtifactStore("cpa.sqlite") as store:
+    data = export_scheduler_run(
+        run,
+        plan,
+        store,
+        trajectory_byte_budget=TRAJECTORY_BYTE_BUDGET,
+        case_comparison=comparison,
+    )
+write_review_bundle(data, "bundle")
+EOF
+```
+
+Open `bundle/index.html`. The output directory of a bundle must be new or empty.
+
+## Reading the comparison
+
+Every free energy below is quasi-RRHO (Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI
+[`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)).
+
+The paper's geometries and thermal corrections are M06-2X/6-31G* in the gas phase, with
+M06-2X/def2-TZVPP and SMD single points. Eta computes none of those: a UMA value and a literature
+value differ in method, so read the `eta − literature` difference as a difference between
+methods, not as an error of either.
+
+### The two window rows
+
+| Row | Quantity | Literature (kcal/mol) | Window on eta's value (kcal/mol) |
+|---|---|---|---|
+| `K1` | ΔG‡, `A-1` to `TS-1-major` | 22.011, derived (SMD dibutyl ether) | [21.9, 28.4] |
+| `K2` | ΔG, `A-1` to `B-1` | -11.029, derived (SMD dibutyl ether) | [-10.7, -5.2] |
+
+A window is **UMA reproducibility at the paper's structures**: it was measured from eta's own
+pre-build UMA runs (for `K1`, 23.42 at the printed geometries and 26.86 after optimisation) with a
+1.5 kcal/mol margin. Passing it says that eta reproduces itself; it does not say that eta agrees
+with the paper. The page and the CSV show the literature delta beside it.
+
+A row gates only when the person has confirmed its literature value. Until then `case compare`
+reports it with the code `unconfirmed_not_gated`.
+
+### A known mismatch in the paper
+
+The article prints a barrier of 21.9 kcal/mol. Its own printed energies give 22.01 kcal/mol, so
+the printed 21.9 is recorded as a known mismatch and never gates; `K1` compares with the derived
+22.011.
+
+### Selectivity is reported, not gated
+
+The paper's ΔΔG‡ (minor minus major) is 1.26 kcal/mol in dibutyl ether and 1.21 in toluene, and
+its experiment gives an enantiomer ratio of 97:3. The gas-phase sign differs at these structures:
+from the printed M06-2X/6-31G* gas energies ΔΔG‡ is -0.20 kcal/mol at these structures, and -2.48
+among the supporting information's gas-lowest transition states. UMA at the printed geometries
+gave +2.64 kcal/mol, favouring the major transition state. A gas-phase UMA sign therefore tests
+nothing that the paper settles, and the row is reported.
+
+### Electronic barriers
+
+`summary.json` holds free energies only, so the electronic barriers are not compared. For
+reference: eta's pre-build UMA run at the printed geometries gave ΔE‡ = 21.82 kcal/mol, and the
+printed M06-2X/6-31G* gas energies give 18.54 kcal/mol.
+
+### The GFN2 plan
+
+`plans/gfn2.plan.yaml` is not part of this tutorial. Its rows are reported only; in eta's
+pre-build runs its transition-state search did not converge within its wall-time budget.
+
+## References
+
+- Falcone, B. N.; Grayson, M. N. Understanding the mechanism of the chiral phosphoric
+  acid-catalyzed aza-Cope rearrangement. *Org. Biomol. Chem.* **2021**, *19*, 3656-3664. DOI
+  [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a).
+- UMA: Wood, B. et al. UMA: A Family of Universal Models for Atoms. *Adv. Neural Inf. Process.
+  Syst.* **2025**, *38*, 143528-143564. DOI
+  [`10.52202/085713-4310`](https://doi.org/10.52202/085713-4310).
+- OMol25: Levine, D. S. et al. The Open Molecules 2025 (OMol25) Dataset, Evaluations, and Models.
+  arXiv:[2505.08762](https://arxiv.org/abs/2505.08762) (2025; preprint).
+- GFN2-xTB: Bannwarth, C.; Ehlert, S.; Grimme, S. *J. Chem. Theory Comput.* **2019**, *15*,
+  1652-1671. DOI [`10.1021/acs.jctc.8b01176`](https://doi.org/10.1021/acs.jctc.8b01176).
+- ALPB: Ehlert, S.; Stahn, M.; Spicher, S.; Grimme, S. *J. Chem. Theory Comput.* **2021**, *17*,
+  4250-4261. DOI [`10.1021/acs.jctc.1c00471`](https://doi.org/10.1021/acs.jctc.1c00471).
+- Quasi-RRHO free energies: Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955-9964. DOI
+  [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497).

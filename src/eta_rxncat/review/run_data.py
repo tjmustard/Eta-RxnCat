@@ -63,6 +63,7 @@ CHANGES: tuple[tuple[int, str], ...] = (
     ),
     (1, "v0.10.0: optional accepted_h_relabel on sample dispositions."),
     (1, "v0.10.0: sampler_used may be crest on candidates, with an optional crest block."),
+    (1, "v0.10.1: optional case section."),
 )
 """``(schema_version, what changed)``, oldest first."""
 
@@ -222,6 +223,9 @@ class RecordRun(_Record):
             means the defaults, and is left out of the serialised form.
         frozen_atoms: The atoms held while sampling and pre-relaxing, with their reasons
             (v0.10.0); ``None`` in an older record, and then left out.
+        validation_by_template: The thresholds of each template whose thresholds
+            ``validation`` does not give (v0.10.1: each template has its own forming window);
+            an empty map is left out of the serialised form.
     """
 
     candidate_id: Name
@@ -238,6 +242,7 @@ class RecordRun(_Record):
     endpoints: list[RecordEndpoint] = Field(default_factory=list)
     validation: TSValidationOptions | None = None
     frozen_atoms: FrozenAtoms | None = None
+    validation_by_template: dict[str, TSValidationOptions] = Field(default_factory=dict)
 
     @model_serializer(mode="wrap")
     def _omit_absent(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
@@ -246,6 +251,8 @@ class RecordRun(_Record):
             data.pop("validation", None)
         if self.frozen_atoms is None:
             data.pop("frozen_atoms", None)
+        if not self.validation_by_template:
+            data.pop("validation_by_template", None)
         return data
 
 
@@ -970,6 +977,55 @@ class ConformerSet(_Strict):
         return data
 
 
+class CaseCitation(_Strict):
+    """One paper behind a case study's comparison."""
+
+    citation: Name
+    doi: Name
+
+
+class CaseRow(_Strict):
+    """One row of ``case_comparison.json`` and the network nodes it reads (v0.10.1, R16).
+
+    ``value_class`` is written as ``class``. ``literature_value`` is the printed string, in
+    ``literature_unit``.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+        frozen=True,
+        allow_inf_nan=False,
+        validate_by_name=True,
+        validate_by_alias=True,
+        serialize_by_alias=True,
+    )
+
+    id: Name
+    quantity: Code
+    engine_scope: Code
+    eta_value_kcal_mol: FiniteFloat | None
+    literature_value: Name
+    literature_unit: Code
+    delta_kcal_mol: FiniteFloat | None
+    value_class: Literal["reported", "derived", "experimental"] = Field(alias="class")
+    locator: Name
+    gate_kind: Literal["sign", "window"] | None
+    window_kcal_mol: tuple[FiniteFloat, FiniteFloat] | None
+    verdict: Literal["pass", "fail", "reported", "missing"]
+    code: Code | None
+    node_ids: list[Name]
+
+
+class CaseView(_Strict):
+    """A case study's comparison of this run with the literature (v0.10.1, R16)."""
+
+    case_id: Name
+    title: Name
+    citations: list[CaseCitation]
+    licence_note: Name
+    rows: list[CaseRow]
+
+
 def _require_unique(name: str, ids: Iterable[str]) -> set[str]:
     seen: set[str] = set()
     for item in ids:
@@ -1006,11 +1062,12 @@ class RunData(_Strict):
     run_summary: RunSummary | None = None
     topology: list[TopologyEntry] | None = None
     conformers: list[ConformerSet] | None = None
+    case: CaseView | None = None
 
     @model_serializer(mode="wrap")
     def _omit_absent_sections(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
-        for name in ("network", "cycles", "run_summary", "topology", "conformers"):
+        for name in ("network", "cycles", "run_summary", "topology", "conformers", "case"):
             if getattr(self, name) is None:
                 data.pop(name, None)
         return data
@@ -1085,6 +1142,7 @@ class RunData(_Strict):
                 nodes,
             )
         _require_unique("cycle_id", (c.cycle_id for c in self.cycles or []))
+        _require_unique("case row id", (r.id for r in (self.case.rows if self.case else [])))
         sets = self.conformers or []
         _require_unique("conformer set", (f"{c.species_id}|{c.level_id}" for c in sets))
         _require_known("species", (c.species_id for c in sets), species)
@@ -1123,10 +1181,11 @@ def _lenient_model(model: type[BaseModel]) -> type[BaseModel]:
     constraints: the strict model checks those afterwards.
     """
     if model not in _LENIENT:
-        fields: dict[str, Any] = {
-            name: (_relax(info.annotation), ... if info.is_required() else info)
-            for name, info in model.model_fields.items()
-        }
+        fields: dict[str, Any] = {}
+        for name, info in model.model_fields.items():
+            # an aliased key (CaseRow's "class") keeps its alias in the twin
+            required: Any = ... if info.alias is None else Field(..., alias=info.alias)
+            fields[name] = (_relax(info.annotation), required if info.is_required() else info)
         if model is RunData:
             fields["schema_version"] = (int, ...)
         _LENIENT[model] = create_model(
