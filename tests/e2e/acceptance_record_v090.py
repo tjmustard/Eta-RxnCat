@@ -208,7 +208,10 @@ def build_record(root: Path) -> dict[str, Any]:
             "stalls": {
                 **stall_block(by_run),
                 "stall_codes": list(STALL_CODES),
-                "sources": [files.name(f"{name}/scheduler_run.json") for name in sorted(by_run)],
+                "sources": [
+                    files.name(f"{key}/runs/{label}/scheduler_run.json")
+                    for key, label in (name.split("/", 1) for name in sorted(by_run))
+                ],
             },
             "bundle": bundle_block(files),
         }
