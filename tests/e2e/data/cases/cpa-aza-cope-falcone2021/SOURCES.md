@@ -1,0 +1,87 @@
+# Sources: the CPA 2-aza-Cope case (cpa-aza-cope-falcone2021)
+
+The chiral phosphoric acid-catalysed 2-aza-Cope rearrangement: the imine-acid complex (A-1), the
+two lowest [3,3] transition states leading to the major and minor enantiomers (TS-1-major,
+TS-1-minor) and the product complex (B-1). Each is a 123-atom complex, C63H52Br2NO4P.
+
+## Source and licence
+
+Falcone, B. N.; Grayson, M. N. Understanding the mechanism of the chiral phosphoric acid-catalyzed
+aza-Cope rearrangement. *Org. Biomol. Chem.* **2021**, *19*, 3656-3664, DOI
+[`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a).
+
+- Article: "Licensed under CC-BY 3.0" (p. 3656).
+- Supporting information: no licence of its own is stated; it carries the Royal Society of
+  Chemistry's 2021 copyright footer, as the article does.
+
+Committed from the paper: the four structures' coordinates and the cited printed values with the one
+printed line holding each. No PDF, no prose, table or figure of the paper or its supporting
+information is committed.
+
+## Where each item is printed
+
+| Item | Pages |
+|---|---|
+| `xyz/A-1.xyz` and its energies | SI S206-S208 |
+| `xyz/TS-1-major.xyz` and its energies | SI S74-S76 |
+| `xyz/TS-1-minor.xyz` and its energies | SI S138-S141 |
+| `xyz/B-1.xyz` and its energies | SI S335-S337 |
+| L1, L2 (ΔΔG‡, SMD), L3 (ΔG‡, printed 21.9) | article p. 3658 |
+| L4 (ΔG of A to B, -11.0, read from the figure) | SI Fig. S1, p. S2 |
+| L8 (er 97:3) | article Table 1, p. 3657 |
+| licence line | article p. 3656 |
+
+Derived rows (L3p, L4p, L5-L7, L9, L10 and the check rows C1, C1b, C2, C3) are recomputed from the
+printed energies by `eta-rxncat case check`; they carry no quote. `L3p` and `L4p` are the mission's
+L3' and L4'.
+
+## Choices
+
+- The supporting information lists 9 full-system TS-1-major records and 8 TS-1-minor records; the
+  article reports 31 major and 32 minor transition states located. The first record of each, the
+  lowest-energy one the article names, is used.
+- TS-1-major-2 is a near-duplicate of TS-1-major (its printed energies differ in the sixth
+  decimal place or later); TS-1-major is used.
+- L3 (printed 21.9) does not reproduce from the printed energies (22.01 kcal/mol): it is recorded as
+  a known mismatch (check row C2) and never gates; the derived L3p gates.
+- Level of theory of the paper (named, not reimplemented): M06-2X/6-31G* geometries and thermal
+  corrections in the gas phase, M06-2X/def2-TZVPP single points with SMD.
+
+## Index order
+
+- `xyz/*.xyz` and every index list of `case.yaml` and of the plans' TS bindings are in the SI's atom
+  order, numbered from 0. In that order the forming bond is C5-C10, the breaking bond C0-C1, the
+  proton H13 sits between N7 and O31 and the active atoms are 0, 1, 2, 5, 7, 10, 13, 31.
+- The minima templates of `graph/cpa.graph.yaml` are in the `AddHs(SMILES)` order of their binding.
+- The precompute records number atoms from 1 (N8-H14, H14-O32, C6-C11);
+  `docs/prd/v0.10.1/measurements/PM.json` writes them from 0.
+- Proton positions from the SI geometries: A-1 holds H13 on O31 (neutral acid; O31-H13 1.020,
+  H13...N7 1.676 Å); B-1 holds it on N7 (zwitterion; N7-H13 1.078, H13...O31 1.540 Å).
+
+## Transcription
+
+The four structures and every printed value were transcribed column-aware (`pdftotext -bbox`, split
+at the page mid-x; `docs/case-studies/POLICY.md`) twice and independently. For each value, `sha256_a`
+and `sha256_b` in `case.yaml` are the sha256 of the quote's NFC UTF-8 bytes; `sha256_a` from the
+pinned strings of the release's specification, `sha256_b` from the second extraction. Values are
+`unconfirmed` (so never gated) until the person confirms them, except the known mismatch L3.
+
+## Measurements
+
+The gate windows of K1 and K2 are eta's UMA reproducibility at the paper's structures, not agreement
+with the paper; their basis is `docs/prd/v0.10.1/measurements/PM.json`, derived by
+`tests/e2e/derive_case_pm.py` from pre-build runs.
+
+Topology rule (release specification, T9): optimising B-1 from its SI geometry on UMA and on
+GFN2 neither breaks N7-H13 nor forms O31-H13 (`perceive_bonds` before and after, no bond
+formed or broken), so the plans keep `topology_policy: gate` and K2 stays gated.
+
+## Citations
+
+- Methods: UMA, [`10.52202/085713-4310`](https://doi.org/10.52202/085713-4310); GFN2-xTB,
+  [`10.1021/acs.jctc.8b01176`](https://doi.org/10.1021/acs.jctc.8b01176); ALPB,
+  [`10.1021/acs.jctc.1c00471`](https://doi.org/10.1021/acs.jctc.1c00471).
+- Every ΔG, ΔG‡ or ΔΔG‡ of this case uses the quasi-RRHO free energy of Grimme, S. *Chem. Eur. J.*
+  **2012**, *18*, 9955-9964, DOI [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497).
+
+All of them are in README `### References`.

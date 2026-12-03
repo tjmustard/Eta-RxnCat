@@ -1,0 +1,64 @@
+# cpa-aza-cope-falcone2021, GFN2 plan (v0.10.1 slice 04), gas phase. Report-only (mission T10).
+# Provenance and citations: ../SOURCES.md.
+# Seeds-only: no conformer search and no embedding; every node starts from its SI geometry.
+# Atom order: TS indices below are SI order, 0-based (xyz/*.xyz); species seeds are the SI XYZ files,
+# reordered by eta into the graph's AddHs(SMILES) order.
+# Pathways major (TS-1-major) and minor (TS-1-minor) start from A-1, selectivity kind ee, one member
+# each. DV-08 holds under seeds-only: a node whose only member is excluded stops the node.
+# forming_window_angstrom is the person's Q-V1 answer, per TS node: [1.55, 2.55] Angstrom for
+# C5-C10 (SI order). A GFN2 level gates no forming distance (ADR-0047).
+# The TS search keeps P-RFO's default max_wall_time_s of 1800.
+schema_version: 1
+graph_path: ../graph/cpa.graph.yaml
+levels:
+- id: gfn2
+  engine_stage:
+    kind: geometry_opt
+    engine: xtb_subprocess
+    method: gfn2
+    basis: null
+    solvation: {model: none, solvent: null, dielectric: null}
+    frozen_atom_indices: []
+    options: {alpb_state: gsolv}
+  engine_runtime: {}
+  optimizer: geometric
+  optimizer_options: {}
+opt_level_ids: [gfn2]
+refine_levels: []
+species:
+- node_id: A-1
+  template_id: t1
+  component_index: 0
+  smiles: C=CCC(/N=C/c1cc(Br)cc(Br)c1)(c1ccccc1)c1ccccc1.O=P1(O)Oc2c(-c3ccc4ccccc4c3)cc3c(c2-c2c4c(cc(-c5ccc6ccccc6c5)c2O1)CCCC4)CCCC3
+  conformer_options: {seeds_only_bool: true}
+  seed_xyz: [../xyz/A-1.xyz]
+- node_id: B-1
+  template_id: t1
+  component_index: 0
+  smiles: C=CC[C@@H]([NH+]=C(c1ccccc1)c1ccccc1)c1cc(Br)cc(Br)c1.O=P1([O-])Oc2c(-c3ccc4ccccc4c3)cc3c(c2-c2c4c(cc(-c5ccc6ccccc6c5)c2O1)CCCC4)CCCC3
+  conformer_options: {seeds_only_bool: true}
+  seed_xyz: [../xyz/B-1.xyz]
+ts:
+- node_id: TS-1-major
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - [5, 10]  # C5-C10, SI order 0-based
+    constrained_core: [0, 1, 2, 5, 7, 10, 13, 31]  # SI order 0-based
+    expected_face: null
+    orientation_centers: []
+    forming_window_angstrom: [1.55, 2.55]
+  reactant_node_ids: [A-1]
+- node_id: TS-1-minor
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - [5, 10]  # C5-C10, SI order 0-based
+    constrained_core: [0, 1, 2, 5, 7, 10, 13, 31]  # SI order 0-based
+    expected_face: null
+    orientation_centers: []
+    forming_window_angstrom: [1.55, 2.55]
+  reactant_node_ids: [A-1]
+ensemble_options: {seeds_only_bool: true}
+cycles: []
+selectivity_kind: ee
