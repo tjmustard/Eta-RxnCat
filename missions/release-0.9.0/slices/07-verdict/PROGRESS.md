@@ -6,11 +6,13 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: compiled
+- hacf_status: executed
 - status: active
-- last event: 2026-12-01T20:26:56+00:00 compiled
+- last event: 2026-12-03T02:28:23+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
 
 - 2026-12-01T20:26:56+00:00 compiled - created by hyper_scope.py slice create
+- 2026-12-03T01:12:39+00:00 executing - escape_tracking: v1; Start 7ac5598; slice 07 verdict. Gates: TJ Phase 3 all A; v0.8.0 68fd553 ancestor of HEAD and origin/main.
+- 2026-12-03T02:28:23+00:00 executed - Start 7ac5598; commits cbb9429, a471b4e, d883d6a, 38e32d9; verdict at d883d6a green in both forks.
