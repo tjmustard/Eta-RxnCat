@@ -2,7 +2,7 @@
 id: OPR.0.10.1.2
 slice: 02-casestudy-harness-policy
 mission: release-0.10.1
-status: active
+status: done
 stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
@@ -10,7 +10,7 @@ intent: "Add eta_rxncat.casestudy with the strict case.yaml schema 1 models, clo
 depends_on: [OPR.0.10.1.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_casestudy
 parent: null
 hacf_touches: ["src/eta_rxncat/casestudy/**", src/eta_rxncat/cli.py, "tests/unit/casestudy/**", "tests/unit/cli/**", docs/case-studies/POLICY.md, docs/prd/v0.10.1/DISCREPANCIES.md, spec/compiled/architecture.yml]
