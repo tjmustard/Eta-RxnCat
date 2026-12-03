@@ -78,8 +78,13 @@ from eta_rxncat.core.run_plan_models import (
     topology_audit_order,
 )
 from eta_rxncat.core.selectivity_models import (
+    TS_OPENCONF_PRESET,
+    FrozenAtoms,
+    FrozenReason,
+    OpenconfPreset,
     PathwaySelectivity,
     PruningDecision,
+    SamplerUsedName,
     SeedCheckDetail,
     SelectivityKind,
     SelectivityResult,
@@ -88,6 +93,7 @@ from eta_rxncat.core.selectivity_models import (
     TSEnsembleMember,
     TSEnsembleMerge,
     TSEnsembleOptions,
+    TSSampler,
 )
 from eta_rxncat.core.thermo_models import ThermoAnalysisOptions, ThermoResult
 from eta_rxncat.core.ts_models import (
@@ -104,6 +110,7 @@ __all__ = [
     "ATOMIC_NUMBERS",
     "CODE_PATTERN",
     "ELEMENT_SYMBOLS",
+    "TS_OPENCONF_PRESET",
     "TS_VALIDATION_REASONS",
     "AtomMappingSpec",
     "BondChange",
@@ -127,6 +134,8 @@ __all__ = [
     "FormingBond",
     "FreeSpecies",
     "FrequencyDispositionRecord",
+    "FrozenAtoms",
+    "FrozenReason",
     "GraftRecord",
     "GraftRefusalReason",
     "GraftResult",
@@ -140,6 +149,7 @@ __all__ = [
     "MolecularState",
     "NodeKind",
     "NonNegativeFiniteFloat",
+    "OpenconfPreset",
     "OptimizationFrame",
     "OptimizationResult",
     "OptimizerIdentity",
@@ -155,6 +165,7 @@ __all__ = [
     "RefineLevel",
     "RunPlan",
     "SampleKeyRecord",
+    "SamplerUsedName",
     "SchedulerRun",
     "SeedCheckDetail",
     "SelectivityKind",
@@ -174,6 +185,7 @@ __all__ = [
     "TSEnsembleMember",
     "TSEnsembleMerge",
     "TSEnsembleOptions",
+    "TSSampler",
     "TSSearchResult",
     "TSStep",
     "TSTemplateBinding",

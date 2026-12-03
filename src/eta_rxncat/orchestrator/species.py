@@ -32,6 +32,7 @@ import rdkit
 from eta_rxncat.conformers import (
     ConformerOptions,
     ConformerPool,
+    DedupCappedError,
     EnsembleEmptyError,
     PoolMember,
     SamplerUsed,
@@ -893,9 +894,27 @@ def run_species(
             the frequency stage's, R35).
 
     Raises:
-        EnsembleEmptyError: Every conformer was dropped; it carries each reason.
+        EnsembleEmptyError: Every conformer was dropped; it carries each reason. A species
+            whose automorphisms pass the cap has the single reason ``(0, "dedup_capped")``
+            (v0.10.0, R10), so a plan records it and goes on.
         ThermoInputError: ``energy_source="single_point"`` without a matching single point.
     """
+    try:
+        return _run_species(
+            spec, recipe, store, single_points=single_points, energy_source=energy_source
+        )
+    except DedupCappedError as exc:
+        raise SpeciesEnsembleEmptyError([(0, "dedup_capped")]) from exc
+
+
+def _run_species(
+    spec: SpeciesSpec,
+    recipe: Recipe,
+    store: ArtifactStore,
+    *,
+    single_points: Sequence[SinglePoint | StageConfig],
+    energy_source: Literal["optimization", "single_point"],
+) -> SpeciesResult:
     runner = _Runner(spec, recipe, store)
     sps = [s if isinstance(s, SinglePoint) else SinglePoint(stage=s) for s in single_points]
     if energy_source == "single_point" and not sps:

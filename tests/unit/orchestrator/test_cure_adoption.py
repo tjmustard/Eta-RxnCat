@@ -41,7 +41,7 @@ __all__ = ["tag_engine"]  # the autouse fixture that routes xtb_subprocess to th
 
 STALL = "pre_relax_failed:OptimizerStallError"
 OLD = "pre_relax_failed:PreRelaxTimeout"
-TWO = TSEnsembleOptions(n_perturb=20, max_research=2)
+TWO = TSEnsembleOptions(sampler="etkdg", n_perturb=20, max_research=2)
 
 
 def pre_relax_rows(path: Path) -> int:

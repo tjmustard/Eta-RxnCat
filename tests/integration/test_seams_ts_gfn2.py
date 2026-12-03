@@ -50,7 +50,7 @@ TS1A_N_YAML = ROOT / "tests" / "e2e" / "data" / "e2e5" / "t3_ts1a_n_unmapped.yam
 WEIGHT_TOLERANCE = 1e-12
 """``weights_sum_tolerance`` of ``t4_flexible_alkyl.yaml`` (mission R7)."""
 
-ENSEMBLE_OPTIONS = TSEnsembleOptions(n_embed=1, n_perturb=1, max_research=1)
+ENSEMBLE_OPTIONS = TSEnsembleOptions(n_embed=1, n_perturb=1, max_research=1, sampler="etkdg")
 """The smallest sampler (the ``PositiveInt`` minimum, mission R9): one sample besides the seed."""
 
 ENDO_NODE = "TS1a_n"

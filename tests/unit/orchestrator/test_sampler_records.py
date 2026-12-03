@@ -189,9 +189,15 @@ def test_record_run_data_bundle_and_summary_state_the_sampler(
         "sampler_used",
         "sampler_fallback_reason",
     ]
-    assert len(rows) == len(record.species_conformers)
-    assert {(r["sampler_used"], r["sampler_fallback_reason"], r["kind"]) for r in rows} == {
-        (used, reason or "", "species")
+    species_rows = [r for r in rows if r["kind"] == "species"]
+    assert len(species_rows) == len(record.species_conformers)
+    assert {(r["sampler_used"], r["sampler_fallback_reason"]) for r in species_rows} == {
+        (used, reason or "")
+    }
+    ts_rows = [r for r in rows if r["kind"] == "ts"]  # the plan's TS ensembles: openconf
+    assert {(r["node_id"], r["sampler_used"]) for r in ts_rows} == {
+        ("TSn", "openconf"),
+        ("TSx", "openconf"),
     }
     assert {r["plan_sha256"] for r in rows} == {plan_digest(plan)}
     assert report.model_dump(mode="json")["runs"][0]["samplers"] == report.runs[0].samplers
@@ -203,8 +209,28 @@ def test_a_record_without_the_sampler_reads_etkdg_in_every_view(tmp_path: Path) 
     plan = toy_plan(exo=("seed",))
     path = tmp_path / "s.sqlite"
     record = run(plan, path)
+    legacy_ts = {
+        name: None
+        for name in (
+            "sampler_used",
+            "sampler_fallback_reason",
+            "torsion_supplement",
+            "torsion_supplement_sha256",
+            "generated_before_truncation",
+            "truncated_by_ff_energy",
+            "rmsd_heavy_atom_only",
+        )
+    }
     legacy = record.model_copy(
         update={
+            "ts_units": [
+                u.model_copy(
+                    update={
+                        "ensemble": u.ensemble.model_copy(update=legacy_ts) if u.ensemble else None
+                    }
+                )
+                for u in record.ts_units
+            ],
             "species_conformers": [
                 c.model_copy(
                     update={
@@ -214,7 +240,7 @@ def test_a_record_without_the_sampler_reads_etkdg_in_every_view(tmp_path: Path) 
                     }
                 )
                 for c in record.species_conformers
-            ]
+            ],
         }
     )
     assert "sampler_used" not in legacy.model_dump_json()

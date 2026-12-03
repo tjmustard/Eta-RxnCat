@@ -14,6 +14,13 @@ class ConformerInputError(ConformerError):
     """Unparsable SMILES, isotope label, charge or parity mismatch, or any seed failure."""
 
 
+class DedupCappedError(ConformerInputError):
+    """The automorphism cap was reached, so conformers cannot be deduplicated (v0.10.0, R10).
+
+    A run records it as the node outcome ``dedup_capped`` and the plan continues.
+    """
+
+
 class EmbeddingFailedError(ConformerError):
     """Neither ETKDG pass produced an embedding.
 

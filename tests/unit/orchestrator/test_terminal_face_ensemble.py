@@ -197,13 +197,13 @@ def test_the_ensemble_hands_the_sampler_no_forming_pair(
     monkeypatch.setattr(sampler, "_components", record)
     monkeypatch.setattr(test_ts_ensemble, "saddle_coordinates", _compressed("A"))
     handed: list[list[tuple[int, int]]] = []
-    real_sample = module.sample_ts_conformers
+    real_sample = module.search_ts_samples
 
     def spy(seed: Any, core: Any, pairs: Any, bonds: Any, options: Any) -> Any:
         handed.append([tuple(b) for b in bonds])
         return real_sample(seed, core, pairs, bonds, options)
 
-    monkeypatch.setattr(module, "sample_ts_conformers", spy)
+    monkeypatch.setattr(module, "search_ts_samples", spy)
     run, _ = ensemble(tmp_path / "s.sqlite", ["B"])
     assert run.ensemble.failed_reason is None
     forming = {tuple(sorted(p)) for p in FORMING}

@@ -20,14 +20,17 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from eta_rxncat.conformers._rmsd import min_rmsds
-from eta_rxncat.conformers.errors import EmbeddingFailedError
+from eta_rxncat.conformers._rmsd import min_rmsds, permutations_and_atoms
+from eta_rxncat.conformers.errors import (
+    DedupCappedError,
+    EmbeddingFailedError,
+    OpenconfFailedError,
+)
 from eta_rxncat.conformers.ts_sampler import (
     FaceDescriptorError,
-    _automorphism_permutations,
     _digest,
     forming_bond_configuration,
-    sample_ts_conformers,
+    search_ts_samples,
 )
 from eta_rxncat.core import (
     EngineIdentity,
@@ -111,11 +114,13 @@ class SampleKeys:
 
     Attributes:
         index: The sample's index in the ensemble; 0 is the seed.
-        source: ``seed``, ``fragment_embed:<k>`` or ``perturb:<k>``.
+        source: ``seed``, ``openconf:<k>``, ``fragment_embed:<k>`` or ``perturb:<k>``.
         pre_relax_key: The ``constrained_preopt`` row's key, if the sample was pre-relaxed. The
             seed's is set only by ``run_ts_with_fallback``, which pre-relaxes it.
         ts_opt_key: The ``ts_opt`` row's key, if the sample was searched.
         frequency_key: The ``frequency`` row's key, if computed.
+        ff_energy_kcal_mol: openconf's force-field energy of an ``openconf`` sample, provenance
+            only (v0.10.0, R8).
     """
 
     index: int
@@ -123,6 +128,7 @@ class SampleKeys:
     pre_relax_key: str | None
     ts_opt_key: str | None
     frequency_key: str | None
+    ff_energy_kcal_mol: float | None = None
 
 
 @dataclass(frozen=True)
@@ -152,7 +158,7 @@ class TSSampleAudit:
 
     Attributes:
         index: The sample's index in the ensemble (the seed, 0, is its own reference).
-        source: ``fragment_embed:<k>`` or ``perturb:<k>``.
+        source: The sample's source, as in ``SampleKeys``.
         audit: The sample's perceived bonds against the seed's, the forming bonds allowed.
     """
 
@@ -512,6 +518,7 @@ def run_ts_ensemble_detailed(
         return fail(f"seed:gate_failed:{failed_gate}", seed_result)
     seed_final = seed_result.record.state
     seed_bonds = perceive_bonds(seed_final)
+    forming_pairs = {(min(p), max(p)) for p in pairs}
     try:
         seed_face = forming_bond_configuration(seed_final, pairs, seed_bonds)
     except FaceDescriptorError:
@@ -521,11 +528,15 @@ def run_ts_ensemble_detailed(
 
     seed_xyz = np.asarray(seed_final.coordinates, dtype=np.float64)
     seed_orientation = _orientation_signs(seed_xyz, orientation_centers, seed_bonds)
-    perms = _automorphism_permutations(seed_final.symbols, seed_bonds, options.max_automorphisms)
-    everything = np.arange(len(seed_final.symbols), dtype=np.intp)
+    try:
+        perms, atoms = permutations_and_atoms(
+            seed_final.symbols, seed_bonds, options.max_automorphisms
+        )
+    except DedupCappedError:
+        return fail("dedup_capped", seed_result)
 
     def rmsd(a: FloatArray, b: FloatArray) -> float:
-        return float(min_rmsds(a, [b], perms, everything)[0])
+        return float(min_rmsds(a, [b], perms, atoms)[0])
 
     seed_gibbs = seed_result.record.thermo.gibbs_free_energy_hartree
     candidates = [
@@ -562,10 +573,14 @@ def run_ts_ensemble_detailed(
         )
 
     try:
-        samples = sample_ts_conformers(seed_final, core_indices, pairs, seed_bonds, options)
+        sampling = search_ts_samples(seed_final, core_indices, pairs, seed_bonds, options)
     except EmbeddingFailedError:
         # a fragment of the seed embedded no conformer: an outcome of this template, never a crash
         return fail("seed:no_embedding", seed_result)
+    except OpenconfFailedError as exc:
+        # a metal seed never falls back (R10): the reason is openconf's, with no "seed:" prefix
+        return fail(exc.reasons[0][1], seed_result)
+    samples = sampling.samples
     pre_relax = _PreRelax(recipe, store, optimizer, core_indices)
     wall_times: list[float] = []
     stalls: list[PreRelaxStall] = []
@@ -577,10 +592,21 @@ def run_ts_ensemble_detailed(
             clash = find_clash(sample.state, [*seed_bonds, *pairs])
             if clash is not None:
                 exclude(index, sample.source, "seed_clash", None, clash)
-                sample_keys.append(SampleKeys(index, sample.source, None, None, None))
+                sample_keys.append(
+                    SampleKeys(index, sample.source, None, None, None, sample.ff_energy_kcal_mol)
+                )
                 continue
         relaxed, reason, wall = pre_relax.run(sample.state)
-        sample_keys.append(SampleKeys(index, sample.source, pre_relax.last_key, None, None))
+        sample_keys.append(
+            SampleKeys(
+                index,
+                sample.source,
+                pre_relax.last_key,
+                None,
+                None,
+                sample.ff_energy_kcal_mol,
+            )
+        )
         wall_times.append(wall)
         if relaxed is None:
             exclude(index, sample.source, str(reason), wall)
@@ -651,7 +677,6 @@ def run_ts_ensemble_detailed(
         final = result.record.state
         # a forming bond may cross the perceiver's cutoff either way: it is the one bond allowed
         # to change, so forming pairs are ignored on both sides
-        forming_pairs = {(min(p), max(p)) for p in pairs}
         if sorted(
             b for b in perceive_bonds(final) if (min(b), max(b)) not in forming_pairs
         ) != sorted(b for b in seed_bonds if (min(b), max(b)) not in forming_pairs):
@@ -747,6 +772,13 @@ def run_ts_ensemble_detailed(
         flagged_merges=flagged,
         options=options,
         G_pathway_hartree=lowest - rt * math.log(total),
+        sampler_used=sampling.sampler_used,
+        sampler_fallback_reason=sampling.sampler_fallback_reason,
+        torsion_supplement=sampling.torsion_supplement,
+        torsion_supplement_sha256=sampling.torsion_supplement_sha256,
+        generated_before_truncation=sampling.generated_before_truncation,
+        truncated_by_ff_energy=sampling.truncated_by_ff_energy,
+        rmsd_heavy_atom_only=sampling.rmsd_heavy_atom_only,
     )
     return TSEnsembleRun(
         ensemble,
@@ -782,7 +814,8 @@ def run_ts_ensemble(
 
     The seed runs first (``run_transition_state``); if its search fails or a gate fails, nothing is
     sampled and ``failed_reason`` is ``seed:<reason>``. Otherwise the first ``max_research`` samples
-    of ``sample_ts_conformers`` are each pre-relaxed with ``core_indices`` frozen (cached as
+    of ``search_ts_samples`` (openconf by default) are each pre-relaxed with ``core_indices`` (the
+    caller's frozen set) frozen (cached as
     ``constrained_preopt``; ``optimizer`` is injected), re-searched, gated, and checked against the
     seed's perceived bonds and face. A member that fails is excluded with its reason (R19), never
     raised. Valid members (the seed included) merge into the lowest-G member within
@@ -833,8 +866,12 @@ def run_ts_ensemble(
         eta_rxncat.engines.EngineUnavailableError: A host problem; never cached.
         eta_rxncat.engines.EngineInputError: A bad engine input; never cached.
         eta_rxncat.mapping.MappingError: An empty, duplicated or out-of-range core.
-        eta_rxncat.conformers.ConformerInputError: A fragment without an anchor, or the
-            automorphism cap reached.
+        eta_rxncat.conformers.ConformerInputError: A fragment without an anchor (ETKDG path). The
+            automorphism cap is not raised: the ensemble fails ``dedup_capped``.
+        eta_rxncat.conformers.OpenconfError: A host or option problem of openconf
+            (``openconf_version_mismatch``, ``openconf_torsion_supplement_mismatch``, a bad seed
+            or ``max_out``). A metal seed's search failure fails the ensemble
+            ``openconf_failed:<code>``.
     """
     return run_ts_ensemble_detailed(
         seed,

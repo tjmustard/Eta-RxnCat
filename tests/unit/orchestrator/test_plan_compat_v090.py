@@ -15,6 +15,7 @@ import pytest
 from json_close import assert_json_close, first_string_key, scale_first_float, snapshot_bytes
 from test_scheduler import (
     etkdg_plan,
+    freeze_core_only,
     run,
     stubs,  # noqa: F401  (an autouse fixture)
     toy_plan,
@@ -54,11 +55,14 @@ def projection_sha256(record: SchedulerRun) -> str:
 
 
 @pytest.mark.parametrize("name", sorted(PROJECTION_SHA256))
-def test_the_projection_is_byte_equal_to_the_base(name: str, tmp_path: Path) -> None:
+def test_the_projection_is_byte_equal_to_the_base(
+    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """R29: no audit changes any node, task, pruning, cycle or selectivity of a run.
 
-    The pins predate v0.10.0, so the species run on ``sampler: etkdg``.
+    The pins predate v0.10.0, so every sampler is ``etkdg`` and only the core is frozen.
     """
+    freeze_core_only(monkeypatch)
     snapshot = snapshot_bytes(DATA / f"plan_compat_v090_{name}.json", PROJECTION_SHA256[name])
     record = run(etkdg_plan(variants()[name]), tmp_path / "s.sqlite")
     assert_json_close(result_projection(record), json.loads(snapshot))

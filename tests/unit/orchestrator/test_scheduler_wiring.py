@@ -165,6 +165,7 @@ REASON_FUNCTIONS: Final = (
     species._Runner.optimize,
     species._Runner.frequency,
     species.run_species,
+    species._run_species,
     species._dedup_after_push,
     species._frequency_and_thermo,
     species._push,

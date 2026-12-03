@@ -7,6 +7,7 @@ GFN2 run (see each XYZ comment line).
 
 import json
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -52,7 +53,7 @@ RECORD = (
     / "v0.7.0"
     / "v070_enum_ethyl_endo_xtb.runrecord.json"
 )
-ONE = TSEnsembleOptions(n_perturb=2, max_research=1)
+ONE = TSEnsembleOptions(sampler="etkdg", n_perturb=2, max_research=1)
 # A hydrogen moved next to a far carbon: it breaks its bond and forms a new one.
 H_ATOM, FAR_ATOM = 16, 0
 
@@ -228,18 +229,20 @@ def test_forming_bonds_are_ignored_on_both_sides() -> None:
 
 def clash_first_sample(monkeypatch: pytest.MonkeyPatch) -> None:
     """Make sample 1's start clash."""
-    real = module.sample_ts_conformers
+    real = module.search_ts_samples
 
     def sampler(*args: Any, **kwargs: Any) -> Any:
-        first, *rest = real(*args, **kwargs)
+        sampling = real(*args, **kwargs)
+        first, *rest = sampling.samples
         state = first.state
         xyz = np.asarray(state.coordinates).copy()
         xyz[H_ATOM] = xyz[FAR_ATOM] + np.array([0.0, 0.0, 0.4])
         clashing = state.model_copy(update={"coordinates": xyz.tolist()})
         assert find_clash(clashing, [*perceive_bonds(SEED_STATE), *FORMING]) is not None
-        return [first.__class__(**{**vars(first), "state": clashing}), *rest]
+        changed = first.__class__(**{**vars(first), "state": clashing})
+        return replace(sampling, samples=(changed, *rest))
 
-    monkeypatch.setattr(module, "sample_ts_conformers", sampler)
+    monkeypatch.setattr(module, "search_ts_samples", sampler)
 
 
 def test_a_clashing_sample_reaches_no_engine(

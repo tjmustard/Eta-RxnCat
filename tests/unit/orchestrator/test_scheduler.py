@@ -17,10 +17,12 @@ import pytest
 from orchestrator_helpers import UFF, water_state
 from test_ts_ensemble import CORE, DE_KCAL, FORMING, SEED_STATE, TagEngine, TagRelax, TagTS, tag_of
 
+import eta_rxncat.orchestrator.run_plan as run_plan_module
 import eta_rxncat.orchestrator.scheduler as module
 from eta_rxncat.core import (
     EnergeticSpanResult,
     EngineIdentity,
+    FrozenAtoms,
     MolecularState,
     OptimizationResult,
     RunPlan,
@@ -210,11 +212,26 @@ def toy_plan(
 
 
 def etkdg_plan(plan: RunPlan) -> RunPlan:
-    """``plan`` with every species on ``sampler: etkdg``, for pins taken before v0.10.0."""
+    """``plan`` with every sampler on ``etkdg``, for pins taken before v0.10.0."""
     data = plan.model_dump(mode="json")
     for binding in data["species"]:
         binding["conformer_options"]["sampler"] = "etkdg"
+    data["ensemble_options"]["sampler"] = "etkdg"
     return RunPlan.model_validate(data)
+
+
+def freeze_core_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Freeze only the constrained core, as before v0.10.0, for pins taken then.
+
+    v0.10.0 also freezes the face closure (R2), which moves the ``constrained_preopt`` keys of the
+    toy TS templates; no plan option restores the old set (mission US-6).
+    """
+
+    def core_only(n_atoms: int, forming: Any, core: Any, selectivity: Any, bonds: Any) -> Any:
+        indices = sorted(set(core))
+        return FrozenAtoms(indices=indices, reasons={i: ["active"] for i in indices})
+
+    monkeypatch.setattr(run_plan_module, "frozen_atoms", core_only)
 
 
 def run(plan: RunPlan, path: Path) -> SchedulerRun:

@@ -11,6 +11,7 @@ from stall_stubs import stall_error
 from test_scheduler import (
     HybridMinimizer,
     SurfaceEngine,
+    etkdg_plan,
     factory,
     level,
     run,
@@ -70,7 +71,7 @@ def stall_on(monkeypatch: pytest.MonkeyPatch, wants_ts: bool, times: int) -> Non
 
 def test_a_toy_run_fills_one_unit_per_template_and_component(tmp_path: Path) -> None:
     """TS units (ensemble, samples, full all-chosen fallback) and species units (keys)."""
-    record = run(toy_plan(), tmp_path / "s.sqlite")
+    record = run(etkdg_plan(toy_plan()), tmp_path / "s.sqlite")  # two ETKDG samples per TS
     assert [(u.node_id, u.template_id, u.level_id) for u in record.ts_units] == [
         ("TSn", "TSn1", "low"),
         ("TSx", "TSx1", "low"),

@@ -63,7 +63,8 @@ FORMING = ((1, 2), (3, 5))
 CORE = [0, 1, 2, 3, 4, 5]
 REACTANTS = (("C1C=CC=C1", 1), ("C1=C1", 1))
 BASE_G = -100.0
-OPTIONS = TSEnsembleOptions(n_perturb=20, max_research=20)
+#: The stub scripts are laid over ETKDG's samples (v0.9.0's sampler); openconf: test_ts_openconf.py
+OPTIONS = TSEnsembleOptions(sampler="etkdg", n_perturb=20, max_research=20)
 
 DE_KCAL = {"lowdg": 0.03, "highdg": 0.2, "B": 0.4, "far": 4.0}
 """Energy offsets (kcal/mol) of the tags; the rest are at 0."""
@@ -642,7 +643,7 @@ def test_sample_keys_name_every_samples_rows(
             core_indices=CORE,
             pathway="endo",
             reactant_key=REACTANTS,
-            options=TSEnsembleOptions(n_perturb=3, max_research=3),
+            options=TSEnsembleOptions(sampler="etkdg", n_perturb=3, max_research=3),
             member_gates=gates,
             seed_checks=True,
         )
@@ -688,7 +689,7 @@ def test_a_failed_seed_records_only_the_seed(tmp_path: Path) -> None:
 # --- A stalled pre-relaxation (v0.8.0, slice 06; R5, R32) ---------------------------------------
 
 
-TWO_SAMPLES = TSEnsembleOptions(n_perturb=20, max_research=2)
+TWO_SAMPLES = TSEnsembleOptions(sampler="etkdg", n_perturb=20, max_research=2)
 BUDGET_S = 2.0
 """The patched inactivity budget of the real-child stall test."""
 

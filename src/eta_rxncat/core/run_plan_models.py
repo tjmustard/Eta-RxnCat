@@ -34,6 +34,7 @@ from eta_rxncat.core.models import (
 )
 from eta_rxncat.core.optimization_models import OptimizerIdentity
 from eta_rxncat.core.selectivity_models import (
+    FrozenAtoms,
     PruningDecision,
     SelectivityKind,
     SelectivityResult,
@@ -157,6 +158,9 @@ class TSTemplateBinding(CoreModel):
         orientation_centers: Atoms that define orientation.
         spectator_rings: Atom sets of rings that must stay intact (v0.9.0, R6); omitted from the
             dump while empty, so a plan without any keeps its ``plan_sha256``.
+        selectivity_atoms: Atoms that control selectivity without taking part in bond change
+            (v0.10.0, R3). The binder adds them to the frozen set; the gate's active core does not
+            change. Omitted from the dump while empty, as ``spectator_rings`` is.
     """
 
     template_id: str
@@ -165,6 +169,7 @@ class TSTemplateBinding(CoreModel):
     expected_face: tuple[StrictInt, ...] | None = None
     orientation_centers: list[StrictInt] = Field(default_factory=list)
     spectator_rings: list[list[NonNegativeInt]] = Field(default_factory=list)
+    selectivity_atoms: list[NonNegativeInt] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _check_spectator_rings(self) -> Self:
@@ -174,6 +179,8 @@ class TSTemplateBinding(CoreModel):
     @model_serializer(mode="wrap")
     def _omit_default_rings(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
+        if not self.selectivity_atoms:
+            data.pop("selectivity_atoms", None)
         return _without_empty_rings(data, self.spectator_rings)
 
 
@@ -557,10 +564,12 @@ class SampleKeyRecord(CoreModel):
 
     Attributes:
         index: The sample's index in the ensemble; 0 is the seed.
-        source: ``seed``, ``fragment_embed:<k>`` or ``perturb:<k>``.
+        source: ``seed``, ``openconf:<k>``, ``fragment_embed:<k>`` or ``perturb:<k>``.
         pre_relax_key: The ``constrained_preopt`` row's key, if pre-relaxed.
         ts_opt_key: The ``ts_opt`` row's key, if searched.
         frequency_key: The ``frequency`` row's key, if computed.
+        ff_energy_kcal_mol: openconf's force-field energy of an ``openconf`` sample, provenance
+            only (v0.10.0, R8); omitted from the dump when ``None``.
     """
 
     index: NonNegativeInt
@@ -568,6 +577,14 @@ class SampleKeyRecord(CoreModel):
     pre_relax_key: str | None = None
     ts_opt_key: str | None = None
     frequency_key: str | None = None
+    ff_energy_kcal_mol: FiniteFloat | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_energy(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.ff_energy_kcal_mol is None:
+            data.pop("ff_energy_kcal_mol", None)
+        return data
 
 
 class FrequencyDispositionRecord(CoreModel):
@@ -629,6 +646,8 @@ class TSUnitRecord(CoreModel):
         ensemble: The ensemble, if the walk returned this template's run.
         samples: The seed and every sample drawn, in order.
         stall_cap_reached_bool: Sampling stopped at the stall cap.
+        frozen_atoms: The atoms held in sampling and pre-relaxation, with their reasons
+            (v0.10.0, R2); omitted from the dump when ``None`` (a record written before).
     """
 
     node_id: str
@@ -640,6 +659,14 @@ class TSUnitRecord(CoreModel):
     ensemble: TSEnsemble | None = None
     samples: list[SampleKeyRecord] = Field(default_factory=list)
     stall_cap_reached_bool: bool = False
+    frozen_atoms: FrozenAtoms | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_frozen(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.frozen_atoms is None:
+            data.pop("frozen_atoms", None)
+        return data
 
 
 class SpeciesUnitRecord(CoreModel):
@@ -740,8 +767,10 @@ class SpeciesConformerRecord(CoreModel):
         sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``.
         torsion_supplement: The openconf torsion supplement, when openconf made the pool.
         torsion_supplement_sha256: The sha256 of the supplement's rule (absent for ``none``).
+        rmsd_heavy_atom_only: ``True`` for a metal-containing species: its conformers were
+            deduplicated by heavy-atom RMSD over H-suppressed automorphisms (v0.10.0, T10).
 
-    The four sampler fields are omitted from a dump while ``None``.
+    The sampler fields and ``rmsd_heavy_atom_only`` are omitted from a dump while ``None``.
     """
 
     node_id: str
@@ -757,6 +786,7 @@ class SpeciesConformerRecord(CoreModel):
     sampler_fallback_reason: _Code | None = None
     torsion_supplement: _Code | None = None
     torsion_supplement_sha256: str | None = None
+    rmsd_heavy_atom_only: bool | None = None
 
     @property
     def sampler(self) -> Literal["etkdg", "openconf", "etkdg_fallback"]:
@@ -771,6 +801,7 @@ class SpeciesConformerRecord(CoreModel):
             "sampler_fallback_reason",
             "torsion_supplement",
             "torsion_supplement_sha256",
+            "rmsd_heavy_atom_only",
         ):
             if getattr(self, name) is None:
                 data.pop(name, None)

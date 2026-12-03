@@ -64,7 +64,7 @@ from eta_rxncat.store import ArtifactStatus, ArtifactStore, build_stage_key
 
 __all__ = ["tag_engine"]  # the autouse fixture that routes xtb_subprocess to the tag engine
 
-OPTIONS = TSEnsembleOptions(n_perturb=2, max_research=2)
+OPTIONS = TSEnsembleOptions(sampler="etkdg", n_perturb=2, max_research=2)
 CID = "c"
 
 
@@ -253,7 +253,8 @@ def test_an_old_graft_timeout_row_still_stops_the_node(tmp_path: Path) -> None:
     recipe = stub_recipe()
     inputs = enumerated_pathway_inputs(built, "ts", f"t1__{CID}", recipe, gates)
     with ArtifactStore(path) as store:
-        pre = ensemble_module._PreRelax(recipe, store, TagRelax(), inputs.core_indices)
+        held = module._default_frozen(inputs)  # v0.10.0 R2: core and face closure
+        pre = ensemble_module._PreRelax(recipe, store, TagRelax(), held)
         key = build_stage_key(inputs.seed.start, pre.stage(), pre.engine.identity)
         row = {"failed_reason": "pre_relax_failed:PreRelaxTimeout", "wall_time_s": 600.5}
         store.put(key, ArtifactStatus.COMPLETED, row)
@@ -374,7 +375,8 @@ def test_the_seed_sample_names_the_graft_pre_relax_row(tmp_path: Path) -> None:
     recipe = stub_recipe()
     inputs = enumerated_pathway_inputs(built, "ts", f"t1__{CID}", recipe, gates)
     with ArtifactStore(path) as store:
-        pre = ensemble_module._PreRelax(recipe, store, TagRelax(), inputs.core_indices)
+        held = module._default_frozen(inputs)  # v0.10.0 R2: core and face closure
+        pre = ensemble_module._PreRelax(recipe, store, TagRelax(), held)
         expected = build_stage_key(inputs.seed.start, pre.stage(), pre.engine.identity).key
         rows = set(store.query("constrained_preopt"))
     seed = run.samples[0]
@@ -454,7 +456,7 @@ def test_a_rerun_repeats_the_record_without_engine_calls(tmp_path: Path) -> None
 
 def test_the_fallback_passes_the_stall_cap(tmp_path: Path) -> None:
     """R6: the fallback stops sampling after two member stalls, keeping the seed."""
-    options = TSEnsembleOptions(n_perturb=4, max_research=4)
+    options = TSEnsembleOptions(sampler="etkdg", n_perturb=4, max_research=4)
     relax = StallingRelax(["A", "stall", "stall", "A", "A"])
     with ArtifactStore(tmp_path / "s.sqlite") as store:
         record, run = run_ts_with_fallback(
