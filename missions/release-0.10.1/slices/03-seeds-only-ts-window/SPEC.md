@@ -10,7 +10,7 @@ intent: "Add an opt-in digest-neutral seeds-only setting to the species conforme
 depends_on: [OPR.0.10.1.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/options.py, src/eta_rxncat/conformers/generate.py, src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/orchestrator/run_plan.py, src/eta_rxncat/orchestrator/species.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/ts.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/scheduler.py, "tests/unit/**", spec/compiled/architecture.yml]
@@ -110,11 +110,11 @@ serialize option models wholesale; pin keys before the change to prove byte-equa
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; pin default stage keys and records from a fake-engine run at the start sha.
-- [ ] Species seeds-only + bind refusal + tests.
-- [ ] TS seeds-only + tests.
-- [ ] Window field and its wiring on all validation paths + tests.
-- [ ] Digest/key equality tests; required checks; commit; updater once.
+- [x] Index; pin default stage keys and records from a fake-engine run at the start sha.
+- [x] Species seeds-only + bind refusal + tests.
+- [x] TS seeds-only + tests.
+- [x] Window field and its wiring on all validation paths + tests.
+- [x] Digest/key equality tests; required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
