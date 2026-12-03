@@ -18,7 +18,7 @@
 | OPR.0.9.0.3 | 03-summary-reports | audited | OPR.0.9.0.1 | 2026-12-01T23:54:10+00:00 audited |
 | OPR.0.9.0.4 | 04-bundle-views | audited | OPR.0.9.0.1 | 2026-12-02T02:28:07+00:00 audited |
 | OPR.0.9.0.5 | 05-five-tier-harness | audited | OPR.0.9.0.2, OPR.0.9.0.3, OPR.0.9.0.4, OPR.0.9.0.8 | 2026-12-02T06:28:54+00:00 audited |
-| OPR.0.9.0.6 | 06-five-tier-e2e-phase3 | executed | OPR.0.9.0.4, OPR.0.9.0.5 | 2026-12-03T00:40:31+00:00 executed |
+| OPR.0.9.0.6 | 06-five-tier-e2e-phase3 | audited | OPR.0.9.0.4, OPR.0.9.0.5 | 2026-12-03T00:46:47+00:00 audited |
 | OPR.0.9.0.7 | 07-verdict | compiled | OPR.0.9.0.6 | 2026-12-01T20:26:56+00:00 compiled |
 | OPR.0.9.0.8 | 08-pair-forming-window | audited | OPR.0.9.0.1 | 2026-12-02T01:42:32+00:00 audited |
 | OPR.0.9.0.9 | 09-ts-no-embedding-outcome | audited | OPR.0.9.0.5, OPR.0.9.0.8 | 2026-12-02T15:55:18+00:00 audited |
