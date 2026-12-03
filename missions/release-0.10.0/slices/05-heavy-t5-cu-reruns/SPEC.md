@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: null
 parent: null
-hacf_touches: [src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/core/enumeration_models.py, tests/unit/orchestrator/test_h_relabel.py, tests/unit/orchestrator/test_ts_fallback.py, tests/unit/orchestrator/test_ts_fallback_seed_checks.py, tests/unit/core/test_seed_check_models.py, "tests/candidate_outputs/v0.10.0/**", tests/e2e/acceptance_record_v0100.py, "tests/e2e/data/openconf_cu/**", "docs/prd/v0.10.0/**", spec/compiled/architecture.yml]
+hacf_touches: [src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/core/enumeration_models.py, tests/unit/orchestrator/test_h_relabel.py, tests/unit/orchestrator/test_ts_fallback.py, tests/unit/orchestrator/test_ts_fallback_seed_checks.py, tests/unit/core/test_seed_check_models.py, tests/unit/test_dump_stability.py, "tests/candidate_outputs/v0.10.0/**", tests/e2e/acceptance_record_v0100.py, "tests/e2e/data/openconf_cu/**", "docs/prd/v0.10.0/**", spec/compiled/architecture.yml]
 hacf_oracle: [[uv, run, "--no-sync", ruff, check, .], [uv, run, "--no-sync", ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, "--no-sync", mypy], [uv, run, "--no-sync", pytest], [python3, tools/publish_scrub.py]]
 lore_refs: []
 hacf_legacy_source: null
@@ -73,12 +73,32 @@ Context the builder needs:
     - P3: `core_indices` dropped from protected.
     - P4: the attempt record not set.
     - M7: the refined-face relabel removed.
+  - **(vii) The Cu TS plans sample (replan 4; slice 04 finding; mission R14).** At the TS default
+    preset `rapid`, openconf gives 0 samples on the 95-atom Cu TS, so the ensemble would be the seed
+    alone. `transition_metal` gives 36 (PM5). In each of `tests/e2e/data/openconf_cu/cu_ts.{uma,gfn2}.plan.yaml`:
+    - `ensemble_options` gains `openconf_preset: transition_metal` (after `max_research: 10`).
+    - `openconf_max_out: 100` becomes **4 (uma)** and **1 (gfn2)**. The sizing is in the mission
+      NOTES, PM5 Cu rows (replan 4).
+    - The header comment gains one line saying so.
+    - Nothing else in the plans changes. The TS default preset in code stays `rapid` (PM1).
+    - Re-pin `PLAN_SHA256_V0100` in `tests/unit/test_dump_stability.py` and record old → new in the
+      proof. Resolve measured them on scratch copies with `load_run_plan` + `canonical_json`, the same
+      way the test does:
+      - uma `ff8fcae8fddb1cf7` → `90177e5a51867941`
+      - gfn2 `d59a7ee62b1fdfd0` → `9e5201a5697312d4`
+      A different value means the edit differs from this one: stop and report it.
+    - Re-run slice 04's offline Cu plan tests and PM8's TS-only fake-engine run on the edited
+      plans. Record that `openconf_preset` and `openconf_max_out` reach the TS sampler
+      (`ts_openconf_settings`), and openconf's sample count on the Cu seed at this preset (PM5: 36
+      before the cut).
+    - The Cu TS commands' timeouts are PM5's replan 4 values: uma 3740 s, gfn2 3800 s.
+    - The Cu minimum recipe (R14b, `tests/e2e/cu_minimum.py`) and the Tier 1–5 plans are unchanged.
   - Then the five oracle commands are green and step 0 is committed (named files, code only) before
     the first `job run`.
 - **Order (R15).** (1) `t5` GFN2, then `t5` UMA (the five-tier harness, every TS node); (2) `cu_ts` GFN2,
   then `cu_ts` UMA; (3) the Cu minimum recipe on UMA from the UMA-located TS, then its openconf species
-  search on UMA. Every command runs its plan's `openconf_max_out` as slice 04/PM5 left it and PM5's
-  `timeout` (mission NOTES; the walls count openconf's second seeded search, mission T19). Nothing is
+  search on UMA. Every command runs its plan's `openconf_max_out` as slice 04/PM5 left it (the Cu TS
+  plans as step 0 (vii) sets them) and PM5's `timeout` (mission NOTES; the walls count openconf's second seeded search, mission T19). Nothing is
   descoped (TJ Q-T3 B). The Cu TS plans carry TJ's named forming bonds (mission T15), and R14b's
   reactant side is the end where H79–C81 is longer.
 - **Acceptance record (mission R15).** Write `tests/e2e/acceptance_record_v0100.py` (as v0.9.0's
@@ -147,7 +167,9 @@ budgets them), and the Cu TS on eta's engines (a stop-and-report, by design).
    candidate directory, and the rows are in this slice's Phase 3 part of the proof (TJ Q-C8 A).
 6. (Replan 3, R22b) Before any heavy job, the fallback's `seed:bond_changed:pre_relax` uses
    `same_chemistry` (admit-only, protected H, relabelled seed start, recorded on the attempt), and the
-   refined-face relabel has a test; mutants P1–P4 and M7 are caught.
+   refined-face relabel has a test; mutants P1–P4 and M7 are caught. (Replan 4) Both Cu TS plans
+   run openconf's `transition_metal` preset with the explicit `openconf_max_out` (uma 4, gfn2 1),
+   and their re-pinned sha256s are the ones measured in step 0 (vii).
 
 ## 3. Implementation Plan (Task List)
 
@@ -179,7 +201,10 @@ budgets them), and the Cu TS on eta's engines (a stop-and-report, by design).
 - [ ] `git show --stat` of each candidate commit (requirement 4).
 - [ ] The `ts_review` rows per run (Tier 5 × 2, Cu TS × 2) in the Phase 3 part (requirement 5).
 - [ ] Step 0: test names and exits, the mutation table (P1–P4, M7, old and new), and the code commit's
-      sha, which comes before the first job line (requirement 6).
+      sha, which comes before the first job line (requirement 6). The Cu plans' old → new sha256s,
+      and the sampler settings and sample count on the Cu seed (step 0 (vii)).
+- [ ] Per Cu TS run: openconf samples generated, how many were searched (≤ `openconf_max_out`),
+      members by origin, and the wall against PM5's replan 4 projection.
 
 ## Source material
 
