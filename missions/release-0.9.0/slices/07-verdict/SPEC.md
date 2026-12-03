@@ -2,7 +2,7 @@
 id: OPR.0.9.0.7
 slice: 07-verdict
 mission: release-0.9.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-01 against scaffold (hyper_scope slice create)"
 created: "2026-12-01"
@@ -10,7 +10,7 @@ intent: "After TJ's Phase 3 answer and the v0.8.0 merge, set version 0.9.0, writ
 depends_on: [OPR.0.9.0.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, src/eta_rxncat/__init__.py, README.md, CHANGELOG.md, "docs/prd/v0.9.0/**", docs/prd/PLAN_DISCREPANCIES.md, tests/e2e/acceptance_record_v090.py, tests/unit/test_identity.py, spec/compiled/architecture.yml]

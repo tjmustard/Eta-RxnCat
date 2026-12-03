@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/07-execute.md - guard CLEAR: builder evidence only: ruff, format oracle, mypy exit 0; pytest 4301 (extras) and 4298 (no extras) passed; Tier X 6 passed; E2E acceptance 0 skips; verdict generated
+- proof/07-qa.md - qa PASS: audit PASS iter 2: 7ac5598..977de4c; suites at fc420d5 both forks 0 failed, E2E 685/0 skips; verdict regenerates byte-equal; fail-closed probes refused
 
 ## Residue / caveats
 
