@@ -64,7 +64,12 @@ from eta_rxncat.orchestrator.species import (
     build_engine,
     run_species,
 )
-from eta_rxncat.orchestrator.topology_audit import audit_structure
+from eta_rxncat.orchestrator.topology_audit import (
+    audit_structure,
+    relabel_permutation,
+    relabelled,
+    same_chemistry,
+)
 from eta_rxncat.orchestrator.ts import TSRecipe, TSRunResult, TSSpec, run_transition_state
 from eta_rxncat.orchestrator.ts_ensemble import MemberGates, SampleKeys, TSSampleAudit
 from eta_rxncat.store import (
@@ -408,6 +413,8 @@ def _sampler_record(source: TSEnsemble) -> dict[str, Any]:
             "generated_before_truncation",
             "truncated_by_ff_energy",
             "rmsd_heavy_atom_only",
+            "seed_identity_rule",
+            "seed_h_relabel",
         )
     }
 
@@ -600,7 +607,8 @@ def refine_ts_ensemble(
     for member in _chosen(source, only_lowest_bool):
         sample, start = _member_rows(previous, member, store)
         if bonds is None:  # an opt-level member: its connectivity gate gave it the seed's graph
-            bonds = tuple(perceive_bonds(start))
+            labels = relabel_permutation(len(start.symbols), member.h_relabel)
+            bonds = tuple(perceive_bonds(relabelled(start, labels)))
         methods.clear()
         spec = TSSpec(
             ts_id=f"{job.template.ts_id}:refine:{member.index}",
@@ -639,9 +647,22 @@ def refine_ts_ensemble(
                 (f"gate_failed:{name}" for name, ok in job.gates(run).items() if not ok), None
             )
         face: tuple[int, ...] = ()
+        moved: list[tuple[int, int]] = []
         if reason is None:
             assert run.record is not None
             final = run.record.state
+            # relabelled hydrogens (slice 08) are put back before the face and the merge; the
+            # search above started from the stored geometry as it is
+            forming = [a for pair in spec.forming_bonds for a in pair]
+            found = same_chemistry(
+                final.symbols,
+                perceive_bonds(final),
+                bonds,
+                ignored_pairs=spec.forming_bonds,
+                protected_atoms={*forming, *start.active_atom_indices},
+            )
+            if found.rule == "h_relabel":
+                final, moved = relabelled(final, found.perm), found.moved
             try:
                 face = forming_bond_configuration(final, spec.forming_bonds, bonds)
             except FaceDescriptorError:
@@ -669,6 +690,8 @@ def refine_ts_ensemble(
             validation_passed_bool=run.record.validation.passed_bool,
             weight=1.0,
             pre_relax_wall_time_s=None,
+            identity_rule="h_relabel" if moved else "exact",
+            h_relabel=moved,
         )
         results.append((refined, run, sample.source))
     assert bonds is not None  # an ensemble that was not failed has a member to refine
@@ -690,7 +713,8 @@ def _merge_shapes(
 ) -> tuple[list[TSEnsembleMember], list[TSEnsembleMerge], list[TSEnsembleMerge]]:
     """ADR-0044: never sum two members that share a shape; keep the lower G and record it.
 
-    Atoms are matched under the automorphisms of ``bonds``, the seed's perceived graph.
+    Atoms are matched under the automorphisms of ``bonds``, the seed's perceived graph, after
+    each member's relabelled hydrogens are put back (``h_relabel``).
     """
     if len(results) < 2:
         return [m for m, _, _ in results], [], []
@@ -703,7 +727,8 @@ def _merge_shapes(
     flagged: list[TSEnsembleMerge] = []
     for member, run, _ in sorted(results, key=lambda r: (r[0].G_hartree, r[0].index)):
         assert run.record is not None
-        xyz = np.asarray(run.record.state.coordinates, dtype=np.float64)
+        labels = relabel_permutation(len(first.symbols), member.h_relabel)
+        xyz = np.asarray(relabelled(run.record.state, labels).coordinates, dtype=np.float64)
         for other, other_xyz in kept:
             distance = float(min_rmsds(other_xyz, [xyz], perms, atoms)[0])
             if distance < options.rmsd_dedup_angstrom and other.face == member.face:
@@ -712,6 +737,8 @@ def _merge_shapes(
                     merged_index=member.index,
                     dG_kcal_mol=(member.G_hartree - other.G_hartree) * HARTREE_KCAL_MOL,
                     rmsd_angstrom=distance,
+                    identity_rule=member.identity_rule,
+                    h_relabel=member.h_relabel,
                 )
                 merges.append(merge)
                 if math.fabs(merge.dG_kcal_mol) > options.flag_dG_kcal_mol:

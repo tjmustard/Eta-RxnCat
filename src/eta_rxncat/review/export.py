@@ -495,16 +495,23 @@ class _Export:
                 detail = attempt.detail
         elif run.ensemble is not None:
             index = sample.sample_index
+            moved: list[tuple[int, int]] = []
             for member in run.ensemble.members:
                 if member.index == index:
                     found = {"kind": "member", "weight_fraction": member.weight}
+                    moved = member.h_relabel
             for merge in run.ensemble.merges:
                 if merge.merged_index == index:
                     found = {"kind": "merged", "merged_into_index": merge.kept_index}
+                    moved = merge.h_relabel
             for excluded in run.ensemble.excluded:
                 if excluded.index == index:
                     found = {"kind": "excluded", "reason_code": excluded.reason}
                     detail = excluded.detail
+            if index == 0:  # the seed: its acceptance is the seed check's
+                moved = run.ensemble.seed_h_relabel or moved
+            if moved:
+                found["accepted_h_relabel"] = moved
         if detail is not None:
             if detail.pair is not None:
                 found["clash"] = Clash(

@@ -18,13 +18,18 @@ from eta_rxncat.core import (
     EngineIdentity,
     RunPlan,
     SchedulerRun,
+    SeedCheckDetail,
+    TopologyAudit,
     TSEnsemble,
+    TSEnsembleMember,
+    TSEnsembleMerge,
     TSEnsembleOptions,
 )
 from eta_rxncat.orchestrator.reporting import SummaryReport, summary_text
 from eta_rxncat.orchestrator.run_plan import load_run_plan
 from eta_rxncat.orchestrator.scheduler import canonical_json
 from eta_rxncat.review import RunData, canonical_run_data_json
+from eta_rxncat.review.run_data import SampleDisposition
 
 TESTS = Path(__file__).resolve().parents[1]
 ROOTS = (TESTS / "fixtures", TESTS / "e2e" / "data")
@@ -134,3 +139,42 @@ def test_a_ts_ensemble_without_new_fields_dumps_none_of_them() -> None:
         "rmsd_heavy_atom_only",
     } & set(dumped)
     assert dumped["options"] == TSEnsembleOptions().model_dump(mode="json")
+
+
+def test_exact_identity_fields_are_never_dumped() -> None:
+    """Slice 08: every identity key is left out at its default, so older bytes stay."""
+    member = TSEnsembleMember(
+        index=0,
+        source="seed",
+        start_sha256="0" * 64,
+        G_hartree=-1.0,
+        degeneracy=1,
+        rmsd_to_seed_angstrom=0.0,
+        face=[1],
+        validation_passed_bool=True,
+        weight=1.0,
+    )
+    records = [
+        member,
+        TSEnsembleMerge(kept_index=0, merged_index=1, dG_kcal_mol=0.0, rmsd_angstrom=0.0),
+        TopologyAudit(
+            n_bonds_reference=0,
+            n_bonds_end=0,
+            fragments_reference=1,
+            fragments_end=1,
+            intact_bool=True,
+        ),
+        SeedCheckDetail(check="bond_changed"),
+        SampleDisposition(template_id="t", sample_index=0, source="seed", kind="member"),
+    ]
+    added = {"identity_rule", "h_relabel", "identity_reason", "accepted_h_relabel"}
+    for record in records:
+        assert not added & set(record.model_dump(mode="json")), type(record).__name__
+    failed = TSEnsemble(
+        pathway="endo",
+        temperature_k=298.15,
+        reactant_key=(("C=C", 1),),
+        recipe_identity=EngineIdentity(name="rdkit_ff", model="uff", version="1"),
+        failed_reason="seed:no_embedding",
+    )
+    assert not {"seed_identity_rule", "seed_h_relabel"} & set(failed.model_dump(mode="json"))

@@ -1706,8 +1706,35 @@
     },
     "SampleDisposition": {
       "additionalProperties": false,
-      "description": "Whether one transition-state sample fed the result, and why not.\n\n``merged_into_index`` is set for ``merged`` and ``weight_fraction`` for ``member``;\n``clash``, ``bonds_formed`` and ``bonds_broken`` hold a seed check's finding.",
+      "description": "Whether one transition-state sample fed the result, and why not.\n\n``merged_into_index`` is set for ``merged`` and ``weight_fraction`` for ``member``;\n``clash``, ``bonds_formed`` and ``bonds_broken`` hold a seed check's finding.\n``accepted_h_relabel`` (v0.10.0) holds the ``(label, found index)`` pairs of a sample accepted\nas its reference's chemistry with hydrogens relabelled; omitted when ``None``.",
       "properties": {
+        "accepted_h_relabel": {
+          "anyOf": [
+            {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accepted H Relabel"
+        },
         "bonds_broken": {
           "anyOf": [
             {
