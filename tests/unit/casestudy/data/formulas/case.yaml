@@ -1,0 +1,430 @@
+# Synthetic case: every formula, selector and special rule. All numbers are invented.
+schema_version: 1
+case_id: synthetic-formulas
+family: organocatalysis
+title: Synthetic case exercising every formula
+citations:
+  - key: grimme2012
+    text: Grimme, S. Chem. Eur. J. 2012, 18, 9955-9964.
+    doi: 10.1002/chem.201200497
+licence:
+  article: synthetic
+  article_locator: none
+  si: none stated
+  verified_on: 2026-12-03
+  committed: [xyz/A.xyz, xyz/T.xyz, xyz/B.xyz]
+structures:
+  - id: A
+    file: xyz/A.xyz
+    sha256: 0f9ae157370c510baa63041dd75a7d888dc42ceada4ab029ca82fb74abbd7a25
+    role: minimum
+    formula: H2O
+    charge: 0
+    multiplicity: 1
+    si_locator: S1-S2
+    smiles: O
+    index_order: smiles
+    si_energies:
+      - id: A.e_opt
+        quantity: e_opt
+        level: synthetic
+        solvent: null
+        value_hartree: "-76.40000000"
+        quote: "Energy = −76.40000000"
+        locator: S1
+        transcription: {method: text, sha256_a: "1111111111111111111111111111111111111111111111111111111111111111", sha256_b: "1111111111111111111111111111111111111111111111111111111111111111"}
+      - id: A.g_opt
+        quantity: g_opt
+        level: synthetic
+        solvent: null
+        value_hartree: "-76.380000"
+        quote: "Free Energy = −76.380000"
+        locator: S1
+        transcription: {method: text, sha256_a: "2222222222222222222222222222222222222222222222222222222222222222", sha256_b: "2222222222222222222222222222222222222222222222222222222222222222"}
+      - id: A.e_sp
+        quantity: e_sp
+        level: synthetic large basis
+        solvent: toluene
+        value_hartree: "-76.45000000"
+        quote: "SMD(toluene) Energy = −76.45000000"
+        locator: S2
+        transcription: {method: text, sha256_a: "3333333333333333333333333333333333333333333333333333333333333333", sha256_b: "3333333333333333333333333333333333333333333333333333333333333333"}
+  - id: T
+    file: xyz/T.xyz
+    sha256: 77be170e8f400cc01e05f7992a0ea5f8a28df6f803baad0eaa08ad1d247dad8b
+    role: ts
+    formula: H2O
+    charge: 0
+    multiplicity: 1
+    si_locator: S3
+    index_order: si
+    active_atoms: [0, 1, 2]
+    forming_bonds: [[0, 2]]
+    breaking_bonds: [[0, 1]]
+    si_energies:
+      - id: T.e_opt
+        quantity: e_opt
+        level: synthetic
+        solvent: null
+        value_hartree: "-76.36000000"
+        quote: "Energy = −76.36000000"
+        locator: S3
+        transcription: {method: text, sha256_a: "4444444444444444444444444444444444444444444444444444444444444444", sha256_b: "4444444444444444444444444444444444444444444444444444444444444444"}
+      - id: T.g_opt
+        quantity: g_opt
+        level: synthetic
+        solvent: null
+        value_hartree: "-76.340000"
+        quote: "Free Energy = −76.340000"
+        locator: S3
+        transcription: {method: text, sha256_a: "5555555555555555555555555555555555555555555555555555555555555555", sha256_b: "5555555555555555555555555555555555555555555555555555555555555555"}
+      - id: T.e_sp
+        quantity: e_sp
+        level: synthetic large basis
+        solvent: toluene
+        value_hartree: "-76.40500000"
+        quote: "SMD(toluene) Energy = −76.40500000"
+        locator: S3
+        transcription: {method: text, sha256_a: "6666666666666666666666666666666666666666666666666666666666666666", sha256_b: "6666666666666666666666666666666666666666666666666666666666666666"}
+  - id: B
+    file: xyz/B.xyz
+    sha256: 765673cfb3d0f971f4d4320e9d799d7b344f45850202e758bed8c79887b608ca
+    role: minimum
+    formula: H2O
+    charge: 0
+    multiplicity: 1
+    si_locator: S4
+    smiles: O
+    index_order: smiles
+    si_energies:
+      - id: B.g_opt
+        quantity: g_opt
+        level: synthetic
+        solvent: null
+        value_hartree: "-76.400000"
+        quote: "Free Energy = −76.400000"
+        locator: S4
+        transcription: {method: text, sha256_a: "7777777777777777777777777777777777777777777777777777777777777777", sha256_b: "7777777777777777777777777777777777777777777777777777777777777777"}
+      - id: B.g_corr
+        quantity: g_corr
+        level: synthetic
+        solvent: null
+        value_hartree: "0.020000"
+        quote: "Thermal correction = 0.020000"
+        locator: S4
+        transcription: {method: text, sha256_a: "8888888888888888888888888888888888888888888888888888888888888888", sha256_b: "8888888888888888888888888888888888888888888888888888888888888888"}
+literature:
+  - id: L1
+    quantity: ddG_dagger
+    value: "1.26"
+    unit: kcal_mol
+    class: reported
+    level: synthetic
+    solvent: dibutylether
+    temperature_k: 298.15
+    standard_state: 1 M
+    conformers: null
+    source: {citation_key: grimme2012, locator: p. 1, quote: "was found to be 1.21 kcal mol−1 and 1.26 kcal mol−1 lower"}
+    transcription: {method: text, sha256_a: "9999999999999999999999999999999999999999999999999999999999999999", sha256_b: "9999999999999999999999999999999999999999999999999999999999999999"}
+    confirmation: {status: confirmed, confirmed_on: 2026-12-03, confirmation_ref: Q-S9}
+  - id: L2
+    quantity: ddG_dagger
+    value: "1.21"
+    unit: kcal_mol
+    class: reported
+    level: synthetic
+    solvent: toluene
+    temperature_k: 298.15
+    standard_state: 1 M
+    conformers: null
+    source: {citation_key: grimme2012, locator: p. 1, quote: "was found to be 1.21 kcal mol−1 and 1.26 kcal mol−1 lower"}
+    transcription: {method: text, sha256_a: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", sha256_b: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+    confirmation: {status: unconfirmed}
+  - id: L3
+    quantity: dG_dagger
+    value: "28.1"
+    unit: kcal_mol
+    class: reported
+    level: synthetic
+    solvent: toluene
+    temperature_k: 298.15
+    standard_state: 1 M
+    conformers: null
+    source: {citation_key: grimme2012, locator: p. 2, quote: "obtained activation barrier of 28.1 kcal mol−1"}
+    check_status: known_mismatch
+    recomputed_value: "28.238"
+    transcription: {method: text, sha256_a: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", sha256_b: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+    confirmation: {status: confirmed, confirmed_on: 2026-12-03, confirmation_ref: Q-S9}
+  - id: C2
+    quantity: dG_dagger
+    value: "28.238"
+    unit: kcal_mol
+    class: derived
+    level: synthetic
+    solvent: toluene
+    temperature_k: 298.15
+    standard_state: 1 M
+    conformers: null
+    source: {citation_key: grimme2012, locator: SI S1-S3, quote: null}
+    derivation:
+      formula: hartree_to_kcal_mol
+      constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+      inputs:
+        - formula: difference
+          inputs:
+            - {formula: g_sp_plus_corr, inputs: [A.e_sp, A.e_opt, A.g_opt]}
+            - {formula: g_sp_plus_corr, inputs: [T.e_sp, T.e_opt, T.g_opt]}
+    check_only_bool: true
+    checks_id: L3
+    confirmation: {status: confirmed, confirmed_on: 2026-12-03, confirmation_ref: Q-S9}
+  - id: S1
+    quantity: dG_dagger
+    value: "28.2"
+    unit: kcal_mol
+    class: reported
+    level: synthetic
+    solvent: toluene
+    temperature_k: 298.15
+    standard_state: 1 M
+    conformers: null
+    source: {citation_key: grimme2012, locator: p. 2, quote: "a barrier of 28.2 kcal mol−1"}
+    transcription: {method: text, sha256_a: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", sha256_b: "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}
+    confirmation: {status: confirmed, confirmed_on: 2026-12-03, confirmation_ref: Q-S9}
+  - id: C1
+    quantity: dG_dagger
+    value: "28.238"
+    unit: kcal_mol
+    class: derived
+    level: synthetic
+    solvent: toluene
+    temperature_k: 298.15
+    standard_state: 1 M
+    conformers: null
+    source: {citation_key: grimme2012, locator: SI S1-S3, quote: null}
+    derivation:
+      formula: hartree_to_kcal_mol
+      constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+      inputs:
+        - formula: difference
+          inputs:
+            - {formula: g_sp_plus_corr, inputs: [A.e_sp, A.e_opt, A.g_opt]}
+            - {formula: g_sp_plus_corr, inputs: [T.e_sp, T.e_opt, T.g_opt]}
+    check_only_bool: true
+    checks_id: S1
+    confirmation: {status: unconfirmed}
+  - id: V1
+    quantity: dG_dagger
+    value: "28.238"
+    unit: kcal_mol
+    class: derived
+    level: synthetic
+    solvent: toluene
+    temperature_k: 298.15
+    standard_state: 1 M
+    conformers: null
+    source: {citation_key: grimme2012, locator: SI S1-S3, quote: null}
+    derivation:
+      formula: hartree_to_kcal_mol
+      constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+      inputs:
+        - formula: difference
+          inputs:
+            - {formula: g_sp_plus_corr, inputs: [A.e_sp, A.e_opt, A.g_opt]}
+            - {formula: g_sp_plus_corr, inputs: [T.e_sp, T.e_opt, T.g_opt]}
+    confirmation: {status: confirmed, confirmed_on: 2026-12-03, confirmation_ref: Q-S9}
+  - id: V2
+    quantity: dG_r
+    value: "12.550"
+    unit: kcal_mol
+    class: derived
+    level: synthetic
+    solvent: null
+    temperature_k: 298.15
+    standard_state: 1 M
+    conformers: gas conformers A and B
+    source: {citation_key: grimme2012, locator: SI S1 and S4, quote: null}
+    derivation:
+      formula: hartree_to_kcal_mol
+      constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+      inputs:
+        - formula: difference
+          inputs:
+            - {formula: e_opt_from_g, inputs: [B.g_opt, B.g_corr]}
+            - A.e_opt
+    confirmation: {status: unconfirmed}
+  - id: R1
+    quantity: dG_r
+    value: "10.00"
+    unit: kcal_mol
+    class: reported
+    level: synthetic
+    solvent: null
+    temperature_k: 298.15
+    standard_state: 1 atm
+    conformers: null
+    source: {citation_key: grimme2012, locator: p. 3, quote: "of 10.00 kcal mol−1 at 1 atm"}
+    transcription: {method: text, sha256_a: "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", sha256_b: "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"}
+    confirmation: {status: unconfirmed}
+  - id: S2
+    quantity: dG_r
+    value: "8.11"
+    unit: kcal_mol
+    class: derived
+    level: synthetic
+    solvent: null
+    temperature_k: 298.15
+    standard_state: 1 M
+    conformers: null
+    source: {citation_key: grimme2012, locator: p. 3, quote: null}
+    derivation:
+      formula: standard_state_shift
+      constants_source: eta_rxncat.thermo.constants.R_GAS, eta_rxncat.thermo.constants.ATM_PA
+      delta_n: -1
+      inputs: [R1]
+    confirmation: {status: unconfirmed}
+  - id: R2
+    quantity: dG_r
+    value: "10.00"
+    unit: kcal_mol
+    class: reported
+    level: synthetic
+    solvent: null
+    temperature_k: 298.15
+    standard_state: 1 M
+    conformers: null
+    source: {citation_key: grimme2012, locator: p. 3, quote: "of 10.00 kcal mol−1 at 1 M"}
+    transcription: {method: text, sha256_a: "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", sha256_b: "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}
+    confirmation: {status: unconfirmed}
+  - id: S3
+    quantity: dG_r
+    value: "11.89"
+    unit: kcal_mol
+    class: derived
+    level: synthetic
+    solvent: null
+    temperature_k: 298.15
+    standard_state: 1 atm
+    conformers: null
+    source: {citation_key: grimme2012, locator: p. 3, quote: null}
+    derivation:
+      formula: standard_state_shift
+      constants_source: eta_rxncat.thermo.constants.R_GAS, eta_rxncat.thermo.constants.ATM_PA
+      delta_n: -1
+      inputs: [R2]
+    confirmation: {status: unconfirmed}
+  - id: R3
+    quantity: dG_r
+    value: "41.84"
+    unit: kj_mol
+    class: reported
+    level: synthetic
+    solvent: null
+    temperature_k: null
+    standard_state: n/a
+    conformers: null
+    source: {citation_key: grimme2012, locator: p. 4, quote: "41.84 kJ mol−1"}
+    transcription: {method: text, sha256_a: "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", sha256_b: "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"}
+    confirmation: {status: unconfirmed}
+  - id: S4
+    quantity: dG_r
+    value: "10.00"
+    unit: kcal_mol
+    class: derived
+    level: synthetic
+    solvent: null
+    temperature_k: null
+    standard_state: n/a
+    conformers: null
+    source: {citation_key: grimme2012, locator: p. 4, quote: null}
+    derivation:
+      formula: kj_mol_to_kcal_mol
+      constants_source: eta_rxncat.thermo.constants.CAL_J
+      inputs: [R3]
+    confirmation: {status: unconfirmed}
+  - id: E1
+    quantity: er
+    value: "97:3"
+    unit: ratio
+    class: experimental
+    level: experiment
+    solvent: MTBE
+    temperature_k: 298.15
+    standard_state: n/a
+    conformers: null
+    source: {citation_key: grimme2012, locator: Table 1, quote: "3 2j 4j MTBE 75% 97 : 3"}
+    transcription: {method: text, sha256_a: "0000000000000000000000000000000000000000000000000000000000000000", sha256_b: "0000000000000000000000000000000000000000000000000000000000000000"}
+    confirmation: {status: unconfirmed}
+  - id: S5
+    quantity: ddG_dagger
+    value: "2.06"
+    unit: kcal_mol
+    class: derived
+    level: experiment
+    solvent: MTBE
+    temperature_k: 298.15
+    standard_state: n/a
+    conformers: null
+    source: {citation_key: grimme2012, locator: Table 1, quote: null}
+    derivation:
+      formula: er_to_ddg
+      constants_source: eta_rxncat.thermo.constants.R_GAS
+      inputs: [E1]
+    confirmation: {status: unconfirmed}
+  - id: F1
+    quantity: dG_r
+    value: "-11.0"
+    unit: kcal_mol
+    class: reported
+    level: synthetic
+    solvent: dibutylether
+    temperature_k: 298.15
+    standard_state: 1 M
+    conformers: null
+    source: {citation_key: grimme2012, locator: SI Fig. S1, quote: "-11.0"}
+    transcription: {method: figure, sha256_a: "1212121212121212121212121212121212121212121212121212121212121212", sha256_b: "1212121212121212121212121212121212121212121212121212121212121212"}
+    confirmation: {status: unconfirmed}
+comparisons:
+  - id: K1
+    literature_id: V1
+    plan: uma
+    selector:
+      kind: node_difference
+      level_id: uma
+      from_node_ids: [cyclobutene, cyclopentadiene]
+      to_node_ids: [TS1b_n]
+    gate:
+      kind: window
+      window_kcal_mol: [25.0, 31.0]
+      margin_kcal_mol: 1.0
+      basis: {path: basis.json, sha256: c4bddeb4355ff5efaf09bf43937efa48495653cb4caa7b3f0cc9732dcf849d2a}
+  - id: K2
+    literature_id: L1
+    plan: uma
+    selector: {kind: selectivity, column: signed_ddG_dagger_kcal_mol, key: minor_vs_major}
+    gate:
+      kind: sign
+      basis: {path: basis.json, sha256: c4bddeb4355ff5efaf09bf43937efa48495653cb4caa7b3f0cc9732dcf849d2a}
+  - id: K3
+    literature_id: L2
+    plan: uma
+    selector:
+      kind: node_difference
+      level_id: gfn2_x
+      from_node_ids: [TS1b_n]
+      to_node_ids: [TS1b_x]
+  - id: K4
+    literature_id: F1
+    plan: uma
+    selector: {kind: cycle, cycle_id: c1, column: delta_g_rxn_kcal_mol}
+  - id: K5
+    literature_id: R3
+    plan: gfn2
+    selector:
+      kind: node_difference
+      level_id: gfn2
+      from_node_ids: [cyclobutene]
+      to_node_ids: [cyclopentadiene]
+plans:
+  - {id: uma, engine: uma, path: plans/uma.plan.json, role: tutorial}
+  - {id: gfn2, engine: gfn2, path: plans/gfn2.plan.json, role: harness}
+tutorial: ../../tutorial.md

@@ -85,6 +85,18 @@ def _build_parser() -> argparse.ArgumentParser:
         help="the plan of a run (repeat once per plan); paired by the plan's recomputed digest",
     )
     summary.add_argument("--out", type=Path, required=True, help="output directory (created)")
+    case = commands.add_parser("case", help="check a case study, or compare runs with it")
+    actions = case.add_subparsers(dest="case_command", required=True, metavar="action")
+    check = actions.add_parser("check", help="check a case manifest offline")
+    check.add_argument("case", type=Path, metavar="CASE", help="case.yaml")
+    compare = actions.add_parser(
+        "compare", help="compare summary.json files with the case's literature values"
+    )
+    compare.add_argument("case", type=Path, metavar="CASE", help="case.yaml")
+    compare.add_argument(
+        "summaries", type=Path, nargs="+", metavar="SUMMARY_JSON", help="summary.json"
+    )
+    compare.add_argument("--out", type=Path, required=True, help="output directory (created)")
     return parser
 
 
@@ -219,6 +231,50 @@ def _summary(run_paths: list[Path], plan_paths: list[Path], out: Path) -> int:
     return 0
 
 
+def _case_check(case: Path) -> int:
+    """Print ``OK <case>`` (0), or one closed code per line with its subjects on stderr (1)."""
+    from eta_rxncat.casestudy import CaseError, check_case
+
+    try:
+        findings = check_case(case)
+    except CaseError as exc:
+        print(f"{exc.code}: {exc}", file=sys.stderr)
+        print(exc.code)
+        return 1
+    if not findings:
+        print(f"OK {case}")
+        return 0
+    for finding in findings:
+        print(f"{finding.code}: {finding.subject}", file=sys.stderr)
+    for code in sorted({finding.code for finding in findings}):
+        print(code)
+    return 1
+
+
+def _case_compare(case: Path, summaries: list[Path], out: Path) -> int:
+    """Write the comparison; 0 when no gated row fails, 1 on a fail or an error."""
+    from eta_rxncat.casestudy import CaseError, CompareError, compare_case, write_comparison
+
+    try:
+        report = compare_case(case, summaries)
+        write_comparison(report, out)
+    except CaseError as exc:
+        print(f"{exc.code}: {exc}", file=sys.stderr)
+        print(exc.code)
+        return 1
+    except CompareError as exc:
+        return _fail(exc.code)
+    except (OSError, ValueError) as exc:
+        return _fail(type(exc).__name__)
+    if report.failed:
+        for row in report.rows:
+            if row.verdict == "fail":
+                print(f"fail: {row.id}", file=sys.stderr)
+        return 1
+    print(f"OK {out}")
+    return 0
+
+
 def _fail(code: str) -> int:
     print(f"error: {code}", file=sys.stderr)
     return 1
@@ -246,4 +302,8 @@ def main(
         return _run(args.plan, args.store, args.out, _engine_factory)
     if args.command == "summary":
         return _summary(args.runs, args.plan, args.out)
+    if args.command == "case":
+        if args.case_command == "check":
+            return _case_check(args.case)
+        return _case_compare(args.case, args.summaries, args.out)
     return _validate(args.path)
