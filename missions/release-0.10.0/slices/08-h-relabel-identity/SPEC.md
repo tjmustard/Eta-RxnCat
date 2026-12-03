@@ -2,7 +2,7 @@
 id: OPR.0.10.0.8
 slice: 08-h-relabel-identity
 mission: release-0.10.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
@@ -10,7 +10,7 @@ intent: "Accept TS samples and topology-audit structures whose only difference f
 depends_on: [OPR.0.10.0.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: ["src/eta_rxncat/orchestrator/**", "src/eta_rxncat/core/**", "src/eta_rxncat/review/**", "src/eta_rxncat/conformers/**", "tests/unit/**", "tests/integration/**", "tests/data/ts_h_relabel/**", spec/compiled/architecture.yml]
