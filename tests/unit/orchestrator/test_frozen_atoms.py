@@ -187,7 +187,7 @@ def test_a_metal_species_record_states_heavy_atom_rmsd(symbol: str, flag: bool |
     """T10: only a metal species' conformer record says ``rmsd_heavy_atom_only``."""
     member = SimpleNamespace(
         state=SimpleNamespace(symbols=[symbol, "H"]),
-        thermo=SimpleNamespace(gibbs_free_energy_hartree=-1.0),
+        thermo=SimpleNamespace(gibbs_free_energy_hartree=-1.0, sigma_provisional_reason=None),
         source_ids=[0],
         degeneracy=1,
     )

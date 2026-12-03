@@ -39,6 +39,7 @@ from eta_rxncat.core.models import CoreModel
 from eta_rxncat.core.run_plan_models import SpeciesConformerRecord
 from eta_rxncat.orchestrator.report import _check_floats
 from eta_rxncat.orchestrator.scheduler import canonical_json
+from eta_rxncat.thermo.rrho import SIGMA_CAP_REASON
 
 SUMMARY_SCHEMA = 1
 """The ``schema_version`` of ``summary.json``."""
@@ -116,6 +117,12 @@ CSV_COLUMNS: dict[str, tuple[str, ...]] = {
     ),
 }
 """Each table's columns, in file order (mission §Contracts)."""
+
+SIGMA_COLUMN = "sigma_provisional_reason"
+"""Appended to a table's columns only when one of its rows rests on a provisional sigma
+(v0.10.0, R12), so a table without one keeps its bytes."""
+
+_FREE_ENERGY_TABLES = ("nodes", "cycles", "selectivity", "candidates")
 
 SUMMARY_FILE = "summary.json"
 TABLES = tuple(CSV_COLUMNS)
@@ -295,6 +302,7 @@ def _node_rows(plan_sha256: str, record: Mapping[str, Any]) -> list[Row]:
             "status": node["status"],
             "template_id_used": node["template_id_used"],
             "reason_code": node["reason_code"],
+            **_sigma(node.get(SIGMA_COLUMN)),
         }
         energies = node["g_hartree_by_level"]
         if not energies:
@@ -304,12 +312,25 @@ def _node_rows(plan_sha256: str, record: Mapping[str, Any]) -> list[Row]:
     return rows
 
 
+def _sigma(reason: str | None) -> Row:
+    """The provisional-sigma cell of a free-energy row; nothing for a firm one."""
+    return {} if reason is None else {SIGMA_COLUMN: reason}
+
+
 def _cycle_rows(plan_sha256: str, record: Mapping[str, Any]) -> list[Row]:
     columns = CSV_COLUMNS["cycles"][1:]
-    return [
-        {"plan_sha256": plan_sha256, **{c: record["cycles"][cid][c] for c in columns}}
-        for cid in sorted(record["cycles"])
-    ]
+    rows: list[Row] = []
+    for cycle_id in sorted(record["cycles"]):
+        cycle = record["cycles"][cycle_id]
+        noted = any(n.startswith("sigma_provisional:") for n in cycle["notes_codes"])
+        rows.append(
+            {
+                "plan_sha256": plan_sha256,
+                **{c: cycle[c] for c in columns},
+                **_sigma(SIGMA_CAP_REASON if noted else None),
+            }
+        )
+    return rows
 
 
 def _selectivity_row(plan_sha256: str, record: Mapping[str, Any]) -> Row | None:
@@ -317,7 +338,11 @@ def _selectivity_row(plan_sha256: str, record: Mapping[str, Any]) -> Row | None:
     if sel is None:
         return None
     columns = CSV_COLUMNS["selectivity"][1:]
-    return {"plan_sha256": plan_sha256, **{c: sel[c] for c in columns}}
+    return {
+        "plan_sha256": plan_sha256,
+        **{c: sel[c] for c in columns},
+        **_sigma(sel.get(SIGMA_COLUMN)),
+    }
 
 
 def _topology_rows(plan_sha256: str, record: Mapping[str, Any]) -> list[Row]:
@@ -405,6 +430,7 @@ def summarize(pairs: Sequence[RunPair]) -> SummaryReport:
             "candidate_id": candidate.candidate_id,
             "ranking_value_kcal_mol": value,
             "status": candidate.status,
+            **_sigma(None if sel is None else sel.get(SIGMA_COLUMN)),
         }
         key = (
             value is None,
@@ -434,12 +460,18 @@ def summarize(pairs: Sequence[RunPair]) -> SummaryReport:
                 samplers=_sampler_rows(pair.run),
             )
         )
+    columns = {table: list(names) for table, names in CSV_COLUMNS.items()}
+    for table in _FREE_ENERGY_TABLES:
+        parts = [getattr(run, table) for run in runs]
+        rows = [r for p in parts if p is not None for r in ([p] if isinstance(p, dict) else p)]
+        if any(SIGMA_COLUMN in row for row in rows):
+            columns[table].append(SIGMA_COLUMN)
     return SummaryReport(
         schema_version=SUMMARY_SCHEMA,
         eta_version=eta_rxncat.__version__,
         ranking_key=RANKING_KEY,
         ranking_direction=RANKING_DIRECTION,
-        csv_columns={table: list(columns) for table, columns in CSV_COLUMNS.items()},
+        csv_columns=columns,
         references=[Reference(**ref) for ref in REFERENCES],
         runs=runs,
     )
@@ -488,12 +520,12 @@ def _cell(value: Any) -> str:
 
 def csv_text(report: SummaryReport, table: str) -> str:
     """One table as CSV text: a header, then a row per record, LF line ends, fixed columns."""
-    columns = CSV_COLUMNS[table]
+    columns = report.csv_columns[table]
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow(columns)
     for row in table_rows(report, table):
-        writer.writerow([_cell(row[column]) for column in columns])
+        writer.writerow([_cell(row.get(c) if c == SIGMA_COLUMN else row[c]) for c in columns])
     return buffer.getvalue()
 
 

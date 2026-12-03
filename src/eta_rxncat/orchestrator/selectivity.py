@@ -170,6 +170,9 @@ def score_selectivity(
             )
             for n in names
         },
+        sigma_provisional_reason=next(
+            (r for n in names if (r := pathways[n].sigma_provisional_reason) is not None), None
+        ),
     )
 
 
@@ -244,6 +247,7 @@ def evaluate_pathway_pruning(
         "ddG_dagger_kcal_mol": gap,
         "signed_ddG_dagger_kcal_mol": {f"{second}_vs_{first}": signed},
         "threshold_kcal_mol": rule.threshold_kcal_mol,
+        "sigma_provisional_reason": result.sigma_provisional_reason,
     }
     if gap > rule.threshold_kcal_mol:
         pruned = sorted(n.id for n in nodes if n.priority >= 2 and n.pathway == minor)

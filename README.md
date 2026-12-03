@@ -691,9 +691,9 @@ what it is used for. A detail not yet confirmed from the repository or the paper
 - MACE-MP-0 foundation model. Batatia, I. et al. A foundation model for atomistic materials chemistry. arXiv:[2401.00096](https://arxiv.org/abs/2401.00096) (2023; preprint, no journal reference).
   Used for: the pinned medium model of the `mace` engine.
 - UMA models. Wood, B. et al. UMA: A Family of Universal Models for Atoms. *Adv. Neural Inf. Process. Syst.* **2025**, *38*, 143528–143564. DOI: [`10.52202/085713-4310`](https://doi.org/10.52202/085713-4310). Used for: the `uma-s-1p2p1` model of the `uma_direct` engine.
-- OMol25 dataset. Levine, D. S. et al. The Open Molecules 2025 (OMol25) Dataset, Evaluations, and Models. arXiv:[2505.08762](https://arxiv.org/abs/2505.08762) (2025; preprint, no journal reference). Used for: the
+- OMol25 dataset. Levine, D. S. et al. The Open Molecules 2025 (OMol25) Dataset, Evaluations, and Models. arXiv:[2505.08762](https://arxiv.org/abs/2505.08762) (2025; preprint, no journal reference). DOI: [`10.48550/arXiv.2505.08762`](https://doi.org/10.48550/arXiv.2505.08762). Used for: the
   `omol` task of the UMA engine and the training data of the eSEN OMol25 model.
-- eSEN. Fu, X. et al. Learning Smooth and Expressive Interatomic Potentials for Physical Property Prediction. arXiv:[2502.12147](https://arxiv.org/abs/2502.12147) (2025; preprint, no journal reference). Used for: the
+- eSEN. Fu, X. et al. Learning Smooth and Expressive Interatomic Potentials for Physical Property Prediction. arXiv:[2502.12147](https://arxiv.org/abs/2502.12147) (2025; preprint, no journal reference). DOI: [`10.48550/arXiv.2502.12147`](https://doi.org/10.48550/arXiv.2502.12147). Used for: the
   `esen_omol25` engine's model architecture.
 - PySCF. Sun, Q. et al. Recent developments in the PySCF program package. *J. Chem. Phys.* **2020**, *153*, 024109. DOI: [`10.1063/5.0006074`](https://doi.org/10.1063/5.0006074). Used for: the CPU DFT and
   Hartree–Fock backend of the `pyscf_gpu_cpu` engine.

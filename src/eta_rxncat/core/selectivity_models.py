@@ -25,6 +25,7 @@ from eta_rxncat.core.models import (
     NonNegativeInt,
     PositiveFiniteFloat,
     PositiveInt,
+    omit_unset_provisional,
 )
 from eta_rxncat.core.results import NonNegativeFiniteFloat
 from eta_rxncat.core.ts_models import UnitInterval
@@ -302,6 +303,7 @@ class TSEnsembleMember(CoreModel):
     pre_relax_wall_time_s: NonNegativeFiniteFloat | None = None
     identity_rule: IdentityRule = "exact"
     h_relabel: list[tuple[NonNegativeInt, NonNegativeInt]] = Field(default_factory=list)
+    sigma_provisional_reason: str | None = None
 
     @model_validator(mode="after")
     def _check_member_identity(self) -> Self:
@@ -310,7 +312,8 @@ class TSEnsembleMember(CoreModel):
 
     @model_serializer(mode="wrap")
     def _omit_exact_identity(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        return _omit_exact(handler(self), "identity_rule", "h_relabel")
+        data = omit_unset_provisional(handler(self))
+        return _omit_exact(data, "identity_rule", "h_relabel")
 
     @field_validator("source")
     @classmethod
@@ -430,9 +433,11 @@ class TSEnsemble(CoreModel):
         seed_identity_rule: ``h_relabel`` when the seed check accepted the seed TS only with
             hydrogens relabelled against its start (v0.10.0, slice 08).
         seed_h_relabel: The seed's moved ``(label, found index)`` pairs, ascending.
+        sigma_provisional_reason: Set exactly when a summed member's sigma is a provisional 1
+            (v0.10.0, R12), so ``G_pathway_hartree`` carries it.
 
-    The seven v0.10.0 sampling fields are omitted from a dump while ``None``, and the two seed
-    identity fields while the rule is ``exact``.
+    The seven v0.10.0 sampling fields and ``sigma_provisional_reason`` are omitted from a dump
+    while ``None``, and the two seed identity fields while the rule is ``exact``.
     """
 
     pathway: str = Field(pattern=_PATHWAY)
@@ -456,6 +461,7 @@ class TSEnsemble(CoreModel):
     rmsd_heavy_atom_only: bool | None = None
     seed_identity_rule: IdentityRule = "exact"
     seed_h_relabel: list[tuple[NonNegativeInt, NonNegativeInt]] = Field(default_factory=list)
+    sigma_provisional_reason: str | None = None
 
     @property
     def sampler(self) -> SamplerUsedName:
@@ -474,6 +480,7 @@ class TSEnsemble(CoreModel):
             "generated_before_truncation",
             "truncated_by_ff_energy",
             "rmsd_heavy_atom_only",
+            "sigma_provisional_reason",
         ):
             if getattr(self, name) is None:
                 data.pop(name, None)
@@ -482,6 +489,10 @@ class TSEnsemble(CoreModel):
     @model_validator(mode="after")
     def _check_ensemble(self) -> Self:
         _check_identity(self.seed_identity_rule, self.seed_h_relabel)
+        if (self.sigma_provisional_reason is not None) != any(
+            m.sigma_provisional_reason is not None for m in self.members
+        ):
+            raise ValueError("sigma_provisional_reason disagrees with the members'")
         if self.G_pathway_hartree is not None and self.failed_reason is not None:
             raise ValueError("G_pathway_hartree and failed_reason are mutually exclusive")
         if not self.members and self.G_pathway_hartree is not None:
@@ -509,8 +520,11 @@ class PruningDecision(CoreModel):
         threshold_kcal_mol: The rule's threshold.
         pruned_node_ids: Ids of the pruned nodes, sorted and unique.
         reason: Why the decision came out this way.
+        sigma_provisional_reason: Set when the gap rests on a provisional sigma (v0.10.0, R12);
+            omitted from a dump while ``None``.
     """
 
+    sigma_provisional_reason: str | None = None
     rule_id: str
     pathways: tuple[str, str]
     ddG_dagger_kcal_mol: NonNegativeFiniteFloat | None
@@ -518,6 +532,10 @@ class PruningDecision(CoreModel):
     threshold_kcal_mol: PositiveFiniteFloat
     pruned_node_ids: list[str] = Field(default_factory=list)
     reason: str = Field(min_length=1)
+
+    @model_serializer(mode="wrap")
+    def _omit_firm_sigma(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return omit_unset_provisional(handler(self))
 
     @field_validator("pruned_node_ids")
     @classmethod
@@ -562,6 +580,8 @@ class SelectivityResult(CoreModel):
         temperature_k: Temperature (K).
         per_pathway: Each pathway's free energy, counts and fraction.
         pruning: The pruning decision, if a rule was evaluated.
+        sigma_provisional_reason: Set when a compared pathway rests on a provisional sigma
+            (v0.10.0, R12); omitted from a dump while ``None``.
     """
 
     ddG_dagger_kcal_mol: NonNegativeFiniteFloat
@@ -573,6 +593,11 @@ class SelectivityResult(CoreModel):
     temperature_k: PositiveFiniteFloat
     per_pathway: dict[str, PathwaySelectivity] = Field(min_length=2)
     pruning: PruningDecision | None = None
+    sigma_provisional_reason: str | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_firm_sigma(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return omit_unset_provisional(handler(self))
 
     @model_validator(mode="after")
     def _check_result(self) -> Self:

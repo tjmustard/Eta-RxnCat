@@ -618,6 +618,7 @@ class _Export:
                     rmsd_to_seed_angstrom=member.rmsd_to_seed_angstrom,
                     frequency_id=found[0],
                     trajectory_ids=found[1],
+                    sigma_provisional_reason=member.sigma_provisional_reason,
                 )
             )
         # A grafted template is ``<reference id>__<candidate id>``; records name the reference.
@@ -675,6 +676,9 @@ class _Export:
             sample_dispositions=sample_dispositions,
             endpoint_dispositions=list(endpoint_dispositions.values()),
             sampler_used=None if run.ensemble is None else run.ensemble.sampler_used,
+            sigma_provisional_reason=(
+                None if run.ensemble is None else run.ensemble.sigma_provisional_reason
+            ),
             sampler_fallback_reason=(
                 None if run.ensemble is None else run.ensemble.sampler_fallback_reason
             ),
@@ -1113,6 +1117,7 @@ def _network(plan: RunPlan, run: SchedulerRun) -> Network:
                 status=run.nodes[n.id].status,
                 template_id_used=run.nodes[n.id].template_id_used,
                 g_hartree_by_level=run.nodes[n.id].g_hartree_by_level,
+                sigma_provisional_reason=run.nodes[n.id].sigma_provisional_reason,
             )
             for n in sorted(plan.graph.nodes, key=lambda n: n.id)
         ],
@@ -1130,6 +1135,7 @@ def _network(plan: RunPlan, run: SchedulerRun) -> Network:
                 threshold_kcal_mol=d.threshold_kcal_mol,
                 pruned_node_ids=d.pruned_node_ids,
                 reason_code=_pruning_code(d),
+                sigma_provisional_reason=d.sigma_provisional_reason,
             )
             for d in run.pruning
         ],
@@ -1308,6 +1314,7 @@ def _conformers(
                 members=members,
                 sampler_used=c.sampler,
                 sampler_fallback_reason=c.sampler_fallback_reason,
+                sigma_provisional_reason=c.sigma_provisional_reason,
             ),
         )
     if not run.species_conformers:

@@ -451,6 +451,7 @@ def test_phase_c_passes_every_keyword(
         "composition_by_node",
         "energy_level_id",
         "g",
+        "sigma_provisional_nodes",
         "sink_node_ids",
         "temperature_k",
         "thermo_config",

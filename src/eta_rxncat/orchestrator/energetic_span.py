@@ -34,7 +34,7 @@ Result keys. States are keyed by node id; a node that appears again in the same 
 import math
 import re
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final
 
@@ -140,6 +140,7 @@ def analyze_cycle(
     temperature_k: float,
     thermo_config: ThermoConfig,
     sink_node_ids: Sequence[str] = (),
+    sigma_provisional_nodes: Collection[str] = (),
 ) -> EnergeticSpanResult:
     """Analyse one catalytic cycle with the energetic span model.
 
@@ -159,6 +160,8 @@ def analyze_cycle(
             sink is compared directly when its composition equals the first state's, and with the
             first state's free species added when it equals the first node's alone; otherwise
             ``off_cycle_sink_not_comparable:<node>`` is noted.
+        sigma_provisional_nodes: Nodes whose ``G`` rests on a provisional sigma (v0.10.0, R12);
+            each one the cycle uses adds ``sigma_provisional:<node>`` to ``notes_codes``.
 
     Returns:
         The result. ``refused_reason`` is ``missing_state:<node>`` (no ``G``),
@@ -209,6 +212,11 @@ def analyze_cycle(
     needed = [node for terms in state_terms for node, _ in terms]
     needed += [node for node, _ in (*reactants, *products)]
     needed += list(sink_node_ids)
+    notes.extend(
+        _code("sigma_provisional", node)
+        for node in dict.fromkeys(needed)
+        if node in sigma_provisional_nodes
+    )
     for node in needed:
         if node not in g_hartree_by_node:
             return result(_code("missing_state", node))

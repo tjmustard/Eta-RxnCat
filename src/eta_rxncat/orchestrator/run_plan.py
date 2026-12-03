@@ -1,11 +1,11 @@
 """Bind and load a ``RunPlan`` before any engine call (v0.8.0, mission R1, R11, R26, R38, R51, R52).
 
 ``load_run_plan`` reads a plan file, embeds the graph and seed geometries it names, and refuses
-five defects from the raw mapping. ``bind_plan`` checks a validated plan's chemistry, refuses ten
-more and returns the ``BoundPlan`` the scheduler runs. ``plan_from_candidate`` builds a plan from
+five defects from the raw mapping. ``bind_plan`` checks a validated plan's chemistry, refuses the
+rest and returns the ``BoundPlan`` the scheduler runs. ``plan_from_candidate`` builds a plan from
 a v0.7.0 enumerated candidate. Binding is pure: no engine is constructed and no store is opened.
 
-The refusals are a closed set of fifteen codes (``PlanBindingError.code``). Every other plan defect
+The refusals are a closed set of codes (``PlanBindingError.code``). Every other plan defect
 is a pydantic ``ValidationError`` from the contracts, or a plain ``ValueError`` where the contracts
 admit a binding this module would otherwise drop.
 """
@@ -26,6 +26,8 @@ from eta_rxncat.conformers import (
     ConformerOptions,
     OpenconfError,
     frozen_atoms,
+    graph_key,
+    match_graph,
     ts_openconf_settings,
 )
 from eta_rxncat.conformers.generate import _check_seed, _parse
@@ -63,7 +65,7 @@ _NOT_CODE: Final = re.compile(r"[^A-Za-z0-9_.:+=,@-]")
 
 
 class PlanBindingError(ValueError):
-    """A plan refused by one of the fifteen closed binder codes.
+    """A plan refused by one of the closed binder codes.
 
     Attributes:
         code: ``<name>:<id>[:...]``, matching RunData ``Code`` (``/`` and spaces become ``_``).
@@ -201,8 +203,9 @@ def bind_plan(plan: RunPlan) -> BoundPlan:
     """Check a validated plan and resolve every binding, before any engine call.
 
     The checks run in this order and the first failure wins: duplicate level ids, cycle ids and
-    bindings; species atom order; neutral closed-shell templates; cycle compositions; reactant
-    priority; then, per TS template, its ``selectivity_atoms`` and frozen atoms.
+    bindings; species identity and atom order; neutral closed-shell templates; cycle
+    compositions; reactant priority; then, per TS template, its ``selectivity_atoms`` and frozen
+    atoms.
 
     Args:
         plan: The plan.
@@ -213,6 +216,10 @@ def bind_plan(plan: RunPlan) -> BoundPlan:
     Raises:
         PlanBindingError: ``duplicate_level:<id>``, ``duplicate_cycle:<id>``,
             ``duplicate_binding:<node>``, ``binding_atom_order_mismatch:<node>:<template>:<i>``,
+            ``metal_requires_perceived_graph:<node>:<template>:<i>``,
+            ``etkdg_needs_smiles:<node>:<template>:<i>``,
+            ``perceived_graph_needs_seed:<node>:<template>:<i>``,
+            ``seed_graph_mismatch:<node>:<template>:<i>``,
             ``charged_run_not_supported_v080:<node>``, ``composition_mismatch:<cycle>:<state>``
             (``<state>`` is ``overall`` for the overall reaction),
             ``reactant_priority_after_ts:<ts>:<species>``,
@@ -226,7 +233,7 @@ def bind_plan(plan: RunPlan) -> BoundPlan:
     _check_duplicates(plan)
     nodes = {node.id: node for node in plan.graph.nodes}
     for binding in plan.species:
-        _check_atom_order(nodes[binding.node_id], binding)
+        _check_identity(nodes[binding.node_id], binding)
     _check_neutral_closed_shell(plan.graph)
     for cycle in plan.cycles:
         _check_composition(nodes, cycle)
@@ -320,6 +327,66 @@ def _check_atom_order(node: ReactionNode, binding: SpeciesBinding) -> None:
     )
 
 
+def _check_identity(node: ReactionNode, binding: SpeciesBinding) -> None:
+    """Check one binding's species identity (v0.10.0, R11).
+
+    A ``smiles`` species must hold no metal and must be in ``AddHs(smiles)`` order; a
+    ``perceived_graph`` species must pass ``_graph_species``.
+    """
+    if binding.identity == "perceived_graph":
+        _graph_species(node, binding)
+        return
+    state = _template(node, binding.template_id).components[binding.component_index].state
+    if contains_metal(state.symbols):
+        _refuse_binding("metal_requires_perceived_graph", node, binding)
+    _check_atom_order(node, binding)
+
+
+def _refuse_binding(code: str, node: ReactionNode, binding: SpeciesBinding) -> None:
+    raise PlanBindingError(code, node.id, binding.template_id, str(binding.component_index))
+
+
+def _graph_species(
+    node: ReactionNode, binding: SpeciesBinding
+) -> tuple[str, tuple[tuple[int, int], ...], tuple[MolecularState, ...]]:
+    """Return the key, the bonds and the seeds of a ``perceived_graph`` species (GW-1).
+
+    The graph is perceived from the first seed, which keeps its atom order; every other seed is
+    reordered onto it. The bound component must be the same graph.
+
+    Raises:
+        PlanBindingError: ``etkdg_needs_smiles``, ``perceived_graph_needs_seed`` or
+            ``seed_graph_mismatch`` (another graph, charge or multiplicity).
+    """
+    state = _template(node, binding.template_id).components[binding.component_index].state
+    if ConformerOptions.model_validate(binding.conformer_options).sampler == "etkdg":
+        _refuse_binding("etkdg_needs_smiles", node, binding)
+    if not binding.seed_geometries:
+        _refuse_binding("perceived_graph_needs_seed", node, binding)
+    first = binding.seed_geometries[0]
+    bonds = tuple(perceive_bonds(first))
+
+    def ordered(other: MolecularState) -> MolecularState:
+        order = match_graph(first.symbols, bonds, other.symbols, perceive_bonds(other))
+        if order is None or (other.charge, other.spin_multiplicity) != (
+            state.charge,
+            state.spin_multiplicity,
+        ):
+            _refuse_binding("seed_graph_mismatch", node, binding)
+        assert order is not None
+        return MolecularState(
+            symbols=first.symbols,
+            coordinates=[list(other.coordinates[i]) for i in order],
+            charge=other.charge,
+            spin_multiplicity=other.spin_multiplicity,
+            metadata=dict(other.metadata),
+        )
+
+    ordered(state)  # the component is the same species
+    seeds = tuple(ordered(seed) for seed in binding.seed_geometries)
+    return graph_key(first.symbols, bonds), bonds, seeds
+
+
 def _check_neutral_closed_shell(graph: ReactionGraph) -> None:
     for node in graph.nodes:
         for template in node.templates:
@@ -375,13 +442,17 @@ def _bind_species(
         species_id = component.label or (
             node.id if len(template.components) == 1 else f"{node.id}.{binding.component_index}"
         )
+        smiles, bonds, seeds = binding.smiles, None, tuple(binding.seed_geometries)
+        if binding.identity == "perceived_graph":
+            smiles, bonds, seeds = _graph_species(node, binding)
         spec = SpeciesSpec(
             species_id=species_id,
-            smiles=binding.smiles,
+            smiles=smiles,
             charge=component.state.charge,
             spin_multiplicity=component.state.spin_multiplicity,
             conformer_options=ConformerOptions.model_validate(binding.conformer_options),
-            seed_geometries=tuple(binding.seed_geometries),
+            seed_geometries=seeds,
+            bonds=bonds,
         )
         item = BoundSpecies(node.id, template.id, binding.component_index, component.count, spec)
         bound.setdefault(node.id, []).append((template.rank, item))

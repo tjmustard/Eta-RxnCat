@@ -392,6 +392,8 @@ class _Node:
     """Gives the last opt level's geometry; read only when a refinement needs it."""
     refined: dict[int, refine.LevelGeometry] = field(default_factory=dict)
     """Per refinement level index that changed the geometry, what it left."""
+    sigma_provisional: str | None = None
+    """Why a free energy of the node rests on a provisional sigma (v0.10.0, R12)."""
 
     def previous(self, index: int, kind: str) -> refine.LevelGeometry:
         """What refinement ``index`` starts from, for every ``kind`` (R64).
@@ -413,6 +415,7 @@ class _Node:
             fallback=self.fallback,
             g_hartree_by_level=dict(sorted(self.g.items())),
             reason_code=None if self.reason is None else _code(self.reason),
+            sigma_provisional_reason=self.sigma_provisional,
         )
 
 
@@ -503,6 +506,14 @@ def _conformer_record(
         torsion_supplement=result.torsion_supplement,
         torsion_supplement_sha256=result.torsion_supplement_sha256,
         rmsd_heavy_atom_only=True if contains_metal(ensemble.records[0].state.symbols) else None,
+        sigma_provisional_reason=next(
+            (
+                r.thermo.sigma_provisional_reason
+                for r in ensemble.records
+                if r.thermo.sigma_provisional_reason
+            ),
+            None,
+        ),
     )
 
 
@@ -758,6 +769,11 @@ class _Scheduler:
 
     # review units (R61) ---------------------------------------------------------------------
 
+    def mark_sigma(self, node_id: str, reason: str | None) -> None:
+        """Remember that a free energy of the node rests on a provisional sigma (R12)."""
+        if reason is not None:
+            self.nodes[node_id].sigma_provisional = reason
+
     def add_species_unit(
         self,
         work: _Work,
@@ -813,7 +829,9 @@ class _Scheduler:
             )
         )
         if isinstance(result, SpeciesResult):
-            self.species_conformers.append(_conformer_record(work, template_id, component, result))
+            conformers = _conformer_record(work, template_id, component, result)
+            self.species_conformers.append(conformers)
+            self.mark_sigma(work.node_id, conformers.sigma_provisional_reason)
         self.stalls.extend(
             StallRecord(
                 node_id=work.node_id,
@@ -879,6 +897,8 @@ class _Scheduler:
                     )
                     for stall in run.stalls
                 )
+            if ensemble is not None:
+                self.mark_sigma(work.node_id, ensemble.sigma_provisional_reason)
             self.ts_units.append(
                 TSUnitRecord(
                     node_id=work.node_id,
@@ -1434,6 +1454,8 @@ class _Scheduler:
             chosen_template_id=template.id if chosen else None,
             stop_reason=None if reason is None else f"stopped:{_code(reason)}",
         )
+        if outcome.ensemble is not None:
+            self.mark_sigma(work.node_id, outcome.ensemble.sigma_provisional_reason)
         self.ts_units.append(
             TSUnitRecord(
                 node_id=work.node_id,
@@ -1478,6 +1500,9 @@ class _Scheduler:
                 temperature_k=thermo.temperature_k,
                 thermo_config=thermo,
                 sink_node_ids=sinks,
+                sigma_provisional_nodes=[
+                    node_id for node_id, state in self.nodes.items() if state.sigma_provisional
+                ],
             )
             for cycle in self.bound.cycles
         }

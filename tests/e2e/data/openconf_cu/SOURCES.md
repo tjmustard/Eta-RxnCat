@@ -17,6 +17,12 @@ optimized with OMol25's eSEN conserving small".
 
 It is a test fixture. It is not part of the wheel.
 
+## Plans made from it
+
+`cu_ts.gfn2.plan.yaml` and `cu_ts.uma.plan.yaml` hold these coordinates unchanged;
+`cu_min.uma.plan.yaml` is written at run time by `tests/e2e/cu_minimum.py`. All three:
+derived from openconf's Rowan example; no paper.
+
 ## openconf's licence notice (MIT)
 
 ```
@@ -103,5 +109,7 @@ human-generated or using them against third-party rights. This file says the str
 output. The structure was published by openconf under MIT. So the file is committed.
 
 Model citation: Levine, D. S. et al. *The Open Molecules 2025 (OMol25) Dataset, Evaluations, and
-Models*, arXiv:[2505.08762](https://arxiv.org/abs/2505.08762) (preprint); eSEN: Fu, X. et al.,
-arXiv:[2502.12147](https://arxiv.org/abs/2502.12147) (preprint).
+Models*, arXiv:[2505.08762](https://arxiv.org/abs/2505.08762), DOI
+[10.48550/arXiv.2505.08762](https://doi.org/10.48550/arXiv.2505.08762) (preprint); eSEN: Fu, X.
+et al., arXiv:[2502.12147](https://arxiv.org/abs/2502.12147), DOI
+[10.48550/arXiv.2502.12147](https://doi.org/10.48550/arXiv.2502.12147) (preprint).

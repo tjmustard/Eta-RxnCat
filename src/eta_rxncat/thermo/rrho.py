@@ -5,14 +5,14 @@ The helper functions are the closed forms of the mission's Algorithms section, o
 """
 
 import math
-from collections.abc import Sequence
-from typing import Literal
+from collections.abc import Callable, Sequence
+from typing import Final, Literal
 
 import numpy as np
 from numpy.typing import ArrayLike
 
 from eta_rxncat.core import MolecularState, ThermoAnalysisOptions, ThermoConfig, ThermoResult
-from eta_rxncat.thermo._geometry import principal_axes
+from eta_rxncat.thermo._geometry import AutomorphismCapError, principal_axes
 from eta_rxncat.thermo.constants import (
     AMU_KG,
     ANGSTROM_M,
@@ -26,7 +26,10 @@ from eta_rxncat.thermo.constants import (
 )
 from eta_rxncat.thermo.masses import atomic_masses_amu, masses_source
 from eta_rxncat.thermo.modes import normal_modes
-from eta_rxncat.thermo.symmetry import rotational_symmetry_number
+from eta_rxncat.thermo.symmetry import (
+    rotational_symmetry_number,
+    rotational_symmetry_number_from_bonds,
+)
 
 
 def translational(mass_kg: float, temperature_k: float, pressure_pa: float) -> tuple[float, float]:
@@ -126,11 +129,16 @@ def thermochemistry(
     electronic_energy_hartree: float,
     *,
     smiles: str,
+    bonds: Sequence[tuple[int, int]] | None = None,
     energy_source: Literal["optimization", "single_point"],
     config: ThermoConfig | None = None,
     analysis: ThermoAnalysisOptions | None = None,
 ) -> ThermoResult:
     """Return the quasi-RRHO thermochemistry of ``state`` from its Cartesian Hessian.
+
+    With ``bonds`` (a species identified by its bond graph, v0.10.0 R11) sigma comes from that graph
+    and ``smiles`` is not read. A molecule past ``analysis.max_automorphisms`` has sigma = 1,
+    recorded as ``sigma_provisional_reason`` (R12); the thermochemistry goes on.
 
     Imaginary modes (below ``-analysis.imag_tol_cm1``) are excluded from ZPE, E_vib and S and
     listed; soft modes (``[-imag_tol, 0)``) enter with ``|nu|``. The result is returned either way:
@@ -141,6 +149,7 @@ def thermochemistry(
         hessian_hartree_per_bohr2: Cartesian Hessian (Eh/Bohr^2), 3N x 3N; not modified.
         electronic_energy_hartree: E (Eh).
         smiles: SMILES whose ``AddHs`` atom order equals the state's (for sigma).
+        bonds: Bond graph in the state's atom order; when given, sigma comes from it.
         energy_source: Where E comes from.
         config: Temperature, pressure, standard state and quasi-RRHO settings.
         analysis: Mode-classification and symmetry tolerances.
@@ -153,16 +162,35 @@ def thermochemistry(
     # The modes are analysed before sigma, as before the v0.5.0 refactor, so an input that fails
     # both checks still raises the normal-mode error first.
     normal_modes(state.symbols, state.coordinates, hessian_hartree_per_bohr2, analysis=analysis)
-    sigma = rotational_symmetry_number(state, smiles, analysis=analysis)
+    sigma, provisional = capped_sigma(
+        lambda: (
+            rotational_symmetry_number(state, smiles, analysis=analysis)
+            if bonds is None
+            else rotational_symmetry_number_from_bonds(state, bonds, analysis=analysis)
+        )
+    )
     return _thermochemistry(
         state,
         hessian_hartree_per_bohr2,
         electronic_energy_hartree,
         sigma,
+        sigma_provisional_reason=provisional,
         energy_source=energy_source,
         config=config,
         analysis=analysis,
     )
+
+
+SIGMA_CAP_REASON: Final = "automorphism_cap"
+"""Why a sigma is provisional: the automorphism cap was reached (v0.10.0, R12)."""
+
+
+def capped_sigma(compute: Callable[[], int]) -> tuple[int, str | None]:
+    """Return ``(sigma, None)``, or ``(1, "automorphism_cap")`` at the automorphism cap."""
+    try:
+        return compute(), None
+    except AutomorphismCapError:
+        return 1, SIGMA_CAP_REASON
 
 
 def _thermochemistry(
@@ -171,6 +199,7 @@ def _thermochemistry(
     electronic_energy_hartree: float,
     sigma: int,
     *,
+    sigma_provisional_reason: str | None = None,
     energy_source: Literal["optimization", "single_point"],
     config: ThermoConfig,
     analysis: ThermoAnalysisOptions,
@@ -228,6 +257,7 @@ def _thermochemistry(
         imaginary_frequencies_cm1=imaginary,
         soft_modes_cm1=soft,
         rotational_symmetry_number=sigma,
+        sigma_provisional_reason=sigma_provisional_reason,
         is_linear=modes.is_linear,
         config=config,
         analysis=analysis,

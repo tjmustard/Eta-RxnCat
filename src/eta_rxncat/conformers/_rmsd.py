@@ -82,6 +82,29 @@ def _graph(smiles: str, max_automorphisms: int) -> tuple[tuple[str, ...], NDArra
     return symbols, np.asarray(_checked_automorphisms(mol, max_automorphisms), dtype=np.intp)
 
 
+def molecule_permutations(
+    state: MolecularState,
+    smiles: str,
+    bonds: Sequence[tuple[int, int]] | None,
+    include_h: bool,
+    max_automorphisms: int,
+) -> tuple[NDArray[np.intp], NDArray[np.intp]]:
+    """Return ``(permutations, atoms)`` of a molecule given by its SMILES or its bond graph.
+
+    With ``bonds`` (a ``perceived_graph`` species, v0.10.0 R11) the SMILES is not read: the graph is
+    ``state``'s symbols and ``bonds``, with T10's H suppression for a metal.
+    """
+    if bonds is None:
+        return (
+            graph_permutations(smiles, max_automorphisms),
+            atom_subset(smiles, include_h, max_automorphisms),
+        )
+    perms, atoms = permutations_and_atoms(state.symbols, bonds, max_automorphisms)
+    if not include_h:
+        atoms = np.asarray([i for i in atoms if state.symbols[i] != "H"], dtype=np.intp)
+    return perms, atoms
+
+
 def graph_permutations(smiles: str, max_automorphisms: int) -> NDArray[np.intp]:
     """Return the automorphisms of ``AddHs(smiles)`` as an M x N index array."""
     return _graph(smiles, max_automorphisms)[1]

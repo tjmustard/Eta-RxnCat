@@ -28,7 +28,7 @@ from eta_rxncat.core.ts_models import forming_window_for
 from eta_rxncat.thermo.errors import ThermoInputError
 from eta_rxncat.thermo.masses import atomic_masses_amu
 from eta_rxncat.thermo.modes import normal_modes
-from eta_rxncat.thermo.rrho import _thermochemistry
+from eta_rxncat.thermo.rrho import _thermochemistry, capped_sigma
 from eta_rxncat.thermo.symmetry import rotational_symmetry_number_from_bonds
 
 IMAGINARY_MATCH_TOL_CM1 = 1e-6
@@ -232,12 +232,15 @@ def ts_thermochemistry(
     analysis = analysis if analysis is not None else ThermoAnalysisOptions()
     if not validation.mode_count_passed_bool:
         raise ThermoInputError("ts_thermochemistry needs a validation whose mode count passed")
-    sigma = rotational_symmetry_number_from_bonds(state, bonds, analysis=analysis)
+    sigma, provisional = capped_sigma(
+        lambda: rotational_symmetry_number_from_bonds(state, bonds, analysis=analysis)
+    )
     result = _thermochemistry(
         state,
         hessian_hartree_per_bohr2,
         electronic_energy_hartree,
         sigma,
+        sigma_provisional_reason=provisional,
         energy_source=energy_source,
         config=config,
         analysis=analysis,

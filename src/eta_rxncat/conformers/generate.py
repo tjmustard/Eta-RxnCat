@@ -21,7 +21,7 @@ from rdkit import Chem
 from rdkit.Chem import rdDetermineBonds, rdDistGeom
 from rdkit.Geometry import Point3D
 
-from eta_rxncat.conformers._rmsd import atom_subset, coords, graph_permutations, min_rmsds
+from eta_rxncat.conformers._rmsd import coords, min_rmsds, molecule_permutations
 from eta_rxncat.conformers.errors import (
     ConformerInputError,
     EmbeddingFailedError,
@@ -30,6 +30,7 @@ from eta_rxncat.conformers.errors import (
 from eta_rxncat.conformers.openconf_sampler import (
     DIENE_V1_SHA256,
     OpenconfError,
+    build_openconf_mol,
     contains_metal,
     is_fallback_code,
     search_minimum,
@@ -295,8 +296,34 @@ def generate(
     members = [PoolMember(first_seed_id + i, "seed", s) for i, s in enumerate(seeds)]
     members += sampled
 
-    perms = graph_permutations(smiles, options.max_automorphisms)
-    atoms = atom_subset(smiles, True, options.max_automorphisms)
+    perms, atoms = molecule_permutations(
+        members[0].state, smiles, None, True, options.max_automorphisms
+    )
+    return ConformerPool(
+        smiles=smiles,
+        canonical_smiles=canonical,
+        members=tuple(members),
+        failure_counts=counts,
+        pre_dedup_survivors=_pre_dedup(members, perms, atoms, options),
+        seed_geometries_sha256=seed_geometries_sha256(seeds),
+        options=options,
+        sampler_used=used,
+        sampler_fallback_reason=fallback_reason,
+        torsion_supplement=options.openconf_torsion_supplement if used == "openconf" else None,
+        torsion_supplement_sha256=_supplement_sha256(used, options),
+    )
+
+
+def _supplement_sha256(used: SamplerUsed, options: ConformerOptions) -> str | None:
+    if used == "openconf" and options.openconf_torsion_supplement == "diene_v1":
+        return DIENE_V1_SHA256
+    return None
+
+
+def _pre_dedup(
+    members: Sequence[PoolMember], perms: Any, atoms: Any, options: ConformerOptions
+) -> tuple[int, ...]:
+    """Return the ids of the members pre-dedup keeps, in visit order; a seed is never removed."""
     kept: list[PoolMember] = []
     kept_xyz: list[np.ndarray] = []
     for member in members:
@@ -307,20 +334,77 @@ def generate(
                 continue
         kept.append(member)
         kept_xyz.append(xyz)
+    return tuple(m.source_id for m in kept)
+
+
+def generate_graph(
+    key: str,
+    bonds: Sequence[tuple[int, int]],
+    *,
+    options: ConformerOptions,
+    seed_geometries: Sequence[MolecularState],
+) -> ConformerPool:
+    """Return the pool of a species identified by its bond graph (v0.10.0, R11, GW-1).
+
+    openconf searches from the first seed with ``build_openconf_mol``'s molecule; the seeds are the
+    pool's first members and are never removed. There is no SMILES, so there is no ETKDG path and
+    no fallback.
+
+    Args:
+        key: The species' graph key; it takes the SMILES's place in the pool.
+        bonds: The declared graph, in the seeds' atom order.
+        options: Options with ``sampler: openconf``.
+        seed_geometries: At least one seed, every one in the same atom order.
+
+    Raises:
+        ConformerInputError: No seed, ``sampler: etkdg``, or seeds that differ in their atoms.
+        OpenconfFailedError: openconf failed (``openconf_failed:<code>``).
+        OpenconfError: ``openconf_version_mismatch`` or
+            ``openconf_torsion_supplement_mismatch``.
+    """
+    seeds = list(seed_geometries)
+    if not seeds:
+        raise ConformerInputError(f"{key}: a perceived_graph species needs a seed")
+    if options.sampler != "openconf":
+        raise ConformerInputError(f"{key}: etkdg_needs_smiles")
+    first = seeds[0]
+    if any(
+        (s.symbols, s.charge, s.spin_multiplicity)
+        != (first.symbols, first.charge, first.spin_multiplicity)
+        for s in seeds
+    ):
+        raise ConformerInputError(f"{key}: its seeds differ in atoms, charge or multiplicity")
+    try:
+        mol = build_openconf_mol(first, bonds)
+        found = search_minimum(mol, options.openconf_settings())
+    except OpenconfError as exc:
+        if not is_fallback_code(exc.code):
+            raise
+        raise OpenconfFailedError(exc.code) from exc
+    sampled = [
+        PoolMember(
+            i,
+            "openconf",
+            MolecularState(
+                symbols=first.symbols,
+                coordinates=c.coordinates.tolist(),
+                charge=first.charge,
+                spin_multiplicity=first.spin_multiplicity,
+            ),
+        )
+        for i, c in enumerate(found.conformers)
+    ]
+    members = [PoolMember(len(sampled) + i, "seed", s) for i, s in enumerate(seeds)] + sampled
+    perms, atoms = molecule_permutations(first, key, bonds, True, options.max_automorphisms)
     return ConformerPool(
-        smiles=smiles,
-        canonical_smiles=canonical,
+        smiles=key,
+        canonical_smiles=key,
         members=tuple(members),
-        failure_counts=counts,
-        pre_dedup_survivors=tuple(m.source_id for m in kept),
+        failure_counts={},
+        pre_dedup_survivors=_pre_dedup(members, perms, atoms, options),
         seed_geometries_sha256=seed_geometries_sha256(seeds),
         options=options,
-        sampler_used=used,
-        sampler_fallback_reason=fallback_reason,
-        torsion_supplement=options.openconf_torsion_supplement if used == "openconf" else None,
-        torsion_supplement_sha256=(
-            DIENE_V1_SHA256
-            if used == "openconf" and options.openconf_torsion_supplement == "diene_v1"
-            else None
-        ),
+        sampler_used="openconf",
+        torsion_supplement=options.openconf_torsion_supplement,
+        torsion_supplement_sha256=_supplement_sha256("openconf", options),
     )
