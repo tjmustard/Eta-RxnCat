@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: full suites exit 0 in both numpy forks; windowless exports byte-equal to 7b55c8d
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

@@ -10,7 +10,7 @@ intent: "Write the CPA 2-aza-Cope tutorial, the tutorial runner and one parametr
 depends_on: [OPR.0.10.1.2, OPR.0.10.1.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_review
 parent: null
 hacf_touches: [docs/tutorials/cpa-aza-cope.md, tests/e2e/tutorial_runner.py, tests/e2e/test_case_studies.py, src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/bundle.py, src/eta_rxncat/review/schema/run_data.v1.schema.json, "tests/unit/**", spec/compiled/architecture.yml]
@@ -125,11 +125,11 @@ Context the builder needs:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; runner + unit tests.
-- [ ] Tutorial; parametrized E2E (collection-only check offline).
-- [ ] RunData section, schema, export keyword + tests.
-- [ ] Export per-TS forming window (requirement 7) + tests.
-- [ ] Case page + render/CSP tests; required checks; commit; updater once.
+- [x] Index; runner + unit tests.
+- [x] Tutorial; parametrized E2E (collection-only check offline).
+- [x] RunData section, schema, export keyword + tests.
+- [x] Export per-TS forming window (requirement 7) + tests.
+- [x] Case page + render/CSP tests; required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
