@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-04 against scaffold (hyper_scope slice create)"
 created: "2026-12-04"
 intent: "Size every CREST heavy job by a CPU measurement of CREST's wall and memory within the 3960 s ceiling, then run Tier 5 and the located Cu TS on UMA with sampler: crest beside the openconf results plus one reported loose-pucker search on proline_N, append one CREST block per TS template to the Phase 3 row, and hand the candidates to the operator with a sha256 manifest."
-depends_on: [OPR.0.10.0.11, OPR.0.10.0.5, OPR.0.10.0.9, OPR.0.10.0.6]
+depends_on: [OPR.0.10.0.11, OPR.0.10.0.5, OPR.0.10.0.9, OPR.0.10.0.6, OPR.0.10.0.13]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -116,7 +116,8 @@ Context the builder needs:
   `ts_review.json`); a `MANIFEST.sha256`; the candidates-only commit message. After the operator's
   commit, verify it: `git show --stat` shows only those paths and every blob's sha256 matches the
   MANIFEST. Never open or read the candidate files.
-- **Acceptance record.** Copy the latest scratch accroot (slice 06's, which carries slices 05 and 09)
+- **Acceptance record.** Copy the latest scratch accroot (slice 13's, which carries slices 05, 06, 09
+  and 13's re-judged Tier 3/4 sets; replan 7)
   to this slice's scratch; add the three rows; re-run `tests/e2e/acceptance_record_v0100.py`
   fail-closed into `docs/prd/v0.10.0/ACCEPTANCE_RESULT.json`. Rows `crest_t5_uma`, `crest_cu_ts_uma`,
   `crest_loose_pucker_diagnostic` (reported). The diff may add only those rows and their `inputs`
@@ -209,7 +210,7 @@ Context the builder needs:
 - Mission §5 R30–R32, T25, T31, T33, PM13, PM15, SR-2, SR-3, SR-4; lead rulings R6-ORDER, R6-M4, R6-M5,
   R6-M6, R6-H2, R6-CAND; replan 6 dispositions M-9, L-5.
 - Slice 05 proofs (Tier 5 UMA record, walls, kept store), slice 09's proof (the located Cu UMA TS, kept
-  store), slice 06's proof (the Phase 3 row body, the accroot).
+  store), slice 06's proof (the Phase 3 row body), slice 13's proof (the accroot, its Phase 3 block).
 - ADR-0027, ADR-0078 and PROPOSED ADR-0087, ADR-0088.
 - `tests/e2e/data/e2e9/t5.uma.plan.yaml`, `tests/e2e/data/openconf_cu/cu_ts.uma.plan.yaml`,
   `tests/e2e/acceptance_record_v0100.py`, `tests/e2e/five_tier.py`, `tests/unit/test_dump_stability.py`.
@@ -226,4 +227,5 @@ N/A (TJ's page is built by the advisor from slice 06's Phase 3 row and this slic
 
 - OPR.0.10.0.11 (the wiring, placement, check and `crest_vs_openconf`), OPR.0.10.0.5 (Tier 5 UMA record
   and kept store), OPR.0.10.0.9 (the located Cu UMA TS and kept store), OPR.0.10.0.6 (its Phase 3 row
-  body and accroot; the lead's order).
+  body; the lead's order), OPR.0.10.0.13 (replan 7: the latest accroot, with the re-judged Tier 3/4
+  sets and the seed-only companion row).

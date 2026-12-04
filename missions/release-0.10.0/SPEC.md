@@ -61,6 +61,14 @@ the search under the TS engine's own stage (H-3, below). It proposes ADR-0087 an
 items 10–11). The red team's own process slip (an in-place edit of its own report before hand-off)
 is noted and is not a finding about the Draft.
 
+**Replan 7, the TS topology row (resolve, 2026-12-04).** Spec-only, from the lead's brief carrying TJ's
+ruling (row Topology-R7 below); no Draft or red-team input. Slice 06 found t3.gfn2 and t4.gfn2 going
+pass → fail on `ts_topology_records_allowed_forming` alone, because openconf gave TS1a_n no sample
+beyond its seed on GFN2, so no `ts_sample` audit exists for it (R16's "finding for TJ"). The replan adds
+slice 13 (R35, T34, G11), built offline after slice 06 and before slice 10. It also adds 13 to slice
+12's dependencies, because slice 12 copies 13's acceptance root. No slice 06 file is edited, and no
+lore is proposed (ADR-0074 keeps TS audits record-only; the row is a harness acceptance row).
+
 ### TJ decisions (verbatim; binding)
 
 | Id | Source | Text (verbatim) | Effect |
@@ -88,6 +96,7 @@ is noted and is not a finding about the Draft.
 | CREST Q5 | `<queue-item>` (replan 6, 2026-12-04) | "A": accept the CREST v3.0.2 GNU static binary as for xtb (ADR-0021): user-downloaded, subprocess + file I/O, never vendored, sha256-pinned, one licence-inventory row | R25, lore item 10 |
 | CREST Q6 | `<queue-item>` (replan 6, 2026-12-04) | "A": DROP pinned-bounds, as a v0.10.0 comparator and from the v0.10.2 slot | R17's "not handled" branch closed; R33; §5 Conflicts |
 | Cu page | `<queue-item>` (replan 6, 2026-12-04) | TJ, on CREST Q1: the Cu TS review page comes ONCE, after the slice 09 rerun; no page for the failed saddle | Built by the advisor, not here. Slice 12's Cu CREST block goes on the Phase 3 page (R32) |
+| Topology-R7 | `<queue-item>` (replan 7, 2026-12-04, via the advisor) | "Check existing, report empties (Recommended)": the row passes when every EXISTING `ts_sample` topology record allows exactly the forming bonds AND at least one such record exists in the run; a TS node with no samples is REPORTED BY NAME, not failed (e.g. "TS1a_n: seed only, no sample record"); built and audited before the Phase 3 page, which shows the seed-only TSs | Slice 13 (R35, T34); R16 and R18 notes |
 | Standing | standing | Core licence MIT/BSD; PRDs read-only; Phase 3 on a page (the advisor builds it); cite every paper with verified DOIs (ΔG → Grimme 2012); no PDFs; clean room; scrub gate; host-queue heavy rule | SR-1…SR-7 |
 
 ### TJ's answers to the red team's rev 1 questions (verbatim where quoted; binding)
@@ -188,6 +197,8 @@ plan authors (`selectivity_atoms`, `identity: perceived_graph`, `sampler`), the 
   legitimate reported result.
 - **G10** CREST docs: tutorial section, CHANGELOG, roadmap line, citations, and pinned-bounds recorded
   as dropped (R33–R34).
+- **G11** TJ's topology rule (replan 7): the Tier 3/4 topology row judges the existing audits, the
+  seed-only TS nodes are reported by name, and all ten runs are re-judged offline (R35).
 
 ## 2. Confidence Mandate
 
@@ -400,6 +411,7 @@ and the order; resolve mediated the rest under the skill.
 | T31 | Memory and scratch (replan 6; lead R6-H2) | The runner wraps the child as `systemd-run --user --scope --quiet -p MemoryMax=<cap>M -p MemorySwapMax=0 <crest …>` when a cap is given (runtime `ETA_RXNCAT_CREST_MEMORY_MAX_MB`; required in every heavy CREST job). PM15 measures CREST's peak RSS (`/usr/bin/time -v`) on the Cu and Tier 5 seeds; cap = ⌈1.25 × the largest peak⌉ to 256 MiB; the UMA job's `--ram-mb` = 6144 + cap; the lead confirms with the timeouts. The temp root is `TMPDIR`; a root on tmpfs is refused before the lock (`crest_tmpdir_on_tmpfs`). A cap kill is `seed:crest_failed:exit_<n>` and stop-and-report | The probe never measured CREST's peak; `/tmp` is tmpfs on this host |
 | T32 | Post-reset check (replan 6; lead R6-H1) | Under `crest`, after placement and reset and before pre-dedup and the `max_research` cut, every start is checked whatever `seed_checks` says: `same_chemistry` (ADR-0085's rule) against the seed's `perceive_bonds` graph with forming pairs excluded, and `find_clash` (`ts_ensemble.py:240`). A failing start is excluded and counted (`crest_excluded_bond_changed`, `crest_excluded_clash`). On the plan path `seed_checks` is False (`scheduler.py:1079`), so without this broken starts would spend `max_research` | Red team H-1 |
 | T33 | Heavy-run store (replan 6; M-5) | Each heavy CREST job runs on a copy of the kept store of the openconf run it is compared with (slice 05's Tier 5 UMA store; slice 09's Cu UMA store), matched by sha and recorded, so seeds and minima are cache hits and the CREST samples are the only new search; if a store is gone, a fresh store, and PM15 counts the seed work | Same seed for both samplers; fits the ceiling |
+| T34 | Topology row over existing audits (replan 7; TJ Topology-R7) | A tiny new slice 13 runs after 06 and before 10, instead of a step 0 in slice 10. It is just as soon (13 is next in line) and as offline, but slice 10 stays CREST-only. A step 0 would widen slice 10's touches to the harness, the acceptance record and the operator-committed Tier 3/4 sets, so one audit would judge two unrelated changes. "Seed-only" is read from the record (the node's units have an ensemble and their `samples` hold only the seed), never inferred from a missing audit: a failed seed, or drawn samples with no audit, still fail the row as in v0.9.0. One pure scan feeds both the gate and the reported companion | TJ's rule exactly; nothing silently passes |
 
 ### Requirements
 
@@ -716,7 +728,10 @@ and the order; resolve mediated the rest under the skill.
   invents.
 - **R16 Gates.** Gated: determinism (R1); frozen atoms byte-equal before the reset; each Tier row's
   gate exactly as v0.9.0 defines it on the new default, Tier 1's both-classes row included (TJ
-  Q-T1b A) — a pass that becomes a fail is a finding for TJ, never a tuned window; the Cu TS
+  Q-T1b A) — a pass that becomes a fail is a finding for TJ, never a tuned window. One such finding
+  has been ruled: TJ Topology-R7 (replan 7) judges `ts_topology_records_allowed_forming` over the
+  existing `ts_sample` audits (at least one in the tier × engine) and reports seed-only TS nodes by
+  name, never failing them (slice 13, R35). The Cu TS
   re-locates on UMA with one imaginary mode and passes the TS gates (else stop-and-report). Reported:
   every v0.9.0 → v0.10.0 change, the walls, member counts by origin, `sampler_used`, TS ensemble sizes
   per template (Q-T2 B).
@@ -737,7 +752,10 @@ and the order; resolve mediated the rest under the skill.
   L-c's sentence), and **the TS confirm/reject table (T16, TJ Q-C8 A)**: one line per gated TS of
   every tier × engine and of the Cu TS, from R13b's `ts_review.json` rows. Slice 05's lines come from
   its proof and slice 06's from its own scratch outputs. The TJ verdict column is left empty for the
-  advisor's page. Only TJ promotes to
+  advisor's page. The row also lists **the seed-only TS nodes** per tier × engine and run, each as
+  "`<node>`: seed only, no sample record", with the Tier 3/4 topology statuses before and after TJ
+  Topology-R7. Slice 13 supplies this block (R35); it is appended like slice 12's (R32), and the page
+  waits for both. Only TJ promotes to
   `tests/fixtures/v0.10.0/`. v0.9.0's fixtures stay as v0.9.0's record.
 
 #### Slice 07 — tutorial, docs, verdict
@@ -947,6 +965,32 @@ and the order; resolve mediated the rest under the skill.
   gain the opt-in sampler; the roadmap line becomes "CREST opt-in TS sampler in v0.10.0; CREST as a
   general fallback for all molecules (TJ Q-R2) in a later release"; v0.11.0 unchanged.
 
+#### Slice 13 — TS topology row (replan 7, TJ Topology-R7)
+
+- **R35 Topology row over existing audits.** In `tests/e2e/five_tier.py`, one pure scan
+  (`ts_topology_scan`) feeds both `obs_ts_topology` and a new reported observer:
+  - **Gate.** `ts_topology_records_allowed_forming` (Tiers 3 and 4) passes when every existing
+    `ts_sample` audit's allowed changes equal its template's forming bonds, and at least one audit
+    exists across the tier × engine's commands.
+  - **Seed-only nodes.** A TS node with no audit is reported, not failed, only when the record shows
+    it seed-only: it has a unit with an ensemble, and every such unit's `samples` hold only the seed.
+    Any other node without an audit still fails, as in v0.9.0.
+  - **Unchanged.** The row's id, op, bound, scope and source stay as they are.
+  - **Companion row.** A reported `ts_topology_seed_only_nodes` maps each run label to its seed-only
+    node ids. It is never gated.
+  - **Tests.** Unit tests for all-match, mismatch, seed-only, no-audits-at-all, drawn-but-unaudited
+    and seed-failed, with mutation pins. The v0.9.0 digest pin on `obs_ts_topology` is updated
+    deliberately.
+  - **Re-judge.** All ten tier × engine runs are re-judged offline in a copy of slice 06's scratch
+    acceptance root: no engine runs, and the inputs are sha-matched to the MANIFEST.
+    - t3.gfn2 and t4.gfn2 are expected to go fail → pass on this row.
+    - t3/t4 sets on UMA gain only the companion row.
+    - t1, t2 and t5 stay byte-equal.
+    - Any other change is stop-and-report.
+  - **Outputs.** `ACCEPTANCE_RESULT.json` is regenerated by `acceptance_record_v0100.py`. The four
+    t3/t4 candidate sets go to the operator (copy commands, MANIFEST, message; ADR-0027). The Phase 3
+    block goes to the lead for slice 06's row (R18).
+
 ### Contracts (named once; slices cite by name)
 
 - `ConformerOptions` / `TSEnsembleOptions` new keys: `sampler`, `openconf_preset`, `openconf_max_out`,
@@ -1038,18 +1082,23 @@ optimize, reporting, species_runner, store, thermo, topology_audit. New planned 
 | 06 | heavy-t1-t4-reruns-phase3 (lead's 05b) | **yes** | 05's and 09's runs done (their audits may run in parallel), 08 | writes the Phase 3 row |
 | 10 | crest-provisioning-options-cache (replan 6) | no (one CPU `crest` E2E through the line) | 03, 09 audited and committed, 06 (order) | stop-and-report only if a runtime licence restricts running the binary |
 | 11 | crest-wiring (replan 6) | no (the CPU `crest` E2E through the line) | 10 | — |
-| 12 | heavy-crest-t5-cu (replan 6) | **yes** (after step 0's offline commit) | 11; 05's and 09's UMA records and kept stores; 06's Phase 3 row | the lead confirms PM15's cap and timeouts; the operator commits the candidates |
+| 12 | heavy-crest-t5-cu (replan 6) | **yes** (after step 0's offline commit) | 11; 05's and 09's UMA records and kept stores; 06's Phase 3 row; 13's accroot (replan 7) | the lead confirms PM15's cap and timeouts; the operator commits the candidates |
+| 13 | ts-topology-seed-only (replan 7, TJ Topology-R7) | no (offline re-judge; no engine) | 06 audited, with its accroot (built before 10) | the operator commits the changed Tier 3/4 sets |
 | 07 | tutorial-docs-verdict (widened by replan 6) | no | 06, 12 + TJ's Phase 3 | Phase 3 |
 
 **Replan 6 order (R6-ORDER):** 01 → 02 → 03 → 08 → 04 → 05 → 09 → 06 → **10 → 11 → 12** → TJ Phase 3
 → 07. Slice 06 needs nothing from CREST; its Phase 3 row is complete for the default path, and slice 12
 appends its CREST blocks before the page goes to TJ. One builder, one slice at a time.
 
+**Replan 7 order:** … → 09 → 06 → **13** → 10 → 11 → 12 → TJ Phase 3 → 07. Slice 13 is offline and
+re-judges 06's runs, so it follows 06's audit and precedes 10. Its seed-only block joins the Phase 3 row
+before the page.
+
 **Parallel:** 03 builds while 02 is in audit (it needs 02 committed, not audited). PM4a ran after
 slice 01 landed (closed, T15). Slice 05 is audited while 06 runs. 07's prose can be drafted during
 05–06. Slice 08 keeps its number (ids are never renumbered) but builds fourth. Slice 09 builds
-seventh, after 05 and before 06 (replan 5). **Critical path** (replan 6): 01 → 02 → 03 → 08 → 04 →
-05 → 09 → 06 → 10 → 11 → 12 → TJ Phase 3 → 07.
+seventh, after 05 and before 06 (replan 5). **Critical path** (replan 7): 01 → 02 → 03 → 08 → 04 →
+05 → 09 → 06 → 13 → 10 → 11 → 12 → TJ Phase 3 → 07.
 
 **No descoping (TJ Q-T3 B):** v0.10.0 ships complete, even after the 12-06T02:00Z reset. The 60%
 weekly usage ceiling and the host FIFO rules stand; if the meter forces a pause, the builder pauses at
@@ -1265,6 +1314,7 @@ rdkit, Pillow, all already present). Engines unchanged: `xtb_subprocess` GFN2 (A
 | G8 | Placement/reset mechanism tests and pins P1–P3, X1 caught; the ETKDG-trap test green; no non-CREST source under `crest`; outcome codes tested and off the allow-list; the pre-lock refusal tested (no record, no lock); `crest_vs_openconf` offline test green |
 | G9 | PM15 recorded (walls, peak RSS, cap, `max_research`, timeouts) and confirmed by the lead; Tier 5 and Cu CREST UMA runs exit 0 with the gates as R30; R31 reported; `ACCEPTANCE_RESULT.json` rows `crest_t5_uma`, `crest_cu_ts_uma`, `crest_loose_pucker_diagnostic`; the operator's commit verified by sha256; the Phase 3 CREST blocks appended to slice 06's row |
 | G10 | README References carry both Pracht DOIs (Crossref re-verified); tutorial CREST section; CHANGELOG Added; roadmap line rewritten; DV-05 recorded; `tests/unit/test_references.py` green |
+| G11 | Tests (a)–(f) green and pins M1–M4 caught; ten runs re-judged offline (t1/t2/t5 byte-equal; t3.gfn2 and t4.gfn2 topology row pass; other t3/t4 statuses unchanged); `ACCEPTANCE_RESULT.json` regenerated; the operator's commit of the Tier 3/4 sets verified by sha256; the seed-only block on the Phase 3 row |
 
 ## Slices
 
@@ -1283,6 +1333,7 @@ rdkit, Pillow, all already present). Engines unchanged: `xtb_subprocess` GFN2 (A
 | OPR.0.10.0.10 | slices/10-crest-provisioning-options-cache | Add sampler: crest with its one key crest_method, dump-stable and validated per sampler; a user-provisioned, version-checked, licence-read CREST 3.0.2 runner with a two-item atoms writer, process-group timeout, memory cap and on-disk scratch; and the raw ts_conformer_search cache keyed under the TS engine's own stage, with fixtures as mechanism inputs and a CPU crest E2E. |
 | OPR.0.10.0.11 | slices/11-crest-wiring | Wire sampler: crest into the TS ensemble so CREST samples are Kabsch-placed, frozen-reset and graph/clash-checked through one call site before the unchanged tail, refuse a CREST plan without a usable binary before the lock, stop a failed search with no fallback, record what ran, and add the offline crest_vs_openconf step. |
 | OPR.0.10.0.12 | slices/12-heavy-crest-t5-cu | Size every CREST heavy job by a CPU measurement of CREST's wall and memory within the 3960 s ceiling, then run Tier 5 and the located Cu TS on UMA with sampler: crest beside the openconf results plus one reported loose-pucker search on proline_N, append one CREST block per TS template to the Phase 3 row, and hand the candidates to the operator with a sha256 manifest. |
+| OPR.0.10.0.13 | slices/13-ts-topology-seed-only | Apply TJ's replan 7 rule to the Tier 3/4 TS topology row (every existing ts_sample audit allows exactly the forming bonds and at least one exists; a seed-only TS node is reported by name, not failed) with a reported seed_only_nodes companion, tests and mutation pins, then re-judge all ten tier x engine runs offline, regenerate the acceptance record and hand the changed candidate files to the operator. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
