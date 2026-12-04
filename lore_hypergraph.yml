@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 86
+  ADR: 88
   STORY: 0
   CANON: 0
 nodes:
@@ -4512,3 +4512,107 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.0.9
+- id: ADR-0087
+  type: decision
+  title: CREST 3.0.2 is an opt-in, user-downloaded subprocess TS sampler; every conformer
+    placed, reset and checked; never a fallback
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0087-crest-3-0-2-is-an-opt-in-user-downloaded-subprocess-ts-sampl.md
+  content_sha256: 886881a40980215a3b09fb01d3816b347d5e0f0b0903554ec99b167173da3df4
+  anchors:
+    components:
+    - eta_rxncat_conformers
+    - eta_rxncat_core
+    - eta_rxncat_selectivity
+    - eta_rxncat_scheduler
+    files:
+    - src/eta_rxncat/conformers/ts_sampler.py
+    - src/eta_rxncat/core/selectivity_models.py
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    - src/eta_rxncat/orchestrator/scheduler.py
+    symbols: []
+  planned:
+    components:
+    - eta_rxncat_crest_sampler
+    files:
+    - src/eta_rxncat/conformers/crest_sampler.py
+  relates_to:
+  - ADR-0021
+  - ADR-0043
+  - ADR-0045
+  - ADR-0050
+  - ADR-0080
+  - ADR-0082
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-04T05:00:43+00:00'
+    source: OPR.0.10.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-04T05:00:43+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.0
+- id: ADR-0088
+  type: decision
+  title: 'CREST TS search is cached as a ts_conformer_search stage under the TS engine''s
+    own key (amends ADR-0080 for sampler: crest only)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0088-crest-ts-search-is-cached-as-a-ts-conformer-search-stage-und.md
+  content_sha256: 26ab89ff54b0e25b98d0013640c1e42ff420c51133005bfc305f37815bcb515d
+  anchors:
+    components:
+    - eta_rxncat_core
+    - eta_rxncat_store
+    - eta_rxncat_selectivity
+    - eta_rxncat_conformers
+    files:
+    - src/eta_rxncat/core/models.py
+    - src/eta_rxncat/store/keys.py
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    symbols: []
+  planned:
+    components:
+    - eta_rxncat_crest_sampler
+    files:
+    - src/eta_rxncat/conformers/crest_sampler.py
+  relates_to:
+  - ADR-0016
+  - ADR-0022
+  - ADR-0038
+  - ADR-0080
+  - ADR-0087
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-04T05:00:48+00:00'
+    source: OPR.0.10.0
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-04T05:00:48+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.0

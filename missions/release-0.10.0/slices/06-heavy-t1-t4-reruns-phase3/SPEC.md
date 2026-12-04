@@ -67,7 +67,11 @@ Context the builder needs:
   never in P-RFO), and slice 09's H–C window check (PM12, ADR-0086). Tier 5 and Cu GFN2 content comes
   from slice 05's proof and acceptance rows, and the Cu UMA TS, Cu minimum and H–C window content from
   slice 09's, never from candidates. Any ΔG, ΔG‡ or ΔΔG‡ shown cites Grimme 2012, DOI 10.1002/chem.201200497. Derive the
-  Tiers 1–4 parts from this slice's scratch outputs **before** the candidates commit.
+  Tiers 1–4 parts from this slice's scratch outputs **before** the candidates commit. **Replan 6:** this
+  slice needs nothing from CREST and runs before slices 10–12; the row body it hands to the lead is
+  complete for the default path, and slice 12 later appends one CREST block per TS template to it
+  (mission R32). The advisor's page goes to TJ after that append, so say in the hand-back that the row
+  is not yet for TJ.
 - **TS confirm/reject table (mission R13b/R18/T16, TJ Q-C8 A: "Start now").** The Phase 3 row body
   carries one table with a line for **every gated TS** in the batch: Tiers 1–4 × GFN2/UMA from this
   slice, Tier 5 × GFN2/UMA and the Cu TS on GFN2 from slice 05's proof, and the Cu TS on UMA from slice

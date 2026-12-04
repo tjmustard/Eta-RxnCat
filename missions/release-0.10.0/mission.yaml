@@ -37,4 +37,13 @@ composition:
     - ref: slices/09-hc-window-cu-uma/slice.yaml
       order: 90
       active: true
+    - ref: slices/10-crest-provisioning-options-cache/slice.yaml
+      order: 100
+      active: true
+    - ref: slices/11-crest-wiring/slice.yaml
+      order: 110
+      active: true
+    - ref: slices/12-heavy-crest-t5-cu/slice.yaml
+      order: 120
+      active: true
 # Optional team and SDLC sections are added here.

@@ -35,6 +35,16 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.4) A perceived_graph species' graph key replaces SMILES in reports and RunData; reaction-energy and barrier element conservation stay SMILES-only, so a graph species cannot enter them yet. anchors: none
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.5) The UMA TS gate set checks the forming distance and the GFN2 set does not: an H-C forming bond (1.58 A) falls below the global 1.9 A window on UMA while the same saddle passes on GFN2. anchors: src/eta_rxncat/orchestrator/scheduler.py
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.5) An openconf TS member can be the seed's own saddle (the merge keeps the lowest-G index), so count openconf conformers by the merge list, never by member source alone. anchors: src/eta_rxncat/orchestrator/ts_ensemble.py
+- 2026-12-04 - replan 6 (the CREST amendment) inputs archived by `archive_specs.py --label
+  release-0.10.0-replan6` (sha256 taken before the move; both match the lead's brief):
+  - `spec/archive/20261203_210058_release_0_10_0_replan6/Draft_PRD.md`
+    `15ae5ac04d6414589bce8f9a096adef376e1f443cb57d7fe01ca999dc129c07e`
+  - `spec/archive/20261203_210058_release_0_10_0_replan6/RedTeam_Report.md`
+    `750c1fa2b62e179eb991e230bd8dd786a3bbb85a3a1c6ab8854616ea5fe01f2e`
+  Slice 07's design export (R21) reads these two paths beside the three above.
+- 2026-12-04 - lore proposed by replan 6: ADR-0087 (CREST accepted, opt-in, never a fallback) and
+  ADR-0088 (the `ts_conformer_search` cache; amends PROPOSED ADR-0080 for `sampler: crest` only). No
+  CANON node is amended: ADR-0016 and ADR-0022 hold by design (mission T24).
 
 ## PM4a record (R14)
 
