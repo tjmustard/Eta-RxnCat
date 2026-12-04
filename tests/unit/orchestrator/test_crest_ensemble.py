@@ -354,6 +354,29 @@ def test_crest_vs_openconf_writes_a_row_per_template(tmp_path: Path, crest: Path
     assert change["major_pathway_changed_bool"] is False
 
 
+def test_crest_vs_openconf_gives_no_barrier_without_reactants(tmp_path: Path, crest: Path) -> None:
+    """A TS binding with no reactant (the Cu TS) has no dG-dagger, never G against zero."""
+    old = compared(toy_plan(), tmp_path / "old.sqlite")
+    new = compared(crest_plan(), tmp_path / "new.sqlite")
+    alone = [
+        ft.ComparedRun(
+            side.plan.model_copy(
+                update={
+                    "ts": [b.model_copy(update={"reactant_node_ids": []}) for b in side.plan.ts]
+                }
+            ),
+            side.record,
+            side.store,
+        )
+        for side in (old, new)
+    ]
+    payload = json.loads(ft.crest_vs_openconf(tmp_path / "out", *alone).read_text())
+    sides = [row[name] for row in payload["templates"] for name in ("openconf", "crest")]
+    members = [m for side in sides if side["status"] == "ok" for m in side["members"]]
+    assert members
+    assert [m["dg_dagger_kcal_mol"] for m in members] == [None] * len(members)
+
+
 def test_crest_vs_openconf_keeps_a_missing_or_stopped_template_as_a_row(
     tmp_path: Path, crest: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
