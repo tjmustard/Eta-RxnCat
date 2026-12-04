@@ -10,7 +10,7 @@ intent: "Apply TJ's replan 7 rule to the Tier 3/4 TS topology row (every existin
 depends_on: [OPR.0.10.0.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: blocked
 node_id: null
 parent: null
 hacf_touches: [tests/e2e/five_tier.py, tests/e2e/acceptance_record_v0100.py, "tests/unit/**", "tests/candidate_outputs/v0.10.0/**", "docs/prd/v0.10.0/**", spec/compiled/architecture.yml]
@@ -155,12 +155,12 @@ after per engine; the seed-only nodes per tier × engine and run, rendered as
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `python3 .agents/scripts/hyper_codegraph.py index`; confirm slice 06 is audited.
-- [ ] `ts_topology_scan`, the new `obs_ts_topology`, `ts.seed_only_nodes`, the two rows.
-- [ ] The tweak, tests (a)–(f), the digest pin, mutation pins M1–M4 in a worktree.
-- [ ] `rejudge`; scratch copies sha-matched; ten re-judges; byte and status comparisons.
+- [x] `python3 .agents/scripts/hyper_codegraph.py index`; confirm slice 06 is audited.
+- [x] `ts_topology_scan`, the new `obs_ts_topology`, `ts.seed_only_nodes`, the two rows.
+- [x] The tweak, tests (a)–(f), the digest pin, mutation pins M1–M4 in a worktree.
+- [x] `rejudge`; scratch copies sha-matched; ten re-judges; byte and status comparisons.
 - [ ] Regenerate `ACCEPTANCE_RESULT.json`; operator hand-off for the candidate files.
-- [ ] Five oracles; scrub; commit named files; updater once.
+- [x] Five oracles; scrub; commit named files; updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -173,10 +173,10 @@ after per engine; the seed-only nodes per tier × engine and run, rendered as
 
 ## Proof contract
 
-- [ ] The diff of `obs_ts_topology`, `ts_topology_scan` and the rows (requirements 1, 2).
-- [ ] Test names and results for (a)–(f); M1–M4, each with its worktree command, caught; the old and
+- [x] The diff of `obs_ts_topology`, `ts_topology_scan` and the rows (requirements 1, 2).
+- [x] Test names and results for (a)–(f); M1–M4, each with its worktree command, caught; the old and
       new digests (requirement 3).
-- [ ] Per tier × engine: input shas against the MANIFEST, row statuses before and after, the companion's
+- [x] Per tier × engine: input shas against the MANIFEST, row statuses before and after, the companion's
       value, byte-equality for t1/t2/t5 (requirement 4).
 - [ ] The generator command and exit, and the `ACCEPTANCE_RESULT.json` diff summary (requirement 4).
 - [ ] The operator's copy commands, the MANIFEST, and the operator's commit verified by sha256 when it

@@ -48,6 +48,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.9) acceptance_record_v0100.py reads cu_ts.uma/gate_diagnosis.json only for a TS not located, so a re-located rerun drops that inputs entry. anchors: none
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.9) hypergraph_updater --from-diff <Start> includes commits other seats landed after Start (replan 6 here), so its unmapped list and lore stale marks carry their files. anchors: none
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.6) openconf can generate nothing beyond the seed pose for a rigid TS (cyclopropene + cyclopentadiene endo on GFN2), so no sample is searched and no ts_sample audit is written; five_tier's ts_topology_records_allowed_forming row then fails although every existing audit matches. A row over sampled audits assumes at least one searched sample per TS node. anchors: none
+- 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.13) A TS seed failure still records a TSUnitRecord with a non-None ensemble (failed_reason set) and samples = the seed only (ts_ensemble.py fail()); anything that classifies units by their samples must also check ensemble.failed_reason. anchors: none
 
 ## PM4a record (R14)
 
