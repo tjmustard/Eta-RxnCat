@@ -2,7 +2,7 @@
 id: OPR.0.10.0.5
 slice: 05-heavy-t5-cu-reruns
 mission: release-0.10.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
@@ -10,7 +10,7 @@ intent: "First, offline, extend the H-relabel identity rule to the template-fall
 depends_on: [OPR.0.10.0.4, OPR.0.10.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/core/enumeration_models.py, tests/unit/orchestrator/test_h_relabel.py, tests/unit/orchestrator/test_ts_fallback.py, tests/unit/orchestrator/test_ts_fallback_seed_checks.py, tests/unit/core/test_seed_check_models.py, tests/unit/test_dump_stability.py, "tests/candidate_outputs/v0.10.0/**", tests/e2e/acceptance_record_v0100.py, "tests/e2e/data/openconf_cu/**", "docs/prd/v0.10.0/**", spec/compiled/architecture.yml]
