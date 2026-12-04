@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-04T16:26:34+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-04T16:31:41+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -19,3 +19,4 @@
 - 2026-12-04T16:22:30+00:00 audit_failed
 - 2026-12-04T16:25:39+00:00 executing - fix round 1 (audit 07 FAIL, requirement 9). Start 4a2917b. Recorded after the fix commit fdd2ccf, not before the first edit. escape_tracking: v1
 - 2026-12-04T16:26:34+00:00 executed - fix round 1. Start 4a2917b; fix fdd2ccf; CREST papers cited in the four CREST E2E docs. escape_tracking: v1
+- 2026-12-04T16:31:41+00:00 audited
