@@ -26,6 +26,28 @@ def exclusion(reason: str, **extra: Any) -> dict[str, Any]:
     return {"index": 1, "source": "perturb:0", "reason": reason, **extra}
 
 
+def test_an_attempt_omits_an_exact_identity_and_keeps_a_relabel() -> None:
+    """``exact`` leaves both keys out of the dump; a relabel round-trips."""
+    assert not {"identity_rule", "h_relabel"} & set(attempt().model_dump(mode="json"))
+    moved = attempt(identity_rule="h_relabel", h_relabel=[(2, 5), (5, 2)])
+    assert moved.model_dump(mode="json")["identity_rule"] == "h_relabel"
+    assert FallbackAttempt.model_validate_json(moved.model_dump_json()) == moved
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"identity_rule": "h_relabel"},
+        {"h_relabel": [(2, 5), (5, 2)]},
+        {"identity_rule": "h_relabel", "h_relabel": [(5, 2), (2, 5)]},
+    ],
+)
+def test_an_attempt_refuses_an_inconsistent_identity(extra: dict[str, Any]) -> None:
+    """The rule and the pairs must agree, and the pairs must be ascending."""
+    with pytest.raises(ValidationError):
+        attempt(**extra)
+
+
 @pytest.mark.parametrize("reason", ["seed_clash", "bond_changed:pre_relax", "bond_changed:ts"])
 def test_the_new_exclusion_reasons_are_accepted(reason: str) -> None:
     """The reason set gained three."""

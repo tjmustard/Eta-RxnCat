@@ -6,7 +6,8 @@ and the eleven committed v0.9.0 UMA geometries of ``tests/data/ts_h_relabel``.
 """
 
 import hashlib
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -27,7 +28,10 @@ from test_ts_ensemble import (
     tag_engine,
     tag_of,
 )
+from test_ts_fallback import candidate
+from test_ts_fallback import pathway as fallback_pathway
 
+import eta_rxncat.orchestrator.refine as refine_module
 from eta_rxncat.conformers._rmsd import min_rmsds, permutations_and_atoms
 from eta_rxncat.conformers.ts_sampler import forming_bond_configuration
 from eta_rxncat.core import (
@@ -37,7 +41,13 @@ from eta_rxncat.core import (
     TSEnsembleOptions,
 )
 from eta_rxncat.mapping import perceive_bonds
-from eta_rxncat.orchestrator import TSRecipe, TSSpec, run_ts_ensemble_detailed
+from eta_rxncat.orchestrator import (
+    TSRecipe,
+    TSSpec,
+    run_transition_state,
+    run_ts_ensemble_detailed,
+    run_ts_with_fallback,
+)
 from eta_rxncat.orchestrator.refine import LevelGeometry, TSJob, refine_ts_ensemble
 from eta_rxncat.orchestrator.topology_audit import (
     audit_structure,
@@ -395,6 +405,185 @@ def test_refinement_relabels_before_its_face_and_merge(tmp_path: Path) -> None:
     assert alone.geometry is not None and alone.ensemble is not None
     assert sorted(alone.geometry.bonds or ()) == perceive_bonds(SEED_STATE)
     assert alone.ensemble.members[0].h_relabel == PAIRS
+
+
+# --- the refined face (slice 05): an H the face reads, swapped at a forming-bond end --------------
+
+# Two ethylenes stacked for a 2+2: C0=C1 below C2=C3, forming (0, 2) and (1, 3). At each CH2 end the
+# face reads the other carbon and the lower-index H; H4 is that H of C0, and it is not in the core.
+DIMER_FORMING = ((0, 2), (1, 3))
+DIMER_PAIRS = [(4, 11), (11, 4)]
+
+
+def ethylene_dimer() -> MolecularState:
+    """The stacked ethylene pair, H4 H5 on C0, H6 H7 on C1, H8 H9 on C2, H10 H11 on C3."""
+    plane = [(-0.55, 0.93), (-0.55, -0.93), (1.93, 0.93), (1.93, -0.93)]
+    carbons = [[0.0, 0.0, 0.0], [1.38, 0.0, 0.0], [0.0, 0.0, 2.2], [1.38, 0.0, 2.2]]
+    hydrogens = [[x, y, z] for z in (0.0, 2.2) for x, y in plane]
+    return MolecularState(
+        symbols=["C"] * 4 + ["H"] * 8,
+        coordinates=carbons + hydrogens,
+        charge=0,
+        spin_multiplicity=1,
+        active_atom_indices=[0, 1, 2, 3],
+    )
+
+
+def test_refinement_reads_the_face_on_the_relabelled_structure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Unrelabelled, the swapped H gives the other face sign; relabelled, the member passes."""
+    reference = ethylene_dimer()
+    bonds = perceive_bonds(reference)
+    swapped = swap(reference, *DIMER_PAIRS[0])
+    face = forming_bond_configuration(reference, DIMER_FORMING, bonds)
+    assert forming_bond_configuration(swapped, DIMER_FORMING, bonds) != face
+    base = run(tmp_path / "a.sqlite", TagRelax())
+    seed_run = run_transition_state(
+        TSSpec(ts_id="t", start=SEED_STATE, forming_bonds=FORMING),
+        TSRecipe(name="x", engine_stage=STAGE, ts_optimizer=SwapTS()),
+        ArtifactStore(tmp_path / "b.sqlite"),
+    )
+    assert seed_run.record is not None
+    found = replace(seed_run, record=seed_run.record.model_copy(update={"state": swapped}))
+    member = base.ensemble.members[0].model_copy(update={"face": list(face)})
+    ensemble = base.ensemble.model_copy(update={"members": [member], "merges": []})
+    monkeypatch.setattr(
+        refine_module,
+        "_member_rows",
+        lambda *args: (base.samples[0], reference),
+    )
+    monkeypatch.setattr(refine_module, "run_transition_state", lambda *args: found)
+    job = TSJob(
+        template=TSSpec(ts_id="t", start=reference, forming_bonds=DIMER_FORMING),
+        recipe=TSRecipe(name="x", engine_stage=STAGE, ts_optimizer=RefSwapTS()),
+        gates=lambda _: {},
+        identity=EngineIdentity(name="xtb_subprocess", version="fake-1"),
+    )
+    with ArtifactStore(tmp_path / "c.sqlite") as store:
+        outcome = refine_ts_ensemble(
+            LevelGeometry(ensemble=ensemble, samples=base.samples),
+            job,
+            store,
+            only_lowest_bool=False,
+        )
+    assert outcome.failed_reason is None and outcome.ensemble is not None
+    (refined,) = outcome.ensemble.members
+    assert (refined.identity_rule, refined.h_relabel) == ("h_relabel", DIMER_PAIRS)
+    assert refined.face == list(face)
+
+
+# --- the template fallback's pre-relax check (slice 05; mission R22b) ----------------------------
+
+
+class RecordingRelax(TagRelax):
+    """A minimizer that applies ``alter`` to its result and keeps what it returned."""
+
+    def __init__(self, alter: Callable[[MolecularState], MolecularState]) -> None:
+        super().__init__()
+        self.alter = alter
+        self.returned: list[MolecularState] = []
+
+    def minimize(self, state: MolecularState, engine: Any, **kwargs: Any) -> Any:
+        result = super().minimize(state, engine, **kwargs)
+        altered = self.alter(result.final_state)
+        self.returned.append(altered)
+        return result.model_copy(update={"final_state": altered})
+
+
+def h_to_the_other_carbon(state: MolecularState) -> MolecularState:
+    """H14 leaves C6 for C7: the H counts change."""
+    xyz = np.asarray(state.coordinates).copy()
+    outward = xyz[7] - xyz.mean(axis=0)
+    xyz[H_A] = xyz[7] + 1.09 * outward / np.linalg.norm(outward)
+    return state.model_copy(update={"coordinates": xyz.tolist()})
+
+
+def fall_back(
+    path: Path,
+    relax: TagRelax,
+    *,
+    core: Sequence[int] = CORE,
+    forming: Sequence[tuple[int, int]] = FORMING,
+) -> Any:
+    """The fallback on one template whose graft record names ``core`` and ``forming``."""
+    SwapTS.starts = []
+    built = candidate(1)
+    records = [
+        r.model_copy(
+            update={
+                "constrained_core_product_indices": list(core),
+                "mapped_forming_bonds": [list(p) for p in forming],
+            }
+        )
+        for r in built.records
+    ]
+    with ArtifactStore(path) as store:
+        return run_ts_with_fallback(
+            built.model_copy(update={"records": records}),
+            "ts",
+            fallback_pathway(),
+            TSRecipe(name="stub", engine_stage=STAGE, ts_optimizer=SwapTS()),
+            store,
+            optimizer=relax,
+            options=ONE,
+            member_gates=gates,
+            frozen={"t1__c": CORE},
+        )
+
+
+def test_the_fallback_accepts_a_pre_relax_relabel_and_seeds_in_template_labels(
+    tmp_path: Path,
+) -> None:
+    relax = RecordingRelax(swap_methylene)
+    record, ran = fall_back(tmp_path / "s.sqlite", relax)
+    (attempt,) = record.attempts
+    assert (attempt.outcome, record.chosen_template_id) == ("chosen", "t1__c")
+    assert (attempt.identity_rule, attempt.h_relabel) == ("h_relabel", PAIRS)
+    assert attempt.model_dump(mode="json")["h_relabel"] == [list(p) for p in PAIRS]
+    assert type(record).model_validate_json(record.model_dump_json()) == record
+    # the ensemble's seed start is the pre-relaxed state put back in the template's labels
+    assert SwapTS.starts[0].coordinates == swap_methylene(relax.returned[0]).coordinates
+    assert SwapTS.starts[0].coordinates != relax.returned[0].coordinates
+    assert ran is not None and ran.ensemble.seed_identity_rule == "exact"
+    assert ran.samples[0].pre_relax_key is not None
+
+
+def test_the_fallback_still_refuses_an_h_count_change(tmp_path: Path) -> None:
+    record, ran = fall_back(tmp_path / "s.sqlite", RecordingRelax(h_to_the_other_carbon))
+    (attempt,) = record.attempts
+    assert ran is None
+    assert (attempt.reason, attempt.identity_rule) == ("seed:bond_changed:pre_relax", "exact")
+    assert attempt.detail is not None and attempt.detail.identity_reason == "h_count_differs"
+
+
+@pytest.mark.parametrize(
+    ("core", "forming"),
+    [((*CORE, H_A), FORMING), (CORE, (*FORMING, (2, H_A)))],
+    ids=["core", "forming"],
+)
+def test_the_fallback_still_refuses_a_protected_swap(
+    tmp_path: Path, core: Sequence[int], forming: Sequence[tuple[int, int]]
+) -> None:
+    record, ran = fall_back(
+        tmp_path / "s.sqlite", RecordingRelax(swap_methylene), core=core, forming=forming
+    )
+    (attempt,) = record.attempts
+    assert ran is None and SwapTS.starts == []
+    assert (attempt.reason, attempt.h_relabel) == ("seed:bond_changed:pre_relax", [])
+    assert attempt.detail is not None and attempt.detail.identity_reason == "protected_h_moved"
+
+
+def test_an_exact_pre_relax_leaves_the_record_and_the_seed_start_as_they_were(
+    tmp_path: Path,
+) -> None:
+    relax = RecordingRelax(lambda state: state)
+    record, ran = fall_back(tmp_path / "s.sqlite", relax)
+    (attempt,) = record.attempts
+    dumped = attempt.model_dump(mode="json")
+    assert set(dumped) == {"template_id", "rank", "outcome", "reason", "wall_time_s"}
+    assert SwapTS.starts[0].coordinates == relax.returned[0].coordinates
+    assert ran is not None and ran.samples[0].pre_relax_key is not None
 
 
 # --- PM11 on the committed fixtures (tests/data/ts_h_relabel/SOURCES.md) -------------------------

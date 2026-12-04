@@ -1,6 +1,7 @@
 # cu_ts.uma: the TS-only Cu hydrocupration plan (v0.10.0 R14, TJ Q-P4 A). The start is
 # hydrocupration_ts.xyz; derived from openconf's Rowan example; no paper. Provenance and
 # terms: SOURCES.md. Atoms 78-81 (0-based) are Cu, H, C, C.
+# The TS samples use openconf's transition_metal preset, cut to openconf_max_out (rapid: none).
 schema_version: 1
 graph:
   schema_version: 1
@@ -152,5 +153,6 @@ ts:
 ensemble_options:
   random_seed: 42
   max_research: 10
-  openconf_max_out: 100
+  openconf_preset: transition_metal
+  openconf_max_out: 4
 topology_policy: report

@@ -64,8 +64,8 @@ PLAN_SHA256 = {
 """The first 16 hex digits of each YAML run plan's ``plan_sha256`` at ``e909056``."""
 
 PLAN_SHA256_V0100 = {
-    "openconf_cu/cu_ts.gfn2.plan.yaml": "d59a7ee62b1fdfd0",
-    "openconf_cu/cu_ts.uma.plan.yaml": "ff8fcae8fddb1cf7",
+    "openconf_cu/cu_ts.gfn2.plan.yaml": "9e5201a5697312d4",
+    "openconf_cu/cu_ts.uma.plan.yaml": "90177e5a51867941",
 }
 """The plans added in v0.10.0 (slice 04); they may name v0.10.0 keys."""
 
