@@ -2,12 +2,3045 @@
   "version": "0.10.0",
   "derived_by": "tests/e2e/acceptance_record_v0100.py",
   "citations": {
+    "tiers_1_4": "Liu, Paton, Kim, Liang, Houk, J. Am. Chem. Soc. 2013, 135, 15642, DOI 10.1021/ja408437u",
     "tier5": "Cheong, Houk, J. Am. Chem. Soc. 2004, 126, 13912, DOI 10.1021/ja0464746",
     "free_energies_quasi_rrho": "Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497",
     "gfn2_xtb": "Bannwarth, Ehlert, Grimme, J. Chem. Theory Comput. 2019, 15, 1652, DOI 10.1021/acs.jctc.8b01176",
     "uma": "Wood et al., Adv. Neural Inf. Process. Syst. 2025, 38, 143528, DOI 10.52202/085713-4310"
   },
   "tiers": {
+    "t1.gfn2": {
+      "status": "pass",
+      "failed_rows": [],
+      "rows_by_status": {
+        "pass": 6,
+        "fail": 0,
+        "reported": 1,
+        "not_computable": 0
+      },
+      "rows": {
+        "t1.conformers": {
+          "status": "pass",
+          "value": 5
+        },
+        "t1.lowest_has_no_imaginary_mode": {
+          "status": "pass",
+          "value": true
+        },
+        "t1.weights_sum_to_one": {
+          "status": "pass",
+          "value": 1.1102230246251565e-16
+        },
+        "t1.boltzmann_g_not_above_lowest": {
+          "status": "pass",
+          "value": -0.00025808173579378035
+        },
+        "t1.kept_members_topology_intact": {
+          "status": "pass",
+          "value": true
+        },
+        "t1.scis_supplement_reported": {
+          "status": "reported",
+          "value": {
+            "engine_members": [
+              {
+                "label": "main",
+                "level_id": "gfn2",
+                "node_id": "dimethoxybutadiene",
+                "s_cis": 3,
+                "total": 5,
+                "without_geometry": 0
+              }
+            ],
+            "openconf": {
+              "diene_v1": {
+                "s_cis": 8,
+                "total": 10
+              },
+              "none": {
+                "s_cis": 0,
+                "total": 2
+              }
+            },
+            "random_seed": 42,
+            "smiles": "C=C(/C=C/OC)OC"
+          }
+        },
+        "t1.summary_written": {
+          "status": "pass",
+          "value": true
+        }
+      },
+      "changed_from_v090": {
+        "t1.weights_sum_to_one": {
+          "v0.9.0": {
+            "status": "pass",
+            "value": 0.0
+          },
+          "v0.10.0": {
+            "status": "pass",
+            "value": 1.1102230246251565e-16
+          }
+        },
+        "t1.boltzmann_g_not_above_lowest": {
+          "v0.9.0": {
+            "status": "pass",
+            "value": -0.00025821951943072463
+          },
+          "v0.10.0": {
+            "status": "pass",
+            "value": -0.00025808173579378035
+          }
+        },
+        "t1.scis_supplement_reported": {
+          "v0.9.0": null,
+          "v0.10.0": {
+            "status": "reported",
+            "value": {
+              "engine_members": [
+                {
+                  "label": "main",
+                  "level_id": "gfn2",
+                  "node_id": "dimethoxybutadiene",
+                  "s_cis": 3,
+                  "total": 5,
+                  "without_geometry": 0
+                }
+              ],
+              "openconf": {
+                "diene_v1": {
+                  "s_cis": 8,
+                  "total": 10
+                },
+                "none": {
+                  "s_cis": 0,
+                  "total": 2
+                }
+              },
+              "random_seed": 42,
+              "smiles": "C=C(/C=C/OC)OC"
+            }
+          }
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "main",
+            "wall_time_s": 16.9
+          }
+        ],
+        "total_wall_s": 16.9,
+        "source": "tests/candidate_outputs/v0.10.0/t1.gfn2/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 1
+      },
+      "units": {
+        "main": []
+      },
+      "ts_review": [],
+      "source": "tests/candidate_outputs/v0.10.0/t1.gfn2/assertions.json"
+    },
+    "t1.uma": {
+      "status": "pass",
+      "failed_rows": [],
+      "rows_by_status": {
+        "pass": 6,
+        "fail": 0,
+        "reported": 1,
+        "not_computable": 0
+      },
+      "rows": {
+        "t1.conformers": {
+          "status": "pass",
+          "value": 5
+        },
+        "t1.lowest_has_no_imaginary_mode": {
+          "status": "pass",
+          "value": true
+        },
+        "t1.weights_sum_to_one": {
+          "status": "pass",
+          "value": 0.0
+        },
+        "t1.boltzmann_g_not_above_lowest": {
+          "status": "pass",
+          "value": -0.00035644661329570226
+        },
+        "t1.kept_members_topology_intact": {
+          "status": "pass",
+          "value": true
+        },
+        "t1.scis_supplement_reported": {
+          "status": "reported",
+          "value": {
+            "engine_members": [
+              {
+                "label": "main",
+                "level_id": "uma",
+                "node_id": "dimethoxybutadiene",
+                "s_cis": 3,
+                "total": 5,
+                "without_geometry": 0
+              }
+            ],
+            "openconf": {
+              "diene_v1": {
+                "s_cis": 8,
+                "total": 10
+              },
+              "none": {
+                "s_cis": 0,
+                "total": 2
+              }
+            },
+            "random_seed": 42,
+            "smiles": "C=C(/C=C/OC)OC"
+          }
+        },
+        "t1.summary_written": {
+          "status": "pass",
+          "value": true
+        }
+      },
+      "changed_from_v090": {
+        "t1.conformers": {
+          "v0.9.0": {
+            "status": "pass",
+            "value": 6
+          },
+          "v0.10.0": {
+            "status": "pass",
+            "value": 5
+          }
+        },
+        "t1.boltzmann_g_not_above_lowest": {
+          "v0.9.0": {
+            "status": "pass",
+            "value": -0.0003581300414907673
+          },
+          "v0.10.0": {
+            "status": "pass",
+            "value": -0.00035644661329570226
+          }
+        },
+        "t1.scis_supplement_reported": {
+          "v0.9.0": null,
+          "v0.10.0": {
+            "status": "reported",
+            "value": {
+              "engine_members": [
+                {
+                  "label": "main",
+                  "level_id": "uma",
+                  "node_id": "dimethoxybutadiene",
+                  "s_cis": 3,
+                  "total": 5,
+                  "without_geometry": 0
+                }
+              ],
+              "openconf": {
+                "diene_v1": {
+                  "s_cis": 8,
+                  "total": 10
+                },
+                "none": {
+                  "s_cis": 0,
+                  "total": 2
+                }
+              },
+              "random_seed": 42,
+              "smiles": "C=C(/C=C/OC)OC"
+            }
+          }
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "main",
+            "wall_time_s": 34.2
+          }
+        ],
+        "total_wall_s": 34.2,
+        "source": "tests/candidate_outputs/v0.10.0/t1.uma/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 1
+      },
+      "units": {
+        "main": []
+      },
+      "ts_review": [],
+      "source": "tests/candidate_outputs/v0.10.0/t1.uma/assertions.json"
+    },
+    "t2.gfn2": {
+      "status": "pass",
+      "failed_rows": [],
+      "rows_by_status": {
+        "pass": 4,
+        "fail": 0,
+        "reported": 3,
+        "not_computable": 0
+      },
+      "rows": {
+        "t2.dG_r_gas_present": {
+          "status": "pass",
+          "value": -52.360179246085764
+        },
+        "t2.dG_r_gas_window": {
+          "status": "reported",
+          "value": -52.360179246085764
+        },
+        "t2.dG_r_solvated_reported": {
+          "status": "reported",
+          "value": -49.794278642951205
+        },
+        "t2.second_run_gas_tasks_cached": {
+          "status": "pass",
+          "value": true
+        },
+        "t2.second_run_sp_tasks_computed": {
+          "status": "pass",
+          "value": true
+        },
+        "t2.second_run_gas_cache_hits_reported": {
+          "status": "reported",
+          "value": {
+            "A:1:0:gfn2:cyclopentadiene:t1:0:conformer_search": 1,
+            "A:1:0:gfn2:cyclopentadiene:t1:0:frequency": 1,
+            "A:1:0:gfn2:cyclopentadiene:t1:0:geometry_opt": 1,
+            "A:1:0:gfn2:cyclopropene:t1:0:conformer_search": 1,
+            "A:1:0:gfn2:cyclopropene:t1:0:frequency": 1,
+            "A:1:0:gfn2:cyclopropene:t1:0:geometry_opt": 1,
+            "A:2:0:gfn2:P1a_n:t1:0:conformer_search": 1,
+            "A:2:0:gfn2:P1a_n:t1:0:frequency": 1,
+            "A:2:0:gfn2:P1a_n:t1:0:geometry_opt": 1
+          }
+        },
+        "t2.summary_written": {
+          "status": "pass",
+          "value": true
+        }
+      },
+      "changed_from_v090": {
+        "t2.dG_r_gas_present": {
+          "v0.9.0": {
+            "status": "pass",
+            "value": -52.357854959374535
+          },
+          "v0.10.0": {
+            "status": "pass",
+            "value": -52.360179246085764
+          }
+        },
+        "t2.dG_r_gas_window": {
+          "v0.9.0": {
+            "status": "reported",
+            "value": -52.357854959374535
+          },
+          "v0.10.0": {
+            "status": "reported",
+            "value": -52.360179246085764
+          }
+        },
+        "t2.dG_r_solvated_reported": {
+          "v0.9.0": {
+            "status": "reported",
+            "value": -49.82253007539249
+          },
+          "v0.10.0": {
+            "status": "reported",
+            "value": -49.794278642951205
+          }
+        },
+        "t2.second_run_gas_cache_hits_reported": {
+          "v0.9.0": {
+            "status": "reported",
+            "value": {
+              "A:1:0:gfn2:cyclopentadiene:t1:0:conformer_search": 1,
+              "A:1:0:gfn2:cyclopentadiene:t1:0:frequency": 1,
+              "A:1:0:gfn2:cyclopentadiene:t1:0:geometry_opt": 3,
+              "A:1:0:gfn2:cyclopropene:t1:0:conformer_search": 1,
+              "A:1:0:gfn2:cyclopropene:t1:0:frequency": 1,
+              "A:1:0:gfn2:cyclopropene:t1:0:geometry_opt": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:conformer_search": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:frequency": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:geometry_opt": 3
+            }
+          },
+          "v0.10.0": {
+            "status": "reported",
+            "value": {
+              "A:1:0:gfn2:cyclopentadiene:t1:0:conformer_search": 1,
+              "A:1:0:gfn2:cyclopentadiene:t1:0:frequency": 1,
+              "A:1:0:gfn2:cyclopentadiene:t1:0:geometry_opt": 1,
+              "A:1:0:gfn2:cyclopropene:t1:0:conformer_search": 1,
+              "A:1:0:gfn2:cyclopropene:t1:0:frequency": 1,
+              "A:1:0:gfn2:cyclopropene:t1:0:geometry_opt": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:conformer_search": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:frequency": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:geometry_opt": 1
+            }
+          }
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "gas",
+            "wall_time_s": 4.6
+          },
+          {
+            "label": "main",
+            "wall_time_s": 1.1
+          }
+        ],
+        "total_wall_s": 5.7,
+        "source": "tests/candidate_outputs/v0.10.0/t2.gfn2/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 2
+      },
+      "units": {
+        "gas": [],
+        "main": []
+      },
+      "ts_review": [],
+      "source": "tests/candidate_outputs/v0.10.0/t2.gfn2/assertions.json"
+    },
+    "t2.uma": {
+      "status": "pass",
+      "failed_rows": [],
+      "rows_by_status": {
+        "pass": 5,
+        "fail": 0,
+        "reported": 2,
+        "not_computable": 0
+      },
+      "rows": {
+        "t2.dG_r_gas_present": {
+          "status": "pass",
+          "value": -32.0018265340669
+        },
+        "t2.dG_r_gas_window": {
+          "status": "pass",
+          "value": -32.0018265340669
+        },
+        "t2.dG_r_solvated_reported": {
+          "status": "reported",
+          "value": -50.13269375503802
+        },
+        "t2.second_run_gas_tasks_cached": {
+          "status": "pass",
+          "value": true
+        },
+        "t2.second_run_sp_tasks_computed": {
+          "status": "pass",
+          "value": true
+        },
+        "t2.second_run_gas_cache_hits_reported": {
+          "status": "reported",
+          "value": {
+            "A:1:0:uma:cyclopentadiene:t1:0:conformer_search": 1,
+            "A:1:0:uma:cyclopentadiene:t1:0:frequency": 1,
+            "A:1:0:uma:cyclopentadiene:t1:0:geometry_opt": 1,
+            "A:1:0:uma:cyclopropene:t1:0:conformer_search": 1,
+            "A:1:0:uma:cyclopropene:t1:0:frequency": 1,
+            "A:1:0:uma:cyclopropene:t1:0:geometry_opt": 1,
+            "A:2:0:uma:P1a_n:t1:0:conformer_search": 1,
+            "A:2:0:uma:P1a_n:t1:0:frequency": 1,
+            "A:2:0:uma:P1a_n:t1:0:geometry_opt": 1
+          }
+        },
+        "t2.summary_written": {
+          "status": "pass",
+          "value": true
+        }
+      },
+      "changed_from_v090": {
+        "t2.dG_r_gas_present": {
+          "v0.9.0": {
+            "status": "pass",
+            "value": -32.005597761596036
+          },
+          "v0.10.0": {
+            "status": "pass",
+            "value": -32.0018265340669
+          }
+        },
+        "t2.dG_r_gas_window": {
+          "v0.9.0": {
+            "status": "pass",
+            "value": -32.005597761596036
+          },
+          "v0.10.0": {
+            "status": "pass",
+            "value": -32.0018265340669
+          }
+        },
+        "t2.dG_r_solvated_reported": {
+          "v0.9.0": {
+            "status": "reported",
+            "value": -50.15864738317155
+          },
+          "v0.10.0": {
+            "status": "reported",
+            "value": -50.13269375503802
+          }
+        },
+        "t2.second_run_gas_cache_hits_reported": {
+          "v0.9.0": {
+            "status": "reported",
+            "value": {
+              "A:1:0:uma:cyclopentadiene:t1:0:conformer_search": 1,
+              "A:1:0:uma:cyclopentadiene:t1:0:frequency": 1,
+              "A:1:0:uma:cyclopentadiene:t1:0:geometry_opt": 3,
+              "A:1:0:uma:cyclopropene:t1:0:conformer_search": 1,
+              "A:1:0:uma:cyclopropene:t1:0:frequency": 1,
+              "A:1:0:uma:cyclopropene:t1:0:geometry_opt": 1,
+              "A:2:0:uma:P1a_n:t1:0:conformer_search": 1,
+              "A:2:0:uma:P1a_n:t1:0:frequency": 1,
+              "A:2:0:uma:P1a_n:t1:0:geometry_opt": 3
+            }
+          },
+          "v0.10.0": {
+            "status": "reported",
+            "value": {
+              "A:1:0:uma:cyclopentadiene:t1:0:conformer_search": 1,
+              "A:1:0:uma:cyclopentadiene:t1:0:frequency": 1,
+              "A:1:0:uma:cyclopentadiene:t1:0:geometry_opt": 1,
+              "A:1:0:uma:cyclopropene:t1:0:conformer_search": 1,
+              "A:1:0:uma:cyclopropene:t1:0:frequency": 1,
+              "A:1:0:uma:cyclopropene:t1:0:geometry_opt": 1,
+              "A:2:0:uma:P1a_n:t1:0:conformer_search": 1,
+              "A:2:0:uma:P1a_n:t1:0:frequency": 1,
+              "A:2:0:uma:P1a_n:t1:0:geometry_opt": 1
+            }
+          }
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "gas",
+            "wall_time_s": 25.5
+          },
+          {
+            "label": "main",
+            "wall_time_s": 2.8
+          }
+        ],
+        "total_wall_s": 28.3,
+        "source": "tests/candidate_outputs/v0.10.0/t2.uma/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 2
+      },
+      "units": {
+        "gas": [],
+        "main": []
+      },
+      "ts_review": [],
+      "source": "tests/candidate_outputs/v0.10.0/t2.uma/assertions.json"
+    },
+    "t3.gfn2": {
+      "status": "fail",
+      "failed_rows": [
+        "t3.ts_topology_records_allowed_forming"
+      ],
+      "rows_by_status": {
+        "pass": 2,
+        "fail": 1,
+        "reported": 2,
+        "not_computable": 0
+      },
+      "rows": {
+        "t3.ts_gates_pass": {
+          "status": "pass",
+          "value": {
+            "TS1a_n": "computed",
+            "TS1b_n": "computed"
+          }
+        },
+        "t3.TS1a_n_dG_dagger_window": {
+          "status": "reported",
+          "value": 12.934187908347687
+        },
+        "t3.TS1b_n_dG_dagger_window": {
+          "status": "reported",
+          "value": 18.444022118038948
+        },
+        "t3.ts_topology_records_allowed_forming": {
+          "status": "fail",
+          "value": false
+        },
+        "t3.summary_written": {
+          "status": "pass",
+          "value": true
+        }
+      },
+      "changed_from_v090": {
+        "t3.TS1a_n_dG_dagger_window": {
+          "v0.9.0": {
+            "status": "reported",
+            "value": 12.935008635744673
+          },
+          "v0.10.0": {
+            "status": "reported",
+            "value": 12.934187908347687
+          }
+        },
+        "t3.TS1b_n_dG_dagger_window": {
+          "v0.9.0": {
+            "status": "reported",
+            "value": 18.444842845435932
+          },
+          "v0.10.0": {
+            "status": "reported",
+            "value": 18.444022118038948
+          }
+        },
+        "t3.ts_topology_records_allowed_forming": {
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.10.0": {
+            "status": "fail",
+            "value": false
+          }
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "main",
+            "wall_time_s": 18.2
+          }
+        ],
+        "total_wall_s": 18.2,
+        "source": "tests/candidate_outputs/v0.10.0/t3.gfn2/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 1
+      },
+      "units": {
+        "main": [
+          {
+            "node_id": "TS1a_n",
+            "template_id": "TS1a_n",
+            "level_id": "gfn2",
+            "samples_by_origin": {
+              "seed": 1
+            },
+            "openconf_searched": 0,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "reasons": {
+                "0": [
+                  "active",
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "active",
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ],
+                "6": [
+                  "face_closure"
+                ],
+                "7": [
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS1a_n",
+              "attempts": [
+                {
+                  "template_id": "TS1a_n",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 0.0
+                }
+              ],
+              "chosen_template_id": "TS1a_n",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 1,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 0,
+                "source": "seed",
+                "identity_rule": "exact",
+                "G_hartree": -21.93898584549572,
+                "weight": 1.0
+              }
+            ],
+            "merges": [],
+            "excluded": []
+          },
+          {
+            "node_id": "TS1b_n",
+            "template_id": "TS1b_n",
+            "level_id": "gfn2",
+            "samples_by_origin": {
+              "openconf": 1,
+              "seed": 1
+            },
+            "openconf_searched": 1,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                9,
+                10
+              ],
+              "reasons": {
+                "0": [
+                  "active",
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "10": [
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "active",
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ],
+                "6": [
+                  "face_closure"
+                ],
+                "9": [
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS1b_n",
+              "attempts": [
+                {
+                  "template_id": "TS1b_n",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 0.8042903260793537
+                }
+              ],
+              "chosen_template_id": "TS1b_n",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 2,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 0,
+                "source": "seed",
+                "identity_rule": "exact",
+                "G_hartree": -25.11208251621313,
+                "weight": 1.0
+              }
+            ],
+            "merges": [
+              {
+                "kept_index": 0,
+                "merged_index": 1,
+                "dG_kcal_mol": 0.0008479951298283988,
+                "rmsd_angstrom": 0.0007585959807280073
+              }
+            ],
+            "excluded": []
+          }
+        ]
+      },
+      "ts_review": [
+        {
+          "bundle_id": "plan|TS1a_n|xtb_subprocess|xtb 6.8.0|none",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -290.28467043407295,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "mode_file": "TS1a_n.TS1a_n.gfn2.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1a_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.501752084540536,
+              "d_plus_angstrom": 2.308412056071578,
+              "d_ts_angstrom": 2.4050589271990823,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.501752084540684,
+              "d_plus_angstrom": 2.3084120560714307,
+              "d_ts_angstrom": 2.4050589271990823,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.9014272779775165,
+              "d_plus_angstrom": 2.750264484935397,
+              "d_ts_angstrom": 2.825568622790818,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 3,
+              "j": 13,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.9014272779773838,
+              "d_plus_angstrom": 2.7502644849355287,
+              "d_ts_angstrom": 2.825568622790818,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 9,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 3.048377667073773,
+              "d_plus_angstrom": 2.8975050178748814,
+              "d_ts_angstrom": 2.9723226060607892,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "TS1a_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1a_n.TS1a_n.gfn2.m0",
+          "xyz": "TS1a_n.TS1a_n.gfn2.m0.xyz"
+        },
+        {
+          "bundle_id": "plan|TS1b_n|xtb_subprocess|xtb 6.8.0|none",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -392.3809468679542,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "mode_file": "TS1b_n.TS1b_n.gfn2.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1b_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.204280533368821,
+              "d_plus_angstrom": 2.4028716855554015,
+              "d_ts_angstrom": 2.3035628719659464,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.20485417104898,
+              "d_plus_angstrom": 2.403363921347604,
+              "d_ts_angstrom": 2.3040957701883835,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.8337736998033716,
+              "d_plus_angstrom": 2.9815922654369826,
+              "d_ts_angstrom": 2.906945639584614,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.833421432898267,
+              "d_plus_angstrom": 2.9812078433292672,
+              "d_ts_angstrom": 2.9065778801539106,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.670028316325546,
+              "d_plus_angstrom": 2.808918134618794,
+              "d_ts_angstrom": 2.739276780429462,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 3,
+              "j": 12,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "TS1b_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1b_n.TS1b_n.gfn2.m0",
+          "xyz": "TS1b_n.TS1b_n.gfn2.m0.xyz"
+        }
+      ],
+      "source": "tests/candidate_outputs/v0.10.0/t3.gfn2/assertions.json"
+    },
+    "t3.uma": {
+      "status": "pass",
+      "failed_rows": [],
+      "rows_by_status": {
+        "pass": 5,
+        "fail": 0,
+        "reported": 0,
+        "not_computable": 0
+      },
+      "rows": {
+        "t3.ts_gates_pass": {
+          "status": "pass",
+          "value": {
+            "TS1a_n": "computed",
+            "TS1b_n": "computed"
+          }
+        },
+        "t3.TS1a_n_dG_dagger_window": {
+          "status": "pass",
+          "value": 19.585613262490227
+        },
+        "t3.TS1b_n_dG_dagger_window": {
+          "status": "pass",
+          "value": 29.09791386802233
+        },
+        "t3.ts_topology_records_allowed_forming": {
+          "status": "pass",
+          "value": true
+        },
+        "t3.summary_written": {
+          "status": "pass",
+          "value": true
+        }
+      },
+      "changed_from_v090": {
+        "t3.TS1a_n_dG_dagger_window": {
+          "v0.9.0": {
+            "status": "pass",
+            "value": 19.58211063182229
+          },
+          "v0.10.0": {
+            "status": "pass",
+            "value": 19.585613262490227
+          }
+        },
+        "t3.TS1b_n_dG_dagger_window": {
+          "v0.9.0": {
+            "status": "pass",
+            "value": 29.09443567069264
+          },
+          "v0.10.0": {
+            "status": "pass",
+            "value": 29.09791386802233
+          }
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "main",
+            "wall_time_s": 56.7
+          }
+        ],
+        "total_wall_s": 56.7,
+        "source": "tests/candidate_outputs/v0.10.0/t3.uma/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 1
+      },
+      "units": {
+        "main": [
+          {
+            "node_id": "TS1a_n",
+            "template_id": "TS1a_n",
+            "level_id": "uma",
+            "samples_by_origin": {
+              "openconf": 1,
+              "seed": 1
+            },
+            "openconf_searched": 1,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "reasons": {
+                "0": [
+                  "active",
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "active",
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ],
+                "6": [
+                  "face_closure"
+                ],
+                "7": [
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS1a_n",
+              "attempts": [
+                {
+                  "template_id": "TS1a_n",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 0.7739395359531045
+                }
+              ],
+              "chosen_template_id": "TS1a_n",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 2,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 0,
+                "source": "seed",
+                "identity_rule": "exact",
+                "G_hartree": -310.5473989967102,
+                "weight": 1.0
+              }
+            ],
+            "merges": [
+              {
+                "kept_index": 0,
+                "merged_index": 1,
+                "dG_kcal_mol": 3.060467456328637e-05,
+                "rmsd_angstrom": 3.300248652633744e-05
+              }
+            ],
+            "excluded": []
+          },
+          {
+            "node_id": "TS1b_n",
+            "template_id": "TS1b_n",
+            "level_id": "uma",
+            "samples_by_origin": {
+              "openconf": 2,
+              "seed": 1
+            },
+            "openconf_searched": 2,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                9,
+                10
+              ],
+              "reasons": {
+                "0": [
+                  "active",
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "10": [
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "active",
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ],
+                "6": [
+                  "face_closure"
+                ],
+                "9": [
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS1b_n",
+              "attempts": [
+                {
+                  "template_id": "TS1b_n",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 1.8477449137717485
+                }
+              ],
+              "chosen_template_id": "TS1b_n",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 2,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 0,
+                "source": "seed",
+                "identity_rule": "exact",
+                "G_hartree": -349.8466881733308,
+                "weight": 1.0
+              }
+            ],
+            "merges": [
+              {
+                "kept_index": 0,
+                "merged_index": 2,
+                "dG_kcal_mol": 0.00013241943555770096,
+                "rmsd_angstrom": 9.12332210266854e-07
+              },
+              {
+                "kept_index": 0,
+                "merged_index": 1,
+                "dG_kcal_mol": 0.00023024577966832316,
+                "rmsd_angstrom": 8.8139665177738e-07
+              }
+            ],
+            "excluded": []
+          }
+        ]
+      },
+      "ts_review": [
+        {
+          "bundle_id": "plan|TS1a_n|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -453.21521291256056,
+          "level_id": "uma",
+          "member_index": 0,
+          "mode_file": "TS1a_n.TS1a_n.uma.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1a_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.3828743023901073,
+              "d_plus_angstrom": 2.2042052017748643,
+              "d_ts_angstrom": 2.2935291106502227,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.3713529665858815,
+              "d_plus_angstrom": 2.191441490324854,
+              "d_ts_angstrom": 2.281385354669395,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.952390672024293,
+              "d_plus_angstrom": 2.821682855810171,
+              "d_ts_angstrom": 2.8864003991996676,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.943725790734816,
+              "d_plus_angstrom": 2.814019402804993,
+              "d_ts_angstrom": 2.8782362538193422,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.7935610489235536,
+              "d_plus_angstrom": 2.6763966332661693,
+              "d_ts_angstrom": 2.734858458750653,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 9,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "TS1a_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1a_n.TS1a_n.uma.m0",
+          "xyz": "TS1a_n.TS1a_n.uma.m0.xyz"
+        },
+        {
+          "bundle_id": "plan|TS1b_n|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -577.1635777983622,
+          "level_id": "uma",
+          "member_index": 0,
+          "mode_file": "TS1b_n.TS1b_n.uma.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1b_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.1082094680343477,
+              "d_plus_angstrom": 2.3051833352052515,
+              "d_ts_angstrom": 2.2066822402421247,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.1091102248869844,
+              "d_plus_angstrom": 2.304168346807972,
+              "d_ts_angstrom": 2.2066258926469615,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.7747659204819226,
+              "d_plus_angstrom": 2.9096510436748386,
+              "d_ts_angstrom": 2.841355606202786,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.775119037105549,
+              "d_plus_angstrom": 2.908660268321298,
+              "d_ts_angstrom": 2.8410206033395817,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.6105048819293906,
+              "d_plus_angstrom": 2.7181590010845866,
+              "d_ts_angstrom": 2.6642635271121358,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 8,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "TS1b_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1b_n.TS1b_n.uma.m0",
+          "xyz": "TS1b_n.TS1b_n.uma.m0.xyz"
+        }
+      ],
+      "source": "tests/candidate_outputs/v0.10.0/t3.uma/assertions.json"
+    },
+    "t4.gfn2": {
+      "status": "fail",
+      "failed_rows": [
+        "t4.ts_topology_records_allowed_forming"
+      ],
+      "rows_by_status": {
+        "pass": 3,
+        "fail": 1,
+        "reported": 3,
+        "not_computable": 0
+      },
+      "rows": {
+        "t4.ts_gates_pass": {
+          "status": "pass",
+          "value": true
+        },
+        "t4.major_is_endo": {
+          "status": "reported",
+          "value": "endo"
+        },
+        "t4.ddG_dagger_above_half": {
+          "status": "reported",
+          "value": 3.977290283944499
+        },
+        "t4.pruning_consistent": {
+          "status": "pass",
+          "value": true
+        },
+        "t4.pruning_fired_reported": {
+          "status": "reported",
+          "value": {
+            "endo_exo_ddG": [
+              "downstream_exo_minor"
+            ]
+          }
+        },
+        "t4.ts_topology_records_allowed_forming": {
+          "status": "fail",
+          "value": false
+        },
+        "t4.summary_written": {
+          "status": "pass",
+          "value": true
+        }
+      },
+      "changed_from_v090": {
+        "t4.ddG_dagger_above_half": {
+          "v0.9.0": {
+            "status": "reported",
+            "value": 3.9772900733099665
+          },
+          "v0.10.0": {
+            "status": "reported",
+            "value": 3.977290283944499
+          }
+        },
+        "t4.ts_topology_records_allowed_forming": {
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.10.0": {
+            "status": "fail",
+            "value": false
+          }
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "unmapped",
+            "wall_time_s": 18.5
+          },
+          {
+            "label": "pruned",
+            "wall_time_s": 20.3
+          }
+        ],
+        "total_wall_s": 38.9,
+        "source": "tests/candidate_outputs/v0.10.0/t4.gfn2/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 2
+      },
+      "units": {
+        "pruned": [
+          {
+            "node_id": "TS1b_n",
+            "template_id": "TS1b_n",
+            "level_id": "gfn2",
+            "samples_by_origin": {
+              "openconf": 1,
+              "seed": 1
+            },
+            "openconf_searched": 1,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                9,
+                10
+              ],
+              "reasons": {
+                "0": [
+                  "active",
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "10": [
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "active",
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ],
+                "6": [
+                  "face_closure"
+                ],
+                "9": [
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS1b_n",
+              "attempts": [
+                {
+                  "template_id": "TS1b_n",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 0.8093108891043812
+                }
+              ],
+              "chosen_template_id": "TS1b_n",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 2,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 0,
+                "source": "seed",
+                "identity_rule": "exact",
+                "G_hartree": -25.11208251621313,
+                "weight": 1.0
+              }
+            ],
+            "merges": [
+              {
+                "kept_index": 0,
+                "merged_index": 1,
+                "dG_kcal_mol": 0.0008479951298283988,
+                "rmsd_angstrom": 0.0007585959807280073
+              }
+            ],
+            "excluded": []
+          },
+          {
+            "node_id": "TS1b_x",
+            "template_id": "TS1b_x",
+            "level_id": "gfn2",
+            "samples_by_origin": {
+              "openconf": 1,
+              "seed": 1
+            },
+            "openconf_searched": 1,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                9,
+                10
+              ],
+              "reasons": {
+                "0": [
+                  "active",
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "10": [
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "active",
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ],
+                "6": [
+                  "face_closure"
+                ],
+                "9": [
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS1b_x",
+              "attempts": [
+                {
+                  "template_id": "TS1b_x",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 0.7438081339932978
+                }
+              ],
+              "chosen_template_id": "TS1b_x",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 2,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 1,
+                "source": "openconf:0",
+                "identity_rule": "exact",
+                "G_hartree": -25.10928857249237,
+                "weight": 1.0
+              }
+            ],
+            "merges": [
+              {
+                "kept_index": 1,
+                "merged_index": 0,
+                "dG_kcal_mol": 0.0008858779674144593,
+                "rmsd_angstrom": 0.00042389763053041733
+              }
+            ],
+            "excluded": []
+          }
+        ],
+        "unmapped": [
+          {
+            "node_id": "TS1a_n",
+            "template_id": "TS1a_n",
+            "level_id": "gfn2",
+            "samples_by_origin": {
+              "seed": 1
+            },
+            "openconf_searched": 0,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "reasons": {
+                "0": [
+                  "active",
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "active",
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ],
+                "6": [
+                  "face_closure"
+                ],
+                "7": [
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS1a_n",
+              "attempts": [
+                {
+                  "template_id": "TS1a_n",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 0.0
+                }
+              ],
+              "chosen_template_id": "TS1a_n",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 1,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 0,
+                "source": "seed",
+                "identity_rule": "exact",
+                "G_hartree": -21.93898584549572,
+                "weight": 1.0
+              }
+            ],
+            "merges": [],
+            "excluded": []
+          },
+          {
+            "node_id": "TS1a_x",
+            "template_id": "TS1a_x",
+            "level_id": "gfn2",
+            "samples_by_origin": {
+              "openconf": 1,
+              "seed": 1
+            },
+            "openconf_searched": 1,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "reasons": {
+                "0": [
+                  "active",
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "active",
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ],
+                "6": [
+                  "face_closure"
+                ],
+                "7": [
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS1a_x",
+              "attempts": [
+                {
+                  "template_id": "TS1a_x",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 0.9349634971003979
+                }
+              ],
+              "chosen_template_id": "TS1a_x",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 2,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 1,
+                "source": "openconf:0",
+                "identity_rule": "exact",
+                "G_hartree": -21.93264762998131,
+                "weight": 1.0
+              }
+            ],
+            "merges": [
+              {
+                "kept_index": 1,
+                "merged_index": 0,
+                "dG_kcal_mol": 3.847485567708999e-06,
+                "rmsd_angstrom": 5.689390922894619e-07
+              }
+            ],
+            "excluded": []
+          }
+        ]
+      },
+      "ts_review": [
+        {
+          "bundle_id": "plan|endo|xtb_subprocess|xtb 6.8.0|none",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -392.3809468679542,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "mode_file": "TS1b_n.TS1b_n.gfn2.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1b_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.204280533368821,
+              "d_plus_angstrom": 2.4028716855554015,
+              "d_ts_angstrom": 2.3035628719659464,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.20485417104898,
+              "d_plus_angstrom": 2.403363921347604,
+              "d_ts_angstrom": 2.3040957701883835,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.8337736998033716,
+              "d_plus_angstrom": 2.9815922654369826,
+              "d_ts_angstrom": 2.906945639584614,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.833421432898267,
+              "d_plus_angstrom": 2.9812078433292672,
+              "d_ts_angstrom": 2.9065778801539106,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.670028316325546,
+              "d_plus_angstrom": 2.808918134618794,
+              "d_ts_angstrom": 2.739276780429462,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 3,
+              "j": 12,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "TS1b_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1b_n.TS1b_n.gfn2.m0",
+          "xyz": "TS1b_n.TS1b_n.gfn2.m0.xyz"
+        },
+        {
+          "bundle_id": "plan|exo|xtb_subprocess|xtb 6.8.0|none",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -405.63074693711565,
+          "level_id": "gfn2",
+          "member_index": 1,
+          "mode_file": "TS1b_x.TS1b_x.gfn2.m1.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1b_x",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.4157046576119945,
+              "d_plus_angstrom": 2.2191459636406687,
+              "d_ts_angstrom": 2.3174167993910806,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.4156992749020474,
+              "d_plus_angstrom": 2.2191405959064054,
+              "d_ts_angstrom": 2.3174114236362953,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.9916320302223722,
+              "d_plus_angstrom": 2.8451545345428273,
+              "d_ts_angstrom": 2.9176797676578556,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.991635045254819,
+              "d_plus_angstrom": 2.8451576843957,
+              "d_ts_angstrom": 2.9176828505339647,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.818069903922674,
+              "d_plus_angstrom": 2.6798768531583046,
+              "d_ts_angstrom": 2.7487934875686824,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 8,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "TS1b_x",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1b_x.TS1b_x.gfn2.m1",
+          "xyz": "TS1b_x.TS1b_x.gfn2.m1.xyz"
+        },
+        {
+          "bundle_id": "plan|endo|xtb_subprocess|xtb 6.8.0|none",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -290.28467043407295,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "mode_file": "TS1a_n.TS1a_n.gfn2.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1a_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.501752084540536,
+              "d_plus_angstrom": 2.308412056071578,
+              "d_ts_angstrom": 2.4050589271990823,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.501752084540684,
+              "d_plus_angstrom": 2.3084120560714307,
+              "d_ts_angstrom": 2.4050589271990823,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.9014272779775165,
+              "d_plus_angstrom": 2.750264484935397,
+              "d_ts_angstrom": 2.825568622790818,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 3,
+              "j": 13,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.9014272779773838,
+              "d_plus_angstrom": 2.7502644849355287,
+              "d_ts_angstrom": 2.825568622790818,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 9,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 3.048377667073773,
+              "d_plus_angstrom": 2.8975050178748814,
+              "d_ts_angstrom": 2.9723226060607892,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "TS1a_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1a_n.TS1a_n.gfn2.m0",
+          "xyz": "TS1a_n.TS1a_n.gfn2.m0.xyz"
+        },
+        {
+          "bundle_id": "plan|exo|xtb_subprocess|xtb 6.8.0|none",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -369.99773316349894,
+          "level_id": "gfn2",
+          "member_index": 1,
+          "mode_file": "TS1a_x.TS1a_x.gfn2.m1.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1a_x",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.4730747364074026,
+              "d_plus_angstrom": 2.2771041868467172,
+              "d_ts_angstrom": 2.375073179630472,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.473083790192997,
+              "d_plus_angstrom": 2.2771132607033113,
+              "d_ts_angstrom": 2.3750822446812236,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 3.0251581564358876,
+              "d_plus_angstrom": 2.8753089033251116,
+              "d_ts_angstrom": 2.9495666222006243,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 3.0251593133475674,
+              "d_plus_angstrom": 2.8753103065270804,
+              "d_ts_angstrom": 2.949567901405221,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.8853418911057607,
+              "d_plus_angstrom": 2.7384594669968276,
+              "d_ts_angstrom": 2.811669910604728,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 3,
+              "j": 13,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "TS1a_x",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1a_x.TS1a_x.gfn2.m1",
+          "xyz": "TS1a_x.TS1a_x.gfn2.m1.xyz"
+        }
+      ],
+      "source": "tests/candidate_outputs/v0.10.0/t4.gfn2/assertions.json"
+    },
+    "t4.uma": {
+      "status": "pass",
+      "failed_rows": [],
+      "rows_by_status": {
+        "pass": 6,
+        "fail": 0,
+        "reported": 1,
+        "not_computable": 0
+      },
+      "rows": {
+        "t4.ts_gates_pass": {
+          "status": "pass",
+          "value": true
+        },
+        "t4.major_is_endo": {
+          "status": "pass",
+          "value": "endo"
+        },
+        "t4.ddG_dagger_above_half": {
+          "status": "pass",
+          "value": 4.602164457949871
+        },
+        "t4.pruning_consistent": {
+          "status": "pass",
+          "value": true
+        },
+        "t4.pruning_fired_reported": {
+          "status": "reported",
+          "value": {}
+        },
+        "t4.ts_topology_records_allowed_forming": {
+          "status": "pass",
+          "value": true
+        },
+        "t4.summary_written": {
+          "status": "pass",
+          "value": true
+        }
+      },
+      "changed_from_v090": {
+        "t4.ddG_dagger_above_half": {
+          "v0.9.0": {
+            "status": "pass",
+            "value": 4.6019723368199426
+          },
+          "v0.10.0": {
+            "status": "pass",
+            "value": 4.602164457949871
+          }
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "unmapped",
+            "wall_time_s": 32.1
+          },
+          {
+            "label": "pruned",
+            "wall_time_s": 33.4
+          }
+        ],
+        "total_wall_s": 65.4,
+        "source": "tests/candidate_outputs/v0.10.0/t4.uma/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 2
+      },
+      "units": {
+        "pruned": [
+          {
+            "node_id": "TS1b_n",
+            "template_id": "TS1b_n",
+            "level_id": "uma",
+            "samples_by_origin": {
+              "openconf": 2,
+              "seed": 1
+            },
+            "openconf_searched": 2,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                9,
+                10
+              ],
+              "reasons": {
+                "0": [
+                  "active",
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "10": [
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "active",
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ],
+                "6": [
+                  "face_closure"
+                ],
+                "9": [
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS1b_n",
+              "attempts": [
+                {
+                  "template_id": "TS1b_n",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 1.799473678926006
+                }
+              ],
+              "chosen_template_id": "TS1b_n",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 2,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 1,
+                "source": "openconf:0",
+                "identity_rule": "exact",
+                "G_hartree": -349.8466881031097,
+                "weight": 1.0
+              }
+            ],
+            "merges": [
+              {
+                "kept_index": 1,
+                "merged_index": 0,
+                "dG_kcal_mol": 1.0867869750515259e-06,
+                "rmsd_angstrom": 1.0719370829620508e-06
+              },
+              {
+                "kept_index": 1,
+                "merged_index": 2,
+                "dG_kcal_mol": 7.378330463974766e-06,
+                "rmsd_angstrom": 2.4124019896275404e-07
+              }
+            ],
+            "excluded": []
+          },
+          {
+            "node_id": "TS1b_x",
+            "template_id": "TS1b_x",
+            "level_id": "uma",
+            "samples_by_origin": {
+              "openconf": 2,
+              "seed": 1
+            },
+            "openconf_searched": 2,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                9,
+                10
+              ],
+              "reasons": {
+                "0": [
+                  "active",
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "10": [
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "active",
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ],
+                "6": [
+                  "face_closure"
+                ],
+                "9": [
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS1b_x",
+              "attempts": [
+                {
+                  "template_id": "TS1b_x",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 1.798053720034659
+                }
+              ],
+              "chosen_template_id": "TS1b_x",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 2,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 1,
+                "source": "openconf:0",
+                "identity_rule": "exact",
+                "G_hartree": -349.8444406053801,
+                "weight": 1.0
+              }
+            ],
+            "merges": [
+              {
+                "kept_index": 1,
+                "merged_index": 0,
+                "dG_kcal_mol": 3.973421306652051e-05,
+                "rmsd_angstrom": 2.2678130417140528e-07
+              },
+              {
+                "kept_index": 1,
+                "merged_index": 2,
+                "dG_kcal_mol": 0.00043678816754781326,
+                "rmsd_angstrom": 4.949424885735583e-07
+              }
+            ],
+            "excluded": []
+          }
+        ],
+        "unmapped": [
+          {
+            "node_id": "TS1a_n",
+            "template_id": "TS1a_n",
+            "level_id": "uma",
+            "samples_by_origin": {
+              "openconf": 1,
+              "seed": 1
+            },
+            "openconf_searched": 1,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "reasons": {
+                "0": [
+                  "active",
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "active",
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ],
+                "6": [
+                  "face_closure"
+                ],
+                "7": [
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS1a_n",
+              "attempts": [
+                {
+                  "template_id": "TS1a_n",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 0.8212207038886845
+                }
+              ],
+              "chosen_template_id": "TS1a_n",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 2,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 0,
+                "source": "seed",
+                "identity_rule": "exact",
+                "G_hartree": -310.547399116023,
+                "weight": 1.0
+              }
+            ],
+            "merges": [
+              {
+                "kept_index": 0,
+                "merged_index": 1,
+                "dG_kcal_mol": 0.00031424997551869225,
+                "rmsd_angstrom": 3.301851050706919e-05
+              }
+            ],
+            "excluded": []
+          },
+          {
+            "node_id": "TS1a_x",
+            "template_id": "TS1a_x",
+            "level_id": "uma",
+            "samples_by_origin": {
+              "openconf": 1,
+              "seed": 1
+            },
+            "openconf_searched": 1,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              "reasons": {
+                "0": [
+                  "active",
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "active",
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ],
+                "6": [
+                  "face_closure"
+                ],
+                "7": [
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS1a_x",
+              "attempts": [
+                {
+                  "template_id": "TS1a_x",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 0.6210931180976331
+                }
+              ],
+              "chosen_template_id": "TS1a_x",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 2,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 0,
+                "source": "seed",
+                "identity_rule": "exact",
+                "G_hartree": -310.5400651001265,
+                "weight": 1.0
+              }
+            ],
+            "merges": [
+              {
+                "kept_index": 0,
+                "merged_index": 1,
+                "dG_kcal_mol": 1.97767549707092e-06,
+                "rmsd_angstrom": 3.88056298061794e-06
+              }
+            ],
+            "excluded": []
+          }
+        ]
+      },
+      "ts_review": [
+        {
+          "bundle_id": "plan|endo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -577.1561977642601,
+          "level_id": "uma",
+          "member_index": 1,
+          "mode_file": "TS1b_n.TS1b_n.uma.m1.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1b_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.1082073960627437,
+              "d_plus_angstrom": 2.305180666987809,
+              "d_ts_angstrom": 2.2066798713451843,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.109114965147279,
+              "d_plus_angstrom": 2.3041699864377208,
+              "d_ts_angstrom": 2.206629080883328,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.7747653777398575,
+              "d_plus_angstrom": 2.9096494862331816,
+              "d_ts_angstrom": 2.841354578700096,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.7751215598839907,
+              "d_plus_angstrom": 2.9086612168671007,
+              "d_ts_angstrom": 2.8410223506864565,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.61049372546167,
+              "d_plus_angstrom": 2.7181497615580676,
+              "d_ts_angstrom": 2.6642533308414946,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 8,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "TS1b_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1b_n.TS1b_n.uma.m1",
+          "xyz": "TS1b_n.TS1b_n.uma.m1.xyz"
+        },
+        {
+          "bundle_id": "plan|exo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -553.3750456398885,
+          "level_id": "uma",
+          "member_index": 1,
+          "mode_file": "TS1b_x.TS1b_x.uma.m1.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1b_x",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.303722144581746,
+              "d_plus_angstrom": 2.1090314362443174,
+              "d_ts_angstrom": 2.206373162930514,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.349264921531859,
+              "d_plus_angstrom": 2.1711315972369816,
+              "d_ts_angstrom": 2.260194966302686,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.914153974549404,
+              "d_plus_angstrom": 2.783262537960739,
+              "d_ts_angstrom": 2.8479709210243,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.9406759988163484,
+              "d_plus_angstrom": 2.8123634637167316,
+              "d_ts_angstrom": 2.8757608542783943,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.7132400340671254,
+              "d_plus_angstrom": 2.6046882469344106,
+              "d_ts_angstrom": 2.658904292467106,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 8,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "TS1b_x",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1b_x.TS1b_x.uma.m1",
+          "xyz": "TS1b_x.TS1b_x.uma.m1.xyz"
+        },
+        {
+          "bundle_id": "plan|endo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -453.22473160191845,
+          "level_id": "uma",
+          "member_index": 0,
+          "mode_file": "TS1a_n.TS1a_n.uma.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1a_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.3828661796862827,
+              "d_plus_angstrom": 2.204193785325801,
+              "d_ts_angstrom": 2.2935193408602426,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.371349995712122,
+              "d_plus_angstrom": 2.1914444558539943,
+              "d_ts_angstrom": 2.281385354669395,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.952389712944033,
+              "d_plus_angstrom": 2.8216837661534444,
+              "d_ts_angstrom": 2.8864003991996676,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.9437179800096787,
+              "d_plus_angstrom": 2.814011703982829,
+              "d_ts_angstrom": 2.8782284933792175,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.7935554206047826,
+              "d_plus_angstrom": 2.676385841994314,
+              "d_ts_angstrom": 2.7348502344918266,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 9,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "TS1a_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1a_n.TS1a_n.uma.m0",
+          "xyz": "TS1a_n.TS1a_n.uma.m0.xyz"
+        },
+        {
+          "bundle_id": "plan|exo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -444.1538221553601,
+          "level_id": "uma",
+          "member_index": 0,
+          "mode_file": "TS1a_x.TS1a_x.uma.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1a_x",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.402466836254763,
+              "d_plus_angstrom": 2.20922287216392,
+              "d_ts_angstrom": 2.3058348869986336,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.4461794265466685,
+              "d_plus_angstrom": 2.2708232945405467,
+              "d_ts_angstrom": 2.358492308637024,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.973320870871774,
+              "d_plus_angstrom": 2.8367066957546947,
+              "d_ts_angstrom": 2.9043826194391125,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.9987314454842915,
+              "d_plus_angstrom": 2.8636947729757534,
+              "d_ts_angstrom": 2.930557262006665,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.8110824178670093,
+              "d_plus_angstrom": 2.686010560211212,
+              "d_ts_angstrom": 2.7484185966842825,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 9,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "TS1a_x",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1a_x.TS1a_x.uma.m0",
+          "xyz": "TS1a_x.TS1a_x.uma.m0.xyz"
+        }
+      ],
+      "source": "tests/candidate_outputs/v0.10.0/t4.uma/assertions.json"
+    },
     "t5.gfn2": {
       "status": "pass",
       "failed_rows": [],
@@ -1509,6 +4542,1758 @@
       "source": "tests/candidate_outputs/v0.10.0/t5.uma/assertions.json"
     }
   },
+  "tier_delta": {
+    "t1.gfn2": {
+      "compared_with": "tests/fixtures/v0.9.0/t1.gfn2",
+      "changed_row_ids": [
+        "t1.boltzmann_g_not_above_lowest",
+        "t1.scis_supplement_reported",
+        "t1.weights_sum_to_one"
+      ],
+      "rows": [
+        {
+          "id": "t1.boltzmann_g_not_above_lowest",
+          "v0.10.0": {
+            "status": "pass",
+            "value": -0.00025808173579378035
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": -0.00025821951943072463
+          }
+        },
+        {
+          "id": "t1.conformers",
+          "v0.10.0": {
+            "status": "pass",
+            "value": 5
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": 5
+          }
+        },
+        {
+          "id": "t1.kept_members_topology_intact",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t1.lowest_has_no_imaginary_mode",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t1.scis_supplement_reported",
+          "v0.10.0": {
+            "status": "reported",
+            "value": {
+              "engine_members": [
+                {
+                  "label": "main",
+                  "level_id": "gfn2",
+                  "node_id": "dimethoxybutadiene",
+                  "s_cis": 3,
+                  "total": 5,
+                  "without_geometry": 0
+                }
+              ],
+              "openconf": {
+                "diene_v1": {
+                  "s_cis": 8,
+                  "total": 10
+                },
+                "none": {
+                  "s_cis": 0,
+                  "total": 2
+                }
+              },
+              "random_seed": 42,
+              "smiles": "C=C(/C=C/OC)OC"
+            }
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t1.summary_written",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t1.weights_sum_to_one",
+          "v0.10.0": {
+            "status": "pass",
+            "value": 1.1102230246251565e-16
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": 0.0
+          }
+        }
+      ],
+      "v0.9.0": {
+        "sampler_used": {
+          "dimethoxybutadiene": [
+            "etkdg"
+          ]
+        },
+        "species_member_counts": {
+          "main/dimethoxybutadiene.0/gfn2": 5
+        },
+        "ts_ensemble_sizes": {},
+        "ts_member_counts_by_origin": {}
+      },
+      "v0.10.0": {
+        "sampler_used": {
+          "dimethoxybutadiene": [
+            "openconf"
+          ]
+        },
+        "species_member_counts": {
+          "main/dimethoxybutadiene.0/gfn2": 5
+        },
+        "ts_ensemble_sizes": {},
+        "ts_member_counts_by_origin": {}
+      },
+      "source": "tests/candidate_outputs/v0.10.0/t1.gfn2/tier_delta.json"
+    },
+    "t1.uma": {
+      "compared_with": "tests/fixtures/v0.9.0/t1.uma",
+      "changed_row_ids": [
+        "t1.boltzmann_g_not_above_lowest",
+        "t1.conformers",
+        "t1.scis_supplement_reported"
+      ],
+      "rows": [
+        {
+          "id": "t1.boltzmann_g_not_above_lowest",
+          "v0.10.0": {
+            "status": "pass",
+            "value": -0.00035644661329570226
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": -0.0003581300414907673
+          }
+        },
+        {
+          "id": "t1.conformers",
+          "v0.10.0": {
+            "status": "pass",
+            "value": 5
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": 6
+          }
+        },
+        {
+          "id": "t1.kept_members_topology_intact",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t1.lowest_has_no_imaginary_mode",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t1.scis_supplement_reported",
+          "v0.10.0": {
+            "status": "reported",
+            "value": {
+              "engine_members": [
+                {
+                  "label": "main",
+                  "level_id": "uma",
+                  "node_id": "dimethoxybutadiene",
+                  "s_cis": 3,
+                  "total": 5,
+                  "without_geometry": 0
+                }
+              ],
+              "openconf": {
+                "diene_v1": {
+                  "s_cis": 8,
+                  "total": 10
+                },
+                "none": {
+                  "s_cis": 0,
+                  "total": 2
+                }
+              },
+              "random_seed": 42,
+              "smiles": "C=C(/C=C/OC)OC"
+            }
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t1.summary_written",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t1.weights_sum_to_one",
+          "v0.10.0": {
+            "status": "pass",
+            "value": 0.0
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": 0.0
+          }
+        }
+      ],
+      "v0.9.0": {
+        "sampler_used": {
+          "dimethoxybutadiene": [
+            "etkdg"
+          ]
+        },
+        "species_member_counts": {
+          "main/dimethoxybutadiene.0/uma": 6
+        },
+        "ts_ensemble_sizes": {},
+        "ts_member_counts_by_origin": {}
+      },
+      "v0.10.0": {
+        "sampler_used": {
+          "dimethoxybutadiene": [
+            "openconf"
+          ]
+        },
+        "species_member_counts": {
+          "main/dimethoxybutadiene.0/uma": 5
+        },
+        "ts_ensemble_sizes": {},
+        "ts_member_counts_by_origin": {}
+      },
+      "source": "tests/candidate_outputs/v0.10.0/t1.uma/tier_delta.json"
+    },
+    "t2.gfn2": {
+      "compared_with": "tests/fixtures/v0.9.0/t2.gfn2",
+      "changed_row_ids": [
+        "t2.dG_r_gas_present",
+        "t2.dG_r_gas_window",
+        "t2.dG_r_solvated_reported",
+        "t2.second_run_gas_cache_hits_reported"
+      ],
+      "rows": [
+        {
+          "id": "t2.dG_r_gas_present",
+          "v0.10.0": {
+            "status": "pass",
+            "value": -52.360179246085764
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": -52.357854959374535
+          }
+        },
+        {
+          "id": "t2.dG_r_gas_window",
+          "v0.10.0": {
+            "status": "reported",
+            "value": -52.360179246085764
+          },
+          "v0.9.0": {
+            "status": "reported",
+            "value": -52.357854959374535
+          }
+        },
+        {
+          "id": "t2.dG_r_solvated_reported",
+          "v0.10.0": {
+            "status": "reported",
+            "value": -49.794278642951205
+          },
+          "v0.9.0": {
+            "status": "reported",
+            "value": -49.82253007539249
+          }
+        },
+        {
+          "id": "t2.second_run_gas_cache_hits_reported",
+          "v0.10.0": {
+            "status": "reported",
+            "value": {
+              "A:1:0:gfn2:cyclopentadiene:t1:0:conformer_search": 1,
+              "A:1:0:gfn2:cyclopentadiene:t1:0:frequency": 1,
+              "A:1:0:gfn2:cyclopentadiene:t1:0:geometry_opt": 1,
+              "A:1:0:gfn2:cyclopropene:t1:0:conformer_search": 1,
+              "A:1:0:gfn2:cyclopropene:t1:0:frequency": 1,
+              "A:1:0:gfn2:cyclopropene:t1:0:geometry_opt": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:conformer_search": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:frequency": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:geometry_opt": 1
+            }
+          },
+          "v0.9.0": {
+            "status": "reported",
+            "value": {
+              "A:1:0:gfn2:cyclopentadiene:t1:0:conformer_search": 1,
+              "A:1:0:gfn2:cyclopentadiene:t1:0:frequency": 1,
+              "A:1:0:gfn2:cyclopentadiene:t1:0:geometry_opt": 3,
+              "A:1:0:gfn2:cyclopropene:t1:0:conformer_search": 1,
+              "A:1:0:gfn2:cyclopropene:t1:0:frequency": 1,
+              "A:1:0:gfn2:cyclopropene:t1:0:geometry_opt": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:conformer_search": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:frequency": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:geometry_opt": 3
+            }
+          }
+        },
+        {
+          "id": "t2.second_run_gas_tasks_cached",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t2.second_run_sp_tasks_computed",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t2.summary_written",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        }
+      ],
+      "v0.9.0": {
+        "sampler_used": {
+          "P1a_n": [
+            "etkdg"
+          ],
+          "cyclopentadiene": [
+            "etkdg"
+          ],
+          "cyclopropene": [
+            "etkdg"
+          ]
+        },
+        "species_member_counts": {
+          "gas/P1a_n.0/gfn2": 1,
+          "gas/cyclopentadiene.0/gfn2": 1,
+          "gas/cyclopropene.0/gfn2": 1,
+          "main/P1a_n.0/gfn2": 1,
+          "main/P1a_n.0/gfn2_alpb_dioxane": 1,
+          "main/cyclopentadiene.0/gfn2": 1,
+          "main/cyclopentadiene.0/gfn2_alpb_dioxane": 1,
+          "main/cyclopropene.0/gfn2": 1,
+          "main/cyclopropene.0/gfn2_alpb_dioxane": 1
+        },
+        "ts_ensemble_sizes": {},
+        "ts_member_counts_by_origin": {}
+      },
+      "v0.10.0": {
+        "sampler_used": {
+          "P1a_n": [
+            "openconf"
+          ],
+          "cyclopentadiene": [
+            "openconf"
+          ],
+          "cyclopropene": [
+            "openconf"
+          ]
+        },
+        "species_member_counts": {
+          "gas/P1a_n.0/gfn2": 1,
+          "gas/cyclopentadiene.0/gfn2": 1,
+          "gas/cyclopropene.0/gfn2": 1,
+          "main/P1a_n.0/gfn2": 1,
+          "main/P1a_n.0/gfn2_alpb_dioxane": 1,
+          "main/cyclopentadiene.0/gfn2": 1,
+          "main/cyclopentadiene.0/gfn2_alpb_dioxane": 1,
+          "main/cyclopropene.0/gfn2": 1,
+          "main/cyclopropene.0/gfn2_alpb_dioxane": 1
+        },
+        "ts_ensemble_sizes": {},
+        "ts_member_counts_by_origin": {}
+      },
+      "source": "tests/candidate_outputs/v0.10.0/t2.gfn2/tier_delta.json"
+    },
+    "t2.uma": {
+      "compared_with": "tests/fixtures/v0.9.0/t2.uma",
+      "changed_row_ids": [
+        "t2.dG_r_gas_present",
+        "t2.dG_r_gas_window",
+        "t2.dG_r_solvated_reported",
+        "t2.second_run_gas_cache_hits_reported"
+      ],
+      "rows": [
+        {
+          "id": "t2.dG_r_gas_present",
+          "v0.10.0": {
+            "status": "pass",
+            "value": -32.0018265340669
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": -32.005597761596036
+          }
+        },
+        {
+          "id": "t2.dG_r_gas_window",
+          "v0.10.0": {
+            "status": "pass",
+            "value": -32.0018265340669
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": -32.005597761596036
+          }
+        },
+        {
+          "id": "t2.dG_r_solvated_reported",
+          "v0.10.0": {
+            "status": "reported",
+            "value": -50.13269375503802
+          },
+          "v0.9.0": {
+            "status": "reported",
+            "value": -50.15864738317155
+          }
+        },
+        {
+          "id": "t2.second_run_gas_cache_hits_reported",
+          "v0.10.0": {
+            "status": "reported",
+            "value": {
+              "A:1:0:uma:cyclopentadiene:t1:0:conformer_search": 1,
+              "A:1:0:uma:cyclopentadiene:t1:0:frequency": 1,
+              "A:1:0:uma:cyclopentadiene:t1:0:geometry_opt": 1,
+              "A:1:0:uma:cyclopropene:t1:0:conformer_search": 1,
+              "A:1:0:uma:cyclopropene:t1:0:frequency": 1,
+              "A:1:0:uma:cyclopropene:t1:0:geometry_opt": 1,
+              "A:2:0:uma:P1a_n:t1:0:conformer_search": 1,
+              "A:2:0:uma:P1a_n:t1:0:frequency": 1,
+              "A:2:0:uma:P1a_n:t1:0:geometry_opt": 1
+            }
+          },
+          "v0.9.0": {
+            "status": "reported",
+            "value": {
+              "A:1:0:uma:cyclopentadiene:t1:0:conformer_search": 1,
+              "A:1:0:uma:cyclopentadiene:t1:0:frequency": 1,
+              "A:1:0:uma:cyclopentadiene:t1:0:geometry_opt": 3,
+              "A:1:0:uma:cyclopropene:t1:0:conformer_search": 1,
+              "A:1:0:uma:cyclopropene:t1:0:frequency": 1,
+              "A:1:0:uma:cyclopropene:t1:0:geometry_opt": 1,
+              "A:2:0:uma:P1a_n:t1:0:conformer_search": 1,
+              "A:2:0:uma:P1a_n:t1:0:frequency": 1,
+              "A:2:0:uma:P1a_n:t1:0:geometry_opt": 3
+            }
+          }
+        },
+        {
+          "id": "t2.second_run_gas_tasks_cached",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t2.second_run_sp_tasks_computed",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t2.summary_written",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        }
+      ],
+      "v0.9.0": {
+        "sampler_used": {
+          "P1a_n": [
+            "etkdg"
+          ],
+          "cyclopentadiene": [
+            "etkdg"
+          ],
+          "cyclopropene": [
+            "etkdg"
+          ]
+        },
+        "species_member_counts": {
+          "gas/P1a_n.0/uma": 1,
+          "gas/cyclopentadiene.0/uma": 1,
+          "gas/cyclopropene.0/uma": 1,
+          "main/P1a_n.0/gfn2_alpb_dioxane": 1,
+          "main/P1a_n.0/uma": 1,
+          "main/cyclopentadiene.0/gfn2_alpb_dioxane": 1,
+          "main/cyclopentadiene.0/uma": 1,
+          "main/cyclopropene.0/gfn2_alpb_dioxane": 1,
+          "main/cyclopropene.0/uma": 1
+        },
+        "ts_ensemble_sizes": {},
+        "ts_member_counts_by_origin": {}
+      },
+      "v0.10.0": {
+        "sampler_used": {
+          "P1a_n": [
+            "openconf"
+          ],
+          "cyclopentadiene": [
+            "openconf"
+          ],
+          "cyclopropene": [
+            "openconf"
+          ]
+        },
+        "species_member_counts": {
+          "gas/P1a_n.0/uma": 1,
+          "gas/cyclopentadiene.0/uma": 1,
+          "gas/cyclopropene.0/uma": 1,
+          "main/P1a_n.0/gfn2_alpb_dioxane": 1,
+          "main/P1a_n.0/uma": 1,
+          "main/cyclopentadiene.0/gfn2_alpb_dioxane": 1,
+          "main/cyclopentadiene.0/uma": 1,
+          "main/cyclopropene.0/gfn2_alpb_dioxane": 1,
+          "main/cyclopropene.0/uma": 1
+        },
+        "ts_ensemble_sizes": {},
+        "ts_member_counts_by_origin": {}
+      },
+      "source": "tests/candidate_outputs/v0.10.0/t2.uma/tier_delta.json"
+    },
+    "t3.gfn2": {
+      "compared_with": "tests/fixtures/v0.9.0/t3.gfn2",
+      "changed_row_ids": [
+        "t3.TS1a_n_dG_dagger_window",
+        "t3.TS1b_n_dG_dagger_window",
+        "t3.ts_topology_records_allowed_forming"
+      ],
+      "rows": [
+        {
+          "id": "t3.TS1a_n_dG_dagger_window",
+          "v0.10.0": {
+            "status": "reported",
+            "value": 12.934187908347687
+          },
+          "v0.9.0": {
+            "status": "reported",
+            "value": 12.935008635744673
+          }
+        },
+        {
+          "id": "t3.TS1b_n_dG_dagger_window",
+          "v0.10.0": {
+            "status": "reported",
+            "value": 18.444022118038948
+          },
+          "v0.9.0": {
+            "status": "reported",
+            "value": 18.444842845435932
+          }
+        },
+        {
+          "id": "t3.summary_written",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t3.ts_gates_pass",
+          "v0.10.0": {
+            "status": "pass",
+            "value": {
+              "TS1a_n": "computed",
+              "TS1b_n": "computed"
+            }
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": {
+              "TS1a_n": "computed",
+              "TS1b_n": "computed"
+            }
+          }
+        },
+        {
+          "id": "t3.ts_topology_records_allowed_forming",
+          "v0.10.0": {
+            "status": "fail",
+            "value": false
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        }
+      ],
+      "v0.9.0": {
+        "sampler_used": {
+          "TS1a_n": [
+            "etkdg"
+          ],
+          "TS1b_n": [
+            "etkdg"
+          ],
+          "cyclobutene": [
+            "etkdg"
+          ],
+          "cyclopentadiene": [
+            "etkdg"
+          ],
+          "cyclopropene": [
+            "etkdg"
+          ]
+        },
+        "species_member_counts": {
+          "main/cyclobutene.0/gfn2": 1,
+          "main/cyclopentadiene.0/gfn2": 1,
+          "main/cyclopropene.0/gfn2": 1
+        },
+        "ts_ensemble_sizes": {
+          "main/TS1a_n/TS1a_n/gfn2": 1,
+          "main/TS1b_n/TS1b_n/gfn2": 1
+        },
+        "ts_member_counts_by_origin": {
+          "main/TS1a_n/TS1a_n/gfn2": {
+            "seed": 1
+          },
+          "main/TS1b_n/TS1b_n/gfn2": {
+            "seed": 1
+          }
+        }
+      },
+      "v0.10.0": {
+        "sampler_used": {
+          "TS1a_n": [
+            "openconf"
+          ],
+          "TS1b_n": [
+            "openconf"
+          ],
+          "cyclobutene": [
+            "openconf"
+          ],
+          "cyclopentadiene": [
+            "openconf"
+          ],
+          "cyclopropene": [
+            "openconf"
+          ]
+        },
+        "species_member_counts": {
+          "main/cyclobutene.0/gfn2": 1,
+          "main/cyclopentadiene.0/gfn2": 1,
+          "main/cyclopropene.0/gfn2": 1
+        },
+        "ts_ensemble_sizes": {
+          "main/TS1a_n/TS1a_n/gfn2": 1,
+          "main/TS1b_n/TS1b_n/gfn2": 1
+        },
+        "ts_member_counts_by_origin": {
+          "main/TS1a_n/TS1a_n/gfn2": {
+            "seed": 1
+          },
+          "main/TS1b_n/TS1b_n/gfn2": {
+            "seed": 1
+          }
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.0/t3.gfn2/tier_delta.json"
+    },
+    "t3.uma": {
+      "compared_with": "tests/fixtures/v0.9.0/t3.uma",
+      "changed_row_ids": [
+        "t3.TS1a_n_dG_dagger_window",
+        "t3.TS1b_n_dG_dagger_window"
+      ],
+      "rows": [
+        {
+          "id": "t3.TS1a_n_dG_dagger_window",
+          "v0.10.0": {
+            "status": "pass",
+            "value": 19.585613262490227
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": 19.58211063182229
+          }
+        },
+        {
+          "id": "t3.TS1b_n_dG_dagger_window",
+          "v0.10.0": {
+            "status": "pass",
+            "value": 29.09791386802233
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": 29.09443567069264
+          }
+        },
+        {
+          "id": "t3.summary_written",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t3.ts_gates_pass",
+          "v0.10.0": {
+            "status": "pass",
+            "value": {
+              "TS1a_n": "computed",
+              "TS1b_n": "computed"
+            }
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": {
+              "TS1a_n": "computed",
+              "TS1b_n": "computed"
+            }
+          }
+        },
+        {
+          "id": "t3.ts_topology_records_allowed_forming",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        }
+      ],
+      "v0.9.0": {
+        "sampler_used": {
+          "TS1a_n": [
+            "etkdg"
+          ],
+          "TS1b_n": [
+            "etkdg"
+          ],
+          "cyclobutene": [
+            "etkdg"
+          ],
+          "cyclopentadiene": [
+            "etkdg"
+          ],
+          "cyclopropene": [
+            "etkdg"
+          ]
+        },
+        "species_member_counts": {
+          "main/cyclobutene.0/uma": 1,
+          "main/cyclopentadiene.0/uma": 1,
+          "main/cyclopropene.0/uma": 1
+        },
+        "ts_ensemble_sizes": {
+          "main/TS1a_n/TS1a_n/uma": 1,
+          "main/TS1b_n/TS1b_n/uma": 1
+        },
+        "ts_member_counts_by_origin": {
+          "main/TS1a_n/TS1a_n/uma": {
+            "perturb": 1
+          },
+          "main/TS1b_n/TS1b_n/uma": {
+            "perturb": 1
+          }
+        }
+      },
+      "v0.10.0": {
+        "sampler_used": {
+          "TS1a_n": [
+            "openconf"
+          ],
+          "TS1b_n": [
+            "openconf"
+          ],
+          "cyclobutene": [
+            "openconf"
+          ],
+          "cyclopentadiene": [
+            "openconf"
+          ],
+          "cyclopropene": [
+            "openconf"
+          ]
+        },
+        "species_member_counts": {
+          "main/cyclobutene.0/uma": 1,
+          "main/cyclopentadiene.0/uma": 1,
+          "main/cyclopropene.0/uma": 1
+        },
+        "ts_ensemble_sizes": {
+          "main/TS1a_n/TS1a_n/uma": 1,
+          "main/TS1b_n/TS1b_n/uma": 1
+        },
+        "ts_member_counts_by_origin": {
+          "main/TS1a_n/TS1a_n/uma": {
+            "seed": 1
+          },
+          "main/TS1b_n/TS1b_n/uma": {
+            "seed": 1
+          }
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.0/t3.uma/tier_delta.json"
+    },
+    "t4.gfn2": {
+      "compared_with": "tests/fixtures/v0.9.0/t4.gfn2",
+      "changed_row_ids": [
+        "t4.ddG_dagger_above_half",
+        "t4.ts_topology_records_allowed_forming"
+      ],
+      "rows": [
+        {
+          "id": "t4.ddG_dagger_above_half",
+          "v0.10.0": {
+            "status": "reported",
+            "value": 3.977290283944499
+          },
+          "v0.9.0": {
+            "status": "reported",
+            "value": 3.9772900733099665
+          }
+        },
+        {
+          "id": "t4.major_is_endo",
+          "v0.10.0": {
+            "status": "reported",
+            "value": "endo"
+          },
+          "v0.9.0": {
+            "status": "reported",
+            "value": "endo"
+          }
+        },
+        {
+          "id": "t4.pruning_consistent",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t4.pruning_fired_reported",
+          "v0.10.0": {
+            "status": "reported",
+            "value": {
+              "endo_exo_ddG": [
+                "downstream_exo_minor"
+              ]
+            }
+          },
+          "v0.9.0": {
+            "status": "reported",
+            "value": {
+              "endo_exo_ddG": [
+                "downstream_exo_minor"
+              ]
+            }
+          }
+        },
+        {
+          "id": "t4.summary_written",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t4.ts_gates_pass",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t4.ts_topology_records_allowed_forming",
+          "v0.10.0": {
+            "status": "fail",
+            "value": false
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        }
+      ],
+      "v0.9.0": {
+        "sampler_used": {
+          "TS1a_n": [
+            "etkdg"
+          ],
+          "TS1a_x": [
+            "etkdg"
+          ],
+          "TS1b_n": [
+            "etkdg"
+          ],
+          "TS1b_x": [
+            "etkdg"
+          ],
+          "cyclobutene": [
+            "etkdg"
+          ],
+          "cyclopentadiene": [
+            "etkdg"
+          ],
+          "cyclopropene": [
+            "etkdg"
+          ]
+        },
+        "species_member_counts": {
+          "pruned/cyclobutene.0/gfn2": 1,
+          "pruned/cyclopentadiene.0/gfn2": 1,
+          "unmapped/cyclopentadiene.0/gfn2": 1,
+          "unmapped/cyclopropene.0/gfn2": 1
+        },
+        "ts_ensemble_sizes": {
+          "pruned/TS1b_n/TS1b_n/gfn2": 1,
+          "pruned/TS1b_x/TS1b_x/gfn2": 1,
+          "unmapped/TS1a_n/TS1a_n/gfn2": 1,
+          "unmapped/TS1a_x/TS1a_x/gfn2": 1
+        },
+        "ts_member_counts_by_origin": {
+          "pruned/TS1b_n/TS1b_n/gfn2": {
+            "seed": 1
+          },
+          "pruned/TS1b_x/TS1b_x/gfn2": {
+            "perturb": 1
+          },
+          "unmapped/TS1a_n/TS1a_n/gfn2": {
+            "seed": 1
+          },
+          "unmapped/TS1a_x/TS1a_x/gfn2": {
+            "perturb": 1
+          }
+        }
+      },
+      "v0.10.0": {
+        "sampler_used": {
+          "TS1a_n": [
+            "openconf"
+          ],
+          "TS1a_x": [
+            "openconf"
+          ],
+          "TS1b_n": [
+            "openconf"
+          ],
+          "TS1b_x": [
+            "openconf"
+          ],
+          "cyclobutene": [
+            "openconf"
+          ],
+          "cyclopentadiene": [
+            "openconf"
+          ],
+          "cyclopropene": [
+            "openconf"
+          ]
+        },
+        "species_member_counts": {
+          "pruned/cyclobutene.0/gfn2": 1,
+          "pruned/cyclopentadiene.0/gfn2": 1,
+          "unmapped/cyclopentadiene.0/gfn2": 1,
+          "unmapped/cyclopropene.0/gfn2": 1
+        },
+        "ts_ensemble_sizes": {
+          "pruned/TS1b_n/TS1b_n/gfn2": 1,
+          "pruned/TS1b_x/TS1b_x/gfn2": 1,
+          "unmapped/TS1a_n/TS1a_n/gfn2": 1,
+          "unmapped/TS1a_x/TS1a_x/gfn2": 1
+        },
+        "ts_member_counts_by_origin": {
+          "pruned/TS1b_n/TS1b_n/gfn2": {
+            "seed": 1
+          },
+          "pruned/TS1b_x/TS1b_x/gfn2": {
+            "openconf": 1
+          },
+          "unmapped/TS1a_n/TS1a_n/gfn2": {
+            "seed": 1
+          },
+          "unmapped/TS1a_x/TS1a_x/gfn2": {
+            "openconf": 1
+          }
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.0/t4.gfn2/tier_delta.json"
+    },
+    "t4.uma": {
+      "compared_with": "tests/fixtures/v0.9.0/t4.uma",
+      "changed_row_ids": [
+        "t4.ddG_dagger_above_half"
+      ],
+      "rows": [
+        {
+          "id": "t4.ddG_dagger_above_half",
+          "v0.10.0": {
+            "status": "pass",
+            "value": 4.602164457949871
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": 4.6019723368199426
+          }
+        },
+        {
+          "id": "t4.major_is_endo",
+          "v0.10.0": {
+            "status": "pass",
+            "value": "endo"
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": "endo"
+          }
+        },
+        {
+          "id": "t4.pruning_consistent",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t4.pruning_fired_reported",
+          "v0.10.0": {
+            "status": "reported",
+            "value": {}
+          },
+          "v0.9.0": {
+            "status": "reported",
+            "value": {}
+          }
+        },
+        {
+          "id": "t4.summary_written",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t4.ts_gates_pass",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        },
+        {
+          "id": "t4.ts_topology_records_allowed_forming",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": {
+            "status": "pass",
+            "value": true
+          }
+        }
+      ],
+      "v0.9.0": {
+        "sampler_used": {
+          "TS1a_n": [
+            "etkdg"
+          ],
+          "TS1a_x": [
+            "etkdg"
+          ],
+          "TS1b_n": [
+            "etkdg"
+          ],
+          "TS1b_x": [
+            "etkdg"
+          ],
+          "cyclobutene": [
+            "etkdg"
+          ],
+          "cyclopentadiene": [
+            "etkdg"
+          ],
+          "cyclopropene": [
+            "etkdg"
+          ],
+          "downstream_exo_minor": [
+            "etkdg"
+          ]
+        },
+        "species_member_counts": {
+          "pruned/cyclobutene.0/uma": 1,
+          "pruned/cyclopentadiene.0/uma": 1,
+          "pruned/downstream_exo_minor.0/uma": 1,
+          "unmapped/cyclopentadiene.0/uma": 1,
+          "unmapped/cyclopropene.0/uma": 1
+        },
+        "ts_ensemble_sizes": {
+          "pruned/TS1b_n/TS1b_n/uma": 1,
+          "pruned/TS1b_x/TS1b_x/uma": 1,
+          "unmapped/TS1a_n/TS1a_n/uma": 1,
+          "unmapped/TS1a_x/TS1a_x/uma": 1
+        },
+        "ts_member_counts_by_origin": {
+          "pruned/TS1b_n/TS1b_n/uma": {
+            "perturb": 1
+          },
+          "pruned/TS1b_x/TS1b_x/uma": {
+            "seed": 1
+          },
+          "unmapped/TS1a_n/TS1a_n/uma": {
+            "seed": 1
+          },
+          "unmapped/TS1a_x/TS1a_x/uma": {
+            "perturb": 1
+          }
+        }
+      },
+      "v0.10.0": {
+        "sampler_used": {
+          "TS1a_n": [
+            "openconf"
+          ],
+          "TS1a_x": [
+            "openconf"
+          ],
+          "TS1b_n": [
+            "openconf"
+          ],
+          "TS1b_x": [
+            "openconf"
+          ],
+          "cyclobutene": [
+            "openconf"
+          ],
+          "cyclopentadiene": [
+            "openconf"
+          ],
+          "cyclopropene": [
+            "openconf"
+          ],
+          "downstream_exo_minor": [
+            "openconf"
+          ]
+        },
+        "species_member_counts": {
+          "pruned/cyclobutene.0/uma": 1,
+          "pruned/cyclopentadiene.0/uma": 1,
+          "pruned/downstream_exo_minor.0/uma": 1,
+          "unmapped/cyclopentadiene.0/uma": 1,
+          "unmapped/cyclopropene.0/uma": 1
+        },
+        "ts_ensemble_sizes": {
+          "pruned/TS1b_n/TS1b_n/uma": 1,
+          "pruned/TS1b_x/TS1b_x/uma": 1,
+          "unmapped/TS1a_n/TS1a_n/uma": 1,
+          "unmapped/TS1a_x/TS1a_x/uma": 1
+        },
+        "ts_member_counts_by_origin": {
+          "pruned/TS1b_n/TS1b_n/uma": {
+            "openconf": 1
+          },
+          "pruned/TS1b_x/TS1b_x/uma": {
+            "openconf": 1
+          },
+          "unmapped/TS1a_n/TS1a_n/uma": {
+            "seed": 1
+          },
+          "unmapped/TS1a_x/TS1a_x/uma": {
+            "seed": 1
+          }
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.0/t4.uma/tier_delta.json"
+    },
+    "t5.gfn2": {
+      "compared_with": "no promoted v0.9.0 fixture; see tiers.t5.gfn2.changed_from_v090 (v0.9.0 record)",
+      "changed_row_ids": [
+        "t5.N14_outcome_reported",
+        "t5.dma_N14p_ts_gate",
+        "t5.dma_O13_ts_gate",
+        "t5.dma_gap_literature",
+        "t5.dma_gap_negative",
+        "t5.proline_N_outcome_reported",
+        "t5.proline_O_outcome_reported",
+        "t5.proline_gap_reported",
+        "t5.proline_span_reported",
+        "t5.spectator_rings_intact",
+        "t5.summary_written",
+        "t5.wiring_dG_rxn_finite",
+        "t5.wiring_tdi_is_enamine",
+        "t5.wiring_tdts_is_O_Anti_10",
+        "t5.wiring_tof_sos_positive",
+        "t5.wiring_tof_span_positive"
+      ],
+      "rows": [
+        {
+          "id": "t5.N14_outcome_reported",
+          "v0.10.0": {
+            "status": "reported",
+            "value": "failed:all_templates_failed (seed:gate_failed:forming_overlap)"
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.dma_N14p_ts_gate",
+          "v0.10.0": {
+            "status": "reported",
+            "value": "failed"
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.dma_O13_ts_gate",
+          "v0.10.0": {
+            "status": "reported",
+            "value": "failed"
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.dma_gap_literature",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.dma_gap_negative",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.proline_N_outcome_reported",
+          "v0.10.0": {
+            "status": "reported",
+            "value": "failed:all_templates_failed (seed:ts_search_failed:max_steps)"
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.proline_O_outcome_reported",
+          "v0.10.0": {
+            "status": "reported",
+            "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)"
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.proline_gap_reported",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.proline_span_reported",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.spectator_rings_intact",
+          "v0.10.0": {
+            "status": "reported",
+            "value": true
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.summary_written",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.wiring_dG_rxn_finite",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.wiring_tdi_is_enamine",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.wiring_tdts_is_O_Anti_10",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.wiring_tof_sos_positive",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.wiring_tof_span_positive",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        }
+      ],
+      "v0.9.0": null,
+      "v0.10.0": {
+        "sampler_used": {
+          "TS_dma_N": [
+            "etkdg"
+          ],
+          "TS_dma_N14": [
+            "etkdg"
+          ],
+          "TS_dma_O": [
+            "etkdg"
+          ],
+          "TS_proline_N": [
+            "etkdg"
+          ],
+          "TS_proline_O": [
+            "etkdg"
+          ],
+          "dimethylamine_enamine": [
+            "openconf"
+          ],
+          "nitrosobenzene": [
+            "openconf"
+          ],
+          "product": [
+            "openconf"
+          ],
+          "proline_enamine": [
+            "openconf"
+          ],
+          "propanal": [
+            "openconf"
+          ]
+        },
+        "species_member_counts": {
+          "TS_dma_N/dimethylamine_enamine.0/gfn2": 1,
+          "TS_dma_N/nitrosobenzene.0/gfn2": 1,
+          "TS_dma_N14/dimethylamine_enamine.0/gfn2": 1,
+          "TS_dma_N14/nitrosobenzene.0/gfn2": 1,
+          "TS_dma_O/dimethylamine_enamine.0/gfn2": 1,
+          "TS_dma_O/nitrosobenzene.0/gfn2": 1,
+          "TS_proline_N/nitrosobenzene.0/gfn2": 1,
+          "TS_proline_N/proline_enamine.0/gfn2": 7,
+          "TS_proline_O/nitrosobenzene.0/gfn2": 1,
+          "TS_proline_O/product.0/gfn2": 10,
+          "TS_proline_O/proline_enamine.0/gfn2": 7,
+          "TS_proline_O/propanal.0/gfn2": 2
+        },
+        "ts_ensemble_sizes": {
+          "TS_dma_N/TS_dma_N/N_14_prime/gfn2": 0,
+          "TS_dma_N14/TS_dma_N14/N_14/gfn2": 0,
+          "TS_dma_O/TS_dma_O/O_13/gfn2": 0,
+          "TS_proline_N/TS_proline_N/N_Anti_12/gfn2": 0,
+          "TS_proline_O/TS_proline_O/O_Anti_10/gfn2": 0,
+          "TS_proline_O/TS_proline_O/O_Syn_11/gfn2": 0
+        },
+        "ts_member_counts_by_origin": {
+          "TS_dma_N/TS_dma_N/N_14_prime/gfn2": {},
+          "TS_dma_N14/TS_dma_N14/N_14/gfn2": {},
+          "TS_dma_O/TS_dma_O/O_13/gfn2": {},
+          "TS_proline_N/TS_proline_N/N_Anti_12/gfn2": {},
+          "TS_proline_O/TS_proline_O/O_Anti_10/gfn2": {},
+          "TS_proline_O/TS_proline_O/O_Syn_11/gfn2": {}
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.0/t5.gfn2/tier_delta.json"
+    },
+    "t5.uma": {
+      "compared_with": "no promoted v0.9.0 fixture; see tiers.t5.uma.changed_from_v090 (v0.9.0 record)",
+      "changed_row_ids": [
+        "t5.N14_outcome_reported",
+        "t5.dma_N14p_ts_gate",
+        "t5.dma_O13_ts_gate",
+        "t5.dma_gap_literature",
+        "t5.dma_gap_negative",
+        "t5.proline_N_outcome_reported",
+        "t5.proline_O_outcome_reported",
+        "t5.proline_gap_reported",
+        "t5.proline_span_reported",
+        "t5.spectator_rings_intact",
+        "t5.summary_written",
+        "t5.wiring_dG_rxn_finite",
+        "t5.wiring_tdi_is_enamine",
+        "t5.wiring_tdts_is_O_Anti_10",
+        "t5.wiring_tof_sos_positive",
+        "t5.wiring_tof_span_positive"
+      ],
+      "rows": [
+        {
+          "id": "t5.N14_outcome_reported",
+          "v0.10.0": {
+            "status": "reported",
+            "value": "computed@N_14"
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.dma_N14p_ts_gate",
+          "v0.10.0": {
+            "status": "pass",
+            "value": "computed"
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.dma_O13_ts_gate",
+          "v0.10.0": {
+            "status": "pass",
+            "value": "computed"
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.dma_gap_literature",
+          "v0.10.0": {
+            "status": "reported",
+            "value": -6.852792633122294
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.dma_gap_negative",
+          "v0.10.0": {
+            "status": "pass",
+            "value": -6.852792633122294
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.proline_N_outcome_reported",
+          "v0.10.0": {
+            "status": "reported",
+            "value": "computed@N_Anti_12"
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.proline_O_outcome_reported",
+          "v0.10.0": {
+            "status": "reported",
+            "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)"
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.proline_gap_reported",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.proline_span_reported",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.spectator_rings_intact",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.summary_written",
+          "v0.10.0": {
+            "status": "pass",
+            "value": true
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.wiring_dG_rxn_finite",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.wiring_tdi_is_enamine",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.wiring_tdts_is_O_Anti_10",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.wiring_tof_sos_positive",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        },
+        {
+          "id": "t5.wiring_tof_span_positive",
+          "v0.10.0": {
+            "status": "not_computable",
+            "value": null
+          },
+          "v0.9.0": null
+        }
+      ],
+      "v0.9.0": null,
+      "v0.10.0": {
+        "sampler_used": {
+          "TS_dma_N": [
+            "openconf"
+          ],
+          "TS_dma_N14": [
+            "openconf"
+          ],
+          "TS_dma_O": [
+            "openconf"
+          ],
+          "TS_proline_N": [
+            "openconf"
+          ],
+          "TS_proline_O": [
+            "etkdg"
+          ],
+          "dimethylamine_enamine": [
+            "openconf"
+          ],
+          "nitrosobenzene": [
+            "openconf"
+          ],
+          "product": [
+            "openconf"
+          ],
+          "proline_enamine": [
+            "openconf"
+          ],
+          "propanal": [
+            "openconf"
+          ]
+        },
+        "species_member_counts": {
+          "TS_dma_N/dimethylamine_enamine.0/uma": 1,
+          "TS_dma_N/nitrosobenzene.0/uma": 1,
+          "TS_dma_N14/dimethylamine_enamine.0/uma": 1,
+          "TS_dma_N14/nitrosobenzene.0/uma": 1,
+          "TS_dma_O/dimethylamine_enamine.0/uma": 1,
+          "TS_dma_O/nitrosobenzene.0/uma": 1,
+          "TS_proline_N/nitrosobenzene.0/uma": 1,
+          "TS_proline_N/proline_enamine.0/uma": 7,
+          "TS_proline_O/nitrosobenzene.0/uma": 1,
+          "TS_proline_O/product.0/uma": 10,
+          "TS_proline_O/proline_enamine.0/uma": 7,
+          "TS_proline_O/propanal.0/uma": 2
+        },
+        "ts_ensemble_sizes": {
+          "TS_dma_N/TS_dma_N/N_14_prime/uma": 1,
+          "TS_dma_N14/TS_dma_N14/N_14/uma": 1,
+          "TS_dma_O/TS_dma_O/O_13/uma": 1,
+          "TS_proline_N/TS_proline_N/N_Anti_12/uma": 1,
+          "TS_proline_O/TS_proline_O/O_Anti_10/uma": 0,
+          "TS_proline_O/TS_proline_O/O_Syn_11/uma": 0
+        },
+        "ts_member_counts_by_origin": {
+          "TS_dma_N/TS_dma_N/N_14_prime/uma": {
+            "openconf": 1
+          },
+          "TS_dma_N14/TS_dma_N14/N_14/uma": {
+            "seed": 1
+          },
+          "TS_dma_O/TS_dma_O/O_13/uma": {
+            "openconf": 1
+          },
+          "TS_proline_N/TS_proline_N/N_Anti_12/uma": {
+            "openconf": 1
+          },
+          "TS_proline_O/TS_proline_O/O_Anti_10/uma": {},
+          "TS_proline_O/TS_proline_O/O_Syn_11/uma": {}
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.0/t5.uma/tier_delta.json"
+    }
+  },
+  "t1_scis_supplement": {
+    "status": "reported",
+    "criterion": "s-cis = |phi(0-1-2-3)| <= 90 deg",
+    "smiles": "C=C(/C=C/OC)OC",
+    "random_seed": 42,
+    "openconf": {
+      "diene_v1": {
+        "s_cis": 8,
+        "total": 10
+      },
+      "none": {
+        "s_cis": 0,
+        "total": 2
+      }
+    },
+    "engine_members": {
+      "gfn2": [
+        {
+          "label": "main",
+          "level_id": "gfn2",
+          "node_id": "dimethoxybutadiene",
+          "s_cis": 3,
+          "total": 5,
+          "without_geometry": 0
+        }
+      ],
+      "uma": [
+        {
+          "label": "main",
+          "level_id": "uma",
+          "node_id": "dimethoxybutadiene",
+          "s_cis": 3,
+          "total": 5,
+          "without_geometry": 0
+        }
+      ]
+    },
+    "sources": [
+      "tests/candidate_outputs/v0.10.0/t1.gfn2/t1_scis_supplement.json",
+      "tests/candidate_outputs/v0.10.0/t1.uma/t1_scis_supplement.json"
+    ]
+  },
   "proline_n_openconf": {
     "status": "not_handled",
     "criterion": "(b) >= 1 on UMA",
@@ -2043,6 +6828,50 @@
     "tests/candidate_outputs/v0.10.0/cu_ts.uma/command.json": "c0935760f1020bd3f8353289a1bafed1de35ada85d9cbdc809e5cb4398f97727",
     "tests/candidate_outputs/v0.10.0/cu_ts.uma/scheduler_run.json": "3a622e8047fe485d61e008f4c9277e42268818b3d01e3f5a500ac07780dc1ef1",
     "tests/candidate_outputs/v0.10.0/cu_ts.uma/ts_review.json": "38d2d1d15f925c5cb805372d3abc594d4dc21257d19be4cb236f2aa1558bd56a",
+    "tests/candidate_outputs/v0.10.0/t1.gfn2/assertions.json": "702adb5de15f5c878be0b02881f830ab09fcef648772914d1ba6450682bff67a",
+    "tests/candidate_outputs/v0.10.0/t1.gfn2/runs/main/scheduler_run.json": "eba80508f31c4cf2a90ec14c723f8f1543a6fc5238a0eadbf97e7b13de712053",
+    "tests/candidate_outputs/v0.10.0/t1.gfn2/t1_scis_supplement.json": "175cde11b9d84c19435465b604ad2416b35e628d0bc1c5680267f89f18ec4b42",
+    "tests/candidate_outputs/v0.10.0/t1.gfn2/tier_delta.json": "3a38fcd984750996915c8f244d830a10c3236bb2c67328c16a4b5af28900cf50",
+    "tests/candidate_outputs/v0.10.0/t1.gfn2/walls.json": "e911e268d4ca60c5615c2e9026473642c232a0e0aeafcb238f447e514fea8da6",
+    "tests/candidate_outputs/v0.10.0/t1.uma/assertions.json": "a26cec5e1c58196c2da6c82079d954ff032b4e2070561a3949f4d2cdac6fad8f",
+    "tests/candidate_outputs/v0.10.0/t1.uma/runs/main/scheduler_run.json": "1ed50c2bb0070431de8674d3427f50eafef470457db1d53f8a58f3c9abc9aadf",
+    "tests/candidate_outputs/v0.10.0/t1.uma/t1_scis_supplement.json": "6dbecbee68313f0d77d7ebf65d78352f9cedd532d2cde7b41198c3e7ab4949b1",
+    "tests/candidate_outputs/v0.10.0/t1.uma/tier_delta.json": "0acb9b72500fc4f48e172079faf393e488b17ed9a96f2b81cd0d231e9445fc46",
+    "tests/candidate_outputs/v0.10.0/t1.uma/walls.json": "036a7ed6855f917a90b859315a3e2aae26259d8b990aff6446a71c1de93d9bc8",
+    "tests/candidate_outputs/v0.10.0/t2.gfn2/assertions.json": "b0efe886370a04479dc2ca5ad29ec201439123b979322bb62b07ba5064ca2bf5",
+    "tests/candidate_outputs/v0.10.0/t2.gfn2/runs/gas/scheduler_run.json": "df7f62a276d0ae201eb5cd0e8d8392d2a32f5555c0c64150489c49afc211cc0b",
+    "tests/candidate_outputs/v0.10.0/t2.gfn2/runs/main/scheduler_run.json": "e52a78403994df60d462a50e0bf0e74bd30434cec677b06c6fe836a0cbdde1ff",
+    "tests/candidate_outputs/v0.10.0/t2.gfn2/tier_delta.json": "69e75e7ab77656b2e8e20c185c4782e637b57b4e12ff898d32ee2ecd1b2e63c2",
+    "tests/candidate_outputs/v0.10.0/t2.gfn2/walls.json": "cc6155dc039b2b9e0f1ab78c74783dfac8d76b50154a57097e2977c1dc7f4e5f",
+    "tests/candidate_outputs/v0.10.0/t2.uma/assertions.json": "97332e13445b9e019b9b4302ba3852199544562629d5a6404fb3df2940da000a",
+    "tests/candidate_outputs/v0.10.0/t2.uma/runs/gas/scheduler_run.json": "83cd69a0f2ca8de93ae2f8f1a558ff23a9c3494dd3b7ea2b2f9e572469b600ca",
+    "tests/candidate_outputs/v0.10.0/t2.uma/runs/main/scheduler_run.json": "f25c9a54c6df9b7d1397ee96265407b444ae077953102656dcb42246427a38a3",
+    "tests/candidate_outputs/v0.10.0/t2.uma/tier_delta.json": "a09ab7e225c63c977e20f53161fd1e9ee24e1a908b343a6869a2606ba92c9e1f",
+    "tests/candidate_outputs/v0.10.0/t2.uma/walls.json": "9f37fa18eea5fc2f83fa13725fad465a3d0c36d3128a68f21b80d009be2f4a5e",
+    "tests/candidate_outputs/v0.10.0/t3.gfn2/assertions.json": "3f40f10268cfd76b5e4674bc32859f822a33029cd85151acb4fa240b5b50dd5b",
+    "tests/candidate_outputs/v0.10.0/t3.gfn2/runs/main/scheduler_run.json": "8b8930799f0a2a8dd1d94ef44efdeb21851e261fdf5ca0a2357f65204e0cf213",
+    "tests/candidate_outputs/v0.10.0/t3.gfn2/runs/main/ts_review.json": "6af45173b5483b5332f53f50c5cca72f349e059aaffc052d0c747bbe41444e13",
+    "tests/candidate_outputs/v0.10.0/t3.gfn2/tier_delta.json": "0be210bd4f5e3425b6d0153aa65bdc35054f7b63a04376d891c4f568c1d3c70a",
+    "tests/candidate_outputs/v0.10.0/t3.gfn2/walls.json": "ee1958b2cf60639aa698a5187af95efad725e2c52e170ea465ac2a12a0693406",
+    "tests/candidate_outputs/v0.10.0/t3.uma/assertions.json": "97cbc69ec5ba71397a714a94f19a99f03c6709887205668553039b6db2197639",
+    "tests/candidate_outputs/v0.10.0/t3.uma/runs/main/scheduler_run.json": "cd3f0587e2880932ee98963b57c8c16b6c15f8944a4586f17f8b7b55d4f8eaf5",
+    "tests/candidate_outputs/v0.10.0/t3.uma/runs/main/ts_review.json": "b82c0ed7db1378e4bfc700b120c85e90dfd5ccfcee4d0ee69f2f7d233b7a764f",
+    "tests/candidate_outputs/v0.10.0/t3.uma/tier_delta.json": "005f701c9a007987ecd91513f3e0e17fba0c420f724066e90de3b52fa50153a8",
+    "tests/candidate_outputs/v0.10.0/t3.uma/walls.json": "690984bac60a80d2814dedbd6ff3bbd18d97f14922857cac210ebaa627b14096",
+    "tests/candidate_outputs/v0.10.0/t4.gfn2/assertions.json": "bb0dd7c7d25c129d5302a03f4b066e55e649de7c629edd5b4526efd672a32f27",
+    "tests/candidate_outputs/v0.10.0/t4.gfn2/runs/pruned/scheduler_run.json": "adc7e7508a4e8366de56d820323886025ff592b70f733f204e216dfb66ce2a9d",
+    "tests/candidate_outputs/v0.10.0/t4.gfn2/runs/pruned/ts_review.json": "2fc8c4f65c1ca6fd9208bfa38fa0159a92275ab6818f14338bdfc51d33ba1cfb",
+    "tests/candidate_outputs/v0.10.0/t4.gfn2/runs/unmapped/scheduler_run.json": "46cbd168292910aa5cee1a28bb054452a170f87d8629242561f89cc7c7d524c3",
+    "tests/candidate_outputs/v0.10.0/t4.gfn2/runs/unmapped/ts_review.json": "0e5477b458d4fb2741893191c7028845994c071b7150ab8e9276291e422d80c4",
+    "tests/candidate_outputs/v0.10.0/t4.gfn2/tier_delta.json": "4d4aa95bb61e2b8fa847adf937439fc2174bf262df6eb77c68fe1f7372c260b2",
+    "tests/candidate_outputs/v0.10.0/t4.gfn2/walls.json": "0dd043b52fcf5137a67a8b835e8fb70b793b1dbffb8fd4fce78aab0f2a147074",
+    "tests/candidate_outputs/v0.10.0/t4.uma/assertions.json": "635ca5ffd93f1ffd974d01f63d33417734446ab78d2b4bcf618463d7ff3cc52b",
+    "tests/candidate_outputs/v0.10.0/t4.uma/runs/pruned/scheduler_run.json": "cd0fb3dfe654e522e2819f65c24ae668a1a51b49e95afd9e744312c5fa172b1b",
+    "tests/candidate_outputs/v0.10.0/t4.uma/runs/pruned/ts_review.json": "e3452bf05bee9a52ba6f76b0bb09b5597643208d8356fca7c0edf74ee52400c4",
+    "tests/candidate_outputs/v0.10.0/t4.uma/runs/unmapped/scheduler_run.json": "69bc71cc864d3ec1e3dca6edcf0b0fc50a082e6f65897bd710b59711c0d85bce",
+    "tests/candidate_outputs/v0.10.0/t4.uma/runs/unmapped/ts_review.json": "66d182f39f9b232d7aba7230cf2ab29ede8e5fb6fddd00c0d755e5fdac064d9f",
+    "tests/candidate_outputs/v0.10.0/t4.uma/tier_delta.json": "1b3ba6ee2d134c23a8e374e5cb41215a8c420ae925af6a6c08638e809def64cf",
+    "tests/candidate_outputs/v0.10.0/t4.uma/walls.json": "7f516f28ce5abea1c313b7d1c6a65d274a744772500383050829360e5e1dd1c9",
     "tests/candidate_outputs/v0.10.0/t5.gfn2/assertions.json": "f490ab3da9874d292e5baf20782806d69e0b51897a1539e9bd5c55e8a88437bf",
     "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_dma_N/scheduler_run.json": "6b1e3d68ba41819506d813167d8284135965b0a27e21ed0d24c06d7356ce0a52",
     "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_dma_N/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
@@ -2054,6 +6883,7 @@
     "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_proline_N/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_proline_O/scheduler_run.json": "6a1526ecb54cc95d1a2f30047bcd94db7bb01d85bf345adbb1692f4a604e2f55",
     "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_proline_O/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/candidate_outputs/v0.10.0/t5.gfn2/tier_delta.json": "8c8e97a16f83edad0d93e041a5fbe974df76091f9c8ec2dc0bfc3bb3e238ae93",
     "tests/candidate_outputs/v0.10.0/t5.gfn2/walls.json": "eb9b7f6b34553201f03136848f65d950d17e271342a7ab05a20a1594439a2521",
     "tests/candidate_outputs/v0.10.0/t5.uma/assertions.json": "7f65325db9e2153b286399cecd036793faae5e1a1cf1503939cd8ae782208b66",
     "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_dma_N/scheduler_run.json": "8312a5dcd47dd864859aef393972327e0544b827ee5c11e4e30b6eafd7bc5919",
@@ -2066,6 +6896,7 @@
     "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_proline_N/ts_review.json": "90372b7d89e545c38b7f87df64e09230deef42ba1128f9d96dc0a935cf4c1447",
     "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_proline_O/scheduler_run.json": "5ab0ea84828b4f296632e3eac53ee8fddb3b3185036145655dcb8277ef1801c1",
     "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_proline_O/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/candidate_outputs/v0.10.0/t5.uma/tier_delta.json": "a777e1a6845d81a941e5bce31e8818ec4dded3be07f8110a48f7d60d6ae48b19",
     "tests/candidate_outputs/v0.10.0/t5.uma/walls.json": "1859378a302daca332e1e3c471ee96960af94e3d7b2638f5cd0817edee6f3f57"
   }
 }
