@@ -6,10 +6,26 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+All sections are in `proof/01-execute.md`.
+
+| Proof contract item | Where | State |
+|---|---|---|
+| Tier 5 job lines, exits, walls, `tier_delta.json` | §2, §3 | shown (the delta's v0.9.0 side is empty; compared with the v0.9.0 record) |
+| `proline_n_openconf` row and when sent | §4 | shown: not handled |
+| Cu TS re-location records, frozen atoms, ensemble | §5 | GFN2 re-located; UMA **failed** |
+| Cu minimum record, graph check, openconf search | §5 | **not run** (PM4b stop) |
+| `git show --stat` of each candidate commit | §8 | **pending**: the operator commits the sets |
+| `ts_review` rows per run in the Phase 3 part | §6 | shown |
+| Step 0 tests, mutation table, sha, Cu sha256s and sample counts | §1 | shown |
+| Per Cu TS run: samples generated, searched, members, wall | §2, §5 | shown |
 
 ## Artifacts
 
+- proof/01-execute.md - guard CONCERNING: Tier 5 ran on both engines and proline_N is not handled; the Cu TS passes on GFN2 and fails on UMA on the H-C window; Cu minimum not run
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+- Cu TS on UMA and the Cu minimum: unmet. The H-C forming window is with TJ; the fix and the Cu
+  reruns go into the CREST replan (lead ruling 2026-12-04 01:29Z).
+- Candidate commit: pending the operator (lead ruling 2026-12-04 00:44Z).
+- `tests/e2e/acceptance_record_v0100.py` has no unit test.
