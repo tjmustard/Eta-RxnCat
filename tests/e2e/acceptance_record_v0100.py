@@ -1,25 +1,29 @@
-r"""Derive docs/prd/v0.10.0/ACCEPTANCE_RESULT.json from the v0.10.0 run outputs (slice 05).
+r"""Derive docs/prd/v0.10.0/ACCEPTANCE_RESULT.json from the v0.10.0 run outputs (slices 05, 06).
 
 Usage::
 
     uv run --no-sync python tests/e2e/acceptance_record_v0100.py <root> <out.json>
 
-``<root>`` is laid out as ``tests/candidate_outputs/v0.10.0``: ``t5.<engine>/`` (the five-tier
-harness layout), ``cu_ts.<engine>/`` (one ``eta-rxncat run`` of the committed Cu TS plan with its
-``command.json`` and ``ts_review`` files) and ``cu_min.uma/`` (``cu_min.json`` and, when the
-recipe passed, ``species/``). The builder runs it on its own scratch outputs, before the
-candidates commit. This slice writes the Tier 5, proline_N and Cu rows; slice 06 extends it.
+``<root>`` is laid out as ``tests/candidate_outputs/v0.10.0``: ``<tier>.<engine>/`` for Tiers 1-5
+(the five-tier harness layout), ``cu_ts.<engine>/`` (one ``eta-rxncat run`` of the committed Cu TS
+plan with its ``command.json`` and ``ts_review`` files) and ``cu_min.uma/`` (``cu_min.json`` and,
+when the recipe passed, ``species/``). The builder runs it on its own scratch outputs, before the
+candidates commit. Slice 05 wrote the Tier 5, proline_N and Cu rows; slice 06 adds the Tiers 1-4
+rows, ``tier_delta`` for all five tiers and ``t1_scis_supplement`` (reported, never gated).
 
 Every value is read from a file below ``<root>`` or from the v0.9.0 acceptance record, and
 ``inputs`` holds their sha256. It fails closed (``RecordError``): a missing file, a row that is
-not one of the four statuses, a command with no wall, or a TS ensemble whose members and
-``ts_review`` rows disagree. A gated row that is ``fail``, or a Cu check that did not pass, is
-recorded as it stands: it is a finding for TJ (mission R16), never tuned away.
+not one of the four statuses, a command with no wall, a TS ensemble whose members and
+``ts_review`` rows disagree, a ``tier_delta`` that disagrees with its assertion rows or lacks a
+promoted Tier 1-4 side, or openconf s-cis counts that differ between the two Tier 1 runs. A gated
+row that is ``fail``, or a Cu check that did not pass, is recorded as it stands: it is a finding
+for TJ (mission R16), never tuned away.
 
-Structures, windows and reference barriers of Tier 5: Cheong, Houk, J. Am. Chem. Soc. 2004, 126,
-13912, DOI 10.1021/ja0464746. Every free energy, and so every dG-dagger and ddG-dagger, is
-quasi-RRHO: Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497. The Cu structures
-are derived from openconf's Rowan example and cite no paper.
+Structures, windows and reference barriers of Tiers 1-4: Liu, Paton, Kim, Liang, Houk, J. Am.
+Chem. Soc. 2013, 135, 15642, DOI 10.1021/ja408437u; of Tier 5: Cheong, Houk, J. Am. Chem. Soc.
+2004, 126, 13912, DOI 10.1021/ja0464746. Every free energy, and so every dG-dagger and
+ddG-dagger, is quasi-RRHO: Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497. The
+Cu structures are derived from openconf's Rowan example and cite no paper.
 """
 
 import hashlib
@@ -40,9 +44,15 @@ CANDIDATE_PATH = "tests/candidate_outputs/v0.10.0"
 
 V090_RECORD = Path(__file__).resolve().parents[2] / "docs/prd/v0.9.0/ACCEPTANCE_RESULT.json"
 ENGINES = ("gfn2", "uma")
+TIERS = ("t1", "t2", "t3", "t4", "t5")
+UNPROMOTED_TIERS = ("t5",)
+"""Tiers with no ``tests/fixtures/v0.9.0/`` set: their ``tier_delta`` has no v0.9.0 side."""
+SCIS_FILE = "t1_scis_supplement.json"
+SUPPLEMENTS = ("diene_v1", "none")
 PROLINE_NODE = "TS_proline_N"
 GAP_ROW = "t5.proline_gap_reported"
 CITATIONS = {
+    "tiers_1_4": v090.CITATIONS["reference_structures_window_barriers"],
     "tier5": v090.CITATIONS["tier5_cycle"],
     "free_energies_quasi_rrho": v080.CITATIONS["free_energies_quasi_rrho"],
     "gfn2_xtb": v080.CITATIONS["gfn2_xtb"],
@@ -188,13 +198,15 @@ def proline_block(record: SchedulerRun, gap_row: dict[str, Any]) -> dict[str, An
     }
 
 
-def tier5_block(files: Candidates, engine: str, before: dict[str, Any]) -> dict[str, Any]:
-    """Tier 5 on one engine: rows, changes against v0.9.0, walls, stalls, units and TS review.
+def tier_block(files: Candidates, key: str, before: dict[str, Any]) -> dict[str, Any]:
+    """One tier x engine: rows, changes against v0.9.0, walls, stalls, units and TS review.
+
+    A run with no TS unit (Tiers 1 and 2) has no ``ts_review`` file.
 
     Raises:
         RecordError: A missing file or an unknown status.
     """
-    key = f"t5.{engine}"
+    engine = key.split(".")[1]
     rows = files.json(f"{key}/assertions.json")
     if not isinstance(rows, list) or not rows:
         raise RecordError(f"{key}: no assertion rows")
@@ -224,9 +236,68 @@ def tier5_block(files: Candidates, engine: str, before: dict[str, Any]) -> dict[
         "ts_review": [
             row
             for label, record in runs.items()
+            if record.ts_units
             for row in review_rows(files, f"{key}/runs/{label}", record)
         ],
         "source": files.name(f"{key}/assertions.json"),
+    }
+
+
+def tier_delta_block(files: Candidates, key: str, block: dict[str, Any]) -> dict[str, Any]:
+    """The run's ``tier_delta.json``, checked against its tier block (mission R13).
+
+    Raises:
+        RecordError: A missing file, another tier x engine, rows that disagree with the
+            assertion rows, or no v0.9.0 side where a promoted fixture exists.
+    """
+    tier, engine = key.split(".")
+    delta = files.json(f"{key}/tier_delta.json")
+    if (delta.get("tier"), delta.get("engine")) != (tier, engine):
+        raise RecordError(f"{key}: tier_delta is for {delta.get('tier')}.{delta.get('engine')}")
+    now = {r["id"]: r["v0.10.0"] for r in delta["rows"] if r["v0.10.0"] is not None}
+    if now != block["rows"]:
+        raise RecordError(f"{key}: tier_delta rows disagree with the assertion rows")
+    promoted = tier not in UNPROMOTED_TIERS
+    if promoted and (delta["v0.9.0"] is None or all(r["v0.9.0"] is None for r in delta["rows"])):
+        raise RecordError(f"{key}: tier_delta has no v0.9.0 side")
+    return {
+        "compared_with": f"tests/fixtures/v0.9.0/{key}"
+        if promoted
+        else f"no promoted v0.9.0 fixture; see tiers.{key}.changed_from_v090 (v0.9.0 record)",
+        "changed_row_ids": delta["changed_row_ids"],
+        "rows": delta["rows"],
+        "v0.9.0": delta["v0.9.0"],
+        "v0.10.0": delta["v0.10.0"],
+        "source": files.name(f"{key}/tier_delta.json"),
+    }
+
+
+def scis_block(files: Candidates) -> dict[str, Any]:
+    """Tier 1's s-cis supplement row (mission R16b): reported, never gated.
+
+    The openconf counts are a CPU step of the same species, seed and options on both engines, so
+    they must agree; the engine-optimised members are per engine.
+
+    Raises:
+        RecordError: A missing file or count, no engine member, or the two openconf counts differ.
+    """
+    found = {e: files.json(f"t1.{e}/{SCIS_FILE}") for e in ENGINES}
+    first, second = (found[e] for e in ENGINES)
+    if any(first[k] != second[k] for k in ("smiles", "random_seed", "openconf")):
+        raise RecordError("t1: the openconf s-cis counts differ between the engines' runs")
+    openconf = {s: {k: first["openconf"][s][k] for k in ("s_cis", "total")} for s in SUPPLEMENTS}
+    members = {e: found[e]["engine_members"] for e in ENGINES}
+    for engine, rows in members.items():
+        if not rows:
+            raise RecordError(f"t1.{engine}: no engine-optimised member counts")
+    return {
+        "status": "reported",
+        "criterion": "s-cis = |phi(0-1-2-3)| <= 90 deg",
+        "smiles": first["smiles"],
+        "random_seed": first["random_seed"],
+        "openconf": openconf,
+        "engine_members": members,
+        "sources": [files.name(f"t1.{e}/{SCIS_FILE}") for e in ENGINES],
     }
 
 
@@ -315,7 +386,7 @@ def cu_min_block(files: Candidates, located_bool: bool) -> dict[str, Any]:
 
 
 def build_record(root: Path) -> dict[str, Any]:
-    """The record of this slice's runs from the output root.
+    """The record of the v0.10.0 runs from the output root.
 
     Raises:
         RecordError: A missing or disagreeing input.
@@ -324,11 +395,12 @@ def build_record(root: Path) -> dict[str, Any]:
     raw = V090_RECORD.read_bytes()
     before = json.loads(raw)["tiers"]
     try:
-        tier5 = {f"t5.{e}": tier5_block(files, e, before) for e in ENGINES}
+        keys = [f"{t}.{e}" for t in TIERS for e in ENGINES]
+        tiers = {key: tier_block(files, key, before) for key in keys}
         proline = {
             e: proline_block(
                 files.run(f"t5.{e}/runs/{PROLINE_NODE}"),
-                {**tier5[f"t5.{e}"]["rows"][GAP_ROW]},
+                {**tiers[f"t5.{e}"]["rows"][GAP_ROW]},
             )
             for e in ENGINES
         }
@@ -337,7 +409,9 @@ def build_record(root: Path) -> dict[str, Any]:
             "version": "0.10.0",
             "derived_by": "tests/e2e/acceptance_record_v0100.py",
             "citations": CITATIONS,
-            "tiers": tier5,
+            "tiers": tiers,
+            "tier_delta": {key: tier_delta_block(files, key, tiers[key]) for key in keys},
+            "t1_scis_supplement": scis_block(files),
             "proline_n_openconf": {
                 "status": "handled" if proline["uma"]["b_distinct_members"] >= 1 else "not_handled",
                 "criterion": "(b) >= 1 on UMA",
@@ -374,7 +448,15 @@ def main(argv: list[str]) -> int:
     return 0
 
 
-__all__ = ["RecordError", "build_record", "main", "proline_block"]
+__all__ = [
+    "RecordError",
+    "build_record",
+    "main",
+    "proline_block",
+    "scis_block",
+    "tier_block",
+    "tier_delta_block",
+]
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
