@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
 intent: "Rerun Tiers 1-4 on GFN2 then UMA on the openconf default, record the reported Tier 1 s-cis supplement row, commit candidates alone with tier deltas, extend the acceptance record and write TJ's one Phase 3 row body."
-depends_on: [OPR.0.10.0.4, OPR.0.10.0.5, OPR.0.10.0.8]
+depends_on: [OPR.0.10.0.4, OPR.0.10.0.5, OPR.0.10.0.8, OPR.0.10.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -32,9 +32,10 @@ TJ Q-T1b A), record the reported Tier 1 s-cis supplement row (R16b), commit the 
 Nothing is descoped (TJ Q-T3 B).
 
 Context the builder needs:
-- **Start gate:** slice 05's runs (Tier 5 GFN2/UMA, the Cu TS, the Cu minimum) are done and their
-  candidates committed; slice 05's audit may run in parallel (mission §5 Execution checklist). Record
-  slice 05's candidates commit sha in the proof.
+- **Start gate:** slice 05's runs (Tier 5 GFN2/UMA, the Cu TS on GFN2) and slice 09's runs (the Cu TS
+  on UMA and the Cu minimum; replan 5) are done and their candidates committed. The audits of both may
+  run in parallel (mission §5 Execution checklist). Record both candidates commit shas in the proof.
+  Slice 09's H–C window (R23) does not touch Tiers 1–4, whose forming bonds are all C–C.
 - **Run order (R15):** (4) Tiers 1–4 on GFN2, then (5) Tiers 1–4 on UMA. One tier × engine per job, so
   a cap kill names one run. Each command runs its plan's `openconf_max_out` as slice 04/PM5 left it
   (the preset default unless PM5 added an explicit value to that plan) and PM5's `timeout` (2 ×
@@ -53,8 +54,8 @@ Context the builder needs:
   PM10's offline numbers and cause (torsion rule `crystalff_205`) sit beside it. s-cis is
   PM10's criterion, |φ(0-1-2-3)| < 90°, as slice 04's `t1_scis_supplement` row implements it.
 - **`ACCEPTANCE_RESULT.json` (G5):** this slice adds `tier_delta` for Tiers 1–4 × GFN2/UMA and
-  `t1_scis_supplement` (reported) beside slice 05's `tier_delta` (Tier 5 × 2), `proline_n_openconf`, Cu TS
-  and Cu minimum rows. Generated fail-closed by extending slice 05's
+  `t1_scis_supplement` (reported) beside slice 05's `tier_delta` (Tier 5 × 2), `proline_n_openconf` and
+  Cu GFN2 TS rows and slice 09's Cu UMA TS and Cu minimum rows. Generated fail-closed by extending slice 05's
   `tests/e2e/acceptance_record_v0100.py`, writing `docs/prd/v0.10.0/ACCEPTANCE_RESULT.json` (mission
   R15); never hand-edited.
 - **Phase 3 row body (R18):** one TJ row; the advisor builds the page; only TJ promotes to
@@ -63,12 +64,14 @@ Context the builder needs:
   engine), PM7's re-pins (from slices 02/03 proofs), the `diene_v1` supplement and R16b's row, every
   TS ensemble and selectivity change from Q-T2 B, the Cu TS and Cu minimum candidates, and the
   frozen-atom design with L-c's sentence (frozen atoms are held in sampling and pre-/graft relaxation,
-  never in P-RFO). Tier 5 and Cu content comes from slice 05's proof and acceptance rows, never from
-  candidates. Any ΔG, ΔG‡ or ΔΔG‡ shown cites Grimme 2012, DOI 10.1002/chem.201200497. Derive the
+  never in P-RFO), and slice 09's H–C window check (PM12, ADR-0086). Tier 5 and Cu GFN2 content comes
+  from slice 05's proof and acceptance rows, and the Cu UMA TS, Cu minimum and H–C window content from
+  slice 09's, never from candidates. Any ΔG, ΔG‡ or ΔΔG‡ shown cites Grimme 2012, DOI 10.1002/chem.201200497. Derive the
   Tiers 1–4 parts from this slice's scratch outputs **before** the candidates commit.
 - **TS confirm/reject table (mission R13b/R18/T16, TJ Q-C8 A: "Start now").** The Phase 3 row body
   carries one table with a line for **every gated TS** in the batch: Tiers 1–4 × GFN2/UMA from this
-  slice, and Tier 5 × GFN2/UMA and the Cu TS × GFN2/UMA from slice 05's proof. Each line gives:
+  slice, Tier 5 × GFN2/UMA and the Cu TS on GFN2 from slice 05's proof, and the Cu TS on UMA from slice
+  09's proof. Each line gives:
   - the TS id (the node/template id the bundle uses);
   - its imaginary frequency in cm⁻¹;
   - the bond-distance changes along the imaginary mode, as (i, j, d at the TS, d₊, d₋) at ±0.05 Å
@@ -134,7 +137,7 @@ Context the builder needs:
    Tier 1 run, beside PM10.
 5. Candidates committed alone with their `tier_delta.json` (`git show --stat` shows nothing else).
 6. `ACCEPTANCE_RESULT.json` has `tier_delta` for 5 tiers × 2 engines and `t1_scis_supplement`,
-   generated fail-closed; slice 05's rows unchanged.
+   generated fail-closed; slice 05's and slice 09's rows unchanged.
 7. The Phase 3 row body covers every R18 item, derived before the candidates commit.
 8. Required checks exit 0; updater run once.
 9. The Phase 3 row carries the TS confirm/reject table: one line per gated TS of all 5 tiers × 2
@@ -144,12 +147,13 @@ Context the builder needs:
 ## 3. Implementation Plan (Task List)
 
 - [ ] Task 1: `python3 .agents/scripts/hyper_codegraph.py index` (`index: ok`).
-- [ ] Record slice 05's candidates sha; read PM5's table, walls and timeouts from the mission NOTES.
+- [ ] Record slice 05's and slice 09's candidates shas; read PM5's table, walls and timeouts from the
+  mission NOTES.
 - [ ] Tiers 1–4 on GFN2, one job each through SR-2; record line, exit, wall.
 - [ ] Tiers 1–4 on UMA, one job each through SR-2; record line, exit, wall.
 - [ ] R16b CPU step (CPU suite slot); collect `tier_delta.json` per run; run `ts_review` per run
   (CPU only) and collect its rows and files.
-- [ ] Draft the Phase 3 row body from scratch outputs and slice 05's proof, including the TS
+- [ ] Draft the Phase 3 row body from scratch outputs and slices 05's and 09's proofs, including the TS
   confirm/reject table generated from the `ts_review.json` rows.
 - [ ] Candidates-only commit; verify with `git show --stat`.
 - [ ] Generate `ACCEPTANCE_RESULT.json` rows fail-closed; scrub gate.
@@ -158,13 +162,13 @@ Context the builder needs:
 
 ## 4. The Negative Space (Constraints)
 
-- **DO NOT** start before slice 05's runs are done, or run two heavy jobs at once.
+- **DO NOT** start before slice 05's and slice 09's runs are done, or run two heavy jobs at once.
 - **DO NOT** pass `--gpu`, run UMA on CPU, lower a floor, retry larger, or pause mid-job.
 - **DO NOT** descope a tier or engine (TJ Q-T3 B).
 - **DO NOT** tune a window, change a gate threshold or a Tier plan file to absorb a change.
 - **DO NOT** gate R16b; it is reported only.
 - **DO NOT** read `tests/candidate_outputs/` or `spec/archive/`; never promote.
-- **DO NOT** hand-edit `ACCEPTANCE_RESULT.json` or rewrite slice 05's rows.
+- **DO NOT** hand-edit `ACCEPTANCE_RESULT.json` or rewrite slice 05's or slice 09's rows.
 - **DO NOT** report or use openconf FF energies (M-2).
 - **DO NOT** change product code; a defect found is stop-and-report to the lead.
 
@@ -187,7 +191,7 @@ Context the builder needs:
   SR-1…SR-7, Measurements (PM5, PM7, PM10), §6, §8 G5; TJ Q-T1 B, Q-T1b A, Q-T2 B, Q-T3 B, Q-C8 A;
   lead rulings M-e, M-f.
 - `tests/e2e/five_tier.py` (slice 04's delta step and `t1_scis_supplement`); slice 04 PM5 proof;
-  slice 05 proof and acceptance rows; slices 02/03 PM7 proofs; `tests/fixtures/v0.9.0/`.
+  slice 05 and slice 09 proofs and acceptance rows; slices 02/03 PM7 proofs; `tests/fixtures/v0.9.0/`.
 
 ## Intent visual
 
@@ -200,6 +204,7 @@ N/A (TJ's page is built by the advisor from this slice's Phase 3 row).
 ## Dependencies
 
 Depends on OPR.0.10.0.5 (05-heavy-t5-cu-reruns: its runs done and candidates committed; its audit may
-run in parallel) and OPR.0.10.0.4 (04-metal-species-cu-plans-tier-delta: the delta step, the
+run in parallel), OPR.0.10.0.9 (09-hc-window-cu-uma, replan 5: the Cu TS on UMA and the Cu minimum
+done and their candidates committed by the operator; its audit may run in parallel) and OPR.0.10.0.4 (04-metal-species-cu-plans-tier-delta: the delta step, the
 `t1_scis_supplement` row and PM5's `openconf_max_out` budgets), and OPR.0.10.0.8 (replan 2: the
 H-relabel identity rule these reruns use and the `identity_rule` the TS table shows).
