@@ -392,3 +392,30 @@ the CREST citations of section 3.
    does not hold v0.9.0's Tier X and `ETA_RXNCAT_ACCEPTANCE=1` suites, which this SPEC does not ask
    for.
 5. R20 says the Cu minimum result is slice 05's; the record's is slice 09's (section 2).
+
+## Fix round 1 (audit 07 FAIL, iteration 1: requirement 9)
+
+Start `4a2917b` (the audit's FAIL record). Fix commit `fdd2ccf`. Section 3 above said the CREST
+papers were re-cited in the CREST E2E docs; only `test_crest_stage.py` was. Both are now also in:
+
+| File | `5.0197592` | `C9CP06869D` |
+|---|---|---|
+| `tests/e2e/loose_pucker_diagnostic.py` (module docstring) | 1 | 1 |
+| `tests/e2e/data/e2e9/SOURCES.md` (CREST plan note) | 1 | 1 |
+| `tests/e2e/data/openconf_cu/SOURCES.md` (CREST plan note) | 1 | 1 |
+| `tests/data/crest/SOURCES.md` (outside `hacf_touches`; lead accepted) | 1 | 1 |
+
+Also (optional, lead allowed): the docstring of `tests/e2e/test_tutorial_openconf.py` re-cites
+openconf and the papers its blocks use. Only docstrings and notes changed, so no full suite was run.
+
+Checks at `fdd2ccf`: `ruff check .` 0; the format oracle 0; `mypy` 0 (107 files);
+`python3 tools/publish_scrub.py` 0 (4050 files); `pytest` on `test_references.py`,
+`test_loose_pucker_diagnostic.py`, `test_cu_plans.py`, `test_crest_sampler.py`,
+`test_e2e9_tier5_data.py`, `test_dump_stability.py`, `test_identity.py`: 473 passed, 2 deselected;
+the tutorial test's block-count case (`-m e2e -k every_bash_block`): 1 passed. The tutorial's GFN2
+case was not rerun (docstring only).
+
+Close-out: the `executing` event was recorded after the fix commit, not before the first edit.
+Updater once, `--from-diff 4a2917b --apply`: exit 0; one node moved from `dirty` to `needs_review`.
+No ledger node lists any of the five files, so its node list comes from the code graph.
+`ensure-node`: exit 2, no `node_id`.
