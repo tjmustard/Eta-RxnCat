@@ -1,0 +1,12 @@
+plan_sha256,node_id,template_id,component_index,level_id,stage_kind,member_index,check,role,intact_bool,n_changes,change_kinds,disposition,reason_code
+f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b,TS1a_n,TS1a_n,,uma,ts_opt,1,ts_sample,ts_sample,true,0,,recorded,
+f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b,TS1a_x,TS1a_x,,uma,ts_opt,1,ts_sample,ts_sample,true,0,,recorded,
+f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b,cyclopentadiene,t1,0,uma,geometry_opt,1,after_optimize,species_member,true,0,,kept,
+f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b,cyclopropene,t1,0,uma,geometry_opt,1,after_optimize,species_member,true,0,,kept,
+fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c,TS1b_n,TS1b_n,,uma,ts_opt,1,ts_sample,ts_sample,true,0,,recorded,
+fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c,TS1b_n,TS1b_n,,uma,ts_opt,2,ts_sample,ts_sample,true,0,,recorded,
+fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c,TS1b_x,TS1b_x,,uma,ts_opt,1,ts_sample,ts_sample,true,0,,recorded,
+fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c,TS1b_x,TS1b_x,,uma,ts_opt,2,ts_sample,ts_sample,true,0,,recorded,
+fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c,cyclobutene,t1,0,uma,geometry_opt,1,after_optimize,species_member,true,0,,kept,
+fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c,cyclopentadiene,t1,0,uma,geometry_opt,1,after_optimize,species_member,true,0,,kept,
+fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c,downstream_exo_minor,t1,0,uma,geometry_opt,1,after_optimize,species_member,true,0,,kept,

@@ -1,0 +1,132 @@
+{
+ "changed_row_ids": [
+  "t1.boltzmann_g_not_above_lowest",
+  "t1.scis_supplement_reported",
+  "t1.weights_sum_to_one"
+ ],
+ "engine": "gfn2",
+ "rows": [
+  {
+   "id": "t1.boltzmann_g_not_above_lowest",
+   "v0.10.0": {
+    "status": "pass",
+    "value": -0.00025808173579378035
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": -0.00025821951943072463
+   }
+  },
+  {
+   "id": "t1.conformers",
+   "v0.10.0": {
+    "status": "pass",
+    "value": 5
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": 5
+   }
+  },
+  {
+   "id": "t1.kept_members_topology_intact",
+   "v0.10.0": {
+    "status": "pass",
+    "value": true
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": true
+   }
+  },
+  {
+   "id": "t1.lowest_has_no_imaginary_mode",
+   "v0.10.0": {
+    "status": "pass",
+    "value": true
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": true
+   }
+  },
+  {
+   "id": "t1.scis_supplement_reported",
+   "v0.10.0": {
+    "status": "reported",
+    "value": {
+     "engine_members": [
+      {
+       "label": "main",
+       "level_id": "gfn2",
+       "node_id": "dimethoxybutadiene",
+       "s_cis": 3,
+       "total": 5,
+       "without_geometry": 0
+      }
+     ],
+     "openconf": {
+      "diene_v1": {
+       "s_cis": 8,
+       "total": 10
+      },
+      "none": {
+       "s_cis": 0,
+       "total": 2
+      }
+     },
+     "random_seed": 42,
+     "smiles": "C=C(/C=C/OC)OC"
+    }
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t1.summary_written",
+   "v0.10.0": {
+    "status": "pass",
+    "value": true
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": true
+   }
+  },
+  {
+   "id": "t1.weights_sum_to_one",
+   "v0.10.0": {
+    "status": "pass",
+    "value": 1.1102230246251565e-16
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": 0.0
+   }
+  }
+ ],
+ "tier": "t1",
+ "v0.10.0": {
+  "sampler_used": {
+   "dimethoxybutadiene": [
+    "openconf"
+   ]
+  },
+  "species_member_counts": {
+   "main/dimethoxybutadiene.0/gfn2": 5
+  },
+  "ts_ensemble_sizes": {},
+  "ts_member_counts_by_origin": {}
+ },
+ "v0.9.0": {
+  "sampler_used": {
+   "dimethoxybutadiene": [
+    "etkdg"
+   ]
+  },
+  "species_member_counts": {
+   "main/dimethoxybutadiene.0/gfn2": 5
+  },
+  "ts_ensemble_sizes": {},
+  "ts_member_counts_by_origin": {}
+ }
+}
