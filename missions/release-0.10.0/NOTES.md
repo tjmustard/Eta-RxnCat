@@ -57,6 +57,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.11) CREST fixtures: frozen-atom drift as RMSD after the fit is 0.038 A (proline_N) and 0.148 A (Cu); PM13's 0.27 A is the largest single-atom deviation on Cu. crest_frozen_drift_max_angstrom records the RMSD. anchors: none
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.11) The sampler's shared tail also writes frozen coordinates back, so a missing reset in place_and_reset is invisible in TSSample coordinates. Pin it at place_and_reset or at the start check's input (mutant P3). anchors: none
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.11) The post-reset check needs orchestrator helpers; they reach the pure sampler as a CrestStartCheck callable, so conformers imports nothing from orchestrator. anchors: none
+- 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.12) On UMA the Tier 5 CREST run peaked at 6770 MiB resident, above the 6144 + 256 MB reservation; size UMA --ram-mb for the engine peak, not the floor. anchors: none
+- 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.12) A pre-relax that freezes only the face closure can flip the proline ring back to the seed pucker before P-RFO; a located TS in a pucker diagnostic must be compared with the seed. anchors: none
 
 ## PM4a record (R14)
 
