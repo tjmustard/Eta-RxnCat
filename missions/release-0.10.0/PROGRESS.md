@@ -17,7 +17,7 @@
 | OPR.0.10.0.2 | 02-minima-openconf-default | audited | OPR.0.10.0.1 | 2026-12-03T19:47:18+00:00 audited |
 | OPR.0.10.0.3 | 03-frozen-atoms-ts-default-caps | audited | OPR.0.10.0.1, OPR.0.10.0.2 | 2026-12-03T21:26:08+00:00 audited |
 | OPR.0.10.0.4 | 04-metal-species-cu-plans-tier-delta | audited | OPR.0.10.0.2, OPR.0.10.0.3, OPR.0.10.0.8 | 2026-12-04T00:21:02+00:00 audited |
-| OPR.0.10.0.5 | 05-heavy-t5-cu-reruns | compiled | OPR.0.10.0.4, OPR.0.10.0.8 | 2026-12-03T16:37:30+00:00 compiled |
+| OPR.0.10.0.5 | 05-heavy-t5-cu-reruns | executed | OPR.0.10.0.4, OPR.0.10.0.8 | 2026-12-04T01:31:56+00:00 executed |
 | OPR.0.10.0.6 | 06-heavy-t1-t4-reruns-phase3 | compiled | OPR.0.10.0.4, OPR.0.10.0.5, OPR.0.10.0.8 | 2026-12-03T16:37:31+00:00 compiled |
 | OPR.0.10.0.7 | 07-tutorial-docs-verdict | compiled | OPR.0.10.0.6 | 2026-12-03T16:37:31+00:00 compiled |
 | OPR.0.10.0.8 | 08-h-relabel-identity | audited | OPR.0.10.0.3 | 2026-12-03T22:32:28+00:00 audited |

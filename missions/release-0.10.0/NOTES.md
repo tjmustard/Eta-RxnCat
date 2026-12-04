@@ -33,6 +33,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.8) Accepting a structure by relabelled H is not local to the gate that admits it: every later face, RMSD or merge on the stored (unpermuted) geometry, refine.py included, must apply the recorded pairs first, or the refined node fails face_mismatch or sums one shape twice. anchors: none
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.4) OPR.0.10.0.4: openconf's TS default preset (rapid) returns no sample on the 95-atom Cu hydrocupration TS (transition_metal gives 36), so the committed Cu plans' TS ensemble is the seed alone; see PM5 in NOTES. anchors: none
 - 2026-12-03 [field-note] (agent:hyper-execute, slice OPR.0.10.0.4) A perceived_graph species' graph key replaces SMILES in reports and RunData; reaction-energy and barrier element conservation stay SMILES-only, so a graph species cannot enter them yet. anchors: none
+- 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.5) The UMA TS gate set checks the forming distance and the GFN2 set does not: an H-C forming bond (1.58 A) falls below the global 1.9 A window on UMA while the same saddle passes on GFN2. anchors: src/eta_rxncat/orchestrator/scheduler.py
+- 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.5) An openconf TS member can be the seed's own saddle (the merge keeps the lowest-G index), so count openconf conformers by the merge list, never by member source alone. anchors: src/eta_rxncat/orchestrator/ts_ensemble.py
 
 ## PM4a record (R14)
 

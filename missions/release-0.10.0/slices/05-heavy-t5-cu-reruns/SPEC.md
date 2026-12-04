@@ -10,7 +10,7 @@ intent: "First, offline, extend the H-relabel identity rule to the template-fall
 depends_on: [OPR.0.10.0.4, OPR.0.10.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/core/enumeration_models.py, tests/unit/orchestrator/test_h_relabel.py, tests/unit/orchestrator/test_ts_fallback.py, tests/unit/orchestrator/test_ts_fallback_seed_checks.py, tests/unit/core/test_seed_check_models.py, tests/unit/test_dump_stability.py, "tests/candidate_outputs/v0.10.0/**", tests/e2e/acceptance_record_v0100.py, "tests/e2e/data/openconf_cu/**", "docs/prd/v0.10.0/**", spec/compiled/architecture.yml]
@@ -173,15 +173,15 @@ budgets them), and the Cu TS on eta's engines (a stop-and-report, by design).
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `python3 .agents/scripts/hyper_codegraph.py index`; read PM5's `openconf_max_out` from NOTES.
-- [ ] Step 0 (offline): the fallback pre-relax site, its record and tests, the refined-face test,
+- [x] `python3 .agents/scripts/hyper_codegraph.py index`; read PM5's `openconf_max_out` from NOTES.
+- [x] Step 0 (offline): the fallback pre-relax site, its record and tests, the refined-face test,
       the mutation pins; oracles green; commit the code before any `job run`.
 - [ ] `t5` GFN2 → commit candidates; `t5` UMA → commit candidates; proline_N row to the lead.
 - [ ] `cu_ts` GFN2 → commit; `cu_ts` UMA → commit (stop-and-report on a failed re-location).
 - [ ] Cu minimum on UMA → commit (stop-and-report on a failed check).
-- [ ] `ts_review` after each Tier 5 and Cu TS run, before its candidates commit (CPU only).
-- [ ] Acceptance rows; this slice's Phase 3 row part in the proof, with the TS confirm/reject rows.
-- [ ] Required checks; scrub; updater once.
+- [x] `ts_review` after each Tier 5 and Cu TS run, before its candidates commit (CPU only).
+- [x] Acceptance rows; this slice's Phase 3 row part in the proof, with the TS confirm/reject rows.
+- [x] Required checks; scrub; updater once.
 
 ## 4. The Negative Space (Constraints)
 
