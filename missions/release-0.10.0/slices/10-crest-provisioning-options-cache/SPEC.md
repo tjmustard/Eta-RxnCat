@@ -10,7 +10,7 @@ intent: "Add sampler: crest with its one key crest_method, dump-stable and valid
 depends_on: [OPR.0.10.0.3, OPR.0.10.0.9, OPR.0.10.0.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/crest_sampler.py, src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/conformers/__init__.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/core/models.py, src/eta_rxncat/engines/errors.py, src/eta_rxncat/orchestrator/ts_ensemble.py, pyproject.toml, tests/conftest.py, "tests/unit/**", "tests/data/crest/**", tests/e2e/test_crest_stage.py, docs/licence-inventory.md, spec/compiled/architecture.yml]
@@ -175,14 +175,14 @@ Context the builder needs:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `python3 .agents/scripts/hyper_codegraph.py index`; confirm slice 09 is audited and committed.
-- [ ] Options, validation match, `ts_crest_settings`, byte-equality test.
-- [ ] `crest_sampler.py`: resolution, version, sha, error class, writer, parser, runner.
-- [ ] `StageKind` append, amended pinned test, `_CrestSearch`, the fake binary and cache tests.
-- [ ] Fixtures copied by sha; `SOURCES.md`.
-- [ ] Marker, the acceptance trap, the real-binary E2E and L-10 through the host line.
-- [ ] Licence row with the runtime licences quoted; `test_package.py` assertion.
-- [ ] Five oracles; scrub; commit named files; updater once.
+- [x] `python3 .agents/scripts/hyper_codegraph.py index`; confirm slice 09 is audited and committed.
+- [x] Options, validation match, `ts_crest_settings`, byte-equality test.
+- [x] `crest_sampler.py`: resolution, version, sha, error class, writer, parser, runner.
+- [x] `StageKind` append, amended pinned test, `_CrestSearch`, the fake binary and cache tests.
+- [x] Fixtures copied by sha; `SOURCES.md`.
+- [x] Marker, the acceptance trap, the real-binary E2E and L-10 through the host line.
+- [x] Licence row with the runtime licences quoted; `test_package.py` assertion.
+- [x] Five oracles; scrub; commit named files; updater once.
 
 ## 4. The Negative Space (Constraints)
 

@@ -6,11 +6,13 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: compiled
+- hacf_status: executed
 - status: active
-- last event: 2026-12-04T04:58:33+00:00 compiled
+- last event: 2026-12-04T09:58:40+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
 
 - 2026-12-04T04:58:33+00:00 compiled - created by hyper_scope.py slice create
+- 2026-12-04T08:38:57+00:00 executing - Start c846569819d5b2c2226bf9e8ff457998c04af4a9; escape_tracking: v1
+- 2026-12-04T09:58:40+00:00 executed
