@@ -10,7 +10,7 @@ intent: "Size every CREST heavy job by a CPU measurement of CREST's wall and mem
 depends_on: [OPR.0.10.0.11, OPR.0.10.0.5, OPR.0.10.0.9, OPR.0.10.0.6, OPR.0.10.0.13]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: blocked
 node_id: null
 parent: null
 hacf_touches: ["tests/e2e/data/e2e9/**", "tests/e2e/data/openconf_cu/**", tests/e2e/loose_pucker_diagnostic.py, tests/e2e/acceptance_record_v0100.py, "tests/unit/**", "tests/candidate_outputs/v0.10.0/**", "docs/prd/v0.10.0/**", spec/compiled/architecture.yml]
@@ -167,14 +167,14 @@ Context the builder needs:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `python3 .agents/scripts/hyper_codegraph.py index`; read slice 09's and slice 06's proofs; record the
+- [x] `python3 .agents/scripts/hyper_codegraph.py index`; read slice 09's and slice 06's proofs; record the
       kept stores' paths and shas.
-- [ ] PM15 through the line; the table to the lead; wait for the confirmation.
-- [ ] Step 0: write and pin the CREST plan files; the R31 script and its offline selection test; five
+- [x] PM15 through the line; the table to the lead; wait for the confirmation.
+- [x] Step 0: write and pin the CREST plan files; the R31 script and its offline selection test; five
       oracles; commit.
-- [ ] Job (1) Tier 5; `ts_review`, `crest_vs_openconf`.
-- [ ] Job (2) the Cu TS; `ts_review`, `crest_vs_openconf`.
-- [ ] Job (3) R31.
+- [x] Job (1) Tier 5; `ts_review`, `crest_vs_openconf`.
+- [x] Job (2) the Cu TS; `ts_review`, `crest_vs_openconf`.
+- [x] Job (3) R31.
 - [ ] Acceptance rows; Phase 3 blocks; candidate hand-over; verify the operator's commit by sha256.
 - [ ] Records commit (named files); scrub; updater once.
 
