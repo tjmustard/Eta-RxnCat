@@ -25,5 +25,5 @@
 | OPR.0.10.0.10 | 10-crest-provisioning-options-cache | compiled | OPR.0.10.0.3, OPR.0.10.0.9, OPR.0.10.0.6 | 2026-12-04T04:58:33+00:00 compiled |
 | OPR.0.10.0.11 | 11-crest-wiring | compiled | OPR.0.10.0.10 | 2026-12-04T04:58:38+00:00 compiled |
 | OPR.0.10.0.12 | 12-heavy-crest-t5-cu | compiled | OPR.0.10.0.11, OPR.0.10.0.5, OPR.0.10.0.9, OPR.0.10.0.6, OPR.0.10.0.13 | 2026-12-04T04:58:42+00:00 compiled |
-| OPR.0.10.0.13 | 13-ts-topology-seed-only | compiled | OPR.0.10.0.6 | 2026-12-04T06:37:40+00:00 compiled |
+| OPR.0.10.0.13 | 13-ts-topology-seed-only | blocked | OPR.0.10.0.6 | 2026-12-04T08:33:33+00:00 blocked |
 <!-- END HACF GENERATED: slice-table -->
