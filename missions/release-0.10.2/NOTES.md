@@ -1,0 +1,37 @@
+---
+mission: OPR.0.10.2
+name: release-0.10.2
+created: "2026-12-04"
+---
+
+# Notes - release-0.10.2
+
+Context and observations that help the mission but do not change its `SPEC.md` contract or its
+`PROGRESS.md` acceptance checklist belong here. `hyper_lore.py note --mission <dir>` appends them.
+
+## Notes
+
+- 2026-12-04 - mission scaffolded.
+- 2026-12-04 - compile archive (`archive_specs.py`, for slice 03's design export, R18), hashed before the
+  move:
+  `spec/archive/20261204_151755_release_0_10_2/Draft_PRD.md` (sha256
+  `8864bbedf26f071b7e3880b71dc7347b1695cdb15941c90b47554f4ebc3ef252`, architect rev 1) and
+  `spec/archive/20261204_151755_release_0_10_2/RedTeam_Report.md` (sha256
+  `dec1fab9ffa04cfbd1da87e4eb9a6f7b03c57a65f51fe6b7eb41f70dc7417a11`, red team rev 1). The rev 1
+  CONFLICTS file (`df3763ad2f6e077b3b4cd1ad8567e30900cc22a0967a498837ab43dbdabe2057`) stays in the lead's
+  planning drafts (`<planning>`), not archived.
+- 2026-12-04 - compile: lore proposal ADR-0091 (sign-only gate read with each TS's start → end bond record)
+  registered PROPOSED; TJ approves with `/hyper-lore-approve`.
+- 2026-12-04 [measurement] (agent:hyper-resolve) Pre-compile M-R1…M-R5 (mission §5 "Resolve measurements").
+  Resolve's R6 transcription equals the 12-01 precompute inputs digit for digit (max |Δ| 0.0 Å), so the
+  12-02 PM records (eta `e946532`) apply to the pins. `check_case` on a scratch case gives exactly
+  `known_mismatch_unconfirmed: L2` with L2 unconfirmed and `[]` with L2 confirmed (R-1). Scratch:
+  `<home>/.cache/eta-rxncat-tmp/resolve-0102/`.
+- 2026-12-04 - out of scope, carried by the lead: the G-2 product fix for v0.11.0 ("record, never exclude, a
+  bond change within the TS's declared active set; the NHC E2E is its regression", red team M-1); L-7 (ADR-0089's
+  title omits the sign gate; lore note for TJ); the GFN2 100+-atom TS 1800 s P-RFO wall (polish).
+
+## Lore capture
+
+- replans: <filled by the lead at mission close>
+- stories: <STORY ids proposed by the scribe, or none>
