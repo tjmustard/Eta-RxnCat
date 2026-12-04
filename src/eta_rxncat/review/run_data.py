@@ -64,6 +64,7 @@ CHANGES: tuple[tuple[int, str], ...] = (
     (1, "v0.10.0: optional accepted_h_relabel on sample dispositions."),
     (1, "v0.10.0: sampler_used may be crest on candidates, with an optional crest block."),
     (1, "v0.10.1: optional case section."),
+    (1, "v0.10.1: sampler_used may be seeds_only on conformer sets and candidates."),
 )
 """``(schema_version, what changed)``, oldest first."""
 
@@ -695,7 +696,9 @@ class Candidate(_Strict):
     endpoint_trajectory_ids: list[Name]
     sample_dispositions: list[SampleDisposition] = Field(default_factory=list)
     endpoint_dispositions: list[EndpointDisposition] = Field(default_factory=list)
-    sampler_used: Literal["etkdg", "openconf", "etkdg_fallback", "crest"] | None = None
+    sampler_used: Literal["etkdg", "openconf", "etkdg_fallback", "crest", "seeds_only"] | None = (
+        None
+    )
     sampler_fallback_reason: Code | None = None
     frozen_atoms: FrozenAtoms | None = None
     sigma_provisional_reason: Code | None = None
@@ -951,8 +954,9 @@ class ConformerSet(_Strict):
     ``temperature_k`` is ``None``.
 
     ``sampler_used`` (v0.10.0) is which sampler made the set's pool; ``etkdg`` for a run written
-    before v0.10.0. ``sampler_fallback_reason`` is openconf's code behind an ``etkdg_fallback``.
-    Both are omitted when ``None``, so a document written before v0.10.0 keeps its bytes.
+    before v0.10.0, ``seeds_only`` when no sampler ran (v0.10.1). ``sampler_fallback_reason`` is
+    openconf's code behind an ``etkdg_fallback``. Both are omitted when ``None``, so a document
+    written before v0.10.0 keeps its bytes.
     """
 
     species_id: Name
@@ -960,7 +964,7 @@ class ConformerSet(_Strict):
     temperature_k: FiniteFloat | None
     weights_recorded_bool: bool
     members: list[ConformerMember]
-    sampler_used: Literal["etkdg", "openconf", "etkdg_fallback"] | None = None
+    sampler_used: Literal["etkdg", "openconf", "etkdg_fallback", "seeds_only"] | None = None
     sampler_fallback_reason: Code | None = None
     sigma_provisional_reason: Code | None = None
 

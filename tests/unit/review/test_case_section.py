@@ -140,7 +140,7 @@ def test_the_section_is_optional_and_adds_nothing_else(exported: tuple[RunData, 
     assert [row["class"] for row in case["rows"]] == ["derived", *["reported"] * 3]
     assert case["rows"][0]["node_ids"] == ["R", "TSn"] and case["rows"][2]["node_ids"] == []
     assert case["citations"][1]["doi"] == "10.1002/chem.201200497"
-    assert (1, "v0.10.1: optional case section.") == CHANGES[-1]
+    assert (1, "v0.10.1: optional case section.") in CHANGES
 
 
 def test_a_document_with_the_section_reads_back(exported: tuple[RunData, RunData]) -> None:

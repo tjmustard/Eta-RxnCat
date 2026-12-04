@@ -53,7 +53,9 @@ neither transition state did (below). No GFN2 value or experimental value gates.
 - **Seeds-only runs** (`seeds_only_bool`, conformer and TS ensemble options) and a
   **per-transition-state forming window** (`forming_window_angstrom`). Both are off by default and
   change no existing plan digest or stage key (`test_seeds_only_window.py`,
-  `test_export_forming_window.py`).
+  `test_export_forming_window.py`). A seeds-only search calls no sampler (openconf, ETKDG or
+  CREST), and its records and review pages say `sampler_used: seeds_only`
+  (`test_seeds_only_sampler_record.py`).
 - **The CPA 2-aza-Cope case**: four 123-atom structures from the paper's supporting information,
   UMA and GFN2 plans, measurements and `SOURCES.md` (`test_cpa_case.py`).
 - **Case page** in the review bundle, from an optional RunData `case` section

@@ -188,7 +188,8 @@
                 "etkdg",
                 "openconf",
                 "etkdg_fallback",
-                "crest"
+                "crest",
+                "seeds_only"
               ],
               "type": "string"
             },
@@ -614,7 +615,7 @@
     },
     "ConformerSet": {
       "additionalProperties": false,
-      "description": "The conformers of one species at one level, with their weights when the run recorded them.\n\n``weights_recorded_bool`` is false for a record written before v0.9.0 (no stored ensemble):\nits members then come from the frequency dispositions, with no energy and no weight, and\n``temperature_k`` is ``None``.\n\n``sampler_used`` (v0.10.0) is which sampler made the set's pool; ``etkdg`` for a run written\nbefore v0.10.0. ``sampler_fallback_reason`` is openconf's code behind an ``etkdg_fallback``.\nBoth are omitted when ``None``, so a document written before v0.10.0 keeps its bytes.",
+      "description": "The conformers of one species at one level, with their weights when the run recorded them.\n\n``weights_recorded_bool`` is false for a record written before v0.9.0 (no stored ensemble):\nits members then come from the frequency dispositions, with no energy and no weight, and\n``temperature_k`` is ``None``.\n\n``sampler_used`` (v0.10.0) is which sampler made the set's pool; ``etkdg`` for a run written\nbefore v0.10.0, ``seeds_only`` when no sampler ran (v0.10.1). ``sampler_fallback_reason`` is\nopenconf's code behind an ``etkdg_fallback``. Both are omitted when ``None``, so a document\nwritten before v0.10.0 keeps its bytes.",
       "properties": {
         "level_id": {
           "minLength": 1,
@@ -647,7 +648,8 @@
               "enum": [
                 "etkdg",
                 "openconf",
-                "etkdg_fallback"
+                "etkdg_fallback",
+                "seeds_only"
               ],
               "type": "string"
             },

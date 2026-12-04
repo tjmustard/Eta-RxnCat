@@ -115,8 +115,8 @@ OpenconfPreset = Literal[
 ]
 """openconf 0.0.21's presets (``core`` never imports openconf; a test compares the two)."""
 
-SamplerUsedName = Literal["etkdg", "openconf", "etkdg_fallback", "crest"]
-"""Which sampler made an ensemble's samples."""
+SamplerUsedName = Literal["etkdg", "openconf", "etkdg_fallback", "crest", "seeds_only"]
+"""Which sampler made an ensemble's samples; ``seeds_only``: none ran (v0.10.1)."""
 
 TS_OPENCONF_PRESET: OpenconfPreset = "rapid"
 """The TS default preset, chosen by PM1 on proline_N's ``N_Anti_12`` (v0.10.0, slice 03)."""
@@ -483,6 +483,7 @@ class TSEnsemble(CoreModel):
             when ``None``.
         sampler_used: Which sampler made the samples (v0.10.0). ``None`` when nothing was sampled
             or on an ensemble written before v0.10.0, which used ETKDG (``sampler`` reads that).
+            ``seeds_only``: the seed alone, no sampler ran (v0.10.1).
         sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``.
         torsion_supplement: The openconf torsion supplement, when openconf made the samples.
         torsion_supplement_sha256: The sha256 of the supplement's rule (absent for ``none``).
