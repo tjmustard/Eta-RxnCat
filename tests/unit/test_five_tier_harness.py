@@ -41,6 +41,7 @@ from eta_rxncat.core import (  # noqa: E402
     OptimizerIdentity,
     PathwaySelectivity,
     PruningDecision,
+    SampleKeyRecord,
     SchedulerRun,
     SelectivityResult,
     TaskOutcome,
@@ -297,6 +298,8 @@ class Tweaks:
     ring_broken_node: str | None = None
     gas_stage_keys: int = 3
     scis_with: int = 2
+    seed_only: tuple[str, ...] = ()  # TS nodes that sampled the seed only: no audit written
+    unaudited: tuple[str, ...] = ()  # TS nodes that drew a sample no search returned: no audit
 
 
 def _digest(plan: Any) -> str:
@@ -595,6 +598,11 @@ def _ts_records(plan, engine, node, binding, status, reason, tw, audits, ts_unit
         G_pathway_hartree=-1.0 if members else None,
         failed_reason=ensemble_fail,
     )
+    drawn = []
+    if node.id in (*tw.seed_only, *tw.unaudited):
+        drawn = [SampleKeyRecord(index=0, source="seed")]
+        if node.id in tw.unaudited:
+            drawn.append(SampleKeyRecord(index=1, source="openconf:0"))
     ts_units.append(
         TSUnitRecord(
             node_id=node.id,
@@ -603,10 +611,11 @@ def _ts_records(plan, engine, node, binding, status, reason, tw, audits, ts_unit
             engine=_engine(plan, level),
             fallback=fallback,
             ensemble=ensemble,
+            samples=drawn,
         )
     )
     template_id = first
-    for sample in range(3):
+    for sample in range(0 if drawn else 3):
         broken = tw.ring_broken_node == node.id and sample == 0
         allowed = forming[template_id] if tw.forming_allowed else []
         audits.append(
@@ -853,6 +862,8 @@ REPORT_CHANGES: dict[str, Tweaks] = {
     "t2.dG_r_solvated_reported": Tweaks(g_shift_kcal={"P1a_n": +3.0}),
     "t2.second_run_gas_cache_hits_reported": Tweaks(gas_stage_keys=5),
     "t4.pruning_fired_reported": Tweaks(prune_fires=False),
+    "t3.ts_topology_seed_only_nodes": Tweaks(seed_only=("TS1a_n",)),
+    "t4.ts_topology_seed_only_nodes": Tweaks(seed_only=("TS1a_n",)),
     "t5.dma_gap_literature": Tweaks(g_shift_kcal={"TS_dma_N": +2.0}),
     "t5.proline_gap_reported": Tweaks(g_shift_kcal={"TS_proline_N": +1.0}),
     "t5.proline_span_reported": Tweaks(g_shift_kcal={"TS_proline_O": +1.0}),
@@ -1485,20 +1496,115 @@ def test_a_failed_ts_without_audits_still_fails_the_topology_row(tmp_path: Path)
     assert row.status == "fail", row.as_json()
 
 
+def _topology_rows(tmp_path: Path, tier: str, tweaks: Any = None) -> tuple[Any, Any]:
+    """The Tier 3 or 4 topology row and its seed-only companion on a golden GFN2 record."""
+    evidence = build_evidence(tmp_path, tier, "gfn2", tweaks)
+    rows = {r.id: r for r in ft.evaluate(ft.case_for(tier), evidence)}
+    return (
+        rows[f"{tier}.ts_topology_records_allowed_forming"],
+        rows[f"{tier}.ts_topology_seed_only_nodes"],
+    )
+
+
+def _every_command(tw: Tweaks) -> dict[str, Tweaks]:
+    return {"*": tw}
+
+
+T3_NODES = ("TS1a_n", "TS1b_n")
+T4_NODES = ("TS1a_n", "TS1a_x", "TS1b_n", "TS1b_x")
+
+
+@pytest.mark.parametrize("tier", ["t3", "t4"])
+def test_topology_a_every_audit_matches_and_none_is_seed_only(tmp_path: Path, tier: str) -> None:
+    """TJ replan 7 (a): the row passes and the companion is empty."""
+    gate, report = _topology_rows(tmp_path, tier)
+    assert gate.status == "pass", gate.as_json()
+    assert (report.status, report.value) == ("reported", {})
+
+
+@pytest.mark.parametrize("tier", ["t3", "t4"])
+def test_topology_b_one_audit_that_differs_fails(tmp_path: Path, tier: str) -> None:
+    """(b): one audit alone allows other changes."""
+    import dataclasses
+
+    evidence = build_evidence(tmp_path, tier, "gfn2")
+    run = evidence.runs[0]
+    audits = list(run.record.topology_audits)
+    at = next(i for i, a in enumerate(audits) if a.check == "ts_sample")
+    audits[at] = audits[at].model_copy(update={"audit": _audit([])})
+    record = run.record.model_copy(update={"topology_audits": audits})
+    runs = [dataclasses.replace(run, record=record), *evidence.runs[1:]]
+    assert ft.obs_ts_topology(evidence) is True
+    assert ft.obs_ts_topology(dataclasses.replace(evidence, runs=runs)) is False
+
+
+@pytest.mark.parametrize(("tier", "label"), [("t3", "main"), ("t4", "unmapped")])
+def test_topology_c_a_seed_only_node_is_reported_not_failed(
+    tmp_path: Path, tier: str, label: str
+) -> None:
+    """(c): the other audits match; the node is named under its run label."""
+    tweaks = {label: Tweaks(seed_only=("TS1a_n",))}
+    gate, report = _topology_rows(tmp_path, tier, tweaks)
+    assert gate.status == "pass", gate.as_json()
+    assert report.value == {label: ["TS1a_n"]}
+
+
+@pytest.mark.parametrize(
+    ("tier", "named"),
+    [
+        ("t3", {"main": list(T3_NODES)}),
+        ("t4", {"unmapped": ["TS1a_n", "TS1a_x"], "pruned": ["TS1b_n", "TS1b_x"]}),
+    ],
+)
+def test_topology_d_no_audit_at_all_fails_and_every_node_is_named(
+    tmp_path: Path, tier: str, named: dict[str, list[str]]
+) -> None:
+    """(d): every TS node is seed-only, so nothing was checked."""
+    nodes = T3_NODES if tier == "t3" else T4_NODES
+    gate, report = _topology_rows(tmp_path, tier, _every_command(Tweaks(seed_only=nodes)))
+    assert gate.status == "fail", gate.as_json()
+    assert report.value == named
+
+
+@pytest.mark.parametrize(("tier", "label"), [("t3", "main"), ("t4", "unmapped")])
+def test_topology_e_drawn_but_unaudited_samples_fail(tmp_path: Path, tier: str, label: str) -> None:
+    """(e): a node that drew a sample and has no audit is not seed-only."""
+    gate, report = _topology_rows(tmp_path, tier, {label: Tweaks(unaudited=("TS1a_n",))})
+    assert gate.status == "fail", gate.as_json()
+    assert report.value == {}
+
+
+def test_topology_g_a_failed_seed_recorded_with_its_seed_sample_fails(tmp_path: Path) -> None:
+    """(g): a failed seed in the scheduler's real shape is never seed-only.
+
+    That shape is an ensemble with ``failed_reason`` holding the seed as its only sample.
+    """
+    failed = Tweaks(
+        ts_failed={"TS1a_x": "seed:ts_search_failed:no_reaction_mode"}, seed_only=("TS1a_x",)
+    )
+    gate, report = _topology_rows(tmp_path, "t4", {"unmapped": failed})
+    assert gate.status == "fail", gate.as_json()
+    assert report.value == {}
+
+
 ROW_FUNCTION_DIGESTS = {
-    "obs_ts_topology": "e70334810c25fc673bafdbd239312c43d3d671d13411746ca73bb23774b0f090",
+    "obs_ts_topology": "91222afaedfb5ef91515ee20b5c374d8eb5a2c83ee4c3d5d9344458021b52443",
+    "ts_topology_scan": "01b1ae3ed0698e22d335a6520c21387fbdff8bcae810b1fee65f071590d78d65",
     "obs_t4_ts_status": "475d5f3ace7616fd152c664cfc5ab7e796789bd0f6408afb04ce3a89dd513ad1",
 }
-"""sha256 of each function's source at a717c15 (the slice's start); see slice 10's proof."""
+"""sha256 of each function's source. ``obs_t4_ts_status`` holds the source at a717c15 (v0.9.0
+slice 10). ``obs_ts_topology`` and its scan changed deliberately in v0.10.0 slice 13: TJ's replan 7
+ruling (every existing ``ts_sample`` audit allows exactly the forming bonds, at least one exists, a
+seed-only TS node is reported and not failed)."""
 
 
 def test_the_tier4_row_functions_are_unchanged_from_the_start_commit() -> None:
-    """Requirement 5: ``obs_ts_topology`` and ``obs_t4_ts_status`` hold their source (digest)."""
+    """The topology row's functions and ``obs_t4_ts_status`` hold their source (digest)."""
     import inspect
 
     digests = {
         name: hashlib.sha256(inspect.getsource(getattr(ft, name)).encode()).hexdigest()
-        for name in ("obs_ts_topology", "obs_t4_ts_status")
+        for name in ROW_FUNCTION_DIGESTS
     }
     assert digests == ROW_FUNCTION_DIGESTS
 
