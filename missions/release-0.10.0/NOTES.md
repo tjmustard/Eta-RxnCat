@@ -54,6 +54,9 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.10) systemd-run --user --scope for the memory cap makes a sibling scope, so CREST leaves the host job's own MemoryMax scope; only the cap itself bounds CREST (relevant to T31 --ram-mb). anchors: none
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.10) Between slices 10 and 11 a plan with sampler crest binds, and search_ts_samples runs the ETKDG starts labelled crest; slice 11 must replace that branch before anything runs such a plan. anchors: none
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.10) publish_scrub reads only tracked files: new untracked test files pass the suites and fail after git add; run the scrub again once files are staged. anchors: none
+- 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.11) CREST fixtures: frozen-atom drift as RMSD after the fit is 0.038 A (proline_N) and 0.148 A (Cu); PM13's 0.27 A is the largest single-atom deviation on Cu. crest_frozen_drift_max_angstrom records the RMSD. anchors: none
+- 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.11) The sampler's shared tail also writes frozen coordinates back, so a missing reset in place_and_reset is invisible in TSSample coordinates. Pin it at place_and_reset or at the start check's input (mutant P3). anchors: none
+- 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.11) The post-reset check needs orchestrator helpers; they reach the pure sampler as a CrestStartCheck callable, so conformers imports nothing from orchestrator. anchors: none
 
 ## PM4a record (R14)
 

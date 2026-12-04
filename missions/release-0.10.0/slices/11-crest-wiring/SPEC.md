@@ -10,7 +10,7 @@ intent: "Wire sampler: crest into the TS ensemble so CREST samples are Kabsch-pl
 depends_on: [OPR.0.10.0.10]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/core/run_plan_models.py, "src/eta_rxncat/review/**", "tests/unit/**", "tests/integration/**", tests/e2e/five_tier.py, tests/e2e/test_crest_stage.py, spec/compiled/architecture.yml]
@@ -134,14 +134,14 @@ Context the builder needs:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `python3 .agents/scripts/hyper_codegraph.py index`.
-- [ ] Rewrite the sampler branch as a match; `place_and_reset`; the post-reset check; the trap test.
-- [ ] Wire `_CrestSearch` in `run_ts_ensemble_detailed`; fixture replays; US-10 test.
-- [ ] The pre-lock check and its tests; run-time outcome codes and the fallback tests.
-- [ ] `TSEnsemble` fields, scheduler record, RunData, bundle; old records load.
-- [ ] `crest_vs_openconf` step and its offline test.
-- [ ] Mutation pins P1–P3, X1 in a worktree; the CPU `crest` E2E through the line.
-- [ ] Five oracles; scrub; commit named files; updater once.
+- [x] `python3 .agents/scripts/hyper_codegraph.py index`.
+- [x] Rewrite the sampler branch as a match; `place_and_reset`; the post-reset check; the trap test.
+- [x] Wire `_CrestSearch` in `run_ts_ensemble_detailed`; fixture replays; US-10 test.
+- [x] The pre-lock check and its tests; run-time outcome codes and the fallback tests.
+- [x] `TSEnsemble` fields, scheduler record, RunData, bundle; old records load.
+- [x] `crest_vs_openconf` step and its offline test.
+- [x] Mutation pins P1–P3, X1 in a worktree; the CPU `crest` E2E through the line.
+- [x] Five oracles; scrub; commit named files; updater once.
 
 ## 4. The Negative Space (Constraints)
 
