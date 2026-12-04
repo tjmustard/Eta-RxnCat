@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-04T13:27:01+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-04T14:04:13+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -18,3 +18,4 @@
 - 2026-12-04T13:23:28+00:00 blocked - code 4a42940 built, three CREST jobs exit 0; halted for the operator's candidates commit (30 files); ACCEPTANCE_RESULT.json regeneration and the updater follow it
 - 2026-12-04T13:27:01+00:00 executing - resumed: operator committed the candidates (da096bd)
 - 2026-12-04T13:27:01+00:00 executed - code 4a42940; candidates da096bd verified by blob; record e351aa1; updater run once
+- 2026-12-04T14:04:13+00:00 audited
