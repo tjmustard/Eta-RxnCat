@@ -5,8 +5,10 @@ verdict: the engine results are those of the acceptance record,
 [ACCEPTANCE_RESULT.json](ACCEPTANCE_RESULT.json).
 
 **Status: suites pass; the release is not pushed or tagged.** After the verdict slice started, TJ
-paused v0.10.1 until a new v0.10.0 lands under it. The verdict is for the tree at
-`f35df3c7721615b91a733ea32f6ed5672926771e`, before that rebase.
+paused v0.10.1 until a new v0.10.0 landed under it. The sections up to "The first run, red" are for
+the tree at `f35df3c7721615b91a733ea32f6ed5672926771e`, before the rebase onto v0.10.0; the last
+section is for the rebased tree, which is not yet audited and whose reruns TJ has not yet
+reviewed.
 
 ## TJ's Phase 3 answer (2026-12-03, after a page review of the bundle), verbatim
 
@@ -54,3 +56,44 @@ At `2545ba8` both suites exited 1 with one failure each,
 `test_every_cited_doi_is_in_the_readme_references`: the exported Draft PRD names the DOI of Wang et
 al. 2020, whose only README mention had left with the Roadmap's v0.10.1 line (extras 4561 passed,
 no extras 4558). `f35df3c` lists it in README References. No verdict is taken from that run.
+
+## After the rebase onto v0.10.0 (2026-12-04)
+
+The commits were cherry-picked onto released v0.10.0 (`fbf1462`) as
+`feature/eta-rxncat-v0.10.1-rebased`. On that branch `f35df3c` is `ba659c6`, the candidate commit
+`8ad7883` is `8c5aa8d` and the promotion `5092806` is `4570da0`. The checks below are for the tree
+at `38ac4613439005fa2fc9c95638df6907c0131305`.
+
+| Command | Exit | Seen |
+|---|---|---|
+| `uv run --no-sync ruff check .` | 0 | All checks passed |
+| `uv run --no-sync ruff format --check . --extend-exclude spec/archive --extend-exclude spec/process` | 0 | 1343 files already formatted |
+| `uv run --no-sync mypy` | 0 | no issues in 112 source files |
+| `python3 tools/publish_scrub.py check` | 0 | 4207 tracked files, 0 violations |
+| `python3 tools/publish_scrub.py --range main..HEAD check` | 0 | 0 violations |
+| `uv lock --check` | 0 | only eta's own version line differs from v0.10.0's lock |
+| `uv run --no-sync pytest`, extras (numpy 2.4.6) | 0 | 5152 passed, 1 skipped, 255 deselected |
+| `pytest`, no extras (numpy 2.5.5, scratch venv) | 0 | 5149 passed, 4 skipped, 255 deselected |
+
+### CPA case reruns
+
+The commands of the acceptance runs, into scratch. The promoted fixtures are unchanged.
+
+| Run | Seen |
+|---|---|
+| UMA, `tests/e2e/test_case_studies.py` | 1 passed, 0 skipped, 467 s |
+| GFN2 plan, by command | `run`, `summary` and `case compare` each exit 0 |
+
+- **New fields**: `sampler_used: seeds_only` on species conformer sets and on UMA transition states
+  (the GFN2 transition states fail at the seed check, before sampling, and carry none);
+  `frozen_atoms` on transition states; `samplers` in `summary.json` and `samplers.csv`; the review
+  page's sampling table.
+- **GFN2**: no energy, node, candidate, selectivity or topology value differs from the fixtures.
+- **UMA**: free energies differ by at most 9.6e-6 hartree. K1 27.268 to 27.276 and K2 -6.385 to
+  -6.380 kcal/mol, both still inside their windows; K3 2.082 to 2.080 kcal/mol; ee 94.22 to 94.20 %.
+  Every row keeps its verdict; imaginary frequencies move by under 0.02 cm⁻¹. The optimiser's step
+  counts differ. This is read as GPU run-to-run variation (see the CHANGELOG's Known issues), since
+  the CPU run did not move.
+- **Review page**: the licence line no longer repeats "and the cited printed values".
+
+The acceptance record still describes the runs made before the rebase.
