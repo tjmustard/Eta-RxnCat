@@ -1,6 +1,7 @@
 {
  "changed_row_ids": [
-  "t4.ddG_dagger_above_half"
+  "t4.ddG_dagger_above_half",
+  "t4.ts_topology_seed_only_nodes"
  ],
  "engine": "uma",
  "rows": [
@@ -80,6 +81,14 @@
     "status": "pass",
     "value": true
    }
+  },
+  {
+   "id": "t4.ts_topology_seed_only_nodes",
+   "v0.10.0": {
+    "status": "reported",
+    "value": {}
+   },
+   "v0.9.0": null
   }
  ],
  "tier": "t4",

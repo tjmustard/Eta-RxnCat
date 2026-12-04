@@ -2,7 +2,7 @@
  "changed_row_ids": [
   "t3.TS1a_n_dG_dagger_window",
   "t3.TS1b_n_dG_dagger_window",
-  "t3.ts_topology_records_allowed_forming"
+  "t3.ts_topology_seed_only_nodes"
  ],
  "engine": "gfn2",
  "rows": [
@@ -59,13 +59,25 @@
   {
    "id": "t3.ts_topology_records_allowed_forming",
    "v0.10.0": {
-    "status": "fail",
-    "value": false
+    "status": "pass",
+    "value": true
    },
    "v0.9.0": {
     "status": "pass",
     "value": true
    }
+  },
+  {
+   "id": "t3.ts_topology_seed_only_nodes",
+   "v0.10.0": {
+    "status": "reported",
+    "value": {
+     "main": [
+      "TS1a_n"
+     ]
+    }
+   },
+   "v0.9.0": null
   }
  ],
  "tier": "t3",

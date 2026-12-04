@@ -52,6 +52,16 @@
   "value": true
  },
  {
+  "bound": null,
+  "engine": "uma",
+  "id": "t3.ts_topology_seed_only_nodes",
+  "kind": "physics",
+  "note": "report-only, never gated",
+  "status": "reported",
+  "unit": "count",
+  "value": {}
+ },
+ {
   "bound": true,
   "engine": "uma",
   "id": "t3.summary_written",

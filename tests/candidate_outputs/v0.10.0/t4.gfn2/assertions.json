@@ -59,9 +59,23 @@
   "id": "t4.ts_topology_records_allowed_forming",
   "kind": "physics",
   "note": "",
-  "status": "fail",
+  "status": "pass",
   "unit": "bool",
-  "value": false
+  "value": true
+ },
+ {
+  "bound": null,
+  "engine": "gfn2",
+  "id": "t4.ts_topology_seed_only_nodes",
+  "kind": "physics",
+  "note": "report-only, never gated",
+  "status": "reported",
+  "unit": "count",
+  "value": {
+   "unmapped": [
+    "TS1a_n"
+   ]
+  }
  },
  {
   "bound": true,
