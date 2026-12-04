@@ -10,7 +10,7 @@ intent: "Rerun Tiers 1-4 on GFN2 then UMA on the openconf default, record the re
 depends_on: [OPR.0.10.0.4, OPR.0.10.0.5, OPR.0.10.0.8, OPR.0.10.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: ["tests/candidate_outputs/v0.10.0/**", tests/e2e/acceptance_record_v0100.py, "docs/prd/v0.10.0/**", spec/compiled/architecture.yml]
@@ -150,18 +150,18 @@ Context the builder needs:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `python3 .agents/scripts/hyper_codegraph.py index` (`index: ok`).
-- [ ] Record slice 05's and slice 09's candidates shas; read PM5's table, walls and timeouts from the
+- [x] Task 1: `python3 .agents/scripts/hyper_codegraph.py index` (`index: ok`).
+- [x] Record slice 05's and slice 09's candidates shas; read PM5's table, walls and timeouts from the
   mission NOTES.
-- [ ] Tiers 1–4 on GFN2, one job each through SR-2; record line, exit, wall.
-- [ ] Tiers 1–4 on UMA, one job each through SR-2; record line, exit, wall.
-- [ ] R16b CPU step (CPU suite slot); collect `tier_delta.json` per run; run `ts_review` per run
+- [x] Tiers 1–4 on GFN2, one job each through SR-2; record line, exit, wall.
+- [x] Tiers 1–4 on UMA, one job each through SR-2; record line, exit, wall.
+- [x] R16b CPU step (CPU suite slot); collect `tier_delta.json` per run; run `ts_review` per run
   (CPU only) and collect its rows and files.
-- [ ] Draft the Phase 3 row body from scratch outputs and slices 05's and 09's proofs, including the TS
+- [x] Draft the Phase 3 row body from scratch outputs and slices 05's and 09's proofs, including the TS
   confirm/reject table generated from the `ts_review.json` rows.
 - [ ] Candidates-only commit; verify with `git show --stat`.
-- [ ] Generate `ACCEPTANCE_RESULT.json` rows fail-closed; scrub gate.
-- [ ] Required checks (ruff check, format oracle, mypy, pytest, `publish_scrub.py`), commit, re-index,
+- [x] Generate `ACCEPTANCE_RESULT.json` rows fail-closed; scrub gate.
+- [x] Required checks (ruff check, format oracle, mypy, pytest, `publish_scrub.py`), commit, re-index,
   `hypergraph_updater.py --from-diff <start> --apply` once.
 
 ## 4. The Negative Space (Constraints)
