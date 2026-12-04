@@ -30,6 +30,7 @@ from eta_rxncat.core import (
     SchedulerRun,
     SeedCheckDetail,
     ThermoAnalysisOptions,
+    TSEnsemble,
     TSSearchResult,
     TSUnitRecord,
     TSValidationOptions,
@@ -41,6 +42,7 @@ from eta_rxncat.review.run_data import (
     ConformerMember,
     ConformerSet,
     Convergence,
+    CrestSampling,
     CycleResult,
     EndpointDisposition,
     EngineEntry,
@@ -683,7 +685,17 @@ class _Export:
                 None if run.ensemble is None else run.ensemble.sampler_fallback_reason
             ),
             frozen_atoms=run.frozen_atoms,
+            crest=_crest_sampling(run.ensemble),
         )
+
+
+def _crest_sampling(ensemble: TSEnsemble | None) -> CrestSampling | None:
+    """The CREST block of a ``crest`` ensemble's candidate (v0.10.0, R29)."""
+    if ensemble is None or ensemble.sampler_used != "crest":
+        return None
+    return CrestSampling.model_validate(
+        {name: getattr(ensemble, name) for name in CrestSampling.model_fields}
+    )
 
 
 def _stall_code(run: RecordRun, sample: RecordSample) -> str | None:

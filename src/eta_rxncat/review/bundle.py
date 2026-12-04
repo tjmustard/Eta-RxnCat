@@ -429,7 +429,31 @@ def _sampling_table(candidate: Candidate, symbols: Sequence[str]) -> str:
         atoms,
     ]
     header = ["Template used", "Sampler", "Fallback reason", "Frozen atoms (reasons)"]
-    return f"<h4>Transition-state sampling</h4>{_table(header, [row])}"
+    crest = ""
+    found = candidate.crest
+    if found is not None:
+        runtime = found.crest_runtime
+        cap = "none" if runtime.memory_max_mb is None else f"{runtime.memory_max_mb} MB"
+        values = [
+            ("CREST version", found.crest_version),
+            ("CREST binary sha256", found.crest_binary_sha256),
+            ("Method", found.crest_method),
+            ("Conformers", str(found.n_crest_conformers)),
+            ("Search wall / s", f"{found.crest_wall_s:.1f}"),
+            ("Cache hit", "yes" if found.crest_cache_hit else "no"),
+            ("Largest frozen drift / \u00c5", f"{found.crest_frozen_drift_max_angstrom:.3f}"),
+            ("Dropped: bonds changed", str(found.crest_excluded_bond_changed)),
+            ("Dropped: clash", str(found.crest_excluded_clash)),
+            ("Fit", "translation only" if found.crest_translation_only_fit else "rotation"),
+            ("Runtime", f"{runtime.threads} threads, {runtime.timeout_s:g} s, cap {cap}"),
+        ]
+        members = [
+            [str(m.member_index), _text(m.source), f"{m.weight_fraction:.3f}"]
+            for m in candidate.members
+        ]
+        crest = _table(["CREST", "Value"], [[_text(k), _text(v)] for k, v in values])
+        crest += _table(["Member", "Source", "Weight"], members)
+    return f"<h4>Transition-state sampling</h4>{_table(header, [row])}{crest}"
 
 
 def _candidate_sections(run_data: RunData) -> str:

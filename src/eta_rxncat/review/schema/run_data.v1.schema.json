@@ -30,6 +30,17 @@
           ],
           "title": "Chosen Template Id"
         },
+        "crest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CrestSampling"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "dG_dagger_kcal_mol": {
           "anyOf": [
             {
@@ -176,7 +187,8 @@
               "enum": [
                 "etkdg",
                 "openconf",
-                "etkdg_fallback"
+                "etkdg_fallback",
+                "crest"
               ],
               "type": "string"
             },
@@ -559,6 +571,123 @@
         "recovery_steps"
       ],
       "title": "Convergence",
+      "type": "object"
+    },
+    "CrestRuntimeRecord": {
+      "additionalProperties": false,
+      "description": "The runtime arguments of the CREST run that made a block; recorded, never keyed.\n\nAttributes:\n    threads: ``-T`` and ``OMP_NUM_THREADS``.\n    timeout_s: The run's timeout.\n    memory_max_mb: The child's memory cap, or ``None``.",
+      "properties": {
+        "memory_max_mb": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Memory Max Mb"
+        },
+        "threads": {
+          "minimum": 1,
+          "title": "Threads",
+          "type": "integer"
+        },
+        "timeout_s": {
+          "exclusiveMinimum": 0,
+          "title": "Timeout S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "threads",
+        "timeout_s"
+      ],
+      "title": "CrestRuntimeRecord",
+      "type": "object"
+    },
+    "CrestSampling": {
+      "additionalProperties": false,
+      "description": "What CREST ran and what eta dropped for one ensemble (v0.10.0, R29).\n\nThe fields are ``TSEnsemble``'s of the same names; the two optional ones are omitted when\n``None``.",
+      "properties": {
+        "crest_binary_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Crest Binary Sha256",
+          "type": "string"
+        },
+        "crest_cache_hit": {
+          "title": "Crest Cache Hit",
+          "type": "boolean"
+        },
+        "crest_excluded_bond_changed": {
+          "minimum": 0,
+          "title": "Crest Excluded Bond Changed",
+          "type": "integer"
+        },
+        "crest_excluded_clash": {
+          "minimum": 0,
+          "title": "Crest Excluded Clash",
+          "type": "integer"
+        },
+        "crest_frozen_drift_max_angstrom": {
+          "minimum": 0.0,
+          "title": "Crest Frozen Drift Max Angstrom",
+          "type": "number"
+        },
+        "crest_method": {
+          "enum": [
+            "gfnff",
+            "gfn2"
+          ],
+          "title": "Crest Method",
+          "type": "string"
+        },
+        "crest_runtime": {
+          "$ref": "#/$defs/CrestRuntimeRecord"
+        },
+        "crest_translation_only_fit": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Crest Translation Only Fit"
+        },
+        "crest_version": {
+          "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+          "title": "Crest Version",
+          "type": "string"
+        },
+        "crest_wall_s": {
+          "minimum": 0.0,
+          "title": "Crest Wall S",
+          "type": "number"
+        },
+        "n_crest_conformers": {
+          "minimum": 0,
+          "title": "N Crest Conformers",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "crest_version",
+        "crest_binary_sha256",
+        "crest_method",
+        "n_crest_conformers",
+        "crest_wall_s",
+        "crest_cache_hit",
+        "crest_frozen_drift_max_angstrom",
+        "crest_excluded_bond_changed",
+        "crest_excluded_clash",
+        "crest_runtime"
+      ],
+      "title": "CrestSampling",
       "type": "object"
     },
     "CycleResult": {

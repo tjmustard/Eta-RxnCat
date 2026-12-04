@@ -31,6 +31,8 @@ from pydantic import (
 
 from eta_rxncat.core import (
     BondChangeKind,
+    CrestMethod,
+    CrestRuntimeRecord,
     EngineIdentity,
     FallbackRecord,
     FrozenAtoms,
@@ -60,6 +62,7 @@ CHANGES: tuple[tuple[int, str], ...] = (
         "those plus frozen_atoms on candidates.",
     ),
     (1, "v0.10.0: optional accepted_h_relabel on sample dispositions."),
+    (1, "v0.10.0: sampler_used may be crest on candidates, with an optional crest block."),
 )
 """``(schema_version, what changed)``, oldest first."""
 
@@ -623,6 +626,30 @@ class EndpointDisposition(_Strict):
     superseded_by_frequency_id: Name | None = None
 
 
+class CrestSampling(_Strict):
+    """What CREST ran and what eta dropped for one ensemble (v0.10.0, R29).
+
+    The fields are ``TSEnsemble``'s of the same names; the two optional ones are omitted when
+    ``None``.
+    """
+
+    crest_version: Code
+    crest_binary_sha256: StageKeyHex
+    crest_method: CrestMethod
+    n_crest_conformers: Count
+    crest_wall_s: NonNegative
+    crest_cache_hit: bool
+    crest_frozen_drift_max_angstrom: NonNegative
+    crest_excluded_bond_changed: Count
+    crest_excluded_clash: Count
+    crest_runtime: CrestRuntimeRecord
+    crest_translation_only_fit: bool | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_rotating_fit(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return _without(handler(self), ("crest_translation_only_fit",))
+
+
 class Candidate(_Strict):
     """One candidate x pathway x engine unit.
 
@@ -661,10 +688,11 @@ class Candidate(_Strict):
     endpoint_trajectory_ids: list[Name]
     sample_dispositions: list[SampleDisposition] = Field(default_factory=list)
     endpoint_dispositions: list[EndpointDisposition] = Field(default_factory=list)
-    sampler_used: Literal["etkdg", "openconf", "etkdg_fallback"] | None = None
+    sampler_used: Literal["etkdg", "openconf", "etkdg_fallback", "crest"] | None = None
     sampler_fallback_reason: Code | None = None
     frozen_atoms: FrozenAtoms | None = None
     sigma_provisional_reason: Code | None = None
+    crest: CrestSampling | None = None
 
     @model_serializer(mode="wrap")
     def _omit_empty(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
@@ -677,6 +705,7 @@ class Candidate(_Strict):
                 "sampler_fallback_reason",
                 "frozen_atoms",
                 "sigma_provisional_reason",
+                "crest",
             ),
         )
 

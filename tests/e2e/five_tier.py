@@ -70,6 +70,7 @@ from plans import (
 from t4 import grafted_exo_start
 
 from eta_rxncat.conformers import ConformerOptions, generate
+from eta_rxncat.conformers._rmsd import min_rmsds, permutations_and_atoms
 from eta_rxncat.core import (
     LevelOfTheory,
     MolecularState,
@@ -85,6 +86,7 @@ from eta_rxncat.core import (
     TSEnsembleOptions,
     TSTemplateBinding,
 )
+from eta_rxncat.mapping import perceive_bonds
 from eta_rxncat.orchestrator.run_plan import load_run_plan
 from eta_rxncat.orchestrator.scheduler import canonical_json, run_plan
 from eta_rxncat.review import export_scheduler_run
@@ -2014,6 +2016,7 @@ def ts_review(out: Path, plan: RunPlan, record: SchedulerRun, store: Path) -> li
                     "template_id": unit.template_id,
                     "level_id": unit.level_id,
                     "member_index": member.index,
+                    "source": member.source,
                     "identity_rule": member.identity_rule,
                     "h_relabel": [list(pair) for pair in member.h_relabel],
                     "tj_verdict": "",
@@ -2037,6 +2040,197 @@ def ts_review(out: Path, plan: RunPlan, record: SchedulerRun, store: Path) -> li
         json.dumps(entries, sort_keys=True, indent=1) + "\n", encoding="utf-8"
     )
     return entries
+
+
+# --- CREST beside openconf (v0.10.0, slice 11, R29) -----------------------------------------------
+
+CREST_VS_OPENCONF_FILE = "crest_vs_openconf.json"
+
+
+@dataclass(frozen=True)
+class ComparedRun:
+    """One side of the comparison: a plan, its record and the store holding its rows."""
+
+    plan: RunPlan
+    record: SchedulerRun
+    store: Path
+
+
+def _bound_templates(plan: RunPlan) -> set[tuple[str, str]]:
+    return {(b.node_id, t.template_id) for b in plan.ts for t in b.templates}
+
+
+def _absent_reason(side: ComparedRun, node_id: str, template_id: str) -> str:
+    """Why ``side`` has no unit for a template."""
+    if (node_id, template_id) not in _bound_templates(side.plan):
+        return "template_not_in_plan"
+    node = side.record.nodes.get(node_id)
+    if node is None:
+        return "node_not_in_record"
+    if any(u.node_id == node_id for u in side.record.ts_units):
+        return "template_not_attempted"
+    return f"not_run:{node.status}" + (f":{node.reason_code}" if node.reason_code else "")
+
+
+def _heavy_rmsds(side: ComparedRun, unit: Any, rows: _Rows) -> dict[int, float | None]:
+    """Each member's heavy-atom RMSD to its own run's seed TS, from the stored Hessian rows.
+
+    Proper-rotation RMSD over the automorphisms of the seed's graph without the forming bonds;
+    ``None`` when a frequency row is missing.
+    """
+    keys = {s.index: s.frequency_key for s in unit.samples}
+
+    def geometry(index: int) -> MolecularState | None:
+        key = keys.get(index)
+        payload = rows.get("frequency", key) if key else None
+        return None if payload is None else _stored_state(payload["geometry"])
+
+    seed = geometry(0)
+    if seed is None:
+        return {m.index: None for m in unit.ensemble.members}
+    forming = {
+        tuple(sorted(pair))
+        for b in side.plan.ts
+        for t in b.templates
+        if (b.node_id, t.template_id) == (unit.node_id, unit.template_id)
+        for pair in t.forming_bonds
+    }
+    bonds = [b for b in perceive_bonds(seed) if tuple(sorted(b)) not in forming]
+    perms, atoms = permutations_and_atoms(
+        seed.symbols, bonds, side.plan.ensemble_options.max_automorphisms
+    )
+    heavy = np.asarray([a for a in atoms if seed.symbols[a] != "H"], dtype=np.intp)
+    reference = np.asarray(seed.coordinates, dtype=np.float64)
+    found: dict[int, float | None] = {}
+    for member in unit.ensemble.members:
+        state = geometry(member.index)
+        found[member.index] = (
+            None
+            if state is None
+            else float(
+                min_rmsds(
+                    reference, [np.asarray(state.coordinates, dtype=np.float64)], perms, heavy
+                )[0]
+            )
+        )
+    return found
+
+
+def _compared_side(
+    side: ComparedRun, node_id: str, template_id: str, level_id: str | None, rows: _Rows
+) -> dict[str, Any]:
+    """One run's entry for a template: its members, or the reason it has none."""
+    unit = next(
+        (
+            u
+            for u in side.record.ts_units
+            if (u.node_id, u.template_id, u.level_id) == (node_id, template_id, level_id)
+        ),
+        None,
+    )
+    if unit is None:
+        return {"status": "missing", "reason": _absent_reason(side, node_id, template_id)}
+    if unit.ensemble is None or unit.ensemble.failed_reason is not None:
+        attempt = next((a for a in unit.fallback.attempts if a.template_id == template_id), None)
+        reason = (
+            unit.ensemble.failed_reason
+            if unit.ensemble is not None
+            else (attempt.reason if attempt else unit.fallback.stop_reason)
+        )
+        return {"status": "stopped", "reason": reason or "no_ensemble"}
+    ensemble = unit.ensemble
+    binding = next(b for b in side.plan.ts if b.node_id == node_id)
+    reactants = [
+        side.record.nodes[r].g_hartree_by_level.get(level_id or "")
+        for r in binding.reactant_node_ids
+    ]
+    total = None if any(g is None for g in reactants) else math.fsum(g for g in reactants if g)
+    rmsds = _heavy_rmsds(side, unit, rows)
+    members = [
+        {
+            "member_index": m.index,
+            "source": m.source,
+            "origin": m.source.split(":")[0],
+            "dg_dagger_kcal_mol": (
+                None if total is None else (m.G_hartree - total) * KCAL_PER_HARTREE
+            ),
+            "weight": m.weight,
+            "degeneracy": m.degeneracy,
+            "heavy_rmsd_to_seed_angstrom": rmsds[m.index],
+            "identity_rule": m.identity_rule,
+        }
+        for m in ensemble.members
+    ]
+    origins: dict[str, int] = {}
+    for member in members:
+        origins[str(member["origin"])] = origins.get(str(member["origin"]), 0) + 1
+    return {
+        "status": "ok",
+        "reason": None,
+        "sampler_used": ensemble.sampler,
+        "members_by_origin": origins,
+        "members": members,
+    }
+
+
+def crest_vs_openconf(out: Path, openconf: ComparedRun, crest: ComparedRun) -> Path:
+    """Write ``<out>/crest_vs_openconf.json`` from two finished runs (CPU, no engine; R29).
+
+    One row per TS template (node, template, level) of either run; a template one run lacks, or
+    stopped on, is a row with its reason. Selectivity is each run's own Boltzmann-weighted result,
+    with the change ``crest - openconf``. Reported only, never gated.
+    """
+    sides = {"openconf": openconf, "crest": crest}
+    templates = _bound_templates(openconf.plan) | _bound_templates(crest.plan)
+    units = {
+        (u.node_id, u.template_id, u.level_id)
+        for side in sides.values()
+        for u in side.record.ts_units
+    }
+    keys: list[tuple[str, str, str | None]] = sorted(units)
+    keys += sorted((n, t, None) for n, t in templates - {(n, t) for n, t, _ in units})
+    with ArtifactStore(openconf.store) as old, ArtifactStore(crest.store) as new:
+        rows = {"openconf": _Rows(old), "crest": _Rows(new)}
+        entries = [
+            {
+                "node_id": node_id,
+                "template_id": template_id,
+                "level_id": level_id,
+                **{
+                    name: _compared_side(side, node_id, template_id, level_id, rows[name])
+                    for name, side in sides.items()
+                },
+            }
+            for node_id, template_id, level_id in keys
+        ]
+    results = {name: side.record.selectivity for name, side in sides.items()}
+    selectivity: dict[str, Any] = {
+        name: None if result is None else result.model_dump(mode="json")
+        for name, result in results.items()
+    }
+    before, after = results["openconf"], results["crest"]
+    selectivity["change"] = (
+        None
+        if before is None or after is None
+        else {
+            "signed_ddG_dagger_kcal_mol": {
+                key: after.signed_ddG_dagger_kcal_mol[key] - value
+                for key, value in before.signed_ddG_dagger_kcal_mol.items()
+                if key in after.signed_ddG_dagger_kcal_mol
+            },
+            "selectivity_percent": after.selectivity_percent - before.selectivity_percent,
+            "major_pathway_changed_bool": after.major_pathway != before.major_pathway,
+        }
+    )
+    payload = {
+        "citation": f"quasi-RRHO free energies: {GRIMME_2012}",
+        "templates": entries,
+        "selectivity": selectivity,
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / CREST_VS_OPENCONF_FILE
+    path.write_text(json.dumps(payload, sort_keys=True, indent=1) + "\n", encoding="utf-8")
+    return path
 
 
 # --- Running (slice 06) ---------------------------------------------------------------------------

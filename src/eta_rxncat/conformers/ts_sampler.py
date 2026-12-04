@@ -12,15 +12,17 @@ and never crosses to the other diastereomeric face:
   its anchor atoms; a map across disconnected fragments is ignored by RDKit, HF-4), places it on
   the seed by the anchor, and adds seeded perturbations of the unfrozen atoms. In every sample the
   frozen coordinates are then the seed's, exactly.
+* Under ``sampler: crest`` it takes CREST's raw block as an argument, places every conformer with
+  ``place_and_reset``, drops the starts the caller's check refuses, and runs the same tail.
 
 Pure: no engine, no geomeTRIC, no torch, no PySCF (G8).
 """
 
 import hashlib
 import json
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal, assert_never
 
 import numpy as np
 from numpy.typing import NDArray
@@ -72,7 +74,8 @@ class TSSample:
     """One sampled start geometry for a TS re-search.
 
     Attributes:
-        source: ``openconf:<k>``, ``fragment_embed:<k>`` or ``perturb:<k>`` (``k`` from 0).
+        source: ``openconf:<k>``, ``fragment_embed:<k>``, ``perturb:<k>`` or ``crest:<k>``
+            (``k`` from 0; a ``crest`` sample's ``k`` is CREST's order index).
         state: The geometry; its frozen atoms equal the seed's exactly.
         face: ``forming_bond_configuration`` of ``state`` on the seed's perceived graph.
         start_sha256: Hex digest of the keyed geometry (``store.keys.geometry_payload``).
@@ -80,8 +83,9 @@ class TSSample:
             ``fragment_embed`` sample, ``determined`` if every fragment's bond orders came from
             ``rdDetermineBonds.DetermineBonds`` (``charge=0``), else ``connectivity`` (single
             bonds from the seed's perceived graph, recorded here); ``none`` for a ``perturb``
-            sample, which uses no bond orders.
-        ff_energy_kcal_mol: openconf's force-field energy, provenance only (v0.10.0, R8).
+            and a ``crest`` sample, which use no bond orders.
+        ff_energy_kcal_mol: openconf's force-field energy, provenance only (v0.10.0, R8); ``None``
+            for a ``crest`` sample (T30).
     """
 
     source: str
@@ -98,13 +102,17 @@ class TSSampling:
 
     Attributes:
         samples: The kept samples, in the sampler's order.
-        sampler_used: ``openconf``, ``etkdg`` or ``etkdg_fallback``.
+        sampler_used: ``openconf``, ``etkdg``, ``etkdg_fallback`` or ``crest``.
         sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``.
         torsion_supplement: The openconf torsion supplement, when openconf made the samples.
         torsion_supplement_sha256: The sha256 of the supplement's rule; ``None`` for ``none``.
         generated_before_truncation: Conformers openconf's pool held before the ``max_out`` cut.
         truncated_by_ff_energy: Whether that cut dropped any.
         rmsd_heavy_atom_only: ``True`` for a metal-containing seed.
+        crest_excluded_bond_changed: ``crest`` only: placed starts whose chemistry changed.
+        crest_excluded_clash: ``crest`` only: placed starts with a clash.
+        crest_frozen_drift_max_angstrom: ``crest`` only: the largest drift of ``place_and_reset``.
+        crest_translation_only_fit: ``True`` when ``place_and_reset`` could only translate.
     """
 
     samples: tuple[TSSample, ...]
@@ -115,6 +123,17 @@ class TSSampling:
     generated_before_truncation: int | None = None
     truncated_by_ff_energy: bool | None = None
     rmsd_heavy_atom_only: bool | None = None
+    crest_excluded_bond_changed: int | None = None
+    crest_excluded_clash: int | None = None
+    crest_frozen_drift_max_angstrom: float | None = None
+    crest_translation_only_fit: bool | None = None
+
+
+CrestStartRefusal = Literal["bond_changed", "clash"]
+"""Why a placed CREST start is not searched."""
+
+CrestStartCheck = Callable[[MolecularState], CrestStartRefusal | None]
+"""The caller's pure post-reset check of one placed start (v0.10.0, T32)."""
 
 
 def _sorted_forming_bonds(forming_bonds: Sequence[tuple[int, int]]) -> list[tuple[int, int]]:
@@ -378,6 +397,58 @@ def _kabsch(mobile: FloatArray, target: FloatArray) -> tuple[FloatArray, FloatAr
     return rotation, target_c - mobile_c @ rotation
 
 
+def crest_fit_is_translation_only(seed: MolecularState, frozen: Sequence[int]) -> bool:
+    """Whether the frozen atoms (fewer than three, or collinear) fix no rotation."""
+    indices = sorted({int(i) for i in frozen})
+    xyz = np.asarray(seed.coordinates, dtype=np.float64)
+    return len(indices) < 3 or _collinear(xyz[indices])
+
+
+def place_and_reset(
+    block: Sequence[Sequence[Sequence[float]]],
+    seed: MolecularState,
+    frozen: Sequence[int],
+) -> tuple[FloatArray, FloatArray]:
+    """Place CREST's conformers onto the seed and reset the frozen atoms (v0.10.0, R28, T26).
+
+    Per conformer, in order: the best proper rotation and translation of its frozen atoms onto
+    the seed's is applied to every atom (translation only when
+    ``crest_fit_is_translation_only``); the drift is the frozen atoms' RMSD to the seed after the
+    fit; the frozen atoms are then set to the seed's coordinates exactly. Unconditional.
+
+    Args:
+        block: CREST's raw conformers, K x N x 3, in the seed's atom order.
+        seed: The located TS CREST searched around.
+        frozen: The atoms CREST held (``$fix``).
+
+    Returns:
+        ``(coordinates, drift)``: K x N x 3 placed coordinates and the K drifts (Angstrom).
+
+    Raises:
+        ConformerInputError: No frozen atom, an index outside the molecule, or a block that is
+            not K x N x 3 for the seed's N atoms.
+    """
+    target = np.asarray(seed.coordinates, dtype=np.float64)
+    indices = sorted({int(i) for i in frozen})
+    if not indices or indices[0] < 0 or indices[-1] >= len(target):
+        raise ConformerInputError(f"crest: frozen indices {indices} for {len(target)} atoms")
+    placed = np.array(block, dtype=np.float64)
+    if placed.ndim != 3 or placed.shape[1:] != target.shape:
+        raise ConformerInputError(f"crest: block of shape {placed.shape} for {len(target)} atoms")
+    translation_only = crest_fit_is_translation_only(seed, indices)
+    core = target[indices]
+    drift = np.zeros(len(placed), dtype=np.float64)
+    for k, conformer in enumerate(placed):
+        if translation_only:
+            placed[k] = conformer + (core.mean(axis=0) - conformer[indices].mean(axis=0))
+        else:
+            rotation, translation = _kabsch(conformer[indices], core)
+            placed[k] = conformer @ rotation + translation
+        drift[k] = float(np.sqrt(np.mean(np.sum((placed[k][indices] - core) ** 2, axis=1))))
+        placed[k][indices] = core
+    return placed, drift
+
+
 def _embed_fragment(
     fragment: list[int],
     anchor: list[int],
@@ -496,6 +567,9 @@ def search_ts_samples(
     forming_bonds: Sequence[tuple[int, int]],
     bonds: Sequence[tuple[int, int]],
     options: TSEnsembleOptions,
+    *,
+    crest_block: Sequence[Sequence[Sequence[float]]] | None = None,
+    crest_check: CrestStartCheck | None = None,
 ) -> TSSampling:
     """Sample start geometries around a verified TS, frozen atoms fixed, and say how.
 
@@ -509,6 +583,10 @@ def search_ts_samples(
     on the seed by the fragment's anchor (``fragment_embed:<k>``), then ``n_perturb`` samples with
     ``N(0, sigma)`` noise on every unfrozen atom (``perturb:<k>``).
 
+    ``sampler: crest``: no openconf and no ETKDG call, and no fallback to either. Every conformer
+    of ``crest_block`` is placed with ``place_and_reset``; a placed start ``crest_check`` refuses
+    is dropped and counted; the rest are ``crest:<k>``, ``k`` CREST's order index.
+
     In every sample the frozen coordinates are then the seed's, exactly. Samples within
     ``pre_dedup_rmsd_angstrom`` of the seed or of a kept sample (proper-rotation RMSD over the
     seed graph's automorphisms; heavy atoms only for a metal-containing seed) are dropped. The
@@ -521,9 +599,13 @@ def search_ts_samples(
         bonds: The seed's perceived covalent bonds. Any forming pair among them is dropped on
             entry (a forming bond is not a bond), so a caller may pass the perceived graph as is.
         options: The keyed sampler options.
+        crest_block: CREST's raw conformers around ``seed`` with the same frozen atoms; required
+            under ``sampler: crest`` and unused otherwise.
+        crest_check: The post-reset check; required under ``sampler: crest``.
 
     Raises:
-        ConformerInputError: A fragment has no usable anchor (ETKDG path).
+        ConformerInputError: A fragment has no usable anchor (ETKDG path), or ``sampler: crest``
+            without its block or check.
         DedupCappedError: The automorphism cap is reached.
         OpenconfFailedError: openconf failed on a metal-containing seed.
         OpenconfError: ``openconf_version_mismatch``, ``openconf_torsion_supplement_mismatch``,
@@ -546,26 +628,49 @@ def search_ts_samples(
     fallback_reason: str | None = None
     generated: int | None = None
     truncated: bool | None = None
+    excluded_bond_changed: int | None = None
+    excluded_clash: int | None = None
+    drift_max: float | None = None
+    translation_only: bool | None = None
     candidates: list[_Candidate] = []
-    if options.sampler == "openconf":
-        settings = ts_openconf_settings(options, metal)
-        try:
-            found = search_from_pose(build_openconf_mol(seed, bonds), frozen_sorted, settings)
-        except OpenconfError as exc:
-            if not is_fallback_code(exc.code):
-                raise
-            if metal:
-                raise OpenconfFailedError(exc.code) from exc
-            used, fallback_reason = "etkdg_fallback", exc.code
-        else:
-            generated = found.generated_before_truncation
-            truncated = generated > settings.config().max_out
-            candidates = [
-                (f"openconf:{k}", c.coordinates.copy(), "determined", c.ff_energy_kcal_mol)
-                for k, c in enumerate(found.conformers)
-            ]
-    if used != "openconf":
-        candidates = _etkdg_candidates(seed, frozen, bonds, options)
+    match options.sampler:
+        case "openconf":
+            settings = ts_openconf_settings(options, metal)
+            try:
+                found = search_from_pose(build_openconf_mol(seed, bonds), frozen_sorted, settings)
+            except OpenconfError as exc:
+                if not is_fallback_code(exc.code):
+                    raise
+                if metal:
+                    raise OpenconfFailedError(exc.code) from exc
+                used, fallback_reason = "etkdg_fallback", exc.code
+                candidates = _etkdg_candidates(seed, frozen, bonds, options)
+            else:
+                generated = found.generated_before_truncation
+                truncated = generated > settings.config().max_out
+                candidates = [
+                    (f"openconf:{k}", c.coordinates.copy(), "determined", c.ff_energy_kcal_mol)
+                    for k, c in enumerate(found.conformers)
+                ]
+        case "etkdg":
+            candidates = _etkdg_candidates(seed, frozen, bonds, options)
+        case "crest":
+            if crest_block is None or crest_check is None:
+                raise ConformerInputError("sampler 'crest' needs CREST's block and the start check")
+            placed, drift = place_and_reset(crest_block, seed, frozen_sorted)
+            drift_max = float(drift.max()) if len(drift) else 0.0
+            translation_only = crest_fit_is_translation_only(seed, frozen_sorted) or None
+            excluded_bond_changed = excluded_clash = 0
+            for k, coords in enumerate(placed):
+                refusal = crest_check(seed.model_copy(update={"coordinates": coords.tolist()}))
+                if refusal == "bond_changed":
+                    excluded_bond_changed += 1
+                elif refusal == "clash":
+                    excluded_clash += 1
+                else:
+                    candidates.append((f"crest:{k}", coords.copy(), "none", None))
+        case _:
+            assert_never(options.sampler)
 
     perms, atoms = permutations_and_atoms(symbols, bonds, options.max_automorphisms)
     kept: list[FloatArray] = [xyz]
@@ -596,6 +701,10 @@ def search_ts_samples(
         generated_before_truncation=generated,
         truncated_by_ff_energy=truncated,
         rmsd_heavy_atom_only=True if metal else None,
+        crest_excluded_bond_changed=excluded_bond_changed,
+        crest_excluded_clash=excluded_clash,
+        crest_frozen_drift_max_angstrom=drift_max,
+        crest_translation_only_fit=translation_only,
     )
 
 
