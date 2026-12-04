@@ -18,6 +18,7 @@
 
 - proof/01-execute.md - guard CONCERNING: TJ's topology rule built; t3/t4 GFN2 fail->pass, t1/t2/t5 byte-equal; suites 4665/4662 exit 0; candidates await the operator, record not yet regenerated
 - proof/02-execute.md - guard CLEAR: operator commit 4880eb8: 8 blobs equal the staged files; ACCEPTANCE_RESULT.json regenerated, equal to the preview; 191 tests, scrub 0
+- proof/03-qa.md - qa PASS: independent re-judge: t3/t4 GFN2 fail->pass (TS1a_n seed-only), t1/t2/t5 byte-equal, record 02fdc3e8 byte-equal; suites 4664/4661 exit 0; ledger covers slices 06+13
 
 ## Residue / caveats
 
