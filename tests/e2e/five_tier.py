@@ -2144,7 +2144,12 @@ def _compared_side(
         side.record.nodes[r].g_hartree_by_level.get(level_id or "")
         for r in binding.reactant_node_ids
     ]
-    total = None if any(g is None for g in reactants) else math.fsum(g for g in reactants if g)
+    # no reactant defined (the Cu TS) means no barrier: an empty sum is not a zero reference
+    total = (
+        None
+        if not reactants or any(g is None for g in reactants)
+        else math.fsum(g for g in reactants if g)
+    )
     rmsds = _heavy_rmsds(side, unit, rows)
     members = [
         {
