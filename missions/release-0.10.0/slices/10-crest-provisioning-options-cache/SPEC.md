@@ -2,7 +2,7 @@
 id: OPR.0.10.0.10
 slice: 10-crest-provisioning-options-cache
 mission: release-0.10.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-04 against scaffold (hyper_scope slice create)"
 created: "2026-12-04"
@@ -10,7 +10,7 @@ intent: "Add sampler: crest with its one key crest_method, dump-stable and valid
 depends_on: [OPR.0.10.0.3, OPR.0.10.0.9, OPR.0.10.0.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/crest_sampler.py, src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/conformers/__init__.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/core/models.py, src/eta_rxncat/engines/errors.py, src/eta_rxncat/orchestrator/ts_ensemble.py, pyproject.toml, tests/conftest.py, "tests/unit/**", "tests/data/crest/**", tests/e2e/test_crest_stage.py, docs/licence-inventory.md, spec/compiled/architecture.yml]

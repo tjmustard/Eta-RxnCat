@@ -20,6 +20,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: CREST options, runner, cache built; real-binary E2E 3 passed uncapped and capped; both suites 1 failed (pre-existing 8fb5f8a scrub hit, fixed 0b02254; that file 140 passed)
+- proof/02-qa.md - qa PASS: Audit 10 PASS at 68d20ea: both suites exit 0, CREST E2E uncapped+capped exit 0, 19 mutations as expected; ledger patch carried to audit 11
 
 ## Residue / caveats
 
