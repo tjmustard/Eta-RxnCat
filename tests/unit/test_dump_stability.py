@@ -66,8 +66,10 @@ PLAN_SHA256 = {
 PLAN_SHA256_V0100 = {
     "openconf_cu/cu_ts.gfn2.plan.yaml": "9e5201a5697312d4",
     "openconf_cu/cu_ts.uma.plan.yaml": "90177e5a51867941",
+    # written by tests/e2e/cu_minimum.py from the located UMA Cu TS (slice 09)
+    "openconf_cu/cu_min.uma.plan.yaml": "2fa6d9756daebf0b",
 }
-"""The plans added in v0.10.0 (slice 04); they may name v0.10.0 keys."""
+"""The plans added in v0.10.0 (slices 04 and 09); they may name v0.10.0 keys."""
 
 
 def committed(name: str) -> list[Path]:
