@@ -2,7 +2,7 @@
 id: OPR.0.10.0.11
 slice: 11-crest-wiring
 mission: release-0.10.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-04 against scaffold (hyper_scope slice create)"
 created: "2026-12-04"
@@ -10,7 +10,7 @@ intent: "Wire sampler: crest into the TS ensemble so CREST samples are Kabsch-pl
 depends_on: [OPR.0.10.0.10]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/core/run_plan_models.py, "src/eta_rxncat/review/**", "tests/unit/**", "tests/integration/**", tests/e2e/five_tier.py, tests/e2e/test_crest_stage.py, spec/compiled/architecture.yml]

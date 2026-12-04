@@ -19,6 +19,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: CREST wired into the TS ensemble; real-binary E2E 4 passed; P1-P3 and X1 caught; both suites exit 0 (4777 and 4774 passed)
+- proof/02-qa.md - qa PASS: Audit 11 PASS at bcd388b: both suites exit 0 (4776/4773 passed), 9 own mutants caught (P1-P3, X1, crest->ETKDG/openconf fallbacks, bind check), Cu drift 0.1479 A recomputed; ledger apply covers slices 10+11
 
 ## Residue / caveats
 
