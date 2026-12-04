@@ -47,6 +47,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   CANON node is amended: ADR-0016 and ADR-0022 hold by design (mission T24).
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.9) acceptance_record_v0100.py reads cu_ts.uma/gate_diagnosis.json only for a TS not located, so a re-located rerun drops that inputs entry. anchors: none
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.9) hypergraph_updater --from-diff <Start> includes commits other seats landed after Start (replan 6 here), so its unmapped list and lore stale marks carry their files. anchors: none
+- 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.6) openconf can generate nothing beyond the seed pose for a rigid TS (cyclopropene + cyclopentadiene endo on GFN2), so no sample is searched and no ts_sample audit is written; five_tier's ts_topology_records_allowed_forming row then fails although every existing audit matches. A row over sampled audits assumes at least one searched sample per TS node. anchors: none
 
 ## PM4a record (R14)
 
