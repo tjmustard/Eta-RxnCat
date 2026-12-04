@@ -101,6 +101,11 @@ the run plan schema 1 (Q-E3 B). The level definitions are `tests/e2e/e2e_env.py`
 GFN2 is `xtb_subprocess`/`gfn2` with ALPB `gsolv`; UMA is `uma_direct`/`uma-s-1p2p1`, high
 precision, CUDA. The stall budget and cap are v0.8.0's defaults (no plan field).
 
+`t5.crest.uma.plan.yaml` (v0.10.0 slice 12) is not rendered by the builder: it is
+`t5.uma.plan.yaml` with `ensemble_options.sampler: crest` and nothing else changed (its
+`max_research` stays the default unless the CPU measurement of CREST requires less). Its sha256 is
+pinned in `tests/unit/test_dump_stability.py`.
+
 | Node | Kind | Source | Notes |
 |---|---|---|---|
 | `proline_enamine`, `nitrosobenzene`, `dimethylamine_enamine` | reactant | the Supporting Information seeds | conformer options `n_embed` 10, `seed` 42 |

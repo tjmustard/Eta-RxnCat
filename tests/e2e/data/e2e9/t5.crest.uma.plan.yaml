@@ -1,0 +1,671 @@
+# t5.crest.uma: t5.uma.plan.yaml with CREST as the TS sampler (v0.10.0 R30): the same graph,
+# level, bindings and cycle; only ensemble_options.sampler (and max_research, set by PM15) differ.
+# Provenance and citations: SOURCES.md.
+schema_version: 1
+graph:
+  schema_version: 1
+  name: e2e9_tier5
+  nodes:
+  - id: proline_enamine
+    label: proline_enamine
+    kind: reactant
+    priority: 1
+    templates:
+    - id: t1
+      rank: 1
+      components:
+      - state:
+          symbols: [C, C, C, N, C, C, C, C, C, O, O, H, H, H, H, H, H, H, H, H, H, H, H, H]
+          coordinates:
+          - [-4.018809, -0.767241, -0.273097]
+          - [-2.77803, 0.010508, 0.064776]
+          - [-1.53806, -0.43551, -0.183325]
+          - [-0.330404, 0.202791, 0.149057]
+          - [-0.357048, 1.623858, 0.536889]
+          - [1.100021, 2.072748, 0.387696]
+          - [1.566852, 1.283161, -0.845301]
+          - [0.869001, -0.084156, -0.672639]
+          - [1.800631, -1.10352, 0.018757]
+          - [2.816221, -1.502226, -0.499949]
+          - [1.39754, -1.492235, 1.240109]
+          - [-3.776374, -1.716944, -0.763074]
+          - [-4.677649, -0.202828, -0.947061]
+          - [-4.61022, -0.997482, 0.623918]
+          - [-2.922361, 0.973165, 0.551286]
+          - [-1.394007, -1.407469, -0.652873]
+          - [-0.74762, 1.738696, 1.553909]
+          - [-1.016895, 2.189528, -0.140542]
+          - [1.189744, 3.15578, 0.265107]
+          - [1.681676, 1.784928, 1.271679]
+          - [2.650641, 1.173728, -0.925913]
+          - [1.204296, 1.76447, -1.760483]
+          - [0.598693, -0.514913, -1.642655]
+          - [0.555477, -1.003601, 1.399485]
+          charge: 0
+          spin_multiplicity: 1
+          active_atom_indices: []
+          metadata: {}
+        count: 1
+        label: proline_enamine
+      mapping: null
+    stages: null
+    pruning_rules: []
+    pathway: null
+  - id: nitrosobenzene
+    label: nitrosobenzene
+    kind: reactant
+    priority: 1
+    templates:
+    - id: t1
+      rank: 1
+      components:
+      - state:
+          symbols: [O, N, C, C, C, C, C, C, H, H, H, H, H]
+          coordinates:
+          - [-2.726617, 0.356401, 0.000123]
+          - [-1.95068, -0.588506, -8.3e-05]
+          - [-0.555607, -0.226635, -0.000119]
+          - [0.339444, -1.301154, 1.0e-05]
+          - [1.71109, -1.052985, 1.0e-05]
+          - [2.173219, 0.265292, 1.4e-05]
+          - [1.27086, 1.339408, -6.0e-06]
+          - [-0.096886, 1.098496, -5.3e-05]
+          - [-0.061956, -2.310421, -9.0e-06]
+          - [2.416572, -1.878739, 0.000278]
+          - [3.242066, 0.461772, 0.000128]
+          - [1.644834, 2.359542, -6.2e-05]
+          - [-0.82654, 1.901654, 0.00013]
+          charge: 0
+          spin_multiplicity: 1
+          active_atom_indices: []
+          metadata: {}
+        count: 1
+        label: nitrosobenzene
+      mapping: null
+    stages: null
+    pruning_rules: []
+    pathway: null
+  - id: dimethylamine_enamine
+    label: dimethylamine_enamine
+    kind: reactant
+    priority: 1
+    templates:
+    - id: t1
+      rank: 1
+      components:
+      - state:
+          symbols: [C, C, C, N, C, C, H, H, H, H, H, H, H, H, H, H, H]
+          coordinates:
+          - [-2.799471, -0.191894, 0.055641]
+          - [-1.389604, 0.329898, 0.078391]
+          - [-0.316606, -0.439374, -0.174324]
+          - [1.018078, -0.047308, -0.282257]
+          - [1.335537, 1.336083, 0.010916]
+          - [2.009829, -1.011712, 0.168397]
+          - [-2.823614, -1.270966, -0.137014]
+          - [-3.314929, -0.013691, 1.010065]
+          - [-3.406759, 0.293661, -0.722165]
+          - [-1.266399, 1.388523, 0.296124]
+          - [-0.45829, -1.503174, -0.366501]
+          - [1.164123, 1.604388, 1.069107]
+          - [2.387343, 1.523108, -0.226764]
+          - [0.720095, 1.994901, -0.610321]
+          - [2.990695, -0.753142, -0.245693]
+          - [1.740632, -2.009495, -0.193154]
+          - [2.102446, -1.060958, 1.267993]
+          charge: 0
+          spin_multiplicity: 1
+          active_atom_indices: []
+          metadata: {}
+        count: 1
+        label: dimethylamine_enamine
+      mapping: null
+    stages: null
+    pruning_rules: []
+    pathway: null
+  - id: propanal
+    label: propanal
+    kind: reactant
+    priority: 1
+    templates:
+    - id: t1
+      rank: 1
+      components:
+      - state:
+          symbols: [C, C, C, O, H, H, H, H, H, H]
+          coordinates:
+          - [-1.116087, -0.333327, -0.053421]
+          - [0.08308, 0.55522, 0.21457]
+          - [1.391028, -0.107742, -0.141146]
+          - [1.498477, -1.240526, -0.598505]
+          - [-1.173666, -0.607435, -1.11205]
+          - [-1.057631, -1.258925, 0.528814]
+          - [-2.042005, 0.183309, 0.217185]
+          - [0.122239, 0.823859, 1.275044]
+          - [0.005874, 1.477204, -0.370486]
+          - [2.28869, 0.508363, 0.039994]
+          charge: 0
+          spin_multiplicity: 1
+          active_atom_indices: []
+          metadata: {}
+        count: 1
+        label: propanal
+      mapping: null
+    stages: null
+    pruning_rules: []
+    pathway: null
+  - id: product
+    label: product
+    kind: product
+    priority: 2
+    templates:
+    - id: t1
+      rank: 1
+      components:
+      - state:
+          symbols: [C, C, C, O, O, N, C, C, C, C, C, C, H, H, H, H, H, H, H, H, H, H, H]
+          coordinates:
+          - [-3.225473, 1.237936, 0.673177]
+          - [-2.367939, 0.070708, 0.204289]
+          - [-2.986919, -1.230022, 0.712639]
+          - [-2.375389, -2.120258, 1.300475]
+          - [-1.041343, 0.301175, 0.667445]
+          - [-0.214134, -0.655566, 0.062868]
+          - [1.125161, -0.312258, -0.226349]
+          - [2.047289, -1.322694, -0.527201]
+          - [3.36056, -1.008423, -0.88714]
+          - [3.759491, 0.323446, -0.973556]
+          - [2.843283, 1.33922, -0.710351]
+          - [1.530764, 1.021175, -0.351226]
+          - [-2.817989, 2.186164, 0.306461]
+          - [-4.259217, 1.142394, 0.325957]
+          - [-3.23772, 1.298071, 1.767548]
+          - [-2.38021, 0.042967, -0.892812]
+          - [-4.054879, -1.363906, 0.467633]
+          - [-0.269397, -1.553298, 0.557258]
+          - [1.747825, -2.36655, -0.482793]
+          - [4.067904, -1.803789, -1.105958]
+          - [4.779883, 0.569787, -1.254571]
+          - [3.145266, 2.379987, -0.78881]
+          - [0.823179, 1.823734, -0.162058]
+          charge: 0
+          spin_multiplicity: 1
+          active_atom_indices: []
+          metadata: {}
+        count: 1
+        label: product
+      mapping: null
+    stages: null
+    pruning_rules: []
+    pathway: null
+  - id: TS_proline_O
+    label: TS_proline_O
+    kind: transition_state
+    priority: 1
+    templates:
+    - id: O_Anti_10
+      rank: 1
+      components:
+      - state:
+          symbols: [H, C, C, N, C, C, C, C, H, H, C, H, H, H, H, H, O, O, H, O, N, H, H, H, C, C, C, C,
+            C, C, H, H, H, C, H, H, H]
+          coordinates:
+          - [-0.117931, 2.456993, 1.265751]
+          - [0.607543, 2.668072, 0.485908]
+          - [1.551106, 1.705507, 0.16773]
+          - [1.529975, 0.43888, 0.59081]
+          - [2.466101, -0.595652, 0.122466]
+          - [2.634423, -1.493715, 1.35035]
+          - [1.230714, -1.470963, 1.976003]
+          - [0.765589, -0.020386, 1.772257]
+          - [-0.312473, 0.066813, 1.603748]
+          - [3.397598, -0.110947, -0.1888]
+          - [1.967336, -1.416872, -1.163307]
+          - [2.955547, -2.48749, 1.038412]
+          - [3.372509, -1.072477, 2.044755]
+          - [1.216241, -1.755014, 3.03192]
+          - [0.570907, -2.156034, 1.432928]
+          - [1.030093, 0.621272, 2.622742]
+          - [2.431879, -2.553467, -1.243623]
+          - [1.220699, -0.792319, -1.980464]
+          - [0.079989, 0.125678, -1.63335]
+          - [-0.609884, 1.959254, -1.155115]
+          - [-0.749983, 0.702753, -1.240472]
+          - [-4.583904, 0.549797, 1.272853]
+          - [-2.944099, -3.141092, -0.219904]
+          - [-4.690876, -1.923602, 1.066219]
+          - [-1.801406, 0.035337, -0.605397]
+          - [-3.877944, -1.374789, 0.599641]
+          - [-1.853085, -1.366351, -0.729135]
+          - [-2.784764, 0.732673, 0.115613]
+          - [-3.817038, 0.017849, 0.716538]
+          - [-2.895593, -2.060224, -0.124481]
+          - [-1.083643, -1.876561, -1.301608]
+          - [-2.730235, 1.813787, 0.173983]
+          - [2.29582, 1.922862, -0.593675]
+          - [0.724523, 4.086616, 0.025117]
+          - [-0.225898, 4.423527, -0.406511]
+          - [0.965206, 4.762673, 0.856614]
+          - [1.498626, 4.198034, -0.740632]
+          charge: 0
+          spin_multiplicity: 1
+          active_atom_indices: []
+          metadata: {}
+        count: 1
+        label: null
+      mapping: null
+    - id: O_Syn_11
+      rank: 2
+      components:
+      - state:
+          symbols: [H, C, C, N, C, C, C, C, H, H, H, H, H, H, H, C, O, O, O, N, H, C, C, C, C, C, C, H,
+            H, H, H, H, H, C, H, H, H]
+          coordinates:
+          - [-1.745562, 2.299626, 0.80272]
+          - [-1.145377, 2.520073, -0.074559]
+          - [-0.894547, 1.508395, -0.977258]
+          - [-1.191778, 0.207142, -0.806391]
+          - [-0.732424, -0.796007, -1.793551]
+          - [-1.775945, -1.929091, -1.725058]
+          - [-2.978683, -1.284501, -1.014844]
+          - [-2.30849, -0.345137, -0.005605]
+          - [-2.946748, 0.482656, 0.31392]
+          - [0.279132, -1.130598, -1.531968]
+          - [-0.687344, -0.322661, -2.780924]
+          - [-2.016351, -2.316809, -2.719022]
+          - [-1.405455, -2.753002, -1.111151]
+          - [-3.59853, -2.019317, -0.50132]
+          - [-3.591755, -0.708967, -1.720207]
+          - [-1.838273, -1.122616, 1.30699]
+          - [-2.163283, -2.306609, 1.395991]
+          - [-1.205272, -0.408723, 2.15559]
+          - [0.624541, 2.063511, 1.074487]
+          - [0.815363, 0.830675, 1.269427]
+          - [0.005752, 0.290686, 1.773432]
+          - [1.827044, 0.133066, 0.600487]
+          - [3.854999, -1.324014, -0.632189]
+          - [1.930472, -1.250909, 0.836282]
+          - [2.731321, 0.788929, -0.250564]
+          - [3.739679, 0.051464, -0.863116]
+          - [2.94828, -1.969155, 0.216191]
+          - [1.218236, -1.734575, 1.499165]
+          - [2.633584, 1.858124, -0.400148]
+          - [4.446565, 0.552063, -1.519135]
+          - [3.035077, -3.036714, 0.396507]
+          - [4.650116, -1.890048, -1.108744]
+          - [-0.284673, 1.723336, -1.852799]
+          - [-0.86342, 3.958535, -0.36992]
+          - [-0.325348, 4.41477, 0.470077]
+          - [-0.255246, 4.0787, -1.272887]
+          - [-1.792239, 4.528386, -0.507036]
+          charge: 0
+          spin_multiplicity: 1
+          active_atom_indices: []
+          metadata: {}
+        count: 1
+        label: null
+      mapping: null
+    stages: null
+    pruning_rules: []
+    pathway: O
+  - id: TS_proline_N
+    label: TS_proline_N
+    kind: transition_state
+    priority: 1
+    templates:
+    - id: N_Anti_12
+      rank: 1
+      components:
+      - state:
+          symbols: [C, C, O, O, H, H, N, C, C, H, N, O, C, C, H, C, H, C, H, C, H, C, H, C, H, H, C, H,
+            H, C, H, H, C, H, H, H, H]
+          coordinates:
+          - [2.270992, -0.44075, -0.91266]
+          - [2.028904, -1.786426, -0.177611]
+          - [2.563283, -2.783158, -0.613313]
+          - [1.289189, -1.785745, 0.924905]
+          - [0.82124, -0.907729, 1.112479]
+          - [1.964427, -0.590298, -1.951713]
+          - [1.560293, 0.709552, -0.336031]
+          - [0.44287, 1.225931, -0.872224]
+          - [-0.356531, 2.14411, -0.160186]
+          - [0.156873, 2.718613, 0.606764]
+          - [-1.074513, 0.951958, 1.029427]
+          - [-0.115362, 0.366606, 1.665239]
+          - [-2.072996, 0.065176, 0.44746]
+          - [-3.326623, 0.631078, 0.170258]
+          - [-3.486103, 1.685469, 0.364699]
+          - [-4.370267, -0.160317, -0.306388]
+          - [-5.335712, 0.292867, -0.515573]
+          - [-4.183908, -1.531984, -0.486872]
+          - [-4.998486, -2.15265, -0.849929]
+          - [-2.949173, -2.104296, -0.170603]
+          - [-2.8007, -3.174838, -0.285905]
+          - [-1.899079, -1.31804, 0.300416]
+          - [-0.959045, -1.782382, 0.566646]
+          - [2.450089, 1.475503, 0.582618]
+          - [1.989881, 1.547416, 1.568267]
+          - [2.579191, 2.484669, 0.171621]
+          - [3.770839, 0.687437, 0.573873]
+          - [3.784866, -0.03824, 1.394212]
+          - [4.635519, 1.34533, 0.695589]
+          - [3.752962, -0.043663, -0.778857]
+          - [4.40519, -0.917412, -0.823003]
+          - [4.024589, 0.639051, -1.59251]
+          - [-1.407475, 2.936392, -0.898845]
+          - [-0.936892, 3.765113, -1.442021]
+          - [-1.953374, 2.32448, -1.623254]
+          - [-2.126185, 3.368421, -0.196603]
+          - [0.033751, 0.699017, -1.730471]
+          charge: 0
+          spin_multiplicity: 1
+          active_atom_indices: []
+          metadata: {}
+        count: 1
+        label: null
+      mapping: null
+    stages: null
+    pruning_rules: []
+    pathway: N
+  - id: TS_dma_O
+    label: TS_dma_O
+    kind: transition_state
+    priority: 1
+    templates:
+    - id: O_13
+      rank: 1
+      components:
+      - state:
+          symbols: [N, C, H, H, H, C, H, H, H, C, H, C, H, O, N, C, C, C, C, C, C, H, H, H, H, H, C, H,
+            H, H]
+          coordinates:
+          - [-1.228442, 1.382006, 0.455802]
+          - [-0.2679, 1.937244, 1.398137]
+          - [-0.547179, 2.959834, 1.683575]
+          - [-0.215459, 1.312179, 2.29044]
+          - [0.724556, 1.954096, 0.92926]
+          - [-1.468174, 2.228109, -0.70964]
+          - [-1.965675, 3.159254, -0.398547]
+          - [-0.511621, 2.472178, -1.179023]
+          - [-2.080709, 1.716627, -1.446766]
+          - [-1.973266, 0.307981, 0.791711]
+          - [-1.824663, -0.064901, 1.799808]
+          - [-2.509334, -0.566832, -0.188343]
+          - [-2.85056, -0.120197, -1.120779]
+          - [-1.087673, -1.295149, -0.713265]
+          - [-0.233734, -0.449119, -1.283786]
+          - [3.579994, -0.342994, 0.51369]
+          - [3.273337, 0.422027, -0.618289]
+          - [2.005468, 0.365928, -1.186821]
+          - [1.000435, -0.466736, -0.63868]
+          - [1.322028, -1.241232, 0.501338]
+          - [2.594029, -1.169139, 1.06311]
+          - [4.572594, -0.301962, 0.953636]
+          - [4.031431, 1.064212, -1.061115]
+          - [1.762409, 0.943582, -2.075071]
+          - [0.566999, -1.90132, 0.91198]
+          - [2.824507, -1.774907, 1.937273]
+          - [-3.360596, -1.725644, 0.266563]
+          - [-4.413239, -1.433948, 0.353846]
+          - [-3.287599, -2.533938, -0.467706]
+          - [-3.025311, -2.112061, 1.23455]
+          charge: 0
+          spin_multiplicity: 1
+          active_atom_indices: []
+          metadata: {}
+        count: 1
+        label: null
+      mapping: null
+    stages: null
+    pruning_rules: []
+    pathway: null
+  - id: TS_dma_N
+    label: TS_dma_N
+    kind: transition_state
+    priority: 1
+    templates:
+    - id: N_14_prime
+      rank: 1
+      components:
+      - state:
+          symbols: [N, C, C, C, N, O, C, C, C, C, C, C, C, C, H, H, H, H, H, H, H, H, H, H, H, H, H, H,
+            H, H]
+          coordinates:
+          - [2.141328, -0.703646, -0.426754]
+          - [1.473839, 0.384132, -0.877591]
+          - [1.221611, 1.527663, -0.082881]
+          - [0.609441, 2.738768, -0.748512]
+          - [0.139334, 0.77322, 1.104475]
+          - [0.810006, -0.065519, 1.792125]
+          - [2.071431, -1.944199, -1.189743]
+          - [3.302254, -0.620364, 0.457721]
+          - [-3.480151, -0.880773, -0.429781]
+          - [-2.482513, -1.722219, 0.072336]
+          - [-1.286995, -1.190725, 0.551026]
+          - [-1.072103, 0.191312, 0.51383]
+          - [-2.082492, 1.039494, 0.045376]
+          - [-3.277057, 0.50136, -0.434135]
+          - [0.845732, 0.211152, -1.746068]
+          - [0.116912, 3.368916, -0.000688]
+          - [1.385427, 3.340549, -1.236961]
+          - [-0.127976, 2.459639, -1.507856]
+          - [2.947021, -2.061106, -1.846401]
+          - [2.042085, -2.795192, -0.502031]
+          - [1.163795, -1.957607, -1.79566]
+          - [3.354888, -1.533517, 1.055639]
+          - [4.229501, -0.522392, -0.129369]
+          - [3.200388, 0.213824, 1.145632]
+          - [1.978276, 1.792238, 0.652603]
+          - [-4.415752, -1.296829, -0.794028]
+          - [-2.643021, -2.797718, 0.097346]
+          - [-0.505626, -1.811593, 0.974656]
+          - [-1.941608, 2.114606, 0.081733]
+          - [-4.058313, 1.165473, -0.795462]
+          charge: 0
+          spin_multiplicity: 1
+          active_atom_indices: []
+          metadata: {}
+        count: 1
+        label: null
+      mapping: null
+    stages: null
+    pruning_rules: []
+    pathway: null
+  - id: TS_dma_N14
+    label: TS_dma_N14
+    kind: transition_state
+    priority: 1
+    templates:
+    - id: N_14
+      rank: 1
+      components:
+      - state:
+          symbols: [N, C, C, C, N, O, C, C, C, C, C, C, C, C, H, H, H, H, H, H, H, H, H, H, H, H, H, H,
+            H, H]
+          coordinates:
+          - [2.939514, 0.068177, -0.141953]
+          - [1.928572, 0.890627, 0.054578]
+          - [0.80359, 0.684858, 0.934985]
+          - [0.060558, 1.933842, 1.36062]
+          - [0.184092, -0.334797, -0.345407]
+          - [0.689356, -1.528208, -0.120296]
+          - [3.749654, 0.180217, -1.353744]
+          - [3.324006, -1.044354, 0.731874]
+          - [-4.051592, -0.098826, -0.198675]
+          - [-3.30542, 0.929191, -0.782476]
+          - [-1.913766, 0.860702, -0.81456]
+          - [-1.248327, -0.230514, -0.236458]
+          - [-1.995485, -1.275511, 0.327056]
+          - [-3.386579, -1.200703, 0.347738]
+          - [1.877184, 1.736167, -0.625286]
+          - [-0.928108, 1.681363, 1.751932]
+          - [0.613983, 2.459079, 2.151282]
+          - [-0.078823, 2.63429, 0.530076]
+          - [4.813841, 0.151965, -1.096454]
+          - [3.517657, -0.658391, -2.018889]
+          - [3.527219, 1.115512, -1.870676]
+          - [3.2958, -1.974801, 0.163518]
+          - [4.341567, -0.859428, 1.103636]
+          - [2.627397, -1.141797, 1.55744]
+          - [0.912979, -0.050535, 1.728698]
+          - [-5.137278, -0.051666, -0.190399]
+          - [-3.810324, 1.780102, -1.233993]
+          - [-1.333309, 1.636662, -1.306473]
+          - [-1.452382, -2.1291, 0.715818]
+          - [-3.95875, -2.014589, 0.78804]
+          charge: 0
+          spin_multiplicity: 1
+          active_atom_indices: []
+          metadata: {}
+        count: 1
+        label: null
+      mapping: null
+    stages: null
+    pruning_rules: []
+    pathway: null
+  edges: []
+  default_stages: []
+  thermo: {entropy_model: grimme_qrrho, temperature_k: 298.15, pressure_atm: 1.0, standard_state_mol_l: 1.0,
+    qrrho_cutoff_cm1: 100.0, qrrho_alpha: 4.0, qrrho_rotor_moment_kg_m2: 1.0e-44}
+  pruning_rules: []
+  pathway_pruning_rules: []
+levels:
+- id: uma
+  engine_stage:
+    kind: geometry_opt
+    engine: uma_direct
+    method: uma-s-1p2p1
+    basis: null
+    solvation: {model: none, solvent: null, dielectric: null}
+    frozen_atom_indices: []
+    options: {inference_settings: high-precision}
+  engine_runtime: {device: cuda}
+  optimizer: geometric
+  optimizer_options: {}
+opt_level_ids: [uma]
+refine_levels: []
+gate_level_id: null
+energy_level_id: null
+species:
+- node_id: proline_enamine
+  template_id: t1
+  component_index: 0
+  smiles: C/C=C/N1CCC[C@H]1C(=O)O
+  conformer_options: {n_embed: 10, seed: 42}
+  spectator_rings:
+  - [3, 4, 5, 6, 7]
+  seed_xyz: [xyz/proline_enamine.xyz]
+- node_id: nitrosobenzene
+  template_id: t1
+  component_index: 0
+  smiles: O=Nc1ccccc1
+  conformer_options: {n_embed: 10, seed: 42}
+  spectator_rings:
+  - [2, 3, 4, 5, 6, 7]
+  seed_xyz: [xyz/nitrosobenzene.xyz]
+- node_id: dimethylamine_enamine
+  template_id: t1
+  component_index: 0
+  smiles: C/C=C/N(C)C
+  conformer_options: {n_embed: 10, seed: 42}
+  seed_xyz: [xyz/dimethylamine_enamine.xyz]
+- node_id: propanal
+  template_id: t1
+  component_index: 0
+  smiles: CCC=O
+  conformer_options: {n_embed: 10, seed: 42}
+- node_id: product
+  template_id: t1
+  component_index: 0
+  smiles: C[C@H](C=O)ONc1ccccc1
+  conformer_options: {n_embed: 10, seed: 42}
+  spectator_rings:
+  - [6, 7, 8, 9, 10, 11]
+ts:
+- node_id: TS_proline_O
+  templates:
+  - template_id: O_Anti_10
+    forming_bonds:
+    - [1, 19]
+    constrained_core: [1, 2, 3, 17, 18, 19, 20]
+    expected_face: null
+    orientation_centers: []
+    spectator_rings:
+    - [3, 4, 5, 6, 7]
+    - [24, 25, 26, 27, 28, 29]
+  - template_id: O_Syn_11
+    forming_bonds:
+    - [1, 18]
+    constrained_core: [1, 2, 3, 17, 18, 19, 20]
+    expected_face: null
+    orientation_centers: []
+    spectator_rings:
+    - [3, 4, 5, 6, 7]
+    - [21, 22, 23, 24, 25, 26]
+  reactant_node_ids: [proline_enamine, nitrosobenzene]
+- node_id: TS_proline_N
+  templates:
+  - template_id: N_Anti_12
+    forming_bonds:
+    - [8, 10]
+    constrained_core: [6, 7, 8, 3, 4, 10, 11]
+    expected_face: null
+    orientation_centers: []
+    spectator_rings:
+    - [0, 6, 23, 26, 29]
+    - [12, 13, 15, 17, 19, 21]
+  reactant_node_ids: [proline_enamine, nitrosobenzene]
+- node_id: TS_dma_O
+  templates:
+  - template_id: O_13
+    forming_bonds:
+    - [11, 13]
+    constrained_core: [0, 9, 11, 13, 14]
+    expected_face: null
+    orientation_centers: []
+    spectator_rings:
+    - [15, 16, 17, 18, 19, 20]
+  reactant_node_ids: [dimethylamine_enamine, nitrosobenzene]
+- node_id: TS_dma_N
+  templates:
+  - template_id: N_14_prime
+    forming_bonds:
+    - [2, 4]
+    constrained_core: [0, 1, 2, 4, 5]
+    expected_face: null
+    orientation_centers: []
+    spectator_rings:
+    - [8, 9, 10, 11, 12, 13]
+  reactant_node_ids: [dimethylamine_enamine, nitrosobenzene]
+- node_id: TS_dma_N14
+  templates:
+  - template_id: N_14
+    forming_bonds:
+    - [2, 4]
+    constrained_core: [0, 1, 2, 4, 5]
+    expected_face: null
+    orientation_centers: []
+    spectator_rings:
+    - [8, 9, 10, 11, 12, 13]
+  reactant_node_ids: [dimethylamine_enamine, nitrosobenzene]
+ensemble_options: {n_embed: 10, n_perturb: 10, perturb_sigma_angstrom: 0.3, pre_dedup_rmsd_angstrom: 0.125,
+  random_seed: 42, max_research: 10, rmsd_dedup_angstrom: 0.125, flag_dG_kcal_mol: 0.05, energy_window_kcal_mol: 3.0,
+  max_automorphisms: 100000, sampler: crest}
+ts_fallback_bool: true
+cycles:
+- id: minimal_one_pair_cycle
+  states:
+  - node_id: proline_enamine
+    kind: intermediate
+    free_species:
+    - {node_id: nitrosobenzene, count: 1}
+  - node_id: TS_proline_O
+    kind: transition_state
+    free_species: []
+  overall_reactants:
+  - {node_id: propanal, count: 1}
+  - {node_id: nitrosobenzene, count: 1}
+  overall_products:
+  - {node_id: product, count: 1}
+candidate: null
+selectivity_kind: regio

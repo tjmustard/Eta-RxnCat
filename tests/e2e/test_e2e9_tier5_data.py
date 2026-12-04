@@ -293,6 +293,8 @@ def test_the_directory_holds_the_nine_files() -> None:
     # slice 05 adds the Tier 1-3 plans beside the Tier 5 ones (five_tier.py renders them)
     plans = [f"t{n}.{e}.plan.yaml" for n in (1, 2, 3, 5) for e in ("gfn2", "uma")]
     plans += [f"t2.{e}.gas.plan.yaml" for e in ("gfn2", "uma")]
+    # v0.10.0 slice 12 adds the CREST twin of the Tier 5 UMA plan
+    plans += ["t5.crest.uma.plan.yaml"]
     assert top == sorted(["SOURCES.md", "xyz", *plans])
 
 
