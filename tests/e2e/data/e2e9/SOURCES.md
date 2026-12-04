@@ -104,7 +104,12 @@ precision, CUDA. The stall budget and cap are v0.8.0's defaults (no plan field).
 `t5.crest.uma.plan.yaml` (v0.10.0 slice 12) is not rendered by the builder: it is
 `t5.uma.plan.yaml` with `ensemble_options.sampler: crest` and nothing else changed (its
 `max_research` stays the default unless the CPU measurement of CREST requires less). Its sha256 is
-pinned in `tests/unit/test_dump_stability.py`.
+pinned in `tests/unit/test_dump_stability.py`. CREST: Pracht, P.; Grimme, S.; Bannwarth, C.;
+Bohle, F.; Ehlert, S.; Feldmann, G.; Gorges, J.; Müller, M.; Neudecker, T.; Plett, C.; Spicher, S.;
+Steinbach, P.; Wesołowski, P. A.; Zeller, F. *J. Chem. Phys.* **2024**, *160*, 114110, DOI
+[`10.1063/5.0197592`](https://doi.org/10.1063/5.0197592); its search method: Pracht, P.; Bohle, F.;
+Grimme, S. *Phys. Chem. Chem. Phys.* **2020**, *22*, 7169–7192, DOI
+[`10.1039/C9CP06869D`](https://doi.org/10.1039/C9CP06869D).
 
 | Node | Kind | Source | Notes |
 |---|---|---|---|

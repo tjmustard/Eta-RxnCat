@@ -21,6 +21,10 @@ Exit 0: reported. Exit 3: CREST failed or the seed was not in the store (stop an
 
 Structures of Tier 5: Cheong, Houk, J. Am. Chem. Soc. 2004, 126, 13912, DOI 10.1021/ja0464746.
 Quasi-RRHO free energies: Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497.
+CREST: Pracht, P.; Grimme, S.; Bannwarth, C.; Bohle, F.; Ehlert, S.; Feldmann, G.; Gorges, J.;
+Müller, M.; Neudecker, T.; Plett, C.; Spicher, S.; Steinbach, P.; Wesołowski, P. A.; Zeller, F.
+J. Chem. Phys. 2024, 160, 114110, DOI 10.1063/5.0197592; its search method: Pracht, P.; Bohle,
+F.; Grimme, S. Phys. Chem. Chem. Phys. 2020, 22, 7169-7192, DOI 10.1039/C9CP06869D.
 """
 
 import argparse

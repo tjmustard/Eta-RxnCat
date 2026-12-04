@@ -5,7 +5,21 @@ Every ``bash`` fence in ``docs/tutorials/openconf-conformers.md`` that follows a
 ``<!-- tutorial-not-run: why -->`` needs UMA or a download and is not run. The ``## Setup`` fence is
 the reader's own environment and is the only unmarked one.
 
-The tutorial's citations are in README ``### References``.
+What the run blocks use, re-cited (all in README ``### References``):
+
+- openconf: Wagen, C. openconf (Rowan), version 0.0.21, commit fdc1af5, MIT; software, no paper.
+- Torsion rules: Guba et al., J. Chem. Inf. Model. 2016, 56, 1, DOI 10.1021/acs.jcim.5b00522.
+- ETKDG: Riniker, Landrum, J. Chem. Inf. Model. 2015, 55, 2562, DOI 10.1021/acs.jcim.5b00654.
+- MMFF94: Halgren, J. Comput. Chem. 1996, 17, 490, DOI
+  10.1002/(SICI)1096-987X(199604)17:5/6<490::AID-JCC1>3.0.CO;2-P.
+- MMFF94s: Halgren, J. Comput. Chem. 1999, 20, 720, DOI
+  10.1002/(SICI)1096-987X(199905)20:7<720::AID-JCC7>3.0.CO;2-X.
+- UFF: Rappé et al., J. Am. Chem. Soc. 1992, 114, 10024, DOI 10.1021/ja00051a040.
+- GFN2-xTB: Bannwarth, Ehlert, Grimme, J. Chem. Theory Comput. 2019, 15, 1652, DOI
+  10.1021/acs.jctc.8b01176.
+- Diene: Liu et al., J. Am. Chem. Soc. 2013, 135, 15642, DOI 10.1021/ja408437u.
+- Proline TS: Cheong, Houk, J. Am. Chem. Soc. 2004, 126, 13912, DOI 10.1021/ja0464746.
+- Quasi-RRHO free energies: Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497.
 """
 
 import csv
