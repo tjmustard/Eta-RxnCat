@@ -1,0 +1,225 @@
+{
+ "changed_row_ids": [
+  "t5.N14_outcome_reported",
+  "t5.dma_N14p_ts_gate",
+  "t5.dma_O13_ts_gate",
+  "t5.dma_gap_literature",
+  "t5.dma_gap_negative",
+  "t5.proline_N_outcome_reported",
+  "t5.proline_O_outcome_reported",
+  "t5.proline_gap_reported",
+  "t5.proline_span_reported",
+  "t5.spectator_rings_intact",
+  "t5.summary_written",
+  "t5.wiring_dG_rxn_finite",
+  "t5.wiring_tdi_is_enamine",
+  "t5.wiring_tdts_is_O_Anti_10",
+  "t5.wiring_tof_sos_positive",
+  "t5.wiring_tof_span_positive"
+ ],
+ "engine": "uma",
+ "rows": [
+  {
+   "id": "t5.N14_outcome_reported",
+   "v0.10.0": {
+    "status": "reported",
+    "value": "computed@N_14"
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.dma_N14p_ts_gate",
+   "v0.10.0": {
+    "status": "pass",
+    "value": "computed"
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.dma_O13_ts_gate",
+   "v0.10.0": {
+    "status": "pass",
+    "value": "computed"
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.dma_gap_literature",
+   "v0.10.0": {
+    "status": "reported",
+    "value": -6.852792633122294
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.dma_gap_negative",
+   "v0.10.0": {
+    "status": "pass",
+    "value": -6.852792633122294
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.proline_N_outcome_reported",
+   "v0.10.0": {
+    "status": "reported",
+    "value": "computed@N_Anti_12"
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.proline_O_outcome_reported",
+   "v0.10.0": {
+    "status": "reported",
+    "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)"
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.proline_gap_reported",
+   "v0.10.0": {
+    "status": "not_computable",
+    "value": null
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.proline_span_reported",
+   "v0.10.0": {
+    "status": "not_computable",
+    "value": null
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.spectator_rings_intact",
+   "v0.10.0": {
+    "status": "pass",
+    "value": true
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.summary_written",
+   "v0.10.0": {
+    "status": "pass",
+    "value": true
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.wiring_dG_rxn_finite",
+   "v0.10.0": {
+    "status": "not_computable",
+    "value": null
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.wiring_tdi_is_enamine",
+   "v0.10.0": {
+    "status": "not_computable",
+    "value": null
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.wiring_tdts_is_O_Anti_10",
+   "v0.10.0": {
+    "status": "not_computable",
+    "value": null
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.wiring_tof_sos_positive",
+   "v0.10.0": {
+    "status": "not_computable",
+    "value": null
+   },
+   "v0.9.0": null
+  },
+  {
+   "id": "t5.wiring_tof_span_positive",
+   "v0.10.0": {
+    "status": "not_computable",
+    "value": null
+   },
+   "v0.9.0": null
+  }
+ ],
+ "tier": "t5",
+ "v0.10.0": {
+  "sampler_used": {
+   "TS_dma_N": [
+    "openconf"
+   ],
+   "TS_dma_N14": [
+    "openconf"
+   ],
+   "TS_dma_O": [
+    "openconf"
+   ],
+   "TS_proline_N": [
+    "openconf"
+   ],
+   "TS_proline_O": [
+    "etkdg"
+   ],
+   "dimethylamine_enamine": [
+    "openconf"
+   ],
+   "nitrosobenzene": [
+    "openconf"
+   ],
+   "product": [
+    "openconf"
+   ],
+   "proline_enamine": [
+    "openconf"
+   ],
+   "propanal": [
+    "openconf"
+   ]
+  },
+  "species_member_counts": {
+   "TS_dma_N/dimethylamine_enamine.0/uma": 1,
+   "TS_dma_N/nitrosobenzene.0/uma": 1,
+   "TS_dma_N14/dimethylamine_enamine.0/uma": 1,
+   "TS_dma_N14/nitrosobenzene.0/uma": 1,
+   "TS_dma_O/dimethylamine_enamine.0/uma": 1,
+   "TS_dma_O/nitrosobenzene.0/uma": 1,
+   "TS_proline_N/nitrosobenzene.0/uma": 1,
+   "TS_proline_N/proline_enamine.0/uma": 7,
+   "TS_proline_O/nitrosobenzene.0/uma": 1,
+   "TS_proline_O/product.0/uma": 10,
+   "TS_proline_O/proline_enamine.0/uma": 7,
+   "TS_proline_O/propanal.0/uma": 2
+  },
+  "ts_ensemble_sizes": {
+   "TS_dma_N/TS_dma_N/N_14_prime/uma": 1,
+   "TS_dma_N14/TS_dma_N14/N_14/uma": 1,
+   "TS_dma_O/TS_dma_O/O_13/uma": 1,
+   "TS_proline_N/TS_proline_N/N_Anti_12/uma": 1,
+   "TS_proline_O/TS_proline_O/O_Anti_10/uma": 0,
+   "TS_proline_O/TS_proline_O/O_Syn_11/uma": 0
+  },
+  "ts_member_counts_by_origin": {
+   "TS_dma_N/TS_dma_N/N_14_prime/uma": {
+    "openconf": 1
+   },
+   "TS_dma_N14/TS_dma_N14/N_14/uma": {
+    "seed": 1
+   },
+   "TS_dma_O/TS_dma_O/O_13/uma": {
+    "openconf": 1
+   },
+   "TS_proline_N/TS_proline_N/N_Anti_12/uma": {
+    "openconf": 1
+   },
+   "TS_proline_O/TS_proline_O/O_Anti_10/uma": {},
+   "TS_proline_O/TS_proline_O/O_Syn_11/uma": {}
+  }
+ },
+ "v0.9.0": null
+}

@@ -1,0 +1,37 @@
+{
+ "derived_offline": "validate_transition_state on the seed's stored frequency row",
+ "frequency_key": "5b24f42309449ab60176cc25a8e2e4cb84cb43ac156a3730765c919dee15652b",
+ "ts_opt_key": "e01f197740a50ae358ac6c7adbca5da964d9a09749c102e0253faf3340b055b4",
+ "validation": {
+  "active_atom_indices": [
+   78,
+   79,
+   80,
+   81
+  ],
+  "active_core_ke_fraction": 0.9262315256905742,
+  "active_core_passed_bool": true,
+  "forming_bonds_in_phase_bool": true,
+  "forming_distances_angstrom": {
+   "78-80": 2.0695677226899343,
+   "79-81": 1.5777818011372804
+  },
+  "forming_stretch_overlap": 0.5440141064791643,
+  "identity_passed_bool": false,
+  "imaginary_frequency_cm1": -943.6579294642266,
+  "mode_count_passed_bool": true,
+  "n_imaginary": 1,
+  "options": {
+   "cutoff_cm1": -50.0,
+   "forming_distance_max_angstrom": 2.9,
+   "forming_distance_min_angstrom": 1.9,
+   "imag_tol_cm1": 20.0,
+   "min_active_core_ke_fraction": 0.6,
+   "min_forming_stretch_overlap": 0.5
+  },
+  "passed_bool": false,
+  "reasons": [
+   "forming_distance_out_of_window"
+  ]
+ }
+}
