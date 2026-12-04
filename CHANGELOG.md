@@ -49,7 +49,7 @@ neither transition state did (below). No GFN2 value or experimental value gates.
   (`tests/unit/casestudy/`, `test_case_cli.py`).
 - **Literature-value policy** (`docs/case-studies/POLICY.md`): two independent transcriptions, a
   page locator and quote, confirmation before a row gates, windows from a committed measurement
-  basis (ADR-0078, proposed).
+  basis (ADR-0089, proposed).
 - **Seeds-only runs** (`seeds_only_bool`, conformer and TS ensemble options) and a
   **per-transition-state forming window** (`forming_window_angstrom`). Both are off by default and
   change no existing plan digest or stage key (`test_seeds_only_window.py`,
@@ -66,8 +66,8 @@ neither transition state did (below). No GFN2 value or experimental value gates.
 
 ### Changed
 - **Version 0.10.1** in `pyproject.toml`, `src/eta_rxncat/__init__.py` and `uv.lock`.
-- `tests/unit/test_identity.py` gives a 0.10.x release the Roadmap position of 0.9.0 (the series
-  is point releases only).
+- `tests/unit/test_identity.py` places the 0.10.x point releases at v0.10.0's Roadmap position.
+- Rebased onto v0.10.0: v0.10.1's two lore proposals are filed as ADR-0089 and ADR-0090.
 
 ### Documentation
 - README: the Case studies section, the Roadmap's v0.10.1 line, and the Falcone & Grayson

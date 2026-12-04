@@ -78,7 +78,7 @@ passed. All three were existing tests pinning the old shape (below); fixed and r
   nodes. Code graph `ok`. `unmapped`: mission files, `.claude` backups, `spec/archive/**`,
   `spec/process/**`, `tests/test_hacf_readme.py`, `uma_LICENSE.txt`. Scaffold is flagged by the
   untracked `docs/ROADMAP.md` (known single-revision behaviour); no tracked scaffold file changed.
-- Lore stale hook: `ADR-0078`, `ADR-0079` marked stale (no copy-aside grant, so the write stands).
+- Lore stale hook: `ADR-0089`, `ADR-0090` marked stale (no copy-aside grant, so the write stands).
 
 ## Deviations and open points for the audit to rule on
 
@@ -101,3 +101,7 @@ passed. All three were existing tests pinning the old shape (below); fixed and r
 7. Process slip: one scratch helper file outside the repository was written by a shell heredoc
    (seat rule: Write/Edit only), removed unused.
 8. The review export and the candidate-plan gaps are not covered by a test.
+
+Note (rebase onto v0.10.0): when this was recorded, v0.10.1's two lore proposals had the ids
+v0.10.0 then released for other decisions. They were re-proposed as ADR-0089 and ADR-0090, and
+the ids above are the new ones.

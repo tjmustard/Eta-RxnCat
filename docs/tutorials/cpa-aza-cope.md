@@ -200,8 +200,9 @@ printed M06-2X/6-31G* gas energies give 18.54 kcal/mol.
 
 ### The GFN2 plan
 
-`plans/gfn2.plan.yaml` is not part of this tutorial. Its rows are reported only; in eta's
-pre-build runs its transition-state search did not converge within its wall-time budget.
+`plans/gfn2.plan.yaml` is not part of this tutorial. Its rows are reported only. In the v0.10.1
+run neither of its transition-state searches converged: both ended
+`seed:ts_search_failed:no_reaction_mode` (see the CHANGELOG's Known issues).
 
 ## References
 
