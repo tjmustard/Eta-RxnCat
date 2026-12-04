@@ -23,6 +23,7 @@ All sections are in `proof/01-execute.md`.
 ## Artifacts
 
 - proof/01-execute.md - guard CONCERNING: Tiers 1-4 ran on both engines; two gated rows flipped on GFN2 (a TS node with no searched sample has no audit); candidates await the operator; suites 4650/4647 exit 0
+- proof/02-qa.md - qa PASS: Tiers 1-4 on both engines judged: candidates e50b534 166/166 blobs = MANIFEST, record byte-equal on regeneration, 2 recorded GFN2 topology flips, 19-line TS table complete, suites 4649/4646 exit 0
 
 ## Residue / caveats
 
