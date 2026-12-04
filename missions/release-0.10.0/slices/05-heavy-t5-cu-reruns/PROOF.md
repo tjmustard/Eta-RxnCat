@@ -22,6 +22,7 @@ All sections are in `proof/01-execute.md`.
 ## Artifacts
 
 - proof/01-execute.md - guard CONCERNING: Tier 5 ran on both engines and proline_N is not handled; the Cu TS passes on GFN2 and fails on UMA on the H-C window; Cu minimum not run
+- proof/02-qa.md - qa PASS: Step 0 mutants all caught; Tier 5 statuses equal v0.9.0 on both engines; Cu GFN2 located, Cu UMA and minimum deferred by ruling (Q-HC1); af02175 verified 85/85; suites 4620/4617 exit 0
 
 ## Residue / caveats
 
