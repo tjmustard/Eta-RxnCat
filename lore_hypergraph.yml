@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 85
+  ADR: 86
   STORY: 0
   CANON: 0
 nodes:
@@ -4468,3 +4468,47 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.0.8
+- id: ADR-0086
+  type: decision
+  title: Forming H–C distance window is [1.2, 1.9] Å for every forming H–C bond (amends
+    ADR-0077)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0086-forming-h-c-distance-window-is-1-2-1-9-for-every-forming-h-c.md
+  content_sha256: e71a5a471e7aea8af19950b0a8aa65c8c116c880c04f71033caa26275ffa4b78
+  anchors:
+    components:
+    - eta_rxncat_thermo
+    - eta_rxncat_core
+    - eta_rxncat_review
+    files:
+    - src/eta_rxncat/core/ts_models.py
+    - src/eta_rxncat/thermo/ts.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0077
+  - ADR-0035
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-04T03:11:10+00:00'
+    source: OPR.0.10.0.9
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-04T03:11:10+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.0.9

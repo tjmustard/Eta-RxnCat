@@ -226,8 +226,8 @@ no earlier run: they are estimates from PM4a's 23.5 s UMA Hessian, not measureme
 | 05 | t5 uma TS_dma_N | yes | 290 | 580 |
 | 05 | t5 uma TS_dma_N14 | yes | 460 | 920 |
 | 05 | cu_ts gfn2, `transition_metal`, max_out 1 (estimate; replan 4) | yes | 1900 | 3800 |
-| 05 | cu_ts uma, `transition_metal`, max_out 4 (estimate; replan 4) | yes | 1870 | 3740 |
-| 05 | Cu minimum recipe + species, uma (estimate) | yes | 600 | 1200 |
+| 09 (was 05; replan 5) | cu_ts uma, `transition_metal`, max_out 4 (estimate; replan 4) | yes | 1870 | 3740 |
+| 09 (was 05; replan 5) | Cu minimum recipe + species, uma (estimate) | yes | 600 | 1200 |
 | 06 | t1 gfn2 | yes | 150 | 300 |
 | 06 | t1 uma | yes | 130 | 260 |
 | 06 | t2 gfn2 (gas + main) | yes | 70 | 140 |
@@ -271,6 +271,51 @@ first `min(max_out, max_research)` samples are TS-searched (`run_ts_ensemble_det
 - **Plan sha256 prefixes**, measured on scratch copies with the test's own method:
   - uma `ff8fcae8fddb1cf7` → `90177e5a51867941`
   - gfn2 `d59a7ee62b1fdfd0` → `9e5201a5697312d4`
+
+## H–C window check (replan 5, PM12; resolve, 2026-12-04)
+
+TJ Q-HC1 A: a forming H–C window of 1.2–1.9 Å for every forming H–C bond, checked against TJ's 83 good
+TSs before pinning. CPU only, read-only, on the planning files `tj_verdicts_v3.json` (sha256
+`8e503823cb48428d…`; 83 good, 12 bad, 4 unsure) and `ts_inventory_v3.json` (`430fec96eb613ec4…`).
+The architect's check (`HC-WINDOW-CHECK.md`, `8dd4e3088b12049c…`) was recounted independently by
+resolve, with the same result.
+
+| TS (TJ verdict) | forming pair (0-based) | d(H–C) Å | in 1.2–1.9 |
+|---|---|---|---|
+| L1_R@paper-SI (good) | 96–97 | 1.2695 | yes |
+| L2_S@paper-SI (good) | 51–95 | 1.3585 | yes |
+| L2_R@uma-v0.10.5 (good) | 51–95 | 1.3783 | yes |
+| L2_R@paper-SI (good) | 51–95 | 1.3851 | yes |
+| L2_S@uma-v0.10.5 (good) | 51–95 | 1.3955 | yes |
+| L1_S@paper-SI (good) | 96–97 | 1.4129 | yes |
+| L1_S@uma-v0.10.5 (good) | 96–97 | 1.4351 | yes |
+| Cu TS (good, eSEN seed; slice 05 UMA / GFN2) | 79–81 | 1.6673 / 1.5778 / 1.5196 | yes |
+| L2_S@gfn2-v0.10.5 (**bad**) | 51–95 | 2.0731 | no (correctly outside) |
+
+- **No outlier.** 74 good TSs list forming bonds, and 7 of them have an H–C pair. The other 67 have only
+  C–C, C–N, C–O or O–Pd pairs.
+- **9 good TSs list no forming bonds.** They are TS1b_n, TS1b_x and TS4a (paper SI; Diels–Alder C–C),
+  the Cu TS (above, from PM4a and slice 05), and 5 TS5RR/TS5SS (NHC Michael step, v0.10.2 precompute).
+  The v0.10.2 plans are not compiled yet: its Draft_PRD (R5, PM1) names the forming C–C pair. Resolve
+  measured the 5 geometries:
+  - All 5 have C3–C71 at 2.18–2.37 Å. In the 3 with a stored mode, the imaginary mode is dominated by
+    C3 and C71, the forming C–C bond (UMA amplitudes 0.61/0.57 and 0.61/0.60, GFN2 0.49/0.43). The 2
+    paper-SI entries store no mode.
+  - The "proton relay" H86 sits between O69 and N85: O–H 1.03–1.84 Å, N–H 1.03–1.49 Å. That is an H–O
+    or H–N pair, not H–C.
+  - So the H–C window does not apply to them.
+  - Heads-up for v0.10.2: if it declares H86's relay as a forming bond, H–O and H–N still use the global
+    1.90 Å minimum.
+- **Clearance.** ADR-0077 asks each entry to clear its references by ≥ 0.10 Å on both sides.
+  - The committed reference, the Cu TS seed at 1.667 Å, clears both bounds (by 0.467 and 0.233 Å).
+  - L1_R paper-SI (1.2695 Å, not committed) is 0.07 Å above the lower bound. When a release commits it as
+    a reference, that test needs TJ's ruling. This is noted in ADR-0086 and for TJ's page; it does not
+    block v0.10.0.
+- **Blast radius in this repository.** Resolve's census of the loadable committed RunPlans
+  (`tests/e2e/data/**`) gives 28 C–C, 6 C–N, 6 C–O, 2 C–Cu and 2 H–C forming bonds. The 2 H–C are the Cu
+  TS plans' H79–C81. Slice 09 re-runs the census over `tests/fixtures/**` too.
+- Scripts: resolve's scratch `qc10/replan5/` (`hc_recount.py`, `ts5_check.py`, `hc_census.py`). They are
+  not committed.
 
 ## Lore capture
 
