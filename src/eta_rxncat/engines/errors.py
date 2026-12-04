@@ -29,6 +29,20 @@ class EngineInputError(EngineError):
     """The state, stage or option cannot be represented by this engine."""
 
 
+class CrestUnavailableError(EngineUnavailableError):
+    """The CREST sampler cannot run here (v0.10.0, T27).
+
+    Attributes:
+        code: ``crest_binary_unavailable``, ``crest_version_mismatch`` or
+            ``crest_tmpdir_on_tmpfs``.
+    """
+
+    def __init__(self, code: str, message: str) -> None:
+        """Store the code; the message starts with it."""
+        super().__init__(f"{code}: {message}")
+        self.code = code
+
+
 class ScfConvergenceError(EngineError):
     """The SCF did not converge; ``steps`` records every recovery step tried, in order."""
 

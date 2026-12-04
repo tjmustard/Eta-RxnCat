@@ -51,6 +51,7 @@ from eta_rxncat.core import (
     SamplerUsedName,
     TSEnsembleOptions,
 )
+from eta_rxncat.core.selectivity_models import CrestMethod
 from eta_rxncat.store.keys import geometry_payload
 
 FloatArray = NDArray[np.float64]
@@ -431,6 +432,15 @@ def ts_openconf_settings(options: TSEnsembleOptions, metal_bool: bool) -> Openco
         energy_window_kcal_mol=options.openconf_energy_window_kcal_mol,
         torsion_supplement=options.openconf_torsion_supplement,
     )
+
+
+def ts_crest_settings(options: TSEnsembleOptions, metal_bool: bool) -> CrestMethod:
+    """Return the CREST method of the TS options (v0.10.0, R24).
+
+    A metal-containing seed (``metal_bool``) changes nothing: the signature mirrors
+    ``ts_openconf_settings``.
+    """
+    return options.crest_method
 
 
 _Candidate = tuple[str, FloatArray, str, float | None]
