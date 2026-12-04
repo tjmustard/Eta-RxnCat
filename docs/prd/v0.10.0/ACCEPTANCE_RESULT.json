@@ -8979,5 +8979,76 @@
     "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_proline_O/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "tests/candidate_outputs/v0.10.0/t5.uma/tier_delta.json": "a777e1a6845d81a941e5bce31e8818ec4dded3be07f8110a48f7d60d6ae48b19",
     "tests/candidate_outputs/v0.10.0/t5.uma/walls.json": "1859378a302daca332e1e3c471ee96960af94e3d7b2638f5cd0817edee6f3f57"
+  },
+  "verdict": {
+    "verdict_run_sha": "8786e26445d56e880dac9689a38085c859c9f33c",
+    "checks": {
+      "ruff_check": {
+        "exit": 0,
+        "seen": "All checks passed!"
+      },
+      "ruff_format": {
+        "exit": 0,
+        "seen": "1276 files already formatted"
+      },
+      "mypy": {
+        "exit": 0,
+        "seen": "Success: no issues found in 107 source files"
+      },
+      "publish_scrub": {
+        "exit": 0,
+        "seen": "publish scrub: 4049 tracked files: 0 violations"
+      }
+    },
+    "suites": {
+      "default": {
+        "passed": 4881,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 1,
+        "deselected": 254,
+        "wall_s": 772.333,
+        "exit": 0
+      },
+      "default_noextras": {
+        "passed": 4878,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 4,
+        "deselected": 254,
+        "wall_s": 574.079,
+        "exit": 0
+      },
+      "tutorial_e2e": {
+        "passed": 2,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "wall_s": 413.631,
+        "exit": 0
+      }
+    },
+    "status": "pass",
+    "inputs": {
+      "verdict/default.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "verdict/default.log": "2e040e0c552e8e132218587f5a05755d7b7a6f7387b4788da04e93e5ae0ac763",
+      "verdict/default.xml": "648930241a4b91649fded77beff1535717dc159a5e5672965cfa4a683960e512",
+      "verdict/default_noextras.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "verdict/default_noextras.log": "cf6842c6960e1bdcc0e5efb2f294570c59961ec5a2818b1c1610e146ab1402f2",
+      "verdict/default_noextras.xml": "f4fdd09c7ca822381e8dc3a6111772bd0f4897fe5c8225a23c885ce422b1d98a",
+      "verdict/mypy.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "verdict/mypy.log": "ff08737d2dbdc175d8d227bea7c88e0687bf85b2e035433b3ef511b998c4a56c",
+      "verdict/publish_scrub.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "verdict/publish_scrub.log": "8a767935afe682aa96b9ca402e3f955918de781c08f39f7342de080249d59a0b",
+      "verdict/ruff_check.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "verdict/ruff_check.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "verdict/ruff_format.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "verdict/ruff_format.log": "b6ddd6cbdd6c43052b920d8152c5744d4754a64335ceb991b882de8849792ac9",
+      "verdict/tutorial_e2e.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "verdict/tutorial_e2e.log": "084bd526cb5f94c05cd1e65dcbeeb45bd8e8fdeb59ba5e67415189635bfb857c",
+      "verdict/tutorial_e2e.xml": "a04cea9a9f595fcf086d25d814dcfb922806ec24c259266bfdd4d4eaa5d639b2",
+      "verdict/verdict_run_sha": "27df4cc9ec7d73dff3cb7c9fdb8026aecd690e41a92afafb8be1f879b8b72a51"
+    }
   }
 }

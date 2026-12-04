@@ -163,14 +163,14 @@ Residual risks:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Task 1: `python3 .agents/scripts/hyper_codegraph.py index` (`index: ok`).
-- [ ] Record TJ's Phase 3 answer verbatim.
-- [ ] Verify every R19 DOI on Crossref; README References.
-- [ ] Write the tutorial and its verbatim-block E2E; run it on GFN2 (SR-2 shape).
-- [ ] Version bump; CHANGELOG `[0.10.0]`; README sections; DISCREPANCIES.
-- [ ] Design export (three calls); placeholder check; scrub gate.
-- [ ] Suite runs; verdict generation through the generator.
-- [ ] Required checks (ruff check, format oracle, mypy, pytest, `publish_scrub.py`), commit, re-index,
+- [x] Task 1: `python3 .agents/scripts/hyper_codegraph.py index` (`index: ok`).
+- [x] Record TJ's Phase 3 answer verbatim.
+- [x] Verify every R19 DOI on Crossref; README References.
+- [x] Write the tutorial and its verbatim-block E2E; run it on GFN2 (SR-2 shape).
+- [x] Version bump; CHANGELOG `[0.10.0]`; README sections; DISCREPANCIES.
+- [x] Design export (three calls); placeholder check; scrub gate.
+- [x] Suite runs; verdict generation through the generator.
+- [x] Required checks (ruff check, format oracle, mypy, pytest, `publish_scrub.py`), commit, re-index,
   `hypergraph_updater.py --from-diff <start> --apply` once.
 
 ## 4. The Negative Space (Constraints)
