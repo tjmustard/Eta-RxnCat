@@ -2,7 +2,7 @@
 id: OPR.0.10.0.4
 slice: 04-metal-species-cu-plans-tier-delta
 mission: release-0.10.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
@@ -10,7 +10,7 @@ intent: "Make metal minima plannable as perceived_graph species searched by open
 depends_on: [OPR.0.10.0.2, OPR.0.10.0.3, OPR.0.10.0.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: ["src/eta_rxncat/**", "tests/unit/**", "tests/integration/**", tests/e2e/five_tier.py, tests/e2e/test_e2e9_five_tier.py, "tests/e2e/data/openconf_cu/**", spec/compiled/architecture.yml]
