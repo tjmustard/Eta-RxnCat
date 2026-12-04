@@ -5,6 +5,12 @@ feed tests of eta's reading, placing and caching of CREST output. No test pins C
 result.
 
 - CREST 3.0.2, commit `af7eb99`, the v3.0.2 GNU static binary (not committed, not vendored).
+- CREST: Pracht, P.; Grimme, S.; Bannwarth, C.; Bohle, F.; Ehlert, S.; Feldmann, G.; Gorges, J.;
+  Müller, M.; Neudecker, T.; Plett, C.; Spicher, S.; Steinbach, P.; Wesołowski, P. A.; Zeller, F.
+  *J. Chem. Phys.* **2024**, *160*, 114110, DOI
+  [`10.1063/5.0197592`](https://doi.org/10.1063/5.0197592); its search method: Pracht, P.; Bohle, F.;
+  Grimme, S. *Phys. Chem. Chem. Phys.* **2020**, *22*, 7169–7192, DOI
+  [`10.1039/C9CP06869D`](https://doi.org/10.1039/C9CP06869D).
 - Command, in a directory holding `seed.xyz` and `constr.inp`:
   `crest seed.xyz --gfnff --cinp constr.inp --subrmsd --chrg 0 --uhf 0 -T 8`
 - Copied byte for byte from the spec-architect's probe scratch
