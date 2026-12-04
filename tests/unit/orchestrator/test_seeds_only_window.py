@@ -191,7 +191,7 @@ def test_seeds_only_calls_no_openconf_whatever_the_sampler(
     )
     for pool in (smiles_pool, graph_pool):
         assert [m.origin for m in pool.members] == ["seed"]
-        assert pool.sampler_used is None
+        assert pool.sampler_used == "seeds_only"
         assert pool.torsion_supplement is None and pool.torsion_supplement_sha256 is None
     sampling = search_ts_samples(
         SEED_STATE,
@@ -201,7 +201,7 @@ def test_seeds_only_calls_no_openconf_whatever_the_sampler(
         TSEnsembleOptions(seeds_only_bool=True),
     )
     assert [s.source for s in sampling.samples] == ["seed"]
-    assert sampling.sampler_used is None
+    assert sampling.sampler_used == "seeds_only"
     assert not [k for k in options.as_stage_options() if k.startswith("openconf_")]
 
 
@@ -215,7 +215,7 @@ def test_a_seeds_only_crest_plan_runs_no_crest(
     options = TSEnsembleOptions(sampler="crest", seeds_only_bool=True)
     run, _ = surface.ensemble(tmp_path / "s.sqlite", options=options)
     assert [m.source for m in run.ensemble.members] == ["seed"]
-    assert run.ensemble.sampler_used is None
+    assert run.ensemble.sampler_used == "seeds_only"
 
 
 def test_seeds_only_without_a_seed_is_an_input_error() -> None:

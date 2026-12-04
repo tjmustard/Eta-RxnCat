@@ -40,8 +40,8 @@ from eta_rxncat.core import MolecularState
 
 Origin = Literal["etkdg", "etkdg_free", "openconf", "seed"]
 
-SamplerUsed = Literal["etkdg", "openconf", "etkdg_fallback"]
-"""Which sampler made a pool."""
+SamplerUsed = Literal["etkdg", "openconf", "etkdg_fallback", "seeds_only"]
+"""Which sampler made a pool; ``seeds_only``: none ran (v0.10.1)."""
 
 
 @dataclass(frozen=True)
@@ -72,7 +72,7 @@ class ConformerPool:
         pre_dedup_survivors: ``source_id`` of the members kept by pre-dedup, in visit order.
         seed_geometries_sha256: ``seed_geometries_sha256`` of the seeds (``""`` if none).
         options: The options used.
-        sampler_used: ``openconf``, ``etkdg`` or ``etkdg_fallback``; ``None`` when seeds-only.
+        sampler_used: ``openconf``, ``etkdg``, ``etkdg_fallback`` or ``seeds_only``.
         sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``, else ``None``.
         torsion_supplement: The openconf torsion supplement, set when openconf made the pool.
         torsion_supplement_sha256: The sha256 of the supplement's rule; ``None`` for ``none``.
@@ -241,7 +241,7 @@ def generate(
     Pre-dedup visits seeds first, then the other members by id, and keeps a member unless it is
     within ``pre_dedup_rmsd_angstrom`` (with H, min over automorphisms, proper rotation) of a
     kept one. A seed is never removed. With ``options.seeds_only_bool`` neither sampler runs, the
-    pool is exactly the seeds, ``failure_counts`` is empty and ``sampler_used`` is ``None``.
+    pool is exactly the seeds, ``failure_counts`` is empty and ``sampler_used`` is ``seeds_only``.
 
     Raises:
         ConformerInputError: Unparsable SMILES, an isotope label, a formal charge other than
@@ -271,7 +271,7 @@ def generate(
     if options.seeds_only_bool:
         if not seeds:
             raise ConformerInputError(f"{smiles!r}: seeds_only_bool needs a seed geometry")
-        used, first_seed_id = None, 2 * options.n_embed  # v0.10.1's seed ids
+        used, first_seed_id = "seeds_only", 2 * options.n_embed  # v0.10.1's seed ids
     elif options.sampler == "openconf":
         try:
             found = _openconf(mol_h, options)
@@ -354,7 +354,7 @@ def generate_graph(
     openconf searches from the first seed with ``build_openconf_mol``'s molecule; the seeds are the
     pool's first members and are never removed. There is no SMILES, so there is no ETKDG path and
     no fallback. With ``options.seeds_only_bool`` (v0.10.1) openconf is not called: the pool is
-    exactly the seeds and ``sampler_used`` is ``None``.
+    exactly the seeds and ``sampler_used`` is ``seeds_only``.
 
     Args:
         key: The species' graph key; it takes the SMILES's place in the pool.
@@ -380,7 +380,7 @@ def generate_graph(
         for s in seeds
     ):
         raise ConformerInputError(f"{key}: its seeds differ in atoms, charge or multiplicity")
-    used: SamplerUsed | None = None
+    used: SamplerUsed = "seeds_only"
     sampled: list[PoolMember] = []
     if not options.seeds_only_bool:
         used = "openconf"

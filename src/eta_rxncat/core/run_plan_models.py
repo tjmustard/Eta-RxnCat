@@ -794,7 +794,8 @@ class SpeciesConformerRecord(CoreModel):
         members: The kept conformers, in ensemble order.
         dropped: The dropped conformers, sorted by ``source_id``.
         sampler_used: Which sampler made the pool (v0.10.0, R4c). ``None`` only on a record
-            written before v0.10.0, which used ETKDG (``sampler`` reads that).
+            written before v0.10.0, which used ETKDG (``sampler`` reads that). ``seeds_only``:
+            no sampler ran (v0.10.1).
         sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``.
         torsion_supplement: The openconf torsion supplement, when openconf made the pool.
         torsion_supplement_sha256: The sha256 of the supplement's rule (absent for ``none``).
@@ -815,7 +816,7 @@ class SpeciesConformerRecord(CoreModel):
     lowest_index: NonNegativeInt
     members: list[ConformerMemberRecord] = Field(min_length=1)
     dropped: list[DroppedConformerRecord] = Field(default_factory=list)
-    sampler_used: Literal["etkdg", "openconf", "etkdg_fallback"] | None = None
+    sampler_used: Literal["etkdg", "openconf", "etkdg_fallback", "seeds_only"] | None = None
     sampler_fallback_reason: _Code | None = None
     torsion_supplement: _Code | None = None
     torsion_supplement_sha256: str | None = None
@@ -823,7 +824,7 @@ class SpeciesConformerRecord(CoreModel):
     sigma_provisional_reason: _Code | None = None
 
     @property
-    def sampler(self) -> Literal["etkdg", "openconf", "etkdg_fallback"]:
+    def sampler(self) -> Literal["etkdg", "openconf", "etkdg_fallback", "seeds_only"]:
         """The sampler of this record; a record without ``sampler_used`` is a legacy ETKDG one."""
         return "etkdg" if self.sampler_used is None else self.sampler_used
 

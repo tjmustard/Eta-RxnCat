@@ -103,8 +103,8 @@ class TSSampling:
 
     Attributes:
         samples: The kept samples, in the sampler's order.
-        sampler_used: ``openconf``, ``etkdg``, ``etkdg_fallback`` or ``crest``; ``None`` when
-            seeds-only, where nothing is sampled.
+        sampler_used: ``openconf``, ``etkdg``, ``etkdg_fallback``, ``crest`` or ``seeds_only``
+            (nothing is sampled).
         sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``.
         torsion_supplement: The openconf torsion supplement, when openconf made the samples.
         torsion_supplement_sha256: The sha256 of the supplement's rule; ``None`` for ``none``.
@@ -118,7 +118,7 @@ class TSSampling:
     """
 
     samples: tuple[TSSample, ...]
-    sampler_used: SamplerUsedName | None
+    sampler_used: SamplerUsedName
     sampler_fallback_reason: str | None = None
     torsion_supplement: str | None = None
     torsion_supplement_sha256: str | None = None
@@ -595,7 +595,7 @@ def search_ts_samples(
     seed is not returned. Forming bonds are not bonds.
 
     With ``options.seeds_only_bool`` (v0.10.1) no sampler runs, whatever ``sampler`` says: the one
-    sample is the seed itself, source ``seed``, and ``sampler_used`` is ``None``.
+    sample is the seed itself, source ``seed``, and ``sampler_used`` is ``seeds_only``.
 
     Args:
         seed: The verified TS.
@@ -628,7 +628,7 @@ def search_ts_samples(
     face = forming_bond_configuration(seed, forming_bonds, bonds)  # the seed must be judgeable
     if options.seeds_only_bool:
         only = TSSample(source="seed", state=seed, face=face, start_sha256=_digest(seed))
-        return TSSampling(samples=(only,), sampler_used=None)
+        return TSSampling(samples=(only,), sampler_used="seeds_only")
     metal = contains_metal(symbols)
     frozen_sorted = sorted(frozen)
 
