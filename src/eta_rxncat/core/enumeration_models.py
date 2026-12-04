@@ -29,7 +29,12 @@ from eta_rxncat.core.models import (
     PositiveInt,
 )
 from eta_rxncat.core.results import NonNegativeFiniteFloat
-from eta_rxncat.core.selectivity_models import SeedCheckDetail
+from eta_rxncat.core.selectivity_models import (
+    IdentityRule,
+    SeedCheckDetail,
+    _check_identity,
+    _omit_exact,
+)
 
 GraftRefusalReason = Literal[
     "graft_input",
@@ -316,6 +321,11 @@ class FallbackAttempt(CoreModel):
         reason: Why it was not chosen; ``None`` otherwise.
         wall_time_s: Wall time of the attempt.
         detail: What a seed check found; left out of the serialised form when ``None``.
+        identity_rule: ``h_relabel`` when the pre-relaxed seed was accepted only with hydrogens
+            relabelled (v0.10.0, slice 05), whatever the attempt's later outcome.
+        h_relabel: The ``(label, found index)`` pairs that moved, ascending.
+
+    ``identity_rule`` and ``h_relabel`` are omitted from a dump at ``exact``.
     """
 
     template_id: str = Field(min_length=1)
@@ -324,13 +334,20 @@ class FallbackAttempt(CoreModel):
     reason: str | None = Field(default=None, min_length=1)
     wall_time_s: NonNegativeFiniteFloat
     detail: SeedCheckDetail | None = None
+    identity_rule: IdentityRule = "exact"
+    h_relabel: list[tuple[NonNegativeInt, NonNegativeInt]] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _check_relabel(self) -> Self:
+        _check_identity(self.identity_rule, self.h_relabel)
+        return self
 
     @model_serializer(mode="wrap")
-    def _omit_absent_detail(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+    def _omit_defaults(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
         if self.detail is None:
             data.pop("detail", None)
-        return data
+        return _omit_exact(data, "identity_rule", "h_relabel")
 
 
 class FallbackRecord(CoreModel):

@@ -10,6 +10,7 @@ its own, so a rerun re-derives the same ``FallbackRecord`` from the cached rows.
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
+from typing import Any
 
 from rdkit import Chem
 from rdkit.Chem import rdDetermineBonds
@@ -38,13 +39,15 @@ from eta_rxncat.optimize import Optimizer, OptimizerWorkerDiedError
 from eta_rxncat.optimize.errors import TSSearchFailureReason
 from eta_rxncat.orchestrator._deadline import PreRelaxTimeout
 from eta_rxncat.orchestrator.selectivity import PathwayInputs
+from eta_rxncat.orchestrator.topology_audit import relabelled
 from eta_rxncat.orchestrator.ts import TSRecipe, TSSpec, _sorted_pairs
 from eta_rxncat.orchestrator.ts_ensemble import (
     STALL_REASON,
     MemberGates,
     TSEnsembleRun,
+    _identity_fields,
     _PreRelax,
-    bond_changes,
+    chemistry_check,
     run_ts_ensemble_detailed,
 )
 from eta_rxncat.store import ArtifactStore
@@ -299,7 +302,11 @@ def run_ts_with_fallback(
     ``graft_pre_relax_stall``, not cached, and an old cached timeout row with
     ``graft_pre_relax_timeout``; a worker that dies, there or in the ensemble, stops it with
     ``optimizer_worker_died``, not cached); a bond made or broken by it outside the forming bonds is
-    ``seed:bond_changed:pre_relax``; the pre-relaxed start's face against the pathway's; then the
+    ``seed:bond_changed:pre_relax``, unless the structure is the template's chemistry with
+    non-protected hydrogens relabelled (``same_chemistry``, protected: the forming-bond and core
+    atoms; v0.10.0), in which case it is put back in the template's labels, that state seeds the
+    ensemble and the attempt records the pairs; then the pre-relaxed start's face against the
+    pathway's; then the
     ensemble, with the stall cap and ``seed_checks`` on. A reason on the R4 allow-list falls
     through to the next template; every other reason stops the node (``stopped:<reason>``). An
     attempt's ``wall_time_s`` is the sum of its pre-relaxation wall times as stored in the cache,
@@ -348,6 +355,8 @@ def run_ts_with_fallback(
         return record, None
 
     for template, inputs in derived:
+        # set when the pre-relaxed seed is accepted by relabelling hydrogens
+        identity: dict[str, Any] = {}
 
         def note(
             outcome: str,
@@ -364,6 +373,7 @@ def run_ts_with_fallback(
                         "reason": reason,
                         "wall_time_s": wall,
                         "detail": detail,
+                        **identity,
                     }
                 )
             )
@@ -400,10 +410,17 @@ def run_ts_with_fallback(
             {**relaxed.model_dump(), "active_atom_indices": list(inputs.core_indices)}
         )
         pairs = _sorted_pairs(inputs.seed.forming_bonds)
-        changed = bond_changes(start, perceive_bonds(inputs.seed.start), pairs)
+        # an H on the reaction coordinate or in the active core is never relabelled
+        protected = {a for p in pairs for a in p} | set(inputs.core_indices)
+        found, changed = chemistry_check(start, perceive_bonds(inputs.seed.start), pairs, protected)
         if changed is not None:
             note("fell_through", "seed:bond_changed:pre_relax", wall, changed)
             continue
+        if found.rule == "h_relabel":
+            # the one engine input that is permuted: the frozen atoms, forming bonds, core and
+            # face are all in the template's labels, so the seed start must be too
+            start = relabelled(start, found.perm)
+            identity.update(_identity_fields(found.moved))
         try:
             face = forming_bond_configuration(start, pairs, perceive_bonds(start))
         except FaceDescriptorError:

@@ -15,6 +15,7 @@ from test_ts_ensemble import TagRelax
 from test_ts_runner import FakeEngine, FakeTS
 
 import eta_rxncat.orchestrator.scheduler as scheduler_module
+from eta_rxncat.conformers.ts_sampler import ts_openconf_settings
 from eta_rxncat.core import (
     EngineIdentity,
     MolecularState,
@@ -33,6 +34,7 @@ from eta_rxncat.store import ArtifactStore
 
 SHA256 = "09a88294cc6db72d788264a90e7a62d6a35dfbc35eab03aaa619e4247eb9a604"
 ENGINES = ("gfn2", "uma")
+MAX_OUT = {"gfn2": 1, "uma": 4}
 
 
 def distance(state: MolecularState, i: int, j: int) -> float:
@@ -68,7 +70,9 @@ def test_the_plan_holds_exactly_what_r14_names(engine: str) -> None:
     assert ts.reactant_node_ids == []
     assert plan.species == []
     assert plan.topology_policy == "report"
-    assert plan.ensemble_options.openconf_max_out == 100
+    # replan 4: rapid gives no sample on the Cu TS; both values reach the TS sampler
+    settings = ts_openconf_settings(plan.ensemble_options, metal_bool=True)
+    assert (settings.preset, settings.max_out) == ("transition_metal", MAX_OUT[engine])
     (level,) = plan.levels
     assert level.engine_runtime == ({"device": "cuda"} if engine == "uma" else {})
     bound = bind_plan(plan).ts["cu_ts"].templates[0]
