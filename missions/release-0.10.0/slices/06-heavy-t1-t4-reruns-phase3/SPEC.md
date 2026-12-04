@@ -2,7 +2,7 @@
 id: OPR.0.10.0.6
 slice: 06-heavy-t1-t4-reruns-phase3
 mission: release-0.10.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-03 against scaffold (hyper_scope slice create)"
 created: "2026-12-03"
@@ -10,7 +10,7 @@ intent: "Rerun Tiers 1-4 on GFN2 then UMA on the openconf default, record the re
 depends_on: [OPR.0.10.0.4, OPR.0.10.0.5, OPR.0.10.0.8, OPR.0.10.0.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: ["tests/candidate_outputs/v0.10.0/**", tests/e2e/acceptance_record_v0100.py, "docs/prd/v0.10.0/**", spec/compiled/architecture.yml]
