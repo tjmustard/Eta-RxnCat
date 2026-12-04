@@ -19,7 +19,7 @@
 | OPR.0.10.0.4 | 04-metal-species-cu-plans-tier-delta | audited | OPR.0.10.0.2, OPR.0.10.0.3, OPR.0.10.0.8 | 2026-12-04T00:21:02+00:00 audited |
 | OPR.0.10.0.5 | 05-heavy-t5-cu-reruns | audited | OPR.0.10.0.4, OPR.0.10.0.8 | 2026-12-04T03:02:20+00:00 audited |
 | OPR.0.10.0.6 | 06-heavy-t1-t4-reruns-phase3 | audited | OPR.0.10.0.4, OPR.0.10.0.5, OPR.0.10.0.8, OPR.0.10.0.9 | 2026-12-04T08:25:23+00:00 audited |
-| OPR.0.10.0.7 | 07-tutorial-docs-verdict | executed | OPR.0.10.0.6, OPR.0.10.0.12 | 2026-12-04T15:49:47+00:00 executed |
+| OPR.0.10.0.7 | 07-tutorial-docs-verdict | audit_failed | OPR.0.10.0.6, OPR.0.10.0.12 | 2026-12-04T16:22:30+00:00 audit_failed |
 | OPR.0.10.0.8 | 08-h-relabel-identity | audited | OPR.0.10.0.3 | 2026-12-03T22:32:28+00:00 audited |
 | OPR.0.10.0.9 | 09-hc-window-cu-uma | audited | OPR.0.10.0.4, OPR.0.10.0.5 | 2026-12-04T06:11:51+00:00 audited |
 | OPR.0.10.0.10 | 10-crest-provisioning-options-cache | audited | OPR.0.10.0.3, OPR.0.10.0.9, OPR.0.10.0.6 | 2026-12-04T10:57:49+00:00 audited |
