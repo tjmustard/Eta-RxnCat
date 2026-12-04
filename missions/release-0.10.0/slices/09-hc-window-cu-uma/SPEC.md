@@ -10,7 +10,7 @@ intent: "Add TJ's forming H-C distance window of 1.2-1.9 Angstrom for every form
 depends_on: [OPR.0.10.0.4, OPR.0.10.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: [src/eta_rxncat/core/ts_models.py, tests/unit/core/test_ts_windows.py, tests/unit/thermo/test_ts_pair_windows.py, tests/unit/review/test_export_pair_window.py, tests/unit/orchestrator/test_pair_window_invariance.py, tests/e2e/gate_diagnosis.py, tests/unit/orchestrator/test_gate_diagnosis.py, tests/e2e/acceptance_record_v0100.py, tests/unit/test_dump_stability.py, "tests/e2e/data/openconf_cu/**", "tests/candidate_outputs/v0.10.0/**", "docs/prd/v0.10.0/**", spec/compiled/architecture.yml]
@@ -205,15 +205,15 @@ Context the builder needs:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `python3 .agents/scripts/hyper_codegraph.py index`.
-- [ ] Step 0 (i)–(iii): the table entry, the tests, the census.
-- [ ] Step 0 (iv)–(v): `gate_diagnosis.py`, its unit test, slice 05's stores re-judged.
-- [ ] Step 0 (vi): mutation pins in a worktree; five oracles; commit step 0 before any `job run`.
-- [ ] `cu_ts` UMA through the host line; `gate_diagnosis` and `ts_review` (CPU).
-- [ ] If located: the R14b recipe, then the `cu_min` species search; pin `cu_min.uma.plan.yaml`.
-- [ ] Acceptance record from the copied accroot; the Phase 3 part in the proof.
-- [ ] Candidate hand-over to the lead; verify the operator's commit by sha256.
-- [ ] Records commit (named files); scrub; updater once.
+- [x] `python3 .agents/scripts/hyper_codegraph.py index`.
+- [x] Step 0 (i)–(iii): the table entry, the tests, the census.
+- [x] Step 0 (iv)–(v): `gate_diagnosis.py`, its unit test, slice 05's stores re-judged.
+- [x] Step 0 (vi): mutation pins in a worktree; five oracles; commit step 0 before any `job run`.
+- [x] `cu_ts` UMA through the host line; `gate_diagnosis` and `ts_review` (CPU).
+- [x] If located: the R14b recipe, then the `cu_min` species search; pin `cu_min.uma.plan.yaml`.
+- [x] Acceptance record from the copied accroot; the Phase 3 part in the proof.
+- [x] Candidate hand-over to the lead; verify the operator's commit by sha256.
+- [x] Records commit (named files); scrub; updater once.
 
 ## 4. The Negative Space (Constraints)
 

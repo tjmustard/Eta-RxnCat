@@ -21,7 +21,7 @@
 | OPR.0.10.0.6 | 06-heavy-t1-t4-reruns-phase3 | compiled | OPR.0.10.0.4, OPR.0.10.0.5, OPR.0.10.0.8, OPR.0.10.0.9 | 2026-12-03T16:37:31+00:00 compiled |
 | OPR.0.10.0.7 | 07-tutorial-docs-verdict | compiled | OPR.0.10.0.6, OPR.0.10.0.12 | 2026-12-03T16:37:31+00:00 compiled |
 | OPR.0.10.0.8 | 08-h-relabel-identity | audited | OPR.0.10.0.3 | 2026-12-03T22:32:28+00:00 audited |
-| OPR.0.10.0.9 | 09-hc-window-cu-uma | compiled | OPR.0.10.0.4, OPR.0.10.0.5 | 2026-12-04T03:09:56+00:00 compiled |
+| OPR.0.10.0.9 | 09-hc-window-cu-uma | executed | OPR.0.10.0.4, OPR.0.10.0.5 | 2026-12-04T05:27:50+00:00 executed |
 | OPR.0.10.0.10 | 10-crest-provisioning-options-cache | compiled | OPR.0.10.0.3, OPR.0.10.0.9, OPR.0.10.0.6 | 2026-12-04T04:58:33+00:00 compiled |
 | OPR.0.10.0.11 | 11-crest-wiring | compiled | OPR.0.10.0.10 | 2026-12-04T04:58:38+00:00 compiled |
 | OPR.0.10.0.12 | 12-heavy-crest-t5-cu | compiled | OPR.0.10.0.11, OPR.0.10.0.5, OPR.0.10.0.9, OPR.0.10.0.6 | 2026-12-04T04:58:42+00:00 compiled |
