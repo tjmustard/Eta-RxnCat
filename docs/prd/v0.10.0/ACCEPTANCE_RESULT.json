@@ -586,14 +586,12 @@
       "source": "tests/candidate_outputs/v0.10.0/t2.uma/assertions.json"
     },
     "t3.gfn2": {
-      "status": "fail",
-      "failed_rows": [
-        "t3.ts_topology_records_allowed_forming"
-      ],
+      "status": "pass",
+      "failed_rows": [],
       "rows_by_status": {
-        "pass": 2,
-        "fail": 1,
-        "reported": 2,
+        "pass": 3,
+        "fail": 0,
+        "reported": 3,
         "not_computable": 0
       },
       "rows": {
@@ -613,8 +611,16 @@
           "value": 18.444022118038948
         },
         "t3.ts_topology_records_allowed_forming": {
-          "status": "fail",
-          "value": false
+          "status": "pass",
+          "value": true
+        },
+        "t3.ts_topology_seed_only_nodes": {
+          "status": "reported",
+          "value": {
+            "main": [
+              "TS1a_n"
+            ]
+          }
         },
         "t3.summary_written": {
           "status": "pass",
@@ -642,14 +648,15 @@
             "value": 18.444022118038948
           }
         },
-        "t3.ts_topology_records_allowed_forming": {
-          "v0.9.0": {
-            "status": "pass",
-            "value": true
-          },
+        "t3.ts_topology_seed_only_nodes": {
+          "v0.9.0": null,
           "v0.10.0": {
-            "status": "fail",
-            "value": false
+            "status": "reported",
+            "value": {
+              "main": [
+                "TS1a_n"
+              ]
+            }
           }
         }
       },
@@ -1028,7 +1035,7 @@
       "rows_by_status": {
         "pass": 5,
         "fail": 0,
-        "reported": 0,
+        "reported": 1,
         "not_computable": 0
       },
       "rows": {
@@ -1050,6 +1057,10 @@
         "t3.ts_topology_records_allowed_forming": {
           "status": "pass",
           "value": true
+        },
+        "t3.ts_topology_seed_only_nodes": {
+          "status": "reported",
+          "value": {}
         },
         "t3.summary_written": {
           "status": "pass",
@@ -1075,6 +1086,13 @@
           "v0.10.0": {
             "status": "pass",
             "value": 29.09791386802233
+          }
+        },
+        "t3.ts_topology_seed_only_nodes": {
+          "v0.9.0": null,
+          "v0.10.0": {
+            "status": "reported",
+            "value": {}
           }
         }
       },
@@ -1462,14 +1480,12 @@
       "source": "tests/candidate_outputs/v0.10.0/t3.uma/assertions.json"
     },
     "t4.gfn2": {
-      "status": "fail",
-      "failed_rows": [
-        "t4.ts_topology_records_allowed_forming"
-      ],
+      "status": "pass",
+      "failed_rows": [],
       "rows_by_status": {
-        "pass": 3,
-        "fail": 1,
-        "reported": 3,
+        "pass": 4,
+        "fail": 0,
+        "reported": 4,
         "not_computable": 0
       },
       "rows": {
@@ -1498,8 +1514,16 @@
           }
         },
         "t4.ts_topology_records_allowed_forming": {
-          "status": "fail",
-          "value": false
+          "status": "pass",
+          "value": true
+        },
+        "t4.ts_topology_seed_only_nodes": {
+          "status": "reported",
+          "value": {
+            "unmapped": [
+              "TS1a_n"
+            ]
+          }
         },
         "t4.summary_written": {
           "status": "pass",
@@ -1517,14 +1541,15 @@
             "value": 3.977290283944499
           }
         },
-        "t4.ts_topology_records_allowed_forming": {
-          "v0.9.0": {
-            "status": "pass",
-            "value": true
-          },
+        "t4.ts_topology_seed_only_nodes": {
+          "v0.9.0": null,
           "v0.10.0": {
-            "status": "fail",
-            "value": false
+            "status": "reported",
+            "value": {
+              "unmapped": [
+                "TS1a_n"
+              ]
+            }
           }
         }
       },
@@ -2255,7 +2280,7 @@
       "rows_by_status": {
         "pass": 6,
         "fail": 0,
-        "reported": 1,
+        "reported": 2,
         "not_computable": 0
       },
       "rows": {
@@ -2283,6 +2308,10 @@
           "status": "pass",
           "value": true
         },
+        "t4.ts_topology_seed_only_nodes": {
+          "status": "reported",
+          "value": {}
+        },
         "t4.summary_written": {
           "status": "pass",
           "value": true
@@ -2297,6 +2326,13 @@
           "v0.10.0": {
             "status": "pass",
             "value": 4.602164457949871
+          }
+        },
+        "t4.ts_topology_seed_only_nodes": {
+          "v0.9.0": null,
+          "v0.10.0": {
+            "status": "reported",
+            "value": {}
           }
         }
       },
@@ -5134,7 +5170,7 @@
       "changed_row_ids": [
         "t3.TS1a_n_dG_dagger_window",
         "t3.TS1b_n_dG_dagger_window",
-        "t3.ts_topology_records_allowed_forming"
+        "t3.ts_topology_seed_only_nodes"
       ],
       "rows": [
         {
@@ -5190,13 +5226,25 @@
         {
           "id": "t3.ts_topology_records_allowed_forming",
           "v0.10.0": {
-            "status": "fail",
-            "value": false
+            "status": "pass",
+            "value": true
           },
           "v0.9.0": {
             "status": "pass",
             "value": true
           }
+        },
+        {
+          "id": "t3.ts_topology_seed_only_nodes",
+          "v0.10.0": {
+            "status": "reported",
+            "value": {
+              "main": [
+                "TS1a_n"
+              ]
+            }
+          },
+          "v0.9.0": null
         }
       ],
       "v0.9.0": {
@@ -5277,7 +5325,8 @@
       "compared_with": "tests/fixtures/v0.9.0/t3.uma",
       "changed_row_ids": [
         "t3.TS1a_n_dG_dagger_window",
-        "t3.TS1b_n_dG_dagger_window"
+        "t3.TS1b_n_dG_dagger_window",
+        "t3.ts_topology_seed_only_nodes"
       ],
       "rows": [
         {
@@ -5340,6 +5389,14 @@
             "status": "pass",
             "value": true
           }
+        },
+        {
+          "id": "t3.ts_topology_seed_only_nodes",
+          "v0.10.0": {
+            "status": "reported",
+            "value": {}
+          },
+          "v0.9.0": null
         }
       ],
       "v0.9.0": {
@@ -5420,7 +5477,7 @@
       "compared_with": "tests/fixtures/v0.9.0/t4.gfn2",
       "changed_row_ids": [
         "t4.ddG_dagger_above_half",
-        "t4.ts_topology_records_allowed_forming"
+        "t4.ts_topology_seed_only_nodes"
       ],
       "rows": [
         {
@@ -5500,13 +5557,25 @@
         {
           "id": "t4.ts_topology_records_allowed_forming",
           "v0.10.0": {
-            "status": "fail",
-            "value": false
+            "status": "pass",
+            "value": true
           },
           "v0.9.0": {
             "status": "pass",
             "value": true
           }
+        },
+        {
+          "id": "t4.ts_topology_seed_only_nodes",
+          "v0.10.0": {
+            "status": "reported",
+            "value": {
+              "unmapped": [
+                "TS1a_n"
+              ]
+            }
+          },
+          "v0.9.0": null
         }
       ],
       "v0.9.0": {
@@ -5616,7 +5685,8 @@
     "t4.uma": {
       "compared_with": "tests/fixtures/v0.9.0/t4.uma",
       "changed_row_ids": [
-        "t4.ddG_dagger_above_half"
+        "t4.ddG_dagger_above_half",
+        "t4.ts_topology_seed_only_nodes"
       ],
       "rows": [
         {
@@ -5695,6 +5765,14 @@
             "status": "pass",
             "value": true
           }
+        },
+        {
+          "id": "t4.ts_topology_seed_only_nodes",
+          "v0.10.0": {
+            "status": "reported",
+            "value": {}
+          },
+          "v0.9.0": null
         }
       ],
       "v0.9.0": {
@@ -6848,29 +6926,29 @@
     "tests/candidate_outputs/v0.10.0/t2.uma/runs/main/scheduler_run.json": "f25c9a54c6df9b7d1397ee96265407b444ae077953102656dcb42246427a38a3",
     "tests/candidate_outputs/v0.10.0/t2.uma/tier_delta.json": "a09ab7e225c63c977e20f53161fd1e9ee24e1a908b343a6869a2606ba92c9e1f",
     "tests/candidate_outputs/v0.10.0/t2.uma/walls.json": "9f37fa18eea5fc2f83fa13725fad465a3d0c36d3128a68f21b80d009be2f4a5e",
-    "tests/candidate_outputs/v0.10.0/t3.gfn2/assertions.json": "3f40f10268cfd76b5e4674bc32859f822a33029cd85151acb4fa240b5b50dd5b",
+    "tests/candidate_outputs/v0.10.0/t3.gfn2/assertions.json": "d7a9c35b16ac226d2e69b1ea6754383ab54f11105e5c00c19d2a38cc322421d1",
     "tests/candidate_outputs/v0.10.0/t3.gfn2/runs/main/scheduler_run.json": "8b8930799f0a2a8dd1d94ef44efdeb21851e261fdf5ca0a2357f65204e0cf213",
     "tests/candidate_outputs/v0.10.0/t3.gfn2/runs/main/ts_review.json": "6af45173b5483b5332f53f50c5cca72f349e059aaffc052d0c747bbe41444e13",
-    "tests/candidate_outputs/v0.10.0/t3.gfn2/tier_delta.json": "0be210bd4f5e3425b6d0153aa65bdc35054f7b63a04376d891c4f568c1d3c70a",
+    "tests/candidate_outputs/v0.10.0/t3.gfn2/tier_delta.json": "a7b19d2a1552b50d3dea7d77d57c8875e96927eeae4b19d2fbfbb2f039c6383f",
     "tests/candidate_outputs/v0.10.0/t3.gfn2/walls.json": "ee1958b2cf60639aa698a5187af95efad725e2c52e170ea465ac2a12a0693406",
-    "tests/candidate_outputs/v0.10.0/t3.uma/assertions.json": "97cbc69ec5ba71397a714a94f19a99f03c6709887205668553039b6db2197639",
+    "tests/candidate_outputs/v0.10.0/t3.uma/assertions.json": "53ecfaacd1d4f7cf55752e75dba56c058d44313d7be818c053982db746bdf6e7",
     "tests/candidate_outputs/v0.10.0/t3.uma/runs/main/scheduler_run.json": "cd3f0587e2880932ee98963b57c8c16b6c15f8944a4586f17f8b7b55d4f8eaf5",
     "tests/candidate_outputs/v0.10.0/t3.uma/runs/main/ts_review.json": "b82c0ed7db1378e4bfc700b120c85e90dfd5ccfcee4d0ee69f2f7d233b7a764f",
-    "tests/candidate_outputs/v0.10.0/t3.uma/tier_delta.json": "005f701c9a007987ecd91513f3e0e17fba0c420f724066e90de3b52fa50153a8",
+    "tests/candidate_outputs/v0.10.0/t3.uma/tier_delta.json": "f4453cfe1d12dd44f231db6f56b788a06fbf067477b98ea02c46616c4d4c48e8",
     "tests/candidate_outputs/v0.10.0/t3.uma/walls.json": "690984bac60a80d2814dedbd6ff3bbd18d97f14922857cac210ebaa627b14096",
-    "tests/candidate_outputs/v0.10.0/t4.gfn2/assertions.json": "bb0dd7c7d25c129d5302a03f4b066e55e649de7c629edd5b4526efd672a32f27",
+    "tests/candidate_outputs/v0.10.0/t4.gfn2/assertions.json": "1f2897f086dd762c3db5c268f7bd1ab68be2ddcd475d47ffc439a752f1dd40fa",
     "tests/candidate_outputs/v0.10.0/t4.gfn2/runs/pruned/scheduler_run.json": "adc7e7508a4e8366de56d820323886025ff592b70f733f204e216dfb66ce2a9d",
     "tests/candidate_outputs/v0.10.0/t4.gfn2/runs/pruned/ts_review.json": "2fc8c4f65c1ca6fd9208bfa38fa0159a92275ab6818f14338bdfc51d33ba1cfb",
     "tests/candidate_outputs/v0.10.0/t4.gfn2/runs/unmapped/scheduler_run.json": "46cbd168292910aa5cee1a28bb054452a170f87d8629242561f89cc7c7d524c3",
     "tests/candidate_outputs/v0.10.0/t4.gfn2/runs/unmapped/ts_review.json": "0e5477b458d4fb2741893191c7028845994c071b7150ab8e9276291e422d80c4",
-    "tests/candidate_outputs/v0.10.0/t4.gfn2/tier_delta.json": "4d4aa95bb61e2b8fa847adf937439fc2174bf262df6eb77c68fe1f7372c260b2",
+    "tests/candidate_outputs/v0.10.0/t4.gfn2/tier_delta.json": "b66d5d218403bed4cb49365865b833373fc2142042e575cafd4acc94f47f308f",
     "tests/candidate_outputs/v0.10.0/t4.gfn2/walls.json": "0dd043b52fcf5137a67a8b835e8fb70b793b1dbffb8fd4fce78aab0f2a147074",
-    "tests/candidate_outputs/v0.10.0/t4.uma/assertions.json": "635ca5ffd93f1ffd974d01f63d33417734446ab78d2b4bcf618463d7ff3cc52b",
+    "tests/candidate_outputs/v0.10.0/t4.uma/assertions.json": "4d64bd67d48e0172cc3392877030b4aeed6773ef9808c50cc121ad5f532d4f1a",
     "tests/candidate_outputs/v0.10.0/t4.uma/runs/pruned/scheduler_run.json": "cd0fb3dfe654e522e2819f65c24ae668a1a51b49e95afd9e744312c5fa172b1b",
     "tests/candidate_outputs/v0.10.0/t4.uma/runs/pruned/ts_review.json": "e3452bf05bee9a52ba6f76b0bb09b5597643208d8356fca7c0edf74ee52400c4",
     "tests/candidate_outputs/v0.10.0/t4.uma/runs/unmapped/scheduler_run.json": "69bc71cc864d3ec1e3dca6edcf0b0fc50a082e6f65897bd710b59711c0d85bce",
     "tests/candidate_outputs/v0.10.0/t4.uma/runs/unmapped/ts_review.json": "66d182f39f9b232d7aba7230cf2ab29ede8e5fb6fddd00c0d755e5fdac064d9f",
-    "tests/candidate_outputs/v0.10.0/t4.uma/tier_delta.json": "1b3ba6ee2d134c23a8e374e5cb41215a8c420ae925af6a6c08638e809def64cf",
+    "tests/candidate_outputs/v0.10.0/t4.uma/tier_delta.json": "3a328c7cc53f6fbe079656f6cec7014c0564c97e1d51697bd90cf9aca6894cdb",
     "tests/candidate_outputs/v0.10.0/t4.uma/walls.json": "7f516f28ce5abea1c313b7d1c6a65d274a744772500383050829360e5e1dd1c9",
     "tests/candidate_outputs/v0.10.0/t5.gfn2/assertions.json": "f490ab3da9874d292e5baf20782806d69e0b51897a1539e9bd5c55e8a88437bf",
     "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_dma_N/scheduler_run.json": "6b1e3d68ba41819506d813167d8284135965b0a27e21ed0d24c06d7356ce0a52",

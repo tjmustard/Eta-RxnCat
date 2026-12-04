@@ -10,7 +10,7 @@ intent: "Apply TJ's replan 7 rule to the Tier 3/4 TS topology row (every existin
 depends_on: [OPR.0.10.0.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: [tests/e2e/five_tier.py, tests/e2e/acceptance_record_v0100.py, "tests/unit/**", "tests/candidate_outputs/v0.10.0/**", "docs/prd/v0.10.0/**", spec/compiled/architecture.yml]
@@ -159,7 +159,7 @@ after per engine; the seed-only nodes per tier × engine and run, rendered as
 - [x] `ts_topology_scan`, the new `obs_ts_topology`, `ts.seed_only_nodes`, the two rows.
 - [x] The tweak, tests (a)–(f), the digest pin, mutation pins M1–M4 in a worktree.
 - [x] `rejudge`; scratch copies sha-matched; ten re-judges; byte and status comparisons.
-- [ ] Regenerate `ACCEPTANCE_RESULT.json`; operator hand-off for the candidate files.
+- [x] Regenerate `ACCEPTANCE_RESULT.json`; operator hand-off for the candidate files.
 - [x] Five oracles; scrub; commit named files; updater once.
 
 ## 4. The Negative Space (Constraints)
@@ -178,8 +178,8 @@ after per engine; the seed-only nodes per tier × engine and run, rendered as
       new digests (requirement 3).
 - [x] Per tier × engine: input shas against the MANIFEST, row statuses before and after, the companion's
       value, byte-equality for t1/t2/t5 (requirement 4).
-- [ ] The generator command and exit, and the `ACCEPTANCE_RESULT.json` diff summary (requirement 4).
-- [ ] The operator's copy commands, the MANIFEST, and the operator's commit verified by sha256 when it
+- [x] The generator command and exit, and the `ACCEPTANCE_RESULT.json` diff summary (requirement 4).
+- [x] The operator's copy commands, the MANIFEST, and the operator's commit verified by sha256 when it
       lands; the Phase 3 block (requirement 5).
 
 ## Source material
