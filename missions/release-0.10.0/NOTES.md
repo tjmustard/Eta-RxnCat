@@ -61,6 +61,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.12) A pre-relax that freezes only the face closure can flip the proline ring back to the seed pucker before P-RFO; a located TS in a pucker diagnostic must be compared with the seed. anchors: none
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.7) A version bump that crosses 0.9 to 0.10 trips test_identity (roadmap version list) and a fixture promotion trips test_dump_stability record counts; run the default suite before the docs commit, not first at the verdict. anchors: tests/unit/test_identity.py, tests/unit/test_dump_stability.py
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.7) publish_scrub export puts its backticks around a placeholder even inside an existing code span, which leaves the placeholder bare; check exports outside code spans. anchors: tools/publish_scrub.py
+- 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.7) A requirement that says re-cite in the E2E docs means every doc of those slices that names the method: grep the DOI over all of them, not just the main test. anchors: tests/e2e
 
 ## PM4a record (R14)
 
