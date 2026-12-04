@@ -45,6 +45,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-04 - lore proposed by replan 6: ADR-0087 (CREST accepted, opt-in, never a fallback) and
   ADR-0088 (the `ts_conformer_search` cache; amends PROPOSED ADR-0080 for `sampler: crest` only). No
   CANON node is amended: ADR-0016 and ADR-0022 hold by design (mission T24).
+- 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.9) acceptance_record_v0100.py reads cu_ts.uma/gate_diagnosis.json only for a TS not located, so a re-located rerun drops that inputs entry. anchors: none
+- 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.9) hypergraph_updater --from-diff <Start> includes commits other seats landed after Start (replan 6 here), so its unmapped list and lore stale marks carry their files. anchors: none
 
 ## PM4a record (R14)
 
