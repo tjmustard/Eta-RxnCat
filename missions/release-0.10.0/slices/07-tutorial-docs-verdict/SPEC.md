@@ -10,7 +10,7 @@ intent: "After TJ's Phase 3 answer, write the openconf tutorial and its GFN2 E2E
 depends_on: [OPR.0.10.0.6, OPR.0.10.0.12]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: null
 parent: null
 hacf_touches: ["docs/**", README.md, CHANGELOG.md, pyproject.toml, uv.lock, src/eta_rxncat/__init__.py, "tests/e2e/**", tests/unit/test_references.py, spec/compiled/architecture.yml]

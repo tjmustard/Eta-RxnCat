@@ -59,6 +59,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.11) The post-reset check needs orchestrator helpers; they reach the pure sampler as a CrestStartCheck callable, so conformers imports nothing from orchestrator. anchors: none
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.12) On UMA the Tier 5 CREST run peaked at 6770 MiB resident, above the 6144 + 256 MB reservation; size UMA --ram-mb for the engine peak, not the floor. anchors: none
 - 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.12) A pre-relax that freezes only the face closure can flip the proline ring back to the seed pucker before P-RFO; a located TS in a pucker diagnostic must be compared with the seed. anchors: none
+- 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.7) A version bump that crosses 0.9 to 0.10 trips test_identity (roadmap version list) and a fixture promotion trips test_dump_stability record counts; run the default suite before the docs commit, not first at the verdict. anchors: tests/unit/test_identity.py, tests/unit/test_dump_stability.py
+- 2026-12-04 [field-note] (agent:hyper-execute, slice OPR.0.10.0.7) publish_scrub export puts its backticks around a placeholder even inside an existing code span, which leaves the placeholder bare; check exports outside code spans. anchors: tools/publish_scrub.py
 
 ## PM4a record (R14)
 
