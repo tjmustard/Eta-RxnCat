@@ -4,11 +4,10 @@ Written by hand from the runs below; v0.10.1 has no verdict generator. No engine
 verdict: the engine results are those of the acceptance record,
 [ACCEPTANCE_RESULT.json](ACCEPTANCE_RESULT.json).
 
-**Status: suites pass; the release is not pushed or tagged.** After the verdict slice started, TJ
-paused v0.10.1 until a new v0.10.0 landed under it. The sections up to "The first run, red" are for
-the tree at `f35df3c7721615b91a733ea32f6ed5672926771e`, before the rebase onto v0.10.0; the last
-section is for the rebased tree, which is not yet audited and whose reruns TJ has not yet
-reviewed.
+**Status: suites pass; the rebased tree passed its audit and TJ reviewed its reruns.** After the
+verdict slice started, TJ paused v0.10.1 until a new v0.10.0 landed under it. The sections up to
+"The first run, red" are for the tree at `f35df3c7721615b91a733ea32f6ed5672926771e`, before the
+rebase onto v0.10.0; the last two sections are for the rebased tree.
 
 ## TJ's Phase 3 answer (2026-12-03, after a page review of the bundle), verbatim
 
@@ -97,3 +96,12 @@ The commands of the acceptance runs, into scratch. The promoted fixtures are unc
 - **Review page**: the licence line no longer repeats "and the cited printed values".
 
 The acceptance record still describes the runs made before the rebase.
+
+## TJ's answer on the rebased reruns (2026-12-04, after a page review), verbatim
+
+> "Done with the eta page, A"
+
+Both rebased UMA transition states were confirmed (`t1@TS-1-major`, −229.12 cm⁻¹, and
+`t1@TS-1-minor`, −226.76 cm⁻¹). The answer is A: the promoted fixtures in `tests/fixtures/v0.10.1/`
+stay as they are, nothing is promoted from the reruns, and the printed values (K1 27.27 kcal/mol)
+stand. The page presented the GPU run-to-run reading as an inference, not a proof.
