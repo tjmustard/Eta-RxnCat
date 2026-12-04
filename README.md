@@ -18,10 +18,11 @@
 - library enumeration with ranked template fallback and an offline HTML review page (v0.7.0);
 - a quality point release: integration tests at the module seams and known-issue fixes (v0.7.1);
 - a catalytic-cycle orchestrator that runs a whole reaction graph from one run plan, with crash recovery, the energetic span model, an out-of-process optimizer and a network view on the review page (v0.8.0);
-- a covalent topology audit, deterministic summary reports, topology and conformer views, and a five-tier end-to-end harness (v0.9.0).
+- a covalent topology audit, deterministic summary reports, topology and conformer views, and a five-tier end-to-end harness (v0.9.0);
+- openconf as the default conformer search, frozen atoms, metal-complex species and an opt-in CREST transition-state sampler (v0.10.0).
 
 <p align="center">
-    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.9.0-blue" alt="Latest Release"/></a>
+    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.10.0-blue" alt="Latest Release"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml"><img src="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/stargazers"><img src="https://img.shields.io/github/stars/tjmustard/Eta-RxnCat?style=social" alt="GitHub stars"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/tjmustard/Eta-RxnCat" alt="License"/></a>
@@ -61,7 +62,9 @@ those transition states, falls back through ranked templates and writes a run's 
 `v0.8.0` runs a whole reaction graph from one run plan, tier by tier, resumes it from its store,
 analyses a catalytic cycle with the energetic span model and draws its network on the review page;
 `v0.9.0` audits the covalent bonds of every optimised structure, writes sortable summary reports and
-runs all five fixture tiers through one harness. Everything beyond it is listed under
+runs all five fixture tiers through one harness; `v0.10.0` searches conformers with openconf,
+freezes the atoms that must not move, plans metal complexes and can sample transition states with
+CREST. Everything beyond it is listed under
 [Roadmap](#-roadmap) and is not built yet.
 
 ## ✨ Features
@@ -392,6 +395,38 @@ described in [E2E_FIVE_TIER.md](docs/prd/v0.9.0/E2E_FIVE_TIER.md). Every free en
   (`tiers.t5.uma`). The proline O/N pair is reported, never gated: no O-attack transition state
   converged on either engine, so eta has not yet computed a catalytic cycle with real engines.
 
+### openconf conformer search and CREST (v0.10.0)
+
+The release record is [ACCEPTANCE_RESULT.json](docs/prd/v0.10.0/ACCEPTANCE_RESULT.json), and the
+[openconf tutorial](docs/tutorials/openconf-conformers.md) walks through them (its GFN2 blocks
+run as an E2E). Every free energy,
+ΔG‡ and ΔΔG‡ is quasi-RRHO: Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955–9964, DOI:
+[`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497).
+
+- **openconf by default** for minima and transition-state ensembles; `sampler: etkdg` is v0.9.0's
+  search. openconf's force-field energies only select conformers and are never reported
+  (`test_minima_sampler.py`, `test_ts_openconf.py`). A default diene torsion supplement
+  (`diene_v1`) keeps s-cis dienes.
+- **`sampler_used`** in every record, the review bundle and `samplers.csv`, with a recorded ETKDG
+  fallback for organic molecules only (`test_sampler_records.py`).
+- **Frozen atoms** (forming bonds, constrained core, face closure and declared
+  `selectivity_atoms`), held while sampling and pre-relaxing, never in the transition-state search
+  (`test_frozen_atoms.py`).
+- **`identity: perceived_graph`** species for metal complexes (`test_graph_species.py`).
+- **CREST, opt-in** (`sampler: crest`): a CREST 3.0.2 binary you provide samples transition-state
+  conformers; eta caches its raw output, places and checks every start, and never falls back
+  silently (`test_crest_wiring.py`, `test_crest_cache.py`).
+
+**Known issues** (details and evidence in the [CHANGELOG](CHANGELOG.md)):
+
+- `diene_v1` does not cover dienes without a terminal `=CH2`, enones and other heteroatom
+  conjugation, or aryl–vinyl bonds, so s-cis can still be missed there. In Tier 1, 8 of 10 openconf
+  conformers of the covered diene are s-cis with it and 0 of 2 without it.
+- proline_N: openconf adds no distinct transition state on UMA or GFN2 (`not_handled`).
+- No `TS_proline_O` template locates a transition state on GFN2 or UMA, and on GFN2 `TS1a_n` is
+  sampled by its seed only.
+- Metal transition-state searches need openconf's `transition_metal` preset.
+
 ## ⚡ Installation
 
 Eta-RxnCat uses [`uv`](https://docs.astral.sh/uv/). It declares Python 3.12–3.13
@@ -421,7 +456,8 @@ one environment holds one MLIP at a time, and `uv` refuses to install both.
 > or `PATH`). `mace` needs the MACE-MP-0 medium model file (`model_path`), and its SHA-256 must
 > match the pin. `uma_direct` and `esen_omol25` need fairchem's weights, which are gated on
 > Hugging Face (fairchem's cache or `checkpoint_path`). Versions, sources and digests are in
-> [`docs/licence-inventory.md`](docs/licence-inventory.md).
+> [`docs/licence-inventory.md`](docs/licence-inventory.md). `sampler: crest` needs the CREST
+> 3.0.2 binary (`binary=`, `ETA_RXNCAT_CREST` or `PATH`).
 
 ## 🚀 Usage
 
@@ -626,6 +662,7 @@ higher total (a count moved between files is written, then fails the checks unti
   known-issue fixes, and a dead-code and docs pass.
 - **v0.8.0**: the catalytic-cycle orchestrator: a run plan and priority-ordered scheduler with crash recovery and incremental stages, refinement up to DFT, the energetic span model, geomeTRIC in its own process, and a read-only reaction-network view on the review page.
 - **v0.9.0**: a covalent topology audit, CSV/JSON summary reports with candidate ranking, topology and conformer views, and the five-tier human-fixture E2E harness.
+- **v0.10.0**: openconf as the default conformer search, frozen atoms, metal-complex species, a copper transition-state example and CREST as an opt-in transition-state sampler.
 
 ### Planned, not yet built
 
@@ -638,6 +675,8 @@ The full plan is `PRDs/Eta-RxnCat_Living_Master_Plan.md`.
   - **v0.10.4**: Pd, where charged-species support lands: Melvin, P. R. et al. *Organometallics* **2017**, *36*, 3664–3675, DOI: [`10.1021/acs.organomet.7b00642`](https://doi.org/10.1021/acs.organomet.7b00642); and, as a reference only, with no data taken from it, Kim, S.-T.; Kim, S.; Baik, M.-H. *Chem. Sci.* **2020**, *11*, 1017–1025, DOI: [`10.1039/c9sc03095f`](https://doi.org/10.1039/c9sc03095f);
   - **v0.10.5**: Rh/Ir: Faiges, J. et al. *Organometallics* **2021**, *40*, 3424–3435, DOI: [`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450); Borràs, C. et al. *Organometallics* **2015**, *34*, 5321–5334, DOI: [`10.1021/acs.organomet.5b00790`](https://doi.org/10.1021/acs.organomet.5b00790);
   - **v0.10.6**: Ni (stretch): Singh, S.; Sunoj, R. B. *J. Phys. Chem. A* **2019**, *123*, 6701–6710, DOI: [`10.1021/acs.jpca.9b04284`](https://doi.org/10.1021/acs.jpca.9b04284); Zhang, C.-S. et al. *Chem. Sci.* **2022**, *13*, 3728–3739, DOI: [`10.1039/d1sc05605k`](https://doi.org/10.1039/d1sc05605k).
+- **v0.11.0**: TS validation with human verdicts (option C; TJ Q-P4, Q-C1…Q-C8). An automatic first pass checks each TS's geometry, its one imaginary mode and what that mode moves, and its bond-distance changes. TJ confirms or rejects on a review page or by the CLI, and TJ's verdict wins, with both recorded. One reaction step per case. Confirmed TSs set that case's rules (an envelope from verdicts), which are advisory until 3 are confirmed and then gate, with a human override. The global gate stays. Screening TSs are reviewed when flagged, plus a 5% sample. v0.10.0's Phase 3 page already carries a confirm/reject line per gated TS (Q-C8).
+- **CREST**: CREST opt-in TS sampler in v0.10.0; CREST as a general fallback for all molecules (TJ Q-R2) in a later release.
 - **v1.0.0**: the production command line (`run`, `validate`, `enumerate`, `hardware-check`, `cache-status`), a unified engine registry and API documentation.
 - **v1.1.x**: an interactive GUI: a 3D builder for picking the keep, delete and alignment atoms, and an interactive viewer for reaction networks, Boltzmann distributions and imaginary modes.
 - **v1.2.x–v1.6.x**: the HTE/C module (high-throughput experimentation and computation) for closed-shell chemistry: priority-gated catalyst and substrate library screening first, then automated reaction discovery. It builds on the conserved-core mapper, the engines and the v0.8.0 energetic span code. One minor version per stage:
@@ -684,6 +723,7 @@ what it is used for. A detail not yet confirmed from the repository or the paper
 - GFN2-xTB. Bannwarth, C.; Ehlert, S.; Grimme, S. GFN2-xTB—An Accurate and Broadly Parametrized Self-Consistent Tight-Binding Quantum Chemical Method with Multipole Electrostatics and Density-Dependent Dispersion Contributions. *J. Chem. Theory Comput.* **2019**, *15*, 1652–1671. DOI: [`10.1021/acs.jctc.8b01176`](https://doi.org/10.1021/acs.jctc.8b01176). Used for: the default
   tight-binding method of the `xtb_subprocess` engine, its recipes and its fixtures.
 - xtb program package (its version banner names S. Grimme). Katbashev, A.; Stahn, M.; Rose, T.; Alizadeh, V.; Friede, M.; Plett, C.; Steinbach, P.; Ehlert, S. Overview on Building Blocks and Applications of Efficient and Robust Extended Tight Binding. *J. Phys. Chem. A* **2025**, *129*, 2667–2682. DOI: [`10.1021/acs.jpca.4c08263`](https://doi.org/10.1021/acs.jpca.4c08263). Used for: the xtb 6.8.0 binary the engine runs.
+- GFN-FF. Spicher, S.; Grimme, S. Robust Atomistic Modeling of Materials, Organometallic, and Biochemical Systems. *Angew. Chem. Int. Ed.* **2020**, *59*, 15665–15673. DOI: [`10.1002/anie.202004239`](https://doi.org/10.1002/anie.202004239). Used for: CREST's default method (`crest_method: gfnff`).
 - ALPB implicit solvation. Ehlert, S.; Stahn, M.; Spicher, S.; Grimme, S. Robust and Efficient Implicit Solvation Model for Fast Semiempirical Methods. *J. Chem. Theory Comput.* **2021**, *17*, 4250–4261. DOI: [`10.1021/acs.jctc.1c00471`](https://doi.org/10.1021/acs.jctc.1c00471). Used
   for: solvation in the `xtb_subprocess` engine.
 - MACE architecture. Batatia, I.; Kovacs, D. P.; Simm, G.; Ortner, C.; Csanyi, G. MACE: Higher Order Equivariant Message Passing Neural Networks for Fast and Accurate Force Fields. *Adv. Neural Inf. Process. Syst.* **2022**, *35*, 11423–11436. DOI: [`10.52202/068431-0830`](https://doi.org/10.52202/068431-0830). Used for:
@@ -716,9 +756,9 @@ what it is used for. A detail not yet confirmed from the repository or the paper
   Winget, P.; Dolney, D. M.; Giesen, D. J.; Cramer, C. J.; Truhlar, D. G. Version date July 9, 1999; updated June 6, 2010, May 22, 2021 (DMSO) and January 6, 2026 (water), as stated on the PDF's first page; cited by URL and version. Used for: the solvent dielectric constants of the PySCF
   engine.
 - UFF force field. Rappe, A. K.; Casewit, C. J.; Colwell, K. S.; Goddard, W. A.; Skiff, W. M. UFF, a full periodic table force field for molecular mechanics and molecular dynamics simulations. *J. Am. Chem. Soc.* **1992**, *114*, 10024–10035. DOI: [`10.1021/ja00051a040`](https://doi.org/10.1021/ja00051a040). Used for: the
-  `rdkit_ff` engine.
+  `rdkit_ff` engine, and openconf's ranking.
 - MMFF94 force field. Halgren, T. A. Merck Molecular Force Field. I. Basis, Form, Scope, Parameterization, and Performance of MMFF94. *J. Comput. Chem.* **1996**, *17*, 490–519. DOI: [`10.1002/(SICI)1096-987X(199604)17:5/6<490::AID-JCC1>3.0.CO;2-P`](https://doi.org/10.1002/%28SICI%291096-987X%28199604%2917%3A5%2F6%3C490%3A%3AAID-JCC1%3E3.0.CO%3B2-P). Used for:
-  the `rdkit_ff` engine.
+  the `rdkit_ff` engine, and openconf's ranking.
 - 3Dmol.js viewer. Rego, N.; Koes, D. 3Dmol.js: molecular visualization with WebGL. *Bioinformatics* **2015**, *31*, 1322–1324. DOI: [`10.1093/bioinformatics/btu829`](https://doi.org/10.1093/bioinformatics/btu829). Used for: the
   molecular views of the offline review bundle.
 - Cytoscape.js graph library. Franz, M.; Lopes, C. T.; Huck, G.; Dong, Y.; Sumer, O.; Bader, G. D. Cytoscape.js: a graph theory library for visualisation and analysis. *Bioinformatics* **2016**, *32*, 309–311. DOI: [`10.1093/bioinformatics/btv557`](https://doi.org/10.1093/bioinformatics/btv557); Franz, M.; Lopes, C. T.; Fong, D.; Kucera, M.; Cheung, M.; Siper, M. C.; Huck, G.; Dong, Y.; Sumer, O.; Bader, G. D. Cytoscape.js 2023 update: a graph theory library for visualization and analysis. *Bioinformatics* **2023**, *39*, btad031. DOI: [`10.1093/bioinformatics/btad031`](https://doi.org/10.1093/bioinformatics/btad031). Used for: the
@@ -740,6 +780,8 @@ what it is used for. A detail not yet confirmed from the repository or the paper
 - openconf. Wagen, C. *openconf* (Rowan), version 0.0.21, <https://github.com/rowansci/openconf>, commit `fdc1af5`, MIT; software, no paper. Used for: the conformer-search adapter (`eta_rxncat.conformers.openconf_sampler`) and the Cu transition-state example in `tests/e2e/data/openconf_cu/`.
 - CREST. Pracht, P.; Grimme, S.; Bannwarth, C.; Bohle, F.; Ehlert, S.; Feldmann, G.; Gorges, J.; Müller, M.; Neudecker, T.; Plett, C.; Spicher, S.; Steinbach, P.; Wesołowski, P. A.; Zeller, F. CREST—A program for the exploration of low-energy molecular chemical space. *J. Chem. Phys.* **2024**, *160*, 114110. DOI: [`10.1063/5.0197592`](https://doi.org/10.1063/5.0197592). Used for: the CREST 3.0.2 binary (<https://github.com/crest-lab/crest>) behind the opt-in `sampler: crest`.
 - CREST conformer search method. Pracht, P.; Bohle, F.; Grimme, S. Automated exploration of the low-energy chemical space with fast quantum chemical methods. *Phys. Chem. Chem. Phys.* **2020**, *22*, 7169–7192. DOI: [`10.1039/C9CP06869D`](https://doi.org/10.1039/C9CP06869D). Used for: the conformer search that binary runs.
+- CSD torsion rules. Guba, W.; Meyder, A.; Rarey, M.; Hert, J. Torsion Library Reloaded: A New Version of Expert-Derived SMARTS Rules for Assessing Conformations of Small Molecules. *J. Chem. Inf. Model.* **2016**, *56*, 1–5. DOI: [`10.1021/acs.jcim.5b00522`](https://doi.org/10.1021/acs.jcim.5b00522). Used for: the torsion library openconf samples with.
+- MMFF94s. Halgren, T. A. MMFF VI. MMFF94s option for energy minimization studies. *J. Comput. Chem.* **1999**, *20*, 720–729. DOI: [`10.1002/(SICI)1096-987X(199905)20:7<720::AID-JCC7>3.0.CO;2-X`](https://doi.org/10.1002/%28SICI%291096-987X%28199905%2920%3A7%3C720%3A%3AAID-JCC7%3E3.0.CO%3B2-X). Used for: the force field openconf can rank conformers with.
 - Horn, B. K. P. Closed-form solution of absolute orientation using unit quaternions. *J. Opt. Soc. Am. A* **1987**, *4*, 629. DOI: [`10.1364/josaa.4.000629`](https://doi.org/10.1364/josaa.4.000629). Used for: the quaternion superposition of the conserved-core mapper.
 - Kabsch superposition. Kabsch, W. A solution for the best rotation to relate two sets of vectors. *Acta Crystallogr. A* **1976**, *32*, 922–923. DOI: [`10.1107/s0567739476001873`](https://doi.org/10.1107/s0567739476001873). Used for:
   RMSD fits in conformer deduplication and transition-state sampling.
