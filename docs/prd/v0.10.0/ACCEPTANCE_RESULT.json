@@ -1,0 +1,1881 @@
+{
+  "version": "0.10.0",
+  "derived_by": "tests/e2e/acceptance_record_v0100.py",
+  "citations": {
+    "tier5": "Cheong, Houk, J. Am. Chem. Soc. 2004, 126, 13912, DOI 10.1021/ja0464746",
+    "free_energies_quasi_rrho": "Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497",
+    "gfn2_xtb": "Bannwarth, Ehlert, Grimme, J. Chem. Theory Comput. 2019, 15, 1652, DOI 10.1021/acs.jctc.8b01176",
+    "uma": "Wood et al., Adv. Neural Inf. Process. Syst. 2025, 38, 143528, DOI 10.52202/085713-4310"
+  },
+  "tiers": {
+    "t5.gfn2": {
+      "status": "pass",
+      "failed_rows": [],
+      "rows_by_status": {
+        "pass": 1,
+        "fail": 0,
+        "reported": 6,
+        "not_computable": 9
+      },
+      "rows": {
+        "t5.dma_O13_ts_gate": {
+          "status": "reported",
+          "value": "failed"
+        },
+        "t5.dma_N14p_ts_gate": {
+          "status": "reported",
+          "value": "failed"
+        },
+        "t5.dma_gap_negative": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.spectator_rings_intact": {
+          "status": "reported",
+          "value": true
+        },
+        "t5.dma_gap_literature": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.proline_gap_reported": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.proline_span_reported": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.proline_O_outcome_reported": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)"
+        },
+        "t5.proline_N_outcome_reported": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:ts_search_failed:max_steps)"
+        },
+        "t5.N14_outcome_reported": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:gate_failed:forming_overlap)"
+        },
+        "t5.wiring_tdi_is_enamine": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.wiring_tdts_is_O_Anti_10": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.wiring_tof_span_positive": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.wiring_tof_sos_positive": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.wiring_dG_rxn_finite": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.summary_written": {
+          "status": "pass",
+          "value": true
+        }
+      },
+      "changed_from_v090": {},
+      "walls": {
+        "commands": [
+          {
+            "label": "TS_proline_O",
+            "wall_time_s": 94.8
+          },
+          {
+            "label": "TS_proline_N",
+            "wall_time_s": 133.7
+          },
+          {
+            "label": "TS_dma_O",
+            "wall_time_s": 94.6
+          },
+          {
+            "label": "TS_dma_N",
+            "wall_time_s": 88.0
+          },
+          {
+            "label": "TS_dma_N14",
+            "wall_time_s": 44.9
+          }
+        ],
+        "total_wall_s": 456.1,
+        "source": "tests/candidate_outputs/v0.10.0/t5.gfn2/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 5
+      },
+      "units": {
+        "TS_dma_N": [
+          {
+            "node_id": "TS_dma_N",
+            "template_id": "N_14_prime",
+            "level_id": "gfn2",
+            "samples_by_origin": {
+              "seed": 1
+            },
+            "openconf_searched": 0,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                11
+              ],
+              "reasons": {
+                "0": [
+                  "active"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "11": [
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS_dma_N",
+              "attempts": [
+                {
+                  "template_id": "N_14_prime",
+                  "rank": 1,
+                  "outcome": "fell_through",
+                  "reason": "seed:ts_search_failed:max_steps",
+                  "wall_time_s": 0.0
+                }
+              ],
+              "chosen_template_id": null,
+              "stop_reason": "all_templates_failed"
+            },
+            "failed_reason": "seed:ts_search_failed:max_steps",
+            "sampler_used": null,
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": null,
+            "truncated_by_ff_energy": null,
+            "seed_identity_rule": "exact",
+            "members": [],
+            "merges": [],
+            "excluded": []
+          }
+        ],
+        "TS_dma_N14": [
+          {
+            "node_id": "TS_dma_N14",
+            "template_id": "N_14",
+            "level_id": "gfn2",
+            "samples_by_origin": {
+              "seed": 1
+            },
+            "openconf_searched": 0,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                11
+              ],
+              "reasons": {
+                "0": [
+                  "active"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "11": [
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS_dma_N14",
+              "attempts": [
+                {
+                  "template_id": "N_14",
+                  "rank": 1,
+                  "outcome": "fell_through",
+                  "reason": "seed:gate_failed:forming_overlap",
+                  "wall_time_s": 0.0
+                }
+              ],
+              "chosen_template_id": null,
+              "stop_reason": "all_templates_failed"
+            },
+            "failed_reason": "seed:gate_failed:forming_overlap",
+            "sampler_used": null,
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": null,
+            "truncated_by_ff_energy": null,
+            "seed_identity_rule": "exact",
+            "members": [],
+            "merges": [],
+            "excluded": []
+          }
+        ],
+        "TS_dma_O": [
+          {
+            "node_id": "TS_dma_O",
+            "template_id": "O_13",
+            "level_id": "gfn2",
+            "samples_by_origin": {
+              "seed": 1
+            },
+            "openconf_searched": 0,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                9,
+                11,
+                12,
+                13,
+                14
+              ],
+              "reasons": {
+                "0": [
+                  "active"
+                ],
+                "11": [
+                  "active",
+                  "face_closure"
+                ],
+                "12": [
+                  "face_closure"
+                ],
+                "13": [
+                  "active",
+                  "face_closure"
+                ],
+                "14": [
+                  "active"
+                ],
+                "9": [
+                  "active",
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS_dma_O",
+              "attempts": [
+                {
+                  "template_id": "O_13",
+                  "rank": 1,
+                  "outcome": "fell_through",
+                  "reason": "seed:ts_search_failed:max_steps",
+                  "wall_time_s": 0.0
+                }
+              ],
+              "chosen_template_id": null,
+              "stop_reason": "all_templates_failed"
+            },
+            "failed_reason": "seed:ts_search_failed:max_steps",
+            "sampler_used": null,
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": null,
+            "truncated_by_ff_energy": null,
+            "seed_identity_rule": "exact",
+            "members": [],
+            "merges": [],
+            "excluded": []
+          }
+        ],
+        "TS_proline_N": [
+          {
+            "node_id": "TS_proline_N",
+            "template_id": "N_Anti_12",
+            "level_id": "gfn2",
+            "samples_by_origin": {
+              "seed": 1
+            },
+            "openconf_searched": 0,
+            "frozen_atoms": {
+              "indices": [
+                3,
+                4,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ],
+              "reasons": {
+                "10": [
+                  "active",
+                  "face_closure"
+                ],
+                "11": [
+                  "active",
+                  "face_closure"
+                ],
+                "12": [
+                  "face_closure"
+                ],
+                "3": [
+                  "active"
+                ],
+                "4": [
+                  "active"
+                ],
+                "6": [
+                  "active"
+                ],
+                "7": [
+                  "active",
+                  "face_closure"
+                ],
+                "8": [
+                  "active",
+                  "face_closure"
+                ],
+                "9": [
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS_proline_N",
+              "attempts": [
+                {
+                  "template_id": "N_Anti_12",
+                  "rank": 1,
+                  "outcome": "fell_through",
+                  "reason": "seed:ts_search_failed:max_steps",
+                  "wall_time_s": 0.0
+                }
+              ],
+              "chosen_template_id": null,
+              "stop_reason": "all_templates_failed"
+            },
+            "failed_reason": "seed:ts_search_failed:max_steps",
+            "sampler_used": null,
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": null,
+            "truncated_by_ff_energy": null,
+            "seed_identity_rule": "exact",
+            "members": [],
+            "merges": [],
+            "excluded": []
+          }
+        ],
+        "TS_proline_O": [
+          {
+            "node_id": "TS_proline_O",
+            "template_id": "O_Anti_10",
+            "level_id": "gfn2",
+            "samples_by_origin": {
+              "seed": 1
+            },
+            "openconf_searched": 0,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                17,
+                18,
+                19,
+                20
+              ],
+              "reasons": {
+                "0": [
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "17": [
+                  "active"
+                ],
+                "18": [
+                  "active"
+                ],
+                "19": [
+                  "active",
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "20": [
+                  "active"
+                ],
+                "3": [
+                  "active"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS_proline_O",
+              "attempts": [
+                {
+                  "template_id": "O_Anti_10",
+                  "rank": 1,
+                  "outcome": "fell_through",
+                  "reason": "seed:ts_search_failed:no_reaction_mode",
+                  "wall_time_s": 0.0
+                },
+                {
+                  "template_id": "O_Syn_11",
+                  "rank": 2,
+                  "outcome": "fell_through",
+                  "reason": "seed:ts_search_failed:no_reaction_mode",
+                  "wall_time_s": 0.0
+                }
+              ],
+              "chosen_template_id": null,
+              "stop_reason": "all_templates_failed"
+            },
+            "failed_reason": "seed:ts_search_failed:no_reaction_mode",
+            "sampler_used": null,
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": null,
+            "truncated_by_ff_energy": null,
+            "seed_identity_rule": "exact",
+            "members": [],
+            "merges": [],
+            "excluded": []
+          },
+          {
+            "node_id": "TS_proline_O",
+            "template_id": "O_Syn_11",
+            "level_id": "gfn2",
+            "samples_by_origin": {
+              "seed": 1
+            },
+            "openconf_searched": 0,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                17,
+                18,
+                19,
+                20
+              ],
+              "reasons": {
+                "0": [
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "17": [
+                  "active"
+                ],
+                "18": [
+                  "active",
+                  "face_closure"
+                ],
+                "19": [
+                  "active"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "20": [
+                  "active"
+                ],
+                "3": [
+                  "active"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS_proline_O",
+              "attempts": [
+                {
+                  "template_id": "O_Anti_10",
+                  "rank": 1,
+                  "outcome": "fell_through",
+                  "reason": "seed:ts_search_failed:no_reaction_mode",
+                  "wall_time_s": 0.0
+                },
+                {
+                  "template_id": "O_Syn_11",
+                  "rank": 2,
+                  "outcome": "fell_through",
+                  "reason": "seed:ts_search_failed:no_reaction_mode",
+                  "wall_time_s": 0.0
+                }
+              ],
+              "chosen_template_id": null,
+              "stop_reason": "all_templates_failed"
+            },
+            "failed_reason": "seed:ts_search_failed:no_reaction_mode",
+            "sampler_used": null,
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": null,
+            "truncated_by_ff_energy": null,
+            "seed_identity_rule": "exact",
+            "members": [],
+            "merges": [],
+            "excluded": []
+          }
+        ]
+      },
+      "ts_review": [],
+      "source": "tests/candidate_outputs/v0.10.0/t5.gfn2/assertions.json"
+    },
+    "t5.uma": {
+      "status": "pass",
+      "failed_rows": [],
+      "rows_by_status": {
+        "pass": 5,
+        "fail": 0,
+        "reported": 4,
+        "not_computable": 7
+      },
+      "rows": {
+        "t5.dma_O13_ts_gate": {
+          "status": "pass",
+          "value": "computed"
+        },
+        "t5.dma_N14p_ts_gate": {
+          "status": "pass",
+          "value": "computed"
+        },
+        "t5.dma_gap_negative": {
+          "status": "pass",
+          "value": -6.852792633122294
+        },
+        "t5.spectator_rings_intact": {
+          "status": "pass",
+          "value": true
+        },
+        "t5.dma_gap_literature": {
+          "status": "reported",
+          "value": -6.852792633122294
+        },
+        "t5.proline_gap_reported": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.proline_span_reported": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.proline_O_outcome_reported": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)"
+        },
+        "t5.proline_N_outcome_reported": {
+          "status": "reported",
+          "value": "computed@N_Anti_12"
+        },
+        "t5.N14_outcome_reported": {
+          "status": "reported",
+          "value": "computed@N_14"
+        },
+        "t5.wiring_tdi_is_enamine": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.wiring_tdts_is_O_Anti_10": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.wiring_tof_span_positive": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.wiring_tof_sos_positive": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.wiring_dG_rxn_finite": {
+          "status": "not_computable",
+          "value": null
+        },
+        "t5.summary_written": {
+          "status": "pass",
+          "value": true
+        }
+      },
+      "changed_from_v090": {
+        "t5.dma_gap_negative": {
+          "v0.9.0": {
+            "status": "pass",
+            "value": -6.852703508742987
+          },
+          "v0.10.0": {
+            "status": "pass",
+            "value": -6.852792633122294
+          }
+        },
+        "t5.dma_gap_literature": {
+          "v0.9.0": {
+            "status": "reported",
+            "value": -6.852703508742987
+          },
+          "v0.10.0": {
+            "status": "reported",
+            "value": -6.852792633122294
+          }
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "TS_proline_O",
+            "wall_time_s": 125.3
+          },
+          {
+            "label": "TS_proline_N",
+            "wall_time_s": 33.6
+          },
+          {
+            "label": "TS_dma_O",
+            "wall_time_s": 42.7
+          },
+          {
+            "label": "TS_dma_N",
+            "wall_time_s": 30.3
+          },
+          {
+            "label": "TS_dma_N14",
+            "wall_time_s": 33.3
+          }
+        ],
+        "total_wall_s": 265.3,
+        "source": "tests/candidate_outputs/v0.10.0/t5.uma/walls.json"
+      },
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 5
+      },
+      "units": {
+        "TS_dma_N": [
+          {
+            "node_id": "TS_dma_N",
+            "template_id": "N_14_prime",
+            "level_id": "uma",
+            "samples_by_origin": {
+              "openconf": 1,
+              "seed": 1
+            },
+            "openconf_searched": 1,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                11
+              ],
+              "reasons": {
+                "0": [
+                  "active"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "11": [
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS_dma_N",
+              "attempts": [
+                {
+                  "template_id": "N_14_prime",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 1.8790674859192222
+                }
+              ],
+              "chosen_template_id": "N_14_prime",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 2,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 1,
+                "source": "openconf:1",
+                "identity_rule": "exact",
+                "G_hartree": -613.1485278011256,
+                "weight": 1.0
+              }
+            ],
+            "merges": [
+              {
+                "kept_index": 1,
+                "merged_index": 0,
+                "dG_kcal_mol": 0.00034254784948910884,
+                "rmsd_angstrom": 3.770231329303202e-06
+              }
+            ],
+            "excluded": []
+          }
+        ],
+        "TS_dma_N14": [
+          {
+            "node_id": "TS_dma_N14",
+            "template_id": "N_14",
+            "level_id": "uma",
+            "samples_by_origin": {
+              "openconf": 1,
+              "seed": 1
+            },
+            "openconf_searched": 1,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                11
+              ],
+              "reasons": {
+                "0": [
+                  "active"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "11": [
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "3": [
+                  "face_closure"
+                ],
+                "4": [
+                  "active",
+                  "face_closure"
+                ],
+                "5": [
+                  "active",
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS_dma_N14",
+              "attempts": [
+                {
+                  "template_id": "N_14",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 2.058477213839069
+                }
+              ],
+              "chosen_template_id": "N_14",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 2,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 0,
+                "source": "seed",
+                "identity_rule": "exact",
+                "G_hartree": -613.1281280273812,
+                "weight": 1.0
+              }
+            ],
+            "merges": [
+              {
+                "kept_index": 0,
+                "merged_index": 1,
+                "dG_kcal_mol": 0.0010007242759738288,
+                "rmsd_angstrom": 6.30774940958127e-05
+              }
+            ],
+            "excluded": []
+          }
+        ],
+        "TS_dma_O": [
+          {
+            "node_id": "TS_dma_O",
+            "template_id": "O_13",
+            "level_id": "uma",
+            "samples_by_origin": {
+              "openconf": 1,
+              "seed": 1
+            },
+            "openconf_searched": 1,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                9,
+                11,
+                12,
+                13,
+                14
+              ],
+              "reasons": {
+                "0": [
+                  "active"
+                ],
+                "11": [
+                  "active",
+                  "face_closure"
+                ],
+                "12": [
+                  "face_closure"
+                ],
+                "13": [
+                  "active",
+                  "face_closure"
+                ],
+                "14": [
+                  "active"
+                ],
+                "9": [
+                  "active",
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS_dma_O",
+              "attempts": [
+                {
+                  "template_id": "O_13",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 2.072667425032705
+                }
+              ],
+              "chosen_template_id": "O_13",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 2,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 1,
+                "source": "openconf:1",
+                "identity_rule": "exact",
+                "G_hartree": -613.1376071809336,
+                "weight": 1.0
+              }
+            ],
+            "merges": [
+              {
+                "kept_index": 1,
+                "merged_index": 0,
+                "dG_kcal_mol": 0.0003509981639678277,
+                "rmsd_angstrom": 6.062898992780257e-07
+              }
+            ],
+            "excluded": []
+          }
+        ],
+        "TS_proline_N": [
+          {
+            "node_id": "TS_proline_N",
+            "template_id": "N_Anti_12",
+            "level_id": "uma",
+            "samples_by_origin": {
+              "openconf": 1,
+              "seed": 1
+            },
+            "openconf_searched": 1,
+            "frozen_atoms": {
+              "indices": [
+                3,
+                4,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ],
+              "reasons": {
+                "10": [
+                  "active",
+                  "face_closure"
+                ],
+                "11": [
+                  "active",
+                  "face_closure"
+                ],
+                "12": [
+                  "face_closure"
+                ],
+                "3": [
+                  "active"
+                ],
+                "4": [
+                  "active"
+                ],
+                "6": [
+                  "active"
+                ],
+                "7": [
+                  "active",
+                  "face_closure"
+                ],
+                "8": [
+                  "active",
+                  "face_closure"
+                ],
+                "9": [
+                  "face_closure"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS_proline_N",
+              "attempts": [
+                {
+                  "template_id": "N_Anti_12",
+                  "rank": 1,
+                  "outcome": "chosen",
+                  "reason": null,
+                  "wall_time_s": 2.4751846690196544
+                }
+              ],
+              "chosen_template_id": "N_Anti_12",
+              "stop_reason": null
+            },
+            "failed_reason": null,
+            "sampler_used": "openconf",
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": 2,
+            "truncated_by_ff_energy": false,
+            "seed_identity_rule": "exact",
+            "members": [
+              {
+                "index": 1,
+                "source": "openconf:1",
+                "identity_rule": "exact",
+                "G_hartree": -879.1484362488866,
+                "weight": 1.0
+              }
+            ],
+            "merges": [
+              {
+                "kept_index": 1,
+                "merged_index": 0,
+                "dG_kcal_mol": 0.00020381771576854469,
+                "rmsd_angstrom": 1.1195180080954142e-05
+              }
+            ],
+            "excluded": []
+          }
+        ],
+        "TS_proline_O": [
+          {
+            "node_id": "TS_proline_O",
+            "template_id": "O_Anti_10",
+            "level_id": "uma",
+            "samples_by_origin": {
+              "seed": 1
+            },
+            "openconf_searched": 0,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                17,
+                18,
+                19,
+                20
+              ],
+              "reasons": {
+                "0": [
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "17": [
+                  "active"
+                ],
+                "18": [
+                  "active"
+                ],
+                "19": [
+                  "active",
+                  "face_closure"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "20": [
+                  "active"
+                ],
+                "3": [
+                  "active"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS_proline_O",
+              "attempts": [
+                {
+                  "template_id": "O_Anti_10",
+                  "rank": 1,
+                  "outcome": "fell_through",
+                  "reason": "seed:ts_search_failed:no_reaction_mode",
+                  "wall_time_s": 0.0
+                },
+                {
+                  "template_id": "O_Syn_11",
+                  "rank": 2,
+                  "outcome": "fell_through",
+                  "reason": "seed:ts_search_failed:no_reaction_mode",
+                  "wall_time_s": 0.0
+                }
+              ],
+              "chosen_template_id": null,
+              "stop_reason": "all_templates_failed"
+            },
+            "failed_reason": "seed:ts_search_failed:no_reaction_mode",
+            "sampler_used": null,
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": null,
+            "truncated_by_ff_energy": null,
+            "seed_identity_rule": "exact",
+            "members": [],
+            "merges": [],
+            "excluded": []
+          },
+          {
+            "node_id": "TS_proline_O",
+            "template_id": "O_Syn_11",
+            "level_id": "uma",
+            "samples_by_origin": {
+              "seed": 1
+            },
+            "openconf_searched": 0,
+            "frozen_atoms": {
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                17,
+                18,
+                19,
+                20
+              ],
+              "reasons": {
+                "0": [
+                  "face_closure"
+                ],
+                "1": [
+                  "active",
+                  "face_closure"
+                ],
+                "17": [
+                  "active"
+                ],
+                "18": [
+                  "active",
+                  "face_closure"
+                ],
+                "19": [
+                  "active"
+                ],
+                "2": [
+                  "active",
+                  "face_closure"
+                ],
+                "20": [
+                  "active"
+                ],
+                "3": [
+                  "active"
+                ]
+              }
+            },
+            "fallback": {
+              "node_id": "TS_proline_O",
+              "attempts": [
+                {
+                  "template_id": "O_Anti_10",
+                  "rank": 1,
+                  "outcome": "fell_through",
+                  "reason": "seed:ts_search_failed:no_reaction_mode",
+                  "wall_time_s": 0.0
+                },
+                {
+                  "template_id": "O_Syn_11",
+                  "rank": 2,
+                  "outcome": "fell_through",
+                  "reason": "seed:ts_search_failed:no_reaction_mode",
+                  "wall_time_s": 0.0
+                }
+              ],
+              "chosen_template_id": null,
+              "stop_reason": "all_templates_failed"
+            },
+            "failed_reason": "seed:ts_search_failed:no_reaction_mode",
+            "sampler_used": null,
+            "sampler_fallback_reason": null,
+            "openconf_generated_before_truncation": null,
+            "truncated_by_ff_energy": null,
+            "seed_identity_rule": "exact",
+            "members": [],
+            "merges": [],
+            "excluded": []
+          }
+        ]
+      },
+      "ts_review": [
+        {
+          "bundle_id": "plan|TS_dma_N|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -431.60009560200285,
+          "level_id": "uma",
+          "member_index": 1,
+          "mode_file": "TS_dma_N.N_14_prime.uma.m1.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS_dma_N",
+          "pairs": [
+            {
+              "d_minus_angstrom": 1.8755777051102032,
+              "d_plus_angstrom": 1.7094187609370168,
+              "d_ts_angstrom": 1.7923778787688716,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 2,
+              "j": 4,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.7374853481895545,
+              "d_plus_angstrom": 2.6409206310154683,
+              "d_ts_angstrom": 2.6890073495250992,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 11,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.544168862413146,
+              "d_plus_angstrom": 2.447759249143602,
+              "d_ts_angstrom": 2.4957474208140535,
+              "elements": [
+                "C",
+                "O"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.7703612028675457,
+              "d_plus_angstrom": 2.6883633763956336,
+              "d_ts_angstrom": 2.7292524191067415,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 3,
+              "j": 4,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "N_14_prime",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS_dma_N.N_14_prime.uma.m1",
+          "xyz": "TS_dma_N.N_14_prime.uma.m1.xyz"
+        },
+        {
+          "bundle_id": "plan|TS_dma_N14|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -523.4391146884661,
+          "level_id": "uma",
+          "member_index": 0,
+          "mode_file": "TS_dma_N14.N_14.uma.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS_dma_N14",
+          "pairs": [
+            {
+              "d_minus_angstrom": 1.8202530968410218,
+              "d_plus_angstrom": 1.6306141067537918,
+              "d_ts_angstrom": 1.7254087805792575,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 2,
+              "j": 4,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.7833752978752564,
+              "d_plus_angstrom": 2.666033089178969,
+              "d_ts_angstrom": 2.724655964521026,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 3,
+              "j": 4,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.4941263198525614,
+              "d_plus_angstrom": 2.4038923783667183,
+              "d_ts_angstrom": 2.448913159138151,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 11,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.485000136987025,
+              "d_plus_angstrom": 2.3989400884241268,
+              "d_ts_angstrom": 2.441666715585893,
+              "elements": [
+                "C",
+                "O"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "N_14",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS_dma_N14.N_14.uma.m0",
+          "xyz": "TS_dma_N14.N_14.uma.m0.xyz"
+        },
+        {
+          "bundle_id": "plan|TS_dma_O|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -504.8330488262083,
+          "level_id": "uma",
+          "member_index": 1,
+          "mode_file": "TS_dma_O.O_13.uma.m1.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS_dma_O",
+          "pairs": [
+            {
+              "d_minus_angstrom": 1.7737714014969972,
+              "d_plus_angstrom": 1.6142410485933505,
+              "d_ts_angstrom": 1.6938886824404962,
+              "elements": [
+                "C",
+                "O"
+              ],
+              "i": 11,
+              "j": 13,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.56957856090305,
+              "d_plus_angstrom": 2.480069933457335,
+              "d_ts_angstrom": 2.524586266420698,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 11,
+              "j": 14,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.5329437702051276,
+              "d_plus_angstrom": 2.458789763117912,
+              "d_ts_angstrom": 2.495818817222116,
+              "elements": [
+                "O",
+                "C"
+              ],
+              "i": 13,
+              "j": 26,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.8459737427769496,
+              "d_plus_angstrom": 2.777891762000527,
+              "d_ts_angstrom": 2.8118752008757433,
+              "elements": [
+                "O",
+                "H"
+              ],
+              "i": 13,
+              "j": 29,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "O_13",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS_dma_O.O_13.uma.m1",
+          "xyz": "TS_dma_O.O_13.uma.m1.xyz"
+        },
+        {
+          "bundle_id": "plan|N|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -422.8260998322214,
+          "level_id": "uma",
+          "member_index": 1,
+          "mode_file": "TS_proline_N.N_Anti_12.uma.m1.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS_proline_N",
+          "pairs": [
+            {
+              "d_minus_angstrom": 1.9056735838618726,
+              "d_plus_angstrom": 1.733374236920694,
+              "d_ts_angstrom": 1.8194074959172835,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 8,
+              "j": 10,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.7271256674862436,
+              "d_plus_angstrom": 2.6301810717199823,
+              "d_ts_angstrom": 2.6784368531664136,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 8,
+              "j": 12,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.598157654351604,
+              "d_plus_angstrom": 2.5054961710278127,
+              "d_ts_angstrom": 2.55158114325216,
+              "elements": [
+                "C",
+                "O"
+              ],
+              "i": 8,
+              "j": 11,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.774294008248163,
+              "d_plus_angstrom": 2.6866700730918063,
+              "d_ts_angstrom": 2.730375245382949,
+              "elements": [
+                "N",
+                "C"
+              ],
+              "i": 10,
+              "j": 32,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "N_Anti_12",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS_proline_N.N_Anti_12.uma.m1",
+          "xyz": "TS_proline_N.N_Anti_12.uma.m1.xyz"
+        }
+      ],
+      "source": "tests/candidate_outputs/v0.10.0/t5.uma/assertions.json"
+    }
+  },
+  "proline_n_openconf": {
+    "status": "not_handled",
+    "criterion": "(b) >= 1 on UMA",
+    "engines": {
+      "gfn2": {
+        "a_openconf_samples": 0,
+        "b_distinct_members": 0,
+        "b_merged": 0,
+        "openconf_sourced_members": 0,
+        "c_gap_row": {
+          "status": "not_computable",
+          "value": null
+        },
+        "e_distinct_by_identity_rule": {
+          "exact": 0,
+          "h_relabel": 0
+        },
+        "e_merged_by_identity_rule": {
+          "exact": 0,
+          "h_relabel": 0
+        },
+        "e_exclusions": []
+      },
+      "uma": {
+        "a_openconf_samples": 1,
+        "b_distinct_members": 0,
+        "b_merged": 1,
+        "openconf_sourced_members": 1,
+        "c_gap_row": {
+          "status": "not_computable",
+          "value": null
+        },
+        "e_distinct_by_identity_rule": {
+          "exact": 0,
+          "h_relabel": 0
+        },
+        "e_merged_by_identity_rule": {
+          "exact": 1,
+          "h_relabel": 0
+        },
+        "e_exclusions": []
+      }
+    }
+  },
+  "cu_ts": {
+    "gfn2": {
+      "node_status": "computed",
+      "located_bool": true,
+      "wall_time_s": 358,
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 1
+      },
+      "units": [
+        {
+          "node_id": "cu_ts",
+          "template_id": "cu_ts",
+          "level_id": "gfn2",
+          "samples_by_origin": {
+            "seed": 1
+          },
+          "openconf_searched": 0,
+          "frozen_atoms": {
+            "indices": [
+              0,
+              1,
+              78,
+              79,
+              80,
+              81,
+              85
+            ],
+            "reasons": {
+              "0": [
+                "face_closure"
+              ],
+              "1": [
+                "face_closure"
+              ],
+              "78": [
+                "active",
+                "face_closure"
+              ],
+              "79": [
+                "active",
+                "face_closure"
+              ],
+              "80": [
+                "active",
+                "face_closure"
+              ],
+              "81": [
+                "active",
+                "face_closure"
+              ],
+              "85": [
+                "face_closure"
+              ]
+            }
+          },
+          "fallback": {
+            "node_id": "cu_ts",
+            "attempts": [
+              {
+                "template_id": "cu_ts",
+                "rank": 1,
+                "outcome": "chosen",
+                "reason": null,
+                "wall_time_s": 0.0
+              }
+            ],
+            "chosen_template_id": "cu_ts",
+            "stop_reason": null
+          },
+          "failed_reason": null,
+          "sampler_used": "openconf",
+          "sampler_fallback_reason": null,
+          "openconf_generated_before_truncation": 11,
+          "truncated_by_ff_energy": true,
+          "seed_identity_rule": "exact",
+          "members": [
+            {
+              "index": 0,
+              "source": "seed",
+              "identity_rule": "exact",
+              "G_hartree": -135.02673627565625,
+              "weight": 1.0
+            }
+          ],
+          "merges": [],
+          "excluded": []
+        }
+      ],
+      "ts_review": [
+        {
+          "bundle_id": "plan|cu_ts|xtb_subprocess|xtb 6.8.0|none",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -1315.9519654451042,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "mode_file": "cu_ts.cu_ts.gfn2.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "cu_ts",
+          "pairs": [
+            {
+              "d_minus_angstrom": 1.9020453265973658,
+              "d_plus_angstrom": 1.9009577070295496,
+              "d_ts_angstrom": 1.9015013453058611,
+              "elements": [
+                "Cu",
+                "C"
+              ],
+              "i": 78,
+              "j": 80,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 1.5741780127027023,
+              "d_plus_angstrom": 1.4651110053837646,
+              "d_ts_angstrom": 1.5196431987476533,
+              "elements": [
+                "H",
+                "C"
+              ],
+              "i": 79,
+              "j": 81,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.5035675232649157,
+              "d_plus_angstrom": 2.6012063208636347,
+              "d_ts_angstrom": 2.552361731201124,
+              "elements": [
+                "H",
+                "H"
+              ],
+              "i": 59,
+              "j": 79,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.5591962620529487,
+              "d_plus_angstrom": 2.4804182213854142,
+              "d_ts_angstrom": 2.519603751564916,
+              "elements": [
+                "H",
+                "C"
+              ],
+              "i": 79,
+              "j": 80,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.3357828048488405,
+              "d_plus_angstrom": 2.25850015627844,
+              "d_ts_angstrom": 2.296939049387249,
+              "elements": [
+                "H",
+                "C"
+              ],
+              "i": 79,
+              "j": 82,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "cu_ts",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "cu_ts.cu_ts.gfn2.m0",
+          "xyz": "cu_ts.cu_ts.gfn2.m0.xyz"
+        }
+      ],
+      "source": "tests/candidate_outputs/v0.10.0/cu_ts.gfn2/scheduler_run.json"
+    },
+    "uma": {
+      "node_status": "failed",
+      "located_bool": false,
+      "failed_gate": {
+        "reasons": [
+          "forming_distance_out_of_window"
+        ],
+        "n_imaginary": 1,
+        "imaginary_frequency_cm1": -943.6579294642266,
+        "active_core_ke_fraction": 0.9262315256905742,
+        "forming_stretch_overlap": 0.5440141064791643,
+        "forming_distances_angstrom": {
+          "78-80": 2.0695677226899343,
+          "79-81": 1.5777818011372804
+        }
+      },
+      "wall_time_s": 84,
+      "stalls": {
+        "stall_count": 0,
+        "by_code": {
+          "pre_relax_failed:PreRelaxTimeout": 0,
+          "graft_pre_relax_timeout": 0,
+          "pre_relax_failed:OptimizerStallError": 0,
+          "graft_pre_relax_stall": 0,
+          "optimizer_worker_died": 0,
+          "optimizer_stall": 0
+        },
+        "by_run": {},
+        "n_runs_counted": 1
+      },
+      "units": [
+        {
+          "node_id": "cu_ts",
+          "template_id": "cu_ts",
+          "level_id": "uma",
+          "samples_by_origin": {
+            "seed": 1
+          },
+          "openconf_searched": 0,
+          "frozen_atoms": {
+            "indices": [
+              0,
+              1,
+              78,
+              79,
+              80,
+              81,
+              85
+            ],
+            "reasons": {
+              "0": [
+                "face_closure"
+              ],
+              "1": [
+                "face_closure"
+              ],
+              "78": [
+                "active",
+                "face_closure"
+              ],
+              "79": [
+                "active",
+                "face_closure"
+              ],
+              "80": [
+                "active",
+                "face_closure"
+              ],
+              "81": [
+                "active",
+                "face_closure"
+              ],
+              "85": [
+                "face_closure"
+              ]
+            }
+          },
+          "fallback": {
+            "node_id": "cu_ts",
+            "attempts": [
+              {
+                "template_id": "cu_ts",
+                "rank": 1,
+                "outcome": "fell_through",
+                "reason": "seed:gate_failed:identity",
+                "wall_time_s": 0.0
+              }
+            ],
+            "chosen_template_id": null,
+            "stop_reason": "all_templates_failed"
+          },
+          "failed_reason": "seed:gate_failed:identity",
+          "sampler_used": null,
+          "sampler_fallback_reason": null,
+          "openconf_generated_before_truncation": null,
+          "truncated_by_ff_energy": null,
+          "seed_identity_rule": "exact",
+          "members": [],
+          "merges": [],
+          "excluded": []
+        }
+      ],
+      "ts_review": [],
+      "source": "tests/candidate_outputs/v0.10.0/cu_ts.uma/scheduler_run.json"
+    }
+  },
+  "cu_min": {
+    "status": "not_run",
+    "reason": "cu_ts.uma was not located (PM4b)"
+  },
+  "inputs": {
+    "docs/prd/v0.9.0/ACCEPTANCE_RESULT.json": "f41577d3bb1a6b4be5c07c0be74f2ca3e31f9f9b40cca0cc0abf51cfe0003672",
+    "tests/candidate_outputs/v0.10.0/cu_ts.gfn2/command.json": "ec81be152b16e8da80f00b658a2b66ee3655c74e7b12333212c0cbd20c18a997",
+    "tests/candidate_outputs/v0.10.0/cu_ts.gfn2/scheduler_run.json": "b239d5dab5259de8fc83451f386fe361c32302020c93a4643bfd8cbc40878861",
+    "tests/candidate_outputs/v0.10.0/cu_ts.gfn2/ts_review.json": "6af910ea0d8dc4bbc12759acc0d43cf18540e35e2a4c03428bde0c339981a16d",
+    "tests/candidate_outputs/v0.10.0/cu_ts.uma/command.json": "c5518168c3991093e26288c6946bb37b5393b7bb07410543062bcec74070ef89",
+    "tests/candidate_outputs/v0.10.0/cu_ts.uma/gate_diagnosis.json": "4ef8d05513184bdd9a8c4417e245030e535b3eae7603618d0e3aabb56ebd4b20",
+    "tests/candidate_outputs/v0.10.0/cu_ts.uma/scheduler_run.json": "9e44c4588e78936ac37f9b0e307bc3a0d5e939d85e987ebad8af303189a65847",
+    "tests/candidate_outputs/v0.10.0/cu_ts.uma/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/candidate_outputs/v0.10.0/t5.gfn2/assertions.json": "f490ab3da9874d292e5baf20782806d69e0b51897a1539e9bd5c55e8a88437bf",
+    "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_dma_N/scheduler_run.json": "6b1e3d68ba41819506d813167d8284135965b0a27e21ed0d24c06d7356ce0a52",
+    "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_dma_N/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_dma_N14/scheduler_run.json": "fb6f99c00ec717393185a9960af9424523b6946dba8d7e40004d40f64a0ee331",
+    "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_dma_N14/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_dma_O/scheduler_run.json": "561b4b73f55a018f73b9967073829736dbff952c87f3a4c827323658905d1e35",
+    "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_dma_O/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_proline_N/scheduler_run.json": "31ba3dd3e73b9b67653d1618756ec9270e3798f8aecd91dc1cca0d9d2619562e",
+    "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_proline_N/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_proline_O/scheduler_run.json": "6a1526ecb54cc95d1a2f30047bcd94db7bb01d85bf345adbb1692f4a604e2f55",
+    "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_proline_O/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/candidate_outputs/v0.10.0/t5.gfn2/walls.json": "eb9b7f6b34553201f03136848f65d950d17e271342a7ab05a20a1594439a2521",
+    "tests/candidate_outputs/v0.10.0/t5.uma/assertions.json": "7f65325db9e2153b286399cecd036793faae5e1a1cf1503939cd8ae782208b66",
+    "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_dma_N/scheduler_run.json": "8312a5dcd47dd864859aef393972327e0544b827ee5c11e4e30b6eafd7bc5919",
+    "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_dma_N/ts_review.json": "40d45f86fd2d06d74333ca04994d7f1f56404f99aded3669bd97036c73da168e",
+    "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_dma_N14/scheduler_run.json": "d8c7e82dbd0ed7b2c63615df0ae4474c2d1270f77b68412d06a717f771eb2812",
+    "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_dma_N14/ts_review.json": "4ab3dd7d8334dc7a6e9c349b4d8e1d6b7883d5a0b9a573164bff5acb94bcee3b",
+    "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_dma_O/scheduler_run.json": "a9a68dc28e0bb4ebb4c5d93ced4b6dcefb6f1281c15147871c1f6b193097f133",
+    "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_dma_O/ts_review.json": "23f337e026d800f088eeed513e873b8b43553095ad09c43406585ee87582b956",
+    "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_proline_N/scheduler_run.json": "48ac3d308cce2557bbb87e44db8a91aa055c86b2d27154d84ad15e1c3cba20e4",
+    "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_proline_N/ts_review.json": "90372b7d89e545c38b7f87df64e09230deef42ba1128f9d96dc0a935cf4c1447",
+    "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_proline_O/scheduler_run.json": "5ab0ea84828b4f296632e3eac53ee8fddb3b3185036145655dcb8277ef1801c1",
+    "tests/candidate_outputs/v0.10.0/t5.uma/runs/TS_proline_O/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/candidate_outputs/v0.10.0/t5.uma/walls.json": "1859378a302daca332e1e3c471ee96960af94e3d7b2638f5cd0817edee6f3f57"
+  }
+}
