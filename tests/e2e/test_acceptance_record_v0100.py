@@ -92,6 +92,12 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
             write_json(run_dir / "command.json", {"wall_time_s": 42.0})
             reviews(run_dir)
     write_json(root / "cu_min.uma" / "cu_min.json", {"stopped": "not run here"})
+    for run_dir in module.CREST_RUNS.values():
+        source = root / "cu_ts.uma"
+        for name in ("scheduler_run.json", "command.json", "ts_review.json"):
+            write_json(root / run_dir / name, json.loads((source / name).read_text("utf-8")))
+        write_json(root / run_dir / "crest_vs_openconf.json", {"templates": [], "selectivity": {}})
+    write_json(root / module.CREST_LOOSE / "loose_pucker.json", {"outcome": "not_reproduced"})
     return root
 
 
@@ -138,6 +144,9 @@ def test_the_record_is_byte_stable_and_holds_five_tiers_on_two_engines(
         "t5.uma/tier_delta.json",
         "cu_ts.gfn2/command.json",
         "cu_min.uma/cu_min.json",
+        "crest_t5.uma/crest_vs_openconf.json",
+        "crest_cu_ts.uma/ts_review.json",
+        "crest_loose_pucker.uma/loose_pucker.json",
     ],
 )
 def test_a_missing_input_is_refused_and_nothing_is_written(

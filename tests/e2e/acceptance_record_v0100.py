@@ -10,6 +10,8 @@ plan with its ``command.json`` and ``ts_review`` files) and ``cu_min.uma/`` (``c
 when the recipe passed, ``species/``). The builder runs it on its own scratch outputs, before the
 candidates commit. Slice 05 wrote the Tier 5, proline_N and Cu rows; slice 06 adds the Tiers 1-4
 rows, ``tier_delta`` for all five tiers and ``t1_scis_supplement`` (reported, never gated).
+Slice 12 adds the three CREST rows from ``crest_t5.uma/``, ``crest_cu_ts.uma/`` and
+``crest_loose_pucker.uma/`` (reported, never gated).
 
 Every value is read from a file below ``<root>`` or from the v0.9.0 acceptance record, and
 ``inputs`` holds their sha256. It fails closed (``RecordError``): a missing file, a row that is
@@ -59,6 +61,30 @@ CITATIONS = {
     "uma": v080.CITATIONS["uma"],
 }
 """The papers behind the numbers the record shows."""
+
+
+CREST_RUNS = {"crest_t5_uma": "crest_t5.uma", "crest_cu_ts_uma": "crest_cu_ts.uma"}
+"""Record row -> run directory of slice 12's CREST reruns (mission R30)."""
+CREST_LOOSE = "crest_loose_pucker.uma"
+CREST_CITATIONS = {
+    "crest_binary": "Pracht et al., J. Chem. Phys. 2024, 160, 114110, DOI 10.1063/5.0197592",
+    "crest_method": "Pracht, Bohle, Grimme, Phys. Chem. Chem. Phys. 2020, 22, 7169, "
+    "DOI 10.1039/C9CP06869D",
+    "free_energies_quasi_rrho": v080.CITATIONS["free_energies_quasi_rrho"],
+}
+"""Inside each CREST row, so the record's top-level ``citations`` stays as it was."""
+CREST_FIELDS = (
+    "n_crest_conformers",
+    "crest_excluded_bond_changed",
+    "crest_excluded_clash",
+    "crest_cache_hit",
+    "crest_wall_s",
+    "crest_runtime",
+    "crest_frozen_drift_max_angstrom",
+    "crest_method",
+    "crest_version",
+    "crest_binary_sha256",
+)
 
 
 class Candidates(v080.Candidates):
@@ -385,6 +411,65 @@ def cu_min_block(files: Candidates, located_bool: bool) -> dict[str, Any]:
     return block
 
 
+def crest_run_block(files: Candidates, run_dir: str) -> dict[str, Any]:
+    """One CREST rerun: units, CREST counts, TS review and the openconf comparison. Reported.
+
+    Raises:
+        RecordError: A missing file, a command with no wall, or review rows that disagree.
+    """
+    record = files.run(run_dir)
+    wall = files.json(f"{run_dir}/command.json").get("wall_time_s")
+    if not isinstance(wall, (int, float)) or wall <= 0:
+        raise RecordError(f"{run_dir}: no wall")
+    compared = files.json(f"{run_dir}/crest_vs_openconf.json")
+    crest = []
+    for unit in record.ts_units:
+        if unit.ensemble is None:
+            continue
+        dumped = unit.ensemble.model_dump(mode="json")
+        crest.append(
+            {
+                "node_id": unit.node_id,
+                "template_id": unit.template_id,
+                "samples_searched": sum(s.source != "seed" for s in unit.samples),
+                **{name: dumped.get(name) for name in CREST_FIELDS},
+            }
+        )
+    return {
+        "status": "reported",
+        "citations": CREST_CITATIONS,
+        "node_statuses": {k: v.status for k, v in sorted(record.nodes.items())},
+        "wall_time_s": round(wall, 1),
+        "stalls": stall_block({run_dir: record}),
+        "units": unit_blocks(record),
+        "crest": crest,
+        "ts_review": review_rows(files, run_dir, record),
+        "compared_with_openconf": {
+            "templates": compared["templates"],
+            "selectivity": compared["selectivity"],
+        },
+        "source": files.name(f"{run_dir}/scheduler_run.json"),
+    }
+
+
+def crest_loose_block(files: Candidates) -> dict[str, Any]:
+    """R31's loose-pucker diagnostic: reported only, never in an ensemble or a gate.
+
+    Raises:
+        RecordError: No report, no outcome, or a located TS without its review row.
+    """
+    report = files.json(f"{CREST_LOOSE}/loose_pucker.json")
+    block: dict[str, Any] = {
+        "status": "reported",
+        "citations": CREST_CITATIONS,
+        "report": report,
+        "source": files.name(f"{CREST_LOOSE}/loose_pucker.json"),
+    }
+    if report["outcome"] == "located":
+        block["ts_review"] = files.json(f"{CREST_LOOSE}/ts_review.json")
+    return block
+
+
 def build_record(root: Path) -> dict[str, Any]:
     """The record of the v0.10.0 runs from the output root.
 
@@ -419,6 +504,8 @@ def build_record(root: Path) -> dict[str, Any]:
             },
             "cu_ts": cu_ts,
             "cu_min": cu_min_block(files, cu_ts["uma"]["located_bool"]),
+            **{row: crest_run_block(files, run_dir) for row, run_dir in CREST_RUNS.items()},
+            "crest_loose_pucker_diagnostic": crest_loose_block(files),
         }
     except (KeyError, TypeError, IndexError) as exc:
         raise RecordError(f"a run output lacks {exc}") from exc
