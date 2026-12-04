@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: blocked
+- hacf_status: executed
 - status: active
-- last event: 2026-12-04T08:33:33+00:00 blocked
+- last event: 2026-12-04T08:36:28+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -16,3 +16,5 @@
 - 2026-12-04T06:37:40+00:00 compiled - created by hyper_scope.py slice create
 - 2026-12-04T07:23:34+00:00 executing - Start e50b534; escape_tracking: v1; offline topology-row rule; slice 06 audit runs in parallel (lead-allowed)
 - 2026-12-04T08:33:33+00:00 blocked - code d17e834 built and checked; halted for the operator's candidates commit (8 files, t3/t4); ACCEPTANCE_RESULT.json regeneration follows it
+- 2026-12-04T08:35:23+00:00 executing
+- 2026-12-04T08:36:28+00:00 executed - operator candidates 4880eb8 verified by blob sha; ACCEPTANCE_RESULT.json regenerated; proof 02
