@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.10.1] - 2026-12-03
+## [0.10.1] - 2026-12-04
 
 v0.10.1 adds a case-study harness and a literature-value policy, and runs the first catalyst-family
 case, the chiral phosphoric acid-catalysed 2-aza-Cope rearrangement of Falcone, B. N.; Grayson,
