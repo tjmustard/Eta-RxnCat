@@ -181,7 +181,7 @@ def test_other_identity_names_rejected(name: str) -> None:
 def test_ts_opt_stage_kind() -> None:
     """StageConfig accepts "ts_opt", and every earlier stage kind still validates."""
     kinds = get_args(StageKind)
-    assert kinds[-1] == "ts_opt"
+    assert kinds[-2:] == ("ts_opt", "ts_conformer_search")  # appended, never reordered
     assert set(kinds) == {
         "conformer_search",
         "constrained_preopt",
@@ -189,6 +189,7 @@ def test_ts_opt_stage_kind() -> None:
         "frequency",
         "single_point",
         "ts_opt",
+        "ts_conformer_search",
     }
     for kind in kinds:
         frozen = [0] if kind == "constrained_preopt" else []

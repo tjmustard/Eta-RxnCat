@@ -10,7 +10,9 @@ each distinct accessible TS once. Every sample that is not summed is recorded wi
 The pre-relaxation optimizer is injected: this module never imports geomeTRIC (G8).
 """
 
+import hashlib
 import math
+import os
 import time
 import warnings
 from collections.abc import Callable, Mapping, Sequence
@@ -21,6 +23,13 @@ import numpy as np
 from numpy.typing import NDArray
 
 from eta_rxncat.conformers._rmsd import min_rmsds, permutations_and_atoms
+from eta_rxncat.conformers.crest_sampler import (
+    CREST_IMPL,
+    CrestRuntime,
+    check_crest,
+    run_crest,
+    write_cinp,
+)
 from eta_rxncat.conformers.errors import (
     DedupCappedError,
     EmbeddingFailedError,
@@ -45,6 +54,7 @@ from eta_rxncat.core import (
     TSEnsembleOptions,
 )
 from eta_rxncat.core.models import ScalarValue
+from eta_rxncat.core.selectivity_models import CrestMethod
 from eta_rxncat.engines import (
     HARTREE_KCAL_MOL,
     EngineRuntimeError,
@@ -68,6 +78,7 @@ from eta_rxncat.orchestrator.species import (
     _frames_entry,
     _opt_payload,
     _state,
+    _with_kind,
     build_engine,
 )
 from eta_rxncat.orchestrator.topology_audit import (
@@ -107,6 +118,8 @@ SEED_CLASH_FACTOR = CONTACT_FACTOR
 """A non-bonded pair closer than this times its covalent radii sum clashes (v0.7.0, R35)."""
 
 PRE_RELAX_KIND = "constrained_preopt"
+CREST_KIND = "ts_conformer_search"
+"""The stage kind of CREST's cached raw block (v0.10.0, R26)."""
 STAGE_KINDS = (PRE_RELAX_KIND, "ts_opt", "frequency")
 
 FloatArray = NDArray[np.float64]
@@ -472,6 +485,106 @@ class _PreRelax:
         self.store.put(key, ArtifactStatus.COMPLETED, {**_opt_payload(result), "wall_time_s": wall})
         self.metrics.rows_created += 1
         return result.final_state, None, wall
+
+
+@dataclass(frozen=True)
+class CrestBlock:
+    """CREST's raw conformer block around one TS seed, from the store or from a run (v0.10.0, R26).
+
+    Attributes:
+        key: The ``ts_conformer_search`` row's key.
+        cache_hit: Whether the row came from the store.
+        coordinates: Per conformer, N x 3 Å in eta's atom order, CREST's order and frame.
+        energies_hartree: CREST's energies; provenance only (T30).
+        cinp: The ``--cinp`` text.
+        argv: The command, the binary written ``crest``.
+        wall_time_s: The wall time of the run that made the block.
+        n_crest_conformers: The number of conformers CREST returned.
+        threads: Runtime threads of that run; recorded, never keyed, like the two below.
+        timeout_s: Its timeout.
+        memory_max_mb: Its memory cap, or none.
+    """
+
+    key: str
+    cache_hit: bool
+    coordinates: list[list[list[float]]]
+    energies_hartree: list[float]
+    cinp: str
+    argv: list[str]
+    wall_time_s: float
+    n_crest_conformers: int
+    threads: int
+    timeout_s: float
+    memory_max_mb: int | None
+
+
+class _CrestSearch:
+    """The cached CREST search around one TS seed: lookup, else run and save (v0.10.0, R26).
+
+    The row is keyed on the located seed and the frozen set under the TS engine's own stage and
+    identity (T24), with CREST's identity in ``options``. A hit runs no search; the binary still
+    resolves, because its sha256 is in the key. A failed run writes no row.
+    """
+
+    def __init__(
+        self,
+        recipe: TSRecipe,
+        store: ArtifactStore,
+        *,
+        method: CrestMethod,
+        binary: str | os.PathLike[str] | None = None,
+        runtime: CrestRuntime | None = None,
+    ) -> None:
+        """Check the binary (``CrestUnavailableError``) and build the keying engine."""
+        self.binary = check_crest(binary)
+        self.runtime = CrestRuntime.from_env() if runtime is None else runtime
+        self.store = store
+        self.method: CrestMethod = method
+        self.engine = build_engine(recipe.engine_stage, recipe.engine_runtime)
+        self.metrics = StageMetrics()
+
+    def stage(self, frozen_indices: Sequence[int], cinp: str) -> StageConfig:
+        """The keyed stage of a search with this frozen set and ``--cinp`` text."""
+        options: dict[str, ScalarValue] = {
+            "crest.version": self.binary.version,
+            "crest.binary_sha256": self.binary.sha256,
+            "crest.method": self.method,
+            "crest.cinp_sha256": hashlib.sha256(cinp.encode("utf-8")).hexdigest(),
+            "crest.impl": CREST_IMPL,
+        }
+        data = _with_kind(self.engine.stage, CREST_KIND, options).model_dump()
+        data["frozen_atom_indices"] = sorted(set(frozen_indices))
+        return StageConfig.model_validate(data)
+
+    def run(self, seed_final: MolecularState, frozen_indices: Sequence[int]) -> CrestBlock:
+        """Return the block of ``seed_final`` with ``frozen_indices`` held.
+
+        Raises:
+            eta_rxncat.engines.errors.CrestUnavailableError: CREST cannot run here.
+            eta_rxncat.conformers.CrestRunError: The search ran and failed; nothing is stored.
+        """
+        cinp = write_cinp(frozen_indices, len(seed_final.symbols))
+        key = build_stage_key(seed_final, self.stage(frozen_indices, cinp), self.engine.identity)
+        stored = self.store.get(key)
+        if stored is not None:
+            self.metrics.cache_hits += 1
+            return CrestBlock(key=key.key, cache_hit=True, **stored)
+        found = run_crest(self.binary, seed_final, cinp, self.method, self.runtime)
+        payload: dict[str, Any] = {
+            "coordinates": found.coordinates,
+            "energies_hartree": found.energies_hartree,
+            "cinp": cinp,
+            "argv": found.argv,
+            "wall_time_s": found.wall_time_s,
+            "n_crest_conformers": len(found.coordinates),
+            "threads": self.runtime.threads,
+            "timeout_s": self.runtime.timeout_s,
+            "memory_max_mb": self.runtime.memory_max_mb,
+        }
+        self.store.put(key, ArtifactStatus.COMPLETED, payload)
+        self.metrics.rows_created += 1
+        self.metrics.wall_time_s += found.wall_time_s
+        return CrestBlock(key=key.key, cache_hit=False, **payload)
 
 
 def run_ts_ensemble_detailed(

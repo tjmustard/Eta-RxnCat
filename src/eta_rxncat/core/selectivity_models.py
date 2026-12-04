@@ -97,8 +97,11 @@ def _check_source(value: str) -> str:
 FrozenReason = Literal["active", "face_closure", "selectivity"]
 """Why an atom is frozen around a TS (v0.10.0, R2), in this order."""
 
-TSSampler = Literal["openconf", "etkdg"]
-"""The TS conformer sampler a plan asks for (v0.10.0, R7)."""
+TSSampler = Literal["openconf", "etkdg", "crest"]
+"""The TS conformer sampler a plan asks for (v0.10.0, R7; ``crest`` R24)."""
+
+CrestMethod = Literal["gfnff", "gfn2"]
+"""The method CREST proposes starts with (v0.10.0, T28); eta re-searches every start."""
 
 OpenconfPreset = Literal[
     "rapid",
@@ -111,7 +114,7 @@ OpenconfPreset = Literal[
 ]
 """openconf 0.0.21's presets (``core`` never imports openconf; a test compares the two)."""
 
-SamplerUsedName = Literal["etkdg", "openconf", "etkdg_fallback"]
+SamplerUsedName = Literal["etkdg", "openconf", "etkdg_fallback", "crest"]
 """Which sampler made an ensemble's samples."""
 
 TS_OPENCONF_PRESET: OpenconfPreset = "rapid"
@@ -125,6 +128,7 @@ _TS_ADDED_KEYS = (
     "openconf_n_steps",
     "openconf_energy_window_kcal_mol",
     "openconf_torsion_supplement",
+    "crest_method",
 )
 """The v0.10.0 option keys, each omitted from a dump at its default."""
 
@@ -211,7 +215,7 @@ class TSEnsembleOptions(CoreModel):
         flag_dG_kcal_mol: Free-energy difference above which a merge is flagged.
         energy_window_kcal_mol: Members above the lowest by more than this are not summed.
         max_automorphisms: Cap on the automorphism count used by the RMSD comparison.
-        sampler: ``openconf`` (default) or ``etkdg``.
+        sampler: ``openconf`` (default), ``etkdg`` or ``crest`` (opt-in, external binary).
         openconf_preset: openconf's named preset.
         openconf_max_out: Most conformers openconf returns; ``None`` is the preset's, and the
             pool size for a metal-containing seed.
@@ -219,9 +223,12 @@ class TSEnsembleOptions(CoreModel):
         openconf_n_steps: openconf's exploration steps; ``None`` is the preset's.
         openconf_energy_window_kcal_mol: openconf's force-field window; ``None`` is the preset's.
         openconf_torsion_supplement: ``diene_v1`` (default) or ``none`` (openconf's own library).
+        crest_method: CREST's method under ``sampler: crest``; CREST's threads, timeout and
+            memory cap are runtime arguments, never plan keys.
 
     Raises:
         pydantic.ValidationError: Naming ``openconf_option_with_etkdg``,
+            ``openconf_option_with_crest``, ``crest_option_without_crest``,
             ``openconf_seed_not_positive`` or ``openconf_max_out_exceeds_pool``.
     """
 
@@ -242,23 +249,40 @@ class TSEnsembleOptions(CoreModel):
     openconf_n_steps: PositiveInt | None = None
     openconf_energy_window_kcal_mol: PositiveFiniteFloat | None = None
     openconf_torsion_supplement: Literal["diene_v1", "none"] = "diene_v1"
+    crest_method: CrestMethod = "gfnff"
+
+    def _given(self, prefix: str) -> list[str]:
+        """The ``prefix`` keys a plan set to something other than ``None``."""
+        return sorted(
+            name
+            for name in self.model_fields_set
+            if name.startswith(prefix) and getattr(self, name) is not None
+        )
 
     @model_validator(mode="after")
     def _check_sampler(self) -> Self:
-        if self.sampler == "etkdg":
-            given = sorted(
-                name
-                for name in self.model_fields_set
-                if name.startswith("openconf_") and getattr(self, name) is not None
-            )
-            if given:
-                raise ValueError(f"openconf_option_with_etkdg: {given} with sampler 'etkdg'")
-            return self
-        if self.random_seed < 1:
-            raise ValueError(f"openconf_seed_not_positive: random_seed={self.random_seed}")
-        max_out, pool = self.openconf_max_out, self.openconf_pool_max
-        if max_out is not None and pool is not None and max_out > pool:
-            raise ValueError(f"openconf_max_out_exceeds_pool: max_out={max_out} pool_max={pool}")
+        openconf_keys, crest_keys = self._given("openconf_"), self._given("crest_")
+        match self.sampler:
+            case "etkdg" if openconf_keys:
+                raise ValueError(
+                    f"openconf_option_with_etkdg: {openconf_keys} with sampler 'etkdg'"
+                )
+            case "crest" if openconf_keys:
+                raise ValueError(
+                    f"openconf_option_with_crest: {openconf_keys} with sampler 'crest'"
+                )
+            case "etkdg" | "openconf" if crest_keys:
+                raise ValueError(
+                    f"crest_option_without_crest: {crest_keys} with sampler {self.sampler!r}"
+                )
+            case "openconf":
+                if self.random_seed < 1:
+                    raise ValueError(f"openconf_seed_not_positive: random_seed={self.random_seed}")
+                max_out, pool = self.openconf_max_out, self.openconf_pool_max
+                if max_out is not None and pool is not None and max_out > pool:
+                    raise ValueError(
+                        f"openconf_max_out_exceeds_pool: max_out={max_out} pool_max={pool}"
+                    )
         return self
 
     @model_serializer(mode="wrap")

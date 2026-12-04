@@ -90,6 +90,7 @@ norecursedirs = [".*", "build", "dist", "docs", "*.egg"]
 markers = [
     "gpu: needs a CUDA GPU and the gpu extra",
     "xtb: needs the external xtb binary on PATH",
+    "crest: needs the external CREST 3.0.2 binary named by ETA_RXNCAT_CREST",
     "mlip_mace: needs the mlip-mace extra and a local MACE model file",
     "mlip_uma: needs the mlip-uma extra and UMA weights in the HF cache or a local checkpoint",
     "slow: DFT finite-difference checks, too slow for the default suite",
@@ -97,7 +98,7 @@ markers = [
     "e2e: end-to-end human-fixture runs that write candidate outputs (v0.3.0 slice 07)",
     "integration: integration test across module seams; real modules, no mocks across the seam (v0.7.1)",
 ]
-addopts = "-m 'not gpu and not xtb and not mlip_mace and not mlip_uma and not slow and not acceptance and not e2e'"
+addopts = "-m 'not gpu and not xtb and not crest and not mlip_mace and not mlip_uma and not slow and not acceptance and not e2e'"
 
 [tool.eta-rxncat.licence-gate]
 # Exact licence gate (R45, ADR-0013 PROPOSED), run by tools/licence_gate.py with the target env's

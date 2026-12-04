@@ -1,10 +1,19 @@
 """Conformer generation, dedup, degeneracy and ensembles (v0.3.0); TS sampler (v0.6.0).
 
-The openconf adapter and metal-molecule builder (v0.10.0).
+The openconf adapter and metal-molecule builder (v0.10.0), and the external CREST runner (v0.10.0).
 
 RDKit, numpy and openconf are imported here; geomeTRIC, torch, PySCF and fairchem are not.
 """
 
+from eta_rxncat.conformers.crest_sampler import (
+    CrestBinary,
+    CrestOutput,
+    CrestRunError,
+    CrestRuntime,
+    check_crest,
+    run_crest,
+    write_cinp,
+)
 from eta_rxncat.conformers.dedup import Kept, dedup, energy_window
 from eta_rxncat.conformers.degeneracy import (
     assign_degeneracy,
@@ -49,6 +58,7 @@ from eta_rxncat.conformers.ts_sampler import (
     frozen_atoms,
     sample_ts_conformers,
     search_ts_samples,
+    ts_crest_settings,
     ts_openconf_settings,
 )
 
@@ -57,6 +67,10 @@ __all__ = [
     "ConformerInputError",
     "ConformerOptions",
     "ConformerPool",
+    "CrestBinary",
+    "CrestOutput",
+    "CrestRunError",
+    "CrestRuntime",
     "DedupCappedError",
     "EmbeddingFailedError",
     "EnsembleEmptyError",
@@ -74,6 +88,7 @@ __all__ = [
     "assign_degeneracy",
     "build_ensemble",
     "build_openconf_mol",
+    "check_crest",
     "conformer_chiral",
     "dedup",
     "dihedral_deg",
@@ -86,10 +101,13 @@ __all__ = [
     "graph_achiral",
     "graph_key",
     "match_graph",
+    "run_crest",
     "sample_ts_conformers",
     "search_from_pose",
     "search_minimum",
     "search_ts_samples",
     "seed_geometries_sha256",
+    "ts_crest_settings",
     "ts_openconf_settings",
+    "write_cinp",
 ]

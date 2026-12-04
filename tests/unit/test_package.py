@@ -208,6 +208,31 @@ def test_import_ban_catches_engine_module(tmp_path: Path) -> None:
     assert forbidden_imports(tmp_path) == [f"{engines_dir / 'mace_engine.py'}:2: ase"]
 
 
+def test_crest_is_never_imported_or_vendored() -> None:
+    """CREST (LGPL) is an external process only (v0.10.0, R25): no import, no file in ``src``."""
+    imported = [
+        f"{path}:{node.lineno}"
+        for path in SRC.rglob("*.py")
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+        if isinstance(node, ast.Import | ast.ImportFrom)
+        for name in (
+            [alias.name for alias in node.names]
+            if isinstance(node, ast.Import)
+            else [node.module or ""]
+            if node.level == 0
+            else []
+        )
+        if name.split(".")[0] == "crest"
+    ]
+    assert imported == []
+    files = [path for path in SRC.rglob("*") if path.is_file() and "__pycache__" not in path.parts]
+    assert [p for p in files if p.name.startswith("crest") and p.name != "crest_sampler.py"] == []
+    assert [p for p in files if p.read_bytes()[:4] == b"\x7fELF"] == []
+    project = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["project"]
+    declared = [*project["dependencies"], *sum(project["optional-dependencies"].values(), [])]
+    assert [d for d in declared if d.lower().startswith("crest")] == []
+
+
 def test_no_copyleft_imports_in_package() -> None:
     """No module under src/eta_rxncat imports a banned or copyleft-exempted package."""
     assert forbidden_imports(SRC) == []

@@ -11,7 +11,7 @@ pytest_plugins = ["pytester"]
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFTEST = (ROOT / "tests" / "conftest.py").read_text(encoding="utf-8")
-DESELECTED_MARKERS = ("gpu", "xtb", "mlip_mace", "mlip_uma", "slow", "acceptance", "e2e")
+DESELECTED_MARKERS = ("gpu", "xtb", "crest", "mlip_mace", "mlip_uma", "slow", "acceptance", "e2e")
 DEFAULT_SELECTED_MARKERS = ("integration",)
 
 SKIPPING_TEST = """
