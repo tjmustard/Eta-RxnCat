@@ -7,6 +7,11 @@ row (it is never evaluated), so the RDKit force field stands in for the TS engin
 
 Slice 11 (R27, R28) takes the same search through ``search_ts_samples``'s ``crest`` branch with the
 runner's post-reset check; that tail needs no engine.
+
+CREST: Pracht, P.; Grimme, S.; Bannwarth, C.; Bohle, F.; Ehlert, S.; Feldmann, G.; Gorges, J.;
+Müller, M.; Neudecker, T.; Plett, C.; Spicher, S.; Steinbach, P.; Wesołowski, P. A.; Zeller, F.
+J. Chem. Phys. 2024, 160, 114110, DOI 10.1063/5.0197592; its search method: Pracht, P.; Bohle,
+F.; Grimme, S. Phys. Chem. Chem. Phys. 2020, 22, 7169-7192, DOI 10.1039/C9CP06869D.
 """
 
 import os
