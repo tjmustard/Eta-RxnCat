@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: ruff, format oracle, mypy, scrub exit 0; pytest 4562 (extras) and 4559 (no extras) passed at f35df3c; no engine run
+- proof/02-qa.md - qa PASS: rebase audit: 34 picks paired, 22 re-pins equal released v0.10.0, seeds_only mutants caught; suites 5151 and 5148 passed in both numpy forks; CPA verdicts unchanged, TJ A
 
 ## Residue / caveats
 
