@@ -60,8 +60,8 @@ No engine ran and no product code changed; the pytest suite was not run (lead no
     "components": []
   },
   "lore_stale_candidates": [
-    "ADR-0078",
-    "ADR-0079"
+    "ADR-0089",
+    "ADR-0090"
   ]
 }
 ```
@@ -339,3 +339,7 @@ The ledger path now shows in `unmapped`: no node lists it, which is the intent.
 - `python3 tools/publish_scrub.py` — exit 0 (0 violations)
 - `python3 .agents/scripts/hyper_spec.py lint missions/release-0.10.1/slices/01-ledger-architecture-path-chore` — exit 0
 - `python3 .agents/scripts/hyper_spec.py lint --mission missions/release-0.10.1` — exit 0
+
+Note (rebase onto v0.10.0): when this was recorded, v0.10.1's two lore proposals had the ids
+v0.10.0 then released for other decisions. They were re-proposed as ADR-0089 and ADR-0090, and
+the ids above are the new ones.

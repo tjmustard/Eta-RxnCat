@@ -776,11 +776,11 @@ reporting, scheduler). `review` does not depend on it (L-3).
 
 ### PROPOSED lore (registered at compile; TJ approves with `/hyper-lore-approve`)
 
-- **Literature-value policy (ADR-0078, PROPOSED):** values enter only as `LiteratureValue` records of class reported,
+- **Literature-value policy (ADR-0089, PROPOSED):** values enter only as `LiteratureValue` records of class reported,
   derived or experimental, dual-transcribed column-aware with a verbatim quote and page-range locator,
   TJ-confirmed; only confirmed text-method reported/derived values that are not known mismatches gate,
   only on UMA, only on eta's value with a measured window basis and a ≥ 1 kcal/mol margin.
-- **Case-study shape (ADR-0079, PROPOSED):** a family is a case directory (manifest schema 1, structures, plans, SOURCES), a
+- **Case-study shape (ADR-0090, PROPOSED):** a family is a case directory (manifest schema 1, structures, plans, SOURCES), a
   tutorial whose `sh eta-run` blocks one parametrized E2E runs verbatim, and a case page from the
   RunData `case` section; large catalyst complexes run seeds-only.
 

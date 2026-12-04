@@ -40,7 +40,7 @@ WRITERS: dict[str, tuple[Any, Callable[[Any], bytes]]] = {
     "run_data.json": (RunData, canonical_run_data_json),
     "summary.json": (SummaryReport, lambda m: summary_text(m).encode("utf-8")),
 }
-COUNTS = {"plan.json": 74, "run_data.json": 24, "scheduler_run.json": 76, "summary.json": 18}
+COUNTS = {"plan.json": 74, "run_data.json": 25, "scheduler_run.json": 78, "summary.json": 20}
 """Committed files of each kind; a new one is covered by name and counted here."""
 
 PLAN_SHA256 = {
@@ -74,6 +74,12 @@ PLAN_SHA256_V0100 = {
 }
 """The plans added in v0.10.0 (slices 04, 09 and 12); they may name v0.10.0 keys."""
 
+PLAN_SHA256_V0101 = {
+    "cases/cpa-aza-cope-falcone2021/plans/gfn2.plan.yaml": "51a7f95801142018",
+    "cases/cpa-aza-cope-falcone2021/plans/uma.plan.yaml": "71572a881a03935a",
+}
+"""The CPA case's plans (v0.10.1); the digests its promoted runs recorded."""
+
 
 def committed(name: str) -> list[Path]:
     """The committed files called ``name``."""
@@ -99,15 +105,15 @@ def test_a_committed_record_re_dumps_byte_equal(path: Path) -> None:
 def test_every_committed_yaml_plan_is_pinned() -> None:
     """A YAML run plan added under ``tests/e2e/data`` must be pinned here."""
     found = sorted(str(p.relative_to(TESTS / "e2e" / "data")) for p in committed("*.plan.yaml"))
-    assert found == sorted(PLAN_SHA256 | PLAN_SHA256_V0100)
+    assert found == sorted(PLAN_SHA256 | PLAN_SHA256_V0100 | PLAN_SHA256_V0101)
 
 
-@pytest.mark.parametrize("name", sorted(PLAN_SHA256_V0100))
-def test_a_v0100_yaml_plan_keeps_its_sha256(name: str) -> None:
-    """The digest of a plan added in v0.10.0 is pinned too."""
+@pytest.mark.parametrize("name", sorted(PLAN_SHA256_V0100 | PLAN_SHA256_V0101))
+def test_a_later_yaml_plan_keeps_its_sha256(name: str) -> None:
+    """The digest of a plan added in v0.10.0 or v0.10.1 is pinned too."""
     plan = load_run_plan(TESTS / "e2e" / "data" / name)
     dump = canonical_json(plan.model_dump(mode="json"))
-    assert hashlib.sha256(dump).hexdigest()[:16] == PLAN_SHA256_V0100[name]
+    assert hashlib.sha256(dump).hexdigest()[:16] == (PLAN_SHA256_V0100 | PLAN_SHA256_V0101)[name]
 
 
 @pytest.mark.parametrize("name", sorted(PLAN_SHA256))
