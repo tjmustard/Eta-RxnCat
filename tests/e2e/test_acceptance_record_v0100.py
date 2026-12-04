@@ -207,3 +207,62 @@ def test_a_failed_gated_row_is_recorded_as_it_stands(root: Path) -> None:
     block = build_record(root)["tiers"]["t1.uma"]
     assert block["status"] == "fail"
     assert block["failed_rows"] == [row_id]
+
+
+def verdict_evidence(root: Path, *, skipped: int = 0, scrub_exit: int = 0) -> Path:
+    """A complete evidence directory for the verdict; ``skipped`` is the tutorial E2E's count."""
+    root.mkdir()
+    (root / "verdict_run_sha").write_text("a" * 40 + "\n", encoding="utf-8")
+    for name in module.VERDICT_CHECKS:
+        code = scrub_exit if name == "publish_scrub" else 0
+        (root / f"{name}.exit").write_text(f"{code}\n", encoding="utf-8")
+        (root / f"{name}.log").write_text("clean\n", encoding="utf-8")
+    for name in module.VERDICT_SUITES:
+        skips = skipped if name == "tutorial_e2e" else 0
+        (root / f"{name}.exit").write_text("0\n", encoding="utf-8")
+        (root / f"{name}.xml").write_text(
+            f'<testsuites><testsuite tests="{3 + skips}" failures="0" errors="0" '
+            f'skipped="{skips}" time="1.5"/></testsuites>',
+            encoding="utf-8",
+        )
+        tail = f", {skips} skipped" if skips else ""
+        (root / f"{name}.log").write_text(f"3 passed{tail} in 1.50s\n", encoding="utf-8")
+    return root
+
+
+def test_the_verdict_is_read_from_the_evidence(tmp_path: Path) -> None:
+    """Sha, checks and both forks' counts come from the files, and the record keeps its rows."""
+    record = tmp_path / "r.json"
+    record.write_text(json.dumps({"version": "0.10.0", "tiers": {}}), encoding="utf-8")
+    assert main(["verdict", str(record), str(verdict_evidence(tmp_path / "e"))]) == 0
+    written = json.loads(record.read_text(encoding="utf-8"))
+    assert written["tiers"] == {}
+    assert written["verdict"]["status"] == "pass"
+    assert written["verdict"]["verdict_run_sha"] == "a" * 40
+    assert written["verdict"]["checks"]["publish_scrub"] == {"exit": 0, "seen": "clean"}
+    assert written["verdict"]["suites"]["default_noextras"]["passed"] == 3
+    assert "verdict/tutorial_e2e.xml" in written["verdict"]["inputs"]
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [({"skipped": 1}, "tutorial_e2e: 1 skipped"), ({"scrub_exit": 1}, "publish_scrub exited 1")],
+)
+def test_a_refused_verdict_writes_nothing(
+    tmp_path: Path, kwargs: dict[str, int], message: str
+) -> None:
+    """A skipped tutorial E2E or a red check refuses; the record stays byte-equal."""
+    record = tmp_path / "r.json"
+    record.write_text(json.dumps({"version": "0.10.0"}), encoding="utf-8")
+    before = record.read_bytes()
+    with pytest.raises(RecordError, match=message):
+        module.write_verdict(record, verdict_evidence(tmp_path / "e", **kwargs))
+    assert record.read_bytes() == before
+
+
+def test_the_verdict_is_refused_for_another_version(tmp_path: Path) -> None:
+    """The verdict step only adds to a v0.10.0 record."""
+    record = tmp_path / "r.json"
+    record.write_text(json.dumps({"version": "0.9.0"}), encoding="utf-8")
+    with pytest.raises(RecordError, match="not a v0.10.0 record"):
+        module.write_verdict(record, verdict_evidence(tmp_path / "e"))

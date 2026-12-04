@@ -2,12 +2,138 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.10.0] - 2026-12-04
+
+v0.10.0 makes openconf the default conformer search for minima and transition-state (TS)
+ensembles, adds frozen atoms, metal-complex species and a copper TS, and adds CREST as an opt-in TS
+sampler. The release record is `docs/prd/v0.10.0/ACCEPTANCE_RESULT.json`, written by
+`tests/e2e/acceptance_record_v0100.py`. Every free energy, ΔG‡ and ΔΔG‡ quoted here is quasi-RRHO:
+Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955–9964, DOI `10.1002/chem.201200497`. Where a claim
+names a test or a record key, that is its evidence. The tutorial is
+`docs/tutorials/openconf-conformers.md`.
 
 ### Breaking
 
-- Python 3.12 or 3.13 is required; 3.11 is no longer supported. The new core dependency openconf
-  0.0.21 needs Python 3.12 or newer.
+- **Python 3.12 or 3.13 is required; 3.11 is no longer supported.** The new core dependency
+  openconf 0.0.21 needs Python 3.12 or newer (`test_package.py`).
+- **The default conformer search is openconf, not ETKDG**, for minima and for TS ensembles.
+  `sampler: etkdg` runs v0.9.0's search with v0.9.0's stage options (`test_minima_sampler.py`,
+  `test_ts_openconf.py`). Committed plans keep their `plan_sha256` (`test_dump_stability.py`).
+- **Results differ from v0.9.0, including TS ensembles.** TJ accepted that TS ensembles would
+  shrink to openconf's samples (1–5 members per template) and that selectivities would move
+  (Q-T2 B). What Tiers 1–5 measured (`tier_delta`, `tiers`): the Tier 1 diene keeps 5 conformers on
+  GFN2 and goes from 6 to 5 on UMA; every Tier 3 and 4 TS ensemble holds one member on both
+  versions, with a different origin in several (v0.9.0 `perturb`, now `seed` or `openconf`); the
+  Tier 4 ΔΔG‡ values change by less than 0.001 kcal/mol; the Tier 5 UMA dimethylamine gap is
+  −6.85 kcal/mol on both.
+
+### Added
+
+- **openconf adapter** (`eta_rxncat.conformers.openconf_sampler`), pinned to 0.0.21: deterministic,
+  restores the global random state, refuses another version, builds metal complexes ligand by ligand
+  with dative donor bonds (`test_openconf_sampler.py`). openconf's force-field energies only select
+  conformers; they are never reported or used in a result.
+- **`sampler_used` in every record, the review bundle and `samplers.csv`**; for organic molecules a
+  closed list of openconf failures falls back to ETKDG, recorded `etkdg_fallback`; a metal input
+  fails with `openconf_failed:<code>` instead (`test_minima_sampler.py`, `test_sampler_records.py`).
+- **`openconf_torsion_supplement: diene_v1`** (default), `none` for openconf's own library
+  (TJ Q-T1b A; `test_openconf_sampler.py`).
+- **Frozen atoms**: forming-bond atoms, the constrained core, the face closure and the new
+  `selectivity_atoms`, recorded with their reasons; held in sampling and in pre- and graft
+  relaxation, never in P-RFO (TJ Q-O5; `test_frozen_atoms.py`).
+- **`dedup_capped`**: reaching the automorphism cap is a recorded per-node outcome, and the plan
+  goes on; metal-containing inputs dedup on heavy atoms (`test_frozen_atoms.py`).
+- **`identity: perceived_graph`** species for molecules without a usable SMILES, such as metal
+  complexes; a symmetry number at its cap is recorded `provisional` and propagates to the ΔG rows
+  that use it (`test_graph_species.py`, `test_sigma_provisional.py`, `test_sigma_propagation.py`).
+- **A copper hydrocupration TS and its minimum** (`tests/e2e/data/openconf_cu/`), derived from
+  openconf's Rowan example; no paper. Located on GFN2 and UMA; the UMA minimum recipe passed
+  (`cu_ts`, `cu_min`; `test_cu_plans.py`, `test_cu_minimum.py`). TJ judged the four structures on
+  its review page good.
+- **TS review rows** (`ts_review`): per gated TS, the imaginary mode and the distance changes along
+  it, with an empty verdict column; and the per-tier delta against v0.9.0 (`test_ts_review.py`,
+  `test_five_tier_harness.py`).
+- **CREST 3.0.2 as an opt-in TS sampler** (`sampler: crest`, `crest_method: gfnff|gfn2`), with a
+  user-provided binary, a per-run cache of CREST's raw output, a post-placement bond and clash
+  check, no fallback on failure, and a `crest_vs_openconf` comparison step. Not Breaking: the
+  default is unchanged (TJ CREST Q1 A; `test_crest_options.py`, `test_crest_sampler.py`,
+  `test_crest_wiring.py`, `test_crest_cache.py`, `test_crest_ensemble.py`; `crest_t5_uma`,
+  `crest_cu_ts_uma`, `crest_loose_pucker_diagnostic`). CREST: Pracht, P. et al. *J. Chem. Phys.*
+  **2024**, *160*, 114110, DOI `10.1063/5.0197592`; Pracht, P.; Bohle, F.; Grimme, S. *Phys. Chem.
+  Chem. Phys.* **2020**, *22*, 7169–7192, DOI `10.1039/C9CP06869D`.
+
+### Changed
+
+- **Hydrogen relabels are the same chemistry.** A TS sample or audited structure that differs only
+  in which equivalent hydrogen sits where (same heavy-atom bonds, same H count per heavy atom) is
+  accepted, relabelled before the face, orientation and dedup checks, and the rule that accepted it
+  is recorded (TJ Q-C10 B; `test_h_relabel.py`, `test_h_relabel_export.py`).
+- **Forming H–C bonds have their own distance window, 1.2–1.9 Å** (TJ Q-HC1 A;
+  `test_ts_pair_windows.py`, `test_ts_windows.py`). TJ's 7 good TSs with a forming H–C bond lie
+  inside it.
+- **The Tier 3 and 4 TS topology row** checks every existing sample audit (at least one) and reports
+  a seed-only TS node by name instead of failing it (TJ; `test_five_tier_harness.py`; row
+  `ts_topology_seed_only_nodes`).
+
+### Notes
+
+- **s-cis.** openconf's default returned no s-cis conformer of the Tier 1 diene. The cause was one
+  torsion rule, `crystalff_205`, which allows that rotor only 180°, not energy: s-cis sits
+  1.31 kcal/mol above s-trans under MMFF. The default `diene_v1` supplement restores it
+  (TJ Q-T1b A). Reported row `t1_scis_supplement`: 8 of 10 openconf conformers s-cis with the
+  supplement, 0 of 2 without; 3 of 5 engine-optimised members s-cis on both engines.
+- **proline_N** is recorded `not_handled` (`proline_n_openconf`): no distinct openconf member on
+  UMA or GFN2.
+- **Pinned-bounds ETKDG is dropped**, from v0.10.0 and from the v0.10.2 slot (TJ CREST Q6 A). It
+  was v0.9.0's planned fix for the proline-enamine embedding; under openconf `TS_proline_N` gets a
+  sample, and `sampler: etkdg` still embeds none.
+- **Summary output**: `eta-rxncat summary` writes one more file, `samplers.csv`; graft
+  pre-relaxation and its cache key now hold the core plus the face closure.
+
+### TJ decisions
+
+- **Q-O1 A** openconf a core dependency, Python 3.12+; **Q-O2 B** openconf the default;
+  **Q-O3 B**; **Q-O4 B** the openconf Cu TS; **Q-O5 A** frozen atoms = active plus selectivity and
+  outcome atoms; **Q-O6 C** proline_N decides pinned-bounds; **Q-N2 B** openconf-only minima;
+  **Q-R1 B** relax the Cu TS downhill on UMA; **Q-R2** organic ETKDG fallback, metals fail clearly;
+  **Q-T1b A** the diene supplement; **Q-T2 B** TS ensembles from openconf samples only;
+  **Q-P4 A** the Cu forming bonds; **Q-C10 B** fix H relabels now; **Q-HC1 A** the H–C window.
+- **CREST Q1 A** opt-in, openconf stays the default; **Q2 A** keep the frozen-atom definition and
+  report one loose-pucker test; **Q3 A**, **Q4 A**, **Q5 A**, **Q6 A** (reruns, GFN-FF default,
+  the v3.0.2 binary, pinned-bounds dropped).
+
+### Phase 3 (TJ's review)
+
+TJ reviewed the Phase 3 page and answered, verbatim:
+
+> Done reviewing eta. All verdicts in
+> 1. Promote
+> 2. It's real
+> 3. Write the docs and close v0.10.0
+
+All 26 transition states on the page are marked good, with no notes (3 copper ones carried over from
+his earlier copper page, where he also confirmed the copper minimum). The CREST copper member is
+confirmed as a real, distinct TS conformer. Every candidate set is promoted to
+`tests/fixtures/v0.10.0/` (commit `703b2dd`).
+
+### Known issues
+
+- **s-cis can still be missed** for conjugated rotors `diene_v1` does not cover: dienes without a
+  terminal `=CH2`, enones and other heteroatom conjugation (enol ether C–O, enamine C–N, acid C–OH,
+  nitrosoarene C–N) and aryl–vinyl bonds.
+- **proline_N gets no second transition state** from openconf (`proline_n_openconf`), and CREST's
+  five searched starts also merged into the one saddle (`crest_t5_uma`).
+- **`TS_proline_O` locates no transition state** on either engine (`no_reaction_mode`), as in
+  v0.9.0, so the proline O/N gap is not computable (`tiers.t5.uma`, `tiers.t5.gfn2`). On GFN2 no
+  Tier 5 TS seed converges.
+- **`TS1a_n` is seed-only on GFN2**: openconf gives nothing beyond the seed pose, so no sample is
+  searched (`t3.ts_topology_seed_only_nodes`, `t4.ts_topology_seed_only_nodes`).
+- **Metal TS searches need openconf's `transition_metal` preset.** The TS default preset, `rapid`,
+  gives no sample on the copper TS.
+- **UMA memory.** The Tier 5 CREST run on UMA peaked at 6770 MiB resident, above its 6400 MB host
+  reservation.
+- **A loose pucker was not located as a transition state**: the one search from CREST's other-pucker
+  start relaxed back to the seed (`crest_loose_pucker_diagnostic`).
 
 ## [0.9.0] - 2026-12-02
 

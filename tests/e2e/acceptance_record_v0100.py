@@ -3,6 +3,10 @@ r"""Derive docs/prd/v0.10.0/ACCEPTANCE_RESULT.json from the v0.10.0 run outputs 
 Usage::
 
     uv run --no-sync python tests/e2e/acceptance_record_v0100.py <root> <out.json>
+    uv run --no-sync python tests/e2e/acceptance_record_v0100.py verdict <record.json> <evidence>
+
+The second form adds the ``verdict`` block (slice 07): the run sha, the tool checks and the suite
+counts, read from the evidence of the verdict runs.
 
 ``<root>`` is laid out as ``tests/candidate_outputs/v0.10.0``: ``<tier>.<engine>/`` for Tiers 1-5
 (the five-tier harness layout), ``cu_ts.<engine>/`` (one ``eta-rxncat run`` of the committed Cu TS
@@ -516,8 +520,75 @@ def build_record(root: Path) -> dict[str, Any]:
     return record
 
 
+VERDICT_CHECKS = (*v080.CHECKS, "publish_scrub")
+"""The v0.10.0 verdict's tool checks: each needs ``<name>.exit`` and ``<name>.log`` (slice 07)."""
+
+VERDICT_SUITES = ("default", "default_noextras", "tutorial_e2e")
+"""Its pytest runs (``.exit``, ``.log``, ``.xml``): the default suite in both ``uv.lock`` numpy
+forks and the tutorial E2E, which must report 0 skipped (mission G6)."""
+
+
+def verdict_block(evidence: Path) -> dict[str, Any]:
+    """The verdict from the evidence directory of the verdict runs, never typed by hand.
+
+    The directory holds ``verdict_run_sha`` (``git rev-parse HEAD`` at the runs) and the files of
+    ``VERDICT_CHECKS`` and ``VERDICT_SUITES``.
+
+    Raises:
+        RecordError: A file is missing or empty, any exit code is not 0, a suite has a failure, an
+            error or no passing test, the tutorial E2E skipped, or a junit and its log disagree.
+    """
+    inputs: dict[str, str] = {}
+    sha = v080._evidence_text(evidence, "verdict_run_sha", inputs).strip()
+    if len(sha) != 40 or set(sha) - set("0123456789abcdef"):
+        raise RecordError("verdict_run_sha is not a commit sha")
+    checks: dict[str, Any] = {}
+    for name in VERDICT_CHECKS:
+        checks[name] = {"exit": v080._exit_code(evidence, name, inputs)}
+        lines = v080._evidence_text(evidence, f"{name}.log", inputs).strip().splitlines()
+        checks[name]["seen"] = lines[-1]
+    suites = {name: v080._suite_block(evidence, name, inputs) for name in VERDICT_SUITES}
+    if suites["tutorial_e2e"]["skipped"]:
+        raise RecordError(f"tutorial_e2e: {suites['tutorial_e2e']['skipped']} skipped, not 0")
+    return {
+        "verdict_run_sha": sha,
+        "checks": checks,
+        "suites": suites,
+        "status": "pass",
+        "inputs": dict(sorted(inputs.items())),
+    }
+
+
+def write_verdict(record_path: Path, evidence: Path) -> dict[str, Any]:
+    """Add the ``verdict`` block to the record at ``record_path`` and write it back.
+
+    Raises:
+        RecordError: The record is missing or not a v0.10.0 record, or the evidence is refused.
+            The record is not written then.
+    """
+    try:
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RecordError(f"cannot read the record {record_path.name}") from exc
+    if not isinstance(record, dict) or record.get("version") != "0.10.0":
+        raise RecordError("the record is not a v0.10.0 record")
+    record["verdict"] = verdict_block(evidence)
+    record_path.write_text(
+        json.dumps(record, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8"
+    )
+    return record
+
+
 def main(argv: list[str]) -> int:
-    """Write the record; return 0, 1 on a refusal, or 2 on a usage error."""
+    """Write the record or its verdict; return 0, 1 on a refusal, or 2 on a usage error."""
+    if len(argv) == 3 and argv[0] == "verdict":
+        try:
+            suites = write_verdict(Path(argv[1]), Path(argv[2]))["verdict"]["suites"]
+        except RecordError as exc:
+            print(f"error: RecordError: {exc}", file=sys.stderr)
+            return 1
+        print(f"wrote verdict; default {suites['default']['passed']} passed")
+        return 0
     if len(argv) != 2:
         print(__doc__, file=sys.stderr)
         return 2
@@ -543,6 +614,8 @@ __all__ = [
     "scis_block",
     "tier_block",
     "tier_delta_block",
+    "verdict_block",
+    "write_verdict",
 ]
 
 if __name__ == "__main__":
