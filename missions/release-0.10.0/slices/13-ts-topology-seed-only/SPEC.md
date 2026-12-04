@@ -2,7 +2,7 @@
 id: OPR.0.10.0.13
 slice: 13-ts-topology-seed-only
 mission: release-0.10.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-04 against scaffold (hyper_scope slice create)"
 created: "2026-12-04"
@@ -10,7 +10,7 @@ intent: "Apply TJ's replan 7 rule to the Tier 3/4 TS topology row (every existin
 depends_on: [OPR.0.10.0.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: [tests/e2e/five_tier.py, tests/e2e/acceptance_record_v0100.py, "tests/unit/**", "tests/candidate_outputs/v0.10.0/**", "docs/prd/v0.10.0/**", spec/compiled/architecture.yml]
