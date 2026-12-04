@@ -1,0 +1,112 @@
+{
+ "chosen_source": "crest:4",
+ "citation": "quasi-RRHO free energies: Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497",
+ "crest": {
+  "cache_hit": false,
+  "distinct": 5,
+  "excluded_bond_changed": 0,
+  "excluded_clash": 0,
+  "frozen_drift_max_angstrom": 0.03787550546415328,
+  "key": "400e59c5f0a4a2cff234d71705f9d752fe47e380c3374892381ebb6768a4e52e",
+  "raw": 41,
+  "wall_time_s": 13.801624235929921
+ },
+ "dg_dagger_minus_seed_kcal_mol": 0.00016551357567707228,
+ "face_equal_bool": true,
+ "frozen_atoms": [
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "gates": {
+  "active_core": true,
+  "identity": true,
+  "mode_count": true
+ },
+ "heavy_rmsd_to_seed_ts_angstrom": 9.17573313744024e-06,
+ "identity_rule": "exact",
+ "keys": {
+  "constrained_preopt": "35c43349c10982f04d8c724622a8a3b1390a643abef02812b28c84ce9bbf7823",
+  "frequency": "df6a66f4e4d2c0e42d8cbf650384a9108049d04fb4f2878c844ab9ffd87c090f",
+  "ts_opt": "fb7a08bfc233eb4365670a61a31b618eee34bd09ace22c6a04dc43bb4fda8d6b"
+ },
+ "level_id": "uma",
+ "node_id": "TS_proline_N",
+ "outcome": "located",
+ "pre_relax_wall_time_s": 26.460852135904133,
+ "reason": null,
+ "reported_only_bool": true,
+ "same_chemistry_bool": true,
+ "seed": {
+  "h4_o11_angstrom": 1.6264830556838634,
+  "ring_torsions_deg": [
+   2.4,
+   23.0,
+   -38.7
+  ]
+ },
+ "starts": [
+  {
+   "heavy_rmsd_to_seed_angstrom": 0.3860798876723431,
+   "other_pucker_bool": true,
+   "ring_torsions_deg": [
+    19.1,
+    -21.8,
+    16.7
+   ],
+   "source": "crest:0"
+  },
+  {
+   "heavy_rmsd_to_seed_angstrom": 0.4817948824969359,
+   "other_pucker_bool": true,
+   "ring_torsions_deg": [
+    17.1,
+    -21.8,
+    18.6
+   ],
+   "source": "crest:4"
+  },
+  {
+   "heavy_rmsd_to_seed_angstrom": 0.2824809903228063,
+   "other_pucker_bool": false,
+   "ring_torsions_deg": [
+    4.4,
+    10.6,
+    -20.9
+   ],
+   "source": "crest:7"
+  },
+  {
+   "heavy_rmsd_to_seed_angstrom": 0.4175558140205493,
+   "other_pucker_bool": false,
+   "ring_torsions_deg": [
+    0.6,
+    13.6,
+    -22.1
+   ],
+   "source": "crest:15"
+  },
+  {
+   "heavy_rmsd_to_seed_angstrom": 0.3137026036193052,
+   "other_pucker_bool": false,
+   "ring_torsions_deg": [
+    3.3,
+    11.7,
+    -21.6
+   ],
+   "source": "crest:25"
+  }
+ ],
+ "template_id": "N_Anti_12",
+ "ts": {
+  "h4_o11_angstrom": 1.6264847290278872,
+  "ring_torsions_deg": [
+   2.4,
+   23.0,
+   -38.7
+  ]
+ }
+}
