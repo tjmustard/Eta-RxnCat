@@ -1,14 +1,17 @@
 """The TS validator's forming-distance window per element pair (v0.9.0 slice 08; ADR-0077).
 
-C-N and C-O take the table window [1.55, 2.55] Angstrom (pending TJ confirmation); every other
-pair, C-C included, takes the global default [1.90, 2.90]. The window decides the distance check
-only; overlap, phase and mode count stay global.
+C-N and C-O take the table window [1.55, 2.55] Angstrom (pending TJ confirmation) and C-H takes
+[1.2, 1.9] (v0.10.0 slice 09, TJ Q-HC1 A); every other pair, C-C included, takes the global
+default [1.90, 2.90]. The window decides the distance check only; overlap, phase and mode count
+stay global.
 """
 
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 from test_ts import (
     VIBRATIONS,
     hessian_with_reaction_vector,
@@ -84,11 +87,40 @@ def test_c_c_keeps_the_global_window_and_records_nothing() -> None:
     assert "forming_window" not in verdict.model_dump_json()
 
 
-@pytest.mark.parametrize("pair", [("N", "O"), ("H", "N"), ("C", "H")])
+@pytest.mark.parametrize("pair", [("N", "O"), ("H", "N"), ("H", "O")])
 def test_other_pairs_keep_the_global_window(pair: tuple[str, str]) -> None:
-    """No X-H or other entry exists: 1.80 A fails and 2.30 A passes, as before."""
+    """No entry exists for these: 1.80 A fails and 2.30 A passes, as before."""
     assert judge(*pair, 1.80).reasons == ["forming_distance_out_of_window"]
     assert judge(*pair, 2.30).passed_bool
+
+
+@pytest.mark.parametrize("pair", [("C", "H"), ("H", "C")])
+def test_h_c_uses_its_table_window(pair: tuple[str, str]) -> None:
+    """1.15 and 1.95 A fail the distance check; 1.25, 1.578 and 1.85 A pass and are recorded."""
+    for outside in (1.15, 1.95):
+        verdict = judge(*pair, outside)
+        assert verdict.reasons == ["forming_distance_out_of_window"], outside
+        assert verdict.identity_passed_bool is False
+    for inside in (1.25, 1.578, 1.85):
+        verdict = judge(*pair, inside)
+        assert verdict.passed_bool and verdict.reasons == [], inside
+        assert verdict.forming_windows_angstrom == {"0-1": (1.2, 1.9)}
+        assert verdict.forming_window_sources == {"0-1": "element_pair"}
+
+
+def test_the_cu_plans_bonds_look_up_their_own_windows() -> None:
+    """The committed Cu plan: 79-81 is H-C (table), 78-80 is C-Cu (global default)."""
+    path = Path(__file__).parents[2] / "e2e" / "data" / "openconf_cu" / "cu_ts.uma.plan.yaml"
+    plan = yaml.safe_load(path.read_text())
+    symbols = plan["graph"]["nodes"][0]["templates"][0]["components"][0]["state"]["symbols"]
+    found = {
+        f"{i}-{j}": ts_models.forming_window_for(symbols[i], symbols[j], TSValidationOptions())
+        for i, j in plan["ts"][0]["templates"][0]["forming_bonds"]
+    }
+    assert found == {
+        "79-81": (1.2, 1.9, "element_pair"),
+        "78-80": (1.90, 2.90, "default"),
+    }
 
 
 def test_a_default_run_dump_has_exactly_the_v080_keys() -> None:

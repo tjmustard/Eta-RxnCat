@@ -28,8 +28,13 @@ CONTAINMENT_ANGSTROM = 0.10
 # TJ's confirmation of the C-N and C-O values is PENDING (Tier 5 Decision 2 "A: Default per element
 # pair"; the values are resolve's proposal from the measured distances). Until the lead records it,
 # the proof says "pending TJ confirmation".
-PINNED_TABLE = {("C", "N"): (1.55, 2.55), ("C", "O"): (1.55, 2.55)}
+PINNED_TABLE = {
+    ("C", "N"): (1.55, 2.55),
+    ("C", "O"): (1.55, 2.55),
+    ("C", "H"): (1.2, 1.9),  # TJ Q-HC1 A
+}
 PINNED_GLOBAL = (1.90, 2.90)
+CU_PLAN = Path(__file__).parents[2] / "e2e" / "data" / "openconf_cu" / "cu_ts.uma.plan.yaml"
 
 
 def test_pinned_values_need_tjs_reapproval() -> None:
@@ -43,7 +48,8 @@ def test_pinned_values_need_tjs_reapproval() -> None:
         PINNED_GLOBAL
     ), "the global forming-distance window (ADR-0035) changed: a change needs TJ's re-approval"
     assert ("C", "C") not in FORMING_DISTANCE_WINDOWS_ANGSTROM
-    assert not any("H" in pair for pair in FORMING_DISTANCE_WINDOWS_ANGSTROM), "X-H is v0.10.5's"
+    with_h = [pair for pair in FORMING_DISTANCE_WINDOWS_ANGSTROM if "H" in pair]
+    assert with_h == [("C", "H")], "C-H is the only entry containing H"
 
 
 def test_the_shipped_table_is_inside_the_envelope() -> None:
@@ -125,10 +131,27 @@ def test_the_reference_distances_are_the_measured_ones() -> None:
         assert found[name][2] == pytest.approx(value, abs=5e-4), name
 
 
+def cu_h_c_reference() -> tuple[str, str, float]:
+    """The committed Cu TS H79-C81 distance, read from the pinned UMA plan."""
+    plan = yaml.safe_load(CU_PLAN.read_text())
+    state = plan["graph"]["nodes"][0]["templates"][0]["components"][0]["state"]
+    xyz = state["coordinates"]
+    return state["symbols"][79], state["symbols"][81], math.dist(xyz[79], xyz[81])
+
+
+def test_the_cu_reference_is_the_measured_h_c_forming_bond() -> None:
+    """H79-C81 is a forming bond of the committed plan, at 1.667 Angstrom."""
+    plan = yaml.safe_load(CU_PLAN.read_text())
+    assert [79, 81] in plan["ts"][0]["templates"][0]["forming_bonds"]
+    first, second, distance = cu_h_c_reference()
+    assert (first, second) == ("H", "C")
+    assert distance == pytest.approx(1.667, abs=5e-4)
+
+
 def test_each_entry_contains_every_reference_distance_by_a_margin() -> None:
     """An entry clears every committed reference of its pair by >= 0.10 Angstrom on both sides."""
     references: dict[tuple[str, str], list[float]] = {}
-    for first, second, distance in forming_distances_by_template().values():
+    for first, second, distance in [*forming_distances_by_template().values(), cu_h_c_reference()]:
         references.setdefault((min(first, second), max(first, second)), []).append(distance)
     assert set(references) == set(FORMING_DISTANCE_WINDOWS_ANGSTROM)
     for pair, (low, high) in FORMING_DISTANCE_WINDOWS_ANGSTROM.items():
@@ -137,11 +160,13 @@ def test_each_entry_contains_every_reference_distance_by_a_margin() -> None:
 
 
 def test_the_window_lookup_uses_the_table_else_the_global_default() -> None:
-    """C-N and C-O in either order take the table; C-C, O-N and H-N take the options."""
+    """C-N, C-O and C-H in either order take the table; C-C, O-N, H-N and H-O the options."""
     options = TSValidationOptions()
     for pair in (("C", "N"), ("N", "C"), ("C", "O"), ("O", "C")):
         assert forming_window_for(*pair, options) == (1.55, 2.55, "element_pair")
-    for pair in (("C", "C"), ("N", "O"), ("H", "N"), ("C", "H")):
+    for pair in (("C", "H"), ("H", "C")):
+        assert forming_window_for(*pair, options) == (1.2, 1.9, "element_pair")
+    for pair in (("C", "C"), ("N", "O"), ("H", "N"), ("H", "O")):
         assert forming_window_for(*pair, options) == (1.90, 2.90, "default")
     wide = TSValidationOptions(forming_distance_min_angstrom=1.2, forming_distance_max_angstrom=3.0)
     assert forming_window_for("C", "C", wide) == (1.2, 3.0, "default")

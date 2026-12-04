@@ -232,10 +232,13 @@ FORMING_DISTANCE_WINDOWS_ANGSTROM: dict[tuple[str, str], tuple[float, float]] = 
     # PENDING TJ CONFIRMATION of these two values; do not drop this marker until it is recorded.
     ("C", "N"): (1.55, 2.55),
     ("C", "O"): (1.55, 2.55),
+    # H-C: TJ's values (TJ Q-HC1 A), for every forming H-C bond, checked against the TSs TJ
+    # judged good (mission PM12): none of them falls outside. ADR-0086 (amends ADR-0077).
+    ("C", "H"): (1.2, 1.9),
 }
 """Forming-distance window (min, max; Angstrom) per sorted forming-bond element pair.
 
-A pair absent here (C-C, and X-H until v0.10.5 measures it) uses the global window of
+A pair absent here (C-C, and every X-H pair other than C-H) uses the global window of
 ``TSValidationOptions``. The window governs the distance check only; overlap, phase and mode
 count stay global. A change needs TJ's re-approval (``tests/unit/core/test_ts_windows.py``).
 """
