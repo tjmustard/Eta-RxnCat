@@ -1,0 +1,11 @@
+plan_sha256,node_id,template_id,component_index,level_id,stage_kind,member_index,check,role,intact_bool,n_changes,change_kinds,disposition,reason_code
+3ab318dcf43663af0bdb459654451ceca1cc8b91ff7d59e41728ff9752e1cbe0,dimethoxybutadiene,t1,0,uma,geometry_opt,1,after_optimize,species_member,true,0,,kept,
+3ab318dcf43663af0bdb459654451ceca1cc8b91ff7d59e41728ff9752e1cbe0,dimethoxybutadiene,t1,0,uma,geometry_opt,2,after_optimize,species_member,true,0,,kept,
+3ab318dcf43663af0bdb459654451ceca1cc8b91ff7d59e41728ff9752e1cbe0,dimethoxybutadiene,t1,0,uma,geometry_opt,3,after_optimize,species_member,true,0,,kept,
+3ab318dcf43663af0bdb459654451ceca1cc8b91ff7d59e41728ff9752e1cbe0,dimethoxybutadiene,t1,0,uma,geometry_opt,4,after_optimize,species_member,true,0,,kept,
+3ab318dcf43663af0bdb459654451ceca1cc8b91ff7d59e41728ff9752e1cbe0,dimethoxybutadiene,t1,0,uma,geometry_opt,5,after_optimize,species_member,true,0,,kept,
+3ab318dcf43663af0bdb459654451ceca1cc8b91ff7d59e41728ff9752e1cbe0,dimethoxybutadiene,t1,0,uma,geometry_opt,6,after_optimize,species_member,true,0,,kept,
+3ab318dcf43663af0bdb459654451ceca1cc8b91ff7d59e41728ff9752e1cbe0,dimethoxybutadiene,t1,0,uma,geometry_opt,7,after_optimize,species_member,true,0,,kept,
+3ab318dcf43663af0bdb459654451ceca1cc8b91ff7d59e41728ff9752e1cbe0,dimethoxybutadiene,t1,0,uma,geometry_opt,8,after_optimize,species_member,true,0,,kept,
+3ab318dcf43663af0bdb459654451ceca1cc8b91ff7d59e41728ff9752e1cbe0,dimethoxybutadiene,t1,0,uma,geometry_opt,9,after_optimize,species_member,true,0,,kept,
+3ab318dcf43663af0bdb459654451ceca1cc8b91ff7d59e41728ff9752e1cbe0,dimethoxybutadiene,t1,0,uma,geometry_opt,10,after_optimize,species_member,true,0,,kept,

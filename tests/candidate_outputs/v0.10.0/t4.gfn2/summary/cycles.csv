@@ -1,0 +1,1 @@
+plan_sha256,cycle_id,energy_level_id,temperature_k,delta_g_rxn_kcal_mol,energetic_span_kcal_mol,tdi_node_id,tdts_node_id,tdts_before_tdi_bool,tof_span_per_s,tof_sos_per_s,refused_reason

@@ -1,0 +1,16 @@
+{
+ "commands": [
+  {
+   "label": "main",
+   "phase_a_wall_time_s": 16.836310395039618,
+   "scheduler_wall_time_s": 16.92830288805999,
+   "stall_cap_reached_node_ids": [],
+   "stall_count": 0,
+   "wall_time_s": 16.92920618201606
+  }
+ ],
+ "engine": "gfn2",
+ "nodes": {},
+ "stall_count": 0,
+ "tier": "t1"
+}

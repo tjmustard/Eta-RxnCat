@@ -1,0 +1,160 @@
+[
+ {
+  "bundle_id": "plan|endo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+  "h_relabel": [],
+  "identity_rule": "exact",
+  "imaginary_frequency_cm1": -577.1561977642601,
+  "level_id": "uma",
+  "member_index": 1,
+  "mode_file": "TS1b_n.TS1b_n.uma.m1.mode.json",
+  "n_imaginary": 1,
+  "node_id": "TS1b_n",
+  "pairs": [
+   {
+    "d_minus_angstrom": 2.1082073960627437,
+    "d_plus_angstrom": 2.305180666987809,
+    "d_ts_angstrom": 2.2066798713451843,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 1,
+    "j": 2,
+    "role": "forming"
+   },
+   {
+    "d_minus_angstrom": 2.109114965147279,
+    "d_plus_angstrom": 2.3041699864377208,
+    "d_ts_angstrom": 2.206629080883328,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 3,
+    "j": 5,
+    "role": "forming"
+   },
+   {
+    "d_minus_angstrom": 2.7747653777398575,
+    "d_plus_angstrom": 2.9096494862331816,
+    "d_ts_angstrom": 2.841354578700096,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 1,
+    "j": 3,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.7751215598839907,
+    "d_plus_angstrom": 2.9086612168671007,
+    "d_ts_angstrom": 2.8410223506864565,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 2,
+    "j": 5,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.61049372546167,
+    "d_plus_angstrom": 2.7181497615580676,
+    "d_ts_angstrom": 2.6642533308414946,
+    "elements": [
+     "C",
+     "H"
+    ],
+    "i": 2,
+    "j": 8,
+    "role": "other"
+   }
+  ],
+  "status": "ok",
+  "template_id": "TS1b_n",
+  "tj_note": "",
+  "tj_verdict": "",
+  "ts_id": "TS1b_n.TS1b_n.uma.m1",
+  "xyz": "TS1b_n.TS1b_n.uma.m1.xyz"
+ },
+ {
+  "bundle_id": "plan|exo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+  "h_relabel": [],
+  "identity_rule": "exact",
+  "imaginary_frequency_cm1": -553.3750456398885,
+  "level_id": "uma",
+  "member_index": 1,
+  "mode_file": "TS1b_x.TS1b_x.uma.m1.mode.json",
+  "n_imaginary": 1,
+  "node_id": "TS1b_x",
+  "pairs": [
+   {
+    "d_minus_angstrom": 2.303722144581746,
+    "d_plus_angstrom": 2.1090314362443174,
+    "d_ts_angstrom": 2.206373162930514,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 1,
+    "j": 2,
+    "role": "forming"
+   },
+   {
+    "d_minus_angstrom": 2.349264921531859,
+    "d_plus_angstrom": 2.1711315972369816,
+    "d_ts_angstrom": 2.260194966302686,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 3,
+    "j": 5,
+    "role": "forming"
+   },
+   {
+    "d_minus_angstrom": 2.914153974549404,
+    "d_plus_angstrom": 2.783262537960739,
+    "d_ts_angstrom": 2.8479709210243,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 1,
+    "j": 3,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.9406759988163484,
+    "d_plus_angstrom": 2.8123634637167316,
+    "d_ts_angstrom": 2.8757608542783943,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 2,
+    "j": 5,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.7132400340671254,
+    "d_plus_angstrom": 2.6046882469344106,
+    "d_ts_angstrom": 2.658904292467106,
+    "elements": [
+     "C",
+     "H"
+    ],
+    "i": 2,
+    "j": 8,
+    "role": "other"
+   }
+  ],
+  "status": "ok",
+  "template_id": "TS1b_x",
+  "tj_note": "",
+  "tj_verdict": "",
+  "ts_id": "TS1b_x.TS1b_x.uma.m1",
+  "xyz": "TS1b_x.TS1b_x.uma.m1.xyz"
+ }
+]
