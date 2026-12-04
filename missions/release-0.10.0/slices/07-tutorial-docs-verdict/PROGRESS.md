@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
+- hacf_status: audit_failed
 - status: active
-- last event: 2026-12-04T15:49:47+00:00 executed
+- last event: 2026-12-04T16:22:30+00:00 audit_failed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -16,3 +16,4 @@
 - 2026-12-03T16:37:31+00:00 compiled - created by hyper_scope.py slice create
 - 2026-12-04T14:41:04+00:00 executing - Start 143fbb9 (lead-promoted fixtures 703b2dd is in the range, not the builder's). escape_tracking: v1
 - 2026-12-04T15:49:47+00:00 executed - Start 143fbb9; verdict run sha 8786e26, status pass; proof/07-execute.md. No node_id, so no ensure-node. Updater run once. escape_tracking: v1
+- 2026-12-04T16:22:30+00:00 audit_failed
