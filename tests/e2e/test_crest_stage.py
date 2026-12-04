@@ -4,24 +4,31 @@ Marker ``crest`` (deselected by default). The binary is ``$ETA_RXNCAT_CREST``; u
 ``ETA_RXNCAT_ACCEPTANCE=1`` an unset variable fails the run, whatever ``PATH`` holds (L-8).
 GFN-FF runs are stochastic: counts are reported, never pinned. The recipe's engine only keys the
 row (it is never evaluated), so the RDKit force field stands in for the TS engine.
+
+Slice 11 (R27, R28) takes the same search through ``search_ts_samples``'s ``crest`` branch with the
+runner's post-reset check; that tail needs no engine.
 """
 
 import os
 from pathlib import Path
 
+import numpy as np
 import pytest
 
+from eta_rxncat.conformers import forming_bond_configuration, search_ts_samples
 from eta_rxncat.conformers.crest_sampler import CrestRuntime, check_crest, run_crest, write_cinp
-from eta_rxncat.core import MolecularState, StageConfig
+from eta_rxncat.core import MolecularState, StageConfig, TSEnsembleOptions
+from eta_rxncat.mapping import perceive_bonds
 from eta_rxncat.optimize import PRFOOptimizer
 from eta_rxncat.orchestrator import TSRecipe
-from eta_rxncat.orchestrator.ts_ensemble import _CrestSearch
+from eta_rxncat.orchestrator.ts_ensemble import _crest_start_check, _CrestSearch
 from eta_rxncat.store import ArtifactStore
 
 pytestmark = [pytest.mark.e2e, pytest.mark.slow, pytest.mark.crest]
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "crest"
 FROZEN = (3, 4, 6, 7, 8, 9, 10, 11, 12)
+FORMING = [(8, 10)]
 
 
 def proline_seed() -> MolecularState:
@@ -96,3 +103,36 @@ def test_a_one_atom_list_is_accepted(crest_binary: str) -> None:
     found = run_crest(binary, seed, cinp, "gfnff", CrestRuntime.from_env())
     print(f"one-atom list: n_conformers={len(found.coordinates)} wall_s={found.wall_time_s:.1f}")
     assert found.coordinates
+
+
+def test_the_crest_branch_end_to_end_on_proline_n(crest_binary: str, tmp_path: Path) -> None:
+    """Real search, placement, reset, check and tail: frozen atoms byte-equal, ``crest:`` only."""
+    stage = StageConfig(kind="geometry_opt", engine="rdkit_ff", method="uff")
+    recipe = TSRecipe(name="k", engine_stage=stage, ts_optimizer=PRFOOptimizer())
+    seed = proline_seed()
+    bonds = [b for b in perceive_bonds(seed) if tuple(sorted(b)) != FORMING[0]]
+    with ArtifactStore(tmp_path / "s.sqlite") as store:
+        block = _CrestSearch(recipe, store, method="gfnff", binary=crest_binary).run(seed, FROZEN)
+    found = search_ts_samples(
+        seed,
+        FROZEN,
+        FORMING,
+        bonds,
+        TSEnsembleOptions(sampler="crest"),
+        crest_block=block.coordinates,
+        crest_check=_crest_start_check(bonds, FORMING, {a for p in FORMING for a in p}),
+    )
+    print(
+        f"crest branch: raw={block.n_crest_conformers} distinct={len(found.samples)} "
+        f"excluded_bond_changed={found.crest_excluded_bond_changed} "
+        f"excluded_clash={found.crest_excluded_clash} "
+        f"drift_max={found.crest_frozen_drift_max_angstrom:.4f} wall_s={block.wall_time_s:.1f}"
+    )
+    held = list(FROZEN)
+    xyz = np.asarray(seed.coordinates)
+    face = forming_bond_configuration(seed, FORMING, bonds)
+    assert found.sampler_used == "crest" and found.samples
+    for sample in found.samples:
+        assert sample.source.startswith("crest:")
+        assert np.array_equal(np.asarray(sample.state.coordinates)[held], xyz[held])
+        assert sample.face == face

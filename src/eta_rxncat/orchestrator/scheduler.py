@@ -42,6 +42,7 @@ from typing import Any, Final, Literal, Self
 
 import eta_rxncat
 from eta_rxncat.conformers import EmbeddingFailedError, EnsembleEmptyError
+from eta_rxncat.conformers.crest_sampler import check_crest
 from eta_rxncat.conformers.openconf_sampler import contains_metal
 from eta_rxncat.core import (
     EnergeticSpanResult,
@@ -602,6 +603,19 @@ def _check_plan(bound: BoundPlan) -> None:
             raise ValueError(
                 f"candidate TS node '{node_id}': its templates' orientation centers differ"
             )
+
+
+def _check_crest_binding(bound: BoundPlan) -> None:
+    """Refuse, before the lock, a CREST plan this host cannot run (v0.10.0, R29, T27).
+
+    A plan with a TS binding and ``sampler: crest`` needs the binary at the pinned version and a
+    temporary root on disk; ``bind_plan`` stays pure, so the check is here.
+
+    Raises:
+        eta_rxncat.engines.errors.CrestUnavailableError: with its ``code``.
+    """
+    if bound.ts and bound.plan.ensemble_options.sampler == "crest":
+        check_crest()
 
 
 def _with_topology(bound: BoundPlan) -> BoundPlan:
@@ -1559,12 +1573,15 @@ def run_plan(
             a pathway with two TS nodes of one priority, or a candidate TS node with
             no expected face or with templates that disagree on orientation centers; all before the
             lock and any engine call. Also as the analyzer's and scorer's own refusals.
+        eta_rxncat.engines.errors.CrestUnavailableError: A ``sampler: crest`` plan with TS nodes
+            and no usable CREST binary or on-disk temporary root; before the lock too.
         StoreInUseError: Another run holds the store.
         UnsupportedStoreFilesystemError: The store is on a network filesystem.
         eta_rxncat.engines.EngineError: A live engine error propagates unchanged.
     """
     bound = bind_plan(plan)
     _check_plan(bound)
+    _check_crest_binding(bound)
     start = time.perf_counter()
     load_start = os.getloadavg()[0]
     path = Path(store_path)

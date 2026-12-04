@@ -79,6 +79,8 @@ from eta_rxncat.core.run_plan_models import (
 )
 from eta_rxncat.core.selectivity_models import (
     TS_OPENCONF_PRESET,
+    CrestMethod,
+    CrestRuntimeRecord,
     FrozenAtoms,
     FrozenReason,
     IdentityReason,
@@ -118,6 +120,8 @@ __all__ = [
     "BondChange",
     "BondChangeKind",
     "CloseContact",
+    "CrestMethod",
+    "CrestRuntimeRecord",
     "Component",
     "ConformerEnsemble",
     "ConformerRecord",

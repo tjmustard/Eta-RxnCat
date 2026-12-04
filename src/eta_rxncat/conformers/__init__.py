@@ -51,11 +51,13 @@ from eta_rxncat.conformers.openconf_sampler import (
 from eta_rxncat.conformers.options import ConformerOptions
 from eta_rxncat.conformers.species_graph import graph_key, match_graph
 from eta_rxncat.conformers.ts_sampler import (
+    CrestStartCheck,
     FaceDescriptorError,
     TSSample,
     TSSampling,
     forming_bond_configuration,
     frozen_atoms,
+    place_and_reset,
     sample_ts_conformers,
     search_ts_samples,
     ts_crest_settings,
@@ -71,6 +73,7 @@ __all__ = [
     "CrestOutput",
     "CrestRunError",
     "CrestRuntime",
+    "CrestStartCheck",
     "DedupCappedError",
     "EmbeddingFailedError",
     "EnsembleEmptyError",
@@ -101,6 +104,7 @@ __all__ = [
     "graph_achiral",
     "graph_key",
     "match_graph",
+    "place_and_reset",
     "run_crest",
     "sample_ts_conformers",
     "search_from_pose",

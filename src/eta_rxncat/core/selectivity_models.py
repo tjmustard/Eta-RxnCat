@@ -34,7 +34,7 @@ _WEIGHT_SUM_TOL = 1e-12
 _SHA256 = r"^[0-9a-f]{64}$"
 _PATHWAY = r"^[A-Za-z][A-Za-z0-9_.-]*$"
 
-_SOURCE = re.compile(r"^(seed|(openconf|fragment_embed|perturb):(0|[1-9][0-9]*))$")
+_SOURCE = re.compile(r"^(seed|(openconf|fragment_embed|perturb|crest):(0|[1-9][0-9]*))$")
 _EXCLUSION_REASON = re.compile(
     r"^(ts_search_failed:\S.*|scf_convergence|engine_error|ts_validation_failed"
     r"|gate_failed:\S.*|face_mismatch|pre_relax_failed:\S.*|outside_window"
@@ -88,8 +88,8 @@ def _check_signed_keys(keys: Iterable[str], pathways: Iterable[str]) -> None:
 def _check_source(value: str) -> str:
     if not _SOURCE.match(value):
         raise ValueError(
-            "source must be 'seed', 'openconf:<k>', 'fragment_embed:<k>' or 'perturb:<k>': "
-            f"{value!r}"
+            "source must be 'seed', 'openconf:<k>', 'fragment_embed:<k>', 'perturb:<k>' or "
+            f"'crest:<k>': {value!r}"
         )
     return value
 
@@ -426,6 +426,36 @@ class TSEnsembleMerge(CoreModel):
         return _omit_exact(handler(self), "identity_rule", "h_relabel")
 
 
+class CrestRuntimeRecord(CoreModel):
+    """The runtime arguments of the CREST run that made a block; recorded, never keyed.
+
+    Attributes:
+        threads: ``-T`` and ``OMP_NUM_THREADS``.
+        timeout_s: The run's timeout.
+        memory_max_mb: The child's memory cap, or ``None``.
+    """
+
+    threads: PositiveInt
+    timeout_s: PositiveFiniteFloat
+    memory_max_mb: PositiveInt | None = None
+
+
+CREST_ENSEMBLE_FIELDS = (
+    "crest_version",
+    "crest_binary_sha256",
+    "crest_method",
+    "n_crest_conformers",
+    "crest_wall_s",
+    "crest_cache_hit",
+    "crest_frozen_drift_max_angstrom",
+    "crest_translation_only_fit",
+    "crest_excluded_bond_changed",
+    "crest_excluded_clash",
+    "crest_runtime",
+)
+"""The ``TSEnsemble`` fields only a ``crest`` ensemble sets (v0.10.0, R29)."""
+
+
 class TSEnsemble(CoreModel):
     """The Boltzmann-summed TS conformers of one pathway.
 
@@ -459,9 +489,25 @@ class TSEnsemble(CoreModel):
         seed_h_relabel: The seed's moved ``(label, found index)`` pairs, ascending.
         sigma_provisional_reason: Set exactly when a summed member's sigma is a provisional 1
             (v0.10.0, R12), so ``G_pathway_hartree`` carries it.
+        crest_version: CREST's version (this and the fields below are set only under
+            ``sampler: crest``, v0.10.0, R29).
+        crest_binary_sha256: The sha256 of the CREST binary.
+        crest_method: ``gfnff`` or ``gfn2``.
+        n_crest_conformers: Conformers CREST returned.
+        crest_wall_s: Wall time of the run that made the block, also on a cache hit.
+        crest_cache_hit: Whether the block came from the store.
+        crest_frozen_drift_max_angstrom: Largest frozen-atom RMSD to the seed over the block's
+            conformers, after the fit and before the reset.
+        crest_translation_only_fit: ``True`` when the frozen set (fewer than three atoms, or
+            collinear) fixes no rotation, so the fit only translated.
+        crest_excluded_bond_changed: Placed starts dropped because their chemistry is not the
+            seed's (before the pre-dedup and ``max_research``).
+        crest_excluded_clash: Placed starts dropped for a clash (same stage).
+        crest_runtime: Threads, timeout and memory cap of the run that made the block.
 
-    The seven v0.10.0 sampling fields and ``sigma_provisional_reason`` are omitted from a dump
-    while ``None``, and the two seed identity fields while the rule is ``exact``.
+    The ``crest`` fields, the seven v0.10.0 sampling fields and ``sigma_provisional_reason`` are
+    omitted from a dump while ``None``, and the two seed identity fields while the rule is
+    ``exact``.
     """
 
     pathway: str = Field(pattern=_PATHWAY)
@@ -486,6 +532,17 @@ class TSEnsemble(CoreModel):
     seed_identity_rule: IdentityRule = "exact"
     seed_h_relabel: list[tuple[NonNegativeInt, NonNegativeInt]] = Field(default_factory=list)
     sigma_provisional_reason: str | None = None
+    crest_version: str | None = Field(default=None, min_length=1)
+    crest_binary_sha256: str | None = Field(default=None, pattern=_SHA256)
+    crest_method: CrestMethod | None = None
+    n_crest_conformers: NonNegativeInt | None = None
+    crest_wall_s: NonNegativeFiniteFloat | None = None
+    crest_cache_hit: bool | None = None
+    crest_frozen_drift_max_angstrom: NonNegativeFiniteFloat | None = None
+    crest_translation_only_fit: bool | None = None
+    crest_excluded_bond_changed: NonNegativeInt | None = None
+    crest_excluded_clash: NonNegativeInt | None = None
+    crest_runtime: CrestRuntimeRecord | None = None
 
     @property
     def sampler(self) -> SamplerUsedName:
@@ -505,6 +562,7 @@ class TSEnsemble(CoreModel):
             "truncated_by_ff_energy",
             "rmsd_heavy_atom_only",
             "sigma_provisional_reason",
+            *CREST_ENSEMBLE_FIELDS,
         ):
             if getattr(self, name) is None:
                 data.pop(name, None)

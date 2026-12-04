@@ -25,6 +25,7 @@ from numpy.typing import NDArray
 from eta_rxncat.conformers._rmsd import min_rmsds, permutations_and_atoms
 from eta_rxncat.conformers.crest_sampler import (
     CREST_IMPL,
+    CrestRunError,
     CrestRuntime,
     check_crest,
     run_crest,
@@ -35,11 +36,15 @@ from eta_rxncat.conformers.errors import (
     EmbeddingFailedError,
     OpenconfFailedError,
 )
+from eta_rxncat.conformers.openconf_sampler import contains_metal
 from eta_rxncat.conformers.ts_sampler import (
+    CrestStartCheck,
+    CrestStartRefusal,
     FaceDescriptorError,
     _digest,
     forming_bond_configuration,
     search_ts_samples,
+    ts_crest_settings,
 )
 from eta_rxncat.core import (
     EngineIdentity,
@@ -54,7 +59,7 @@ from eta_rxncat.core import (
     TSEnsembleOptions,
 )
 from eta_rxncat.core.models import ScalarValue
-from eta_rxncat.core.selectivity_models import CrestMethod
+from eta_rxncat.core.selectivity_models import CrestMethod, CrestRuntimeRecord
 from eta_rxncat.engines import (
     HARTREE_KCAL_MOL,
     EngineRuntimeError,
@@ -132,7 +137,8 @@ class SampleKeys:
 
     Attributes:
         index: The sample's index in the ensemble; 0 is the seed.
-        source: ``seed``, ``openconf:<k>``, ``fragment_embed:<k>`` or ``perturb:<k>``.
+        source: ``seed``, ``openconf:<k>``, ``fragment_embed:<k>``, ``perturb:<k>`` or
+            ``crest:<k>``.
         pre_relax_key: The ``constrained_preopt`` row's key, if the sample was pre-relaxed. The
             seed's is set only by ``run_ts_with_fallback``, which pre-relaxes it.
         ts_opt_key: The ``ts_opt`` row's key, if the sample was searched.
@@ -335,6 +341,26 @@ def chemistry_check(
     changed = bond_changes(state, intended, forming)
     assert changed is not None  # a non-exact result has a differing pair
     return identity, changed.model_copy(update={"identity_reason": identity.reason})
+
+
+def _crest_start_check(
+    seed_bonds: Sequence[tuple[int, int]],
+    forming: Sequence[tuple[int, int]],
+    protected: set[int],
+) -> CrestStartCheck:
+    """The post-reset check of a placed CREST start (v0.10.0, R28, T32).
+
+    The same chemistry as the seed (``same_chemistry``, forming pairs ignored), then no clash
+    (``find_clash``, the forming bonds counted as bonds). Whatever ``seed_checks`` says.
+    """
+
+    def check(state: MolecularState) -> CrestStartRefusal | None:
+        _, changed = chemistry_check(state, seed_bonds, forming, protected)
+        if changed is not None:
+            return "bond_changed"
+        return None if find_clash(state, [*seed_bonds, *forming]) is None else "clash"
+
+    return check
 
 
 def _failed(
@@ -734,8 +760,41 @@ def run_ts_ensemble_detailed(
             )
         )
 
+    crest_record: dict[str, Any] = {}
+    crest_inputs: dict[str, Any] = {}
+    if options.sampler == "crest":
+        # no fallback: a missing binary propagates, a failed search stops (T27, ADR-0050)
+        searcher = _CrestSearch(
+            recipe,
+            store,
+            method=ts_crest_settings(options, contains_metal(seed_final.symbols)),
+        )
+        try:
+            block = searcher.run(seed_final, core_indices)
+        except CrestRunError as exc:
+            return fail(f"seed:crest_failed:{exc.code}", seed_result)
+        crest_inputs = {
+            "crest_block": block.coordinates,
+            "crest_check": _crest_start_check(seed_bonds, pairs, protected),
+        }
+        crest_record = {
+            "crest_version": searcher.binary.version,
+            "crest_binary_sha256": searcher.binary.sha256,
+            "crest_method": searcher.method,
+            "n_crest_conformers": block.n_crest_conformers,
+            "crest_wall_s": block.wall_time_s,
+            "crest_cache_hit": block.cache_hit,
+            "crest_runtime": CrestRuntimeRecord(
+                threads=block.threads,
+                timeout_s=block.timeout_s,
+                memory_max_mb=block.memory_max_mb,
+            ),
+        }
+
     try:
-        sampling = search_ts_samples(seed_final, core_indices, pairs, seed_bonds, options)
+        sampling = search_ts_samples(
+            seed_final, core_indices, pairs, seed_bonds, options, **crest_inputs
+        )
     except EmbeddingFailedError:
         # a fragment of the seed embedded no conformer: an outcome of this template, never a crash
         return fail("seed:no_embedding", seed_result)
@@ -743,6 +802,13 @@ def run_ts_ensemble_detailed(
         # a metal seed never falls back (R10): the reason is openconf's, with no "seed:" prefix
         return fail(exc.reasons[0][1], seed_result)
     samples = sampling.samples
+    if crest_record:
+        crest_record.update(
+            crest_frozen_drift_max_angstrom=sampling.crest_frozen_drift_max_angstrom,
+            crest_translation_only_fit=sampling.crest_translation_only_fit,
+            crest_excluded_bond_changed=sampling.crest_excluded_bond_changed,
+            crest_excluded_clash=sampling.crest_excluded_clash,
+        )
     pre_relax = _PreRelax(recipe, store, optimizer, core_indices)
     wall_times: list[float] = []
     stalls: list[PreRelaxStall] = []
@@ -951,6 +1017,7 @@ def run_ts_ensemble_detailed(
         rmsd_heavy_atom_only=sampling.rmsd_heavy_atom_only,
         sigma_provisional_reason=next((c.provisional for c in summed if c.provisional), None),
         **seed_identity,
+        **crest_record,
     )
     return TSEnsembleRun(
         ensemble,
@@ -1039,7 +1106,10 @@ def run_ts_ensemble(
             answer; nothing is cached for that sample.
         eta_rxncat.optimize.OptimizerWorkerError: geomeTRIC raised anything else in the worker.
         eta_rxncat.thermo.TSValidationInputError: A validator input that cannot be judged.
-        eta_rxncat.engines.EngineUnavailableError: A host problem; never cached.
+        eta_rxncat.engines.EngineUnavailableError: A host problem; never cached. Under
+            ``sampler: crest``, a missing or wrong CREST binary or a tmpfs temporary root
+            (``CrestUnavailableError``); a CREST search that runs and fails is the ensemble's
+            ``seed:crest_failed:<code>`` and never falls back.
         eta_rxncat.engines.EngineInputError: A bad engine input; never cached.
         eta_rxncat.mapping.MappingError: An empty, duplicated or out-of-range core.
         eta_rxncat.conformers.ConformerInputError: A fragment without an anchor (ETKDG path). The
