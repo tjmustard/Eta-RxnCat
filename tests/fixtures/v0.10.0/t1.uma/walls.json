@@ -1,0 +1,16 @@
+{
+ "commands": [
+  {
+   "label": "main",
+   "phase_a_wall_time_s": 33.73785613803193,
+   "scheduler_wall_time_s": 34.188771800138056,
+   "stall_cap_reached_node_ids": [],
+   "stall_count": 0,
+   "wall_time_s": 34.19226322299801
+  }
+ ],
+ "engine": "uma",
+ "nodes": {},
+ "stall_count": 0,
+ "tier": "t1"
+}

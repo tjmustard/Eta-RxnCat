@@ -1,0 +1,161 @@
+{
+ "changed_row_ids": [
+  "t2.dG_r_gas_present",
+  "t2.dG_r_gas_window",
+  "t2.dG_r_solvated_reported",
+  "t2.second_run_gas_cache_hits_reported"
+ ],
+ "engine": "uma",
+ "rows": [
+  {
+   "id": "t2.dG_r_gas_present",
+   "v0.10.0": {
+    "status": "pass",
+    "value": -32.0018265340669
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": -32.005597761596036
+   }
+  },
+  {
+   "id": "t2.dG_r_gas_window",
+   "v0.10.0": {
+    "status": "pass",
+    "value": -32.0018265340669
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": -32.005597761596036
+   }
+  },
+  {
+   "id": "t2.dG_r_solvated_reported",
+   "v0.10.0": {
+    "status": "reported",
+    "value": -50.13269375503802
+   },
+   "v0.9.0": {
+    "status": "reported",
+    "value": -50.15864738317155
+   }
+  },
+  {
+   "id": "t2.second_run_gas_cache_hits_reported",
+   "v0.10.0": {
+    "status": "reported",
+    "value": {
+     "A:1:0:uma:cyclopentadiene:t1:0:conformer_search": 1,
+     "A:1:0:uma:cyclopentadiene:t1:0:frequency": 1,
+     "A:1:0:uma:cyclopentadiene:t1:0:geometry_opt": 1,
+     "A:1:0:uma:cyclopropene:t1:0:conformer_search": 1,
+     "A:1:0:uma:cyclopropene:t1:0:frequency": 1,
+     "A:1:0:uma:cyclopropene:t1:0:geometry_opt": 1,
+     "A:2:0:uma:P1a_n:t1:0:conformer_search": 1,
+     "A:2:0:uma:P1a_n:t1:0:frequency": 1,
+     "A:2:0:uma:P1a_n:t1:0:geometry_opt": 1
+    }
+   },
+   "v0.9.0": {
+    "status": "reported",
+    "value": {
+     "A:1:0:uma:cyclopentadiene:t1:0:conformer_search": 1,
+     "A:1:0:uma:cyclopentadiene:t1:0:frequency": 1,
+     "A:1:0:uma:cyclopentadiene:t1:0:geometry_opt": 3,
+     "A:1:0:uma:cyclopropene:t1:0:conformer_search": 1,
+     "A:1:0:uma:cyclopropene:t1:0:frequency": 1,
+     "A:1:0:uma:cyclopropene:t1:0:geometry_opt": 1,
+     "A:2:0:uma:P1a_n:t1:0:conformer_search": 1,
+     "A:2:0:uma:P1a_n:t1:0:frequency": 1,
+     "A:2:0:uma:P1a_n:t1:0:geometry_opt": 3
+    }
+   }
+  },
+  {
+   "id": "t2.second_run_gas_tasks_cached",
+   "v0.10.0": {
+    "status": "pass",
+    "value": true
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": true
+   }
+  },
+  {
+   "id": "t2.second_run_sp_tasks_computed",
+   "v0.10.0": {
+    "status": "pass",
+    "value": true
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": true
+   }
+  },
+  {
+   "id": "t2.summary_written",
+   "v0.10.0": {
+    "status": "pass",
+    "value": true
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": true
+   }
+  }
+ ],
+ "tier": "t2",
+ "v0.10.0": {
+  "sampler_used": {
+   "P1a_n": [
+    "openconf"
+   ],
+   "cyclopentadiene": [
+    "openconf"
+   ],
+   "cyclopropene": [
+    "openconf"
+   ]
+  },
+  "species_member_counts": {
+   "gas/P1a_n.0/uma": 1,
+   "gas/cyclopentadiene.0/uma": 1,
+   "gas/cyclopropene.0/uma": 1,
+   "main/P1a_n.0/gfn2_alpb_dioxane": 1,
+   "main/P1a_n.0/uma": 1,
+   "main/cyclopentadiene.0/gfn2_alpb_dioxane": 1,
+   "main/cyclopentadiene.0/uma": 1,
+   "main/cyclopropene.0/gfn2_alpb_dioxane": 1,
+   "main/cyclopropene.0/uma": 1
+  },
+  "ts_ensemble_sizes": {},
+  "ts_member_counts_by_origin": {}
+ },
+ "v0.9.0": {
+  "sampler_used": {
+   "P1a_n": [
+    "etkdg"
+   ],
+   "cyclopentadiene": [
+    "etkdg"
+   ],
+   "cyclopropene": [
+    "etkdg"
+   ]
+  },
+  "species_member_counts": {
+   "gas/P1a_n.0/uma": 1,
+   "gas/cyclopentadiene.0/uma": 1,
+   "gas/cyclopropene.0/uma": 1,
+   "main/P1a_n.0/gfn2_alpb_dioxane": 1,
+   "main/P1a_n.0/uma": 1,
+   "main/cyclopentadiene.0/gfn2_alpb_dioxane": 1,
+   "main/cyclopentadiene.0/uma": 1,
+   "main/cyclopropene.0/gfn2_alpb_dioxane": 1,
+   "main/cyclopropene.0/uma": 1
+  },
+  "ts_ensemble_sizes": {},
+  "ts_member_counts_by_origin": {}
+ }
+}

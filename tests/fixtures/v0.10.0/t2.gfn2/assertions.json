@@ -1,0 +1,85 @@
+[
+ {
+  "bound": null,
+  "engine": "gfn2",
+  "id": "t2.dG_r_gas_present",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "kcal_mol",
+  "value": -52.360179246085764
+ },
+ {
+  "bound": [
+   -42.0,
+   -20.0
+  ],
+  "engine": "gfn2",
+  "id": "t2.dG_r_gas_window",
+  "kind": "physics",
+  "note": "outside the bound; gated on uma only (ADR-0047)",
+  "status": "reported",
+  "unit": "kcal_mol",
+  "value": -52.360179246085764
+ },
+ {
+  "bound": -34.17,
+  "engine": "gfn2",
+  "id": "t2.dG_r_solvated_reported",
+  "kind": "physics",
+  "note": "report-only, never gated",
+  "status": "reported",
+  "unit": "kcal_mol",
+  "value": -49.794278642951205
+ },
+ {
+  "bound": true,
+  "engine": "gfn2",
+  "id": "t2.second_run_gas_tasks_cached",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ },
+ {
+  "bound": true,
+  "engine": "gfn2",
+  "id": "t2.second_run_sp_tasks_computed",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ },
+ {
+  "bound": null,
+  "engine": "gfn2",
+  "id": "t2.second_run_gas_cache_hits_reported",
+  "kind": "physics",
+  "note": "report-only, never gated",
+  "status": "reported",
+  "unit": "count",
+  "value": {
+   "A:1:0:gfn2:cyclopentadiene:t1:0:conformer_search": 1,
+   "A:1:0:gfn2:cyclopentadiene:t1:0:frequency": 1,
+   "A:1:0:gfn2:cyclopentadiene:t1:0:geometry_opt": 1,
+   "A:1:0:gfn2:cyclopropene:t1:0:conformer_search": 1,
+   "A:1:0:gfn2:cyclopropene:t1:0:frequency": 1,
+   "A:1:0:gfn2:cyclopropene:t1:0:geometry_opt": 1,
+   "A:2:0:gfn2:P1a_n:t1:0:conformer_search": 1,
+   "A:2:0:gfn2:P1a_n:t1:0:frequency": 1,
+   "A:2:0:gfn2:P1a_n:t1:0:geometry_opt": 1
+  }
+ },
+ {
+  "bound": true,
+  "engine": "gfn2",
+  "id": "t2.summary_written",
+  "kind": "wiring",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ }
+]

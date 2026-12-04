@@ -1,0 +1,95 @@
+[
+ {
+  "bound": 2,
+  "engine": "uma",
+  "id": "t1.conformers",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "count",
+  "value": 5
+ },
+ {
+  "bound": true,
+  "engine": "uma",
+  "id": "t1.lowest_has_no_imaginary_mode",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ },
+ {
+  "bound": 1e-12,
+  "engine": "uma",
+  "id": "t1.weights_sum_to_one",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "dimensionless",
+  "value": 0.0
+ },
+ {
+  "bound": 1e-12,
+  "engine": "uma",
+  "id": "t1.boltzmann_g_not_above_lowest",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "hartree",
+  "value": -0.00035644661329570226
+ },
+ {
+  "bound": true,
+  "engine": "uma",
+  "id": "t1.kept_members_topology_intact",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ },
+ {
+  "bound": null,
+  "engine": "uma",
+  "id": "t1.scis_supplement_reported",
+  "kind": "physics",
+  "note": "report-only, never gated",
+  "status": "reported",
+  "unit": "count",
+  "value": {
+   "engine_members": [
+    {
+     "label": "main",
+     "level_id": "uma",
+     "node_id": "dimethoxybutadiene",
+     "s_cis": 3,
+     "total": 5,
+     "without_geometry": 0
+    }
+   ],
+   "openconf": {
+    "diene_v1": {
+     "s_cis": 8,
+     "total": 10
+    },
+    "none": {
+     "s_cis": 0,
+     "total": 2
+    }
+   },
+   "random_seed": 42,
+   "smiles": "C=C(/C=C/OC)OC"
+  }
+ },
+ {
+  "bound": true,
+  "engine": "uma",
+  "id": "t1.summary_written",
+  "kind": "wiring",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ }
+]

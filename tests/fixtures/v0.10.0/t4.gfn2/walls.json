@@ -1,0 +1,41 @@
+{
+ "commands": [
+  {
+   "label": "unmapped",
+   "phase_a_wall_time_s": 18.433628558181226,
+   "scheduler_wall_time_s": 18.52476834016852,
+   "stall_cap_reached_node_ids": [],
+   "stall_count": 0,
+   "wall_time_s": 18.52604826283641
+  },
+  {
+   "label": "pruned",
+   "phase_a_wall_time_s": 20.075385238043964,
+   "scheduler_wall_time_s": 20.33356791199185,
+   "stall_cap_reached_node_ids": [],
+   "stall_count": 0,
+   "wall_time_s": 20.33501467294991
+  }
+ ],
+ "engine": "gfn2",
+ "nodes": {
+  "TS1a_n": {
+   "basis": "not_measured_whole_run",
+   "wall_time_s": null
+  },
+  "TS1a_x": {
+   "basis": "not_measured_whole_run",
+   "wall_time_s": null
+  },
+  "TS1b_n": {
+   "basis": "not_measured_whole_run",
+   "wall_time_s": null
+  },
+  "TS1b_x": {
+   "basis": "not_measured_whole_run",
+   "wall_time_s": null
+  }
+ },
+ "stall_count": 0,
+ "tier": "t4"
+}

@@ -1,0 +1,87 @@
+{
+ "citation": "quasi-RRHO free energies: Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497",
+ "selectivity": {
+  "change": null,
+  "crest": null,
+  "openconf": null
+ },
+ "templates": [
+  {
+   "crest": {
+    "members": [
+     {
+      "degeneracy": 1,
+      "dg_dagger_kcal_mol": null,
+      "heavy_rmsd_to_seed_angstrom": 0.0,
+      "identity_rule": "exact",
+      "member_index": 0,
+      "origin": "seed",
+      "source": "seed",
+      "weight": 0.005365596176171661
+     },
+     {
+      "degeneracy": 1,
+      "dg_dagger_kcal_mol": null,
+      "heavy_rmsd_to_seed_angstrom": 0.22510384262744637,
+      "identity_rule": "exact",
+      "member_index": 3,
+      "origin": "crest",
+      "source": "crest:8",
+      "weight": 0.3350652078752695
+     },
+     {
+      "degeneracy": 1,
+      "dg_dagger_kcal_mol": null,
+      "heavy_rmsd_to_seed_angstrom": 0.42270388876489734,
+      "identity_rule": "exact",
+      "member_index": 4,
+      "origin": "crest",
+      "source": "crest:9",
+      "weight": 0.6595691959485589
+     }
+    ],
+    "members_by_origin": {
+     "crest": 2,
+     "seed": 1
+    },
+    "reason": null,
+    "sampler_used": "crest",
+    "status": "ok"
+   },
+   "level_id": "uma",
+   "node_id": "cu_ts",
+   "openconf": {
+    "members": [
+     {
+      "degeneracy": 1,
+      "dg_dagger_kcal_mol": null,
+      "heavy_rmsd_to_seed_angstrom": 0.0,
+      "identity_rule": "exact",
+      "member_index": 0,
+      "origin": "seed",
+      "source": "seed",
+      "weight": 0.015828782477836402
+     },
+     {
+      "degeneracy": 1,
+      "dg_dagger_kcal_mol": null,
+      "heavy_rmsd_to_seed_angstrom": 0.22512381654203165,
+      "identity_rule": "exact",
+      "member_index": 2,
+      "origin": "openconf",
+      "source": "openconf:3",
+      "weight": 0.9841712175221635
+     }
+    ],
+    "members_by_origin": {
+     "openconf": 1,
+     "seed": 1
+    },
+    "reason": null,
+    "sampler_used": "openconf",
+    "status": "ok"
+   },
+   "template_id": "cu_ts"
+  }
+ ]
+}

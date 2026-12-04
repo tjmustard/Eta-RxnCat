@@ -1,0 +1,5 @@
+plan_sha256,node_id,template_id,component_index,level_id,stage_kind,member_index,check,role,intact_bool,n_changes,change_kinds,disposition,reason_code
+8c43918f4aa922be5c362d45d601cbd14093917c8ae03e3801937b9c08686120,TS1b_n,TS1b_n,,gfn2,ts_opt,1,ts_sample,ts_sample,true,0,,recorded,
+8c43918f4aa922be5c362d45d601cbd14093917c8ae03e3801937b9c08686120,cyclobutene,t1,0,gfn2,geometry_opt,1,after_optimize,species_member,true,0,,kept,
+8c43918f4aa922be5c362d45d601cbd14093917c8ae03e3801937b9c08686120,cyclopentadiene,t1,0,gfn2,geometry_opt,1,after_optimize,species_member,true,0,,kept,
+8c43918f4aa922be5c362d45d601cbd14093917c8ae03e3801937b9c08686120,cyclopropene,t1,0,gfn2,geometry_opt,1,after_optimize,species_member,true,0,,kept,

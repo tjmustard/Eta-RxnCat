@@ -1,0 +1,216 @@
+{
+ "citation": "quasi-RRHO free energies: Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497",
+ "selectivity": {
+  "change": null,
+  "crest": null,
+  "openconf": null
+ },
+ "templates": [
+  {
+   "crest": {
+    "members": [
+     {
+      "degeneracy": 1,
+      "dg_dagger_kcal_mol": 24.635324063914545,
+      "heavy_rmsd_to_seed_angstrom": 7.439707587910269e-06,
+      "identity_rule": "exact",
+      "member_index": 7,
+      "origin": "crest",
+      "source": "crest:44",
+      "weight": 1.0
+     }
+    ],
+    "members_by_origin": {
+     "crest": 1
+    },
+    "reason": null,
+    "sampler_used": "crest",
+    "status": "ok"
+   },
+   "level_id": "uma",
+   "node_id": "TS_dma_N",
+   "openconf": {
+    "members": [
+     {
+      "degeneracy": 1,
+      "dg_dagger_kcal_mol": 24.63544627415858,
+      "heavy_rmsd_to_seed_angstrom": 6.59063672933549e-06,
+      "identity_rule": "exact",
+      "member_index": 1,
+      "origin": "openconf",
+      "source": "openconf:1",
+      "weight": 1.0
+     }
+    ],
+    "members_by_origin": {
+     "openconf": 1
+    },
+    "reason": null,
+    "sampler_used": "openconf",
+    "status": "ok"
+   },
+   "template_id": "N_14_prime"
+  },
+  {
+   "crest": {
+    "members": [
+     {
+      "degeneracy": 1,
+      "dg_dagger_kcal_mol": 37.43589188910858,
+      "heavy_rmsd_to_seed_angstrom": 4.201330840867722e-05,
+      "identity_rule": "exact",
+      "member_index": 7,
+      "origin": "crest",
+      "source": "crest:18",
+      "weight": 1.0
+     }
+    ],
+    "members_by_origin": {
+     "crest": 1
+    },
+    "reason": null,
+    "sampler_used": "crest",
+    "status": "ok"
+   },
+   "level_id": "uma",
+   "node_id": "TS_dma_N14",
+   "openconf": {
+    "members": [
+     {
+      "degeneracy": 1,
+      "dg_dagger_kcal_mol": 37.436497567531895,
+      "heavy_rmsd_to_seed_angstrom": 0.0,
+      "identity_rule": "exact",
+      "member_index": 0,
+      "origin": "seed",
+      "source": "seed",
+      "weight": 1.0
+     }
+    ],
+    "members_by_origin": {
+     "seed": 1
+    },
+    "reason": null,
+    "sampler_used": "openconf",
+    "status": "ok"
+   },
+   "template_id": "N_14"
+  },
+  {
+   "crest": {
+    "members": [
+     {
+      "degeneracy": 1,
+      "dg_dagger_kcal_mol": 31.488141651974335,
+      "heavy_rmsd_to_seed_angstrom": 7.1930307865286045e-06,
+      "identity_rule": "exact",
+      "member_index": 6,
+      "origin": "crest",
+      "source": "crest:102",
+      "weight": 1.0
+     }
+    ],
+    "members_by_origin": {
+     "crest": 1
+    },
+    "reason": null,
+    "sampler_used": "crest",
+    "status": "ok"
+   },
+   "level_id": "uma",
+   "node_id": "TS_dma_O",
+   "openconf": {
+    "members": [
+     {
+      "degeneracy": 1,
+      "dg_dagger_kcal_mol": 31.488238907280873,
+      "heavy_rmsd_to_seed_angstrom": 6.2103349102168585e-06,
+      "identity_rule": "exact",
+      "member_index": 1,
+      "origin": "openconf",
+      "source": "openconf:1",
+      "weight": 1.0
+     }
+    ],
+    "members_by_origin": {
+     "openconf": 1
+    },
+    "reason": null,
+    "sampler_used": "openconf",
+    "status": "ok"
+   },
+   "template_id": "O_13"
+  },
+  {
+   "crest": {
+    "members": [
+     {
+      "degeneracy": 1,
+      "dg_dagger_kcal_mol": 21.629192511564774,
+      "heavy_rmsd_to_seed_angstrom": 7.65523174610708e-06,
+      "identity_rule": "exact",
+      "member_index": 1,
+      "origin": "crest",
+      "source": "crest:0",
+      "weight": 1.0
+     }
+    ],
+    "members_by_origin": {
+     "crest": 1
+    },
+    "reason": null,
+    "sampler_used": "crest",
+    "status": "ok"
+   },
+   "level_id": "uma",
+   "node_id": "TS_proline_N",
+   "openconf": {
+    "members": [
+     {
+      "degeneracy": 1,
+      "dg_dagger_kcal_mol": 21.629347028645462,
+      "heavy_rmsd_to_seed_angstrom": 1.0079837477626472e-05,
+      "identity_rule": "exact",
+      "member_index": 1,
+      "origin": "openconf",
+      "source": "openconf:1",
+      "weight": 1.0
+     }
+    ],
+    "members_by_origin": {
+     "openconf": 1
+    },
+    "reason": null,
+    "sampler_used": "openconf",
+    "status": "ok"
+   },
+   "template_id": "N_Anti_12"
+  },
+  {
+   "crest": {
+    "reason": "seed:ts_search_failed:no_reaction_mode",
+    "status": "stopped"
+   },
+   "level_id": "uma",
+   "node_id": "TS_proline_O",
+   "openconf": {
+    "reason": "seed:ts_search_failed:no_reaction_mode",
+    "status": "stopped"
+   },
+   "template_id": "O_Anti_10"
+  },
+  {
+   "crest": {
+    "reason": "seed:ts_search_failed:no_reaction_mode",
+    "status": "stopped"
+   },
+   "level_id": "uma",
+   "node_id": "TS_proline_O",
+   "openconf": {
+    "reason": "seed:ts_search_failed:no_reaction_mode",
+    "status": "stopped"
+   },
+   "template_id": "O_Syn_11"
+  }
+ ]
+}

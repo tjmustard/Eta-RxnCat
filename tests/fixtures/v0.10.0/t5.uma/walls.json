@@ -1,0 +1,69 @@
+{
+ "commands": [
+  {
+   "label": "TS_proline_O",
+   "phase_a_wall_time_s": 124.90379896690138,
+   "scheduler_wall_time_s": 125.2448365050368,
+   "stall_cap_reached_node_ids": [],
+   "stall_count": 0,
+   "wall_time_s": 125.25175431603566
+  },
+  {
+   "label": "TS_proline_N",
+   "phase_a_wall_time_s": 33.3073363348376,
+   "scheduler_wall_time_s": 33.621357479831204,
+   "stall_cap_reached_node_ids": [],
+   "stall_count": 0,
+   "wall_time_s": 33.62713879416697
+  },
+  {
+   "label": "TS_dma_O",
+   "phase_a_wall_time_s": 42.401920701842755,
+   "scheduler_wall_time_s": 42.719118780922145,
+   "stall_cap_reached_node_ids": [],
+   "stall_count": 0,
+   "wall_time_s": 42.72454759897664
+  },
+  {
+   "label": "TS_dma_N",
+   "phase_a_wall_time_s": 30.00141577492468,
+   "scheduler_wall_time_s": 30.3074992808979,
+   "stall_cap_reached_node_ids": [],
+   "stall_count": 0,
+   "wall_time_s": 30.312950315885246
+  },
+  {
+   "label": "TS_dma_N14",
+   "phase_a_wall_time_s": 33.03633458307013,
+   "scheduler_wall_time_s": 33.338461997918785,
+   "stall_cap_reached_node_ids": [],
+   "stall_count": 0,
+   "wall_time_s": 33.339935570023954
+  }
+ ],
+ "engine": "uma",
+ "nodes": {
+  "TS_dma_N": {
+   "basis": "per_node_command",
+   "wall_time_s": 30.312950315885246
+  },
+  "TS_dma_N14": {
+   "basis": "per_node_command",
+   "wall_time_s": 33.339935570023954
+  },
+  "TS_dma_O": {
+   "basis": "per_node_command",
+   "wall_time_s": 42.72454759897664
+  },
+  "TS_proline_N": {
+   "basis": "per_node_command",
+   "wall_time_s": 33.62713879416697
+  },
+  "TS_proline_O": {
+   "basis": "per_node_command",
+   "wall_time_s": 125.25175431603566
+  }
+ },
+ "stall_count": 0,
+ "tier": "t5"
+}

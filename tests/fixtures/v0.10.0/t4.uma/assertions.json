@@ -1,0 +1,82 @@
+[
+ {
+  "bound": true,
+  "engine": "uma",
+  "id": "t4.ts_gates_pass",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ },
+ {
+  "bound": "endo",
+  "engine": "uma",
+  "id": "t4.major_is_endo",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "pathway",
+  "value": "endo"
+ },
+ {
+  "bound": 0.5,
+  "engine": "uma",
+  "id": "t4.ddG_dagger_above_half",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "kcal_mol",
+  "value": 4.602164457949871
+ },
+ {
+  "bound": true,
+  "engine": "uma",
+  "id": "t4.pruning_consistent",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ },
+ {
+  "bound": null,
+  "engine": "uma",
+  "id": "t4.pruning_fired_reported",
+  "kind": "physics",
+  "note": "report-only, never gated",
+  "status": "reported",
+  "unit": "count",
+  "value": {}
+ },
+ {
+  "bound": true,
+  "engine": "uma",
+  "id": "t4.ts_topology_records_allowed_forming",
+  "kind": "physics",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ },
+ {
+  "bound": null,
+  "engine": "uma",
+  "id": "t4.ts_topology_seed_only_nodes",
+  "kind": "physics",
+  "note": "report-only, never gated",
+  "status": "reported",
+  "unit": "count",
+  "value": {}
+ },
+ {
+  "bound": true,
+  "engine": "uma",
+  "id": "t4.summary_written",
+  "kind": "wiring",
+  "note": "",
+  "status": "pass",
+  "unit": "bool",
+  "value": true
+ }
+]

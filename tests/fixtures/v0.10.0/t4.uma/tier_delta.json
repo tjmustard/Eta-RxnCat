@@ -1,0 +1,205 @@
+{
+ "changed_row_ids": [
+  "t4.ddG_dagger_above_half",
+  "t4.ts_topology_seed_only_nodes"
+ ],
+ "engine": "uma",
+ "rows": [
+  {
+   "id": "t4.ddG_dagger_above_half",
+   "v0.10.0": {
+    "status": "pass",
+    "value": 4.602164457949871
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": 4.6019723368199426
+   }
+  },
+  {
+   "id": "t4.major_is_endo",
+   "v0.10.0": {
+    "status": "pass",
+    "value": "endo"
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": "endo"
+   }
+  },
+  {
+   "id": "t4.pruning_consistent",
+   "v0.10.0": {
+    "status": "pass",
+    "value": true
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": true
+   }
+  },
+  {
+   "id": "t4.pruning_fired_reported",
+   "v0.10.0": {
+    "status": "reported",
+    "value": {}
+   },
+   "v0.9.0": {
+    "status": "reported",
+    "value": {}
+   }
+  },
+  {
+   "id": "t4.summary_written",
+   "v0.10.0": {
+    "status": "pass",
+    "value": true
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": true
+   }
+  },
+  {
+   "id": "t4.ts_gates_pass",
+   "v0.10.0": {
+    "status": "pass",
+    "value": true
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": true
+   }
+  },
+  {
+   "id": "t4.ts_topology_records_allowed_forming",
+   "v0.10.0": {
+    "status": "pass",
+    "value": true
+   },
+   "v0.9.0": {
+    "status": "pass",
+    "value": true
+   }
+  },
+  {
+   "id": "t4.ts_topology_seed_only_nodes",
+   "v0.10.0": {
+    "status": "reported",
+    "value": {}
+   },
+   "v0.9.0": null
+  }
+ ],
+ "tier": "t4",
+ "v0.10.0": {
+  "sampler_used": {
+   "TS1a_n": [
+    "openconf"
+   ],
+   "TS1a_x": [
+    "openconf"
+   ],
+   "TS1b_n": [
+    "openconf"
+   ],
+   "TS1b_x": [
+    "openconf"
+   ],
+   "cyclobutene": [
+    "openconf"
+   ],
+   "cyclopentadiene": [
+    "openconf"
+   ],
+   "cyclopropene": [
+    "openconf"
+   ],
+   "downstream_exo_minor": [
+    "openconf"
+   ]
+  },
+  "species_member_counts": {
+   "pruned/cyclobutene.0/uma": 1,
+   "pruned/cyclopentadiene.0/uma": 1,
+   "pruned/downstream_exo_minor.0/uma": 1,
+   "unmapped/cyclopentadiene.0/uma": 1,
+   "unmapped/cyclopropene.0/uma": 1
+  },
+  "ts_ensemble_sizes": {
+   "pruned/TS1b_n/TS1b_n/uma": 1,
+   "pruned/TS1b_x/TS1b_x/uma": 1,
+   "unmapped/TS1a_n/TS1a_n/uma": 1,
+   "unmapped/TS1a_x/TS1a_x/uma": 1
+  },
+  "ts_member_counts_by_origin": {
+   "pruned/TS1b_n/TS1b_n/uma": {
+    "openconf": 1
+   },
+   "pruned/TS1b_x/TS1b_x/uma": {
+    "openconf": 1
+   },
+   "unmapped/TS1a_n/TS1a_n/uma": {
+    "seed": 1
+   },
+   "unmapped/TS1a_x/TS1a_x/uma": {
+    "seed": 1
+   }
+  }
+ },
+ "v0.9.0": {
+  "sampler_used": {
+   "TS1a_n": [
+    "etkdg"
+   ],
+   "TS1a_x": [
+    "etkdg"
+   ],
+   "TS1b_n": [
+    "etkdg"
+   ],
+   "TS1b_x": [
+    "etkdg"
+   ],
+   "cyclobutene": [
+    "etkdg"
+   ],
+   "cyclopentadiene": [
+    "etkdg"
+   ],
+   "cyclopropene": [
+    "etkdg"
+   ],
+   "downstream_exo_minor": [
+    "etkdg"
+   ]
+  },
+  "species_member_counts": {
+   "pruned/cyclobutene.0/uma": 1,
+   "pruned/cyclopentadiene.0/uma": 1,
+   "pruned/downstream_exo_minor.0/uma": 1,
+   "unmapped/cyclopentadiene.0/uma": 1,
+   "unmapped/cyclopropene.0/uma": 1
+  },
+  "ts_ensemble_sizes": {
+   "pruned/TS1b_n/TS1b_n/uma": 1,
+   "pruned/TS1b_x/TS1b_x/uma": 1,
+   "unmapped/TS1a_n/TS1a_n/uma": 1,
+   "unmapped/TS1a_x/TS1a_x/uma": 1
+  },
+  "ts_member_counts_by_origin": {
+   "pruned/TS1b_n/TS1b_n/uma": {
+    "perturb": 1
+   },
+   "pruned/TS1b_x/TS1b_x/uma": {
+    "seed": 1
+   },
+   "unmapped/TS1a_n/TS1a_n/uma": {
+    "seed": 1
+   },
+   "unmapped/TS1a_x/TS1a_x/uma": {
+    "perturb": 1
+   }
+  }
+ }
+}

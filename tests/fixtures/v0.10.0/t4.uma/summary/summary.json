@@ -1,0 +1,457 @@
+{
+  "csv_columns": {
+    "candidates": [
+      "rank",
+      "plan_sha256",
+      "candidate_id",
+      "ranking_value_kcal_mol",
+      "status"
+    ],
+    "cycles": [
+      "plan_sha256",
+      "cycle_id",
+      "energy_level_id",
+      "temperature_k",
+      "delta_g_rxn_kcal_mol",
+      "energetic_span_kcal_mol",
+      "tdi_node_id",
+      "tdts_node_id",
+      "tdts_before_tdi_bool",
+      "tof_span_per_s",
+      "tof_sos_per_s",
+      "refused_reason"
+    ],
+    "nodes": [
+      "plan_sha256",
+      "node_id",
+      "status",
+      "template_id_used",
+      "level_id",
+      "g_hartree",
+      "reason_code"
+    ],
+    "samplers": [
+      "plan_sha256",
+      "node_id",
+      "level_id",
+      "kind",
+      "sampler_used",
+      "sampler_fallback_reason"
+    ],
+    "selectivity": [
+      "plan_sha256",
+      "kind",
+      "major_pathway",
+      "ddG_dagger_kcal_mol",
+      "signed_ddG_dagger_kcal_mol",
+      "ratio",
+      "selectivity_percent",
+      "temperature_k"
+    ],
+    "topology": [
+      "plan_sha256",
+      "node_id",
+      "template_id",
+      "component_index",
+      "level_id",
+      "stage_kind",
+      "member_index",
+      "check",
+      "role",
+      "intact_bool",
+      "n_changes",
+      "change_kinds",
+      "disposition",
+      "reason_code"
+    ]
+  },
+  "eta_version": "0.9.0",
+  "ranking_direction": "descending",
+  "ranking_key": "ddG_dagger_kcal_mol",
+  "references": [
+    {
+      "citation": "Grimme, S. Supramolecular binding thermodynamics by dispersion-corrected density functional theory. Chem. Eur. J. 2012, 18, 9955-9964.",
+      "doi": "10.1002/chem.201200497"
+    }
+  ],
+  "runs": [
+    {
+      "candidates": [],
+      "cycles": [],
+      "nodes": [
+        {
+          "g_hartree": -310.547399116023,
+          "level_id": "uma",
+          "node_id": "TS1a_n",
+          "plan_sha256": "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "TS1a_n"
+        },
+        {
+          "g_hartree": -310.5400651001265,
+          "level_id": "uma",
+          "node_id": "TS1a_x",
+          "plan_sha256": "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "TS1a_x"
+        },
+        {
+          "g_hartree": -194.01064376541532,
+          "level_id": "uma",
+          "node_id": "cyclopentadiene",
+          "plan_sha256": "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -116.56796676996,
+          "level_id": "uma",
+          "node_id": "cyclopropene",
+          "plan_sha256": "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        }
+      ],
+      "plan_sha256": "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b",
+      "run_file_sha256": "69bc71cc864d3ec1e3dca6edcf0b0fc50a082e6f65897bd710b59711c0d85bce",
+      "samplers": [
+        {
+          "kind": "species",
+          "level_id": "uma",
+          "node_id": "cyclopentadiene",
+          "plan_sha256": "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        },
+        {
+          "kind": "species",
+          "level_id": "uma",
+          "node_id": "cyclopropene",
+          "plan_sha256": "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        },
+        {
+          "kind": "ts",
+          "level_id": "uma",
+          "node_id": "TS1a_n",
+          "plan_sha256": "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        },
+        {
+          "kind": "ts",
+          "level_id": "uma",
+          "node_id": "TS1a_x",
+          "plan_sha256": "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        }
+      ],
+      "selectivity": {
+        "ddG_dagger_kcal_mol": 4.602164457949871,
+        "kind": "de",
+        "major_pathway": "endo",
+        "plan_sha256": "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b",
+        "ratio": 2362.7074857658076,
+        "selectivity_percent": 99.91538716139607,
+        "signed_ddG_dagger_kcal_mol": {
+          "exo_vs_endo": 4.602164457949871
+        },
+        "temperature_k": 298.15
+      },
+      "topology": [
+        {
+          "change_kinds": [],
+          "check": "ts_sample",
+          "component_index": null,
+          "disposition": "recorded",
+          "intact_bool": true,
+          "level_id": "uma",
+          "member_index": 1,
+          "n_changes": 0,
+          "node_id": "TS1a_n",
+          "plan_sha256": "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b",
+          "reason_code": null,
+          "role": "ts_sample",
+          "stage_kind": "ts_opt",
+          "template_id": "TS1a_n"
+        },
+        {
+          "change_kinds": [],
+          "check": "ts_sample",
+          "component_index": null,
+          "disposition": "recorded",
+          "intact_bool": true,
+          "level_id": "uma",
+          "member_index": 1,
+          "n_changes": 0,
+          "node_id": "TS1a_x",
+          "plan_sha256": "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b",
+          "reason_code": null,
+          "role": "ts_sample",
+          "stage_kind": "ts_opt",
+          "template_id": "TS1a_x"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "uma",
+          "member_index": 1,
+          "n_changes": 0,
+          "node_id": "cyclopentadiene",
+          "plan_sha256": "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "uma",
+          "member_index": 1,
+          "n_changes": 0,
+          "node_id": "cyclopropene",
+          "plan_sha256": "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        }
+      ]
+    },
+    {
+      "candidates": [],
+      "cycles": [],
+      "nodes": [
+        {
+          "g_hartree": -349.8466881031097,
+          "level_id": "uma",
+          "node_id": "TS1b_n",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "TS1b_n"
+        },
+        {
+          "g_hartree": -349.8444406053801,
+          "level_id": "uma",
+          "node_id": "TS1b_x",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "TS1b_x"
+        },
+        {
+          "g_hartree": -155.88241497878988,
+          "level_id": "uma",
+          "node_id": "cyclobutene",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -194.01064376541532,
+          "level_id": "uma",
+          "node_id": "cyclopentadiene",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -349.9230855731658,
+          "level_id": "uma",
+          "node_id": "downstream_exo_minor",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        }
+      ],
+      "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+      "run_file_sha256": "cd0fb3dfe654e522e2819f65c24ae668a1a51b49e95afd9e744312c5fa172b1b",
+      "samplers": [
+        {
+          "kind": "species",
+          "level_id": "uma",
+          "node_id": "cyclobutene",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        },
+        {
+          "kind": "species",
+          "level_id": "uma",
+          "node_id": "cyclopentadiene",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        },
+        {
+          "kind": "species",
+          "level_id": "uma",
+          "node_id": "downstream_exo_minor",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        },
+        {
+          "kind": "ts",
+          "level_id": "uma",
+          "node_id": "TS1b_n",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        },
+        {
+          "kind": "ts",
+          "level_id": "uma",
+          "node_id": "TS1b_x",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        }
+      ],
+      "selectivity": {
+        "ddG_dagger_kcal_mol": 1.4103261182762232,
+        "kind": "de",
+        "major_pathway": "endo",
+        "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+        "ratio": 10.808768580124049,
+        "selectivity_percent": 83.06343302072746,
+        "signed_ddG_dagger_kcal_mol": {
+          "exo_vs_endo": 1.4103261182762232
+        },
+        "temperature_k": 298.15
+      },
+      "topology": [
+        {
+          "change_kinds": [],
+          "check": "ts_sample",
+          "component_index": null,
+          "disposition": "recorded",
+          "intact_bool": true,
+          "level_id": "uma",
+          "member_index": 1,
+          "n_changes": 0,
+          "node_id": "TS1b_n",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "reason_code": null,
+          "role": "ts_sample",
+          "stage_kind": "ts_opt",
+          "template_id": "TS1b_n"
+        },
+        {
+          "change_kinds": [],
+          "check": "ts_sample",
+          "component_index": null,
+          "disposition": "recorded",
+          "intact_bool": true,
+          "level_id": "uma",
+          "member_index": 2,
+          "n_changes": 0,
+          "node_id": "TS1b_n",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "reason_code": null,
+          "role": "ts_sample",
+          "stage_kind": "ts_opt",
+          "template_id": "TS1b_n"
+        },
+        {
+          "change_kinds": [],
+          "check": "ts_sample",
+          "component_index": null,
+          "disposition": "recorded",
+          "intact_bool": true,
+          "level_id": "uma",
+          "member_index": 1,
+          "n_changes": 0,
+          "node_id": "TS1b_x",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "reason_code": null,
+          "role": "ts_sample",
+          "stage_kind": "ts_opt",
+          "template_id": "TS1b_x"
+        },
+        {
+          "change_kinds": [],
+          "check": "ts_sample",
+          "component_index": null,
+          "disposition": "recorded",
+          "intact_bool": true,
+          "level_id": "uma",
+          "member_index": 2,
+          "n_changes": 0,
+          "node_id": "TS1b_x",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "reason_code": null,
+          "role": "ts_sample",
+          "stage_kind": "ts_opt",
+          "template_id": "TS1b_x"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "uma",
+          "member_index": 1,
+          "n_changes": 0,
+          "node_id": "cyclobutene",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "uma",
+          "member_index": 1,
+          "n_changes": 0,
+          "node_id": "cyclopentadiene",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "uma",
+          "member_index": 1,
+          "n_changes": 0,
+          "node_id": "downstream_exo_minor",
+          "plan_sha256": "fbf6aab37a077bf5d7947ec3d753899a2b734188acd15aa60f3595a8e4f9c97c",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        }
+      ]
+    }
+  ],
+  "schema_version": 1
+}

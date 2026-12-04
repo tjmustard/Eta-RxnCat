@@ -1,0 +1,76 @@
+{
+ "derived_offline": "validate_transition_state on the seed's stored frequency row",
+ "level_id": "uma",
+ "member_gates": {
+  "uma_direct": {
+   "checks": {
+    "active_core": true,
+    "identity": true,
+    "mode_count": true
+   },
+   "passed_bool": true
+  },
+  "xtb_subprocess": {
+   "checks": {
+    "active_core": true,
+    "forming_in_phase": true,
+    "forming_overlap": true,
+    "mode_count": true
+   },
+   "passed_bool": true
+  }
+ },
+ "node_id": "cu_ts",
+ "source": {
+  "frequency_key": "14725916d663bfaa6e8891843ca9b7cc341a40d916eca983c3ff44839e916e95",
+  "plan_sha256": "90177e5a51867941951f79a8e6a950cc0737a13cc1d237b1a688630eba69f0dd",
+  "scheduler_run_sha256": "3a622e8047fe485d61e008f4c9277e42268818b3d01e3f5a500ac07780dc1ef1",
+  "stage_kind": "frequency",
+  "ts_opt_key": "e01f197740a50ae358ac6c7adbca5da964d9a09749c102e0253faf3340b055b4"
+ },
+ "template_id": "cu_ts",
+ "validation": {
+  "active_atom_indices": [
+   78,
+   79,
+   80,
+   81
+  ],
+  "active_core_ke_fraction": 0.9262239444992352,
+  "active_core_passed_bool": true,
+  "forming_bonds_in_phase_bool": true,
+  "forming_distances_angstrom": {
+   "78-80": 2.069560268680282,
+   "79-81": 1.5777818011372804
+  },
+  "forming_stretch_overlap": 0.5440104469426139,
+  "forming_window_sources": {
+   "78-80": "default",
+   "79-81": "element_pair"
+  },
+  "forming_windows_angstrom": {
+   "78-80": [
+    1.9,
+    2.9
+   ],
+   "79-81": [
+    1.2,
+    1.9
+   ]
+  },
+  "identity_passed_bool": true,
+  "imaginary_frequency_cm1": -943.6660430811826,
+  "mode_count_passed_bool": true,
+  "n_imaginary": 1,
+  "options": {
+   "cutoff_cm1": -50.0,
+   "forming_distance_max_angstrom": 2.9,
+   "forming_distance_min_angstrom": 1.9,
+   "imag_tol_cm1": 20.0,
+   "min_active_core_ke_fraction": 0.6,
+   "min_forming_stretch_overlap": 0.5
+  },
+  "passed_bool": true,
+  "reasons": []
+ }
+}

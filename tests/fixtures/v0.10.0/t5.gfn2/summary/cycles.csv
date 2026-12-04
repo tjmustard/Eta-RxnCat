@@ -1,0 +1,2 @@
+plan_sha256,cycle_id,energy_level_id,temperature_k,delta_g_rxn_kcal_mol,energetic_span_kcal_mol,tdi_node_id,tdts_node_id,tdts_before_tdi_bool,tof_span_per_s,tof_sos_per_s,refused_reason
+948f3c58bbb08f426bf56e48514d7c0dccdb0b6921a830daa74030eb4305803c,minimal_one_pair_cycle,gfn2,298.15,,,,,,,,missing_state:TS_proline_O

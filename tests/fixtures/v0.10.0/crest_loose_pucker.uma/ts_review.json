@@ -1,0 +1,67 @@
+[
+ {
+  "imaginary_frequency_cm1": -422.81280615662695,
+  "level_id": "uma",
+  "mode_file": "TS_proline_N.N_Anti_12.uma.loose.mode.json",
+  "n_imaginary": 1,
+  "node_id": "TS_proline_N",
+  "pairs": [
+   {
+    "d_minus_angstrom": 1.9056735066541148,
+    "d_plus_angstrom": 1.733372620328718,
+    "d_ts_angstrom": 1.8194066370660518,
+    "elements": [
+     "C",
+     "N"
+    ],
+    "i": 8,
+    "j": 10,
+    "role": "forming"
+   },
+   {
+    "d_minus_angstrom": 2.7271276391851793,
+    "d_plus_angstrom": 2.630183133370183,
+    "d_ts_angstrom": 2.6784388604371765,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 8,
+    "j": 12,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.5981569737731576,
+    "d_plus_angstrom": 2.505492998058303,
+    "d_ts_angstrom": 2.5515792090585783,
+    "elements": [
+     "C",
+     "O"
+    ],
+    "i": 8,
+    "j": 11,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.7742951072236526,
+    "d_plus_angstrom": 2.6866663508113393,
+    "d_ts_angstrom": 2.7303739290067943,
+    "elements": [
+     "N",
+     "C"
+    ],
+    "i": 10,
+    "j": 32,
+    "role": "other"
+   }
+  ],
+  "reported_only_bool": true,
+  "source": "crest:4",
+  "status": "ok",
+  "template_id": "N_Anti_12",
+  "tj_note": "",
+  "tj_verdict": "",
+  "ts_id": "TS_proline_N.N_Anti_12.uma.loose",
+  "xyz": "TS_proline_N.N_Anti_12.uma.loose.xyz"
+ }
+]
