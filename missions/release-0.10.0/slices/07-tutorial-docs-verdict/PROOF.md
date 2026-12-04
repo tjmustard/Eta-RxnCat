@@ -22,6 +22,7 @@ All in `proof/07-execute.md`:
 ## Artifacts
 
 - proof/07-execute.md - guard CLEAR: builder evidence only: ruff, format oracle, mypy, scrub exit 0; pytest 4881 (extras) and 4878 (no extras) passed; tutorial E2E 2 passed, 0 skipped; verdict generated
+- proof/07-qa.md - qa PASS: Audit 07 PASS iter 2 at 0476347: both CREST DOIs in all 4 CREST E2E docs; ruff/format/mypy/scrub 0; targeted 356+1 passed; record+verdict byte-equal (iter 1); ledger 20 nodes reconciled
 
 ## Residue / caveats
 
