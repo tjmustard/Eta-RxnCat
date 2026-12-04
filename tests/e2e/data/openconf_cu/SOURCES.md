@@ -23,6 +23,11 @@ It is a test fixture. It is not part of the wheel.
 `cu_min.uma.plan.yaml` is written at run time by `tests/e2e/cu_minimum.py`. All three:
 derived from openconf's Rowan example; no paper.
 
+`cu_ts.crest.uma.plan.yaml` (v0.10.0 slice 12) is `cu_ts.uma.plan.yaml` with CREST as the TS
+sampler: `sampler: crest`, the `openconf_*` keys removed and `max_research` set from the CPU
+measurement of CREST on the located UMA seed. The same structure; derived from openconf's Rowan
+example; no paper.
+
 ## openconf's licence notice (MIT)
 
 ```

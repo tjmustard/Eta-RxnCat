@@ -68,8 +68,11 @@ PLAN_SHA256_V0100 = {
     "openconf_cu/cu_ts.uma.plan.yaml": "90177e5a51867941",
     # written by tests/e2e/cu_minimum.py from the located UMA Cu TS (slice 09)
     "openconf_cu/cu_min.uma.plan.yaml": "2fa6d9756daebf0b",
+    # the CREST twins of the Tier 5 UMA and Cu UMA plans (slice 12)
+    "e2e9/t5.crest.uma.plan.yaml": "0c6e30fae99e92ee",
+    "openconf_cu/cu_ts.crest.uma.plan.yaml": "4f5c7cc77cd6cf9c",
 }
-"""The plans added in v0.10.0 (slices 04 and 09); they may name v0.10.0 keys."""
+"""The plans added in v0.10.0 (slices 04, 09 and 12); they may name v0.10.0 keys."""
 
 
 def committed(name: str) -> list[Path]:
