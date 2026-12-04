@@ -448,6 +448,18 @@ def _summary_row(tier: str) -> TierAssertion:
     )
 
 
+def _seed_only_row(tier: str) -> TierAssertion:
+    return _row(
+        tier,
+        "ts_topology_seed_only_nodes",
+        "ts.seed_only_nodes",
+        "report",
+        None,
+        "count",
+        "TJ replan 7: a TS node with no sample record is reported, not failed",
+    )
+
+
 def _t1_rows() -> tuple[TierAssertion, ...]:
     src = f"{LIU_2013} (Tier 1); {GRIMME_2012}"
     return (
@@ -595,6 +607,7 @@ def _t3_rows() -> tuple[TierAssertion, ...]:
             "bool",
             "R19 T3: the topology record of each TS has allowed changes = the forming bonds",
         ),
+        _seed_only_row("t3"),
         _summary_row("t3"),
     )
 
@@ -649,6 +662,7 @@ def _t4_rows() -> tuple[TierAssertion, ...]:
             "bool",
             "R19 T4",
         ),
+        _seed_only_row("t4"),
         _summary_row("t4"),
     )
 
@@ -1248,9 +1262,32 @@ def obs_t3_dg(node_id: str) -> Callable[[Evidence], float]:
     return lambda ev: dg_dagger(ev, node_id)
 
 
-def obs_ts_topology(ev: Evidence) -> bool:
-    """Whether each TS node has TS-sample audits whose allowed changes are its forming bonds."""
-    checked = 0
+@dataclass(frozen=True)
+class TSTopologyScan:
+    """What the ``ts_sample`` audits of a tier x engine show (TJ replan 7).
+
+    Attributes:
+        matched: The audits whose allowed changes are their template's forming bonds.
+        mismatch: The first thing that fails the row, else ``None``: an audit that allows other
+            changes, or a TS node with no audit that is not seed-only.
+        seed_only: Run label to the sorted seed-only TS node ids; only runs that have any.
+    """
+
+    matched: int
+    mismatch: str | None
+    seed_only: dict[str, list[str]]
+
+
+def ts_topology_scan(ev: Evidence) -> TSTopologyScan:
+    """Scan every TS node of every run; the gate and the seed-only report both read this.
+
+    A node with no audit is seed-only when it has a unit with an ensemble and every such unit
+    succeeded and sampled only the seed. A failed seed also records an ensemble holding only the
+    seed (``ts_ensemble.py``), hence the ``failed_reason`` test: it is never seed-only.
+    """
+    matched = 0
+    mismatch: str | None = None
+    seed_only: dict[str, list[str]] = {}
     for run in ev.runs:
         forming = {
             (b.node_id, t.template_id): sorted(sorted(p) for p in t.forming_bonds)
@@ -1263,14 +1300,41 @@ def obs_ts_topology(ev: Evidence) -> bool:
                 for a in run.record.topology_audits
                 if a.node_id == node_id and a.check == "ts_sample"
             ]
-            if not audits:
-                return False
             for a in audits:
                 allowed = sorted(sorted(p) for p in a.audit.allowed_changes)
-                if allowed != forming.get((node_id, a.template_id)):
-                    return False
-                checked += 1
-    return checked > 0
+                if allowed == forming.get((node_id, a.template_id)):
+                    matched += 1
+                elif mismatch is None:
+                    mismatch = f"{run.label}/{node_id}: allowed changes are not the forming bonds"
+            if audits:
+                continue
+            units = [
+                u for u in run.record.ts_units if u.node_id == node_id and u.ensemble is not None
+            ]
+            if units and all(
+                u.ensemble is not None
+                and u.ensemble.failed_reason is None
+                and [(s.index, s.source) for s in u.samples] == [(0, "seed")]
+                for u in units
+            ):
+                seed_only.setdefault(run.label, []).append(node_id)
+            elif mismatch is None:
+                mismatch = f"{run.label}/{node_id}: no ts_sample audit and not seed-only"
+    return TSTopologyScan(matched, mismatch, {k: sorted(v) for k, v in seed_only.items()})
+
+
+def obs_ts_topology(ev: Evidence) -> bool:
+    """Whether every TS-sample audit allows exactly the forming bonds, and at least one exists.
+
+    A seed-only TS node has no audit and does not fail the row (TJ replan 7).
+    """
+    scan = ts_topology_scan(ev)
+    return scan.mismatch is None and scan.matched > 0
+
+
+def obs_ts_seed_only_nodes(ev: Evidence) -> dict[str, list[str]]:
+    """The seed-only TS nodes per run label, from the gate's own scan; ``{}`` when none."""
+    return ts_topology_scan(ev).seed_only
 
 
 def obs_t4_ts_status(ev: Evidence) -> bool:
@@ -1458,6 +1522,7 @@ OBSERVERS: dict[str, Callable[[Evidence], Any]] = {
     "t3.TS1a_n.dG_dagger_kcal_mol": obs_t3_dg("TS1a_n"),
     "t3.TS1b_n.dG_dagger_kcal_mol": obs_t3_dg("TS1b_n"),
     "ts.topology_allowed_equals_forming": obs_ts_topology,
+    "ts.seed_only_nodes": obs_ts_seed_only_nodes,
     "t4.ts_node_status": obs_t4_ts_status,
     "t4.major_pathway": obs_t4_major,
     "t4.ddG_dagger_kcal_mol": obs_t4_ddg,
@@ -1772,6 +1837,18 @@ def write_tier_delta(
     path = out / "tier_delta.json"
     path.write_text(json.dumps(payload, sort_keys=True, indent=1) + "\n", encoding="utf-8")
     return path
+
+
+def rejudge(out: Path, tier: str, engine: str) -> list["RowResult"]:
+    """Judge the kept run files of ``out`` again with today's rows; no engine and no store.
+
+    Rewrites ``summary/``, ``walls.json``, the primary copies, ``assertions.json`` and
+    ``tier_delta.json``, so ``out`` should be a copy.
+    """
+    results = evaluate(case_for(tier), assemble(out, tier, engine))
+    write_assertions(out, results)
+    write_tier_delta(out, tier, engine, results)
+    return results
 
 
 TS_REVIEW_STEP_ANGSTROM = 0.05
