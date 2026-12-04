@@ -2,7 +2,7 @@
 id: OPR.0.10.0.9
 slice: 09-hc-window-cu-uma
 mission: release-0.10.0
-status: active
+status: done
 stage: wip
 verified: "2026-12-04 against scaffold (hyper_scope slice create)"
 created: "2026-12-04"
@@ -10,7 +10,7 @@ intent: "Add TJ's forming H-C distance window of 1.2-1.9 Angstrom for every form
 depends_on: [OPR.0.10.0.4, OPR.0.10.0.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: null
 parent: null
 hacf_touches: [src/eta_rxncat/core/ts_models.py, tests/unit/core/test_ts_windows.py, tests/unit/thermo/test_ts_pair_windows.py, tests/unit/review/test_export_pair_window.py, tests/unit/orchestrator/test_pair_window_invariance.py, tests/e2e/gate_diagnosis.py, tests/unit/orchestrator/test_gate_diagnosis.py, tests/e2e/acceptance_record_v0100.py, tests/unit/test_dump_stability.py, "tests/e2e/data/openconf_cu/**", "tests/candidate_outputs/v0.10.0/**", "docs/prd/v0.10.0/**", spec/compiled/architecture.yml]

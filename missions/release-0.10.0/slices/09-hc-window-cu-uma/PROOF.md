@@ -20,6 +20,7 @@ All sections are in `proof/01-execute.md`.
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: H-C window 1.2-1.9 A pinned; the Cu TS is located on UMA (-943.7 and -948.8 cm-1) and the Cu minimum has no imaginary mode; candidates committed at cfacbb9; suites 4636/4633 exit 0
+- proof/02-qa.md - qa PASS: Cu TS re-judged offline from the kept UMA store: seed -943.7 and openconf:3 -948.8 cm-1, one mode each, full gate passes (H79-C81 1.578 A in 1.2-1.9); Cu min 0 imaginary, graph unchanged; acceptance record byte-equal; suites 4635/4632 exit 0
 
 ## Residue / caveats
 
