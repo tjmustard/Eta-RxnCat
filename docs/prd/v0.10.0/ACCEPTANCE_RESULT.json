@@ -1735,22 +1735,9 @@
       "source": "tests/candidate_outputs/v0.10.0/cu_ts.gfn2/scheduler_run.json"
     },
     "uma": {
-      "node_status": "failed",
-      "located_bool": false,
-      "failed_gate": {
-        "reasons": [
-          "forming_distance_out_of_window"
-        ],
-        "n_imaginary": 1,
-        "imaginary_frequency_cm1": -943.6579294642266,
-        "active_core_ke_fraction": 0.9262315256905742,
-        "forming_stretch_overlap": 0.5440141064791643,
-        "forming_distances_angstrom": {
-          "78-80": 2.0695677226899343,
-          "79-81": 1.5777818011372804
-        }
-      },
-      "wall_time_s": 84,
+      "node_status": "computed",
+      "located_bool": true,
+      "wall_time_s": 442,
       "stalls": {
         "stall_count": 0,
         "by_code": {
@@ -1770,9 +1757,10 @@
           "template_id": "cu_ts",
           "level_id": "uma",
           "samples_by_origin": {
+            "openconf": 2,
             "seed": 1
           },
-          "openconf_searched": 0,
+          "openconf_searched": 2,
           "frozen_atoms": {
             "indices": [
               0,
@@ -1817,42 +1805,244 @@
               {
                 "template_id": "cu_ts",
                 "rank": 1,
-                "outcome": "fell_through",
-                "reason": "seed:gate_failed:identity",
-                "wall_time_s": 0.0
+                "outcome": "chosen",
+                "reason": null,
+                "wall_time_s": 321.9224194700364
               }
             ],
-            "chosen_template_id": null,
-            "stop_reason": "all_templates_failed"
+            "chosen_template_id": "cu_ts",
+            "stop_reason": null
           },
-          "failed_reason": "seed:gate_failed:identity",
-          "sampler_used": null,
+          "failed_reason": null,
+          "sampler_used": "openconf",
           "sampler_fallback_reason": null,
-          "openconf_generated_before_truncation": null,
-          "truncated_by_ff_energy": null,
+          "openconf_generated_before_truncation": 7,
+          "truncated_by_ff_energy": true,
           "seed_identity_rule": "exact",
-          "members": [],
+          "members": [
+            {
+              "index": 0,
+              "source": "seed",
+              "identity_rule": "exact",
+              "G_hartree": -4215.500461228624,
+              "weight": 0.015828782477836402
+            },
+            {
+              "index": 2,
+              "source": "openconf:3",
+              "identity_rule": "exact",
+              "G_hartree": -4215.504360683731,
+              "weight": 0.9841712175221635
+            }
+          ],
           "merges": [],
-          "excluded": []
+          "excluded": [
+            {
+              "index": 1,
+              "source": "openconf:2",
+              "reason": "pre_relax_failed:CoreDisplacementError",
+              "identity_reason": null
+            }
+          ]
         }
       ],
-      "ts_review": [],
+      "ts_review": [
+        {
+          "bundle_id": "plan|cu_ts|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -943.6660430811826,
+          "level_id": "uma",
+          "member_index": 0,
+          "mode_file": "cu_ts.cu_ts.uma.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "cu_ts",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.071658642689269,
+              "d_plus_angstrom": 2.0674623061848374,
+              "d_ts_angstrom": 2.069560268680282,
+              "elements": [
+                "Cu",
+                "C"
+              ],
+              "i": 78,
+              "j": 80,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 1.632772314310242,
+              "d_plus_angstrom": 1.522813800187553,
+              "d_ts_angstrom": 1.5777818011372804,
+              "elements": [
+                "H",
+                "C"
+              ],
+              "i": 79,
+              "j": 81,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.437149449079228,
+              "d_plus_angstrom": 2.5256578450176113,
+              "d_ts_angstrom": 2.4812916771915385,
+              "elements": [
+                "H",
+                "H"
+              ],
+              "i": 59,
+              "j": 79,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.6000580569138063,
+              "d_plus_angstrom": 2.52252815735566,
+              "d_ts_angstrom": 2.5610560453258335,
+              "elements": [
+                "H",
+                "C"
+              ],
+              "i": 79,
+              "j": 80,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.300021420619375,
+              "d_plus_angstrom": 2.2230993221500204,
+              "d_ts_angstrom": 2.2613680983201303,
+              "elements": [
+                "H",
+                "C"
+              ],
+              "i": 79,
+              "j": 82,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "cu_ts",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "cu_ts.cu_ts.uma.m0",
+          "xyz": "cu_ts.cu_ts.uma.m0.xyz"
+        },
+        {
+          "bundle_id": "plan|cu_ts|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -948.8369782795091,
+          "level_id": "uma",
+          "member_index": 2,
+          "mode_file": "cu_ts.cu_ts.uma.m2.mode.json",
+          "n_imaginary": 1,
+          "node_id": "cu_ts",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.0717760167704697,
+              "d_plus_angstrom": 2.0675838183608337,
+              "d_ts_angstrom": 2.0696797136030494,
+              "elements": [
+                "Cu",
+                "C"
+              ],
+              "i": 78,
+              "j": 80,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 1.6343311763656179,
+              "d_plus_angstrom": 1.524656903346959,
+              "d_ts_angstrom": 1.5794820350355363,
+              "elements": [
+                "H",
+                "C"
+              ],
+              "i": 79,
+              "j": 81,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.451141177576809,
+              "d_plus_angstrom": 2.540614469544388,
+              "d_ts_angstrom": 2.4957743794862552,
+              "elements": [
+                "H",
+                "H"
+              ],
+              "i": 59,
+              "j": 79,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.317068854235534,
+              "d_plus_angstrom": 2.239215905893433,
+              "d_ts_angstrom": 2.2779564223663273,
+              "elements": [
+                "H",
+                "C"
+              ],
+              "i": 79,
+              "j": 82,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.606324834998265,
+              "d_plus_angstrom": 2.528897467843074,
+              "d_ts_angstrom": 2.567373778104778,
+              "elements": [
+                "H",
+                "C"
+              ],
+              "i": 79,
+              "j": 80,
+              "role": "other"
+            }
+          ],
+          "status": "ok",
+          "template_id": "cu_ts",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "cu_ts.cu_ts.uma.m2",
+          "xyz": "cu_ts.cu_ts.uma.m2.xyz"
+        }
+      ],
       "source": "tests/candidate_outputs/v0.10.0/cu_ts.uma/scheduler_run.json"
     }
   },
   "cu_min": {
-    "status": "not_run",
-    "reason": "cu_ts.uma was not located (PM4b)"
+    "recipe_passed_bool": true,
+    "stopped": null,
+    "ts_imaginary_cm1": [
+      -948.8369782795091
+    ],
+    "minimum_imaginary_cm1": [],
+    "bonds_lost": [],
+    "bonds_gained": [],
+    "h79_c81_angstrom": {
+      "displaced": 1.6892019885275458,
+      "minimum": 2.666705493221297,
+      "ts": 1.5794820350355363
+    },
+    "source": "tests/candidate_outputs/v0.10.0/cu_min.uma/cu_min.json",
+    "search": [
+      {
+        "node_id": "cu_min",
+        "sampler_used": "openconf",
+        "members": 6,
+        "ensemble_gibbs_hartree": -4215.52548379227
+      }
+    ]
   },
   "inputs": {
     "docs/prd/v0.9.0/ACCEPTANCE_RESULT.json": "f41577d3bb1a6b4be5c07c0be74f2ca3e31f9f9b40cca0cc0abf51cfe0003672",
+    "tests/candidate_outputs/v0.10.0/cu_min.uma/cu_min.json": "cf0ae8a1c0cd20a911f2a44bb20b87c34f9f02867af9b0390b7c1e721f1c7a18",
+    "tests/candidate_outputs/v0.10.0/cu_min.uma/species/scheduler_run.json": "03bb405a369d2d62678e2c51409b87024d4e0338440491fca2d5f132ded891ed",
     "tests/candidate_outputs/v0.10.0/cu_ts.gfn2/command.json": "ec81be152b16e8da80f00b658a2b66ee3655c74e7b12333212c0cbd20c18a997",
     "tests/candidate_outputs/v0.10.0/cu_ts.gfn2/scheduler_run.json": "b239d5dab5259de8fc83451f386fe361c32302020c93a4643bfd8cbc40878861",
     "tests/candidate_outputs/v0.10.0/cu_ts.gfn2/ts_review.json": "6af910ea0d8dc4bbc12759acc0d43cf18540e35e2a4c03428bde0c339981a16d",
-    "tests/candidate_outputs/v0.10.0/cu_ts.uma/command.json": "c5518168c3991093e26288c6946bb37b5393b7bb07410543062bcec74070ef89",
-    "tests/candidate_outputs/v0.10.0/cu_ts.uma/gate_diagnosis.json": "4ef8d05513184bdd9a8c4417e245030e535b3eae7603618d0e3aabb56ebd4b20",
-    "tests/candidate_outputs/v0.10.0/cu_ts.uma/scheduler_run.json": "9e44c4588e78936ac37f9b0e307bc3a0d5e939d85e987ebad8af303189a65847",
-    "tests/candidate_outputs/v0.10.0/cu_ts.uma/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/candidate_outputs/v0.10.0/cu_ts.uma/command.json": "c0935760f1020bd3f8353289a1bafed1de35ada85d9cbdc809e5cb4398f97727",
+    "tests/candidate_outputs/v0.10.0/cu_ts.uma/scheduler_run.json": "3a622e8047fe485d61e008f4c9277e42268818b3d01e3f5a500ac07780dc1ef1",
+    "tests/candidate_outputs/v0.10.0/cu_ts.uma/ts_review.json": "38d2d1d15f925c5cb805372d3abc594d4dc21257d19be4cb236f2aa1558bd56a",
     "tests/candidate_outputs/v0.10.0/t5.gfn2/assertions.json": "f490ab3da9874d292e5baf20782806d69e0b51897a1539e9bd5c55e8a88437bf",
     "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_dma_N/scheduler_run.json": "6b1e3d68ba41819506d813167d8284135965b0a27e21ed0d24c06d7356ce0a52",
     "tests/candidate_outputs/v0.10.0/t5.gfn2/runs/TS_dma_N/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
