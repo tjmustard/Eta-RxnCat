@@ -254,7 +254,7 @@ def test_binary_files_are_skipped(tmp_path: Path) -> None:
     assert find_author_violations(tmp_path, identity_paths(tmp_path)) == []
 
 
-PLAN_VERSIONS = tuple(f"0.{m}.0" for m in range(1, 10)) + ("1.0.0",)
+PLAN_VERSIONS = tuple(f"0.{m}.0" for m in range(1, 11)) + ("1.0.0",)
 """Every version in the master plan's roadmap, in order (R50)."""
 
 
@@ -552,7 +552,16 @@ def test_version_identity_point_release_with_next_minor_built_fails() -> None:
 
 @pytest.mark.parametrize(
     ("version", "position"),
-    [("0.7.0", 6), ("0.7.1", 6), ("1.0.0", 9), ("1.0.2", 9), ("0.10.0", -1), ("0.10.1", -1)],
+    [
+        ("0.7.0", 6),
+        ("0.7.1", 6),
+        ("0.10.0", 9),
+        ("0.10.1", 9),
+        ("1.0.0", 10),
+        ("1.0.2", 10),
+        ("0.11.0", -1),
+        ("0.11.1", -1),
+    ],
 )
 def test_roadmap_position(version: str, position: int) -> None:
     """A point release takes its ``X.Y.0`` position; a version outside the plan has none."""

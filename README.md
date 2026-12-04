@@ -832,6 +832,10 @@ Basis of the v0.8.0 energetic span analyzer.
   the geometries and thermal corrections of the v0.3.0 reference values.
 - ωB97M-V functional (with VV10 nonlocal correlation). Mardirossian, N.; Head-Gordon, M. ωB97M-V: A combinatorially optimized, range-separated hybrid, meta-GGA density functional with VV10 nonlocal correlation. *J. Chem. Phys.* **2016**, *144*, 214110. DOI: [`10.1063/1.4952647`](https://doi.org/10.1063/1.4952647); Vydrov, O. A.; Van Voorhis, T. Nonlocal van der Waals density functional: The simpler the better. *J. Chem. Phys.* **2010**, *133*, 244103. DOI: [`10.1063/1.3521275`](https://doi.org/10.1063/1.3521275). Used for: the gating single points of the v0.3.0 reference values.
 
+#### Planned case studies
+
+- Ru case study. Martínez, J. P.; Trzaskowski, B. Olefin Metathesis Catalyzed by a Hoveyda–Grubbs-like Complex Chelated to Bis(2-mercaptoimidazolyl) Methane: A Predictive DFT Study. *J. Phys. Chem. A* **2022**, *126*, 720–732. DOI: [`10.1021/acs.jpca.1c09336`](https://doi.org/10.1021/acs.jpca.1c09336). Used for: planning the v0.10.3 Ru case study (roadmap; the v0.10.0 red-team export checks its licence). No v0.10.0 code or result uses it.
+
 ## 📄 License
 
 The Eta-RxnCat core is released under the MIT licence (see `LICENSE`).
