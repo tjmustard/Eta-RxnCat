@@ -4,7 +4,7 @@ mission: release-0.10.2
 stage: wip
 verified: "2026-12-04 against scaffold (hyper_scope mission create)"
 created: "2026-12-04"
-intent: "eta v0.10.2: the NHC catalyst-family case study on the released v0.10.1 case-study harness. The case is the stereo-determining Michael addition of Wang, Qu, Wei & Lan 2020 (homoenolate M4 + aminochalcone R2 -> TS5RR / TS5SS; 104-atom neutral TSs). It ships as case data, a tutorial, an E2E that runs the tutorial and a review page, with two small test-side tools and no src change."
+intent: "eta v0.10.2: the NHC catalyst-family case study on the released v0.10.1 case-study harness. The case is the stereo-determining Michael addition of Wang, Qu, Wei & Lan 2020 (homoenolate M4 + aminochalcone R2 -> TS5RR / TS5SS; 104-atom neutral TSs). It ships as case data, a tutorial, an E2E that runs the tutorial and a review page, with two small test-side tools and one small src fix (replan 1: a seeds-only TS ensemble builds no relabelling table)."
 depends_on: []
 hacf_schema: 1
 hacf_type: SuperPRD
@@ -22,7 +22,8 @@ eta v0.10.2: the NHC catalyst-family case study on the released v0.10.1 case-stu
 the stereo-determining Michael addition of Wang, Qu, Wei & Lan, *J. Org. Chem.* 2020 (homoenolate M4 +
 aminochalcone R2 → TS5RR / TS5SS; 104-atom neutral TSs). It ships as case data, a tutorial, the existing
 parametrized case E2E running that tutorial, and a review page, with test-side tools only and no `src/`
-change except the version.
+change except the version. **Replan 1 (2026-12-05, R19–R21, T8):** one ~10-line `src/` fix is added in slice
+04 (TJ Q-H1 B), because the planned heavy run stopped on a product bug, not on the chemistry.
 
 **Base.** `main` = `origin/main` = tag `v0.10.1^{}` = `d3df4ca`, branch `feature/eta-rxncat-v0.10.2`.
 Not stacked. Version files say 0.10.1 at `d3df4ca`; slice 03 bumps them to 0.10.2. Every code fact below
@@ -67,7 +68,9 @@ them anyway.
 | Citations | TJ 12-04 | when an item moves Planned → Built in the README, its citations move with it, citing the papers actually used | R17 (slice 03). |
 | Standing | culture | core MIT/BSD only; `PRDs/` read-only; verified DOIs only; any ΔG cites Grimme 2012 (DOI 10.1002/chem.201200497); never commit PDFs; scrub gate; Phase 3 is TJ's, never promote; clean room; never read `spec/archive/` or `tests/candidate_outputs/` | SR-1…SR-7. |
 
-No new TJ question is opened by this compile.
+| Q-H1 | 12-05 ~04:05Z (replan 1) | "B: small product fix (Rec)": build the relabelling table only when there is something to compare with the seed; a new audited slice with one high-symmetry unit test and no change to any value, plan or tolerance; slice 02 then reruns from its start under the same stop rules; the broader heavy-atoms-only fix goes to v0.11.0. "Agree: rerun is fine (Rec)": a run that produced no value because of a bug may be rerun once the bug is fixed, with the same stop rules; not to get a better chemistry result. TJ also asks that the scope change (~10 lines of product code) be recorded in the CHANGELOG. | R19–R21, T8; slices 04, 02, 03. |
+
+No new TJ question is opened by this compile or by replan 1.
 
 ## 1. Introduction & Goals
 
@@ -131,7 +134,12 @@ scheduler path reproducing the precompute's proton move (PM2 ran the standalone 
 
 ### Out of scope
 
-- Any `src/` change except the version. Every contract the case needs exists at `d3df4ca`.
+- Any `src/` change except the version and slice 04's fix (R19, replan 1). Every other contract the case
+  needs exists at `d3df4ca`.
+- The broader automorphism fix (heavy-atom-only permutations for large non-metal graphs, needed by a
+  *sampled* ensemble of a 100+-atom TS) and the latent case where `search_ts_samples`' own table (forming
+  bonds dropped, so at least as many automorphisms) raises `DedupCappedError` uncaught after the ensemble's
+  table passed: v0.11.0, the lead's note (replan 1).
 - Yu 2025 (JPCA) data of any kind (Q-E1 A). Its only appearance is the new Planned Roadmap line (Q-E6).
 - TS5RS, TS5SR, the chemoselectivity, the ω/N indices and the SI conformer table (Table S1). Seeds-only: no
   conformer search, openconf, ETKDG or CREST on any node.
@@ -148,7 +156,7 @@ scheduler path reproducing the precompute's proton move (PM2 ran the standalone 
 
 | ID | User Story | Acceptance Criteria | Priority |
 |---|---|---|---|
-| US-001 | As a planner, I want the second family to be data, a tutorial and a page. | No `src/` change but the version. New Python is test-side only: `test_nhc_case.py`, `test_nhc_tutorial.py` (M-3), `case_ts_review.py` and its test, the `derive_case_pm.py` generalization and its synthetic-fixture test. All but the two per-case tests are reusable by v0.10.3–v0.10.6. | P0 |
+| US-001 | As a planner, I want the second family to be data, a tutorial and a page. | No `src/` change but the version and slice 04's fix (R19, replan 1). New Python is test-side only: `test_nhc_case.py`, `test_nhc_tutorial.py` (M-3), `case_ts_review.py` and its test, the `derive_case_pm.py` generalization and its synthetic-fixture test. All but the two per-case tests are reusable by v0.10.3–v0.10.6. | P0 |
 | US-002 | As TJ, I want each NHC number traceable, dual-transcribed and confirmed by me. | R2, R3: pins below; page locators; verbatim one-line quotes; equal transcription pairs; the early transcription row. | P0 |
 | US-003 | As TJ, I want each TS's vibrations, and the proton move, shown before I confirm it. | R14, R16: the TS table (Q-C8) and the labelled proton panel (Q-E5 A, H-1 (4)). | P0 |
 | US-004 | As a user, I want a tutorial that explains why eta's number differs from the paper's, and why the relaxed pair favours RR. | R9: L1 vs L2 level, PCM vs gas, 1 atm vs 1 M (assumed defaults), the proton move with the 8.91 / 4.44 relaxation split, the C2 known mismatch (L-3 wording), the experiment gap; never "UMA reproduces the paper's sign" (H-1). | P0 |
@@ -187,6 +195,7 @@ scheduler path reproducing the precompute's proton move (PM2 ran the standalone 
 | T5 | M-3 as a new per-case offline tutorial test, not a rewrite of the CPA test | Smallest change; the CPA test stays byte-identical; the red team allowed either. |
 | T6 | R-1: slice 01 gates "exactly `known_mismatch_unconfirmed: L2`"; slice 02 brings `case check` to exit 0 | M-R4 measurement; no TJ decision needed (the early row already asks for L2's confirmation). |
 | T7 | The verdict runs no heavy E2E | L-6; lead ruling 3; v0.10.1 slice 07 precedent. |
+| T8 | **Replan 1.** A seeds-only TS ensemble skips the relabelling table; every sampled ensemble builds it where it does today (not lazily at the first comparison), in a new slice 04 before slice 02's rerun | TJ Q-H1 B. Keeping the build point for sampled ensembles keeps today's `dedup_capped` outcome: deferring it would let `search_ts_samples`' own table raise uncaught first. Smallest fix; raising the cap (the builder's option A) would hold ~1.7 GB of permutations on a 386 MiB memory margin. |
 
 ### Requirements
 
@@ -312,6 +321,33 @@ scheduler path reproducing the precompute's proton move (PM2 ran the standalone 
   (the paths in NOTES.md) into `docs/prd/v0.10.2/design/`, one call per file; sweep the exported copies for
   `\.pdf\b` and replace each hit with its citation (lead ruling M-6); record the count; scrub gate exit 0.
 
+**Replan 1 (2026-12-05; slice 02 stopped at head `946cc86`, `HACF-Replan-Of: OPR.0.10.2.2`)**
+
+- **R19 Slice 04, the lazy-permutation fix.** In `src/eta_rxncat/orchestrator/ts_ensemble.py`
+  (`run_ts_ensemble_detailed`, ~718), the seed's `permutations_and_atoms` call is skipped when
+  `options.seeds_only_bool` is true (nothing is compared with the seed: the seeds-only search returns only the
+  seed, and the merge never compares a single candidate). Every sampled ensemble builds it at the same point as
+  today, so a capped graph still fails `dedup_capped` before sampling. Cap and default unchanged. One new unit
+  test (seeds-only, `max_automorphisms: 1`, premise asserted); the existing capped test stays unchanged; the
+  auditor mutates both ways. CHANGELOG `[Unreleased]` Fixed + Changed lines (TJ's scope change). Checked and
+  left alone: `ts_sampler.py` ~683 (not reached under seeds-only), `refine.py` `_merge_shapes` (returns below 2
+  members), thermo symmetry (caps to σ = 1, provisional). Node `eta_rxncat_selectivity`. Lore: ADR-0092,
+  PROPOSED (TJ approves with `/hyper-lore-approve`).
+- **R20 Slice 02 reruns from its start** after slice 04 is audited, under every stop rule (TJ Q-H1 "rerun is
+  fine"). R12 stays done (`cc38982`, `946cc86`); `case check` exits 0 at the start. The pytest command carries
+  `-m e2e`. After the UMA job: exit and peak RSS only, then the TS review and TS5RR's start → end record, and
+  only then the junit/log and K1 (the first run's order slipped because the E2E's own junit carries K1).
+  `--ram-mb 7168` stays (first peak 6,782 MiB, before the dedup step); a peak above it is disclosed and
+  stop-and-report. A new TS-node stop is stop-and-report, never a rerun.
+- **R21 Slice 03 gains** the CHANGELOG/README record of the scope change (slice 04's lines kept word for word),
+  the fix of the stale SOURCES.md:83 sentence, the v0.11.0 Known issue, and two `case_ts_review.py` polish
+  notes recorded in its proof (no failed-unit distances or `start_vs_end`; untested `not_run` branch), not fixed
+  (outside its touches).
+
+The first run's record (stored rows): both TS seeds converged and passed the chemistry, member-gate and face
+checks; TS5RR C3–C71 2.291 → 2.182, O69–H86 1.089 → 1.693, N85–H86 1.382 → 1.039 Å (O69–H86 broken, N85–H86
+formed, both active); TS5SS no bond change; H86 on N85 in both. No ΔΔG‡ was computed from those rows.
+
 ### Case pins (resolve's transcription, POLICY R6; slice 01 must match byte for byte)
 
 Sources: Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. *J. Org. Chem.* **2020**, *85*, 8437–8446, DOI
@@ -418,13 +454,14 @@ UMA relaxation ΔE TS5RR −8.91, TS5SS −4.44 kcal/mol; PM1 ΔΔE‡ −1.061,
 | `docs/tutorials/nhc-michael-wang2020.md`, `docs/licence-inventory.md`, `README.md`, `CHANGELOG.md`, `src/eta_rxncat/__init__.py`, `docs/prd/v0.10.2/**` | `eta_rxncat_scaffold` | 01, 02, 03 |
 | `tests/candidate_outputs/v0.10.2/**`, `docs/prd/v0.10.2/ACCEPTANCE_RESULT.json` | (the v0.10.1 slice 06 precedent: `eta_rxncat_integration`) | 02 |
 
-No new graph node. No `src/` change except the version. `tests/unit/test_tutorial_runner.py` is unmapped and
-stays unchanged (T5).
+No new graph node. No `src/` change except the version and slice 04's `src/eta_rxncat/orchestrator/ts_ensemble.py`
+(node `eta_rxncat_selectivity`; radius casestudy, cli, integration, reporting, review, scheduler, selectivity;
+`hyper_ledger.py impact` at `99c8bfd`). `tests/unit/test_tutorial_runner.py` is unmapped and stays unchanged (T5).
 
 ### Execution checklist (one slice at a time, each audited)
 
-compile → 01 → audit → (TJ early row answered) → 02 → audit → TJ Phase 3 → 03 → audit → push (standing
-grant, after TJ's Phase 3 page).
+compile → 01 → audit → (TJ early row answered) → 02 (stopped, replan 1) → 04 → audit → 02 rerun → audit →
+TJ Phase 3 → 03 → audit → push (standing grant, after TJ's Phase 3 page).
 
 ### Slice rules (every slice SPEC carries these)
 
@@ -482,7 +519,8 @@ committed.
 - **DO NOT** hide or "fix" the TS5RR proton move: report it (Q-E5 A). Never hand-edit a SMILES, a proton
   position, an index list or a window.
 - **DO NOT** re-run a heavy job to change a TS outcome; a K1 `fail` or an O-bound H86 is stop-and-report (H-1).
-- **DO NOT** add a `src/` change except the version; the G-2 product fix is the lead's v0.11.0 note.
+- **DO NOT** add a `src/` change except the version and slice 04's fix (R19); the G-2 product fix and the
+  broader automorphism fix are the lead's v0.11.0 notes.
 - **DO NOT** transcribe anything from Yu 2025 or any JOC structure beyond the four.
 - **DO NOT** commit a PDF, a PDF file name, SI prose, a figure or the download stamp.
 - **DO NOT** run a conformer search, openconf, ETKDG or CREST on the four nodes (seeds-only).
@@ -519,6 +557,7 @@ committed.
 | OPR.0.10.2.1 | slices/01-nhc-case-data-tutorial | Re-transcribe the four Wang et al. 2020 SI structures byte-equal to the mission pins and build the NHC case directory, seeds-only plans, PM record from a generalized derive_case_pm.py, the case TS-review helper, the per-case and offline tutorial tests, the tutorial, README References, licence rows and the early TJ transcription row body, all offline. |
 | OPR.0.10.2.2 | slices/02-nhc-e2e-phase3 | Apply the early-row confirmations, run the NHC tutorial on UMA and the GFN2 harness plan as the only heavy work, read TS5RR start-to-end record before judging K1, run the case TS review, commit candidates alone, build the bundle, write the acceptance record fail-closed and the Phase 3 body with the TS table and proton panel. |
 | OPR.0.10.2.3 | slices/03-verdict | After TJ Phase 3 answer, set version 0.10.2, write the CHANGELOG with Known issues, the README case-study entry and the Roadmap citation moves, mark DISCREPANCIES, export the scrubbed design documents and close on a verdict from CPU suites and slice 02 record with no heavy re-run. |
+| OPR.0.10.2.4 | slices/04-lazy-ts-permutations | Build the TS ensemble's automorphism relabelling table only when a candidate can be compared with the seed, so a seeds-only ensemble never fails dedup_capped, with one high-symmetry unit test, the CHANGELOG scope-change line and no value, plan or tolerance change. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status

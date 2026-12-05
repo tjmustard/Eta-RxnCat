@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 91
+  ADR: 92
   STORY: 0
   CANON: 0
 nodes:
@@ -4739,6 +4739,45 @@ nodes:
   approval: null
   history:
   - at: '2026-12-04T23:17:51+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.2
+- id: ADR-0092
+  type: decision
+  title: A seeds-only TS ensemble builds no relabelling table; a sampled one builds
+    it where it did
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0092-a-seeds-only-ts-ensemble-builds-no-relabelling-table-a-sampl.md
+  content_sha256: 6b5a08c16d5a4879874a39fc76860c4c939c28e5f67aee819001bf6659443ec2
+  anchors:
+    components:
+    - eta_rxncat_selectivity
+    files:
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T04:11:57+00:00'
+    source: OPR.0.10.2
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T04:11:57+00:00'
     from: null
     to: PROPOSED
     by: agent
