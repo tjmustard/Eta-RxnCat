@@ -21,16 +21,18 @@ from eta_rxncat.casestudy.models import (
     LiteratureValue,
     NodeDifference,
     Transcription,
+    XyzFile,
     load_case,
     parse_formula,
     read_xyz,
 )
-from eta_rxncat.core import RunPlan
+from eta_rxncat.core import MolecularState, RunPlan
 from eta_rxncat.core.elements import ATOMIC_NUMBERS
 
 CODES: tuple[str, ...] = (
     "sha256_mismatch",
     "formula_mismatch",
+    "graph_key_mismatch",
     "parity_invalid",
     "transcription_unequal",
     "transcription_missing",
@@ -102,7 +104,28 @@ def _agrees(computed: float, value: str) -> bool:
     return abs(computed - float(value)) <= half_last_digit(value)
 
 
+def perceived_graph_key(xyz: XyzFile) -> str:
+    """The ``graph_key`` of the bonds perceived from an XYZ file (G-A)."""
+    from eta_rxncat.conformers.species_graph import graph_key
+    from eta_rxncat.mapping import perceive_bonds
+
+    electrons = sum(ATOMIC_NUMBERS[s] for s in xyz.symbols)
+    # perception reads symbols and coordinates only: neutral, lowest spin, never the declared one
+    state = MolecularState(
+        symbols=list(xyz.symbols),
+        coordinates=xyz.coordinates(),
+        charge=0,
+        spin_multiplicity=1 + electrons % 2,
+    )
+    return graph_key(xyz.symbols, perceive_bonds(state))
+
+
 def _structure_findings(case_dir: Path, spec: CaseSpec) -> list[Finding]:
+    """Hash, formula, parity, graph key and plausibility of every structure.
+
+    The plausibility pass compares absolute hartree energies only: a kcal/mol SI energy is a
+    relative number with no reference here, so it is skipped (a stated limit, G-B).
+    """
     found: list[Finding] = []
     for structure in spec.structures:
         xyz = read_xyz(case_dir / structure.file)
@@ -110,13 +133,16 @@ def _structure_findings(case_dir: Path, spec: CaseSpec) -> list[Finding]:
             found.append(Finding("sha256_mismatch", structure.id))
         if Counter(xyz.symbols) != parse_formula(structure.formula):
             found.append(Finding("formula_mismatch", structure.id))
+        if structure.graph_key is not None and structure.graph_key != perceived_graph_key(xyz):
+            found.append(Finding("graph_key_mismatch", structure.id))
         electrons = sum(ATOMIC_NUMBERS[s] for s in xyz.symbols) - structure.charge
         unpaired = structure.multiplicity - 1
         if electrons < 0 or unpaired > electrons or (electrons - unpaired) % 2:
             found.append(Finding("parity_invalid", structure.id))
         values: dict[str, list[float]] = {}
         for energy in structure.si_energies:
-            values.setdefault(energy.quantity, []).append(float(energy.value_hartree))
+            if energy.value_hartree is not None:
+                values.setdefault(energy.quantity, []).append(float(energy.value_hartree))
         e_opts = values.get("e_opt", [])
         for e_opt in e_opts:
             bad_sp = any(abs(e_sp - e_opt) >= 0.005 * abs(e_opt) for e_sp in values.get("e_sp", []))
@@ -129,7 +155,7 @@ def _structure_findings(case_dir: Path, spec: CaseSpec) -> list[Finding]:
 def _transcription_findings(spec: CaseSpec) -> list[Finding]:
     found: list[Finding] = []
     printed: list[tuple[str, str, str | None, Transcription | None]] = [
-        (e.id, e.value_hartree, e.quote, e.transcription)
+        (e.id, e.printed[1], e.quote, e.transcription)
         for s in spec.structures
         for e in s.si_energies
     ]

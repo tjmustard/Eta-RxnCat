@@ -475,6 +475,7 @@ def test_ts_job_gates_the_identity_core_only_on_the_dft_engine(
         bound=SimpleNamespace(ts={"TSn": SimpleNamespace(templates=[template])}),
         ts_recipe=lambda level: None,
         groups=SimpleNamespace(identity=lambda level: None),
+        min_overlap=lambda node_id, template_id: None,
     )
     module._Scheduler.ts_job(
         scheduler,  # type: ignore[arg-type]

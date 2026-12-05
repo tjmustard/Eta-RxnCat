@@ -315,6 +315,10 @@ class TSValidation(CoreModel):
             used the global default.
         forming_window_sources: Where each bond's window came from, keyed ``"i-j"``; empty, and
             left out of the serialised form, when every bond used the global default.
+        max_non_reaction_overlap: Highest forming-stretch overlap of a real mode (frequency
+            above zero), the second number of the per-TS stop rule (v0.10.3, ADR-0094). Set only
+            under an overlap threshold other than the default; left out of the serialised form
+            when ``None``.
     """
 
     n_imaginary: NonNegativeInt
@@ -336,6 +340,7 @@ class TSValidation(CoreModel):
     forming_window_sources: dict[str, Literal["default", "element_pair"]] = Field(
         default_factory=dict
     )
+    max_non_reaction_overlap: FiniteFloat | None = None
 
     @model_serializer(mode="wrap")
     def _omit_default_windows(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
@@ -344,6 +349,8 @@ class TSValidation(CoreModel):
         if not self.forming_windows_angstrom and not self.forming_window_sources:
             data.pop("forming_windows_angstrom", None)
             data.pop("forming_window_sources", None)
+        if self.max_non_reaction_overlap is None:
+            data.pop("max_non_reaction_overlap", None)
         return data
 
     @model_validator(mode="after")
@@ -387,6 +394,7 @@ class TSValidation(CoreModel):
                     "imaginary_frequency_cm1",
                     "active_core_ke_fraction",
                     "forming_stretch_overlap",
+                    "max_non_reaction_overlap",
                 )
                 if getattr(self, name) is not None
             ]

@@ -42,7 +42,8 @@ class Operand:
     """A stored number a derivation may name.
 
     Attributes:
-        unit: ``hartree`` for an SI energy, else the literature row's unit.
+        unit: ``hartree`` or ``kcal_mol`` for an SI energy, as it is printed, else the
+            literature row's unit.
         value: The printed string.
         standard_state: The row's standard state (``None`` for an SI energy).
         temperature_k: The row's temperature, if it has one.

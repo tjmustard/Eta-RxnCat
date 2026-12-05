@@ -40,7 +40,13 @@ from eta_rxncat.optimize.errors import TSSearchFailureReason
 from eta_rxncat.orchestrator._deadline import PreRelaxTimeout
 from eta_rxncat.orchestrator.selectivity import PathwayInputs
 from eta_rxncat.orchestrator.topology_audit import relabelled
-from eta_rxncat.orchestrator.ts import TSRecipe, TSSpec, _sorted_pairs, with_forming_window
+from eta_rxncat.orchestrator.ts import (
+    TSRecipe,
+    TSSpec,
+    _sorted_pairs,
+    with_forming_window,
+    with_min_overlap,
+)
 from eta_rxncat.orchestrator.ts_ensemble import (
     STALL_REASON,
     MemberGates,
@@ -294,6 +300,7 @@ def run_ts_with_fallback(
     orientation_centers: Sequence[int] = (),
     frozen: Mapping[str, Sequence[int]] | None = None,
     forming_windows: Mapping[str, tuple[float, float]] | None = None,
+    min_overlaps: Mapping[str, float] | None = None,
 ) -> tuple[FallbackRecord, TSEnsembleRun | None]:
     """Try a node's templates in rank order until one seeds a TS ensemble.
 
@@ -330,6 +337,9 @@ def run_ts_with_fallback(
             forming-bond atoms, the template's core and the face closure.
         forming_windows: Forming-distance window per template id (v0.10.1, R24); a template
             without one validates with the recipe's.
+
+        min_overlaps: Least forming-stretch overlap per template id (v0.10.3, ADR-0094); a
+            template without one validates with the recipe's.
 
     Returns:
         The record, and the chosen template's ensemble run (``None`` if the node stopped or every
@@ -437,7 +447,10 @@ def run_ts_with_fallback(
                 TSSpec(
                     ts_id=inputs.seed.ts_id, start=start, forming_bonds=inputs.seed.forming_bonds
                 ),
-                with_forming_window(recipe, (forming_windows or {}).get(template.id)),
+                with_min_overlap(
+                    with_forming_window(recipe, (forming_windows or {}).get(template.id)),
+                    (min_overlaps or {}).get(template.id),
+                ),
                 store,
                 optimizer=optimizer,
                 core_indices=held,

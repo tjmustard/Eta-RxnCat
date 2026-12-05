@@ -286,6 +286,12 @@ def _identity_text(identity: TSIdentity, symbols: Sequence[str]) -> str:
         f"active-core KE fraction {number(identity.active_core_ke_fraction, 3)}; "
         f"forming distances {distances}; in phase {phase}; {verdict}"
     )
+    if identity.min_forming_stretch_overlap is not None:
+        text += (
+            f"; per-TS overlap threshold {number(identity.min_forming_stretch_overlap, 3)}, "
+            "highest non-reaction overlap "
+            f"{number(identity.max_non_reaction_overlap, 3)}"
+        )
     return f"<p>{_text(text)}</p>"
 
 

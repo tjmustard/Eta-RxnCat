@@ -170,6 +170,16 @@ def validate_transition_state(
     overlap = float(abs(np.sum(stretch * d)))
     components = [float((d[j] - d[i]) @ u) for (i, j), u in units.items()]
     in_phase = all(c > 0.0 for c in components) or all(c < 0.0 for c in components)
+    # under a per-TS threshold, record how near any other real mode comes to it (ADR-0094)
+    overlap_fields: dict[str, Any] = {}
+    default_overlap = TSValidationOptions.model_fields["min_forming_stretch_overlap"].default
+    if options.min_forming_stretch_overlap != default_overlap:
+        others = [
+            float(abs(np.sum(stretch * modes.modes_cartesian[:, k].reshape(-1, 3))))
+            for k, frequency in enumerate(frequencies)
+            if k > 0 and frequency > 0.0
+        ]
+        overlap_fields["max_non_reaction_overlap"] = max(others, default=None)
     in_window = all(windows[key][0] <= value <= windows[key][1] for key, value in distances.items())
     if overlap < options.min_forming_stretch_overlap:
         reasons.append("forming_overlap_below_threshold")
@@ -195,6 +205,7 @@ def validate_transition_state(
         passed_bool=passed,
         reasons=sorted(reasons),
         **window_fields,
+        **overlap_fields,
     )
 
 

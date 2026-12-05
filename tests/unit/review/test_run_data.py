@@ -37,6 +37,8 @@ UNITLESS_FLOATS = {
     "threshold",
     "ratio",
     "forming_overlap",
+    "min_forming_stretch_overlap",
+    "max_non_reaction_overlap",
     "active_core_ke_fraction",
     "x_tof",
     "boltzmann_weight",

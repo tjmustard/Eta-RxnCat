@@ -106,7 +106,13 @@ def failed_rows(plan: RunPlan, record: SchedulerRun) -> list[dict[str, Any]]:
     """One row per TS unit with no member, and per planned TS node with no unit (L-4)."""
     rows: list[dict[str, Any]] = []
 
-    def row(node_id: str, template_id: str, level_id: str | None, reason: str) -> None:
+    def row(
+        node_id: str,
+        template_id: str,
+        level_id: str | None,
+        reason: str,
+        threshold: float | None = None,
+    ) -> None:
         rows.append(
             {
                 "ts_id": f"{node_id}.{template_id}.{level_id}.failed",
@@ -115,6 +121,7 @@ def failed_rows(plan: RunPlan, record: SchedulerRun) -> list[dict[str, Any]]:
                 "level_id": level_id,
                 "status": "failed_unit",
                 "failed_reason": reason,
+                **({} if threshold is None else {"min_forming_stretch_overlap": threshold}),
                 "tj_verdict": "",
                 "tj_note": "",
             }
@@ -135,7 +142,13 @@ def failed_rows(plan: RunPlan, record: SchedulerRun) -> list[dict[str, Any]]:
             or unit.fallback.stop_reason
             or "no_member"
         )
-        row(unit.node_id, unit.template_id, unit.level_id, reason)
+        row(
+            unit.node_id,
+            unit.template_id,
+            unit.level_id,
+            reason,
+            unit.min_forming_stretch_overlap,
+        )
     with_unit = {unit.node_id for unit in record.ts_units}
     for binding in plan.ts:
         if binding.node_id in with_unit:

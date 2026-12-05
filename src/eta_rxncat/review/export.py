@@ -467,7 +467,12 @@ class _Export:
             (tuple(int(a) for a in key.split("-")), value)
             for key, value in verdict.forming_distances_angstrom.items()
         )
+        threshold: float | None = verdict.options.min_forming_stretch_overlap
+        if threshold == TSValidationOptions().min_forming_stretch_overlap:
+            threshold = None  # the default is not named, so older exports keep their bytes
         return TSIdentity(
+            min_forming_stretch_overlap=threshold,
+            max_non_reaction_overlap=verdict.max_non_reaction_overlap,
             n_imaginary=verdict.n_imaginary,
             imaginary_frequency_cm1=verdict.imaginary_frequency_cm1,
             forming_overlap=verdict.forming_stretch_overlap,
@@ -1045,18 +1050,28 @@ def _window_options(window: tuple[float, float]) -> TSValidationOptions:
 
 
 def _validation(
-    units: Sequence[TSUnitRecord], windows: Mapping[str, tuple[float, float] | None]
+    units: Sequence[TSUnitRecord],
+    windows: Mapping[str, tuple[float, float] | None],
+    overlaps: Mapping[str, float | None] | None = None,
 ) -> tuple[TSValidationOptions | None, dict[str, TSValidationOptions]]:
     """The thresholds of a node's units: ``(shared by all, per template)``.
 
-    ``windows`` is each bound template's forming window. When every unit's template has the same
-    one it is the run's ``validation``; otherwise each windowed template has its own entry.
+    ``windows`` is each bound template's forming window and ``overlaps`` its overlap threshold
+    (v0.10.3). When every unit's template has the same options they are the run's
+    ``validation``; otherwise each template with either has its own entry.
     """
     own: dict[str, TSValidationOptions] = {}
     for unit in units:
         window = windows.get(unit.template_id)
-        if window is not None:
-            own[unit.template_id] = _window_options(window)
+        options = None if window is None else _window_options(window)
+        overlap = (overlaps or {}).get(unit.template_id)
+        if overlap is not None:
+            base = options or TSValidationOptions()
+            options = TSValidationOptions.model_validate(
+                {**base.model_dump(), "min_forming_stretch_overlap": overlap}
+            )
+        if options is not None:
+            own[unit.template_id] = options
     first = next(iter(own.values()), None)
     templates = {unit.template_id for unit in units}
     if set(own) == templates and all(options == first for options in own.values()):
@@ -1073,10 +1088,12 @@ def _shared_run(
     ids: Mapping[_Slot, str],
     candidate_id: str,
     windows: Mapping[str, tuple[float, float] | None],
+    overlaps: Mapping[str, float | None] | None = None,
 ) -> RecordRun:
     """One ``RecordRun`` for a TS node at a level, merging its units (R63, Q1 A).
 
-    ``windows`` is the forming window of each template the node binds.
+    ``windows`` and ``overlaps`` are the forming window and the overlap threshold of each
+    template the node binds.
     """
     fallback = units[0].fallback
     engine = units[0].engine
@@ -1122,7 +1139,7 @@ def _shared_run(
         for u in run.species_units
         if u.node_id == reactant and u.level_id == level_id
     ]
-    validation, validation_by_template = _validation(units, windows)
+    validation, validation_by_template = _validation(units, windows, overlaps)
     return RecordRun(
         candidate_id=candidate_id,
         pathway=node.pathway or node.id,
@@ -1489,6 +1506,12 @@ def export_scheduler_run(
             ids,
             candidate_id,
             {t.template_id: t.forming_window_angstrom for t in bound.ts[key[0]].templates},
+            {
+                t.template_id: t.min_forming_stretch_overlap
+                for binding in plan.ts
+                if binding.node_id == key[0]
+                for t in binding.templates
+            },
         )
         for key, units in sorted(grouped.items())
     }

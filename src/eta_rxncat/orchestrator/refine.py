@@ -71,7 +71,13 @@ from eta_rxncat.orchestrator.topology_audit import (
     relabelled,
     same_chemistry,
 )
-from eta_rxncat.orchestrator.ts import TSRecipe, TSRunResult, TSSpec, run_transition_state
+from eta_rxncat.orchestrator.ts import (
+    TSRecipe,
+    TSRunResult,
+    TSSpec,
+    overlap_record,
+    run_transition_state,
+)
 from eta_rxncat.orchestrator.ts_ensemble import MemberGates, SampleKeys, TSSampleAudit
 from eta_rxncat.store import (
     KEY_SCHEMA,
@@ -726,6 +732,7 @@ def refine_ts_ensemble(
             identity_rule="h_relabel" if moved else "exact",
             h_relabel=moved,
             sigma_provisional_reason=run.record.thermo.sigma_provisional_reason,
+            **overlap_record(run.record.validation),
         )
         results.append((refined, run, sample.source))
     assert bonds is not None  # an ensemble that was not failed has a member to refine

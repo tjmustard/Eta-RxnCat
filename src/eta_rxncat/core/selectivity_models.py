@@ -318,8 +318,13 @@ class TSEnsembleMember(CoreModel):
         identity_rule: ``h_relabel`` when the member is the seed's chemistry only with hydrogens
             relabelled (v0.10.0); its face and RMSDs are of the relabelled coordinates.
         h_relabel: The ``(label, found index)`` pairs that moved, ascending.
+        min_forming_stretch_overlap: The member's per-TS identity overlap threshold (v0.10.3,
+            ADR-0094); this and the two fields below are ``None`` under the default threshold.
+        forming_stretch_overlap: Its imaginary mode's forming-stretch overlap.
+        max_non_reaction_overlap: The highest overlap of a real mode with the same stretch.
 
-    ``identity_rule`` and ``h_relabel`` are omitted from a dump at ``exact``.
+    ``identity_rule`` and ``h_relabel`` are omitted from a dump at ``exact``, and the three
+    overlap fields while ``None``.
     """
 
     index: NonNegativeInt
@@ -335,6 +340,9 @@ class TSEnsembleMember(CoreModel):
     identity_rule: IdentityRule = "exact"
     h_relabel: list[tuple[NonNegativeInt, NonNegativeInt]] = Field(default_factory=list)
     sigma_provisional_reason: str | None = None
+    min_forming_stretch_overlap: UnitInterval | None = None
+    forming_stretch_overlap: NonNegativeFiniteFloat | None = None
+    max_non_reaction_overlap: NonNegativeFiniteFloat | None = None
 
     @model_validator(mode="after")
     def _check_member_identity(self) -> Self:
@@ -344,6 +352,13 @@ class TSEnsembleMember(CoreModel):
     @model_serializer(mode="wrap")
     def _omit_exact_identity(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data = omit_unset_provisional(handler(self))
+        for name in (
+            "min_forming_stretch_overlap",
+            "forming_stretch_overlap",
+            "max_non_reaction_overlap",
+        ):
+            if getattr(self, name) is None:
+                data.pop(name, None)
         return _omit_exact(data, "identity_rule", "h_relabel")
 
     @field_validator("source")

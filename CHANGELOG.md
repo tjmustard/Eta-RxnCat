@@ -12,6 +12,17 @@ All notable changes to this project are documented here. The format follows [Kee
   `energy: e` on a `node_difference` selector (ADR-0093). The change is additive: committed
   records, summaries and cases keep their bytes. Future re-runs of committed cases show the new
   table in candidate-versus-fixture deltas.
+- A graph-described minimum in `case.yaml`: `identity: perceived_graph` with a `graph_key`, which
+  `case check` recomputes from the structure's XYZ, for a minimum that has no SMILES.
+- An SI energy printed in kcal/mol: `value_kcal_mol`, in place of `value_hartree` (exactly one of
+  the two). The plausibility check reads hartree energies only.
+- A per-transition-state identity overlap threshold, `min_forming_stretch_overlap` on a plan's TS
+  template, read by both the full identity check and the core-only gate. A per-TS threshold applies
+  at every level of its plan (ADR-0094, PROPOSED; the release waits on TJ's approval). The
+  threshold and the highest non-reaction mode overlap are recorded with it, and the review bundle
+  judges and prints a TS at its own threshold.
+
+  All three are additive: committed plans, cases, records and review bundles keep their bytes.
 
 ## [0.10.2] - 2026-12-05
 

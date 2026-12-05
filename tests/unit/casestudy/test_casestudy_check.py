@@ -222,6 +222,12 @@ def _sign_basis(m: Manifest) -> None:
     row(m, "L1")["source"]["quote"] = "−1.26"
 
 
+def _graph_key(m: Manifest) -> None:
+    item = next(s for s in m["structures"] if s["role"] == "minimum")
+    del item["smiles"]
+    item.update(identity="perceived_graph", index_order="si", graph_key="graph:000000000000")
+
+
 def _doi(m: Manifest) -> None:
     m["citations"][0]["doi"] = "10.1000/not-listed"
 
@@ -230,6 +236,7 @@ MUTATIONS: list[tuple[str, Mutation]] = [
     ("sha256_mismatch", _sha),
     ("formula_mismatch", _formula),
     ("parity_invalid", _parity),
+    ("graph_key_mismatch", _graph_key),
     ("transcription_unequal", _unequal),
     ("transcription_unequal", _value_not_in_quote),
     ("transcription_unequal", _si_unequal),

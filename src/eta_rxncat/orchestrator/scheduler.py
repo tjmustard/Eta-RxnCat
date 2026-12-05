@@ -102,7 +102,12 @@ from eta_rxncat.orchestrator.species import (
     SpeciesStall,
     run_species,
 )
-from eta_rxncat.orchestrator.ts import TSRecipe, TSRunResult, with_forming_window
+from eta_rxncat.orchestrator.ts import (
+    TSRecipe,
+    TSRunResult,
+    with_forming_window,
+    with_min_overlap,
+)
 from eta_rxncat.orchestrator.ts_ensemble import (
     STALL_REASON,
     MemberGates,
@@ -929,6 +934,7 @@ class _Scheduler:
                     samples=samples,
                     stall_cap_reached_bool=capped,
                     frozen_atoms=frozen.get(attempt.template_id),
+                    min_forming_stretch_overlap=self.min_overlap(work.node_id, attempt.template_id),
                 )
             )
 
@@ -943,6 +949,19 @@ class _Scheduler:
             optimizer_options=options,
             thermo_config=self.plan.graph.thermo,
             engine_runtime=dict(level.engine_runtime),
+        )
+
+    def min_overlap(self, node_id: str, template_id: str) -> float | None:
+        """The plan's per-TS overlap threshold of one template, or ``None`` (ADR-0094)."""
+        return next(
+            (
+                t.min_forming_stretch_overlap
+                for binding in self.plan.ts
+                if binding.node_id == node_id
+                for t in binding.templates
+                if t.template_id == template_id
+            ),
+            None,
         )
 
     def ts_recipe(self, level: BoundLevel) -> TSRecipe:
@@ -1101,7 +1120,10 @@ class _Scheduler:
             try:
                 run = run_ts_ensemble_detailed(
                     template.spec,
-                    with_forming_window(recipe, template.forming_window_angstrom),
+                    with_min_overlap(
+                        with_forming_window(recipe, template.forming_window_angstrom),
+                        self.min_overlap(node.id, template.template_id),
+                    ),
                     self.store,
                     optimizer=minimizer,
                     core_indices=template.frozen_indices,
@@ -1188,6 +1210,11 @@ class _Scheduler:
                 t.template_id: t.forming_window_angstrom
                 for t in templates
                 if t.forming_window_angstrom is not None
+            },
+            min_overlaps={
+                t.template_id: threshold
+                for t in templates
+                if (threshold := self.min_overlap(node.id, t.template_id)) is not None
             },
         )
         events = self.log.take()
@@ -1376,7 +1403,10 @@ class _Scheduler:
         )
         return refine.TSJob(
             template=bound.spec,
-            recipe=with_forming_window(self.ts_recipe(level), bound.forming_window_angstrom),
+            recipe=with_min_overlap(
+                with_forming_window(self.ts_recipe(level), bound.forming_window_angstrom),
+                self.min_overlap(state.node.id, template.id),
+            ),
             gates=member_gates_for(
                 level, core_only_bool=level.engine_stage.engine == "pyscf_gpu_cpu"
             ),
@@ -1498,6 +1528,7 @@ class _Scheduler:
                 fallback=record,
                 ensemble=outcome.ensemble,
                 samples=[SampleKeyRecord.model_validate(asdict(s)) for s in outcome.samples],
+                min_forming_stretch_overlap=self.min_overlap(work.node_id, template.id),
             )
         )
 

@@ -97,6 +97,7 @@ from eta_rxncat.orchestrator.ts import (
     TSRunResult,
     TSSpec,
     _sorted_pairs,
+    overlap_record,
     run_transition_state,
 )
 from eta_rxncat.store import ArtifactStatus, ArtifactStore, build_stage_key
@@ -243,6 +244,8 @@ class _Candidate:
     h_relabel: list[tuple[int, int]] = field(default_factory=list)
     provisional: str | None = None
     """Why its G rests on a provisional sigma (v0.10.0, R12)."""
+    overlaps: dict[str, float | None] = field(default_factory=dict)
+    """The member record's overlap fields (ADR-0094); empty under the default threshold."""
 
 
 def _identity_fields(moved: list[tuple[int, int]], prefix: str = "") -> dict[str, Any]:
@@ -744,6 +747,7 @@ def run_ts_ensemble_detailed(
             wall_time=None,
             coords=seed_xyz,
             provisional=seed_result.record.thermo.sigma_provisional_reason,
+            overlaps=overlap_record(seed_result.record.validation),
         )
     ]
     excluded: list[TSEnsembleExclusion] = []
@@ -946,6 +950,7 @@ def run_ts_ensemble_detailed(
                 coords=coords,
                 h_relabel=found.moved,
                 provisional=result.record.thermo.sigma_provisional_reason,
+                overlaps=overlap_record(result.record.validation),
             )
         )
     _add(metrics[PRE_RELAX_KIND], pre_relax.metrics)
@@ -1000,6 +1005,7 @@ def run_ts_ensemble_detailed(
             weight=term / total,
             pre_relax_wall_time_s=c.wall_time,
             sigma_provisional_reason=c.provisional,
+            **c.overlaps,
             **_identity_fields(c.h_relabel),
         )
         for c, term in zip(summed, terms, strict=True)
