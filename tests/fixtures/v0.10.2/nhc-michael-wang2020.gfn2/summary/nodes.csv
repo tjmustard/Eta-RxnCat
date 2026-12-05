@@ -1,0 +1,5 @@
+plan_sha256,node_id,status,template_id_used,level_id,g_hartree,reason_code,sigma_provisional_reason
+8a2f6c3385699042a567a0ba1c1f241d9dd09aec703ff83317a43e0d550b1af4,M4,computed,t1,gfn2,-80.72949858550922,,
+8a2f6c3385699042a567a0ba1c1f241d9dd09aec703ff83317a43e0d550b1af4,R2,computed,t1,gfn2,-74.82127547149521,,
+8a2f6c3385699042a567a0ba1c1f241d9dd09aec703ff83317a43e0d550b1af4,TS5RR,computed,t1,gfn2,-155.55380347875573,,automorphism_cap
+8a2f6c3385699042a567a0ba1c1f241d9dd09aec703ff83317a43e0d550b1af4,TS5SS,failed,,,,all_templates_failed,
