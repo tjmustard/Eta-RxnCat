@@ -1,0 +1,300 @@
+{
+  "case_id": "nhc-michael-wang2020",
+  "distances_si0_angstrom": {
+    "at_pm2_final": {
+      "TS5RR": {
+        "C3-C71": 2.1821,
+        "N85-H86": 1.0386,
+        "O69-H86": 1.6932
+      },
+      "TS5SS": {
+        "C3-C71": 2.1818,
+        "N85-H86": 1.0347,
+        "O69-H86": 1.7334
+      }
+    },
+    "at_si_geometries": {
+      "TS5RR": {
+        "C3-C71": 2.2913,
+        "N85-H86": 1.3821,
+        "O69-H86": 1.0889
+      },
+      "TS5SS": {
+        "C3-C71": 2.205,
+        "N85-H86": 1.0329,
+        "O69-H86": 1.8391
+      }
+    }
+  },
+  "eta_git_sha": "e946532a46ddc12b0c9b07480e37abeb1abc41cb",
+  "geometry_sources": [
+    {
+      "path": "<home>/.cache/eta-rxncat-tmp/precompute-v010/inputs/v0.10.2/TS5RR.xyz",
+      "sha256": "2492f6784a33a75d9d3c07cd3afa7fc235175b351ab42802c0103df7c078cc29"
+    },
+    {
+      "path": "<home>/.cache/eta-rxncat-tmp/precompute-v010/inputs/v0.10.2/TS5SS.xyz",
+      "sha256": "3e3de257f66c2c78c69cd28b65b7fe46c9cfec12d01f566ee79991d0b18779ad"
+    },
+    {
+      "path": "<home>/.cache/eta-rxncat-tmp/precompute-v010/20261202/v0.10.2-nhc-michael-wang2020/v0102-uma-pm2-prfo-TS5RR/part1/TS5RR.final.xyz",
+      "sha256": "02c80784db508664045ded7991d8da4e8ae501bd871c7bf7ac3648ec1f93d28a"
+    },
+    {
+      "path": "<home>/.cache/eta-rxncat-tmp/precompute-v010/20261202/v0.10.2-nhc-michael-wang2020/v0102-uma-pm2-prfo-TS5SS/part1/TS5SS.final.xyz",
+      "sha256": "dcb9b1b5c6c738d2cee4e1049875af5022a8aad8e015aca0848ec6912816d7ca"
+    }
+  ],
+  "index_convention": "SI 0-based (the runner's labels are 1-based)",
+  "pm1_at_si_geometries": {
+    "projection": {
+      "dE_dagger_kcal_mol": -9.4613,
+      "dG_dagger_qrrho_kcal_mol": 6.4136,
+      "dG_dagger_rrho_kcal_mol": 5.7101,
+      "ddE_ss_vs_rr_kcal_mol": -1.0611,
+      "ddG_ss_vs_rr_qrrho_kcal_mol": 0.4871,
+      "ddG_ss_vs_rr_rrho_kcal_mol": 0.4832
+    },
+    "structures": {
+      "M4": {
+        "E_hartree": -1209.5205332965952,
+        "G_qrrho_1M_hartree": -1209.0763147635462,
+        "G_rrho_1M_hartree": -1209.0802082174123,
+        "lowest_cm1": 33.3,
+        "max_force_hartree_per_bohr": 0.00998011828936147,
+        "n_below_minus50_cm1": 0
+      },
+      "R2": {
+        "E_hartree": -1528.4014497461253,
+        "G_qrrho_1M_hartree": -1528.085678895315,
+        "G_rrho_1M_hartree": -1528.0890861041903,
+        "lowest_cm1": 31.8,
+        "max_force_hartree_per_bohr": 0.02822105951124074,
+        "n_below_minus50_cm1": 0
+      },
+      "TS5RR": {
+        "E_hartree": -2737.937060624027,
+        "G_qrrho_1M_hartree": -2737.1517728665035,
+        "G_rrho_1M_hartree": -2737.160194694743,
+        "lowest_cm1": -392.2,
+        "max_force_hartree_per_bohr": 0.019838440276827796,
+        "n_below_minus50_cm1": 1
+      },
+      "TS5SS": {
+        "E_hartree": -2737.9387516036345,
+        "G_qrrho_1M_hartree": -2737.150996646832,
+        "G_rrho_1M_hartree": -2737.159424665673,
+        "lowest_cm1": -460.2,
+        "max_force_hartree_per_bohr": 0.021172809662733817,
+        "n_below_minus50_cm1": 1
+      }
+    }
+  },
+  "pm2_and_pm2b": {
+    "v0102-uma-pm2-min-M4": [
+      {
+        "bonds_broken": [],
+        "bonds_formed": [],
+        "final": {
+          "E_hartree": -1209.5218185545316,
+          "G_qrrho_1M_hartree": -1209.0789898297396,
+          "G_rrho_1M_hartree": -1209.0855740873244,
+          "lowest_cm1": 14.0,
+          "max_force_hartree_per_bohr": 3.455936496904987e-05,
+          "n_below_minus50_cm1": 0
+        },
+        "n_steps": 22,
+        "outcome": "converged",
+        "part_wall_s": 24.7,
+        "peak_vram_bytes": 274362368,
+        "search_wall_s": 14.7,
+        "structure": "M4"
+      }
+    ],
+    "v0102-uma-pm2-min-R2": [
+      {
+        "bonds_broken": [],
+        "bonds_formed": [],
+        "final": {
+          "E_hartree": -1528.404331797493,
+          "G_qrrho_1M_hartree": -1528.090979546277,
+          "G_rrho_1M_hartree": -1528.099046043014,
+          "lowest_cm1": 5.6,
+          "max_force_hartree_per_bohr": 2.0674190294984318e-05,
+          "n_below_minus50_cm1": 0
+        },
+        "n_steps": 25,
+        "outcome": "converged",
+        "part_wall_s": 22.7,
+        "peak_vram_bytes": 214637056,
+        "search_wall_s": 14.5,
+        "structure": "R2"
+      }
+    ],
+    "v0102-uma-pm2-prfo-TS5RR": [
+      {
+        "bonds_broken": [
+          [
+            69,
+            86
+          ]
+        ],
+        "bonds_formed": [
+          [
+            85,
+            86
+          ]
+        ],
+        "final": {
+          "E_hartree": -2737.9512532312556,
+          "G_qrrho_1M_hartree": -2737.1650464207273,
+          "G_rrho_1M_hartree": -2737.1786827690203,
+          "lowest_cm1": -484.8,
+          "max_force_hartree_per_bohr": 5.778856522796777e-07,
+          "n_below_minus50_cm1": 1
+        },
+        "n_gradient_calls": 70,
+        "n_hessian_calls": 13,
+        "n_hessian_refreshes": 12,
+        "n_steps": 57,
+        "outcome": "converged",
+        "part_wall_s": 195.2,
+        "peak_vram_bytes": 511926784,
+        "search_wall_s": 176.2,
+        "structure": "TS5RR"
+      }
+    ],
+    "v0102-uma-pm2-prfo-TS5SS": [
+      {
+        "bonds_broken": [],
+        "bonds_formed": [],
+        "final": {
+          "E_hartree": -2737.945829184246,
+          "G_qrrho_1M_hartree": -2737.1593929239893,
+          "G_rrho_1M_hartree": -2737.1727632731995,
+          "lowest_cm1": -445.9,
+          "max_force_hartree_per_bohr": 6.778295122275852e-07,
+          "n_below_minus50_cm1": 1
+        },
+        "n_gradient_calls": 87,
+        "n_hessian_calls": 16,
+        "n_hessian_refreshes": 15,
+        "n_steps": 71,
+        "outcome": "converged",
+        "part_wall_s": 234.1,
+        "peak_vram_bytes": 514822144,
+        "search_wall_s": 215.0,
+        "structure": "TS5SS"
+      }
+    ]
+  },
+  "pm2_kcal_mol": {
+    "K1": 3.5476
+  },
+  "pm2_label": "standalone P-RFO (precompute runner, eta `e946532`)",
+  "pm3_gfn2_alpb_toluene_at_si_geometries": {
+    "ddE_ss_vs_rr_kcal_mol": {
+      "alpb_toluene": -0.5682,
+      "gas": -1.019
+    },
+    "structures": {
+      "M4": {
+        "E_alpb_toluene_hartree": -81.1881361215,
+        "E_gas_hartree": -81.15230232075,
+        "dE_solv_kcal_mol": -22.486
+      },
+      "R2": {
+        "E_alpb_toluene_hartree": -75.15255518447,
+        "E_gas_hartree": -75.11310386587,
+        "dE_solv_kcal_mol": -24.7561
+      },
+      "TS5RR": {
+        "E_alpb_toluene_hartree": -156.36504277069,
+        "E_gas_hartree": -156.29296667548,
+        "dE_solv_kcal_mol": -45.2284
+      },
+      "TS5SS": {
+        "E_alpb_toluene_hartree": -156.36594822208,
+        "E_gas_hartree": -156.29459061607,
+        "dE_solv_kcal_mol": -44.7776
+      }
+    }
+  },
+  "relaxation_dE_kcal_mol": {
+    "TS5RR": -8.906,
+    "TS5SS": -4.4412
+  },
+  "schema_version": 1,
+  "sources": [
+    {
+      "job_id": "v0102-gfn2-pm3-sp",
+      "part": 1,
+      "path": "<home>/.cache/eta-rxncat-tmp/precompute-v010/20261202/v0.10.2-nhc-michael-wang2020/v0102-gfn2-pm3-sp/part1/result.json",
+      "sha256": "359ef7c254ba3d967c64ac099284c7babc7e0cde7f5196743a6ba0d2d393e948",
+      "task": "sp_gas+alpb"
+    },
+    {
+      "job_id": "v0102-uma-pm1-M4",
+      "part": 1,
+      "path": "<home>/.cache/eta-rxncat-tmp/precompute-v010/20261202/v0.10.2-nhc-michael-wang2020/v0102-uma-pm1-M4/part1/result.json",
+      "sha256": "c12b5f55ab1e8338ab995b6e6d1db04659767508c49031eae261c87126aa9b71",
+      "task": "sp+fd_hessian"
+    },
+    {
+      "job_id": "v0102-uma-pm1-R2",
+      "part": 1,
+      "path": "<home>/.cache/eta-rxncat-tmp/precompute-v010/20261202/v0.10.2-nhc-michael-wang2020/v0102-uma-pm1-R2/part1/result.json",
+      "sha256": "22a3ec22beb6c4e581ad8efb8abc6e6af17edaf63883538c80bbfe6cf480e060",
+      "task": "sp+fd_hessian"
+    },
+    {
+      "job_id": "v0102-uma-pm1-TS5RR",
+      "part": 1,
+      "path": "<home>/.cache/eta-rxncat-tmp/precompute-v010/20261202/v0.10.2-nhc-michael-wang2020/v0102-uma-pm1-TS5RR/part1/result.json",
+      "sha256": "91ba28da68d082b8fbcd7ec1297aa94f30c613ba1124f979d0d750bcb8d7a837",
+      "task": "sp+fd_hessian"
+    },
+    {
+      "job_id": "v0102-uma-pm1-TS5SS",
+      "part": 1,
+      "path": "<home>/.cache/eta-rxncat-tmp/precompute-v010/20261202/v0.10.2-nhc-michael-wang2020/v0102-uma-pm1-TS5SS/part1/result.json",
+      "sha256": "24e49cfbb371e45e50820d9c4f5b9ed3993140e5c47004e5f8e1a3a2f50f7676",
+      "task": "sp+fd_hessian"
+    },
+    {
+      "job_id": "v0102-uma-pm2-min-M4",
+      "part": 1,
+      "path": "<home>/.cache/eta-rxncat-tmp/precompute-v010/20261202/v0.10.2-nhc-michael-wang2020/v0102-uma-pm2-min-M4/part1/result.json",
+      "sha256": "61bc331222382af29cc96d491fb572e4b6d24afed2844e005e274046d4ddd6b1",
+      "task": "opt_min"
+    },
+    {
+      "job_id": "v0102-uma-pm2-min-R2",
+      "part": 1,
+      "path": "<home>/.cache/eta-rxncat-tmp/precompute-v010/20261202/v0.10.2-nhc-michael-wang2020/v0102-uma-pm2-min-R2/part1/result.json",
+      "sha256": "7a3bcf64503bd574f4d7df7749bd4bf4794d605235ec2afa905be0b933061432",
+      "task": "opt_min"
+    },
+    {
+      "job_id": "v0102-uma-pm2-prfo-TS5RR",
+      "part": 1,
+      "path": "<home>/.cache/eta-rxncat-tmp/precompute-v010/20261202/v0.10.2-nhc-michael-wang2020/v0102-uma-pm2-prfo-TS5RR/part1/result.json",
+      "sha256": "6c8432a7900de1f10fc3c88ecd9af437c0da952be53c3d4c9e8867a1d811a646",
+      "task": "prfo_ts"
+    },
+    {
+      "job_id": "v0102-uma-pm2-prfo-TS5SS",
+      "part": 1,
+      "path": "<home>/.cache/eta-rxncat-tmp/precompute-v010/20261202/v0.10.2-nhc-michael-wang2020/v0102-uma-pm2-prfo-TS5SS/part1/result.json",
+      "sha256": "e2d8892a328d4723a8b7b27fe0ef57d6a867d08e3f168fa30546c8dcc30f2dfd",
+      "task": "prfo_ts"
+    }
+  ],
+  "values_kcal_mol": {
+    "K1": [
+      0.4871,
+      3.5476
+    ]
+  },
+  "windows_kcal_mol": {}
+}

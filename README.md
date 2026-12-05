@@ -866,6 +866,14 @@ Basis of the v0.8.0 energetic span analyzer.
   [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a). Used for: the structures, energies
   and literature values of the chiral-phosphoric-acid 2-aza-Cope case study (v0.10.1), against
   which Eta-RxnCat's own UMA and GFN2 values are compared.
+- Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. Unveiling the Chemo- and Stereoselectivities of
+  NHC-Catalyzed Reactions of an Aliphatic Ester with Aminochalcone. *J. Org. Chem.* **2020**, *85*,
+  8437–8446. DOI: [`10.1021/acs.joc.0c00769`](https://doi.org/10.1021/acs.joc.0c00769). Used for:
+  the structures, energies and literature values of the N-heterocyclic-carbene Michael-addition
+  case study (v0.10.2), against which Eta-RxnCat's own UMA and GFN2 values are compared.
+- Fu, Z.; Jiang, K.; Zhu, T.; Torres, J.; Chi, Y. R. *Angew. Chem. Int. Ed.* **2014**, *53*,
+  6506–6510. DOI: [`10.1002/anie.201402620`](https://doi.org/10.1002/anie.201402620). Used for: the
+  experiment behind the v0.10.2 case's measured ee (the reaction the 2020 study computes).
 - Wang, J. et al. *Nat. Commun.* **2020**, *11*, 5527. DOI:
   [`10.1038/s41467-020-19294-8`](https://doi.org/10.1038/s41467-020-19294-8). Used for: the other
   candidate considered for the v0.10.1 case when it was planned; no data is taken from it.

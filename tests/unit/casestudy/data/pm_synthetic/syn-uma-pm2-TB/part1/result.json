@@ -1,0 +1,26 @@
+{
+ "job_id": "syn-uma-pm2-TB",
+ "part": 1,
+ "peak_vram_bytes": 1,
+ "structures": {
+  "TB": {
+   "final_hessian": {
+    "E_hartree": -2.976,
+    "G_qrrho_1M_hartree": -2.77,
+    "G_rrho_1M_hartree": -2.77,
+    "lowest_cm1": [
+     10.0
+    ],
+    "max_force": 0.001,
+    "n_below_minus50_cm1": 0
+   },
+   "named_distances_final": {
+    "O1-H2": "index out of range"
+   },
+   "outcome": "converged",
+   "search_wall_s": 1.0
+  }
+ },
+ "task": "opt_min",
+ "wall_s": 1.0
+}

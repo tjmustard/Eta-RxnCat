@@ -13,7 +13,7 @@
 <!-- BEGIN HACF GENERATED: slice-table -->
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
-| OPR.0.10.2.1 | 01-nhc-case-data-tutorial | compiled |  | 2026-12-04T23:17:34+00:00 compiled |
+| OPR.0.10.2.1 | 01-nhc-case-data-tutorial | executing |  | 2026-12-04T23:21:14+00:00 executing |
 | OPR.0.10.2.2 | 02-nhc-e2e-phase3 | compiled | OPR.0.10.2.1 | 2026-12-04T23:17:35+00:00 compiled |
 | OPR.0.10.2.3 | 03-verdict | compiled | OPR.0.10.2.2 | 2026-12-04T23:17:35+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->
