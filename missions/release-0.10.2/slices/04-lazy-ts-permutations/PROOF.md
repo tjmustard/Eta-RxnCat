@@ -18,6 +18,7 @@ All items are in `proof/01-execute.md` (builder evidence, not a QA verdict).
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: new seeds-only cap test passes; M1-M3 as the spec predicts; both numpy forks exit 0
+- proof/02-qa.md - qa PASS: independent: M1-M3 as the SPEC predicts; both numpy forks green in a 7bd04bb worktree (5197/1, 5194/4)
 
 ## Residue / caveats
 
