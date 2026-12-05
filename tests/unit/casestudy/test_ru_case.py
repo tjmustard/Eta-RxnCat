@@ -43,12 +43,14 @@ def _distance(name: str, i: int, j: int) -> float:
     return math.dist(rows[i], rows[j])
 
 
-def test_case_check_passes_with_every_row_unconfirmed() -> None:
-    """R-3: the committed state. No row is confirmed and no mismatch is recorded."""
+def test_case_check_passes_with_every_row_confirmed() -> None:
+    """R15: the committed state. Every row is confirmed (E1) and no mismatch is recorded."""
     assert check_case(CASE / "case.yaml") == []
     spec = load_case(CASE / "case.yaml")
     assert len(spec.literature) == 8
-    assert {r.confirmation.status for r in spec.literature} == {"unconfirmed"}
+    assert {(r.confirmation.status, r.confirmation.confirmation_ref) for r in spec.literature} == {
+        ("confirmed", "E1")
+    }
     assert {r.check_status for r in spec.literature} != {"known_mismatch"}
 
 

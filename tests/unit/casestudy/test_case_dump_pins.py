@@ -19,7 +19,7 @@ CASES = Path(__file__).resolve().parents[2] / "e2e" / "data" / "cases"
 CASE_DUMP_SHA256 = {
     "cpa-aza-cope-falcone2021": "b7fc5c1108b82b9fd513f264c2877b1312bbf088283f434369c9d7f5358036b8",
     "nhc-michael-wang2020": "c104a6dacf56f6144316df05629566ddd78b31317a63f199ba19d0fc3a995d66",
-    "ru-metathesis-martinez2022": "9702ed63aaef8be7c9f0b581ba7cb67d2b9fb73c6ff7d118adad039123724991",  # noqa: E501
+    "ru-metathesis-martinez2022": "f89bbfd1da09d58578a7ee0c0386f00997bc244855e92454048ede95e253deb9",  # noqa: E501
 }
 """The sha256 of each released case's ``load_case`` dump."""
 
