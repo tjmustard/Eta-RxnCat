@@ -10,7 +10,7 @@ intent: "Carry each node's electronic energy per level (the lowest-G member's E)
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/reporting.py, src/eta_rxncat/casestudy/models.py, src/eta_rxncat/casestudy/compare.py, "tests/unit/**", CHANGELOG.md]
@@ -78,11 +78,11 @@ record would move; R1's count finds it first, and a moved pin is stop-and-report
 ## 3. Implementation Plan (Task List)
 
 - [x] `hyper_codegraph.py index`; `hyper_spec.py progress --event executing`.
-- [ ] R1 count; record it in the proof.
-- [ ] Model field + serializer omission (`core/run_plan_models.py`).
-- [ ] Fill in the scheduler (~417) and the refinement path (~311-317) with the lowest-G rule and tie-break.
-- [ ] `node_energies` table + CSV in `reporting.py`; `NodeDifference.energy` + `compare.py`.
-- [ ] Tests (below); CHANGELOG line; scrub; suites through the host line; commit; updater once.
+- [x] R1 count; record it in the proof.
+- [x] Model field + serializer omission (`core/run_plan_models.py`).
+- [x] Fill in the scheduler (~417) and the refinement path (~311-317) with the lowest-G rule and tie-break.
+- [x] `node_energies` table + CSV in `reporting.py`; `NodeDifference.energy` + `compare.py`.
+- [x] Tests (below); CHANGELOG line; scrub; suites through the host line; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
