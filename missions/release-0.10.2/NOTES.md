@@ -30,6 +30,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-04 - out of scope, carried by the lead: the G-2 product fix for v0.11.0 ("record, never exclude, a
   bond change within the TS's declared active set; the NHC E2E is its regression", red team M-1); L-7 (ADR-0089's
   title omits the sign gate; lore note for TJ); the GFN2 100+-atom TS 1800 s P-RFO wall (polish).
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.2.1) A new case plan must be pinned in tests/unit/test_dump_stability.py (plan_sha256); the case tests alone do not catch it, only the full suite did. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.2.1) ensure-node --from-spec adds spec/compiled/architecture.yml to a node when the slice lists it in hacf_touches; v0.10.1 slice 01 removed that. Leave the ledger file out of hacf_touches. anchors: none
 
 ## Lore capture
 
