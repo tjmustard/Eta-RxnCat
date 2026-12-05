@@ -38,6 +38,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   `conformers/ts_sampler.py` ~683 (v0.11.0); the v0.10.4-precompile Draft_PRD rev 1 now hashes `7d09ceaa…0927`, not the
   `a41996dc…` the red team cited (re-read for §B, no change to this mission).
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.1) R1 count: committed-byte pins (test_dump_stability, V090_SHA256, V070_INDEX_SHA256) are safe, but test_plan_compat_v090.py (3 snapshots) and test_no_embedding_plan.py (4 snapshots) compare a FRESH run record/projection with a snapshot key for key, so any new GraphNodeResult field breaks them; a byte-pin scan must include assert_json_close users, not only hashed committed files. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.1) Lead ruling A on the slice 01 halt (2026-12-05 10:27Z): amend only test_plan_compat_v090.py and test_no_embedding_plan.py to check that E is on exactly the levels with G, pop it, then compare; pins and the 7 snapshots stay byte-equal; B and C rejected. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.1) TSEnsembleMember holds no E: node E for a TS is read from the lowest-G member's cached frequency row (refine.lowest_member_energy), so a test that fakes a TS run must also fake that read; slice 03/04 summaries now carry node_energies.csv beside the six CSVs. anchors: none
 
 ## Lore capture
 

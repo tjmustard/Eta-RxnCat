@@ -6,10 +6,24 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+All items are in `proof/01-execute.md` (builder evidence, not a QA verdict).
+
+| Proof contract item | Section |
+|---|---|
+| R1 count with 0 pin edits | R1 count |
+| `test_dump_stability.py` unchanged and green | Proof contract; Oracle, suites, scrub |
+| A fresh run carries E and `node_energies` | Proof contract |
+| Two members, tie-break | Proof contract; Mutation checks |
+| `energy: e`; a missing E | Proof contract |
+| CPA/NHC dumps and the committed comparisons byte-equal | Proof contract |
+| ruff, format, mypy, pytest, scrub | Oracle, suites, scrub |
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: both numpy forks exit 0; 0 pin edits; mutations caught
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+No engine ran: E is exercised on fake engines only; a real-engine E first appears in this mission's
+engine slices. The auditor's own mutation checks are not part of this proof. Deviations are listed in
+`proof/01-execute.md`, "For the auditor to rule on".
