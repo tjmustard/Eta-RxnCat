@@ -47,7 +47,7 @@ SMILES = {
     "R2": "Cc1ccc(S(=O)(=O)Nc2ccccc2C(=O)/C=C/c2ccccc2)cc1",
 }
 UNCONFIRMED_FINDINGS = [Finding("known_mismatch_unconfirmed", "L2")]
-"""Resolve R-1: the one finding while L2 awaits the person's confirmation."""
+"""Resolve R-1: the one finding of a case whose L2 is not confirmed."""
 
 
 def _state(name: str) -> MolecularState:
@@ -65,8 +65,8 @@ def _distance(state: MolecularState, i: int, j: int) -> float:
     return math.dist(state.coordinates[i], state.coordinates[j])
 
 
-def _confirmed_copy(tmp_path: Path) -> Path:
-    """A copy of the case with L2 confirmed, beside the files its relative paths name."""
+def _unconfirmed_copy(tmp_path: Path) -> Path:
+    """A copy of the case with L2 unconfirmed, beside the files its relative paths name."""
     case = tmp_path / "tests" / "e2e" / "data" / "cases" / CASE.name
     shutil.copytree(CASE, case)
     pm = tmp_path / "docs" / "prd" / "v0.10.2" / "measurements" / "PM.json"
@@ -74,11 +74,7 @@ def _confirmed_copy(tmp_path: Path) -> Path:
     shutil.copy(PM_JSON, pm)
     manifest = yaml.safe_load((case / "case.yaml").read_text(encoding="utf-8"))
     row = next(r for r in manifest["literature"] if r["id"] == "L2")
-    row["confirmation"] = {
-        "status": "confirmed",
-        "confirmed_on": "2026-12-05",
-        "confirmation_ref": "test",
-    }
+    row["confirmation"] = {"status": "unconfirmed"}
     (case / "case.yaml").write_text(
         yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True), encoding="utf-8"
     )
@@ -86,11 +82,11 @@ def _confirmed_copy(tmp_path: Path) -> Path:
 
 
 def test_case_check_matches_the_committed_confirmation_state(tmp_path: Path) -> None:
-    """R-1: exactly L2 while L2 is unconfirmed; nothing once it is confirmed."""
-    confirmed = load_case(CASE / "case.yaml").literature_row("L2").confirmation.status
-    expected = [] if confirmed == "confirmed" else UNCONFIRMED_FINDINGS
-    assert check_case(CASE / "case.yaml") == expected
-    assert check_case(_confirmed_copy(tmp_path), readme=ROOT / "README.md") == []
+    """R-1, R12: no finding with L2 confirmed; exactly L2 if its confirmation were absent."""
+    assert check_case(CASE / "case.yaml") == []
+    assert check_case(_unconfirmed_copy(tmp_path), readme=ROOT / "README.md") == (
+        UNCONFIRMED_FINDINGS
+    )
 
 
 @pytest.mark.parametrize("name", sorted(PINNED_XYZ))
@@ -175,12 +171,17 @@ def test_the_literature_rows_follow_the_mission() -> None:
         assert "gas" not in f"{row.level} {row.conformers}".lower()
 
 
-def test_unconfirmed_rows_stay_unconfirmed_until_the_person_answers() -> None:
-    """The committed case marks no row confirmed without a review item."""
+def test_every_literature_row_is_confirmed_by_the_review_item() -> None:
+    """R12: the person's early answer, item E1, on every row and nothing else."""
     spec = load_case(CASE / "case.yaml")
+    assert len(spec.literature) == 12
     for row in spec.literature:
-        if row.confirmation.status == "confirmed":
-            assert row.confirmation.confirmation_ref and row.confirmation.confirmed_on
+        confirmation = row.confirmation
+        assert (
+            confirmation.status,
+            str(confirmation.confirmed_on),
+            confirmation.confirmation_ref,
+        ) == ("confirmed", "2026-12-05", "E1"), row.id
 
 
 @pytest.mark.parametrize("name", ["uma", "gfn2"])
