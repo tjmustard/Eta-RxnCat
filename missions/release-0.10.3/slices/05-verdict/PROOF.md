@@ -20,8 +20,9 @@ Builder evidence; the verdict on the slice is the auditor's.
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: H check 8/8 pass; suites 5297/1 and 5294/4 at 55cb08a; scrub 0; ADR-0094 still PROPOSED; no engine run
+- proof/02-execute.md - guard CLEAR: builder evidence only: lead fix 12-05 22:30Z, metal bond rule to v0.10.5; 63 passed; scrub 0
 
 ## Residue / caveats
 
 No engine was run. ADR-0094 is PROPOSED: ready, waiting on TJ's lore approval, before any push. Deviations are
-in `proof/01-execute.md` §8; open differences are DV-08 to DV-11 of `docs/prd/v0.10.3/DISCREPANCIES.md`.
+in `proof/01-execute.md` §8; open differences are DV-08 to DV-12 of `docs/prd/v0.10.3/DISCREPANCIES.md`.

@@ -138,7 +138,8 @@ TJ reviewed on pages and answered:
 
 ### Known issues
 - The values rest on one conformer per structure (above).
-- A metal bond rule is not part of this release (v0.10.4); the case's topology audit is record-only.
+- A metal bond rule is not part of this release (planned with charged-species support, v0.10.5); the
+  case's topology audit is record-only.
 - The signed reaction vector for breaking bonds (`breaking_bonds` in TS identity, ADR-0094) is not
   built; it comes with the first case that needs it.
 - The header comment of the Ru `case.yaml` still says every row is unconfirmed, while the rows record
