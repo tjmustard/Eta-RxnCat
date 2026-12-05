@@ -14,7 +14,7 @@
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
 | OPR.0.10.2.1 | 01-nhc-case-data-tutorial | audited |  | 2026-12-05T02:45:14+00:00 audited |
-| OPR.0.10.2.2 | 02-nhc-e2e-phase3 | blocked | OPR.0.10.2.1, OPR.0.10.2.4 | 2026-12-05T03:59:10+00:00 blocked |
+| OPR.0.10.2.2 | 02-nhc-e2e-phase3 | executed | OPR.0.10.2.1, OPR.0.10.2.4 | 2026-12-05T07:17:15+00:00 executed |
 | OPR.0.10.2.3 | 03-verdict | compiled | OPR.0.10.2.2 | 2026-12-04T23:17:35+00:00 compiled |
 | OPR.0.10.2.4 | 04-lazy-ts-permutations | audited | OPR.0.10.2.1 | 2026-12-05T05:15:56+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->
