@@ -6,10 +6,26 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+All items are in `proof/01-execute.md` (builder evidence, not a QA verdict).
+
+| Proof contract item | Section |
+|---|---|
+| Transcription sha256s vs the pins, command lines | Requirement 1 |
+| `case check` stdout, stderr, exit code | Requirement 2 |
+| M1 table and bind-test outcome | Requirement 3 |
+| PM.json sources, CPA byte-equal command, both sha256s | Requirement 4 |
+| `case_ts_review.py` offline test, `mode_unavailable` and failed-unit rows | Requirement 5 |
+| Unit results and CPU suite counts with the `job run` line and exits | Requirements 6-7 |
+| The early row body's path | Requirement 8 |
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: case check lists exactly known_mismatch_unconfirmed L2; CPA PM.json re-derived byte-equal; both numpy forks exit 0
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+- No engine was run. The UMA run, the TS review and Phase 3 are slice 02's.
+- `case check` exits 1 until the person confirms L2 (R-1); every literature row is `unconfirmed`.
+- The main-checkout suite count includes the untracked `tests/test_hacf_readme.py`.
+- The updater marked ADR-0091 stale (impact); it is not approved or edited here.
+- The points for the auditor to rule on are listed at the end of `proof/01-execute.md`.
