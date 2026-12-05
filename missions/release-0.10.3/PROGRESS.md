@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | OPR.0.10.3.1 | 01-node-electronic-energy | audited |  | 2026-12-05T11:48:15+00:00 audited |
 | OPR.0.10.3.2 | 02-metal-case-contracts | audited | OPR.0.10.3.1 | 2026-12-05T13:20:07+00:00 audited |
-| OPR.0.10.3.3 | 03-ru-case-data-tutorial | compiled | OPR.0.10.3.2 | 2026-12-05T10:21:04+00:00 compiled |
+| OPR.0.10.3.3 | 03-ru-case-data-tutorial | executed | OPR.0.10.3.2 | 2026-12-05T14:37:38+00:00 executed |
 | OPR.0.10.3.4 | 04-ru-e2e-phase3 | compiled | OPR.0.10.3.3 | 2026-12-05T10:21:10+00:00 compiled |
 | OPR.0.10.3.5 | 05-verdict | compiled | OPR.0.10.3.4 | 2026-12-05T10:21:11+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->

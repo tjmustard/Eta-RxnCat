@@ -6,10 +6,25 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+Builder evidence; the verdict on the slice is the auditor's.
+
+| Proof contract item | Artifact |
+|---|---|
+| Transcription equality and extraction notes | proof/01-execute.md, "Proof contract" |
+| `bind_plan` on both plans; dump-stability pins | proof/01-execute.md |
+| CPA and NHC `PM.json` byte-equal; synthetic tests; Ru values | proof/01-execute.md |
+| `case check` exit 0, every row `unconfirmed` | proof/01-execute.md |
+| `test_ru_tutorial.py` green | proof/01-execute.md |
+| README References, `test_references.py`, Crossref check | proof/01-execute.md |
+| Early row body path | proof/01-execute.md |
+| ruff, format oracle, mypy, full pytest, scrub | proof/01-execute.md, "Oracle, suites, scrub" |
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: both numpy forks exit 0; no engine; CPA and NHC PM.json byte-equal; mutations caught
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+No engine ran: the tutorial is proven on a fake engine, and the UMA and GFN2 runs are slice 04's.
+Every literature row is `unconfirmed` until the early transcription review. Deviations are listed in
+`proof/01-execute.md`, "For the auditor to rule on".
