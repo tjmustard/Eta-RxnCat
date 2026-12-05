@@ -10,7 +10,7 @@ intent: "Apply the early-row confirmations, run the NHC tutorial on UMA and the 
 depends_on: [OPR.0.10.2.1, OPR.0.10.2.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: eta_rxncat_integration
 parent: null
 hacf_touches: [tests/e2e/data/cases/nhc-michael-wang2020/case.yaml, tests/unit/casestudy/test_nhc_case.py, "docs/prd/v0.10.2/**", "tests/candidate_outputs/v0.10.2/**"]
@@ -132,12 +132,12 @@ memory margin (386 MiB). The stop rules turn either into a report, never a tuned
 ## 3. Implementation Plan (Task List)
 
 - [x] Index; apply the early row; `case check`; commit `case.yaml`; update the pinned finding list.
-- [ ] Rerun start (replan 1): slice 04 audited; `case check` exit 0; fresh scratch; index.
-- [ ] UMA E2E via the host line; exit and peak RSS only; TS review; read TS5RR's record; then judge K1 (or stop).
-- [ ] GFN2 plan via the host line; `case compare` with both summaries.
-- [ ] TS review on both runs.
-- [ ] Candidates (junit hostname replaced) committed alone; bundle; acceptance record.
-- [ ] Phase 3 body; required checks; commit; updater once.
+- [x] Rerun start (replan 1): slice 04 audited; `case check` exit 0; fresh scratch; index.
+- [x] UMA E2E via the host line; exit and peak RSS only; TS review; read TS5RR's record; then judge K1 (or stop).
+- [x] GFN2 plan via the host line; `case compare` with both summaries.
+- [x] TS review on both runs.
+- [x] Candidates (junit hostname replaced) committed alone; bundle; acceptance record.
+- [x] Phase 3 body; required checks; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
