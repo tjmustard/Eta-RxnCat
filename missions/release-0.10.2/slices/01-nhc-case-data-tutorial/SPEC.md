@@ -10,7 +10,7 @@ intent: "Re-transcribe the four Wang et al. 2020 SI structures byte-equal to the
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_casestudy
 parent: null
 hacf_touches: ["tests/e2e/data/cases/nhc-michael-wang2020/**", tests/e2e/derive_case_pm.py, tests/e2e/case_ts_review.py, "docs/prd/v0.10.2/measurements/**", docs/tutorials/nhc-michael-wang2020.md, docs/licence-inventory.md, README.md, "tests/unit/**", spec/compiled/architecture.yml]
@@ -129,12 +129,12 @@ byte, and the bimolecular toy is new; both are proven in this slice before commi
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; independent transcription; sha256 comparison with the pins.
-- [ ] M1; graph; plans; bind tests; `case.yaml`; `case check` (R-1 outcome).
-- [ ] `derive_case_pm.py` generalization; PM.json; CPA proof command; synthetic-fixture test.
-- [ ] `case_ts_review.py` and its offline test; `test_nhc_case.py`.
-- [ ] Tutorial; `test_nhc_tutorial.py`; SOURCES, licence rows, README References.
-- [ ] Early row body; required checks; CPU suites through the host line; commit; updater once.
+- [x] Index; independent transcription; sha256 comparison with the pins.
+- [x] M1; graph; plans; bind tests; `case.yaml`; `case check` (R-1 outcome).
+- [x] `derive_case_pm.py` generalization; PM.json; CPA proof command; synthetic-fixture test.
+- [x] `case_ts_review.py` and its offline test; `test_nhc_case.py`.
+- [x] Tutorial; `test_nhc_tutorial.py`; SOURCES, licence rows, README References.
+- [x] Early row body; required checks; CPU suites through the host line; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
