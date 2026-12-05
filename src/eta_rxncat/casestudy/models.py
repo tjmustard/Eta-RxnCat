@@ -16,7 +16,15 @@ from pathlib import Path
 from typing import Annotated, Any, Literal, Self
 
 import yaml
-from pydantic import Field, StrictBool, StrictInt, ValidationError, model_validator
+from pydantic import (
+    Field,
+    SerializerFunctionWrapHandler,
+    StrictBool,
+    StrictInt,
+    ValidationError,
+    model_serializer,
+    model_validator,
+)
 
 from eta_rxncat.casestudy import derive
 from eta_rxncat.core.elements import ATOMIC_NUMBERS
@@ -241,12 +249,24 @@ class LiteratureValue(CoreModel):
 
 
 class NodeDifference(CoreModel):
-    """ΔG between two node lists at one level, from the summary's ``nodes`` table."""
+    """ΔG or ΔE between two node lists at one level.
+
+    ``energy`` ``g`` (the default, left out of a dump) reads the summary's ``nodes`` table;
+    ``e`` reads ``node_energies``, each node's lowest-G member's electronic energy (ADR-0093).
+    """
 
     kind: Literal["node_difference"]
     level_id: Text
     from_node_ids: list[Text] = Field(min_length=1)
     to_node_ids: list[Text] = Field(min_length=1)
+    energy: Literal["g", "e"] = "g"
+
+    @model_serializer(mode="wrap")
+    def _omit_default_energy(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.energy == "g":
+            data.pop("energy", None)
+        return data
 
 
 class SelectivityKey(CoreModel):

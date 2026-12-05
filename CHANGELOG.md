@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- The node electronic energy. `scheduler_run.json` holds `e_hartree_by_level` per graph node and
+  level: the electronic energy of the member with the lowest free energy at that level, which for
+  a multi-member node is not the object its ensemble G is. `eta-rxncat summary` writes it as a
+  separate `node_energies` table and `node_energies.csv`, and a case may compare it with
+  `energy: e` on a `node_difference` selector (ADR-0093). The change is additive: committed
+  records, summaries and cases keep their bytes. Future re-runs of committed cases show the new
+  table in candidate-versus-fixture deltas.
+
 ## [0.10.2] - 2026-12-05
 
 v0.10.2 runs the second catalyst-family case: the stereo-determining Michael addition of an

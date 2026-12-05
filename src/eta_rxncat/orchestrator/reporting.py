@@ -1,5 +1,8 @@
 """Summary reports of scheduler runs: ``summary.json`` and six CSVs (v0.9.0, R9, R10).
 
+A run that carries node electronic energies (ADR-0093) adds a ``node_energies`` table and
+``node_energies.csv``; without them neither is written, so an older summary keeps its bytes.
+
 ``samplers`` (v0.10.0, R4c) states, per species conformer record, which sampler made its pool and
 why a fallback ran; a record written before v0.10.0 reads ``etkdg``.
 
@@ -118,6 +121,12 @@ CSV_COLUMNS: dict[str, tuple[str, ...]] = {
 }
 """Each table's columns, in file order (mission §Contracts)."""
 
+ENERGY_TABLE = "node_energies"
+"""The optional table of node electronic energies (ADR-0093); not one of ``TABLES``."""
+
+ENERGY_COLUMNS = ("plan_sha256", "node_id", "level_id", "e_hartree")
+"""``ENERGY_TABLE``'s columns, in file order."""
+
 SIGMA_COLUMN = "sigma_provisional_reason"
 """Appended to a table's columns only when one of its rows rests on a provisional sigma
 (v0.10.0, R12), so a table without one keeps its bytes."""
@@ -184,6 +193,9 @@ class RunSummary(CoreModel):
         samplers: One row per species conformer record, then one per sampled TS ensemble, in
             record order (v0.10.0); omitted from the dump while empty, so a v0.9.0
             ``summary.json`` keeps its bytes.
+        node_energies: One row per (node, level) with an electronic energy: that of the
+            level's lowest-G member (ADR-0093), unlike ``nodes``' ensemble G. Omitted from the
+            dump while empty.
     """
 
     plan_sha256: str
@@ -194,12 +206,14 @@ class RunSummary(CoreModel):
     topology: list[Row]
     candidates: list[Row]
     samplers: list[Row] = Field(default_factory=list)
+    node_energies: list[Row] = Field(default_factory=list)
 
     @model_serializer(mode="wrap")
-    def _omit_empty_samplers(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+    def _omit_empty_tables(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
-        if not self.samplers:
-            data.pop("samplers", None)
+        for table in ("samplers", ENERGY_TABLE):
+            if not getattr(self, table):
+                data.pop(table, None)
         return data
 
 
@@ -310,6 +324,16 @@ def _node_rows(plan_sha256: str, record: Mapping[str, Any]) -> list[Row]:
         for level_id in sorted(energies):
             rows.append({**base, "level_id": level_id, "g_hartree": energies[level_id]})
     return rows
+
+
+def _energy_rows(plan_sha256: str, record: Mapping[str, Any]) -> list[Row]:
+    return [
+        {"plan_sha256": plan_sha256, "node_id": node_id, "level_id": level_id, "e_hartree": e}
+        for node_id in sorted(record["nodes"])
+        for level_id, e in sorted(
+            record["nodes"][node_id].get("e_hartree_by_level", {}).items()  # omitted when empty
+        )
+    ]
 
 
 def _sigma(reason: str | None) -> Row:
@@ -458,9 +482,12 @@ def summarize(pairs: Sequence[RunPair]) -> SummaryReport:
                 topology=_topology_rows(sha, record),
                 candidates=ranked.get(pair.run_file_sha256, []),
                 samplers=_sampler_rows(pair.run),
+                node_energies=_energy_rows(sha, record),
             )
         )
     columns = {table: list(names) for table, names in CSV_COLUMNS.items()}
+    if any(run.node_energies for run in runs):
+        columns[ENERGY_TABLE] = list(ENERGY_COLUMNS)
     for table in _FREE_ENERGY_TABLES:
         parts = [getattr(run, table) for run in runs]
         rows = [r for p in parts if p is not None for r in ([p] if isinstance(p, dict) else p)]
@@ -530,18 +557,20 @@ def csv_text(report: SummaryReport, table: str) -> str:
 
 
 def write_summary(report: SummaryReport, out_dir: Path) -> list[Path]:
-    """Write ``summary.json`` and the six CSVs into ``out_dir`` (created if absent).
+    """Write ``summary.json`` and the CSVs into ``out_dir`` (created if absent).
 
     Returns:
         The written paths: ``summary.json``, then ``nodes``, ``cycles``, ``selectivity``,
-        ``topology``, ``candidates`` and ``samplers`` ``.csv``.
+        ``topology``, ``candidates`` and ``samplers`` ``.csv``, then ``node_energies.csv``
+        when the report has node energies.
 
     Raises:
         ValueError: A non-finite float (nothing is written then).
         OSError: A directory or file that cannot be written.
     """
     texts = {SUMMARY_FILE: summary_text(report)}
-    texts.update({f"{table}.csv": csv_text(report, table) for table in TABLES})
+    tables = [*TABLES, *([ENERGY_TABLE] if ENERGY_TABLE in report.csv_columns else [])]
+    texts.update({f"{table}.csv": csv_text(report, table) for table in tables})
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     paths = []
@@ -554,6 +583,8 @@ def write_summary(report: SummaryReport, out_dir: Path) -> list[Path]:
 
 __all__ = [
     "CSV_COLUMNS",
+    "ENERGY_COLUMNS",
+    "ENERGY_TABLE",
     "RANKING_DIRECTION",
     "RANKING_KEY",
     "REFERENCES",

@@ -7,8 +7,10 @@ where the subject is the scheduler's own use of them.
 
 import ast
 import inspect
+import json
 import math
 import re
+import sqlite3
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -35,8 +37,13 @@ from eta_rxncat.thermo.constants import CAL_J, H_PLANCK, HARTREE_J, K_BOLTZMANN,
 
 
 def fake_species(g_hartree: float) -> Any:
-    """A species result with an ensemble free energy."""
-    return SimpleNamespace(ensemble=SimpleNamespace(ensemble_gibbs_hartree=g_hartree))
+    """A species result with an ensemble free energy and one conformer (its E is that value)."""
+    conformer = SimpleNamespace(thermo=SimpleNamespace(electronic_energy_hartree=g_hartree))
+    return SimpleNamespace(
+        ensemble=SimpleNamespace(
+            ensemble_gibbs_hartree=g_hartree, records=[conformer], lowest_index=0
+        )
+    )
 
 
 # --- Species fallback (R10) --------------------------------------------------------------------
@@ -293,9 +300,11 @@ def test_the_g8_cycle_matches_the_hand_computed_oracle(
 
     def ensemble(*args: Any, **kwargs: Any) -> Any:
         body = SimpleNamespace(failed_reason=None, members=[1], G_pathway_hartree=G["T"])
-        return SimpleNamespace(ensemble=body, total_pre_relax_wall_time_s=0.0)
+        return SimpleNamespace(ensemble=body, samples=(), total_pre_relax_wall_time_s=0.0)
 
     monkeypatch.setattr(module, "run_ts_ensemble_detailed", ensemble)
+    # the fake ensemble has no member rows to read a TS's E from
+    monkeypatch.setattr(module.refine, "lowest_member_energy", lambda *args: G["T"])
     result = run(cycle_plan(), tmp_path / "s.sqlite").cycles["c"]
 
     kcal = HARTREE_J * N_AVOGADRO / (1000.0 * CAL_J)
@@ -454,6 +463,14 @@ def test_a_real_fallback_gets_one_task_group_per_template(
         (second.id, "frequency", "computed"),
     ]
     assert not set(tasks[0].stage_keys) & set(tasks[3].stage_keys)
+    # the candidate walk's E is the chosen seed's frequency energy (ADR-0093)
+    (unit,) = [u for u in record.ts_units if (u.node_id, u.template_id) == ("ts", second.id)]
+    key = unit.samples[0].frequency_key
+    with sqlite3.connect(tmp_path / "s.sqlite") as conn:
+        (text,) = conn.execute(
+            "SELECT payload_json FROM stage_artifacts WHERE key = ?", (key,)
+        ).fetchone()
+    assert node.e_hartree_by_level == {"low": json.loads(text)["energy_hartree"]}
     again = run(plan, tmp_path / "s.sqlite")
     assert result_projection(again) == result_projection(record)
 

@@ -14,6 +14,7 @@ from typing import Any
 
 import pytest
 from json_close import assert_json_close, first_string_key, scale_first_float, snapshot_bytes
+from test_plan_compat_v090 import pop_node_energies
 from test_scheduler import (
     etkdg_plan,
     freeze_core_only,
@@ -244,7 +245,8 @@ def test_a_run_whose_embedding_succeeds_is_byte_equal_to_the_start_sha(
 
     The pins predate v0.10.0, so every sampler is ``etkdg`` and only the core is frozen. Those
     plan keys move ``plan_sha256``, and the record now states ``sampler_used``, the sampler option
-    and the frozen atoms; each is checked, then set to the pinned form.
+    and the frozen atoms; each is checked, then set to the pinned form. So is each node's
+    electronic energy (ADR-0093), in the record and in the projection.
     """
     freeze_core_only(monkeypatch)
     args, record_sha256, projection_sha256 = PINS[name]
@@ -262,8 +264,11 @@ def test_a_run_whose_embedding_succeeds_is_byte_equal_to_the_start_sha(
     for unit in dumped["ts_units"]:
         assert unit.pop("frozen_atoms")["indices"]
     _pop_ts_sampler(dumped)
+    pop_node_energies(dumped["nodes"])
     assert_record_matches_start(dumped, json.loads(record_snapshot))
-    assert_json_close(result_projection(record), json.loads(projection_snapshot))
+    projection = result_projection(record)
+    pop_node_energies(projection["nodes"])
+    assert_json_close(projection, json.loads(projection_snapshot))
 
 
 def _pop_ts_sampler(node: Any) -> None:

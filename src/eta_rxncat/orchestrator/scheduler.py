@@ -388,6 +388,8 @@ class _Node:
     template: TemplateGeometry | None = None
     fallback: FallbackRecord | None = None
     g: dict[str, float] = field(default_factory=dict)
+    e: dict[str, float] = field(default_factory=dict)
+    """E per level id, of the lowest-G member (ADR-0093)."""
     ensembles: dict[str, TSEnsemble] = field(default_factory=dict)
     opt: Callable[[], refine.LevelGeometry] | None = None
     """Gives the last opt level's geometry; read only when a refinement needs it."""
@@ -415,6 +417,7 @@ class _Node:
             template_id_used=None if self.template is None else self.template.id,
             fallback=self.fallback,
             g_hartree_by_level=dict(sorted(self.g.items())),
+            e_hartree_by_level=dict(sorted(self.e.items())),
             reason_code=None if self.reason is None else _code(self.reason),
             sigma_provisional_reason=self.sigma_provisional,
         )
@@ -986,9 +989,12 @@ class _Scheduler:
     def fail(self, state: _Node, status: Literal["failed", "stopped"], reason: str) -> None:
         state.status, state.reason = status, reason
 
-    def succeed(self, state: _Node, level_id: str, template: TemplateGeometry, g: float) -> None:
+    def succeed(
+        self, state: _Node, level_id: str, template: TemplateGeometry, g: float, e: float
+    ) -> None:
         state.status, state.reason, state.template = "computed", None, template
         state.g[level_id] = g
+        state.e[level_id] = e
 
     def run_species_node(
         self, work: _Work, state: _Node, level: BoundLevel, recipe: Recipe
@@ -1001,6 +1007,7 @@ class _Scheduler:
             if len(items) != len(template.components):
                 continue
             total = 0.0
+            total_e = 0.0
             runs_by_component: dict[int, SpeciesResult] = {}
             failure: _Failure | None = None
             for item in items:
@@ -1022,6 +1029,7 @@ class _Scheduler:
                     reason, falls = "no_embedding", True
                 else:
                     total += item.count * ran.ensemble.ensemble_gibbs_hartree
+                    total_e += item.count * refine.lowest_conformer_energy(ran.ensemble)
                     runs_by_component[item.component_index] = ran
                 self.add_species_unit(
                     work,
@@ -1048,7 +1056,7 @@ class _Scheduler:
                 attempts.append(_attempt(template.id, template.rank, "chosen", None))
                 state.fallback = _record(node.id, attempts, template.id, None)
                 state.opt = partial(_species_geometry, runs_by_component)
-                self.succeed(state, work.level_id, template, total)
+                self.succeed(state, work.level_id, template, total, total_e)
                 return
             if failure.status == "stopped":
                 attempts.append(_attempt(template.id, template.rank, "stopped", failure.reason))
@@ -1129,7 +1137,8 @@ class _Scheduler:
                 assert g is not None  # an ensemble with members has a pathway free energy
                 state.ensembles[work.level_id] = run.ensemble
                 state.opt = partial(_ts_geometry, run)
-                self.succeed(state, work.level_id, chosen, g)
+                e = refine.lowest_member_energy(run.ensemble, run.samples, self.store)
+                self.succeed(state, work.level_id, chosen, g, e)
                 return
             outcome = "fell_through" if falls else "stopped"
             attempts.append(
@@ -1222,7 +1231,8 @@ class _Scheduler:
         assert g is not None  # a chosen template has members
         state.ensembles[work.level_id] = run.ensemble
         state.opt = partial(_ts_geometry, run)
-        self.succeed(state, work.level_id, chosen, g)
+        e = refine.lowest_member_energy(run.ensemble, run.samples, self.store)
+        self.succeed(state, work.level_id, chosen, g, e)
 
     # gates ------------------------------------------------------------------------------------
 
@@ -1352,6 +1362,8 @@ class _Scheduler:
             return
         assert outcome.g_hartree is not None
         state.g[refine_level.level_id] = outcome.g_hartree
+        if outcome.e_hartree is not None:
+            state.e[refine_level.level_id] = outcome.e_hartree
         if outcome.ensemble is not None:
             state.ensembles[refine_level.level_id] = outcome.ensemble
         if outcome.geometry is not None:

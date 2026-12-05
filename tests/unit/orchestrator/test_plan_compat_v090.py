@@ -49,6 +49,18 @@ def variants() -> dict[str, RunPlan]:
     }
 
 
+def pop_node_energies(nodes: dict[str, Any]) -> None:
+    """Check each live node holds E on exactly the levels that have G, then drop it.
+
+    The pins predate the node electronic energy (ADR-0093); the snapshots are compared without
+    it (lead ruling A on OPR.0.10.3.1).
+    """
+    for node in nodes.values():
+        levels = set(node["g_hartree_by_level"])
+        assert ("e_hartree_by_level" in node) == bool(levels)
+        assert set(node.pop("e_hartree_by_level", {})) == levels
+
+
 def projection_sha256(record: SchedulerRun) -> str:
     """The digest of the canonical projection."""
     return hashlib.sha256(canonical_json(result_projection(record))).hexdigest()
@@ -65,7 +77,9 @@ def test_the_projection_is_byte_equal_to_the_base(
     freeze_core_only(monkeypatch)
     snapshot = snapshot_bytes(DATA / f"plan_compat_v090_{name}.json", PROJECTION_SHA256[name])
     record = run(etkdg_plan(variants()[name]), tmp_path / "s.sqlite")
-    assert_json_close(result_projection(record), json.loads(snapshot))
+    projection = result_projection(record)
+    pop_node_energies(projection["nodes"])
+    assert_json_close(projection, json.loads(snapshot))
 
 
 def test_the_projection_pin_still_catches_a_real_change() -> None:

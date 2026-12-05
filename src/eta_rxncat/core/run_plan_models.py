@@ -524,6 +524,12 @@ class GraphNodeResult(CoreModel):
         reason_code: Why, when a reason applies.
         sigma_provisional_reason: Why a free energy of this node rests on a provisional sigma
             (v0.10.0, R12); omitted from the dump while ``None``.
+        e_hartree_by_level: Electronic energy (Eh) per level id: that of the member with the
+            lowest G at the level (ties to the lowest member index), count-summed over a species
+            node's components as G is. It is not the object G is: for a multi-member ensemble G
+            is the ensemble's, E one member's (ADR-0093). A single point's level holds that
+            member's single-point E, reported and never gated (ADR-0047). Omitted from the dump
+            while empty.
     """
 
     node_id: str
@@ -533,10 +539,14 @@ class GraphNodeResult(CoreModel):
     g_hartree_by_level: dict[str, FiniteFloat]
     reason_code: _Code | None
     sigma_provisional_reason: _Code | None = None
+    e_hartree_by_level: dict[str, FiniteFloat] = Field(default_factory=dict)
 
     @model_serializer(mode="wrap")
-    def _omit_firm_sigma(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        return omit_unset_provisional(handler(self))
+    def _omit_unset(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data = omit_unset_provisional(handler(self))
+        if not self.e_hartree_by_level:
+            data.pop("e_hartree_by_level", None)
+        return data
 
 
 def _check_ordered(name: str, keys: list[Any], *, unique: bool) -> None:
