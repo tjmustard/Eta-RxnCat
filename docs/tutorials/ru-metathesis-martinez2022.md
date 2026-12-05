@@ -224,7 +224,16 @@ either sign gate's basis as Eta's result.
 | `K4` | ΔΔG‡: GFN2-xTB ALPB(toluene) single point plus UMA's quasi-RRHO correction (Grimme 2012), on the UMA structures | 12.59 |
 | `K6` | UMA ΔE‡, `int4atrans` to `TS_trans` | 19.94, derived |
 
-All are reported only. The 31.53 of `K3` is a Curtin–Hammett reference (the side-bound transition
+All are reported only.
+
+### What the release's run gave
+
+The v0.10.3 record (`docs/prd/v0.10.3/ACCEPTANCE_RESULT.json`) holds, in kcal/mol: `K1` +5.35
+(literature 12.59), `K5` +2.42 (10.78), `K2` 15.92 (18.94), `K3` 21.26 (31.53), `K4` 4.80 (12.59) and
+`K6` 17.12 (19.94). Both sign gates and the window pass. Eta's gap between the two transition states
+is much smaller than the paper's. The free energies are quasi-RRHO (Grimme 2012, above).
+
+The 31.53 of `K3` is a Curtin–Hammett reference (the side-bound transition
 state measured from the bottom-bound π complex), not a quantity the paper states. The paper prints
 31.2 kcal/mol for the side-bound barrier from its own side-bound π complex, 4a cis, which is not in
 this case, so that value is only displayed.
@@ -249,7 +258,14 @@ distance, the share of motion on the active atoms) are unchanged.
   kcal/mol) supports a neutral species. Vertical UMA singlet–triplet gaps (a triplet single point at
   the singlet geometry) at the printed geometries are 15.5 (`int4atrans`), 19.2 (`TS_trans`) and 6.9
   (`TS_cis`) kcal/mol.
-- **One conformer per structure**, seeds only.
+- **One conformer per structure**, seeds only: the values come from the supporting information's
+  geometry. In TJ's words (2026-12-05): "For more accurate delta and delta delta G energies we
+  likely need more conformations." and "A missing conformer can make or break a energy berrier
+  and/or selectivity"
+- **`TS_cis` closes onto the ligand.** The relaxed UMA `TS_cis` gains three ruthenium contacts to
+  the ligand's N-aryl ring that the printed geometry does not have (Ru0-N25 2.82 to 2.61 Å, Ru0-C33
+  2.91 to 2.18 Å, Ru0-C40 3.45 to 2.35 Å). `K1`, `K3`, `K4` and `K5` use this structure. The contacts
+  are recorded, not gated.
 - **σ is provisional:** each structure has more than 100000 graph automorphisms with hydrogens, so
   σ = 1 is recorded with a provisional G. The true σ of these C1 structures is 1.
 - **No claim on mechanism or selectivity** beyond the rows above.
@@ -259,7 +275,8 @@ distance, the share of motion on the active atoms) are unchanged.
 `plans/gfn2.plan.yaml` is not part of this tutorial, and its one row, `K1g`, is reported only. In an
 earlier GFN2 optimisation of `int4atrans` the proton on N75 moved to the ruthenium, which is a
 different species from the paper's, so no GFN2 barrier from that minimum is compared. Expect the
-GFN2 transition states to read `missing`. The ALPB model of the UMA plan's single points is a
+GFN2 transition states to read `missing`; in the release's run both did, and TJ confirmed the GFN2
+rows as failed, an unwanted hydrogen transfer. The ALPB model of the UMA plan's single points is a
 single-point correction on UMA structures, not a GFN2 optimisation.
 
 ## References

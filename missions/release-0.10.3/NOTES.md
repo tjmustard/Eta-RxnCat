@@ -70,6 +70,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   the committed `case.yaml`) and a stale docstring says "confirmed". No assertion changed.
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.4) A TS can pass imaginary-mode identity and gain new metal contacts: Ru TS_cis closed onto the ligand's N-aryl ring (Ru0-C33 2.91 to 2.18 A, three new perceived bonds). H-5 had the same end geometry but reported only the planned distances; read ts_review start_vs_end for every TS at planning, not only the named pairs. anchors: none
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.4) Confirming a case's literature rows turns its gates on in any fake-engine tutorial test that copies the committed case.yaml: a toy case must set every row's confirmation itself, and the R15-style slice should list that test. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.5) [deviation] Roadmap: slice 05 says renumber no Planned line; per the lead brief (under TJ "renumber or shift as you need") v0.10.4 is now structure identity + conformer ensembles and later lines move to .5-.10; the copied Martínez citation is identical at cbd0671 and 5f71c28 and Peschek stays off the Built line. docs/case-studies/POLICY.md "v0.10.2 to v0.10.6" and ADR-0094 "built in v0.10.6" (Pd) now carry old numbers; neither changed. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.5) [field-note] A promoted release record pins a case.yaml by its file sha256 (ACCEPTANCE_RESULT and both case_comparison.json), so even a comment edit after the heavy run moves a pin: put final header comments in before the record run. anchors: none
 
 ## Lore capture
 
