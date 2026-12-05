@@ -8,7 +8,7 @@
 <!-- BEGIN HACF GENERATED: current-state -->
 - hacf_status: executed
 - status: active
-- last event: 2026-12-05T07:17:15+00:00 executed
+- last event: 2026-12-05T07:49:57+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -18,3 +18,6 @@
 - 2026-12-05T03:59:10+00:00 blocked - K1 fail (quantity_missing): both UMA TS ensembles ended dedup_capped (1990656 H-included automorphisms, cap 100000); stop rule, no re-run, needs a ruling.
 - 2026-12-05T05:18:04+00:00 executing - escape_tracking: v1; rerun from the start (replan 1, TJ Q-H1); Start 143513e
 - 2026-12-05T07:17:15+00:00 executed
+- 2026-12-05T07:48:45+00:00 audit_failed
+- 2026-12-05T07:49:42+00:00 executing - escape_tracking: v1; fix iteration 2 (Phase 3 body K4 label); Start 498d97d
+- 2026-12-05T07:49:57+00:00 executed
