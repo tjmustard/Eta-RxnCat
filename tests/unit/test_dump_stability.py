@@ -40,7 +40,7 @@ WRITERS: dict[str, tuple[Any, Callable[[Any], bytes]]] = {
     "run_data.json": (RunData, canonical_run_data_json),
     "summary.json": (SummaryReport, lambda m: summary_text(m).encode("utf-8")),
 }
-COUNTS = {"plan.json": 74, "run_data.json": 25, "scheduler_run.json": 78, "summary.json": 20}
+COUNTS = {"plan.json": 74, "run_data.json": 26, "scheduler_run.json": 80, "summary.json": 22}
 """Committed files of each kind; a new one is covered by name and counted here."""
 
 PLAN_SHA256 = {
@@ -84,7 +84,7 @@ PLAN_SHA256_V0102 = {
     "cases/nhc-michael-wang2020/plans/gfn2.plan.yaml": "8a2f6c3385699042",
     "cases/nhc-michael-wang2020/plans/uma.plan.yaml": "c3690d133d25f577",
 }
-"""The NHC case's plans (v0.10.2), pinned when they were committed; no run has recorded them."""
+"""The NHC case's plans (v0.10.2); the digests its promoted runs recorded."""
 
 
 def committed(name: str) -> list[Path]:
