@@ -1,0 +1,426 @@
+# ru-metathesis-martinez2022: case manifest, schema 1 (v0.10.3 slice 03). Citations: SOURCES.md.
+# Index order: every active_atoms, forming_bonds and breaking_bonds list below is SI order,
+# 0-based (index_order: si), as are xyz/*.xyz, graph/ and the plans: Ru0, C1, C94, C95.
+# Transcription sha256: of the quote's NFC UTF-8 bytes (POLICY.md); sha256_a from the mission's
+# pinned strings, sha256_b from this slice's own extraction.
+# Every row is unconfirmed until the person's transcription review.
+schema_version: 1
+case_id: ru-metathesis-martinez2022
+family: ru
+title: 'Ru-catalysed olefin metathesis: the ethene [2+2] cycloaddition of a chelated Hoveyda-Grubbs-like
+  complex (Martínez & Trzaskowski)'
+citations:
+- key: martinez2022
+  text: 'Martínez, J. P.; Trzaskowski, B. Olefin Metathesis Catalyzed by a Hoveyda–Grubbs-like Complex
+    Chelated to Bis(2-mercaptoimidazolyl) Methane: A Predictive DFT Study. J. Phys. Chem. A 2022, 126,
+    720-732.'
+  doi: 10.1021/acs.jpca.1c09336
+licence:
+  article: © 2022 The Authors; CC BY 4.0 by Crossref's license field and the PDF's licence link (the article's
+    text names no licence)
+  article_locator: article p. 720
+  si: none stated
+  verified_on: '2026-12-05'
+  committed:
+  - xyz/int4atrans.xyz
+  - xyz/TS_trans.xyz
+  - xyz/TS_cis.xyz
+  - the cited printed energies and values in case.yaml
+structures:
+- id: int4atrans
+  file: xyz/int4atrans.xyz
+  sha256: 0001cc22b6ba2acc0dd558a0f0ee6d4cac983293452d0da6b269273beca6429c
+  role: minimum
+  formula: C40H50N6ORuS2
+  charge: 0
+  multiplicity: 1
+  si_locator: SI p. S17
+  identity: perceived_graph
+  graph_key: graph:04eb66afc835
+  index_order: si
+  si_energies:
+  - id: int4atrans.e_sp
+    quantity: e_sp
+    level: M06-D3/LACV3P++**//B3LYP-D3/LACVP**
+    solvent: null
+    value_hartree: '-2847.425848'
+    quote: -2847.425848 -2.4487 -1786323.645
+    locator: SI p. S10, Table S3
+    transcription:
+      method: text
+      sha256_a: 2b70bc34ff824a1b6e21d8a20b08b929816454b8805e1a2fce8d7ccee0672860
+      sha256_b: 2b70bc34ff824a1b6e21d8a20b08b929816454b8805e1a2fce8d7ccee0672860
+  - id: int4atrans.g_opt
+    quantity: g_opt
+    level: M06-D3/LACV3P++**//B3LYP-D3/LACVP** + PBF(toluene), RRHO, 298 K
+    solvent: toluene
+    value_kcal_mol: '-1786323.645'
+    quote: -2847.425848 -2.4487 -1786323.645
+    locator: SI p. S10, Table S3
+    transcription:
+      method: text
+      sha256_a: 2b70bc34ff824a1b6e21d8a20b08b929816454b8805e1a2fce8d7ccee0672860
+      sha256_b: 2b70bc34ff824a1b6e21d8a20b08b929816454b8805e1a2fce8d7ccee0672860
+- id: TS_trans
+  file: xyz/TS_trans.xyz
+  sha256: f325eca08e8434d6805347dfeed09a6e879934513b953dc14d2863070f095469
+  role: ts
+  formula: C40H50N6ORuS2
+  charge: 0
+  multiplicity: 1
+  si_locator: SI p. S17
+  index_order: si
+  active_atoms:
+  - 0
+  - 1
+  - 94
+  - 95
+  forming_bonds:
+  - - 1
+    - 94
+  breaking_bonds: []
+  si_energies:
+  - id: TS_trans.e_sp
+    quantity: e_sp
+    level: M06-D3/LACV3P++**//B3LYP-D3/LACVP**
+    solvent: null
+    value_hartree: '-2847.394068'
+    quote: -2847.394068 -2.0104 -1786304.709
+    locator: SI p. S10, Table S3
+    transcription:
+      method: text
+      sha256_a: 006b27a17c5d30696a0d653754a491a57026672e3ba995e548800d001c025441
+      sha256_b: 006b27a17c5d30696a0d653754a491a57026672e3ba995e548800d001c025441
+  - id: TS_trans.g_opt
+    quantity: g_opt
+    level: M06-D3/LACV3P++**//B3LYP-D3/LACVP** + PBF(toluene), RRHO, 298 K
+    solvent: toluene
+    value_kcal_mol: '-1786304.709'
+    quote: -2847.394068 -2.0104 -1786304.709
+    locator: SI p. S10, Table S3
+    transcription:
+      method: text
+      sha256_a: 006b27a17c5d30696a0d653754a491a57026672e3ba995e548800d001c025441
+      sha256_b: 006b27a17c5d30696a0d653754a491a57026672e3ba995e548800d001c025441
+- id: TS_cis
+  file: xyz/TS_cis.xyz
+  sha256: b4cea60998ba1b84615f33f4c2f7ca172cf3445ce6674c6b39fe5b1ac1dd4f54
+  role: ts
+  formula: C40H50N6ORuS2
+  charge: 0
+  multiplicity: 1
+  si_locator: SI p. S21
+  index_order: si
+  active_atoms:
+  - 0
+  - 1
+  - 94
+  - 95
+  forming_bonds:
+  - - 1
+    - 95
+  breaking_bonds: []
+  si_energies:
+  - id: TS_cis.e_sp
+    quantity: e_sp
+    level: M06-D3/LACV3P++**//B3LYP-D3/LACVP**
+    solvent: null
+    value_hartree: '-2847.376893'
+    quote: -2847.376893 -2.1328 -1786292.115
+    locator: SI p. S10, Table S3
+    transcription:
+      method: text
+      sha256_a: c8d6cba53f1ba62ef6e827ecb9d35dcc05f4788642e4044c6a7cadd10fa4be0a
+      sha256_b: c8d6cba53f1ba62ef6e827ecb9d35dcc05f4788642e4044c6a7cadd10fa4be0a
+  - id: TS_cis.g_opt
+    quantity: g_opt
+    level: M06-D3/LACV3P++**//B3LYP-D3/LACVP** + PBF(toluene), RRHO, 298 K
+    solvent: toluene
+    value_kcal_mol: '-1786292.115'
+    quote: -2847.376893 -2.1328 -1786292.115
+    locator: SI p. S10, Table S3
+    transcription:
+      method: text
+      sha256_a: c8d6cba53f1ba62ef6e827ecb9d35dcc05f4788642e4044c6a7cadd10fa4be0a
+      sha256_b: c8d6cba53f1ba62ef6e827ecb9d35dcc05f4788642e4044c6a7cadd10fa4be0a
+literature:
+- id: L1
+  quantity: ddG_dagger
+  value: '12.594'
+  unit: kcal_mol
+  class: derived
+  level: M06-D3/LACV3P++**//B3LYP-D3/LACVP** + PBF(toluene), RRHO, 298 K
+  solvent: toluene
+  temperature_k: 298.0
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: martinez2022
+    locator: SI p. S10, Table S3
+    quote: null
+  derivation:
+    formula: difference
+    inputs:
+    - TS_trans.g_opt
+    - TS_cis.g_opt
+  confirmation:
+    status: unconfirmed
+- id: L2
+  quantity: ddE_dagger
+  value: '10.777'
+  unit: kcal_mol
+  class: derived
+  level: M06-D3/LACV3P++**//B3LYP-D3/LACVP**
+  solvent: null
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: martinez2022
+    locator: SI p. S10, Table S3
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - TS_trans.e_sp
+      - TS_cis.e_sp
+  confirmation:
+    status: unconfirmed
+- id: L3
+  quantity: dG_dagger
+  value: '18.9'
+  unit: kcal_mol
+  class: reported
+  level: M06-D3/LACV3P++**//B3LYP-D3/LACVP** + PBF(toluene), RRHO, 298 K
+  solvent: toluene
+  temperature_k: 298.0
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: martinez2022
+    locator: article p. 724
+    quote: step is 18.9 kcal/mol, which is estimated via the 5a trans transition
+  transcription:
+    method: text
+    sha256_a: d0997eca1c3ede5ae1031a6e79a599c109b74990b10314e684570f80b6841a19
+    sha256_b: d0997eca1c3ede5ae1031a6e79a599c109b74990b10314e684570f80b6841a19
+  confirmation:
+    status: unconfirmed
+- id: C3
+  quantity: dG_dagger
+  value: '18.9'
+  unit: kcal_mol
+  class: derived
+  level: M06-D3/LACV3P++**//B3LYP-D3/LACVP** + PBF(toluene), RRHO, 298 K
+  solvent: toluene
+  temperature_k: 298.0
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: martinez2022
+    locator: SI p. S10, Table S3
+    quote: null
+  derivation:
+    formula: difference
+    inputs:
+    - int4atrans.g_opt
+    - TS_trans.g_opt
+  check_only_bool: true
+  checks_id: L3
+  confirmation:
+    status: unconfirmed
+- id: L3d
+  quantity: dG_dagger
+  value: '18.936'
+  unit: kcal_mol
+  class: derived
+  level: M06-D3/LACV3P++**//B3LYP-D3/LACVP** + PBF(toluene), RRHO, 298 K
+  solvent: toluene
+  temperature_k: 298.0
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: martinez2022
+    locator: SI p. S10, Table S3
+    quote: null
+  derivation:
+    formula: difference
+    inputs:
+    - int4atrans.g_opt
+    - TS_trans.g_opt
+  confirmation:
+    status: unconfirmed
+- id: L4
+  quantity: dG_dagger
+  value: '31.2'
+  unit: kcal_mol
+  class: reported
+  level: M06-D3/LACV3P++**//B3LYP-D3/LACVP** + PBF(toluene), RRHO, 298 K
+  solvent: toluene
+  temperature_k: 298.0
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: martinez2022
+    locator: article p. 725
+    quote: tion (ca. −6 kcal/mol), but the energy cost of 31.2 kcal/mol to
+  transcription:
+    method: text
+    sha256_a: fa9dc5ee085b4893313495ab30b8c49bea442b9c07e2ca3e4989347569325001
+    sha256_b: fa9dc5ee085b4893313495ab30b8c49bea442b9c07e2ca3e4989347569325001
+  confirmation:
+    status: unconfirmed
+- id: L6
+  quantity: dE_dagger
+  value: '19.942'
+  unit: kcal_mol
+  class: derived
+  level: M06-D3/LACV3P++**//B3LYP-D3/LACVP**
+  solvent: null
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: martinez2022
+    locator: SI p. S10, Table S3
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - int4atrans.e_sp
+      - TS_trans.e_sp
+  confirmation:
+    status: unconfirmed
+- id: L7
+  quantity: dG_dagger
+  value: '31.530'
+  unit: kcal_mol
+  class: derived
+  level: M06-D3/LACV3P++**//B3LYP-D3/LACVP** + PBF(toluene), RRHO, 298 K
+  solvent: toluene
+  temperature_k: 298.0
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: martinez2022
+    locator: SI p. S10, Table S3
+    quote: null
+  derivation:
+    formula: difference
+    inputs:
+    - int4atrans.g_opt
+    - TS_cis.g_opt
+  confirmation:
+    status: unconfirmed
+comparisons:
+- id: K1
+  literature_id: L1
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - TS_trans
+    to_node_ids:
+    - TS_cis
+  gate:
+    kind: sign
+    basis:
+      path: ../../../../../docs/prd/v0.10.3/measurements/PM.json
+      sha256: 337a09283af7e29fc15eaecff83cbdb93d32b96b0197da79d16af3e1ff3e2fc6
+- id: K2
+  literature_id: L3d
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - int4atrans
+    to_node_ids:
+    - TS_trans
+  gate:
+    kind: window
+    window_kcal_mol:
+    - 14.4
+    - 20.0
+    margin_kcal_mol: 1.5
+    basis:
+      path: ../../../../../docs/prd/v0.10.3/measurements/PM.json
+      sha256: 337a09283af7e29fc15eaecff83cbdb93d32b96b0197da79d16af3e1ff3e2fc6
+- id: K5
+  literature_id: L2
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - TS_trans
+    to_node_ids:
+    - TS_cis
+    energy: e
+  gate:
+    kind: sign
+    basis:
+      path: ../../../../../docs/prd/v0.10.3/measurements/PM.json
+      sha256: 337a09283af7e29fc15eaecff83cbdb93d32b96b0197da79d16af3e1ff3e2fc6
+- id: K3
+  literature_id: L7
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - int4atrans
+    to_node_ids:
+    - TS_cis
+  gate: null
+- id: K4
+  literature_id: L1
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: gfn2_alpb_toluene
+    from_node_ids:
+    - TS_trans
+    to_node_ids:
+    - TS_cis
+  gate: null
+- id: K6
+  literature_id: L6
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - int4atrans
+    to_node_ids:
+    - TS_trans
+    energy: e
+  gate: null
+- id: K1g
+  literature_id: L1
+  plan: gfn2
+  selector:
+    kind: node_difference
+    level_id: gfn2
+    from_node_ids:
+    - TS_trans
+    to_node_ids:
+    - TS_cis
+  gate: null
+plans:
+- id: uma
+  engine: uma
+  path: plans/uma.plan.yaml
+  role: tutorial
+- id: gfn2
+  engine: gfn2
+  path: plans/gfn2.plan.yaml
+  role: harness
+tutorial: ../../../../../docs/tutorials/ru-metathesis-martinez2022.md

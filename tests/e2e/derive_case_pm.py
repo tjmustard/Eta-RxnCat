@@ -35,6 +35,17 @@ Options. An option not given keeps the CPA case of v0.10.1.
 ``--pm2-label TEXT``
     Names what ran PM2; the optimised values are then ``pm2_kcal_mol`` (default: the CPA key
     ``full_pipeline_kcal_mol``, where the records came from eta's full pipeline).
+``--basis-e ID=TO:FROM``
+    A compared electronic energy: the PM1 energies of the ``TO`` structures minus those of the
+    ``FROM`` structures. Its basis is [PM1] alone and it never has a window (v0.10.3, R-2).
+``--alias RECORD_ID=CASE_ID``
+    The records call a structure ``RECORD_ID``; the options and ``PM.json`` call it ``CASE_ID``.
+    May be repeated. The map is recorded; the sources are not touched. An alias of an id no record
+    holds, or onto an id the records already use, is an error (v0.10.3).
+
+A **sign** basis entry may rest on PM1 alone (v0.10.3, R-2): when a structure of it has no
+converged PM2, its basis is [PM1], its optimised value is ``null`` and ``pm2_missing`` gives each
+such structure's outcome. A window entry still needs PM2.
 
 Index convention: the runner labels atoms 1-based (``N8-H14``); this record writes the case's
 SI 0-based indices (``N7-H13``).
@@ -83,6 +94,8 @@ class Spec:
     relaxation: tuple[str, ...] = ()
     pm2_label: str | None = None
     drop_non_numeric_distances: bool = False
+    basis_e: dict[str, Sides] | None = None
+    aliases: dict[str, str] | None = None
 
 
 CPA = Spec(
@@ -177,6 +190,35 @@ def read_sources(case_id: str, paths: Sequence[Path]) -> tuple[list[dict[str, An
     if len({(s["job_id"], s["part"]) for s in sources}) != len(sources):
         raise ValueError("a job part is given twice")
     return sources, commits.pop()
+
+
+def apply_aliases(sources: list[dict[str, Any]], aliases: dict[str, str]) -> None:
+    """Read every record's structure ``RECORD_ID`` as ``CASE_ID``, in memory only.
+
+    Each source keeps the record's own names under ``record_names`` (case id to record id), which
+    the PM2 ``<structure>.final.xyz`` files beside a result are still named by.
+
+    Raises:
+        ValueError: An alias of an id no record holds, or two ids that would become one.
+    """
+    held = {name for s in sources for name in s["result"]["structures"]}
+    unknown = sorted(set(aliases) - held)
+    if unknown:
+        raise ValueError(f"an alias names no record structure: {unknown}")
+    targets = list(aliases.values())
+    taken = sorted({t for t in targets if t in held or targets.count(t) > 1})
+    if taken:
+        raise ValueError(f"colliding alias: {taken}")
+    for source in sources:
+        structures = source["result"]["structures"]
+        renamed = {aliases[name]: name for name in structures if name in aliases}
+        if renamed:
+            source["record_names"] = renamed
+        source["result"]["structures"] = {
+            aliases.get(name, name): block for name, block in structures.items()
+        }
+        for entry in source["manifest"].get("inputs", []):
+            entry["id"] = aliases.get(entry["id"], entry["id"])
 
 
 def _level(job_id: str) -> str:
@@ -284,6 +326,8 @@ def _input_geometry(source: dict[str, Any], structure: str) -> Path:
 def derive(case_id: str, paths: Sequence[Path], spec: Spec = CPA) -> dict[str, Any]:
     """The ``PM.json`` record of ``case_id`` from the given result files."""
     sources, commit = read_sources(case_id, paths)
+    if spec.aliases:
+        apply_aliases(sources, spec.aliases)
     pm1: dict[str, Any] = {}
     searches: dict[str, list[dict[str, Any]]] = {}
     pm3: dict[str, Any] = {}
@@ -301,7 +345,8 @@ def derive(case_id: str, paths: Sequence[Path], spec: Spec = CPA) -> dict[str, A
             searches.setdefault(job, []).append(part)
             if spec.distances and _level(job) == PM1_LEVEL and part["outcome"] == "converged":
                 name = part["structure"]
-                final_files[name] = source["file"].parent / f"{name}.final.xyz"
+                filed = source.get("record_names", {}).get(name, name)
+                final_files[name] = source["file"].parent / f"{filed}.final.xyz"
         elif task == "sp_gas+alpb":
             pm3 = _solvation(source)
         else:
@@ -310,14 +355,20 @@ def derive(case_id: str, paths: Sequence[Path], spec: Spec = CPA) -> dict[str, A
     if missing:
         raise ValueError(f"PM1 is missing {missing}")
 
+    def uma_parts(structure: str) -> list[dict[str, Any]]:
+        """Every UMA PM2/PM2b part of ``structure``, in job order."""
+        return [
+            part
+            for job in sorted(searches)
+            if _level(job) == PM1_LEVEL
+            for part in searches[job]
+            if part["structure"] == structure
+        ]
+
     def optimised(structure: str, key: str) -> float:
         """The PM2 UMA value of ``structure`` (a converged PM2/PM2b job)."""
         found = [
-            part["final"][key]
-            for job, parts in searches.items()
-            if _level(job) == PM1_LEVEL
-            for part in parts
-            if part["structure"] == structure and part["outcome"] == "converged"
+            part["final"][key] for part in uma_parts(structure) if part["outcome"] == "converged"
         ]
         if len(found) != 1:
             raise ValueError(f"need exactly one converged UMA optimisation of {structure}")
@@ -336,12 +387,32 @@ def derive(case_id: str, paths: Sequence[Path], spec: Spec = CPA) -> dict[str, A
     unknown = sorted(set(spec.gates) - set(spec.basis))
     if unknown:
         raise ValueError(f"a gate names no basis entry: {unknown}")
-    full: dict[str, float] = {}
+    basis_e = spec.basis_e or {}
+    both = sorted(set(basis_e) & set(spec.basis))
+    if both:
+        raise ValueError(f"--basis and --basis-e share an id: {both}")
+    full: dict[str, float | None] = {}
     basis: dict[str, list[float]] = {}
+    pm2_missing: dict[str, dict[str, str]] = {}
     for key, sides in spec.basis.items():
-        free = {name: optimised(name, "G_qrrho_1M_hartree") for name in (*sides[0], *sides[1])}
-        full[key] = _delta(sides, free)
-        basis[key] = [_delta(sides, pm1_values("G_qrrho_1M_hartree")), full[key]]
+        names = (*sides[0], *sides[1])
+        basis[key] = [_delta(sides, pm1_values("G_qrrho_1M_hartree"))]
+        missing_pm2 = {
+            name: ", ".join(part["outcome"] for part in uma_parts(name)) or "no PM2 record"
+            for name in names
+            if not any(part["outcome"] == "converged" for part in uma_parts(name))
+        }
+        if missing_pm2 and spec.gates.get(key) == "sign":
+            full[key] = None
+            pm2_missing[key] = missing_pm2
+            continue
+        free = {name: optimised(name, "G_qrrho_1M_hartree") for name in names}
+        value = _delta(sides, free)
+        full[key] = value
+        basis[key].append(value)
+    windowed = [key for key in basis if spec.gates.get(key, "window") == "window"]
+    for key, sides in basis_e.items():
+        basis[key] = [_delta(sides, pm1_values("E_hartree"))]
     record: dict[str, Any] = {
         "schema_version": 1,
         "case_id": case_id,
@@ -353,12 +424,14 @@ def derive(case_id: str, paths: Sequence[Path], spec: Spec = CPA) -> dict[str, A
         "pm1_at_si_geometries": {"structures": pm1, "projection": projection},
         "pm2_and_pm2b": {job: searches[job] for job in sorted(searches)},
         "values_kcal_mol": basis,
-        "windows_kcal_mol": {
-            key: window(values)
-            for key, values in basis.items()
-            if spec.gates.get(key, "window") == "window"
-        },
+        "windows_kcal_mol": {key: window(basis[key]) for key in windowed},
     }
+    if pm2_missing:
+        record["pm2_missing"] = pm2_missing
+    if basis_e:
+        record["electronic_energy_basis"] = sorted(basis_e)
+    if spec.aliases:
+        record["structure_aliases"] = dict(spec.aliases)
     if spec.pm2_label is None:
         record["full_pipeline_kcal_mol"] = full
     else:
@@ -424,7 +497,13 @@ def spec_of(args: argparse.Namespace) -> Spec:
     bad = sorted(set(gates.values()) - {"sign", "window"})
     if bad:
         raise ValueError(f"unknown gate kind: {bad}")
+    pairs = [_entry(item) for item in args.alias]
+    aliases = dict(pairs)
+    if len(aliases) != len(pairs):
+        raise ValueError(f"colliding alias: a record id is given twice in {args.alias}")
     return Spec(
+        basis_e=_sides(args.basis_e) or None,
+        aliases=aliases or None,
         structures=_names(args.structures) if args.structures else CPA.structures,
         basis=_sides(args.basis) or CPA.basis,
         gates=gates,
@@ -454,6 +533,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--relaxation", default="")
     parser.add_argument("--pm2-label")
     parser.add_argument("--drop-non-numeric-distances", action="store_true")
+    parser.add_argument("--basis-e", action="append", default=[])
+    parser.add_argument("--alias", action="append", default=[])
     args = parser.parse_args(argv)
     record = derive(args.case_id, args.results, spec_of(args))
     args.out.write_text(
