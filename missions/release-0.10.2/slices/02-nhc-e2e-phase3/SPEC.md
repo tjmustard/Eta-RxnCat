@@ -10,7 +10,7 @@ intent: "Apply the early-row confirmations, run the NHC tutorial on UMA and the 
 depends_on: [OPR.0.10.2.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: blocked
 node_id: eta_rxncat_integration
 parent: null
 hacf_touches: [tests/e2e/data/cases/nhc-michael-wang2020/case.yaml, tests/unit/casestudy/test_nhc_case.py, "docs/prd/v0.10.2/**", "tests/candidate_outputs/v0.10.2/**", spec/compiled/architecture.yml]
@@ -111,7 +111,7 @@ proton move. The stop rule turns that into a report, never a tuned pass.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; apply the early row; `case check`; commit `case.yaml`; update the pinned finding list.
+- [x] Index; apply the early row; `case check`; commit `case.yaml`; update the pinned finding list.
 - [ ] UMA E2E via the host line; read TS5RR's record; judge K1 (or stop).
 - [ ] GFN2 plan via the host line; `case compare` with both summaries.
 - [ ] TS review on both runs.
