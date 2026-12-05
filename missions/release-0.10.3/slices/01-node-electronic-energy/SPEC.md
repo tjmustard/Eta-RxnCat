@@ -2,7 +2,7 @@
 id: OPR.0.10.3.1
 slice: 01-node-electronic-energy
 mission: release-0.10.3
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
@@ -10,7 +10,7 @@ intent: "Carry each node's electronic energy per level (the lowest-G member's E)
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/reporting.py, src/eta_rxncat/casestudy/models.py, src/eta_rxncat/casestudy/compare.py, "tests/unit/**", CHANGELOG.md]
