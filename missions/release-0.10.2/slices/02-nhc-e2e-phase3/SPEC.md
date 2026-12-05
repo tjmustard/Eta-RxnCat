@@ -7,13 +7,13 @@ stage: wip
 verified: "2026-12-04 against scaffold (hyper_scope slice create)"
 created: "2026-12-04"
 intent: "Apply the early-row confirmations, run the NHC tutorial on UMA and the GFN2 harness plan as the only heavy work, read TS5RR start-to-end record before judging K1, run the case TS review, commit candidates alone, build the bundle, write the acceptance record fail-closed and the Phase 3 body with the TS table and proton panel."
-depends_on: [OPR.0.10.2.1]
+depends_on: [OPR.0.10.2.1, OPR.0.10.2.4]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: blocked
 node_id: eta_rxncat_integration
 parent: null
-hacf_touches: [tests/e2e/data/cases/nhc-michael-wang2020/case.yaml, tests/unit/casestudy/test_nhc_case.py, "docs/prd/v0.10.2/**", "tests/candidate_outputs/v0.10.2/**", spec/compiled/architecture.yml]
+hacf_touches: [tests/e2e/data/cases/nhc-michael-wang2020/case.yaml, tests/unit/casestudy/test_nhc_case.py, "docs/prd/v0.10.2/**", "tests/candidate_outputs/v0.10.2/**"]
 hacf_oracle: [[uv, run, "--no-sync", ruff, check, .], [uv, run, "--no-sync", ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, "--no-sync", mypy], [uv, run, "--no-sync", pytest], [python3, tools/publish_scrub.py]]
 lore_refs: []
 hacf_legacy_source: null
@@ -32,24 +32,39 @@ proton panel (mission R12–R16; G2; US-003; red team H-1 (3, 4), M-4, L-8; Q-E5
 before TJ's wait (ADR-0027).
 
 Context the builder needs:
-- **R12 first, offline:** apply TJ's early-row answer to `confirmation` blocks only (`status`,
-  `confirmed_on`, `confirmation_ref` = the early row's id such as `E1`, never a queue id); never change a
-  value, quote or index. `eta-rxncat case check …/nhc-michael-wang2020/case.yaml` then exits 0 (resolve
-  measured `[]` with L2 confirmed). Commit `case.yaml` alone, then update `test_nhc_case.py`'s pinned
-  finding list in the same or the next commit, before any engine run. If the early row is unanswered, or TJ
-  rejects a value, stop and report.
+- **Replan 1 (mission R19–R21, 2026-12-05): this slice reruns from its start.** The first run (head
+  `946cc86`) stopped both UMA TS nodes `stopped:dedup_capped` after their seeds passed every check: the
+  ensemble built the full H-included relabelling table (1,990,656 automorphisms, cap 100,000) with nothing to
+  compare. Slice 04 fixes that in `src/`; this slice starts only once slice 04 is audited. TJ (Q-H1, 12-05):
+  a run that produced no value because of a bug may be rerun once the bug is fixed, with the same stop
+  rules; this does not cover rerunning for a better chemistry result. The first run's scratch is evidence
+  only: never reuse its store, basetemp or verdict. Start a fresh scratch directory.
+- **R12 is done; do not redo it.** The confirmation blocks are committed (`cc38982` `case.yaml` alone,
+  `946cc86` `test_nhc_case.py`); task 1 stays ticked. At the slice start, confirm only:
+  `eta-rxncat case check …/nhc-michael-wang2020/case.yaml` exits 0, and `git diff 946cc86 -- tests/e2e/data/cases/nhc-michael-wang2020/`
+  is empty apart from what an audited slice committed since. Anything else is stop-and-report.
 - **R13 runs (SR-2), UMA first:**
   - `ETA_RXNCAT_ACCEPTANCE=1 PYTHONFAULTHANDLER=1 timeout 1200 uv run --no-sync pytest
-    tests/e2e/test_case_studies.py -k nhc-michael-wang2020 --basetemp <scratch> --junitxml <scratch>/junit.xml`
-    inside `hacf-host.py job run --job v0102-e2e-uma --rig eta-rxncat-hacf --ram-mb 7168 -- bash -c '<host
-    check> && <command>'` (timeout floor 900 s; PM2's slot walls were 27 + 25 + 197 + 236 s);
+    tests/e2e/test_case_studies.py -m e2e -k nhc-michael-wang2020 --basetemp <scratch> --junitxml
+    <scratch>/junit.xml` inside `hacf-host.py job run --job v0102-e2e-uma --rig eta-rxncat-hacf --ram-mb 7168
+    -- bash -c '<host check> && <command>'` (timeout floor 900 s; the first run's wall was 949 s). **`-m e2e`
+    is required:** pyproject `addopts` deselects the e2e marker, so the command without it collects nothing
+    (the first run's deviation 1; v0.10.1 slice 06 did the same);
+  - **memory:** the reservation stays `--ram-mb 7168` (the first run peaked at 6,782 MiB, before the dedup
+    step). Record the post-fix peak RSS (`/usr/bin/time -v` or the slot's record). A peak above 7,168 MiB is
+    disclosed and stop-and-report, even if the run finished; never retry larger without a lead ruling;
   - then the GFN2 plan: `eta-rxncat run plans/gfn2.plan.yaml` + `summary` + `case compare` with **both**
     summaries (a v0.10.1 field note), under `systemd-run --user --scope -p MemoryMax=3G -p
     MemorySwapMax=0`, `--ram-mb 4096`, `timeout 5400`, `ETA_RXNCAT_XTB` set. Expected: GFN2 TS rows
     `missing` (`wall_time_exceeded` or `seed:ts_search_failed:no_reaction_mode`), report-only (L-8);
-  - **stop rule (H-1 (3)):** read TS5RR's start → end record (R14) **before** judging K1. A K1 `fail`, or
-    H86 ending on O69, is stop-and-report to the lead: a finding, never tuned, never re-run for a better
-    outcome. Expected (do not tune): H86 on N85 in both TSs, K1 `pass` near PM2's +3.55;
+  - **stop rule (H-1 (3)), and its order:** read TS5RR's start → end record (R14) **before** judging K1. A K1
+    `fail`, or H86 ending on O69, is stop-and-report to the lead: a finding, never tuned, never re-run for a
+    better outcome. Expected (do not tune): H86 on N85 in both TSs, K1 `pass` near PM2's +3.55. **The E2E
+    judges K1 itself and its junit and log carry the verdict** (the first run's order slipped this way). So:
+    after the UMA job exits, record only its exit code and peak RSS; do **not** open the junit, the pytest
+    log, `summary.json` or any comparison output; run `case_ts_review.py` (R14) on the kept store and read and
+    record TS5RR's and TS5SS's start → end rows in the proof; only then open the junit/log for the pass/skip
+    counts and K1. A new `dedup_capped` (or any other stop on a TS node) is stop-and-report, never a rerun;
   - exit 75 or 3 = re-submit, never a verdict (3 also wakes the lead); a timeout, cap kill or OOM is
     stop-and-report.
 - **R14 TS review:** `python3 tests/e2e/case_ts_review.py` (with the venv) on the UMA run's plan, scheduler
@@ -96,15 +111,20 @@ Context the builder needs:
 
 ## 1. The Confidence Mandate
 
-**Score: 9/10.** Size, walls and memory are measured (PM2: 176 / 215 s TS searches, 0.51 GB VRAM, 5.14 GiB
-peak RSS). The residual is H-1: the scheduler path at `d3df4ca` may not reproduce the standalone runner's
-proton move. The stop rule turns that into a report, never a tuned pass.
+**Score: 9/10.** Size, walls and memory are measured (PM2: 176 / 215 s TS searches, 0.51 GB VRAM; the first
+scheduler run: 949 s wall, 6,782 MiB peak RSS before the dedup step). The first run settled H-1's main risk:
+both TS seeds converged with H86 on N85 (TS5RR O69–H86 1.089 → 1.693 Å, N85–H86 1.382 → 1.039 Å, PM2's ends).
+Residuals: a post-fix path the first run never reached (members, refine single points, selectivity), and the
+memory margin (386 MiB). The stop rules turn either into a report, never a tuned pass.
 
 ## Mini-requirements
 
-1. Early row applied to confirmation blocks only; `case check` exits 0; `case.yaml` committed alone first.
-2. UMA tutorial E2E and GFN2 plan run through the host line with skips = 0.
-3. TS5RR's start → end record read before K1; a K1 fail or O-bound H86 stops the slice.
+1. Early row applied to confirmation blocks only (done, `cc38982` / `946cc86`); `case check` exits 0 at the
+   rerun's start.
+2. UMA tutorial E2E (`-m e2e`) and GFN2 plan run through the host line with skips = 0; UMA peak RSS recorded
+   and ≤ 7,168 MiB.
+3. TS5RR's start → end record read and recorded before the junit/log is opened; a K1 fail, O-bound H86 or a
+   TS node stop stops the slice.
 4. `ts_review.json` with ν, modes, G-2 records and failed-unit rows.
 5. Candidates committed alone; bundle with the case page; `ACCEPTANCE_RESULT.json` fail-closed.
 6. The Phase 3 body with the TS table and the labelled proton panel.
@@ -112,7 +132,8 @@ proton move. The stop rule turns that into a report, never a tuned pass.
 ## 3. Implementation Plan (Task List)
 
 - [x] Index; apply the early row; `case check`; commit `case.yaml`; update the pinned finding list.
-- [ ] UMA E2E via the host line; read TS5RR's record; judge K1 (or stop).
+- [ ] Rerun start (replan 1): slice 04 audited; `case check` exit 0; fresh scratch; index.
+- [ ] UMA E2E via the host line; exit and peak RSS only; TS review; read TS5RR's record; then judge K1 (or stop).
 - [ ] GFN2 plan via the host line; `case compare` with both summaries.
 - [ ] TS review on both runs.
 - [ ] Candidates (junit hostname replaced) committed alone; bundle; acceptance record.
@@ -128,9 +149,10 @@ proton move. The stop rule turns that into a report, never a tuned pass.
 
 ## Proof contract
 
-- [ ] The early-row diff (confirmation blocks only) and `case check` exit 0 (requirement 1).
-- [ ] Each `job run` line, its exit and the E2E's pass/skip counts (requirement 2).
-- [ ] TS5RR's start → end record quoted beside K1's verdict (requirement 3).
+- [ ] The early-row commits (`cc38982`, `946cc86`) and `case check` exit 0 at the rerun's start (requirement 1).
+- [ ] Each `job run` line, its exit, the UMA peak RSS and the E2E's pass/skip counts (requirement 2).
+- [ ] TS5RR's start → end record quoted beside K1's verdict, with the order (record read, then junit) stated
+      (requirement 3).
 - [ ] `ts_review.json` path and its row list (requirement 4).
 - [ ] Candidate commit sha, bundle manifest check, `ACCEPTANCE_RESULT.json` (requirement 5).
 - [ ] The Phase 3 body's path (requirement 6).
@@ -151,4 +173,5 @@ N/A (non-visual slice; the Phase 3 page is the advisor's).
 
 ## Dependencies
 
-- OPR.0.10.2.1 (audited). External: TJ's early transcription row answered.
+- OPR.0.10.2.1 (audited); OPR.0.10.2.4 (audited) before the rerun. External: TJ's early transcription row
+  (answered, 2026-12-05, E1).

@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: eta_rxncat_scaffold
 parent: null
-hacf_touches: [pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, README.md, CHANGELOG.md, "docs/prd/v0.10.2/**", tests/e2e/data/cases/nhc-michael-wang2020/SOURCES.md, docs/tutorials/nhc-michael-wang2020.md, spec/compiled/architecture.yml]
+hacf_touches: [pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, README.md, CHANGELOG.md, "docs/prd/v0.10.2/**", tests/e2e/data/cases/nhc-michael-wang2020/SOURCES.md, docs/tutorials/nhc-michael-wang2020.md]
 hacf_oracle: [[uv, run, "--no-sync", ruff, check, .], [uv, run, "--no-sync", ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, "--no-sync", mypy], [uv, run, "--no-sync", pytest], [python3, tools/publish_scrub.py]]
 lore_refs: []
 hacf_legacy_source: null
@@ -31,7 +31,25 @@ G3; US-006; red team M-1, L-6, L-8; Q-E6 B; lead rulings 3 and 5).
 
 Context the builder needs:
 - **Inputs:** TJ's Phase 3 answer (relayed by the lead); slice 02's `docs/prd/v0.10.2/ACCEPTANCE_RESULT.json`
-  and proofs. If TJ rejects a TS or a value, stop and report: that is a replan, not a verdict edit.
+  and proofs; slice 04's CHANGELOG `[Unreleased]` block. If TJ rejects a TS or a value, stop and report: that
+  is a replan, not a verdict edit.
+- **Replan 1 (mission R19–R21, 2026-12-05):**
+  - **The scope change.** v0.10.2 was planned with no `src/` change except the version; slice 04 added one
+    (~10 lines in `orchestrator/ts_ensemble.py`: a seeds-only TS ensemble builds no relabelling table, so it
+    cannot fail `dedup_capped`), at TJ's request (Q-H1 B, 2026-12-05). Rename slice 04's `[Unreleased]`
+    heading to `[0.10.2] - <date>`, keeping its Fixed and Changed lines word for word, and say the same in
+    one sentence of the release summary. The README states it where it describes v0.10.2 (the Features or
+    Case studies text, and the Built Roadmap line's description, not its citations: gate 1 still cites only
+    the two papers). Nowhere may v0.10.2 be described as "no `src/` change".
+  - **SOURCES.md:83** reads "Every row of `case.yaml` is `unconfirmed` until the person's transcription
+    review.", stale since `cc38982`. Replace it with the confirmed state as `case.yaml` records it (E1,
+    2026-12-05), derived from the file, never from memory.
+  - **Known issues** also gain: the broader automorphism fix (heavy-atom-only permutations for large non-metal
+    graphs, which a sampled ensemble of a 100+-atom TS would still need) is planned for v0.11.0.
+  - **Two polish notes, not fixed here** (`tests/e2e/case_ts_review.py` and its test are outside this slice's
+    touches): `case_ts_review.py` gives no distances or `start_vs_end` for a failed TS unit although the store
+    holds its geometry; its `not_run` branch has no test. Record both in the slice 03 proof as notes for the
+    lead (v0.11.0 polish list); change no file for them.
 - **No heavy re-run (L-6, lead ruling 3):** per the v0.10.1 slice 07 precedent, the acceptance run is slice
   02's (skips = 0 in its record). This slice reads the E2E skips from that record and runs only CPU suites.
 - **R17 release files:** 0.10.2 in `pyproject.toml`, `src/eta_rxncat/__init__.py` and `uv.lock` (edit the
@@ -79,9 +97,10 @@ Yu 2025 citation must come from the README as it stands; the slice stops if it i
 
 ## Mini-requirements
 
-1. 0.10.2 in the three version files; CHANGELOG `[0.10.2]` with the four Known issues.
-2. README Case studies entry and the five Roadmap citation gates.
-3. DISCREPANCIES marked.
+1. 0.10.2 in the three version files; CHANGELOG `[0.10.2]` with the five Known issues and slice 04's Fixed
+   and Changed lines kept word for word (the scope change).
+2. README Case studies entry, the scope-change sentence and the five Roadmap citation gates.
+3. DISCREPANCIES marked; SOURCES.md:83 states the confirmed state; the two polish notes in the proof.
 4. Design export with the `.pdf` sweep count; scrub exit 0.
 5. CPU suites green; the E2E skips read from slice 02's record; the verdict block.
 
@@ -104,7 +123,7 @@ Yu 2025 citation must come from the README as it stands; the slice stops if it i
 
 - [ ] Version diff and CHANGELOG `[0.10.2]` block (requirement 1).
 - [ ] The README Roadmap diff, quoted (requirement 2).
-- [ ] DISCREPANCIES diff (requirement 3).
+- [ ] DISCREPANCIES diff, the SOURCES.md diff and the two polish notes (requirement 3).
 - [ ] Export commands, the `.pdf` hit count and the scrub exit (requirement 4).
 - [ ] Suite commands, `job run` lines, exits and counts; the record's E2E skips (requirement 5).
 
@@ -124,4 +143,4 @@ N/A (non-visual slice).
 
 ## Dependencies
 
-- OPR.0.10.2.2 (audited). External: TJ's Phase 3 answer.
+- OPR.0.10.2.2 (audited; it depends on OPR.0.10.2.4). External: TJ's Phase 3 answer.
