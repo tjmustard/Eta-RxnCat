@@ -1,0 +1,414 @@
+{
+  "version": "0.10.3",
+  "derived_by": "tests/e2e/acceptance_record_case.py",
+  "case_id": "ru-metathesis-martinez2022",
+  "case_sha256": "6419a17a968f90524ba9b2ceb6cdc309976c16e99cdf6c7392e4dd6700b15749",
+  "citations": {
+    "martinez2022": "Martínez, J. P.; Trzaskowski, B. Olefin Metathesis Catalyzed by a Hoveyda–Grubbs-like Complex Chelated to Bis(2-mercaptoimidazolyl) Methane: A Predictive DFT Study. J. Phys. Chem. A 2022, 126, 720-732. DOI 10.1021/acs.jpca.1c09336",
+    "free_energies_quasi_rrho": "Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497",
+    "uma": "Wood et al., Adv. Neural Inf. Process. Syst. 2025, 38, 143528, DOI 10.52202/085713-4310",
+    "omol25": "Levine et al., The Open Molecules 2025 (OMol25) Dataset, arXiv:2505.08762 (preprint)",
+    "gfn2_xtb": "Bannwarth, Ehlert, Grimme, J. Chem. Theory Comput. 2019, 15, 1652, DOI 10.1021/acs.jctc.8b01176",
+    "alpb": "Ehlert, Stahn, Spicher, Grimme, J. Chem. Theory Comput. 2021, 17, 4250, DOI 10.1021/acs.jctc.1c00471"
+  },
+  "gates": {
+    "K1": {
+      "kind": "sign",
+      "window_kcal_mol": null,
+      "margin_kcal_mol": null,
+      "basis": {
+        "path": "../../../../../docs/prd/v0.10.3/measurements/PM.json",
+        "sha256": "337a09283af7e29fc15eaecff83cbdb93d32b96b0197da79d16af3e1ff3e2fc6"
+      }
+    },
+    "K2": {
+      "kind": "window",
+      "window_kcal_mol": [
+        14.4,
+        20.0
+      ],
+      "margin_kcal_mol": 1.5,
+      "basis": {
+        "path": "../../../../../docs/prd/v0.10.3/measurements/PM.json",
+        "sha256": "337a09283af7e29fc15eaecff83cbdb93d32b96b0197da79d16af3e1ff3e2fc6"
+      }
+    },
+    "K5": {
+      "kind": "sign",
+      "window_kcal_mol": null,
+      "margin_kcal_mol": null,
+      "basis": {
+        "path": "../../../../../docs/prd/v0.10.3/measurements/PM.json",
+        "sha256": "337a09283af7e29fc15eaecff83cbdb93d32b96b0197da79d16af3e1ff3e2fc6"
+      }
+    }
+  },
+  "unconfirmed_literature_ids": [],
+  "engines": {
+    "uma": {
+      "plan_sha256": "1bb0112b4797d5877a0d8a757284a97ecebd9480fc3a368874cc920cc22a330e",
+      "eta_version": "0.10.2",
+      "nodes": {
+        "TS_cis": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "TS_trans": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "int4atrans": {
+          "status": "computed",
+          "reason_code": null
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/scheduler_run.json",
+      "rows_by_verdict": {
+        "pass": 3,
+        "fail": 0,
+        "reported": 3,
+        "missing": 1
+      },
+      "rows": {
+        "K1": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -7.247235212235493,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 5.346764787764506,
+          "gate_kind": "sign",
+          "id": "K1",
+          "literature_unit": "kcal_mol",
+          "literature_value": "12.594",
+          "locator": "SI p. S10, Table S3",
+          "quantity": "ddG_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": null
+        },
+        "K1g": {
+          "class": "derived",
+          "code": "plan_run_missing",
+          "delta_kcal_mol": null,
+          "engine_scope": "gfn2",
+          "eta_value_kcal_mol": null,
+          "gate_kind": null,
+          "id": "K1g",
+          "literature_unit": "kcal_mol",
+          "literature_value": "12.594",
+          "locator": "SI p. S10, Table S3",
+          "quantity": "ddG_dagger",
+          "verdict": "missing",
+          "window_kcal_mol": null
+        },
+        "K2": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -3.0192459473434266,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 15.916754052656573,
+          "gate_kind": "window",
+          "id": "K2",
+          "literature_unit": "kcal_mol",
+          "literature_value": "18.936",
+          "locator": "SI p. S10, Table S3",
+          "quantity": "dG_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": [
+            14.4,
+            20.0
+          ]
+        },
+        "K3": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -10.26648115957892,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 21.26351884042108,
+          "gate_kind": null,
+          "id": "K3",
+          "literature_unit": "kcal_mol",
+          "literature_value": "31.530",
+          "locator": "SI p. S10, Table S3",
+          "quantity": "dG_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        },
+        "K4": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -7.798794968242502,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 4.795205031757497,
+          "gate_kind": null,
+          "id": "K4",
+          "literature_unit": "kcal_mol",
+          "literature_value": "12.594",
+          "locator": "SI p. S10, Table S3",
+          "quantity": "ddG_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        },
+        "K5": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -8.352753950230653,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 2.424246049769346,
+          "gate_kind": "sign",
+          "id": "K5",
+          "literature_unit": "kcal_mol",
+          "literature_value": "10.777",
+          "locator": "SI p. S10, Table S3",
+          "quantity": "ddE_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": null
+        },
+        "K6": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -2.8234135776314275,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 17.118586422368573,
+          "gate_kind": null,
+          "id": "K6",
+          "literature_unit": "kcal_mol",
+          "literature_value": "19.942",
+          "locator": "SI p. S10, Table S3",
+          "quantity": "dE_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "block_1",
+            "wall_time_s": 0.3
+          },
+          {
+            "label": "block_2",
+            "wall_time_s": 756.3
+          },
+          {
+            "label": "block_3",
+            "wall_time_s": 0.5
+          },
+          {
+            "label": "block_4",
+            "wall_time_s": 0.4
+          },
+          {
+            "label": "block_5",
+            "wall_time_s": 1.1
+          }
+        ],
+        "total_wall_s": 758.6
+      },
+      "junit": {
+        "tests": 1,
+        "skips": 0,
+        "source": "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/junit.xml"
+      }
+    },
+    "gfn2": {
+      "plan_sha256": "52f8c79c99864814d696e6bc94baa611e963a51362b91ab3bab703d9161b75ec",
+      "eta_version": "0.10.2",
+      "nodes": {
+        "TS_cis": {
+          "status": "failed",
+          "reason_code": "all_templates_failed"
+        },
+        "TS_trans": {
+          "status": "failed",
+          "reason_code": "all_templates_failed"
+        },
+        "int4atrans": {
+          "status": "computed",
+          "reason_code": null
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.gfn2/scheduler_run.json",
+      "rows_by_verdict": {
+        "pass": 3,
+        "fail": 0,
+        "reported": 3,
+        "missing": 1
+      },
+      "rows": {
+        "K1": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -7.247235212235493,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 5.346764787764506,
+          "gate_kind": "sign",
+          "id": "K1",
+          "literature_unit": "kcal_mol",
+          "literature_value": "12.594",
+          "locator": "SI p. S10, Table S3",
+          "quantity": "ddG_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": null
+        },
+        "K1g": {
+          "class": "derived",
+          "code": "quantity_missing",
+          "delta_kcal_mol": null,
+          "engine_scope": "gfn2",
+          "eta_value_kcal_mol": null,
+          "gate_kind": null,
+          "id": "K1g",
+          "literature_unit": "kcal_mol",
+          "literature_value": "12.594",
+          "locator": "SI p. S10, Table S3",
+          "quantity": "ddG_dagger",
+          "verdict": "missing",
+          "window_kcal_mol": null
+        },
+        "K2": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -3.0192459473434266,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 15.916754052656573,
+          "gate_kind": "window",
+          "id": "K2",
+          "literature_unit": "kcal_mol",
+          "literature_value": "18.936",
+          "locator": "SI p. S10, Table S3",
+          "quantity": "dG_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": [
+            14.4,
+            20.0
+          ]
+        },
+        "K3": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -10.26648115957892,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 21.26351884042108,
+          "gate_kind": null,
+          "id": "K3",
+          "literature_unit": "kcal_mol",
+          "literature_value": "31.530",
+          "locator": "SI p. S10, Table S3",
+          "quantity": "dG_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        },
+        "K4": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -7.798794968242502,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 4.795205031757497,
+          "gate_kind": null,
+          "id": "K4",
+          "literature_unit": "kcal_mol",
+          "literature_value": "12.594",
+          "locator": "SI p. S10, Table S3",
+          "quantity": "ddG_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        },
+        "K5": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -8.352753950230653,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 2.424246049769346,
+          "gate_kind": "sign",
+          "id": "K5",
+          "literature_unit": "kcal_mol",
+          "literature_value": "10.777",
+          "locator": "SI p. S10, Table S3",
+          "quantity": "ddE_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": null
+        },
+        "K6": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -2.8234135776314275,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 17.118586422368573,
+          "gate_kind": null,
+          "id": "K6",
+          "literature_unit": "kcal_mol",
+          "literature_value": "19.942",
+          "locator": "SI p. S10, Table S3",
+          "quantity": "dE_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "run",
+            "wall_time_s": 2294.2
+          },
+          {
+            "label": "summary",
+            "wall_time_s": 0.3
+          },
+          {
+            "label": "compare",
+            "wall_time_s": 0.3
+          }
+        ],
+        "total_wall_s": 2294.8
+      }
+    }
+  },
+  "stalls": {
+    "stall_count": 0,
+    "by_code": {
+      "pre_relax_failed:PreRelaxTimeout": 0,
+      "graft_pre_relax_timeout": 0,
+      "pre_relax_failed:OptimizerStallError": 0,
+      "graft_pre_relax_stall": 0,
+      "optimizer_worker_died": 0,
+      "optimizer_stall": 0
+    },
+    "by_run": {},
+    "n_runs_counted": 2
+  },
+  "bundle": {
+    "path": "tests/candidate_outputs/v0.10.3/review/",
+    "root_manifest_sha256": "73337149d8c7dc34623363b65c79e858b2db533b3d10a0a0d8e1d8c4a80e3f9f",
+    "files_listed": 7,
+    "source": "tests/candidate_outputs/v0.10.3/review/MANIFEST.sha256"
+  },
+  "inputs": {
+    "tests/candidate_outputs/v0.10.3/review/MANIFEST.sha256": "73337149d8c7dc34623363b65c79e858b2db533b3d10a0a0d8e1d8c4a80e3f9f",
+    "tests/candidate_outputs/v0.10.3/review/run_data.json": "b3aba1b222862f2ecc5236607e22ef69222fc65658782e7c4bff3f09a0b2f986",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.gfn2/case_comparison.json": "b1e8bd4aa7f019f797ee276d3ecd64358ac4e5355d64aae3a62b7e6974163fdc",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.gfn2/comparison.csv": "7541a9d9ef55c42d3ba5da3841d15c1d21ec20708ce92c6de49ff98f9a34e7aa",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.gfn2/scheduler_run.json": "0c0b55cc4827f2c5850f48370ebb073a4c5d1b1af5f866a599161f4026f69eb9",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.gfn2/summary/candidates.csv": "7e4c8ebd92c794fdc124415a81612a8571e5ed8c11f339f85230ac87dc7b15c5",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.gfn2/summary/cycles.csv": "9e05f457ab54671b801f318774ac7f3c1fc91f0bae4d8e5a85f04f115536b23b",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.gfn2/summary/node_energies.csv": "2de2eb87c95c1520cd9eb861fbc918a77fb6770eb729db5a6b0c7088c825f09d",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.gfn2/summary/nodes.csv": "4398d1947b0f18c22beac31b39d0163201bde3dec7762988655c306b4718607b",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.gfn2/summary/samplers.csv": "a9e6318cfdb30d820623c80dbe3d2cea050c810d2cac376aa2332632f2322ff8",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.gfn2/summary/selectivity.csv": "17003b6822ac110db969882feb92287d10a6d3b044a1ea5950d67188931bef39",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.gfn2/summary/summary.json": "8453d4bc97ab9a8580801795932be94357eaff1dfad65740f987a29b235a15d9",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.gfn2/summary/topology.csv": "0d3c1c82e8b5e5b74f4dde32f8e83444003d468321b3b547d1e3dbcbf4f5d0bc",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.gfn2/walls.json": "a64eaf9a061fd311880c918a1e5dbaddb57d6d827c2ff80febab1473273d138e",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/case_comparison.json": "fab8a43a634441ba1308c74f43f1d923ccf2fec3a107671c204c72aa329645fe",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/comparison.csv": "46210ec486fb90207c4db7d6b8cd61d0f7df09cc30bcd519cc2f8f68abef1839",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/junit.xml": "ed6a4447379706bea5643d40607c97084d9d43ab8a33d772b7685c7d93462eef",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/scheduler_run.json": "5d3182a3461671334e03598b5680065b690dc53f0a6262ef9b63fc92166941a7",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/summary/candidates.csv": "7e4c8ebd92c794fdc124415a81612a8571e5ed8c11f339f85230ac87dc7b15c5",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/summary/cycles.csv": "9e05f457ab54671b801f318774ac7f3c1fc91f0bae4d8e5a85f04f115536b23b",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/summary/node_energies.csv": "5f0523ae2ef5943f1eccce344344e44d829d5a8d30a85fd2609c69855b7c2902",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/summary/nodes.csv": "754c932d1b42e3bc410378d0379d5d69885d8d8ce96882a7c9329df7bd3ed561",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/summary/samplers.csv": "70406e2f0c4263909339ac323db1791af33d04f3443d9c4eae320cfd03c78925",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/summary/selectivity.csv": "17003b6822ac110db969882feb92287d10a6d3b044a1ea5950d67188931bef39",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/summary/summary.json": "e67769bfe8a01ab4cbf002d233d48bc2ebefd9a55eb97cf409b003096cd3847f",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/summary/topology.csv": "9add221e19b0a73e1e658376d6686c60bccae48b3cf92a74f6f72de80d1982c3",
+    "tests/candidate_outputs/v0.10.3/ru-metathesis-martinez2022.uma/tutorial_blocks.json": "a98471cfe7779d8da7f595bc0e1e7da728d96ffe3e6ea7a903ac18f7102fded7"
+  }
+}
