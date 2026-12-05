@@ -119,6 +119,8 @@ def toy_case(root: Path) -> Path:
                 "confirmed_on": "2026-12-05",
                 "confirmation_ref": "test",
             }
+        elif row["id"] == "L3d":
+            row["confirmation"] = {"status": "unconfirmed"}
     _write_yaml(case_dir / "case.yaml", manifest)
     return cases
 
@@ -169,7 +171,7 @@ def test_the_setup_block_points_at_the_cases_from_the_repository_root() -> None:
 
 
 def test_the_real_case_check_block_passes_on_the_committed_files(tmp_path: Path) -> None:
-    """The first block, on the committed case: every row unconfirmed, exit 0."""
+    """The first block, on the committed case: every row confirmed, exit 0."""
     (result,) = run_in(tmp_path, tutorial_blocks()[:1], case_copy(tmp_path / "repo"))
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.startswith("OK ")

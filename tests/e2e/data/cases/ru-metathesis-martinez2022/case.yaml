@@ -164,7 +164,9 @@ literature:
     - TS_trans.g_opt
     - TS_cis.g_opt
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L2
   quantity: ddE_dagger
   value: '10.777'
@@ -188,7 +190,9 @@ literature:
       - TS_trans.e_sp
       - TS_cis.e_sp
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L3
   quantity: dG_dagger
   value: '18.9'
@@ -208,7 +212,9 @@ literature:
     sha256_a: d0997eca1c3ede5ae1031a6e79a599c109b74990b10314e684570f80b6841a19
     sha256_b: d0997eca1c3ede5ae1031a6e79a599c109b74990b10314e684570f80b6841a19
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: C3
   quantity: dG_dagger
   value: '18.9'
@@ -231,7 +237,9 @@ literature:
   check_only_bool: true
   checks_id: L3
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L3d
   quantity: dG_dagger
   value: '18.936'
@@ -252,7 +260,9 @@ literature:
     - int4atrans.g_opt
     - TS_trans.g_opt
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L4
   quantity: dG_dagger
   value: '31.2'
@@ -272,7 +282,9 @@ literature:
     sha256_a: fa9dc5ee085b4893313495ab30b8c49bea442b9c07e2ca3e4989347569325001
     sha256_b: fa9dc5ee085b4893313495ab30b8c49bea442b9c07e2ca3e4989347569325001
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L6
   quantity: dE_dagger
   value: '19.942'
@@ -296,7 +308,9 @@ literature:
       - int4atrans.e_sp
       - TS_trans.e_sp
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L7
   quantity: dG_dagger
   value: '31.530'
@@ -317,7 +331,9 @@ literature:
     - int4atrans.g_opt
     - TS_cis.g_opt
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 comparisons:
 - id: K1
   literature_id: L1
