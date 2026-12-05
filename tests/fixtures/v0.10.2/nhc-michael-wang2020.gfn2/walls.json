@@ -1,0 +1,19 @@
+{
+ "commands": [
+  {
+   "label": "run",
+   "returncode": 0,
+   "wall_time_s": 3582.6
+  },
+  {
+   "label": "summary",
+   "returncode": 0,
+   "wall_time_s": 0.3
+  },
+  {
+   "label": "compare",
+   "returncode": 0,
+   "wall_time_s": 0.3
+  }
+ ]
+}

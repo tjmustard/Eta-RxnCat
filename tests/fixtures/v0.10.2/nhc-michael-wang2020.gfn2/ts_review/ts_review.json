@@ -1,0 +1,109 @@
+[
+ {
+  "bundle_id": "plan|rr|xtb_subprocess|xtb 6.8.0|none",
+  "distances_angstrom": {
+   "end": {
+    "C3-C71": 2.3698,
+    "N85-H86": 1.4879,
+    "O69-H86": 1.033
+   },
+   "start": {
+    "C3-C71": 2.2913,
+    "N85-H86": 1.3821,
+    "O69-H86": 1.0889
+   }
+  },
+  "h_relabel": [],
+  "identity_rule": "exact",
+  "imaginary_frequency_cm1": -109.02710027740008,
+  "level_id": "gfn2",
+  "member_index": 0,
+  "mode_file": "TS5RR.t1.gfn2.m0.mode.json",
+  "mode_h_kinetic_energy_share": {
+   "H86": 0.0001
+  },
+  "n_imaginary": 1,
+  "node_id": "TS5RR",
+  "pairs": [
+   {
+    "d_minus_angstrom": 2.2761377139024574,
+    "d_plus_angstrom": 2.4634841463499253,
+    "d_ts_angstrom": 2.3698103441836857,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 3,
+    "j": 71,
+    "role": "forming"
+   },
+   {
+    "d_minus_angstrom": 2.5666805698646273,
+    "d_plus_angstrom": 2.694728482390278,
+    "d_ts_angstrom": 2.630528245200952,
+    "elements": [
+     "H",
+     "C"
+    ],
+    "i": 5,
+    "j": 71,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.825982471446031,
+    "d_plus_angstrom": 2.9439890907758413,
+    "d_ts_angstrom": 2.8847877001609663,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 3,
+    "j": 74,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.877399632148857,
+    "d_plus_angstrom": 2.992212201747135,
+    "d_ts_angstrom": 2.9346453908436705,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 7,
+    "j": 71,
+    "role": "other"
+   }
+  ],
+  "source": "seed",
+  "start_vs_end": {
+   "allowed_changes": [
+    [
+     3,
+     71
+    ]
+   ],
+   "changes": [],
+   "fragments_end": 2,
+   "fragments_reference": 2,
+   "intact_bool": true,
+   "n_bonds_end": 109,
+   "n_bonds_reference": 109
+  },
+  "status": "ok",
+  "template_id": "t1",
+  "tj_note": "",
+  "tj_verdict": "",
+  "ts_id": "TS5RR.t1.gfn2.m0",
+  "xyz": "TS5RR.t1.gfn2.m0.xyz"
+ },
+ {
+  "failed_reason": "seed:ts_search_failed:max_steps",
+  "level_id": "gfn2",
+  "node_id": "TS5SS",
+  "status": "failed_unit",
+  "template_id": "t1",
+  "tj_note": "",
+  "tj_verdict": "",
+  "ts_id": "TS5SS.t1.gfn2.failed"
+ }
+]
