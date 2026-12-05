@@ -6,10 +6,26 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+All items are in `proof/01-execute.md` (builder evidence, not a QA verdict).
+
+| Proof contract item | Section |
+|---|---|
+| Version diff, CHANGELOG `[0.10.2]`, Phase 3 record | 1 |
+| README Roadmap diff and the copied citations' source lines | 2 |
+| DISCREPANCIES, SOURCES.md and the two polish notes | 3 |
+| Tutorial diff and the ΔE grep rulings | 4 |
+| Export commands, `.pdf` count, scrub exit | 5 |
+| Suite commands, `job run` lines, exits, counts, the record's E2E skips | 6 |
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: suites 5203/1 and 5200/4 at 276f764, scrub 0, no engine run
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+- No engine was run; the engine results are slice 02's acceptance record.
+- Outside the touches, for the audit to rule on: `tests/unit/test_package.py` (version string) and
+  `tests/unit/test_dump_stability.py` (record counts after the promotion).
+- The exported Draft PRD differs from a fresh export in one string (a licence policy DOI).
+- `case.yaml`'s header comment is stale (DV-08); not changed.
+- v0.11.0 polish notes: `case_ts_review.py` failed-unit distances and its untested `not_run` branch.
