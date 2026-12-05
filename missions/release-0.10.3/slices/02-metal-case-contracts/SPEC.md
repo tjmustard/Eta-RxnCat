@@ -2,7 +2,7 @@
 id: OPR.0.10.3.2
 slice: 02-metal-case-contracts
 mission: release-0.10.3
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
@@ -10,7 +10,7 @@ intent: "Add three additive, digest-neutral contracts: a perceived_graph minimum
 depends_on: [OPR.0.10.3.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_casestudy
 parent: null
 hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/core/ts_models.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/orchestrator/ts.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/thermo/ts.py, src/eta_rxncat/casestudy/models.py, src/eta_rxncat/casestudy/check.py, src/eta_rxncat/casestudy/derive.py, src/eta_rxncat/review/bundle.py, src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/schema/run_data.v1.schema.json, tests/e2e/five_tier.py, tests/e2e/case_ts_review.py, "tests/unit/**", CHANGELOG.md]
