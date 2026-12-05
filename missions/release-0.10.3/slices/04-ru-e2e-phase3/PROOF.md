@@ -20,6 +20,7 @@ Builder evidence; the verdict on the slice is the auditor's.
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: UMA E2E 1 passed 0 skipped, peak 5292 MiB; K1 +5.35, K5 +2.42, K2 15.92 pass after the records; TS_cis gains three Ru contacts; GFN2 TS rows missing; suites 5292 and 5289 passed
+- proof/02-qa.md - qa PASS: QA PASS iter 1: order by atime, K1 +5.347 / K5 +2.424 / K2 15.917 re-derived, margins 0.070/0.067 and 0.169/0.144, 43 candidates hash-equal, record byte-equal and fail-closed (6 probes), suites 5291/1 + 5288/4
 
 ## Residue / caveats
 
