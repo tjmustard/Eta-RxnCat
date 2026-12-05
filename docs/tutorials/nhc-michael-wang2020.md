@@ -1,0 +1,254 @@
+# Tutorial: the NHC-catalysed Michael addition of a homoenolate to an aminochalcone
+
+This tutorial runs Eta-RxnCat on one N-heterocyclic-carbene (NHC) step and compares the result with
+the paper that studied it: Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. *J. Org. Chem.* **2020**, *85*,
+8437-8446, DOI [`10.1021/acs.joc.0c00769`](https://doi.org/10.1021/acs.joc.0c00769). The reaction
+it computes was reported experimentally by Fu, Z.; Jiang, K.; Zhu, T.; Torres, J.; Chi, Y. R.
+*Angew. Chem. Int. Ed.* **2014**, *53*, 6506-6510, DOI
+[`10.1002/anie.201402620`](https://doi.org/10.1002/anie.201402620).
+
+## The reaction
+
+The NHC catalyst and an aliphatic ester give a homoenolate (`M4`, a neutral dienol in this
+structure). It adds to an *N*-tosyl-2-aminochalcone (`R2`) in a Michael addition that forms a new
+C-C bond and decides the configuration of the product.
+
+## Why one step and four structures
+
+The C-C bond formation is the step that sets the stereochemistry, so the case models that step
+alone, with the two competing transition states the case compares:
+
+| Id | Structure | Role |
+|---|---|---|
+| `M4` | homoenolate, 58 atoms, C25H29N3O | reactant |
+| `R2` | aminochalcone, 46 atoms, C22H19NO3S | reactant |
+| `TS5RR` | transition state to the (R,R) product, 104 atoms | transition state |
+| `TS5SS` | transition state to the (S,S) product, 104 atoms | transition state |
+
+A transition state lists `M4`'s 58 atoms first, then `R2`'s 46. In that order, numbered from 0, the
+forming bond is C3-C71 and the active atoms are C3, O69, C71, N85 and H86. A complex of this size
+is run **seeds only**: no conformer search and no embedding, every structure starting from its
+printed geometry. The two other stereoisomeric transition states of the paper are not part of the
+case. The case's files and where each is printed are listed in
+`tests/e2e/data/cases/nhc-michael-wang2020/SOURCES.md`.
+
+## Before you start
+
+You need to run **from a source checkout**: the case data is not installed with the package. The
+run needs the UMA weights and a CUDA GPU (`uv sync --extra gpu --extra mlip-uma --extra
+opt-geometric`) and the xtb 6.8.0 binary (on `PATH`, or named by `ETA_RXNCAT_XTB`). From the
+repository root:
+
+```sh
+. .venv/bin/activate
+export ETA_CASES="$PWD/tests/e2e/data/cases"
+mkdir -p ~/eta-nhc-case
+cd ~/eta-nhc-case
+```
+
+The blocks below are the ones the case's end-to-end test runs, word for word.
+
+## 1. Check the case
+
+`case check` reads the case offline: every file hash and formula, every printed value transcribed
+twice, every derived value recomputed, and every gate's rules and measured basis.
+
+```sh eta-run
+eta-rxncat case check "$ETA_CASES/nhc-michael-wang2020/case.yaml"
+```
+
+Run it **before** `case compare`. `case compare` does not apply the gate rules again: it trusts
+that `case check` passed.
+
+## 2. Run the UMA plan
+
+The plan optimises the two reactants, searches both transition states from their printed geometries
+on UMA (`uma-s-1p2p1`), and adds a GFN2-xTB single point with the ALPB model for toluene on each
+structure.
+
+```sh eta-run
+eta-rxncat run "$ETA_CASES/nhc-michael-wang2020/plans/uma.plan.yaml" \
+  --store nhc.sqlite --out run-uma
+```
+
+Each transition state is measured against the two separate reactants `M4` and `R2`.
+
+## 3. Summarise the run
+
+```sh eta-run
+eta-rxncat summary run-uma/scheduler_run.json \
+  --plan "$ETA_CASES/nhc-michael-wang2020/plans/uma.plan.yaml" --out summary-uma
+```
+
+## 4. Compare with the paper
+
+```sh eta-run
+eta-rxncat case compare "$ETA_CASES/nhc-michael-wang2020/case.yaml" \
+  summary-uma/summary.json --out comparison
+```
+
+This writes `comparison/case_comparison.json` and `comparison/comparison.csv`. It exits 1 when a
+gated row fails. The rows of the GFN2 plan read `missing` here, because that plan is not run.
+
+## 5. Build the review bundle
+
+The review bundle is an offline HTML folder. This step adds the comparison to it as the "Case
+study" section.
+
+```sh eta-run
+python - <<'EOF'
+import json
+import os
+from pathlib import Path
+
+from eta_rxncat.casestudy import load_case
+from eta_rxncat.core import SchedulerRun
+from eta_rxncat.orchestrator.run_plan import load_run_plan
+from eta_rxncat.review import TRAJECTORY_BYTE_BUDGET, export_scheduler_run, write_review_bundle
+from eta_rxncat.store import ArtifactStore
+
+case_dir = Path(os.environ["ETA_CASES"]) / "nhc-michael-wang2020"
+spec = load_case(case_dir / "case.yaml")
+plan = load_run_plan(case_dir / "plans" / "uma.plan.yaml")
+run = SchedulerRun.model_validate_json(Path("run-uma/scheduler_run.json").read_bytes())
+comparison = json.loads(Path("comparison/case_comparison.json").read_bytes())
+
+
+def nodes_read(item):
+    """The network nodes a comparison reads, for the rows of this run's plan."""
+    selector = item.selector
+    if item.plan != "uma":
+        return []
+    if selector.kind == "node_difference":
+        return [*selector.from_node_ids, *selector.to_node_ids]
+    if selector.kind == "selectivity":
+        return [binding.node_id for binding in plan.ts]
+    return []
+
+
+nodes = {item.id: nodes_read(item) for item in spec.comparisons}
+licence = spec.licence
+comparison["title"] = spec.title
+comparison["licence_note"] = (
+    f"Article: {licence.article} ({licence.article_locator}). "
+    f"Supporting information licence: {licence.si}. "
+    f"Committed from the paper: {', '.join(licence.committed)}. "
+    f"Checked {licence.verified_on}."
+)
+for row in comparison["rows"]:
+    row["node_ids"] = nodes[row["id"]]
+
+with ArtifactStore("nhc.sqlite") as store:
+    data = export_scheduler_run(
+        run,
+        plan,
+        store,
+        trajectory_byte_budget=TRAJECTORY_BYTE_BUDGET,
+        case_comparison=comparison,
+    )
+write_review_bundle(data, "bundle")
+EOF
+```
+
+Open `bundle/index.html`. The output directory of a bundle must be new or empty.
+
+## Reading the comparison
+
+Every ΔG, ΔG‡ and ΔΔG‡ of Eta-RxnCat on this page is a quasi-RRHO free energy (Grimme, S.
+*Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI
+[`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)). The paper's values follow the
+paper's own method, below. ΔΔG‡ is always TS5SS minus TS5RR, so a positive value favours RR.
+
+### The paper's two levels, and what Eta computes
+
+The paper optimises at M06-2X/6-31G(d,p) with the IEF-PCM model for toluene (its level L1), and
+prints its barriers from M06-2X-D3/6-311++G(2df,2pd) single points on those geometries, also in
+PCM toluene (its level L2). Eta computes neither. Its UMA values are **gas phase**, with no implicit
+solvent, at a 1 M standard state.
+
+- Printed barriers at level L2//L1: ΔG‡ 6.9 (TS5RR) and 11.5 (TS5SS) kcal/mol. The article states
+  ΔΔG‡ = 4.6 kcal/mol.
+- Derived here from the SI's printed free energies at level L1 (PCM toluene, at the SI's TS5RR and
+  TS5SS conformers): ΔΔG‡ = 5.34 kcal/mol; ΔG‡ from `M4` + `R2` to TS5RR = 7.18 kcal/mol at 1 atm,
+  which is 5.29 kcal/mol at 1 M. These free energies are the paper's, so they carry its thermal
+  corrections. The SI prints no temperature or pressure for them: 298.15 K and 1 atm are
+  Gaussian 09 defaults, **assumed, not printed**.
+
+Compare Eta's 1 M barrier only with the 1 M value, not with the 1 atm one. A level L1 or L2 value in
+PCM toluene and a UMA gas value differ in method and in medium, so read an `eta − literature`
+difference as a difference between methods.
+
+### A known mismatch in the supporting information
+
+The SI states 6.9 and 11.5 and then uses 4.4 (18480 J/mol); 11.5 − 6.9 = 4.6; the SI does not say
+where 4.4 comes from. The printed 4.4 is recorded as a known mismatch and never gates.
+
+### The proton, and why only the sign gates
+
+At the paper's TS5RR geometry, H86 sits on O69 (O69-H86 1.089, N85-H86 1.382 angstrom); at TS5SS it
+sits on N85 (N85-H86 1.033 angstrom). Eta's own pre-build optimisation of both transition states was
+run by the standalone P-RFO (precompute runner, eta `e946532`). In it H86 moved to N85 in TS5RR too
+(O69-H86 1.693, N85-H86 1.039 angstrom) and stayed on N85 in TS5SS (1.035 angstrom), so Eta's pair
+differs in protonation from the paper's PCM pair.
+
+- Relaxing from the printed geometry lowered the UMA energy of TS5RR by 8.91 kcal/mol and of TS5SS
+  by 4.44 kcal/mol.
+- At the printed geometries, before any optimisation, UMA gave ΔΔE‡ = -1.06 kcal/mol and
+  ΔΔG‡ = +0.49 kcal/mol. These are not stationary points of the UMA surface (largest forces 0.020
+  and 0.021 Eh/bohr for TS5RR and TS5SS), so their thermal corrections are only indicative.
+- After optimisation UMA gave ΔΔG‡ = +3.55 kcal/mol.
+
+The one gated row, `K1`, is the **UMA gas-phase ordering of the relaxed TS pair (H86 on N85 in
+both)**: it must be positive, the sign of the 5.34 kcal/mol derived from the SI. It is a sign gate
+with no window, because the value at the printed geometries is within 1 kcal/mol of zero. It
+checks an ordering of Eta's two structures, which are not protonated as the paper's pair is, so a
+pass says nothing about the paper's own sign. A row gates only when the person has confirmed its
+literature value; until then `case compare` reports it with the code `unconfirmed_not_gated`.
+
+### The other rows
+
+| Row | Quantity | Compared with (kcal/mol) |
+|---|---|---|
+| `K3` | UMA ΔG‡ (1 M), `M4` + `R2` to TS5RR | 5.29, derived, 1 M |
+| `K4` | GFN2-xTB/ALPB single-point ΔΔE, TS5SS minus TS5RR | 5.34, derived ΔΔG‡ |
+
+Both are reported only. For the electronic energies the paper's SI gives, by derivation, ΔE‡ =
+-11.89 kcal/mol (`M4` + `R2` to TS5RR) and ΔΔE‡ = 4.35 kcal/mol; UMA at the printed geometries gave
+-9.46 and -1.06 kcal/mol. `summary.json` holds free energies only, so these are not compared rows.
+
+### The experiment
+
+The experiment gives 94% ee. At 298.15 K that corresponds to a free energy difference of about
+2.1 kcal/mol, while the computed ΔΔG‡ from the paper are 4.6 (level L2) to 5.3 (level L1) kcal/mol.
+The computed and measured selectivities therefore differ by more than 2 kcal/mol, and nothing here
+gates on the experiment.
+
+### Limits of this case
+
+- Four structures and one conformer each: the SI's own conformer table lists, for both RR and SS,
+  another conformer 0.7 kcal/mol above the one used.
+- The symmetry number of each transition state is provisional: they have more than 100000 graph
+  automorphisms, so σ = 1 is recorded (a provisional G).
+
+### The GFN2 plan
+
+`plans/gfn2.plan.yaml` is not part of this tutorial. Its rows are reported only, and its
+transition-state searches are expected not to converge on structures of this size.
+
+## References
+
+- Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. *J. Org. Chem.* **2020**, *85*, 8437-8446. DOI
+  [`10.1021/acs.joc.0c00769`](https://doi.org/10.1021/acs.joc.0c00769).
+- Fu, Z.; Jiang, K.; Zhu, T.; Torres, J.; Chi, Y. R. *Angew. Chem. Int. Ed.* **2014**, *53*,
+  6506-6510. DOI [`10.1002/anie.201402620`](https://doi.org/10.1002/anie.201402620).
+- UMA: Wood, B. et al. UMA: A Family of Universal Models for Atoms. *Adv. Neural Inf. Process.
+  Syst.* **2025**, *38*, 143528-143564. DOI
+  [`10.52202/085713-4310`](https://doi.org/10.52202/085713-4310).
+- OMol25: Levine, D. S. et al. The Open Molecules 2025 (OMol25) Dataset, Evaluations, and Models.
+  arXiv:[2505.08762](https://arxiv.org/abs/2505.08762) (2025; preprint).
+- GFN2-xTB: Bannwarth, C.; Ehlert, S.; Grimme, S. *J. Chem. Theory Comput.* **2019**, *15*,
+  1652-1671. DOI [`10.1021/acs.jctc.8b01176`](https://doi.org/10.1021/acs.jctc.8b01176).
+- ALPB: Ehlert, S.; Stahn, M.; Spicher, S.; Grimme, S. *J. Chem. Theory Comput.* **2021**, *17*,
+  4250-4261. DOI [`10.1021/acs.jctc.1c00471`](https://doi.org/10.1021/acs.jctc.1c00471).
+- Quasi-RRHO free energies: Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955-9964. DOI
+  [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497).

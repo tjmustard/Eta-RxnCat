@@ -1,0 +1,11 @@
+{
+ "case": "synthetic",
+ "eta_git_sha": "e946532000000000000000000000000000000000",
+ "inputs": [
+  {
+   "id": "R2",
+   "input": "R2.xyz",
+   "sha256": "47d0cab0e4047b6f9b41f1e211deb386b6a1766dd71bac302dffb9e37c9bdd3a"
+  }
+ ]
+}

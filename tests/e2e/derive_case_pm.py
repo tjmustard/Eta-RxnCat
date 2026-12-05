@@ -1,19 +1,47 @@
-"""Derive a case's ``PM.json`` from the precompute ``result.json`` files (v0.10.1 slice 04, R10).
+"""Derive a case's ``PM.json`` from the precompute ``result.json`` files.
+
+From v0.10.1 slice 04 (R10), generalized in v0.10.2 slice 01 (R6).
 
 Usage::
 
-    python3 tests/e2e/derive_case_pm.py CASE_ID RESULT_JSON... --out PM.json
+    python3 tests/e2e/derive_case_pm.py CASE_ID RESULT_JSON... --out PM.json [options]
 
-Each ``RESULT_JSON`` is ``<job>/part<N>/result.json``; its ``<job>/MANIFEST.json`` gives the case id
-and the eta commit that ran. Every source's sha256 is recorded, and home paths are written as
-``<home>``. Standard library only; no engine is run.
+Each ``RESULT_JSON`` is ``<job>/part<N>/result.json``; its ``<job>/MANIFEST.json`` gives the case
+id, the eta commit that ran and the input files. Every source's sha256 is recorded, and home paths
+are written as ``<home>``. Standard library only; no engine is run.
+
+Options. An option not given keeps the CPA case of v0.10.1.
+
+``--drop-non-numeric-distances``
+    Leave out the entries of a record's distance maps that are not numbers. Without it such an
+    entry is an error. The CPA records hold some, and their committed ``PM.json`` needs this.
+``--structures A,B``
+    The structures PM1 must hold.
+``--basis ID=TO:FROM``
+    A compared value: free energy of the ``TO`` structures minus that of the ``FROM`` structures
+    (each side a comma list, summed). Its basis is [PM1 at the SI geometries, PM2 optimised].
+``--gate ID=sign|window``
+    The gate of a basis entry (default ``window``). Only a window gate gets a window.
+``--projection STEM=TO:FROM``
+    PM1 energies; ``{X}`` in ``STEM`` is replaced by ``E`` and ``G`` (``d{X}_dagger``).
+``--solvation STEM=TO:FROM``
+    PM3 gas and ALPB energy differences under the key ``STEM_kcal_mol``.
+``--distances O69-H86,...``
+    Atom pairs, **SI 0-based**, measured in the geometry files (PM1: the precompute inputs; PM2:
+    ``<structure>.final.xyz`` beside the result) of every structure that has those atoms. The
+    records' own distance maps are then not read.
+``--relaxation A,B``
+    The UMA energy change from the SI geometry to the PM2 minimum or saddle point.
+``--pm2-label TEXT``
+    Names what ran PM2; the optimised values are then ``pm2_kcal_mol`` (default: the CPA key
+    ``full_pipeline_kcal_mol``, where the records came from eta's full pipeline).
 
 Index convention: the runner labels atoms 1-based (``N8-H14``); this record writes the case's
 SI 0-based indices (``N7-H13``).
 
 Gated values (mission T11): per comparison, ``basis`` is the PM1 projection at the SI geometries and
-the full-pipeline value from the PM2/PM2b optimisations, and the window is
-``[min - 1.5, max + 1.5]`` kcal/mol rounded outward to 0.1.
+the optimised value from PM2/PM2b, and a window gate's window is ``[min - 1.5, max + 1.5]``
+kcal/mol rounded outward to 0.1.
 """
 
 import argparse
@@ -22,6 +50,7 @@ import json
 import math
 import re
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -35,8 +64,38 @@ MARGIN_KCAL_MOL = 1.5
 """The window margin of mission T11."""
 
 PM1_LEVEL = "uma"
-STRUCTURES = ("A-1", "TS-1-major", "TS-1-minor", "B-1")
 _LABEL = re.compile(r"^([A-Z][a-z]?)(\d+)-([A-Z][a-z]?)(\d+)$")
+
+Sides = tuple[tuple[str, ...], tuple[str, ...]]
+"""``(to, from)``: the value is the sum over ``to`` minus the sum over ``from``."""
+
+
+@dataclass(frozen=True)
+class Spec:
+    """What one case derives; the defaults are the CPA case."""
+
+    structures: tuple[str, ...]
+    basis: dict[str, Sides]
+    gates: dict[str, str]
+    projections: dict[str, Sides]
+    solvation: dict[str, Sides]
+    distances: tuple[str, ...] = ()
+    relaxation: tuple[str, ...] = ()
+    pm2_label: str | None = None
+    drop_non_numeric_distances: bool = False
+
+
+CPA = Spec(
+    structures=("A-1", "TS-1-major", "TS-1-minor", "B-1"),
+    basis={"K1": (("TS-1-major",), ("A-1",)), "K2": (("B-1",), ("A-1",))},
+    gates={},
+    projections={
+        "d{X}_dagger": (("TS-1-major",), ("A-1",)),
+        "dd{X}_minor_vs_major": (("TS-1-minor",), ("TS-1-major",)),
+        "d{X}_r": (("B-1",), ("A-1",)),
+    },
+    solvation={"ddE_minor_vs_major": (("TS-1-minor",), ("TS-1-major",))},
+)
 
 
 def si_label(label: str) -> str:
@@ -48,9 +107,17 @@ def si_label(label: str) -> str:
     return f"{first}{int(i) - 1}-{second}{int(j) - 1}"
 
 
-def _distances(values: dict[str, Any]) -> dict[str, float]:
-    """The numeric entries of a runner distance map, re-labelled SI 0-based."""
-    return {si_label(k): v for k, v in values.items() if isinstance(v, int | float)}
+def _distances(values: dict[str, Any], drop_non_numeric: bool = False) -> dict[str, float]:
+    """A runner distance map, re-labelled SI 0-based.
+
+    Raises:
+        ValueError: An entry that is not a number (the runner writes error strings), unless
+            ``drop_non_numeric`` leaves such entries out.
+    """
+    bad = {k: v for k, v in values.items() if not isinstance(v, int | float)}
+    if bad and not drop_non_numeric:
+        raise ValueError(f"non-numeric distance in a record: {bad}")
+    return {si_label(k): v for k, v in values.items() if k not in bad}
 
 
 def window(values: Sequence[float]) -> list[float]:
@@ -64,6 +131,16 @@ def _kcal(hartree: float) -> float:
     return round(hartree * HARTREE_KCAL_MOL, 4)
 
 
+def _delta(sides: Sides, values: dict[str, float]) -> float:
+    """The sum over ``to`` minus the sum over ``from``, in kcal/mol."""
+    to, frm = sides
+    return _kcal(sum(values[name] for name in to) - sum(values[name] for name in frm))
+
+
+def _placeholder(path: Path) -> str:
+    return str(path).replace(str(Path.home()), "<home>")
+
+
 def read_sources(case_id: str, paths: Sequence[Path]) -> tuple[list[dict[str, Any]], str]:
     """Load every result file with its manifest.
 
@@ -73,7 +150,6 @@ def read_sources(case_id: str, paths: Sequence[Path]) -> tuple[list[dict[str, An
     Raises:
         ValueError: Another case, another eta commit or a job given twice.
     """
-    home = str(Path.home())
     sources: list[dict[str, Any]] = []
     commits: set[str] = set()
     for path in paths:
@@ -88,9 +164,11 @@ def read_sources(case_id: str, paths: Sequence[Path]) -> tuple[list[dict[str, An
                 "job_id": result["job_id"],
                 "part": result["part"],
                 "task": result["task"],
-                "path": str(path).replace(home, "<home>"),
+                "path": _placeholder(path),
                 "sha256": hashlib.sha256(data).hexdigest(),
                 "result": result,
+                "file": path,
+                "manifest": manifest,
             }
         )
     if len(commits) != 1 or not next(iter(commits), "").startswith(ETA_SHA_PREFIX):
@@ -121,7 +199,9 @@ def _single_point(source: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _search(source: dict[str, Any]) -> dict[str, Any]:
+def _search(
+    source: dict[str, Any], record_distances: bool, drop_non_numeric: bool
+) -> dict[str, Any]:
     """PM2/PM2b: one optimisation or P-RFO part."""
     ((name, block),) = source["result"]["structures"].items()
     record: dict[str, Any] = {
@@ -144,8 +224,8 @@ def _search(source: dict[str, Any]) -> dict[str, Any]:
     for key in ("bonds_formed", "bonds_broken"):
         if key in block:
             record[key] = block[key]
-    for key in ("named_distances_input", "named_distances_final"):
-        distances = _distances(block.get(key, {}))
+    for key in ("named_distances_input", "named_distances_final") if record_distances else ():
+        distances = _distances(block.get(key, {}), drop_non_numeric)
         if distances:
             record[key.replace("named_", "").replace("_", "_si0_", 1)] = distances
     if "forming_distances_final" in block:
@@ -160,30 +240,80 @@ def _solvation(source: dict[str, Any]) -> dict[str, Any]:
     return {name: dict(block) for name, block in source["result"]["structures"].items()}
 
 
-def derive(case_id: str, paths: Sequence[Path]) -> dict[str, Any]:
+def pair_distances(path: Path, labels: Sequence[str]) -> dict[str, float] | None:
+    """The distances (angstrom) of the SI 0-based pairs ``labels`` in an XYZ file.
+
+    Returns:
+        ``None`` when the structure has too few atoms for one of the pairs.
+
+    Raises:
+        ValueError: A label that is not a pair, or whose element is not that atom's.
+    """
+    lines = path.read_text(encoding="utf-8").splitlines()
+    atoms = [line.split() for line in lines[2 : 2 + int(lines[0])]]
+    pairs = []
+    for label in labels:
+        found = _LABEL.match(label)
+        if found is None:
+            raise ValueError(f"not an atom-pair label: {label!r}")
+        first, i, second, j = found.groups()
+        pairs.append((label, (first, int(i)), (second, int(j))))
+    if any(max(a[1], b[1]) >= len(atoms) for _, a, b in pairs):
+        return None
+    out: dict[str, float] = {}
+    for label, a, b in pairs:
+        for symbol, index in (a, b):
+            if atoms[index][0] != symbol:
+                raise ValueError(f"{path.name}: {label}: atom {index} is {atoms[index][0]}")
+        points = [[float(v) for v in atoms[index][1:4]] for index in (a[1], b[1])]
+        out[label] = round(math.dist(*points), 4)
+    return out
+
+
+def _input_geometry(source: dict[str, Any], structure: str) -> Path:
+    """The precompute input of ``structure``, checked against the manifest's sha256."""
+    (entry,) = [e for e in source["manifest"]["inputs"] if e["id"] == structure]
+    path = Path(entry["input"])
+    if not path.is_absolute():
+        path = source["file"].parent.parent / path
+    if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
+        raise ValueError(f"{structure}: the input geometry is not the one the job ran")
+    return path
+
+
+def derive(case_id: str, paths: Sequence[Path], spec: Spec = CPA) -> dict[str, Any]:
     """The ``PM.json`` record of ``case_id`` from the given result files."""
     sources, commit = read_sources(case_id, paths)
     pm1: dict[str, Any] = {}
     searches: dict[str, list[dict[str, Any]]] = {}
     pm3: dict[str, Any] = {}
+    si_files: dict[str, Path] = {}
+    final_files: dict[str, Path] = {}
     for source in sources:
         task, job = source["task"], source["job_id"]
         if task == "sp+fd_hessian":
             pm1.update(_single_point(source))
+            if spec.distances:
+                for name in source["result"]["structures"]:
+                    si_files[name] = _input_geometry(source, name)
         elif task in ("opt_min", "prfo_ts"):
-            searches.setdefault(job, []).append(_search(source))
+            part = _search(source, not spec.distances, spec.drop_non_numeric_distances)
+            searches.setdefault(job, []).append(part)
+            if spec.distances and _level(job) == PM1_LEVEL and part["outcome"] == "converged":
+                name = part["structure"]
+                final_files[name] = source["file"].parent / f"{name}.final.xyz"
         elif task == "sp_gas+alpb":
             pm3 = _solvation(source)
         else:
             raise ValueError(f"{job}: unknown task {task!r}")
-    missing = [name for name in STRUCTURES if name not in pm1]
+    missing = [name for name in spec.structures if name not in pm1]
     if missing:
         raise ValueError(f"PM1 is missing {missing}")
 
-    def optimised(structure: str) -> float:
-        """The full-pipeline UMA free energy of ``structure`` (a converged PM2/PM2b job)."""
+    def optimised(structure: str, key: str) -> float:
+        """The PM2 UMA value of ``structure`` (a converged PM2/PM2b job)."""
         found = [
-            part["final"]["G_qrrho_1M_hartree"]
+            part["final"][key]
             for job, parts in searches.items()
             if _level(job) == PM1_LEVEL
             for part in parts
@@ -193,68 +323,139 @@ def derive(case_id: str, paths: Sequence[Path]) -> dict[str, Any]:
             raise ValueError(f"need exactly one converged UMA optimisation of {structure}")
         return float(found[0])
 
-    def g(name: str) -> float:
-        return float(pm1[name]["G_qrrho_1M_hartree"])
+    def pm1_values(key: str) -> dict[str, float]:
+        return {name: float(block[key]) for name, block in pm1.items()}
 
-    def e(name: str) -> float:
-        return float(pm1[name]["E_hartree"])
-
-    def rrho(name: str) -> float:
-        return float(pm1[name]["G_rrho_1M_hartree"])
-
-    projection = {
-        "dE_dagger_kcal_mol": _kcal(e("TS-1-major") - e("A-1")),
-        "dG_dagger_qrrho_kcal_mol": _kcal(g("TS-1-major") - g("A-1")),
-        "dG_dagger_rrho_kcal_mol": _kcal(rrho("TS-1-major") - rrho("A-1")),
-        "ddE_minor_vs_major_kcal_mol": _kcal(e("TS-1-minor") - e("TS-1-major")),
-        "ddG_minor_vs_major_qrrho_kcal_mol": _kcal(g("TS-1-minor") - g("TS-1-major")),
-        "ddG_minor_vs_major_rrho_kcal_mol": _kcal(rrho("TS-1-minor") - rrho("TS-1-major")),
-        "dE_r_kcal_mol": _kcal(e("B-1") - e("A-1")),
-        "dG_r_qrrho_kcal_mol": _kcal(g("B-1") - g("A-1")),
-        "dG_r_rrho_kcal_mol": _kcal(rrho("B-1") - rrho("A-1")),
-    }
-    full = {
-        "K1": _kcal(optimised("TS-1-major") - optimised("A-1")),
-        "K2": _kcal(optimised("B-1") - optimised("A-1")),
-    }
-    basis = {
-        "K1": [projection["dG_dagger_qrrho_kcal_mol"], full["K1"]],
-        "K2": [projection["dG_r_qrrho_kcal_mol"], full["K2"]],
-    }
+    projection: dict[str, float] = {}
+    for stem, sides in spec.projections.items():
+        projection[f"{stem.format(X='E')}_kcal_mol"] = _delta(sides, pm1_values("E_hartree"))
+        for model in ("qrrho", "rrho"):
+            projection[f"{stem.format(X='G')}_{model}_kcal_mol"] = _delta(
+                sides, pm1_values(f"G_{model}_1M_hartree")
+            )
+    unknown = sorted(set(spec.gates) - set(spec.basis))
+    if unknown:
+        raise ValueError(f"a gate names no basis entry: {unknown}")
+    full: dict[str, float] = {}
+    basis: dict[str, list[float]] = {}
+    for key, sides in spec.basis.items():
+        free = {name: optimised(name, "G_qrrho_1M_hartree") for name in (*sides[0], *sides[1])}
+        full[key] = _delta(sides, free)
+        basis[key] = [_delta(sides, pm1_values("G_qrrho_1M_hartree")), full[key]]
     record: dict[str, Any] = {
         "schema_version": 1,
         "case_id": case_id,
         "eta_git_sha": commit,
         "index_convention": "SI 0-based (the runner's labels are 1-based)",
-        "sources": [{k: v for k, v in s.items() if k != "result"} for s in sources],
+        "sources": [
+            {k: v for k, v in s.items() if k not in ("result", "file", "manifest")} for s in sources
+        ],
         "pm1_at_si_geometries": {"structures": pm1, "projection": projection},
         "pm2_and_pm2b": {job: searches[job] for job in sorted(searches)},
-        "full_pipeline_kcal_mol": full,
         "values_kcal_mol": basis,
-        "windows_kcal_mol": {key: window(values) for key, values in basis.items()},
+        "windows_kcal_mol": {
+            key: window(values)
+            for key, values in basis.items()
+            if spec.gates.get(key, "window") == "window"
+        },
     }
+    if spec.pm2_label is None:
+        record["full_pipeline_kcal_mol"] = full
+    else:
+        record["pm2_kcal_mol"] = full
+        record["pm2_label"] = spec.pm2_label
+    if spec.relaxation:
+        energies = pm1_values("E_hartree")
+        record["relaxation_dE_kcal_mol"] = {
+            name: _kcal(optimised(name, "E_hartree") - energies[name]) for name in spec.relaxation
+        }
+    if spec.distances:
+        used: list[dict[str, str]] = []
+        measured: dict[str, dict[str, dict[str, float]]] = {}
+        for stage, files in (("at_si_geometries", si_files), ("at_pm2_final", final_files)):
+            measured[stage] = {}
+            for name, path in sorted(files.items()):
+                found = pair_distances(path, spec.distances)
+                if found is not None:
+                    measured[stage][name] = found
+                    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                    used.append({"path": _placeholder(path), "sha256": digest})
+        record["distances_si0_angstrom"] = measured
+        record["geometry_sources"] = used
     if pm3:
-        ddg = "E_gas_hartree", "E_alpb_toluene_hartree"
-        record["pm3_gfn2_alpb_toluene_at_si_geometries"] = {
-            "structures": pm3,
-            "ddE_minor_vs_major_kcal_mol": {
-                key.removesuffix("_hartree").removeprefix("E_"): _kcal(
-                    pm3["TS-1-minor"][key] - pm3["TS-1-major"][key]
+        energies_pm3 = "E_gas_hartree", "E_alpb_toluene_hartree"
+        record["pm3_gfn2_alpb_toluene_at_si_geometries"] = {"structures": pm3} | {
+            f"{stem}_kcal_mol": {
+                key.removesuffix("_hartree").removeprefix("E_"): _delta(
+                    sides, {name: block[key] for name, block in pm3.items()}
                 )
-                for key in ddg
-            },
+                for key in energies_pm3
+            }
+            for stem, sides in spec.solvation.items()
         }
     return record
 
 
+def _names(text: str) -> tuple[str, ...]:
+    return tuple(item for item in text.split(",") if item)
+
+
+def _entry(text: str) -> tuple[str, str]:
+    key, sep, value = text.partition("=")
+    if not (key and sep and value):
+        raise ValueError(f"expected NAME=VALUE, not {text!r}")
+    return key, value
+
+
+def _sides(items: Sequence[str]) -> dict[str, Sides]:
+    out: dict[str, Sides] = {}
+    for item in items:
+        key, value = _entry(item)
+        to, sep, frm = value.partition(":")
+        if not (sep and _names(to) and _names(frm)):
+            raise ValueError(f"expected NAME=TO:FROM, not {item!r}")
+        out[key] = (_names(to), _names(frm))
+    return out
+
+
+def spec_of(args: argparse.Namespace) -> Spec:
+    """The :class:`Spec` of the command line; an option not given keeps the CPA value."""
+    gates = dict(_entry(item) for item in args.gate)
+    bad = sorted(set(gates.values()) - {"sign", "window"})
+    if bad:
+        raise ValueError(f"unknown gate kind: {bad}")
+    return Spec(
+        structures=_names(args.structures) if args.structures else CPA.structures,
+        basis=_sides(args.basis) or CPA.basis,
+        gates=gates,
+        projections=_sides(args.projection) or CPA.projections,
+        solvation=_sides(args.solvation) or CPA.solvation,
+        distances=_names(args.distances),
+        relaxation=_names(args.relaxation),
+        pm2_label=args.pm2_label,
+        drop_non_numeric_distances=args.drop_non_numeric_distances,
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     """Write ``PM.json`` from the command line."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("case_id")
     parser.add_argument("results", nargs="+", type=Path)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--structures", default="")
+    parser.add_argument("--basis", action="append", default=[])
+    parser.add_argument("--gate", action="append", default=[])
+    parser.add_argument("--projection", action="append", default=[])
+    parser.add_argument("--solvation", action="append", default=[])
+    parser.add_argument("--distances", default="")
+    parser.add_argument("--relaxation", default="")
+    parser.add_argument("--pm2-label")
+    parser.add_argument("--drop-non-numeric-distances", action="store_true")
     args = parser.parse_args(argv)
-    record = derive(args.case_id, args.results)
+    record = derive(args.case_id, args.results, spec_of(args))
     args.out.write_text(
         json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8"
     )
