@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-05T22:29:34+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-05T23:03:15+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -18,3 +18,4 @@
 - 2026-12-05T22:27:27+00:00 executed
 - 2026-12-05T22:29:00+00:00 executing - fix round, lead fix 12-05 22:30Z; Start 2a52d3c; escape_tracking: v1
 - 2026-12-05T22:29:34+00:00 executed
+- 2026-12-05T23:03:15+00:00 audited

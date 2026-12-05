@@ -21,6 +21,7 @@ Builder evidence; the verdict on the slice is the auditor's.
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: H check 8/8 pass; suites 5297/1 and 5294/4 at 55cb08a; scrub 0; ADR-0094 still PROPOSED; no engine run
 - proof/02-execute.md - guard CLEAR: builder evidence only: lead fix 12-05 22:30Z, metal bond rule to v0.10.5; 63 passed; scrub 0
+- proof/03-qa.md - qa PASS: audit PASS 2a52d3c..020c4ff: suites 5296/1 and 5293/4, scrub 0, H check 7/7, promotion 43/43 blobs, ADR-0094 PROPOSED (waits on TJ)
 
 ## Residue / caveats
 
