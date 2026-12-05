@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: UMA E2E 1 passed 0 skipped, peak 6798 MiB, K1 sign pass +3.48 read after TS5RR record; GFN2 actuals differ from L-8, report-only; suite 5198 passed
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
