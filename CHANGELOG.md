@@ -2,7 +2,61 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.10.2] - 2026-12-05
+
+v0.10.2 runs the second catalyst-family case: the stereo-determining Michael addition of an
+N-heterocyclic-carbene (NHC) homoenolate to an aminochalcone, from Wang, Y.; Qu, L.-B.; Wei, D.;
+Lan, Y. *J. Org. Chem.* **2020**, *85*, 8437-8446, DOI `10.1021/acs.joc.0c00769`. The experiment is
+Fu, Z.; Jiang, K.; Zhu, T.; Torres, J.; Chi, Y. R. *Angew. Chem. Int. Ed.* **2014**, *53*,
+6506-6510, DOI `10.1002/anie.201402620`. The release also changes the product code in one place: a
+seeds-only transition-state ensemble no longer builds a relabelling table (below). The release
+record is `docs/prd/v0.10.2/ACCEPTANCE_RESULT.json`, written by
+`tests/e2e/acceptance_record_case.py` from the E2E candidates. Eta's free energies, ΔG‡ and ΔΔG‡
+quoted here are quasi-RRHO: Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI
+`10.1002/chem.201200497`; the literature values follow the paper's own method.
+
+### TJ decisions
+- **Q-E1 A**: the case is the four structures M4, R2, TS5RR and TS5SS. **Q-E3 A**: only ΔΔG‡
+  (TS5SS minus TS5RR) on UMA may gate. **Q-E5**: "Gate on relaxed pair (Rec)": the gate is a sign
+  gate on eta's relaxed pair.
+- **E1** confirmed the transcribed printed values (2026-12-05).
+- **Q-H1 B** (2026-12-05): the small product fix; the first run, which stopped both UMA transition
+  states `dedup_capped` with no value, was run again under the same stop rules.
+
+### Phase 3 (TJ's review, 2026-12-05)
+TJ reviewed the transition states on a page (page doc `verdicts/nhc-v0102-phase3`, version 4) and
+answered, verbatim:
+
+> "NHC TS done"
+
+- All three transition states are confirmed: UMA TS5RR, UMA TS5SS and GFN2 TS5RR (report-only).
+- Promotion A: the 43 candidates of `fc4a936` are promoted to `tests/fixtures/v0.10.2/` (commit
+  `048cffb`).
+
+### Results (`engines.uma.rows` and `engines.gfn2.rows`)
+
+| Row | Quantity | Eta | Literature | Verdict |
+|---|---|---|---|---|
+| K1 | ΔΔG‡, TS5SS minus TS5RR (UMA) | 3.48 | 5.34 (derived) | sign gate, pass |
+| K3 | ΔG‡, M4 + R2 to TS5RR (UMA, 1 M) | 3.57 | 5.29 (derived, 1 M) | reported |
+| K4 | ΔΔG‡, GFN2-xTB ALPB(toluene) single points plus UMA's quasi-RRHO correction | 2.87 | 5.34 (derived) | reported |
+| K3g | ΔG‡, M4 + R2 to TS5RR (GFN2) | -1.90 | 5.29 (derived, 1 M) | reported |
+| K1g | ΔΔG‡, TS5SS minus TS5RR (GFN2) | none | 5.34 (derived) | missing |
+
+Values are in kcal/mol. K1 gates the sign only, on the UMA gas-phase ordering of the relaxed pair
+(H86 on N85 in both). It says nothing about the paper's own sign, because the paper's pair is
+protonated differently. No GFN2, ALPB, barrier or experimental value gates.
+
+### Added
+- **The NHC Michael-addition case**: the four structures from the paper's supporting information,
+  the graph, UMA and GFN2 plans, the measurements (`docs/prd/v0.10.2/measurements/PM.json`),
+  `SOURCES.md` and a licence-inventory row (`test_nhc_case.py`).
+- **A tutorial**, `docs/tutorials/nhc-michael-wang2020.md`, with a bimolecular reactant reference
+  (`test_nhc_tutorial.py`, and `tests/e2e/test_case_studies.py` runs it block by block).
+- **Test-side tools**: `tests/e2e/derive_case_pm.py` reads any case's measurement records
+  (`test_derive_case_pm.py`), and `tests/e2e/case_ts_review.py` lists each transition state's
+  imaginary mode and start-to-end bond changes.
+- **Design export**: the v0.10.2 Draft PRD and Red Team report in `docs/prd/v0.10.2/design/`.
 
 ### Fixed
 - A seeds-only transition-state ensemble no longer fails `dedup_capped` on a graph with more
@@ -12,6 +66,31 @@ All notable changes to this project are documented here. The format follows [Kee
 - Scope change: v0.10.2 was planned with no `src/` change except the version. This fix of about
   10 lines is the one exception (TJ, 2026-12-05). The broader fix, heavy-atom-only permutations
   for large non-metal graphs, is planned for v0.11.0.
+- **Version 0.10.2** in `pyproject.toml`, `src/eta_rxncat/__init__.py` and `uv.lock`.
+
+### Documentation
+- README: the NHC case study, the Roadmap's v0.10.2 line and its new order of the planned point
+  releases (Ru, charged-species support, Ir, Pd, a second NHC case, Ni, Rh), the Falcone & Grayson
+  citation on the v0.10.1 line, and one line for the sister project Eta-TSOpt.
+- The case's `SOURCES.md` states the confirmed transcription, and the tutorial's GFN2 section and
+  K4 row state what the release's record holds.
+
+### Known issues
+- **GFN2, expected against actual (report-only, never gated).** Expected: the GFN2 transition-state
+  rows `missing`. Actual, in the release's rerun: TS5RR **converged** (one imaginary mode,
+  −109.03 cm⁻¹), with H86 on O69, the paper's protonation, unlike UMA's relaxed pair; TS5SS is
+  `missing` (`seed:ts_search_failed:max_steps`); K1g is `missing`; K3g is reported at
+  −1.90 kcal/mol (quasi-RRHO, Grimme 2012).
+- **σ is provisional on the transition states.** Each has more than 100000 graph automorphisms, so
+  σ = 1 is recorded and G is provisional.
+- **TS5RR's proton moves.** From the printed geometry to the UMA transition state, H86 leaves O69
+  for N85 (O69-H86 1.089 to 1.693 Å, N85-H86 1.382 to 1.039 Å). TS5SS keeps H86 on N85. Eta's pair
+  therefore differs in protonation from the paper's.
+- **A product gap, planned for v0.11.0: record, never exclude, a bond change within the TS's
+  declared active set (case: nhc-michael-wang2020 TS5RR, H86 O69→N85); the NHC E2E is its
+  regression.**
+- **The broader automorphism fix is planned for v0.11.0**: heavy-atom-only permutations for large
+  non-metal graphs, which a sampled ensemble of a 100+-atom transition state would still need.
 
 ## [0.10.1] - 2026-12-04
 
