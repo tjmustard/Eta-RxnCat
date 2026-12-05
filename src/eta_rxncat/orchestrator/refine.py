@@ -40,6 +40,7 @@ from eta_rxncat.conformers.ts_sampler import (
     forming_bond_configuration,
 )
 from eta_rxncat.core import (
+    ConformerEnsemble,
     EngineIdentity,
     MolecularState,
     PotentialResult,
@@ -213,6 +214,8 @@ class RefinementOutcome:
         geometry: What a later refinement starts from, if the level succeeded and changed the
             geometry; ``None`` after a ``single_point``.
         samples: The TS rows of the level's members, failed ones included.
+        e_hartree: The node's electronic energy at the level (the lowest-G member's, ADR-0093),
+            or ``None`` if it failed.
         topology_audits: The audit of each refined member's final geometry against the earlier
             level's graph, the forming bonds allowed (v0.9.0, R4). Record only.
     """
@@ -223,6 +226,7 @@ class RefinementOutcome:
     geometry: LevelGeometry | None = None
     samples: tuple[SampleKeys, ...] = ()
     topology_audits: tuple[TSSampleAudit, ...] = ()
+    e_hartree: float | None = None
 
 
 def run_refinement(
@@ -255,6 +259,27 @@ def run_refinement(
     raise ValueError(f"refinement '{kind}' does not apply to node '{node_id}'")
 
 
+# --- Electronic energies (ADR-0093) -------------------------------------------------------------
+
+
+def lowest_conformer_energy(ensemble: ConformerEnsemble) -> float:
+    """E (Eh) of the conformer with the lowest G (ties to the lowest index), not an average."""
+    return ensemble.records[ensemble.lowest_index].thermo.electronic_energy_hartree
+
+
+def lowest_member_energy(
+    ensemble: TSEnsemble, samples: Sequence[SampleKeys], store: ArtifactStore
+) -> float:
+    """E (Eh) of the TS member with the lowest G, read from that member's ``frequency`` row.
+
+    A member holds no E; the row's energy is the one its thermochemistry was built on.
+    """
+    index = _lowest(ensemble.members).index
+    key = next(s.frequency_key for s in samples if s.index == index)
+    assert key is not None  # a summed member has a Hessian
+    return float(_row(store, "frequency", key)["energy_hartree"])
+
+
 # --- Species ------------------------------------------------------------------------------------
 
 
@@ -264,6 +289,7 @@ def _refine_species(
     """Run each component at the level and sum the ensemble free energies."""
     reoptimize_bool = refine_level.kind == "reoptimize"
     total = 0.0
+    total_e = 0.0
     kept: dict[int, tuple[MolecularState, ...]] = {}
     specs: dict[int, SpeciesSpec] = {}
     for item in job.items:
@@ -309,12 +335,13 @@ def _refine_species(
         if result is None:
             return RefinementOutcome(g_hartree=None, failed_reason=reason)
         total += item.count * result.ensemble.ensemble_gibbs_hartree
+        total_e += item.count * lowest_conformer_energy(result.ensemble)
         kept[index] = tuple(r.state for r in result.ensemble.records)
         specs[index] = spec
     geometry = None
     if reoptimize_bool:
         geometry = LevelGeometry(species=kept, level_id=refine_level.level_id, specs=specs)
-    return RefinementOutcome(g_hartree=total, geometry=geometry)
+    return RefinementOutcome(g_hartree=total, geometry=geometry, e_hartree=total_e)
 
 
 # --- Transition states --------------------------------------------------------------------------
@@ -451,6 +478,7 @@ def _single_point_ts(
     stage = StageConfig.model_validate({**engine.stage.model_dump(), "kind": "single_point"})
     members: list[TSEnsembleMember] = []
     samples: list[SampleKeys] = []
+    energies: dict[int, float] = {}
     for member in _chosen(source, only_lowest_bool):
         sample, state = _member_rows(previous, member, store)
         samples.append(sample)
@@ -474,6 +502,7 @@ def _single_point_ts(
             }
             store.put(key, ArtifactStatus.COMPLETED, payload)
         correction = member.G_hartree - e_freq
+        energies[member.index] = float(payload["energy_hartree"])
         members.append(
             member.model_copy(
                 update={
@@ -487,6 +516,7 @@ def _single_point_ts(
         g_hartree=ensemble.G_pathway_hartree,
         ensemble=ensemble,
         samples=tuple(samples),
+        e_hartree=energies[_lowest(ensemble.members).index],
     )
 
 
@@ -707,6 +737,11 @@ def refine_ts_ensemble(
         geometry=LevelGeometry(ensemble=ensemble, samples=tuple(samples), bonds=bonds),
         samples=tuple(samples),
         topology_audits=tuple(audits),
+        e_hartree=next(
+            run.record.thermo.electronic_energy_hartree
+            for member, run, _ in results
+            if run.record is not None and member.index == _lowest(ensemble.members).index
+        ),
     )
 
 
@@ -763,6 +798,8 @@ __all__ = [
     "SpeciesJob",
     "TSJob",
     "applies",
+    "lowest_conformer_energy",
+    "lowest_member_energy",
     "refine_ts_ensemble",
     "run_refinement",
 ]

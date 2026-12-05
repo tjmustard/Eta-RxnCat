@@ -132,10 +132,13 @@ def _runs_by_digest(summary_paths: Sequence[Path]) -> tuple[dict[str, RunSummary
     return runs, sorted(digests)
 
 
-def _node_energy(run: RunSummary, node_id: str, level_id: str) -> float | None:
-    for row in run.nodes:
+def _node_energy(
+    run: RunSummary, node_id: str, level_id: str, energy: Literal["g", "e"]
+) -> float | None:
+    rows, column = (run.nodes, "g_hartree") if energy == "g" else (run.node_energies, "e_hartree")
+    for row in rows:
         if row["node_id"] == node_id and row["level_id"] == level_id:
-            value = row["g_hartree"]
+            value = row[column]
             return None if value is None else float(value)
     return None
 
@@ -146,7 +149,7 @@ def _eta_value(comparison: CaseComparison, run: RunSummary) -> float | None:
     if isinstance(selector, NodeDifference):
         totals = []
         for node_ids in (selector.to_node_ids, selector.from_node_ids):
-            energies = [_node_energy(run, n, selector.level_id) for n in node_ids]
+            energies = [_node_energy(run, n, selector.level_id, selector.energy) for n in node_ids]
             present = [e for e in energies if e is not None]
             if len(present) != len(energies):
                 return None
