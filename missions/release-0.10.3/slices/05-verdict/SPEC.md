@@ -2,7 +2,7 @@
 id: OPR.0.10.3.5
 slice: 05-verdict
 mission: release-0.10.3
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
@@ -10,7 +10,7 @@ intent: "After TJ's Phase 3 answer, set version 0.10.3, write the CHANGELOG with
 depends_on: [OPR.0.10.3.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, README.md, CHANGELOG.md, "docs/prd/v0.10.3/**", tests/e2e/data/cases/ru-metathesis-martinez2022/SOURCES.md, docs/tutorials/ru-metathesis-martinez2022.md, tests/unit/test_dump_stability.py, tests/unit/test_package.py]
