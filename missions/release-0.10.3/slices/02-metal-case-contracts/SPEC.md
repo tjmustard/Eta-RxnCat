@@ -10,7 +10,7 @@ intent: "Add three additive, digest-neutral contracts: a perceived_graph minimum
 depends_on: [OPR.0.10.3.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_casestudy
 parent: null
 hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/core/ts_models.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/orchestrator/ts.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/thermo/ts.py, src/eta_rxncat/casestudy/models.py, src/eta_rxncat/casestudy/check.py, src/eta_rxncat/casestudy/derive.py, src/eta_rxncat/review/bundle.py, src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/schema/run_data.v1.schema.json, tests/e2e/five_tier.py, tests/e2e/case_ts_review.py, "tests/unit/**", CHANGELOG.md]
@@ -77,13 +77,13 @@ list; R8's digest test pins every committed plan and case before the edit, and t
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; progress `executing`; write the digest pins **first**, at the base (they must pass before any edit).
-- [ ] G-C field, the options hand-off, the record fields; G-A; G-B; the page unit.
-- [ ] Tests: each field's default path, refusals and dump; a fake-engine run where a TS with
+- [x] Index; progress `executing`; write the digest pins **first**, at the base (they must pass before any edit).
+- [x] G-C field, the options hand-off, the record fields; G-A; G-B; the page unit.
+- [x] Tests: each field's default path, refusals and dump; a fake-engine run where a TS with
       `min_forming_stretch_overlap` passes at an overlap below 0.50 and a second TS without it fails, **at a UMA-like
       level and at a GFN2-like (core-only gate) level**; a `perceived_graph` minimum case and a kcal/mol SI energy
       through `check_case`.
-- [ ] CHANGELOG; scrub; suites through the host line; commit; updater once.
+- [x] CHANGELOG; scrub; suites through the host line; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
