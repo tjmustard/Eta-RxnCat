@@ -20,6 +20,7 @@ All items are in `proof/01-execute.md` (builder evidence, not a QA verdict).
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: suites 5203/1 and 5200/4 at 276f764, scrub 0, no engine run
+- proof/02-qa.md - qa PASS: independent: README citations equal d3df4ca and the gates; both numpy forks green in a 0180d79 worktree (5202/1, 5199/4)
 
 ## Residue / caveats
 
