@@ -2,7 +2,7 @@
 id: OPR.0.10.2.1
 slice: 01-nhc-case-data-tutorial
 mission: release-0.10.2
-status: active
+status: done
 stage: wip
 verified: "2026-12-04 against scaffold (hyper_scope slice create)"
 created: "2026-12-04"
@@ -10,7 +10,7 @@ intent: "Re-transcribe the four Wang et al. 2020 SI structures byte-equal to the
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_casestudy
 parent: null
 hacf_touches: ["tests/e2e/data/cases/nhc-michael-wang2020/**", tests/e2e/derive_case_pm.py, tests/e2e/case_ts_review.py, "docs/prd/v0.10.2/measurements/**", docs/tutorials/nhc-michael-wang2020.md, docs/licence-inventory.md, README.md, "tests/unit/**", spec/compiled/architecture.yml]
