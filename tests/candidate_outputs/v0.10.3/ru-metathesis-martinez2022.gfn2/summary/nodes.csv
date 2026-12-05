@@ -1,0 +1,4 @@
+plan_sha256,node_id,status,template_id_used,level_id,g_hartree,reason_code,sigma_provisional_reason
+52f8c79c99864814d696e6bc94baa611e963a51362b91ab3bab703d9161b75ec,TS_cis,failed,,,,all_templates_failed,
+52f8c79c99864814d696e6bc94baa611e963a51362b91ab3bab703d9161b75ec,TS_trans,failed,,,,all_templates_failed,
+52f8c79c99864814d696e6bc94baa611e963a51362b91ab3bab703d9161b75ec,int4atrans,computed,t1,gfn2,-141.83013705404764,,automorphism_cap
