@@ -10,7 +10,7 @@ intent: "Apply TJ's early-row confirmations, run the Ru tutorial on UMA and the 
 depends_on: [OPR.0.10.3.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_integration
 parent: null
 hacf_touches: [tests/e2e/data/cases/ru-metathesis-martinez2022/case.yaml, tests/unit/casestudy/test_ru_case.py, "docs/prd/v0.10.3/**", "tests/candidate_outputs/v0.10.3/**"]
@@ -79,10 +79,10 @@ TS_trans and the minimum on this code, read under the stop rules.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; progress `executing`; R15 and its commit.
-- [ ] UMA job; exit/wall/RSS only; TS review; start → end records; then the rest.
-- [ ] GFN2 job; its review.
-- [ ] Candidates commit; bundle; acceptance record; Phase 3 body; scrub; commit; updater once.
+- [x] Index; progress `executing`; R15 and its commit.
+- [x] UMA job; exit/wall/RSS only; TS review; start → end records; then the rest.
+- [x] GFN2 job; its review.
+- [x] Candidates commit; bundle; acceptance record; Phase 3 body; scrub; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
