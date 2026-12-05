@@ -22,6 +22,7 @@ Builder evidence; the verdict on the slice is the auditor's.
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: both numpy forks exit 0; no engine; CPA and NHC PM.json byte-equal; mutations caught
+- proof/02-qa.md - qa PASS: audit PASS iteration 1: both CPU suites exit 0 (5291/1, 5288/4); XYZ re-transcribed equal to pins; PM.json Ru, CPA, NHC re-derived byte-equal; 10 mutations caught
 
 ## Residue / caveats
 
