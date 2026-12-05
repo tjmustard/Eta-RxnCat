@@ -210,7 +210,7 @@ literature value; until then `case compare` reports it with the code `unconfirme
 | Row | Quantity | Compared with (kcal/mol) |
 |---|---|---|
 | `K3` | UMA ΔG‡ (1 M), `M4` + `R2` to TS5RR | 5.29, derived, 1 M |
-| `K4` | GFN2-xTB/ALPB single-point ΔΔE, TS5SS minus TS5RR | 5.34, derived ΔΔG‡ |
+| `K4` | ΔΔG‡, TS5SS minus TS5RR: GFN2-xTB ALPB(toluene) single-point energy plus UMA's quasi-RRHO free-energy correction (Grimme 2012), on the UMA structures | 5.34, derived ΔΔG‡ |
 
 Both are reported only. For the electronic energies the paper's SI gives, by derivation, ΔE‡ =
 -11.89 kcal/mol (`M4` + `R2` to TS5RR) and ΔΔE‡ = 4.35 kcal/mol; UMA at the printed geometries gave
@@ -232,8 +232,16 @@ gates on the experiment.
 
 ### The GFN2 plan
 
-`plans/gfn2.plan.yaml` is not part of this tutorial. Its rows are reported only, and its
-transition-state searches are expected not to converge on structures of this size.
+`plans/gfn2.plan.yaml` is not part of this tutorial. Its rows are reported only. They were
+expected to read `missing`, and the v0.10.2 release's run
+([record](../prd/v0.10.2/ACCEPTANCE_RESULT.json)) gave:
+
+- TS5RR **converged**, with one imaginary mode at -109.03 cm⁻¹ and H86 on O69, the paper's
+  protonation (UMA's relaxed pair holds H86 on N85);
+- TS5SS is `missing`: its search ended `seed:ts_search_failed:max_steps`;
+- `K1g`, the GFN2 ΔΔG‡, is therefore `missing`;
+- `K3g`, the GFN2 ΔG‡ from `M4` + `R2` to TS5RR, is -1.90 kcal/mol (quasi-RRHO, Grimme 2012),
+  reported.
 
 ## References
 
