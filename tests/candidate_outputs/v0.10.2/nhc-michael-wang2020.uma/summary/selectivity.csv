@@ -1,0 +1,2 @@
+plan_sha256,kind,major_pathway,ddG_dagger_kcal_mol,signed_ddG_dagger_kcal_mol,ratio,selectivity_percent,temperature_k,sigma_provisional_reason
+c3690d133d25f5772fa2fb73a4e9898d1e772439452c6e351b2c236bbfde63a7,ee,rr,3.4758814395826416,ss_vs_rr=3.4758814395826416,353.0520810785661,99.43511135596003,298.15,automorphism_cap
