@@ -10,7 +10,7 @@ intent: "Re-transcribe the three Martinez 2022 SI structures byte-equal to the m
 depends_on: [OPR.0.10.3.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_casestudy
 parent: null
 hacf_touches: ["tests/e2e/data/cases/ru-metathesis-martinez2022/**", tests/e2e/derive_case_pm.py, "docs/prd/v0.10.3/measurements/**", docs/tutorials/ru-metathesis-martinez2022.md, docs/licence-inventory.md, README.md, "tests/unit/**"]
@@ -82,11 +82,11 @@ Residual: the PM tool extension is new; it is proven offline in this slice again
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; progress `executing`; re-transcribe; compare with the pins.
-- [ ] Case directory, plans, graph, SOURCES; bind; dump-stability pins.
-- [ ] Extend `derive_case_pm.py`; synthetic-fixture tests; CPA/NHC byte-equal proof; Ru `PM.json`.
-- [ ] `test_ru_case.py`; `case check` list; tutorial + `test_ru_tutorial.py`; README; licence rows; early row body.
-- [ ] Scrub; suites through the host line; commit; updater once.
+- [x] Index; progress `executing`; re-transcribe; compare with the pins.
+- [x] Case directory, plans, graph, SOURCES; bind; dump-stability pins.
+- [x] Extend `derive_case_pm.py`; synthetic-fixture tests; CPA/NHC byte-equal proof; Ru `PM.json`.
+- [x] `test_ru_case.py`; `case check` list; tutorial + `test_ru_tutorial.py`; README; licence rows; early row body.
+- [x] Scrub; suites through the host line; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 

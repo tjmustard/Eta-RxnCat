@@ -51,6 +51,17 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.2) A new TS validation setting reaches records through four paths: run_ts_node and ts_job (scheduler), ts_fallback.py (candidate nodes), refine.py (builds its own TS members), and review/export.py (re-judges stored Hessians with options it rebuilds); a slice that lists only the scheduler path misses three. anchors: none
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.2) A default-drop on a model that no committed file dumps bare (TSValidation) is caught by no committed pin; mutate each new serializer separately and add a dump test where one survives. anchors: none
 
+- 2026-12-05 13:24Z [deviation] slice OPR.0.10.3.3, lead ruling A: the records call the minimum `4atrans` and the
+  case calls it `int4atrans`, so `tests/e2e/derive_case_pm.py` gained a default-off `--alias <record_id>=<case_id>`
+  (unknown or colliding aliases are errors; the PM record states the map); the Ru command also passes its own
+  `--projection` and `--solvation` arguments, which R9's command omits.
+- 2026-12-05 13:25Z [deviation] slice OPR.0.10.3.3, lead ruling A: one Ru entry added to `CASE_DUMP_SHA256`
+  (`test_case_dump_pins.py`, not listed in the slice). Consequence for slice 04: when R15 writes the person's
+  confirmations into the Ru `case.yaml`, it moves this entry as well as `test_ru_case.py`'s pin of the unconfirmed
+  state.
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.3) derive_case_pm.py falls back to the CPA --projection and --solvation names when they are omitted, and reads structure ids from the precompute records: at planning, check the record ids against the case ids and write both options into the command for every new case. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.3) Every new case.yaml needs one CASE_DUMP_SHA256 entry in test_case_dump_pins.py beside the plan pins in test_dump_stability.py; a data slice should list both. anchors: none
+
 ## Lore capture
 
 - replans: <filled by the lead at mission close>
