@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: eta_rxncat_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -62,13 +62,12 @@ nodes:
     + licence-extras matrix. Public: README (badge, headings, roadmap, result-JSON
     claims), CHANGELOG, WebP media, LICENSE; test_identity.py pins the author; test_references.py:
     README References has every tracked DOI; each entry DOI|arXiv link|URL+version/date|(to
-    check). docs/licence-inventory.md: external tools; v0.10.1 third-party data (Falcone
-    2021 CPA XYZ + cited values, CC-BY 3.0). tools/quality_record_v071.py (v0.7.1).
-    docs/prd/v<version>/: gate-excluded verbatim starters, DISCREPANCIES.md, result
-    records (v0.10.1 ACCEPTANCE_RESULT.json: CPA case), E2E docs, design/ (publish_scrub);
-    PLAN_DISCREPANCIES.md: plan log. docs/tutorials/openconf-conformers.md (v0.10.0),
-    cpa-aza-cope.md (v0.10.1; sh eta-run blocks, run by the E2E); docs/case-studies/POLICY.md
-    (v0.10.1 literature values).
+    check). licence-inventory.md: tools; third-party data (Falcone 2021 CPA, CC-BY
+    3.0; v0.10.2 Wang 2020 NHC, (c) ACS). quality_record_v071.py. docs/prd/v<ver>/:
+    starters, DISCREPANCIES, records (v0.10.1 ACCEPTANCE_RESULT: CPA; measurements/PM.json:
+    v0.10.1 CPA, v0.10.2 NHC), E2E docs, design/; PLAN_DISCREPANCIES.md. tutorials:
+    openconf-conformers (v0.10.0), cpa-aza-cope (v0.10.1), nhc-michael-wang2020 (v0.10.2):
+    sh eta-run blocks run by the E2E; case-studies/POLICY.md.
   inputs: []
   outputs:
   - data_type: python_package_eta_rxncat_version
@@ -82,8 +81,8 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.1
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
     summary: patched description
   spec_refs:
   - OPR.0.2.0.11
@@ -93,7 +92,7 @@ nodes:
   - OPR.0.3.0.6
 - id: eta_rxncat_core
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/core/**
   - tests/unit/core/**
@@ -141,15 +140,15 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.1
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
-    summary: patched description
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
+    summary: reviewed; nothing patched
   spec_refs:
   - OPR.0.2.0.3
   - OPR.0.3.0.2
 - id: eta_rxncat_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/store/**
   - tests/unit/store/**
@@ -198,8 +197,8 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.1
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
     summary: reviewed; nothing patched
   spec_refs:
   - OPR.0.1.0.9
@@ -253,7 +252,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: eta_rxncat_cli
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/cli.py
   - src/eta_rxncat/__main__.py
@@ -325,12 +324,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.1
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
-    summary: patched description, inputs, outputs
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
+    summary: reviewed; nothing patched
 - id: eta_rxncat_engines
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/engines/**
   - tests/unit/engines/**
@@ -390,12 +389,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.1
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
     summary: reviewed; nothing patched
 - id: eta_rxncat_thermo
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/thermo/__init__.py
   files:
   - src/eta_rxncat/thermo/**
@@ -450,12 +449,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.1
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
     summary: reviewed; nothing patched
 - id: eta_rxncat_optimize
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/optimize/base.py
   files:
   - src/eta_rxncat/optimize/**
@@ -505,14 +504,14 @@ nodes:
   spec_refs:
   - OPR.0.3.0.4
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.10.2.1
 - id: eta_rxncat_conformers
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/conformers/generate.py
   files:
   - src/eta_rxncat/conformers/**
@@ -579,14 +578,14 @@ nodes:
   - OPR.0.10.0.3
   - OPR.0.10.0.4
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
-    summary: patched description
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
+    summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.10.2.1
 - id: eta_rxncat_species_runner
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_rxncat/orchestrator/species.py
   files:
   - src/eta_rxncat/orchestrator/species.py
@@ -631,12 +630,12 @@ nodes:
     TS reported); rejudge; store readers: t1 scis supplement, tier_delta, ts_review
     (xyz/mode per gated TS); crest_vs_openconf report; test_crest_stage (proline_N);
     test_tutorial_openconf (GFN2). data/openconf_cu (Cu TS, plans); cu_minimum (R14b);
-    gate_diagnosis (R23b). v0.10.1: case cpa-aza-cope-falcone2021 (SI XYZ, seeds-only);
-    derive_case_pm -> PM.json; tutorial_runner (extract_blocks: only sh eta-run, unclosed
-    refused; run_blocks bash -euo pipefail, cd out refused); test_case_studies (id
-    per cases/*/case.yaml, engine marks, gated rows pass); acceptance_record_case
-    (runs per <case>.<engine>, blocks+junit|walls.json, rows vs manifest+summaries,
-    bundle vs MANIFEST; fail-closed, writes nothing). None reads candidates.
+    gate_diagnosis (R23b). v0.10.1: case cpa-aza-cope-falcone2021 (SI XYZ, seeds-only).
+    v0.10.2: case nhc-michael-wang2020; derive_case_pm -> PM.json, generalized (basis,
+    sign|window gate, xyz distances, non-numeric raises); case_ts_review (ts_review+start_vs_end,
+    H KE share, failed-unit rows); tutorial_runner (sh eta-run blocks, bash -euo pipefail);
+    test_case_studies (per case.yaml; gated rows pass); acceptance_record_case (per
+    <case>.<engine>; fail-closed). None reads candidates.
   inputs:
   - data_type: species_spec_recipe_and_single_points
     external: eta_rxncat_consumers
@@ -693,14 +692,14 @@ nodes:
   - OPR.0.3.0.9
   - OPR.0.3.0.10
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
     summary: patched description
   provenance:
     last_slice: OPR.0.10.2.1
 - id: eta_rxncat_mapping
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/mapping/__init__.py
   files:
   - src/eta_rxncat/mapping/**
@@ -759,14 +758,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.10.2.1
 - id: eta_rxncat_selectivity
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/orchestrator/selectivity.py
   files:
   - src/eta_rxncat/orchestrator/__init__.py
@@ -862,14 +861,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
-    summary: patched description
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
+    summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.10.2.1
 - id: eta_rxncat_enumerator
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/mapping/enumerator.py
   - tests/unit/mapping/test_enumerator*.py
@@ -910,14 +909,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.10.2.1
 - id: eta_rxncat_review
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/review/**
   - tests/unit/review/**
@@ -977,14 +976,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
-    summary: patched description
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
+    summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.10.2.1
 - id: eta_rxncat_integration
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - tests/integration/**
   description: >-
@@ -1029,12 +1028,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.1
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
     summary: reviewed; nothing patched
 - id: eta_rxncat_energetic_span
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/energetic_span.py
   - tests/unit/orchestrator/test_energetic_span*.py
@@ -1074,12 +1073,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.1
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
     summary: reviewed; nothing patched
 - id: eta_rxncat_scheduler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/scheduler.py
   - src/eta_rxncat/orchestrator/run_plan.py
@@ -1175,12 +1174,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.1
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
-    summary: patched description
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
+    summary: reviewed; nothing patched
 - id: eta_rxncat_topology_audit
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/topology_audit.py
   description: >-
@@ -1221,12 +1220,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.1
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
     summary: reviewed; nothing patched
 - id: eta_rxncat_reporting
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/reporting.py
   - tests/unit/orchestrator/test_reporting.py
@@ -1280,12 +1279,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.1
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
     summary: reviewed; nothing patched
 - id: eta_rxncat_openconf_sampler
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/conformers/openconf_sampler.py
   files:
   - src/eta_rxncat/conformers/openconf_sampler.py
@@ -1341,12 +1340,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.1
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
     summary: reviewed; nothing patched
 - id: eta_rxncat_crest_sampler
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/conformers/crest_sampler.py
   files:
   - src/eta_rxncat/conformers/crest_sampler.py
@@ -1406,12 +1405,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.1
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
     summary: reviewed; nothing patched
 - id: eta_rxncat_casestudy
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/casestudy/**
   - tests/unit/casestudy/**
@@ -1438,6 +1437,8 @@ nodes:
     (a gated missing fails; an unconfirmed gate is unconfirmed_not_gated), delta =
     eta - literature (kJ/mol by CAL_J); writes case_comparison.json (schema 1, sorted
     keys, Grimme 2012 with any dG row) and comparison.csv (fixed columns, LF), byte-deterministic.
+    Tests: test_cpa_case, test_nhc_case (pins, R-1, M1, binding), test_nhc_tutorial
+    (fake-engine toy), test_derive_case_pm (synthetic records).
   inputs:
   - data_type: case_manifest_structures_plans_and_basis_records
     external: case_directory
@@ -1477,6 +1478,6 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.1
   review:
-    reviewed_at: '2026-12-04T20:16:20+00:00'
-    reviewed_by: audit:OPR.0.10.1.7
-    summary: patched inputs, outputs
+    reviewed_at: '2026-12-05T02:44:14+00:00'
+    reviewed_by: audit:OPR.0.10.2.1
+    summary: patched description

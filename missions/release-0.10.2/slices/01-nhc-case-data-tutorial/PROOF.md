@@ -21,6 +21,7 @@ All items are in `proof/01-execute.md` (builder evidence, not a QA verdict).
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: case check lists exactly known_mismatch_unconfirmed L2; CPA PM.json re-derived byte-equal; both numpy forks exit 0
+- proof/02-qa.md - qa PASS: independent R6 re-transcription equals all pins; case check exactly known_mismatch_unconfirmed L2; CPA and NHC PM.json re-derive byte-equal; both CPU suites exit 0
 
 ## Residue / caveats
 
