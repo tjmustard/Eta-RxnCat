@@ -19,6 +19,7 @@ All items are in `proof/01-execute.md` (builder evidence, not a QA verdict).
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: builder evidence only: both numpy forks exit 0; no pin edited; mutations caught
+- proof/02-qa.md - qa PASS: auditor: both forks exit 0 (5251/1, 5248/4); 0 pin edits; 30 mutations, one node-id test gap noted
 
 ## Residue / caveats
 
