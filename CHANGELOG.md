@@ -4,7 +4,109 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.10.3] - 2026-12-05
+
+v0.10.3 runs the first metal catalyst-family case: the ethene [2+2] cycloaddition step of a chelated
+Hoveyda-Grubbs-like ruthenium complex, from Martínez, J. P.; Trzaskowski, B. *J. Phys. Chem. A*
+**2022**, *126*, 720-732, DOI `10.1021/acs.jpca.1c09336`: the ethene π complex `int4atrans` to the
+bottom-bound `TS_trans` or the side-bound `TS_cis`, each 100 atoms. The release record is
+`docs/prd/v0.10.3/ACCEPTANCE_RESULT.json`, written by `tests/e2e/acceptance_record_case.py` from the
+E2E candidates. Eta's free energies, ΔG‡ and ΔΔG‡ quoted here are quasi-RRHO: Grimme, S.
+*Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI `10.1002/chem.201200497`; the literature values follow
+the paper's own method. **The release waits on TJ's approval of ADR-0094.**
+
+### One conformer per structure
+
+v0.10.3's values come from one conformer per structure, the supporting information's geometry. In
+TJ's words (2026-12-05):
+
+> "For more accurate delta and delta delta G energies we likely need more conformations."
+
+> "A missing conformer can make or break a energy berrier and/or selectivity"
+
+Sampled conformer ensembles are planned for v0.10.4.
+
+### Results (`engines.uma.rows`)
+
+| Row | Quantity | Eta | Literature | Verdict |
+|---|---|---|---|---|
+| K1 | ΔΔG‡, TS_cis minus TS_trans (UMA) | +5.35 | 12.59 (derived) | sign gate, pass |
+| K5 | ΔΔE‡, TS_cis minus TS_trans (UMA) | +2.42 | 10.78 (derived) | sign gate, pass |
+| K2 | ΔG‡, `int4atrans` to TS_trans (UMA) | 15.92 | 18.94 (derived) | window [14.4, 20.0], pass |
+| K3 | ΔG‡, `int4atrans` to TS_cis (UMA) | 21.26 | 31.53 (derived) | reported |
+| K4 | ΔΔG‡, GFN2-xTB ALPB(toluene) single points plus UMA's quasi-RRHO correction | 4.80 | 12.59 (derived) | reported |
+| K6 | ΔE‡, `int4atrans` to TS_trans (UMA) | 17.12 | 19.94 (derived) | reported |
+| K1g | ΔΔG‡, TS_cis minus TS_trans (GFN2) | none | 12.59 (derived) | missing |
+
+Values are in kcal/mol. K1 and K5 gate the sign only. Eta's gap between the two transition states is
+much smaller than the paper's: +5.35 against 12.59 in ΔΔG‡ and +2.42 against 10.78 in ΔΔE‡. K2's
+window states that eta reproduces its own earlier value, nothing about the paper's barrier.
+
+### Expected against actual
+
+- **GFN2 transition states (report-only).** Expected `missing`. Actual: both `missing`, TS_trans with
+  `seed:ts_search_failed:max_steps` and TS_cis with `seed:ts_search_failed:mode_lost`, so K1g has no
+  value.
+- **GFN2 minimum (report-only).** As in the pre-build run, the GFN2 optimisation of `int4atrans`
+  moves the N75-H79 proton to the ruthenium (N75-H79 1.055 to 2.318 Å, Ru0-H79 2.215 to 1.485 Å), a
+  different species from the paper's.
+- **TS_cis gains three ruthenium contacts.** The relaxed UMA TS_cis closes onto the ligand's N-aryl
+  ring: against the supporting information's geometry, Ru0-N25 goes 2.821 to 2.607 Å, Ru0-C33 2.912
+  to 2.177 Å and Ru0-C40 3.448 to 2.346 Å, and eta's perceived graph gains those three bonds. The
+  planned stop rules did not cover it. K1, K3, K4 and K5 use this structure. The contacts are
+  recorded, not gated.
+- **Identity threshold.** Both transition states pass at the per-TS threshold of 0.35 (ADR-0094,
+  PROPOSED), not at the default of 0.50:
+
+  | UMA | Reaction overlap | Highest non-reaction overlap | Margin below the reaction overlap (at least 0.05) | Margin above the other (at least 0.03) |
+  |---|---|---|---|---|
+  | TS_trans | 0.420 | 0.283 | 0.070 | 0.067 |
+  | TS_cis | 0.519 | 0.206 | 0.169 | 0.144 |
+
+  Neither GFN2 search reached a frequency run, so GFN2 has no overlap to check.
+- **σ is provisional.** σ = 1 on every node (`automorphism_cap`): each structure has more than 100000
+  graph automorphisms with hydrogens. The true σ of these C1 structures is 1.
+
+### Hydrogen check of the shipped UMA outputs
+
+Each shipped UMA output was compared with its supporting-information input using eta's
+`perceive_bonds`, offline, with no engine run. The input and the output each hold 50 bonds to
+hydrogen.
+
+| Shipped output | X-H bonds | New metal-to-heavy-atom contacts |
+|---|---|---|
+| `int4atrans`, UMA minimum | all kept, no H moved | none |
+| TS_trans, UMA | all kept, no H moved | none |
+| TS_cis, UMA | all kept, no H moved | Ru0-N25, Ru0-C33, Ru0-C40 |
+| TS_trans, `gfn2_alpb_toluene` refine copy | all kept, no H moved | none |
+| TS_cis, `gfn2_alpb_toluene` refine copy | all kept, no H moved | Ru0-N25, Ru0-C33, Ru0-C40 |
+
+The GFN2 search rows are failed and are not shipped as results. New metal-to-heavy-atom contacts are
+recorded, not gated.
+
+### TJ's Phase 3 (2026-12-05)
+
+TJ reviewed on pages and answered:
+
+- Page record `verdicts/ru-v0103-phase3`, 20:46Z: UMA TS_trans confirmed; UMA TS_cis confirmed, with
+  its three new ruthenium contacts shown; the K2 window [14.4, 20.0] approved, with the note "Might
+  need more conformers."
+- Page record `verdicts/ru-v0103-phase3b` version 17, 21:35Z: the GFN2 TS_trans, TS_cis and
+  `int4atrans` rows confirmed as failed and report-only, each noted as an unwanted hydrogen transfer
+  ("Yeah that's an unwanted hydrogen transfer"; "Another hydrogen transfer", twice).
+- All 43 candidates of `16f80c4` are promoted to `tests/fixtures/v0.10.3/` (commit `2a52d3c`).
+- The literature rows' transcription was confirmed earlier the same day (page record
+  `verdicts/ru-v0103-transcription`, 15:11Z).
+
 ### Added
+- **The ruthenium [2+2] case**: the three structures from the paper's supporting information, the
+  graph, UMA and GFN2 plans, the measurements (`docs/prd/v0.10.3/measurements/PM.json`),
+  `SOURCES.md` and a licence-inventory row (`test_ru_case.py`).
+- **A tutorial**, `docs/tutorials/ru-metathesis-martinez2022.md` (`test_ru_tutorial.py`, and
+  `tests/e2e/test_case_studies.py` runs it block by block).
+- **Test-side**: `tests/e2e/derive_case_pm.py` gains an electronic-energy basis, an id alias and a
+  sign basis for a structure with no converged second measurement.
+- **Design export**: the v0.10.3 Draft PRD and Red Team report in `docs/prd/v0.10.3/design/`.
 - The node electronic energy. `scheduler_run.json` holds `e_hartree_by_level` per graph node and
   level: the electronic energy of the member with the lowest free energy at that level, which for
   a multi-member node is not the object its ensemble G is. `eta-rxncat summary` writes it as a
@@ -22,6 +124,31 @@ All notable changes to this project are documented here. The format follows [Kee
   threshold and the highest non-reaction mode overlap are recorded with it.
 
   All three are additive: committed plans, cases and records keep their bytes.
+
+### Changed
+- The review export judges each TS at its own threshold.
+- **Version 0.10.3** in `pyproject.toml`, `src/eta_rxncat/__init__.py` and `uv.lock`.
+
+### Documentation
+- README: the ruthenium case study, the one-conformer label, and the Roadmap: v0.10.3 is built, and
+  the planned point releases are renumbered, with v0.10.4 now structure identity and conformer
+  ensembles.
+- The case's `SOURCES.md` states the confirmed transcription, and the tutorial states the release's
+  values and limits.
+
+### Known issues
+- The values rest on one conformer per structure (above).
+- A metal bond rule is not part of this release (v0.10.4); the case's topology audit is record-only.
+- The signed reaction vector for breaking bonds (`breaking_bonds` in TS identity, ADR-0094) is not
+  built; it comes with the first case that needs it.
+- The header comment of the Ru `case.yaml` still says every row is unconfirmed, while the rows record
+  `status: confirmed`. It is unchanged because the file's sha256 is pinned in the release record.
+
+### Notes
+- A recorded override on v0.10.2, which stands as shipped. TJ reviewed TS5RR's O69 to N85 proton
+  transfer on a page (2026-12-05, 21:23Z) and kept the confirmation: "This is a acidic proton
+  transfer. It's kind of being stabilized by both the nitrogen and the oxygen. I don't think this
+  transfer changes anything."
 
 ## [0.10.2] - 2026-12-05
 

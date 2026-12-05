@@ -45,6 +45,7 @@ nodes:
   - docs/tutorials/cpa-aza-cope.md
   - docs/case-studies/POLICY.md
   - docs/tutorials/nhc-michael-wang2020.md
+  - docs/tutorials/ru-metathesis-martinez2022.md
   description: >-
     uv MIT package eta-rxncat 0.10.2 (hatchling, src, Py>=3.12,<3.14, uv.lock). Deps
     openconf==0.0.21 (MIT, docs/licences/openconf.md), numpy, scipy, pydantic>=2,

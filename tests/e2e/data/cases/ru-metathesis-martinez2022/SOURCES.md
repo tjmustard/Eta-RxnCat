@@ -97,7 +97,14 @@ second extraction's three XYZ files equal the pinned sha256s byte for byte.
 Table S3 spans the page width, so a quote is the right half of its row (Egas, Esolv, G). In the L3
 line the ‡ extracts as its own line, so the quote reads "5a trans".
 
-Every row is `unconfirmed` until the person's transcription review. No row gates before then.
+The transcription is confirmed by TJ 2026-12-05: every literature row of `case.yaml` records
+`status: confirmed`. A row gates only when confirmed.
+
+## One conformer per structure
+
+v0.10.3's values come from one conformer per structure, the supporting information's geometry. In
+TJ's words (2026-12-05): "For more accurate delta and delta delta G energies we likely need more
+conformations." and "A missing conformer can make or break a energy berrier and/or selectivity"
 
 ## Measurements
 

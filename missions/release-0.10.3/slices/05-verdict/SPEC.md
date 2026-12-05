@@ -10,7 +10,7 @@ intent: "After TJ's Phase 3 answer, set version 0.10.3, write the CHANGELOG with
 depends_on: [OPR.0.10.3.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, README.md, CHANGELOG.md, "docs/prd/v0.10.3/**", tests/e2e/data/cases/ru-metathesis-martinez2022/SOURCES.md, docs/tutorials/ru-metathesis-martinez2022.md, tests/unit/test_dump_stability.py, tests/unit/test_package.py]
@@ -68,7 +68,7 @@ approval set its timing, not its content.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; progress `executing`; release files; CHANGELOG; README; Roadmap move; DISCREPANCIES.
+- [x] Index; progress `executing`; release files; CHANGELOG; README; Roadmap move; DISCREPANCIES.
 - [ ] Design export + sweep; suites through the host line; lore check; scrub; commit; updater once.
 
 ## 4. The Negative Space (Constraints)

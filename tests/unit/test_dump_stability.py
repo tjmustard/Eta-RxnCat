@@ -40,7 +40,7 @@ WRITERS: dict[str, tuple[Any, Callable[[Any], bytes]]] = {
     "run_data.json": (RunData, canonical_run_data_json),
     "summary.json": (SummaryReport, lambda m: summary_text(m).encode("utf-8")),
 }
-COUNTS = {"plan.json": 74, "run_data.json": 26, "scheduler_run.json": 80, "summary.json": 22}
+COUNTS = {"plan.json": 74, "run_data.json": 27, "scheduler_run.json": 82, "summary.json": 24}
 """Committed files of each kind; a new one is covered by name and counted here."""
 
 PLAN_SHA256 = {
