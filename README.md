@@ -20,10 +20,11 @@
 - a catalytic-cycle orchestrator that runs a whole reaction graph from one run plan, with crash recovery, the energetic span model, an out-of-process optimizer and a network view on the review page (v0.8.0);
 - a covalent topology audit, deterministic summary reports, topology and conformer views, and a five-tier end-to-end harness (v0.9.0);
 - openconf as the default conformer search, frozen atoms, metal-complex species and an opt-in CREST transition-state sampler (v0.10.0);
-- a case-study harness with a literature-value policy, and its first case, a chiral phosphoric acid-catalysed 2-aza-Cope rearrangement (v0.10.1).
+- a case-study harness with a literature-value policy, and its first case, a chiral phosphoric acid-catalysed 2-aza-Cope rearrangement (v0.10.1);
+- a second case study, an N-heterocyclic-carbene-catalysed Michael addition (v0.10.2).
 
 <p align="center">
-    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.10.1-blue" alt="Latest Release"/></a>
+    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.10.2-blue" alt="Latest Release"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml"><img src="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/stargazers"><img src="https://img.shields.io/github/stars/tjmustard/Eta-RxnCat?style=social" alt="GitHub stars"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/tjmustard/Eta-RxnCat" alt="License"/></a>
@@ -65,7 +66,8 @@ analyses a catalytic cycle with the energetic span model and draws its network o
 `v0.9.0` audits the covalent bonds of every optimised structure, writes sortable summary reports and
 runs all five fixture tiers through one harness; `v0.10.0` searches conformers with openconf,
 freezes the atoms that must not move, plans metal complexes and can sample transition states with
-CREST; `v0.10.1` checks and compares a published case study with the `eta-rxncat case` commands.
+CREST; `v0.10.1` checks and compares a published case study with the `eta-rxncat case` commands;
+`v0.10.2` runs a second case, an N-heterocyclic-carbene-catalysed Michael addition.
 Everything beyond it is listed under
 [Roadmap](#-roadmap) and is not built yet.
 
@@ -431,7 +433,7 @@ run as an E2E). Every free energy,
 
 ### Case studies (v0.10.1)
 
-One case so far: **the [chiral phosphoric acid-catalysed 2-aza-Cope
+The first case: **the [chiral phosphoric acid-catalysed 2-aza-Cope
 rearrangement](docs/tutorials/cpa-aza-cope.md)** of Falcone, B. N.; Grayson, M. N. (*Org.
 Biomol. Chem.* **2021**, *19*, 3656–3664, DOI:
 [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a)). The tutorial walks through it. The
@@ -458,6 +460,30 @@ the paper's own method.
 - **A case page** in the review bundle, with the comparison table, the citations and the licence
   facts, and a [tutorial](docs/tutorials/cpa-aza-cope.md) that one end-to-end test runs block by
   block.
+
+### Case studies (v0.10.2)
+
+The second case: **the [NHC-catalysed Michael addition of a homoenolate to an
+aminochalcone](docs/tutorials/nhc-michael-wang2020.md)** of Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y.
+(*J. Org. Chem.* **2020**, *85*, 8437–8446, DOI:
+[`10.1021/acs.joc.0c00769`](https://doi.org/10.1021/acs.joc.0c00769)), the reaction reported
+experimentally by Fu, Z.; Jiang, K.; Zhu, T.; Torres, J.; Chi, Y. R. (*Angew. Chem. Int. Ed.*
+**2014**, *53*, 6506–6510, DOI:
+[`10.1002/anie.201402620`](https://doi.org/10.1002/anie.201402620)). The release record is
+[ACCEPTANCE_RESULT.json](docs/prd/v0.10.2/ACCEPTANCE_RESULT.json). Eta's ΔG‡ and ΔΔG‡ below are
+quasi-RRHO (Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955–9964, DOI:
+[`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)).
+
+- **The case's result.** On UMA both 104-atom transition states converged. ΔΔG‡, TS5SS minus
+  TS5RR, is +3.48 kcal/mol, and the one gate checks that it is positive for eta's relaxed pair
+  (`engines.uma.rows`, K1). Relaxation moves a proton in TS5RR (O69 to N85), so eta's pair is not
+  protonated as the paper's is. ΔG‡ from the two reactants to TS5RR is 3.57 kcal/mol (literature
+  5.29, derived), reported only. On GFN2 only TS5RR converged.
+- **One product-code change.** The release was planned with no change to the product code except
+  the version. A seeds-only transition-state ensemble no longer builds a relabelling table, so a
+  large symmetric structure no longer fails `dedup_capped` there.
+- **A [tutorial](docs/tutorials/nhc-michael-wang2020.md)** that the case's end-to-end test runs
+  block by block.
 
 ## ⚡ Installation
 
@@ -696,19 +722,29 @@ higher total (a count moved between files is written, then fails the checks unti
 - **v0.9.0**: a covalent topology audit, CSV/JSON summary reports with candidate ranking, topology and conformer views, and the five-tier human-fixture E2E harness.
 - **v0.10.0**: openconf as the default conformer search, frozen atoms, metal-complex species, a copper transition-state example and CREST as an opt-in transition-state sampler.
 - **v0.10.1**: the case-study harness, the literature-value policy and the first catalyst-family
-  case, organocatalysis (the CPA-catalysed 2-aza-Cope).
+  case, organocatalysis (the CPA-catalysed 2-aza-Cope): Falcone, B. N.; Grayson, M. N. *Org.
+  Biomol. Chem.* **2021**, *19*, 3656–3664, DOI:
+  [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a).
+- **v0.10.2**: the second catalyst-family case, an N-heterocyclic-carbene-catalysed Michael
+  addition: Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. *J. Org. Chem.* **2020**, *85*, 8437–8446, DOI: [`10.1021/acs.joc.0c00769`](https://doi.org/10.1021/acs.joc.0c00769); and Fu, Z.; Jiang, K.; Zhu, T.; Torres, J.; Chi,
+  Y. R. *Angew. Chem. Int. Ed.* **2014**, *53*, 6506–6510, DOI:
+  [`10.1002/anie.201402620`](https://doi.org/10.1002/anie.201402620). With it, one small
+  product-code fix: a seeds-only transition-state ensemble builds no relabelling table.
 
 ### Planned, not yet built
 
 The full plan is `PRDs/Eta-RxnCat_Living_Master_Plan.md`.
 
-- **v0.10.x**: more catalyst-family case studies, one point release per family, each with a tutorial, an E2E that runs the tutorial, and a review page. Each family's case is chosen at planning from these published studies:
-  - **v0.10.2**: NHC: Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. *J. Org. Chem.* **2020**, *85*, 8437–8446, DOI: [`10.1021/acs.joc.0c00769`](https://doi.org/10.1021/acs.joc.0c00769); Yu, Y. et al. *J. Phys. Chem. A* **2025**, *129*, 10507–10515, DOI: [`10.1021/acs.jpca.5c06433`](https://doi.org/10.1021/acs.jpca.5c06433);
+- **v0.10.x**: more catalyst-family case studies, one point release per family, each with a tutorial, an E2E that runs the tutorial, and a review page. Each family's case is chosen at planning from these published studies. v0.10.4 is a release of its own, for charged-species support:
   - **v0.10.3**: Ru: Peschek, N.; Wannowius, K.-J.; Plenio, H. *ACS Catal.* **2019**, *9*, 951–959, DOI: [`10.1021/acscatal.8b03445`](https://doi.org/10.1021/acscatal.8b03445); Martínez, J. P.; Trzaskowski, B. *J. Phys. Chem. A* **2022**, *126*, 720–732, DOI: [`10.1021/acs.jpca.1c09336`](https://doi.org/10.1021/acs.jpca.1c09336);
-  - **v0.10.4**: Pd, where charged-species support lands: Melvin, P. R. et al. *Organometallics* **2017**, *36*, 3664–3675, DOI: [`10.1021/acs.organomet.7b00642`](https://doi.org/10.1021/acs.organomet.7b00642); and, as a reference only, with no data taken from it, Kim, S.-T.; Kim, S.; Baik, M.-H. *Chem. Sci.* **2020**, *11*, 1017–1025, DOI: [`10.1039/c9sc03095f`](https://doi.org/10.1039/c9sc03095f);
-  - **v0.10.5**: Rh/Ir: Faiges, J. et al. *Organometallics* **2021**, *40*, 3424–3435, DOI: [`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450); Borràs, C. et al. *Organometallics* **2015**, *34*, 5321–5334, DOI: [`10.1021/acs.organomet.5b00790`](https://doi.org/10.1021/acs.organomet.5b00790);
-  - **v0.10.6**: Ni (stretch): Singh, S.; Sunoj, R. B. *J. Phys. Chem. A* **2019**, *123*, 6701–6710, DOI: [`10.1021/acs.jpca.9b04284`](https://doi.org/10.1021/acs.jpca.9b04284); Zhang, C.-S. et al. *Chem. Sci.* **2022**, *13*, 3728–3739, DOI: [`10.1039/d1sc05605k`](https://doi.org/10.1039/d1sc05605k).
+  - **v0.10.4**: charged-species support, a release of its own with no case study;
+  - **v0.10.5**: Ir: Faiges, J. et al. *Organometallics* **2021**, *40*, 3424–3435, DOI: [`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450); Borràs, C. et al. *Organometallics* **2015**, *34*, 5321–5334, DOI: [`10.1021/acs.organomet.5b00790`](https://doi.org/10.1021/acs.organomet.5b00790);
+  - **v0.10.6**: Pd: Melvin, P. R. et al. *Organometallics* **2017**, *36*, 3664–3675, DOI: [`10.1021/acs.organomet.7b00642`](https://doi.org/10.1021/acs.organomet.7b00642); and, as a reference only, with no data taken from it, Kim, S.-T.; Kim, S.; Baik, M.-H. *Chem. Sci.* **2020**, *11*, 1017–1025, DOI: [`10.1039/c9sc03095f`](https://doi.org/10.1039/c9sc03095f);
+  - **v0.10.7**: NHC, a possible second case (an ion-cluster transition state with charged follow-on steps), after v0.10.4 lands charged species: Yu, Y. et al. *J. Phys. Chem. A* **2025**, *129*, 10507–10515, DOI: [`10.1021/acs.jpca.5c06433`](https://doi.org/10.1021/acs.jpca.5c06433);
+  - **v0.10.8**: Ni (stretch): Singh, S.; Sunoj, R. B. *J. Phys. Chem. A* **2019**, *123*, 6701–6710, DOI: [`10.1021/acs.jpca.9b04284`](https://doi.org/10.1021/acs.jpca.9b04284); Zhang, C.-S. et al. *Chem. Sci.* **2022**, *13*, 3728–3739, DOI: [`10.1039/d1sc05605k`](https://doi.org/10.1039/d1sc05605k);
+  - **v0.10.9**: Rh: Mustard, T. J. L.; Wender, P. A.; Cheong, P. H.-Y. *ACS Catal.* **2015**, *5*, 1758–1763, DOI: [`10.1021/cs501828e`](https://doi.org/10.1021/cs501828e).
 - **v0.11.0**: TS validation with human verdicts (option C; TJ Q-P4, Q-C1…Q-C8). An automatic first pass checks each TS's geometry, its one imaginary mode and what that mode moves, and its bond-distance changes. TJ confirms or rejects on a review page or by the CLI, and TJ's verdict wins, with both recorded. One reaction step per case. Confirmed TSs set that case's rules (an envelope from verdicts), which are advisory until 3 are confirmed and then gate, with a human override. The global gate stays. Screening TSs are reviewed when flagged, plus a 5% sample. v0.10.0's Phase 3 page already carries a confirm/reject line per gated TS (Q-C8).
+- TS-finding tools from the sister project Eta-TSOpt; eta imports them when ready.
 - **CREST**: CREST opt-in TS sampler in v0.10.0; CREST as a general fallback for all molecules (TJ Q-R2) in a later release.
 - **v1.0.0**: the production command line (`run`, `validate`, `enumerate`, `hardware-check`, `cache-status`), a unified engine registry and API documentation.
 - **v1.1.x**: an interactive GUI: a 3D builder for picking the keep, delete and alignment atoms, and an interactive viewer for reaction networks, Boltzmann distributions and imaginary modes.

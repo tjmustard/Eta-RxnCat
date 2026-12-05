@@ -80,7 +80,10 @@ at the page mid-x; `docs/case-studies/POLICY.md`) twice and independently. For e
 from the pinned strings of the release's specification, `sha256_b` from the second extraction. The
 second extraction's four XYZ files equal the pinned sha256s byte for byte.
 
-Every row of `case.yaml` is `unconfirmed` until the person's transcription review.
+The person's transcription review confirmed the rows on 2026-12-05 (item `E1`): the twelve literature
+and check rows of `case.yaml` (L1, L2, L3rr, L3ss, C1, C2, L4, L5, L6, L6p, L7, L8) each record
+`status: confirmed`, `confirmed_on: '2026-12-05'`, `confirmation_ref: E1`. L2 stays a
+`known_mismatch` and never gates.
 
 ## The symmetry numbers
 
