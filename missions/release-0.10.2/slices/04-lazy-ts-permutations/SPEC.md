@@ -10,7 +10,7 @@ intent: "Build the TS ensemble's automorphism relabelling table only when a cand
 depends_on: [OPR.0.10.2.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_selectivity
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/ts_ensemble.py, tests/unit/orchestrator/test_seeds_only_window.py, CHANGELOG.md]
@@ -115,12 +115,12 @@ H-included group for a seeds-only TS; slice 02's rerun is the check, and its sto
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; re-derive the cited lines at the slice start.
-- [ ] Worktree at the start: write the test; M1 (fails on old code).
-- [ ] The guard in `ts_ensemble.py`; M2 and M3 in the worktree.
-- [ ] CHANGELOG lines.
-- [ ] Ruff, format oracle, mypy, the orchestrator unit tests; the full CPU suite via the host line; scrub.
-- [ ] Commit (named files); proof; updater once.
+- [x] Index; re-derive the cited lines at the slice start.
+- [x] Worktree at the start: write the test; M1 (fails on old code).
+- [x] The guard in `ts_ensemble.py`; M2 and M3 in the worktree.
+- [x] CHANGELOG lines.
+- [x] Ruff, format oracle, mypy, the orchestrator unit tests; the full CPU suite via the host line; scrub.
+- [x] Commit (named files); proof; updater once.
 
 ## 4. The Negative Space (Constraints)
 
