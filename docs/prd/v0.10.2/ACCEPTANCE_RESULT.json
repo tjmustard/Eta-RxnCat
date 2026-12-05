@@ -1,0 +1,334 @@
+{
+  "version": "0.10.2",
+  "derived_by": "tests/e2e/acceptance_record_case.py",
+  "case_id": "nhc-michael-wang2020",
+  "case_sha256": "53d5c4e94c800e839cf744778fd1d6b80fe1826c3048f2fa0dbfe56e011e60ae",
+  "citations": {
+    "wang2020": "Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. Unveiling the Chemo- and Stereoselectivities of NHC-Catalyzed Reactions of an Aliphatic Ester with Aminochalcone. J. Org. Chem. 2020, 85, 8437-8446. DOI 10.1021/acs.joc.0c00769",
+    "fu2014": "Fu, Z.; Jiang, K.; Zhu, T.; Torres, J.; Chi, Y. R. Angew. Chem. Int. Ed. 2014, 53, 6506-6510. The experiment. DOI 10.1002/anie.201402620",
+    "free_energies_quasi_rrho": "Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497",
+    "uma": "Wood et al., Adv. Neural Inf. Process. Syst. 2025, 38, 143528, DOI 10.52202/085713-4310",
+    "omol25": "Levine et al., The Open Molecules 2025 (OMol25) Dataset, arXiv:2505.08762 (preprint)",
+    "gfn2_xtb": "Bannwarth, Ehlert, Grimme, J. Chem. Theory Comput. 2019, 15, 1652, DOI 10.1021/acs.jctc.8b01176",
+    "alpb": "Ehlert, Stahn, Spicher, Grimme, J. Chem. Theory Comput. 2021, 17, 4250, DOI 10.1021/acs.jctc.1c00471"
+  },
+  "gates": {
+    "K1": {
+      "kind": "sign",
+      "window_kcal_mol": null,
+      "margin_kcal_mol": null,
+      "basis": {
+        "path": "../../../../../docs/prd/v0.10.2/measurements/PM.json",
+        "sha256": "cd0fe09836f1de9c859babad28fc914c61cf8a9977330d7a38c6ad379b7f1098"
+      }
+    }
+  },
+  "unconfirmed_literature_ids": [],
+  "engines": {
+    "uma": {
+      "plan_sha256": "c3690d133d25f5772fa2fb73a4e9898d1e772439452c6e351b2c236bbfde63a7",
+      "eta_version": "0.10.1",
+      "nodes": {
+        "M4": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "R2": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "TS5RR": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "TS5SS": {
+          "status": "computed",
+          "reason_code": null
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.uma/scheduler_run.json",
+      "rows_by_verdict": {
+        "pass": 1,
+        "fail": 0,
+        "reported": 2,
+        "missing": 2
+      },
+      "rows": {
+        "K1": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -1.8636185604173585,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 3.4758814395826416,
+          "gate_kind": "sign",
+          "id": "K1",
+          "literature_unit": "kcal_mol",
+          "literature_value": "5.3395",
+          "locator": "SI pp. S35, S39",
+          "quantity": "ddG_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": null
+        },
+        "K1g": {
+          "class": "derived",
+          "code": "plan_run_missing",
+          "delta_kcal_mol": null,
+          "engine_scope": "gfn2",
+          "eta_value_kcal_mol": null,
+          "gate_kind": null,
+          "id": "K1g",
+          "literature_unit": "kcal_mol",
+          "literature_value": "5.3395",
+          "locator": "SI pp. S35, S39",
+          "quantity": "ddG_dagger",
+          "verdict": "missing",
+          "window_kcal_mol": null
+        },
+        "K3": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -1.7198412799172962,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 3.568958720082704,
+          "gate_kind": null,
+          "id": "K3",
+          "literature_unit": "kcal_mol",
+          "literature_value": "5.2888",
+          "locator": "SI pp. S21, S34, S35",
+          "quantity": "dG_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        },
+        "K3g": {
+          "class": "derived",
+          "code": "plan_run_missing",
+          "delta_kcal_mol": null,
+          "engine_scope": "gfn2",
+          "eta_value_kcal_mol": null,
+          "gate_kind": null,
+          "id": "K3g",
+          "literature_unit": "kcal_mol",
+          "literature_value": "5.2888",
+          "locator": "SI pp. S21, S34, S35",
+          "quantity": "dG_dagger",
+          "verdict": "missing",
+          "window_kcal_mol": null
+        },
+        "K4": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -2.467751607235942,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 2.8717483927640584,
+          "gate_kind": null,
+          "id": "K4",
+          "literature_unit": "kcal_mol",
+          "literature_value": "5.3395",
+          "locator": "SI pp. S35, S39",
+          "quantity": "ddG_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "block_1",
+            "wall_time_s": 0.4
+          },
+          {
+            "label": "block_2",
+            "wall_time_s": 1018.3
+          },
+          {
+            "label": "block_3",
+            "wall_time_s": 0.3
+          },
+          {
+            "label": "block_4",
+            "wall_time_s": 0.3
+          },
+          {
+            "label": "block_5",
+            "wall_time_s": 0.8
+          }
+        ],
+        "total_wall_s": 1020.1
+      },
+      "junit": {
+        "tests": 1,
+        "skips": 0,
+        "source": "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.uma/junit.xml"
+      }
+    },
+    "gfn2": {
+      "plan_sha256": "8a2f6c3385699042a567a0ba1c1f241d9dd09aec703ff83317a43e0d550b1af4",
+      "eta_version": "0.10.1",
+      "nodes": {
+        "M4": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "R2": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "TS5RR": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "TS5SS": {
+          "status": "failed",
+          "reason_code": "all_templates_failed"
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.gfn2/scheduler_run.json",
+      "rows_by_verdict": {
+        "pass": 1,
+        "fail": 0,
+        "reported": 3,
+        "missing": 1
+      },
+      "rows": {
+        "K1": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -1.8636185604173585,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 3.4758814395826416,
+          "gate_kind": "sign",
+          "id": "K1",
+          "literature_unit": "kcal_mol",
+          "literature_value": "5.3395",
+          "locator": "SI pp. S35, S39",
+          "quantity": "ddG_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": null
+        },
+        "K1g": {
+          "class": "derived",
+          "code": "quantity_missing",
+          "delta_kcal_mol": null,
+          "engine_scope": "gfn2",
+          "eta_value_kcal_mol": null,
+          "gate_kind": null,
+          "id": "K1g",
+          "literature_unit": "kcal_mol",
+          "literature_value": "5.3395",
+          "locator": "SI pp. S35, S39",
+          "quantity": "ddG_dagger",
+          "verdict": "missing",
+          "window_kcal_mol": null
+        },
+        "K3": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -1.7198412799172962,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 3.568958720082704,
+          "gate_kind": null,
+          "id": "K3",
+          "literature_unit": "kcal_mol",
+          "literature_value": "5.2888",
+          "locator": "SI pp. S21, S34, S35",
+          "quantity": "dG_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        },
+        "K3g": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -7.189790849860376,
+          "engine_scope": "gfn2",
+          "eta_value_kcal_mol": -1.9009908498603756,
+          "gate_kind": null,
+          "id": "K3g",
+          "literature_unit": "kcal_mol",
+          "literature_value": "5.2888",
+          "locator": "SI pp. S21, S34, S35",
+          "quantity": "dG_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        },
+        "K4": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -2.467751607235942,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 2.8717483927640584,
+          "gate_kind": null,
+          "id": "K4",
+          "literature_unit": "kcal_mol",
+          "literature_value": "5.3395",
+          "locator": "SI pp. S35, S39",
+          "quantity": "ddG_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "run",
+            "wall_time_s": 3582.6
+          },
+          {
+            "label": "summary",
+            "wall_time_s": 0.3
+          },
+          {
+            "label": "compare",
+            "wall_time_s": 0.3
+          }
+        ],
+        "total_wall_s": 3583.2
+      }
+    }
+  },
+  "stalls": {
+    "stall_count": 0,
+    "by_code": {
+      "pre_relax_failed:PreRelaxTimeout": 0,
+      "graft_pre_relax_timeout": 0,
+      "pre_relax_failed:OptimizerStallError": 0,
+      "graft_pre_relax_stall": 0,
+      "optimizer_worker_died": 0,
+      "optimizer_stall": 0
+    },
+    "by_run": {},
+    "n_runs_counted": 2
+  },
+  "bundle": {
+    "path": "tests/candidate_outputs/v0.10.2/review/",
+    "root_manifest_sha256": "c886a14f7e0828a6f06e50634150534102d9e32d30c8685c73c38c86e951d532",
+    "files_listed": 7,
+    "source": "tests/candidate_outputs/v0.10.2/review/MANIFEST.sha256"
+  },
+  "inputs": {
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.gfn2/case_comparison.json": "60e7cf76e2b07fb076cff494072aba0bb2b1644384acdd1c7c0158e526879b00",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.gfn2/comparison.csv": "d3a0fc6893ed42fdb2f969dcc19d56897f4afef6dc685d935aef0d1361f6c066",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.gfn2/scheduler_run.json": "25ce0c9df8381279c0b47428bab38bf286f2f33ba2b9a11f1c866e5da59ea5dc",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.gfn2/summary/candidates.csv": "7e4c8ebd92c794fdc124415a81612a8571e5ed8c11f339f85230ac87dc7b15c5",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.gfn2/summary/cycles.csv": "9e05f457ab54671b801f318774ac7f3c1fc91f0bae4d8e5a85f04f115536b23b",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.gfn2/summary/nodes.csv": "d1b15e8a52584a9da35b7347383bf9ae84049d809b48d98c300544db046a4839",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.gfn2/summary/samplers.csv": "a4c99b7df5a092daeae432e5ce0f190f29c834d299cf1b1c48eda3392762cada",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.gfn2/summary/selectivity.csv": "17003b6822ac110db969882feb92287d10a6d3b044a1ea5950d67188931bef39",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.gfn2/summary/summary.json": "e27320981e162e2e930e264bbde702d0ef25ae044752adf7fa2ab9f1c97f4dc7",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.gfn2/summary/topology.csv": "70a313a78d0f5a5d1404da35b6e6083a003287217b4aff04736ced799f3dfe1e",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.gfn2/walls.json": "93f6b0fa5540956f15b630ad87cf1c9b87cdab972c814deee50fc8f60db9e5b4",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.uma/case_comparison.json": "d32ae6b414ecd932f4082a9096284312447810b0b0b3311608667e0977fdb5e7",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.uma/comparison.csv": "b15ab3188e47ffe9fe45315256b47e11e1ab11b46f6b73eae82da557ac936cf9",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.uma/junit.xml": "32496f97b7372130247528faf054cf0aeebfb2bc28b4aa00ed8f88f2facc5f6f",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.uma/scheduler_run.json": "97526baee3e7ce1918439bde8be996806094d34dc3e142bcbe24e984f5df40f5",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.uma/summary/candidates.csv": "7e4c8ebd92c794fdc124415a81612a8571e5ed8c11f339f85230ac87dc7b15c5",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.uma/summary/cycles.csv": "9e05f457ab54671b801f318774ac7f3c1fc91f0bae4d8e5a85f04f115536b23b",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.uma/summary/nodes.csv": "5c42af7867c42483e6de059798ec60dc2c400a4842d1ae688348a201c9b14cd4",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.uma/summary/samplers.csv": "8a45dabef7df0ffe793680c9cf17976f9bbfa239669937e74783c28ee44bc60d",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.uma/summary/selectivity.csv": "a48545f9f7c17fae36ad4e7277cc9407de93377e77a6fa19bfd86a2daabba5cf",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.uma/summary/summary.json": "5f2315c5e6df9418c6d9ad7acdb50472f6e76295ea114488a513ffedc9d9c753",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.uma/summary/topology.csv": "c8e870bc5af76984690f430ea8c74094c43c78aceb4fd6b35b77adffe575010b",
+    "tests/candidate_outputs/v0.10.2/nhc-michael-wang2020.uma/tutorial_blocks.json": "ea1e43be6869a190f025d185ec2fc953b554eace1947d05cd9da8c58fbe9dfd2",
+    "tests/candidate_outputs/v0.10.2/review/MANIFEST.sha256": "c886a14f7e0828a6f06e50634150534102d9e32d30c8685c73c38c86e951d532",
+    "tests/candidate_outputs/v0.10.2/review/run_data.json": "2604a49238cfe7dcc8e37fcfda579b9b0f65f46160b1a9b99d6895cff36a6593"
+  }
+}
