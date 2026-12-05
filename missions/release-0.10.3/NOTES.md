@@ -41,6 +41,16 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.1) Lead ruling A on the slice 01 halt (2026-12-05 10:27Z): amend only test_plan_compat_v090.py and test_no_embedding_plan.py to check that E is on exactly the levels with G, pop it, then compare; pins and the 7 snapshots stay byte-equal; B and C rejected. anchors: none
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.1) TSEnsembleMember holds no E: node E for a TS is read from the lowest-G member's cached frequency row (refine.lowest_member_energy), so a test that fakes a TS run must also fake that read; slice 03/04 summaries now carry node_energies.csv beside the six CSVs. anchors: none
 
+- 2026-12-05 11:52Z [deviation] slice OPR.0.10.3.2, lead ruling A: `review/export.py` changed outside the slice's
+  `hacf_touches` (each template's overlap threshold passed into the options `_validation` builds, and the two new
+  `TSIdentity` values filled), needed by H-2; byte-neutral at the default.
+- 2026-12-05 11:53Z [deviation] slice OPR.0.10.3.2, lead ruling A: `orchestrator/refine.py` (the three member fields
+  on a refined member) and `orchestrator/ts_fallback.py` (a per-template overlap threshold beside
+  `forming_windows`) changed outside `hacf_touches`, needed by ADR-0094 item 5 and "every level"; byte-neutral at
+  the default.
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.2) A new TS validation setting reaches records through four paths: run_ts_node and ts_job (scheduler), ts_fallback.py (candidate nodes), refine.py (builds its own TS members), and review/export.py (re-judges stored Hessians with options it rebuilds); a slice that lists only the scheduler path misses three. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.2) A default-drop on a model that no committed file dumps bare (TSValidation) is caught by no committed pin; mutate each new serializer separately and add a dump test where one survives. anchors: none
+
 ## Lore capture
 
 - replans: <filled by the lead at mission close>

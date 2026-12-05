@@ -6,10 +6,22 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+All items are in `proof/01-execute.md` (builder evidence, not a QA verdict).
+
+| Proof contract item | Section |
+|---|---|
+| Pins written and green at the base, green after | Proof contract |
+| G-C per node at both gate kinds; both numbers; the path | What was built; Proof contract |
+| G-A and G-B tests, refusals; `case check` on CPA and NHC | Proof contract |
+| Mutations | Mutation checks |
+| ruff, format, mypy, pytest, scrub | Oracle, suites, scrub |
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: both numpy forks exit 0; no pin edited; mutations caught
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+No engine ran: the per-TS threshold is exercised on stub surfaces only; a real Ru TS at 0.35 first
+appears in this mission's engine slices. The auditor's own mutation checks are not part of this proof.
+Deviations are listed in `proof/01-execute.md`, "For the auditor to rule on".
