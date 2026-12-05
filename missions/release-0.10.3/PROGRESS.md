@@ -17,5 +17,5 @@
 | OPR.0.10.3.2 | 02-metal-case-contracts | audited | OPR.0.10.3.1 | 2026-12-05T13:20:07+00:00 audited |
 | OPR.0.10.3.3 | 03-ru-case-data-tutorial | audited | OPR.0.10.3.2 | 2026-12-05T15:07:15+00:00 audited |
 | OPR.0.10.3.4 | 04-ru-e2e-phase3 | audited | OPR.0.10.3.3 | 2026-12-05T17:12:58+00:00 audited |
-| OPR.0.10.3.5 | 05-verdict | executed | OPR.0.10.3.4 | 2026-12-05T22:27:27+00:00 executed |
+| OPR.0.10.3.5 | 05-verdict | executed | OPR.0.10.3.4 | 2026-12-05T22:29:34+00:00 executed |
 <!-- END HACF GENERATED: slice-table -->
