@@ -6,10 +6,22 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+Builder evidence; the verdict on the slice is the auditor's.
+
+| Proof contract item | Artifact |
+|---|---|
+| Version diff; CHANGELOG `[0.10.3]` with the expected-vs-actual rows | proof/01-execute.md §1 |
+| README Roadmap and References diffs; the source line of the copied citation | proof/01-execute.md §3 |
+| Export commands, sweep counts, scrub exit, `test_references.py` | proof/01-execute.md §5 |
+| The lore list line for ADR-0094 (the stop) | proof/01-execute.md §6 |
+| ruff, format oracle, mypy, full pytest, scrub | proof/01-execute.md §7 |
+| Offline hydrogen check of the shipped Ru outputs (TJ Q-S1) | proof/01-execute.md §2 |
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: builder evidence only: H check 8/8 pass; suites 5297/1 and 5294/4 at 55cb08a; scrub 0; ADR-0094 still PROPOSED; no engine run
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+No engine was run. ADR-0094 is PROPOSED: ready, waiting on TJ's lore approval, before any push. Deviations are
+in `proof/01-execute.md` §8; open differences are DV-08 to DV-11 of `docs/prd/v0.10.3/DISCREPANCIES.md`.
