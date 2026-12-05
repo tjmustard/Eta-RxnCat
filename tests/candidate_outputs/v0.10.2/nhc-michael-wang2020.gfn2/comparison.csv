@@ -1,0 +1,6 @@
+id,quantity,engine_scope,eta_value_kcal_mol,literature_value,literature_unit,delta_kcal_mol,class,locator,gate_kind,verdict,code
+K1,ddG_dagger,uma,3.4758814395826416,5.3395,kcal_mol,-1.8636185604173585,derived,"SI pp. S35, S39",sign,pass,
+K1g,ddG_dagger,gfn2,,5.3395,kcal_mol,,derived,"SI pp. S35, S39",,missing,quantity_missing
+K3,dG_dagger,uma,3.568958720082704,5.2888,kcal_mol,-1.7198412799172962,derived,"SI pp. S21, S34, S35",,reported,
+K3g,dG_dagger,gfn2,-1.9009908498603756,5.2888,kcal_mol,-7.189790849860376,derived,"SI pp. S21, S34, S35",,reported,
+K4,ddG_dagger,uma,2.8717483927640584,5.3395,kcal_mol,-2.467751607235942,derived,"SI pp. S35, S39",,reported,
