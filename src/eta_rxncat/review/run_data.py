@@ -582,6 +582,8 @@ class TSIdentity(_Strict):
 
     ``imaginary_frequency_cm1``, ``forming_overlap``, ``active_core_ke_fraction`` and
     ``in_phase_bool`` are ``None`` without an imaginary mode.
+    ``min_forming_stretch_overlap`` (the per-TS threshold) and ``max_non_reaction_overlap`` are
+    set only under a threshold other than the default, and omitted when ``None`` (v0.10.3).
     """
 
     n_imaginary: Count
@@ -592,6 +594,16 @@ class TSIdentity(_Strict):
     in_phase_bool: bool | None
     passed_bool: bool
     reason_codes: list[Code]
+    min_forming_stretch_overlap: NonNegative | None = None
+    max_non_reaction_overlap: NonNegative | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_default_overlap(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for name in ("min_forming_stretch_overlap", "max_non_reaction_overlap"):
+            if getattr(self, name) is None:
+                data.pop(name, None)
+        return data
 
 
 class SampleDisposition(_Strict):

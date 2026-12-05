@@ -126,6 +126,32 @@ def with_forming_window(recipe: TSRecipe, window: tuple[float, float] | None) ->
     return replace(recipe, validation_options=options)
 
 
+def with_min_overlap(recipe: TSRecipe, threshold: float | None) -> TSRecipe:
+    """Return ``recipe`` validating with ``threshold`` as its least forming-stretch overlap.
+
+    ``None`` returns ``recipe`` itself. The UMA identity check and the GFN2 core gate both read
+    it from the validation's options (ADR-0094). Like the window, it keys no stage.
+    """
+    if threshold is None:
+        return recipe
+    options = TSValidationOptions.model_validate(
+        {**recipe.validation_options.model_dump(), "min_forming_stretch_overlap": threshold}
+    )
+    return replace(recipe, validation_options=options)
+
+
+def overlap_record(validation: TSValidation) -> dict[str, float | None]:
+    """The overlap fields of a TS member's record; none under the default threshold."""
+    threshold = validation.options.min_forming_stretch_overlap
+    if threshold == TSValidationOptions.model_fields["min_forming_stretch_overlap"].default:
+        return {}
+    return {
+        "min_forming_stretch_overlap": threshold,
+        "forming_stretch_overlap": validation.forming_stretch_overlap,
+        "max_non_reaction_overlap": validation.max_non_reaction_overlap,
+    }
+
+
 @dataclass(frozen=True)
 class TSRunResult:
     """The result of ``run_transition_state``; check ``failed_reason`` first (R50).

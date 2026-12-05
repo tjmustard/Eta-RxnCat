@@ -23,7 +23,10 @@ from test_refine_scheduler import (  # noqa: F401 - ``reference_stubs`` is autou
 )
 from test_reporting import real_pairs
 from test_scheduler_wiring import species_plan
-from test_ts_ensemble import tag_engine  # noqa: F401 - autouse: xtb_subprocess is the tag engine
+from test_ts_ensemble import (
+    DE_KCAL,
+    tag_engine,  # noqa: F401 - autouse: xtb_subprocess is the tag engine
+)
 
 import eta_rxncat.orchestrator.scheduler as module
 from eta_rxncat.core import RefineLevel, SchedulerRun
@@ -226,4 +229,26 @@ def test_a_ts_refinement_of_two_members_takes_the_refined_lowest_members_e(
         else:
             assert outcome.geometry is not None
             expected = frequency_energy(store, path, outcome.geometry, lowest.index)
+    assert outcome.e_hartree == pytest.approx(expected, abs=1e-12)
+
+
+def test_a_ts_refine_whose_second_member_is_lowest_takes_that_members_e(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The refined lowest-G member is not the first result: E is that member's, not result 0's."""
+    path = tmp_path / "s.sqlite"
+    level = RefineLevel(level_id="high", kind="ts_refine", only_lowest_bool=False)
+    with ArtifactStore(path) as store:
+        previous = previous_level(store, ["B", "far"])
+        # only the refinement level sees this: its rows are not computed yet
+        monkeypatch.setitem(DE_KCAL, "B", -1.0)
+        outcome = run_refinement("TS", level, store, RefineJob(previous, ts=job()))
+        assert outcome.failed_reason is None and outcome.ensemble is not None
+        assert outcome.geometry is not None
+        members = outcome.ensemble.members
+        lowest = min(members, key=lambda m: (m.G_hartree, m.index))
+        first = min(m.index for m in members)
+        assert lowest.index != first
+        expected = frequency_energy(store, path, outcome.geometry, lowest.index)
+        assert abs(expected - frequency_energy(store, path, outcome.geometry, first)) > 1e-4
     assert outcome.e_hartree == pytest.approx(expected, abs=1e-12)

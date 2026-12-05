@@ -100,22 +100,51 @@ class Transcription(CoreModel):
 class SIEnergy(CoreModel):
     """One energy printed in a structure's SI record.
 
-    ``transcription`` may be absent only so that ``case check`` can report
-    ``transcription_missing``.
+    Exactly one of ``value_hartree`` and ``value_kcal_mol`` (v0.10.3, G-B) holds the printed
+    number; the absent one is left out of a dump. ``transcription`` may be absent only so that
+    ``case check`` can report ``transcription_missing``.
     """
 
     id: Slug
     quantity: Energy
     level: Text
     solvent: str | None
-    value_hartree: DecimalString
+    value_hartree: DecimalString | None = None
+    value_kcal_mol: DecimalString | None = None
     quote: Text
     locator: Text
     transcription: Transcription | None = None
 
+    @model_validator(mode="after")
+    def _check_one_value(self) -> Self:
+        if (self.value_hartree is None) == (self.value_kcal_mol is None):
+            raise ValueError(f"energy '{self.id}': exactly one of value_hartree and value_kcal_mol")
+        return self
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_value(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for name in ("value_hartree", "value_kcal_mol"):
+            if getattr(self, name) is None:
+                data.pop(name, None)
+        return data
+
+    @property
+    def printed(self) -> tuple[str, str]:
+        """The unit and the printed value."""
+        if self.value_hartree is not None:
+            return "hartree", self.value_hartree
+        assert self.value_kcal_mol is not None  # _check_one_value
+        return "kcal_mol", self.value_kcal_mol
+
 
 class CaseStructure(CoreModel):
-    """One structure of the case and the file that holds its coordinates."""
+    """One structure of the case and the file that holds its coordinates.
+
+    A minimum is named by its SMILES, or (``identity: perceived_graph``, v0.10.3, G-A) by the
+    ``graph_key`` of the bond graph perceived from its XYZ, which ``case check`` recomputes;
+    ``identity`` and ``graph_key`` are left out of a dump at ``smiles``.
+    """
 
     id: Slug
     file: Text
@@ -126,6 +155,8 @@ class CaseStructure(CoreModel):
     multiplicity: Annotated[StrictInt, Field(ge=1)]
     si_locator: Text
     smiles: str | None = None
+    identity: Literal["smiles", "perceived_graph"] = "smiles"
+    graph_key: Annotated[str, Field(pattern=r"^graph:[0-9a-f]{12}$")] | None = None
     index_order: Literal["si", "smiles"]
     active_atoms: list[Index] | None = None
     forming_bonds: list[Pair] | None = None
@@ -135,8 +166,13 @@ class CaseStructure(CoreModel):
     @model_validator(mode="after")
     def _check_role(self) -> Self:
         ts_fields = (self.active_atoms, self.forming_bonds, self.breaking_bonds)
+        graph = self.identity == "perceived_graph"
+        if graph:
+            self._check_perceived_graph()
+        elif self.graph_key is not None:
+            raise ValueError(f"structure '{self.id}': graph_key needs identity perceived_graph")
         if self.role == "minimum":
-            if not self.smiles or any(item is not None for item in ts_fields):
+            if not (graph or self.smiles) or any(item is not None for item in ts_fields):
                 raise ValueError(f"structure '{self.id}': a minimum has smiles and no TS indices")
         elif self.smiles is not None or any(item is None for item in ts_fields):
             raise ValueError(
@@ -152,6 +188,24 @@ class CaseStructure(CoreModel):
                 raise ValueError(f"structure '{self.id}': bond pairs are not sorted and unique")
         parse_formula(self.formula)
         return self
+
+    def _check_perceived_graph(self) -> None:
+        if self.role != "minimum":
+            raise ValueError(f"structure '{self.id}': perceived_graph is for a minimum, not a ts")
+        if self.smiles is not None:
+            raise ValueError(f"structure '{self.id}': a perceived_graph minimum has no smiles")
+        if self.graph_key is None or self.index_order != "si":
+            raise ValueError(
+                f"structure '{self.id}': a perceived_graph minimum has graph_key and index_order si"
+            )
+
+    @model_serializer(mode="wrap")
+    def _omit_default_identity(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.identity == "smiles":
+            data.pop("identity", None)
+            data.pop("graph_key", None)
+        return data
 
 
 class Source(CoreModel):
@@ -392,7 +446,7 @@ class CaseSpec(CoreModel):
     def operands(self) -> dict[str, derive.Operand]:
         """The numbers a derivation may name: SI energies and non-check literature rows."""
         found = {
-            energy.id: derive.Operand("hartree", energy.value_hartree)
+            energy.id: derive.Operand(*energy.printed)
             for structure in self.structures
             for energy in structure.si_energies
         }
@@ -461,6 +515,11 @@ class XyzFile:
 
     data: bytes
     symbols: tuple[str, ...]
+
+    def coordinates(self) -> list[list[float]]:
+        """The ``[x, y, z]`` rows in Angstrom, parsed from the bytes ``read_xyz`` accepted."""
+        lines = self.data.decode("utf-8").splitlines()[2:]
+        return [[float(item) for item in line.split()[1:]] for line in lines]
 
 
 def read_xyz(path: Path) -> XyzFile:

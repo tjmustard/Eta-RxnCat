@@ -2019,6 +2019,14 @@ def ts_review(out: Path, plan: RunPlan, record: SchedulerRun, store: Path) -> li
                     "source": member.source,
                     "identity_rule": member.identity_rule,
                     "h_relabel": [list(pair) for pair in member.h_relabel],
+                    # a per-TS identity threshold and its two overlaps (ADR-0094), else nothing
+                    **member.model_dump(
+                        include={
+                            "min_forming_stretch_overlap",
+                            "forming_stretch_overlap",
+                            "max_non_reaction_overlap",
+                        }
+                    ),
                     "tj_verdict": "",
                     "tj_note": "",
                 }

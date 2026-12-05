@@ -179,6 +179,9 @@ class TSTemplateBinding(CoreModel):
         forming_window_angstrom: ``(min, max)`` forming-distance window of every validation of
             this template, replacing the validator's default window (v0.10.1, R24); an
             element-pair table entry still wins for its pair. Omitted from the dump at ``None``.
+        min_forming_stretch_overlap: Least forming-stretch overlap of this template's imaginary
+            mode, in (0, 1], at every level of the plan, replacing the validator's default
+            (v0.10.3, ADR-0094). Omitted from the dump at ``None``.
     """
 
     template_id: str
@@ -189,6 +192,9 @@ class TSTemplateBinding(CoreModel):
     spectator_rings: list[list[NonNegativeInt]] = Field(default_factory=list)
     selectivity_atoms: list[NonNegativeInt] = Field(default_factory=list)
     forming_window_angstrom: tuple[PositiveFiniteFloat, PositiveFiniteFloat] | None = None
+    min_forming_stretch_overlap: Annotated[float, Field(gt=0, le=1, allow_inf_nan=False)] | None = (
+        None
+    )
 
     @model_validator(mode="after")
     def _check_spectator_rings(self) -> Self:
@@ -205,6 +211,8 @@ class TSTemplateBinding(CoreModel):
             data.pop("selectivity_atoms", None)
         if self.forming_window_angstrom is None:
             data.pop("forming_window_angstrom", None)
+        if self.min_forming_stretch_overlap is None:
+            data.pop("min_forming_stretch_overlap", None)
         return _without_empty_rings(data, self.spectator_rings)
 
 
@@ -689,6 +697,8 @@ class TSUnitRecord(CoreModel):
         stall_cap_reached_bool: Sampling stopped at the stall cap.
         frozen_atoms: The atoms held in sampling and pre-relaxation, with their reasons
             (v0.10.0, R2); omitted from the dump when ``None`` (a record written before).
+        min_forming_stretch_overlap: The template's per-TS identity overlap threshold at this
+            level (v0.10.3, ADR-0094); omitted from the dump when ``None`` (the default).
     """
 
     node_id: str
@@ -701,12 +711,15 @@ class TSUnitRecord(CoreModel):
     samples: list[SampleKeyRecord] = Field(default_factory=list)
     stall_cap_reached_bool: bool = False
     frozen_atoms: FrozenAtoms | None = None
+    min_forming_stretch_overlap: PositiveFiniteFloat | None = None
 
     @model_serializer(mode="wrap")
     def _omit_absent_frozen(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
         if self.frozen_atoms is None:
             data.pop("frozen_atoms", None)
+        if self.min_forming_stretch_overlap is None:
+            data.pop("min_forming_stretch_overlap", None)
         return data
 
 

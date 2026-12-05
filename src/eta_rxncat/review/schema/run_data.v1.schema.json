@@ -2506,7 +2506,7 @@
     },
     "TSIdentity": {
       "additionalProperties": false,
-      "description": "The validator's verdict on one stored Hessian, recomputed with the run's own options.\n\n``imaginary_frequency_cm1``, ``forming_overlap``, ``active_core_ke_fraction`` and\n``in_phase_bool`` are ``None`` without an imaginary mode.",
+      "description": "The validator's verdict on one stored Hessian, recomputed with the run's own options.\n\n``imaginary_frequency_cm1``, ``forming_overlap``, ``active_core_ke_fraction`` and\n``in_phase_bool`` are ``None`` without an imaginary mode.\n``min_forming_stretch_overlap`` (the per-TS threshold) and ``max_non_reaction_overlap`` are\nset only under a threshold other than the default, and omitted when ``None`` (v0.10.3).",
       "properties": {
         "active_core_ke_fraction": {
           "anyOf": [
@@ -2560,6 +2560,32 @@
             }
           ],
           "title": "In Phase Bool"
+        },
+        "max_non_reaction_overlap": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Non Reaction Overlap"
+        },
+        "min_forming_stretch_overlap": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Forming Stretch Overlap"
         },
         "n_imaginary": {
           "minimum": 0,
