@@ -715,15 +715,20 @@ def run_ts_ensemble_detailed(
 
     seed_xyz = np.asarray(seed_final.coordinates, dtype=np.float64)
     seed_orientation = _orientation_signs(seed_xyz, orientation_centers, seed_bonds)
-    try:
-        perms, atoms = permutations_and_atoms(
-            seed_final.symbols, seed_bonds, options.max_automorphisms
-        )
-    except DedupCappedError:
-        return fail("dedup_capped", seed_result)
+    # only a sampled candidate is compared with the seed: a seeds-only ensemble builds no table.
+    # Not deferred to the first rmsd(): a capped graph must stop here, before any sampling.
+    table = None
+    if not options.seeds_only_bool:
+        try:
+            table = permutations_and_atoms(
+                seed_final.symbols, seed_bonds, options.max_automorphisms
+            )
+        except DedupCappedError:
+            return fail("dedup_capped", seed_result)
 
     def rmsd(a: FloatArray, b: FloatArray) -> float:
-        return float(min_rmsds(a, [b], perms, atoms)[0])
+        assert table is not None, "a seeds-only ensemble has nothing to compare with the seed"
+        return float(min_rmsds(a, [b], *table)[0])
 
     seed_gibbs = seed_result.record.thermo.gibbs_free_energy_hartree
     candidates = [
@@ -1115,7 +1120,8 @@ def run_ts_ensemble(
         eta_rxncat.engines.EngineInputError: A bad engine input; never cached.
         eta_rxncat.mapping.MappingError: An empty, duplicated or out-of-range core.
         eta_rxncat.conformers.ConformerInputError: A fragment without an anchor (ETKDG path). The
-            automorphism cap is not raised: the ensemble fails ``dedup_capped``.
+            automorphism cap is not raised: the ensemble fails ``dedup_capped`` (a seeds-only
+            ensemble builds no relabelling table, so the cap does not apply to it).
         eta_rxncat.conformers.OpenconfError: A host or option problem of openconf
             (``openconf_version_mismatch``, ``openconf_torsion_supplement_mismatch``, a bad seed
             or ``max_out``). A metal seed's search failure fails the ensemble

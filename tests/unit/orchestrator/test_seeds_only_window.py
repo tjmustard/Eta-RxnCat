@@ -31,10 +31,12 @@ import eta_rxncat.orchestrator.scheduler as scheduler_module
 from eta_rxncat.conformers import (
     ConformerInputError,
     ConformerOptions,
+    DedupCappedError,
     EnsembleEmptyError,
     generate,
     sample_ts_conformers,
 )
+from eta_rxncat.conformers._rmsd import permutations_and_atoms
 from eta_rxncat.conformers.generate import generate_graph
 from eta_rxncat.conformers.ts_sampler import search_ts_samples
 from eta_rxncat.core import (
@@ -285,6 +287,17 @@ def test_a_seeds_only_ensemble_searches_the_seed_once(
     default, relax = surface.ensemble(tmp_path / "d.sqlite")
     assert relax.calls > 0 and embeddings["fragment"] > 0
     assert "seeds_only_bool" not in default.ensemble.options.model_dump()
+
+
+def test_a_seeds_only_ensemble_past_the_automorphism_cap_keeps_its_seed(tmp_path: Path) -> None:
+    """Nothing is compared with the seed, so no relabelling table is built and no cap applies."""
+    # the premise: the toy seed graph has more than one automorphism
+    with pytest.raises(DedupCappedError):
+        permutations_and_atoms(SEED_STATE.symbols, perceive_bonds(SEED_STATE), 1)
+    options = SEEDS_ONLY.model_copy(update={"max_automorphisms": 1})
+    run, _ = surface.ensemble(tmp_path / "s.sqlite", options=options)
+    assert run.ensemble.failed_reason is None
+    assert [m.source for m in run.ensemble.members] == ["seed"]
 
 
 # --- The forming window (R24) ----------------------------------------------------------------
