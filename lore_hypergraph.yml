@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 92
+  ADR: 94
   STORY: 0
   CANON: 0
 nodes:
@@ -4783,3 +4783,102 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.2
+- id: ADR-0093
+  type: decision
+  title: A node's electronic energy in summary.json is the lowest-G member's E, in
+    a separate node_energies table; NodeDifference.energy g|e (amends ADR-0075)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0093-a-node-s-electronic-energy-in-summary-json-is-the-lowest-g-m.md
+  content_sha256: 6e74f940cbe6abfdbb4c4bb64fa070d5433243b665a9b8019f742c2fc9b3a2b4
+  anchors:
+    components:
+    - eta_rxncat_scheduler
+    - eta_rxncat_reporting
+    - eta_rxncat_casestudy
+    - eta_rxncat_core
+    files:
+    - src/eta_rxncat/core/run_plan_models.py
+    - src/eta_rxncat/orchestrator/scheduler.py
+    - src/eta_rxncat/orchestrator/refine.py
+    - src/eta_rxncat/orchestrator/reporting.py
+    - src/eta_rxncat/casestudy/models.py
+    - src/eta_rxncat/casestudy/compare.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0075
+  - ADR-0047
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T10:21:56+00:00'
+    source: OPR.0.10.3
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T10:21:56+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.3
+- id: ADR-0094
+  type: decision
+  title: A TS's identity overlap threshold may be set per TS template from measured
+    overlaps, at every level, under a two-sided stop rule; Ru 0.35, Pd breaking bonds
+    (amends ADR-0035 and ADR-0047)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0094-a-ts-s-identity-overlap-threshold-may-be-set-per-ts-template.md
+  content_sha256: ac72c15d398e22ef975073c56b2e036fa19cfe518ad7255c3f5546873e79f89b
+  anchors:
+    components:
+    - eta_rxncat_core
+    - eta_rxncat_species_runner
+    - eta_rxncat_scheduler
+    - eta_rxncat_thermo
+    files:
+    - src/eta_rxncat/core/ts_models.py
+    - src/eta_rxncat/core/run_plan_models.py
+    - src/eta_rxncat/orchestrator/ts.py
+    - src/eta_rxncat/orchestrator/scheduler.py
+    - src/eta_rxncat/thermo/ts.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0035
+  - ADR-0047
+  - ADR-0077
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-05T10:22:00+00:00'
+    source: OPR.0.10.3
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-05T10:22:00+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.3

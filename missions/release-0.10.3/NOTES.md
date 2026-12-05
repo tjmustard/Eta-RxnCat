@@ -1,0 +1,44 @@
+---
+mission: OPR.0.10.3
+name: release-0.10.3
+created: "2026-12-05"
+---
+
+# Notes - release-0.10.3
+
+Context and observations that help the mission but do not change its `SPEC.md` contract or its
+`PROGRESS.md` acceptance checklist belong here. `hyper_lore.py note --mission <dir>` appends them.
+
+## Notes
+
+- 2026-12-05 - mission scaffolded.
+- 2026-12-05 - compile archive (`archive_specs.py`, for slice 05's design export, R21), hashed before the move:
+  `spec/archive/20261205_022204_release_0_10_3/Draft_PRD.md` (sha256
+  `f6633151ef814650432fc7a8d8cdd4e09380ad906a98d72173c12170f7884eca`, architect rev 1) and
+  `spec/archive/20261205_022204_release_0_10_3/RedTeam_Report.md` (sha256
+  `b329cab0ae6e4ca6007524907344ae22171197c2f8b09878d71b32efbc46211d`, red team rev 1). The rev 1 CONFLICTS file
+  (`ca1a2cbe372ffd6b9e5671678b378805e79f007b2d338ba0bf2ec4e1472f42d5`) stays in the lead's planning drafts
+  (`<planning>`), not archived.
+- 2026-12-05 - compile: lore proposals ADR-0093 (node electronic energy; amends ADR-0075) and ADR-0094 (per-TS
+  identity threshold at every level with the two-sided stop rule; Ru 0.35 and Pd breaking bonds; amends ADR-0035 and
+  ADR-0047) registered PROPOSED; TJ approves with `/hyper-lore-approve`. **The v0.10.3 push waits on ADR-0094.**
+- 2026-12-05 [measurement] (agent:hyper-resolve) H-5 / M-R4, before compile: `python3 <rig spec>/bin/hacf-host.py job
+  run --job v0103-h5-tscis --rig eta-rxncat-hacf --ram-mb 7168 -- bash <slot>` (no `--gpu`; in-slot host check first,
+  ok), slot `timeout --signal=ABRT --kill-after=30 2400 .venv/bin/eta-rxncat run <one-TS seeds-only TS_cis plan>`
+  at `cbd0671`, `max_steps` 400. Job exit 0; run exit 0; wall 8:20 (10:10:22Z → 10:18:42Z); peak RSS 5,397,740 kB.
+  **Converged in 161 steps**; ν −346.5 cm⁻¹; reaction overlap 0.519, highest non-reaction 0.206, KE 0.862; N75–H79
+  kept. `scheduler_run.json` sha256 `461c0647e8c02cb9386893cc021754031fdaf6c593e932e21da1a1969bc5e307`. G-D N = 300.
+  Scratch: `<home>/.cache/eta-rxncat-tmp/r0103/`.
+- 2026-12-05 [measurement] (agent:hyper-resolve) M-R1/M-R2/M-R5: resolve's transcription equals the 12-02 inputs
+  within 5e-9 Å; graph key `graph:04eb66afc835` on all three; automorphisms: eta's table 32 (heavy atoms, metal),
+  H-included 1,719,926,784 (over the cap) on all three; every Ru plan seeds-only, so no compile block. Scratch:
+  `<home>/.cache/eta-rxncat-tmp/resolve-0103/` and `r0103/`.
+- 2026-12-05 - out of scope, carried by the lead: G-E (`breaking_bonds`, v0.10.4+); the metal bond rule (v0.10.4);
+  heavy-atom-only relabelling for large non-metal graphs and the narrow sampled-ensemble path at
+  `conformers/ts_sampler.py` ~683 (v0.11.0); the v0.10.4-precompile Draft_PRD rev 1 now hashes `7d09ceaa…0927`, not the
+  `a41996dc…` the red team cited (re-read for §B, no change to this mission).
+
+## Lore capture
+
+- replans: <filled by the lead at mission close>
+- stories: <STORY ids proposed by the scribe, or none>
