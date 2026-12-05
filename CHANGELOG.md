@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- A seeds-only transition-state ensemble no longer fails `dedup_capped` on a graph with more
+  automorphisms than `max_automorphisms`, because nothing is compared with the seed.
+
+### Changed
+- Scope change: v0.10.2 was planned with no `src/` change except the version. This fix of about
+  10 lines is the one exception (TJ, 2026-12-05). The broader fix, heavy-atom-only permutations
+  for large non-metal graphs, is planned for v0.11.0.
+
 ## [0.10.1] - 2026-12-04
 
 v0.10.1 adds a case-study harness and a literature-value policy, and runs the first catalyst-family
