@@ -199,7 +199,9 @@ literature:
     sha256_a: 3d670551ac2c5ffe5c82b2dc884aa27d6e945580458d3912b1ca693b9e911d3d
     sha256_b: 3d670551ac2c5ffe5c82b2dc884aa27d6e945580458d3912b1ca693b9e911d3d
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L2
   quantity: ddG_dagger
   value: '4.4'
@@ -221,7 +223,9 @@ literature:
     sha256_a: df7b739458a65fc62fd9c4d5bef750045d87c7d72acc82c3880643e39b8bca7a
     sha256_b: df7b739458a65fc62fd9c4d5bef750045d87c7d72acc82c3880643e39b8bca7a
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L3rr
   quantity: dG_dagger
   value: '6.9'
@@ -241,7 +245,9 @@ literature:
     sha256_a: ddbe583d58a49a6390e48e4e70fe3866d084532f51a09da10db86bb6556abd2a
     sha256_b: ddbe583d58a49a6390e48e4e70fe3866d084532f51a09da10db86bb6556abd2a
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L3ss
   quantity: dG_dagger
   value: '11.5'
@@ -261,7 +267,9 @@ literature:
     sha256_a: ddbe583d58a49a6390e48e4e70fe3866d084532f51a09da10db86bb6556abd2a
     sha256_b: ddbe583d58a49a6390e48e4e70fe3866d084532f51a09da10db86bb6556abd2a
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: C1
   quantity: ddG_dagger
   value: '4.6'
@@ -284,7 +292,9 @@ literature:
   check_only_bool: true
   checks_id: L1
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: C2
   quantity: ddG_dagger
   value: '4.6'
@@ -307,7 +317,9 @@ literature:
   check_only_bool: true
   checks_id: L2
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L4
   quantity: ddG_dagger
   value: '5.3395'
@@ -331,7 +343,9 @@ literature:
       - TS5RR.g_opt
       - TS5SS.g_opt
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L5
   quantity: ddE_dagger
   value: '4.3524'
@@ -361,7 +375,9 @@ literature:
         - TS5SS.g_opt
         - TS5SS.g_corr
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L6
   quantity: dG_dagger
   value: '7.1831'
@@ -388,7 +404,9 @@ literature:
         - M4.g_opt
         - TS5RR.g_opt
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L6p
   quantity: dG_dagger
   value: '5.2888'
@@ -410,7 +428,9 @@ literature:
     inputs:
     - L6
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L7
   quantity: dE_dagger
   value: '-11.8882'
@@ -446,7 +466,9 @@ literature:
           - TS5RR.g_opt
           - TS5RR.g_corr
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 - id: L8
   quantity: ee
   value: '94'
@@ -466,7 +488,9 @@ literature:
     sha256_a: 9d8f5762945ad4fa93d064b12ebce97e70e2581faa705be486f9bef7a18be636
     sha256_b: 9d8f5762945ad4fa93d064b12ebce97e70e2581faa705be486f9bef7a18be636
   confirmation:
-    status: unconfirmed
+    status: confirmed
+    confirmed_on: '2026-12-05'
+    confirmation_ref: E1
 comparisons:
 - id: K1
   literature_id: L4
