@@ -69,8 +69,12 @@ them anyway.
 | Standing | culture | core MIT/BSD only; `PRDs/` read-only; verified DOIs only; any ΔG cites Grimme 2012 (DOI 10.1002/chem.201200497); never commit PDFs; scrub gate; Phase 3 is TJ's, never promote; clean room; never read `spec/archive/` or `tests/candidate_outputs/` | SR-1…SR-7. |
 
 | Q-H1 | 12-05 ~04:05Z (replan 1) | "B: small product fix (Rec)": build the relabelling table only when there is something to compare with the seed; a new audited slice with one high-symmetry unit test and no change to any value, plan or tolerance; slice 02 then reruns from its start under the same stop rules; the broader heavy-atoms-only fix goes to v0.11.0. "Agree: rerun is fine (Rec)": a run that produced no value because of a bug may be rerun once the bug is fixed, with the same stop rules; not to get a better chemistry result. TJ also asks that the scope change (~10 lines of product code) be recorded in the CHANGELOG. | R19–R21, T8; slices 04, 02, 03. |
+| Phase 3 | 12-05 ~07:58Z (page db doc `verdicts/nhc-v0102-phase3` v4) | "NHC TS done": all three TSs confirmed (UMA TS5RR, UMA TS5SS, GFN2 TS5RR report-only); promotion A (all 43 candidates of `fc4a936`, committed as `048cffb`, `tests/fixtures/v0.10.2/`). | R22 (slice 03). |
+| Q-O1 | 12-04 23:30Z | "Ru, charged, Ir, Pd, Yu, Ni (Rec)": v0.10.3 Ru, v0.10.4 charged-species support, v0.10.5 Ir, v0.10.6 Pd, v0.10.7 Yu 2025, v0.10.8 Ni (stretch). | R22 (slice 03, the Roadmap order). |
+| Q-R1 | 12-05 00:02Z | "v0.10.9, full A/B/C (Rec)": Rh (Mustard, Wender & Cheong, *ACS Catal.* 2015) is v0.10.9, after Ni. | R22 (slice 03, a new Planned line). |
+| Q-RM1 | 12-05 01:25Z | "In TS; eta imports later (Rec)": the TS-finding ideas live in the sister project Eta-TSOpt; eta's Roadmap gets one line. | R22 (slice 03, one unversioned Planned line). |
 
-No new TJ question is opened by this compile or by replan 1.
+No new TJ question is opened by this compile, by replan 1 or by the amendment (R22).
 
 ## 1. Introduction & Goals
 
@@ -181,7 +185,7 @@ scheduler path reproducing the precompute's proton move (PM2 ran the standalone 
 | L-5 | L | Pins use line 2 = the structure id (below); the precompute input sha256s are not pins; M-R1 compared coordinates. | R2 |
 | L-6 | L | Confirmed by the lead (ruling 3): per the v0.10.1 slice 07 precedent, the acceptance run is slice 02's (skips = 0 in the record); slice 03 runs no heavy E2E. | slice 03 |
 | L-7 | L | Not mission scope; the lead carries a lore note for TJ. | §3 |
-| L-8 | L | The GFN2 plan runs; its TS rows are labelled "expected `missing`" in the Phase 3 row and CHANGELOG ahead of the run; a converged GFN2 TS is reported, never gated (ADR-0047). | R13, R16, R17 |
+| L-8 | L | The GFN2 plan runs; its TS rows are labelled "expected `missing`" in the Phase 3 row and CHANGELOG ahead of the run; a converged GFN2 TS is reported, never gated (ADR-0047). The rerun's actual outcome differs (GFN2 TS5RR converged); the CHANGELOG states expected vs actual (R22). | R13, R16, R17, R22 |
 | **R-1** | resolve | **New (M-R4).** With L2 a `known_mismatch` whose confirmation is `unconfirmed` until TJ's early row (R3), `check_case` returns exactly `known_mismatch_unconfirmed: L2`, so `eta-rxncat case check` exits 1 in slice 01; with L2 confirmed it returns `[]`. The draft's G1 "`case check` exits 0" cannot hold before the early row. Ruling: slice 01's gate is "exactly one finding, `known_mismatch_unconfirmed` on L2" (asserted in `test_nhc_case.py`); slice 02 R12 applies TJ's answer and `case check` exits 0 before any engine run. The tutorial's first block is `case check`, so the E2E cannot run earlier anyway. | R3, R8, R12 |
 
 ### Resolved trade-off log
@@ -347,6 +351,28 @@ scheduler path reproducing the precompute's proton move (PM2 ran the standalone 
 The first run's record (stored rows): both TS seeds converged and passed the chemistry, member-gate and face
 checks; TS5RR C3–C71 2.291 → 2.182, O69–H86 1.089 → 1.693, N85–H86 1.382 → 1.039 Å (O69–H86 broken, N85–H86
 formed, both active); TS5SS no bond change; H86 on N85 in both. No ΔΔG‡ was computed from those rows.
+
+**Amendment (2026-12-05, after slice 02's audit and TJ's Phase 3; slice 03 only, replan mode)**
+
+- **R22 Slice 03 gains what was decided after replan 1.**
+  - **GFN2, expected vs actual (L-8, report-only).** The CHANGELOG `[0.10.2]` Known issue no longer says
+    "expected `missing`": it gives the expectation and slice 02's actual outcome. GFN2 TS5RR converged (ν
+    −109.03 cm⁻¹, H86 on O69, the paper's protonation); TS5SS `missing` (`seed:ts_search_failed:max_steps`);
+    K1g `missing`; K3g −1.90 kcal/mol reported (quasi-RRHO, Grimme 2012). The tutorial's "The GFN2 plan"
+    section says the same.
+  - **The K4 label.** Tutorial row `K4` is a ΔΔG‡ (TS5SS minus TS5RR): the GFN2-xTB ALPB(toluene) single-point
+    energy plus UMA's quasi-RRHO free-energy correction (Grimme 2012), on the UMA structures (`refine.py`
+    `single_point`: `G = E_ref + G_corr`); slice 02's record gives 2.87 kcal/mol. No G is labelled ΔE.
+  - **The Phase 3 record.** TJ's three confirmations, "NHC TS done", the page db doc
+    `verdicts/nhc-v0102-phase3` v4, the date 2026-12-05 and the promotion `048cffb` go in the CHANGELOG
+    `[0.10.2]` and slice 03's proof.
+  - **The Roadmap order (Q-O1, Q-R1, Q-RM1).** Planned v0.10.3 Ru, v0.10.4 charged-species support, v0.10.5
+    Ir, v0.10.6 Pd, v0.10.7 Yu 2025, v0.10.8 Ni (stretch), v0.10.9 Rh, then v0.11.0, then one unversioned
+    Eta-TSOpt line. Each Planned line keeps the citations it has at `d3df4ca`, copied, never re-typed; the
+    Rh citation is the README's Acknowledgements entry, checked in Crossref (2026-12-05: Mustard, T. J. L.;
+    Wender, P. A.; Cheong, P. H.-Y., *ACS Catalysis* 5, 1758–1763, 2015). Planned lines are narrowed to the
+    papers actually used only when they move to Built (TJ's 12-04 rule).
+  - **Polish notes** stay as R21 has them (proof only).
 
 ### Case pins (resolve's transcription, POLICY R6; slice 01 must match byte for byte)
 
@@ -547,7 +573,7 @@ committed.
 |---|---|
 | G1 | The four XYZ equal the pins. `eta-rxncat case check …/nhc-michael-wang2020/case.yaml` prints exactly `known_mismatch_unconfirmed` (stderr `known_mismatch_unconfirmed: L2`) and nothing else (R-1). Both plans bind. `test_nhc_case.py`, `test_nhc_tutorial.py`, the G-1 synthetic-fixture test and `case_ts_review.py`'s offline test are green. The CPA `PM.json` re-derives byte-equal (proof command, M-2 (a)). `test_references` green. CPU suites green. |
 | G2 | After R12, `case check` exits 0. UMA tutorial E2E and GFN2 plan: skips = 0. `ts_review.json` lists TS5RR and TS5SS with ν, mode files and the start → end record, read **with** K1's verdict (H-1 (3)). `ACCEPTANCE_RESULT.json` fail-closed. Phase 3 body with the TS table and the proton panel. |
-| G3 | 0.10.2 everywhere; CHANGELOG with Known issues; R17's five Roadmap gates; DISCREPANCIES; design export with 0 `\.pdf` names; `publish_scrub.py` exit 0; CPU suites green; no heavy re-run (L-6). |
+| G3 | 0.10.2 everywhere; CHANGELOG with Known issues (GFN2 expected vs actual) and the Phase 3 record; R17's five Roadmap gates and R22's Roadmap order; DISCREPANCIES; design export with 0 `\.pdf` names; `publish_scrub.py` exit 0; CPU suites green; no heavy re-run (L-6). |
 
 ## Slices
 
