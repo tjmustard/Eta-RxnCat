@@ -5,7 +5,8 @@ verdict: the engine results are those of the acceptance record,
 [ACCEPTANCE_RESULT.json](ACCEPTANCE_RESULT.json).
 
 **Status: the CPU suites pass at `276f764acb0406a853c85f3ed8eadc96eb9dc348`; the release's audit of
-this verdict is still to come.**
+this verdict passed at `0180d799694c4bd184da57467003a4e84210c870`, with its own run of both suites
+(`missions/release-0.10.2/slices/03-verdict/proof/02-qa.md`).**
 
 ## TJ's Phase 3 answer (2026-12-05, after a page review), verbatim
 

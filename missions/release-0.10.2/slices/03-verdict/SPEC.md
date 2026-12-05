@@ -2,7 +2,7 @@
 id: OPR.0.10.2.3
 slice: 03-verdict
 mission: release-0.10.2
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against 048cffb (replan mode, mission R22)"
 created: "2026-12-04"
@@ -10,7 +10,7 @@ intent: "After TJ Phase 3 answer, set version 0.10.2, write the CHANGELOG with K
 depends_on: [OPR.0.10.2.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, README.md, CHANGELOG.md, "docs/prd/v0.10.2/**", tests/e2e/data/cases/nhc-michael-wang2020/SOURCES.md, docs/tutorials/nhc-michael-wang2020.md]
