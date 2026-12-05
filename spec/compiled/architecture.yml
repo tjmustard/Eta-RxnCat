@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: eta_rxncat_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -64,10 +64,10 @@ nodes:
     README References has every tracked DOI; each entry DOI|arXiv link|URL+version/date|(to
     check). licence-inventory.md: tools; third-party data (Falcone 2021 CPA, CC-BY
     3.0; v0.10.2 Wang 2020 NHC, (c) ACS). quality_record_v071.py. docs/prd/v<ver>/:
-    starters, DISCREPANCIES, records (v0.10.1 ACCEPTANCE_RESULT: CPA; measurements/PM.json:
-    v0.10.1 CPA, v0.10.2 NHC), E2E docs, design/; PLAN_DISCREPANCIES.md. tutorials:
-    openconf-conformers (v0.10.0), cpa-aza-cope (v0.10.1), nhc-michael-wang2020 (v0.10.2):
-    sh eta-run blocks run by the E2E; case-studies/POLICY.md.
+    starters, DISCREPANCIES, records (ACCEPTANCE_RESULT: v0.10.1 CPA, v0.10.2 NHC;
+    measurements/PM.json: v0.10.1 CPA, v0.10.2 NHC), E2E docs, design/; PLAN_DISCREPANCIES.md.
+    tutorials: openconf-conformers (v0.10.0), cpa-aza-cope (v0.10.1), nhc-michael-wang2020
+    (v0.10.2): sh eta-run blocks run by the E2E; case-studies/POLICY.md.
   inputs: []
   outputs:
   - data_type: python_package_eta_rxncat_version
@@ -81,9 +81,9 @@ nodes:
   provenance:
     last_slice: OPR.0.10.2.2
   review:
-    reviewed_at: '2026-12-05T05:15:03+00:00'
-    reviewed_by: audit:OPR.0.10.2.4
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-05T07:51:55+00:00'
+    reviewed_by: audit:OPR.0.10.2.2
+    summary: patched description
   spec_refs:
   - OPR.0.2.0.11
   - OPR.0.3.0.1
