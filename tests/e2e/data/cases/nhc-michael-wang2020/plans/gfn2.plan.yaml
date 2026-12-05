@@ -1,0 +1,61 @@
+# nhc-michael-wang2020, GFN2 plan (v0.10.2 slice 01), gas phase. Report-only (ADR-0047).
+# Provenance and citations: ../SOURCES.md.
+# Seeds-only: no conformer search and no embedding; every node starts from its SI geometry.
+# Atom order: TS indices below are SI order, 0-based (xyz/*.xyz); species seeds are the SI XYZ files,
+# reordered by eta into the graph's AddHs(SMILES) order.
+# Two reactants, M4 + R2, for both pathways rr (TS5RR) and ss (TS5SS), selectivity kind ee, one
+# member each. A node whose only member is excluded stops the node.
+# No forming_window_angstrom. A GFN2 level gates no forming distance (ADR-0047).
+# The TS search keeps P-RFO's default max_wall_time_s of 1800.
+schema_version: 1
+graph_path: ../graph/nhc.graph.yaml
+levels:
+- id: gfn2
+  engine_stage:
+    kind: geometry_opt
+    engine: xtb_subprocess
+    method: gfn2
+    basis: null
+    solvation: {model: none, solvent: null, dielectric: null}
+    frozen_atom_indices: []
+    options: {alpb_state: gsolv}
+  engine_runtime: {}
+  optimizer: geometric
+  optimizer_options: {}
+opt_level_ids: [gfn2]
+refine_levels: []
+species:
+- node_id: M4
+  template_id: t1
+  component_index: 0
+  smiles: 'CC(C)(C)C[C@H]1CCC2=NN(c3ccccc3)/C(=C(O)\C=C\c3ccccc3)N21'
+  conformer_options: {seeds_only_bool: true}
+  seed_xyz: [../xyz/M4.xyz]
+- node_id: R2
+  template_id: t1
+  component_index: 0
+  smiles: 'Cc1ccc(S(=O)(=O)Nc2ccccc2C(=O)/C=C/c2ccccc2)cc1'
+  conformer_options: {seeds_only_bool: true}
+  seed_xyz: [../xyz/R2.xyz]
+ts:
+- node_id: TS5RR
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - [3, 71]  # C3-C71, SI order 0-based
+    constrained_core: [3, 69, 71, 85, 86]  # SI order 0-based
+    expected_face: null
+    orientation_centers: []
+  reactant_node_ids: [M4, R2]
+- node_id: TS5SS
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - [3, 71]  # C3-C71, SI order 0-based
+    constrained_core: [3, 69, 71, 85, 86]  # SI order 0-based
+    expected_face: null
+    orientation_centers: []
+  reactant_node_ids: [M4, R2]
+ensemble_options: {seeds_only_bool: true}
+cycles: []
+selectivity_kind: ee

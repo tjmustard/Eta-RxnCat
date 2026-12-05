@@ -1,0 +1,21 @@
+{
+ "job_id": "syn-uma-pm1-TA",
+ "part": 1,
+ "peak_vram_bytes": 1,
+ "structures": {
+  "TA": {
+   "mult1": {
+    "E_hartree": -2.97,
+    "G_qrrho_1M_hartree": -2.76,
+    "G_rrho_1M_hartree": -2.76,
+    "lowest_cm1": [
+     10.0
+    ],
+    "max_force": 0.001,
+    "n_below_minus50_cm1": 0
+   }
+  }
+ },
+ "task": "sp+fd_hessian",
+ "wall_s": 1.0
+}

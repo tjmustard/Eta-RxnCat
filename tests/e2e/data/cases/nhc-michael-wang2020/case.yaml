@@ -1,0 +1,535 @@
+# nhc-michael-wang2020: case manifest, schema 1 (v0.10.2 slice 01). Citations: SOURCES.md.
+# Index order: every active_atoms, forming_bonds and breaking_bonds list below is SI order,
+# 0-based (index_order: si). The minima templates of graph/ are in AddHs(SMILES) order instead.
+# Transcription sha256: of the quote's NFC UTF-8 bytes (POLICY.md); sha256_a from the mission's
+# pinned strings, sha256_b from this slice's own extraction.
+# Every row is unconfirmed until the person's transcription review.
+schema_version: 1
+case_id: nhc-michael-wang2020
+family: nhc
+title: NHC-catalysed Michael addition of a homoenolate to an aminochalcone (Wang et al.)
+citations:
+- key: wang2020
+  text: Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. Unveiling the Chemo- and Stereoselectivities of NHC-Catalyzed
+    Reactions of an Aliphatic Ester with Aminochalcone. J. Org. Chem. 2020, 85, 8437-8446.
+  doi: 10.1021/acs.joc.0c00769
+- key: fu2014
+  text: Fu, Z.; Jiang, K.; Zhu, T.; Torres, J.; Chi, Y. R. Angew. Chem. Int. Ed. 2014, 53, 6506-6510.
+    The experiment.
+  doi: 10.1002/anie.201402620
+licence:
+  article: © XXXX American Chemical Society
+  article_locator: article p. A
+  si: none stated
+  verified_on: '2026-12-04'
+  committed:
+  - xyz/M4.xyz
+  - xyz/R2.xyz
+  - xyz/TS5RR.xyz
+  - xyz/TS5SS.xyz
+  - the cited printed energies and values in case.yaml
+structures:
+- id: M4
+  file: xyz/M4.xyz
+  sha256: 22024f202ab58752116375f78123cb5176f3857fb1539a791cb911ab98ccfeef
+  role: minimum
+  formula: C25H29N3O
+  charge: 0
+  multiplicity: 1
+  si_locator: S34-S35
+  smiles: CC(C)(C)C[C@H]1CCC2=NN(c3ccccc3)/C(=C(O)\C=C\c3ccccc3)N21
+  index_order: si
+  si_energies:
+  - id: M4.g_opt
+    quantity: g_opt
+    level: M06-2X/6-31G(d,p)/IEF-PCM(toluene)
+    solvent: toluene
+    value_hartree: '-1208.640337'
+    quote: Sum of electronic and thermal Free Energies=-1208.640337
+    locator: SI p.S34
+    transcription:
+      method: text
+      sha256_a: 64fd74de195f167eb7174df00e900cde612e8acc4bd26bc6d726dfefa3408418
+      sha256_b: 64fd74de195f167eb7174df00e900cde612e8acc4bd26bc6d726dfefa3408418
+  - id: M4.g_corr
+    quantity: g_corr
+    level: M06-2X/6-31G(d,p)/IEF-PCM(toluene)
+    solvent: toluene
+    value_hartree: '0.439969'
+    quote: Thermal correction to Gibbs Free Energy=0.439969
+    locator: SI p.S34
+    transcription:
+      method: text
+      sha256_a: aef161cd06440423c4584ceb219f85b6068c0a6db2baa5eaa20256531a63953e
+      sha256_b: aef161cd06440423c4584ceb219f85b6068c0a6db2baa5eaa20256531a63953e
+- id: R2
+  file: xyz/R2.xyz
+  sha256: ba4f37a479525238a9432e00a4af392cdb18f51a4c843cbb679df2911fc3cb45
+  role: minimum
+  formula: C22H19NO3S
+  charge: 0
+  multiplicity: 1
+  si_locator: S21
+  smiles: Cc1ccc(S(=O)(=O)Nc2ccccc2C(=O)/C=C/c2ccccc2)cc1
+  index_order: si
+  si_energies:
+  - id: R2.g_opt
+    quantity: g_opt
+    level: M06-2X/6-31G(d,p)/IEF-PCM(toluene)
+    solvent: toluene
+    value_hartree: '-1527.548986'
+    quote: Sum of electronic and thermal Free Energies=-1527.548986
+    locator: SI p.S21
+    transcription:
+      method: text
+      sha256_a: 7a895e920e0f07c045baa57c74ba699eaeea7643c4cad884d2a80bdc089ce68a
+      sha256_b: 7a895e920e0f07c045baa57c74ba699eaeea7643c4cad884d2a80bdc089ce68a
+  - id: R2.g_corr
+    quantity: g_corr
+    level: M06-2X/6-31G(d,p)/IEF-PCM(toluene)
+    solvent: toluene
+    value_hartree: '0.307852'
+    quote: Thermal correction to Gibbs Free Energy=0.307852
+    locator: SI p.S21
+    transcription:
+      method: text
+      sha256_a: dc7d3875bd9eb7e11e05d086ea9988feb64d143b7504d8c9aeadfcb32f8670eb
+      sha256_b: dc7d3875bd9eb7e11e05d086ea9988feb64d143b7504d8c9aeadfcb32f8670eb
+- id: TS5RR
+  file: xyz/TS5RR.xyz
+  sha256: 6d7e96a39d8362ee7b2053a429d7d9fd7a492fbd17876052d320cb48a1929577
+  role: ts
+  formula: C47H48N4O4S
+  charge: 0
+  multiplicity: 1
+  si_locator: S35-S36
+  index_order: si
+  active_atoms:
+  - 3
+  - 69
+  - 71
+  - 85
+  - 86
+  forming_bonds:
+  - - 3
+    - 71
+  breaking_bonds: []
+  si_energies:
+  - id: TS5RR.g_opt
+    quantity: g_opt
+    level: M06-2X/6-31G(d,p)/IEF-PCM(toluene)
+    solvent: toluene
+    value_hartree: '-2736.177876'
+    quote: Sum of electronic and thermal Free Energies=-2736.177876
+    locator: SI p.S35
+    transcription:
+      method: text
+      sha256_a: 4e73f045ddabe75adad41b1ab9f006d2949bd4a684273d1c3493a2150386ef21
+      sha256_b: 4e73f045ddabe75adad41b1ab9f006d2949bd4a684273d1c3493a2150386ef21
+  - id: TS5RR.g_corr
+    quantity: g_corr
+    level: M06-2X/6-31G(d,p)/IEF-PCM(toluene)
+    solvent: toluene
+    value_hartree: '0.778213'
+    quote: Thermal correction to Gibbs Free Energy=0.778213
+    locator: SI p.S35
+    transcription:
+      method: text
+      sha256_a: 198f29adc83143d2f60ae27ed11e33e7dab97fac758a7b9355f938732e1cac74
+      sha256_b: 198f29adc83143d2f60ae27ed11e33e7dab97fac758a7b9355f938732e1cac74
+- id: TS5SS
+  file: xyz/TS5SS.xyz
+  sha256: e4add27b0feae32164eca41ebd1688f1dd561524f6405d5e71712c501b72a720
+  role: ts
+  formula: C47H48N4O4S
+  charge: 0
+  multiplicity: 1
+  si_locator: S39-S40
+  index_order: si
+  active_atoms:
+  - 3
+  - 69
+  - 71
+  - 85
+  - 86
+  forming_bonds:
+  - - 3
+    - 71
+  breaking_bonds: []
+  si_energies:
+  - id: TS5SS.g_opt
+    quantity: g_opt
+    level: M06-2X/6-31G(d,p)/IEF-PCM(toluene)
+    solvent: toluene
+    value_hartree: '-2736.169367'
+    quote: Sum of electronic and thermal Free Energies=-2736.169367
+    locator: SI p.S39
+    transcription:
+      method: text
+      sha256_a: 247611a76087fb412baeebc43c8079ee2f28f0e41e70143dadad643d7ccf541a
+      sha256_b: 247611a76087fb412baeebc43c8079ee2f28f0e41e70143dadad643d7ccf541a
+  - id: TS5SS.g_corr
+    quantity: g_corr
+    level: M06-2X/6-31G(d,p)/IEF-PCM(toluene)
+    solvent: toluene
+    value_hartree: '0.779786'
+    quote: Thermal correction to Gibbs Free Energy=0.779786
+    locator: SI p.S39
+    transcription:
+      method: text
+      sha256_a: 62f0cb0d484d31240a0dfa2361932a823d9faedb26c8cec29c4a214da4898b57
+      sha256_b: 62f0cb0d484d31240a0dfa2361932a823d9faedb26c8cec29c4a214da4898b57
+literature:
+- id: L1
+  quantity: ddG_dagger
+  value: '4.6'
+  unit: kcal_mol
+  class: reported
+  level: M06-2X-D3/6-311++G(2df,2pd)//M06-2X/6-31G(d,p), IEF-PCM(toluene)
+  solvent: toluene
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: wang2020
+    locator: article p. F
+    quote: to the RR-conﬁgured product was predicted to be 4.6 kcal/mol
+  transcription:
+    method: text
+    sha256_a: 3d670551ac2c5ffe5c82b2dc884aa27d6e945580458d3912b1ca693b9e911d3d
+    sha256_b: 3d670551ac2c5ffe5c82b2dc884aa27d6e945580458d3912b1ca693b9e911d3d
+  confirmation:
+    status: unconfirmed
+- id: L2
+  quantity: ddG_dagger
+  value: '4.4'
+  unit: kcal_mol
+  class: reported
+  level: M06-2X-D3/6-311++G(2df,2pd)//M06-2X/6-31G(d,p), IEF-PCM(toluene)
+  solvent: toluene
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: wang2020
+    locator: SI p. S13
+    quote: 4.4 kcal/mol (18480 J/mol), the [TS5RR]/[TS5SS]
+  check_status: known_mismatch
+  recomputed_value: '4.6'
+  transcription:
+    method: text
+    sha256_a: df7b739458a65fc62fd9c4d5bef750045d87c7d72acc82c3880643e39b8bca7a
+    sha256_b: df7b739458a65fc62fd9c4d5bef750045d87c7d72acc82c3880643e39b8bca7a
+  confirmation:
+    status: unconfirmed
+- id: L3rr
+  quantity: dG_dagger
+  value: '6.9'
+  unit: kcal_mol
+  class: reported
+  level: M06-2X-D3/6-311++G(2df,2pd)//M06-2X/6-31G(d,p), IEF-PCM(toluene)
+  solvent: toluene
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: wang2020
+    locator: article p. D
+    quote: TS5SR, and TS5SS were 6.9, 10.4, 16.5, and 11.5 kcal/mol,
+  transcription:
+    method: text
+    sha256_a: ddbe583d58a49a6390e48e4e70fe3866d084532f51a09da10db86bb6556abd2a
+    sha256_b: ddbe583d58a49a6390e48e4e70fe3866d084532f51a09da10db86bb6556abd2a
+  confirmation:
+    status: unconfirmed
+- id: L3ss
+  quantity: dG_dagger
+  value: '11.5'
+  unit: kcal_mol
+  class: reported
+  level: M06-2X-D3/6-311++G(2df,2pd)//M06-2X/6-31G(d,p), IEF-PCM(toluene)
+  solvent: toluene
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: wang2020
+    locator: article p. D
+    quote: TS5SR, and TS5SS were 6.9, 10.4, 16.5, and 11.5 kcal/mol,
+  transcription:
+    method: text
+    sha256_a: ddbe583d58a49a6390e48e4e70fe3866d084532f51a09da10db86bb6556abd2a
+    sha256_b: ddbe583d58a49a6390e48e4e70fe3866d084532f51a09da10db86bb6556abd2a
+  confirmation:
+    status: unconfirmed
+- id: C1
+  quantity: ddG_dagger
+  value: '4.6'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X-D3/6-311++G(2df,2pd)//M06-2X/6-31G(d,p), IEF-PCM(toluene)
+  solvent: toluene
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: wang2020
+    locator: article p. D
+    quote: null
+  derivation:
+    formula: difference
+    inputs:
+    - L3rr
+    - L3ss
+  check_only_bool: true
+  checks_id: L1
+  confirmation:
+    status: unconfirmed
+- id: C2
+  quantity: ddG_dagger
+  value: '4.6'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X-D3/6-311++G(2df,2pd)//M06-2X/6-31G(d,p), IEF-PCM(toluene)
+  solvent: toluene
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: wang2020
+    locator: article p. D
+    quote: null
+  derivation:
+    formula: difference
+    inputs:
+    - L3rr
+    - L3ss
+  check_only_bool: true
+  checks_id: L2
+  confirmation:
+    status: unconfirmed
+- id: L4
+  quantity: ddG_dagger
+  value: '5.3395'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/6-31G(d,p)/IEF-PCM(toluene)
+  solvent: toluene
+  temperature_k: null
+  standard_state: n/a
+  conformers: M06-2X/6-31G(d,p)/IEF-PCM(toluene), at the SI's TS5RR/TS5SS conformers
+  source:
+    citation_key: wang2020
+    locator: SI pp. S35, S39
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - TS5RR.g_opt
+      - TS5SS.g_opt
+  confirmation:
+    status: unconfirmed
+- id: L5
+  quantity: ddE_dagger
+  value: '4.3524'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/6-31G(d,p)/IEF-PCM(toluene)
+  solvent: toluene
+  temperature_k: null
+  standard_state: n/a
+  conformers: M06-2X/6-31G(d,p)/IEF-PCM(toluene), at the SI's TS5RR/TS5SS conformers
+  source:
+    citation_key: wang2020
+    locator: SI pp. S35, S39
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - formula: e_opt_from_g
+        inputs:
+        - TS5RR.g_opt
+        - TS5RR.g_corr
+      - formula: e_opt_from_g
+        inputs:
+        - TS5SS.g_opt
+        - TS5SS.g_corr
+  confirmation:
+    status: unconfirmed
+- id: L6
+  quantity: dG_dagger
+  value: '7.1831'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/6-31G(d,p)/IEF-PCM(toluene)
+  solvent: toluene
+  temperature_k: 298.15
+  standard_state: 1 atm
+  conformers: M06-2X/6-31G(d,p)/IEF-PCM(toluene), at the SI's TS5RR/TS5SS conformers
+  source:
+    citation_key: wang2020
+    locator: SI pp. S21, S34, S35
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - R2.g_opt
+      - formula: difference
+        inputs:
+        - M4.g_opt
+        - TS5RR.g_opt
+  confirmation:
+    status: unconfirmed
+- id: L6p
+  quantity: dG_dagger
+  value: '5.2888'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/6-31G(d,p)/IEF-PCM(toluene)
+  solvent: toluene
+  temperature_k: 298.15
+  standard_state: 1 M
+  conformers: M06-2X/6-31G(d,p)/IEF-PCM(toluene), at the SI's TS5RR/TS5SS conformers
+  source:
+    citation_key: wang2020
+    locator: SI pp. S21, S34, S35
+    quote: null
+  derivation:
+    formula: standard_state_shift
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    delta_n: -1
+    inputs:
+    - L6
+  confirmation:
+    status: unconfirmed
+- id: L7
+  quantity: dE_dagger
+  value: '-11.8882'
+  unit: kcal_mol
+  class: derived
+  level: M06-2X/6-31G(d,p)/IEF-PCM(toluene)
+  solvent: toluene
+  temperature_k: null
+  standard_state: n/a
+  conformers: M06-2X/6-31G(d,p)/IEF-PCM(toluene), at the SI's TS5RR/TS5SS conformers
+  source:
+    citation_key: wang2020
+    locator: SI pp. S21, S34, S35
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - formula: e_opt_from_g
+        inputs:
+        - R2.g_opt
+        - R2.g_corr
+      - formula: difference
+        inputs:
+        - formula: e_opt_from_g
+          inputs:
+          - M4.g_opt
+          - M4.g_corr
+        - formula: e_opt_from_g
+          inputs:
+          - TS5RR.g_opt
+          - TS5RR.g_corr
+  confirmation:
+    status: unconfirmed
+- id: L8
+  quantity: ee
+  value: '94'
+  unit: percent
+  class: experimental
+  level: experiment
+  solvent: null
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: wang2020
+    locator: article p. B
+    quote: product (94% ee, Scheme 2) was also observed experimentally,
+  transcription:
+    method: text
+    sha256_a: 9d8f5762945ad4fa93d064b12ebce97e70e2581faa705be486f9bef7a18be636
+    sha256_b: 9d8f5762945ad4fa93d064b12ebce97e70e2581faa705be486f9bef7a18be636
+  confirmation:
+    status: unconfirmed
+comparisons:
+- id: K1
+  literature_id: L4
+  plan: uma
+  selector:
+    kind: selectivity
+    column: signed_ddG_dagger_kcal_mol
+    key: ss_vs_rr
+  gate:
+    kind: sign
+    basis:
+      path: ../../../../../docs/prd/v0.10.2/measurements/PM.json
+      sha256: cd0fe09836f1de9c859babad28fc914c61cf8a9977330d7a38c6ad379b7f1098
+- id: K3
+  literature_id: L6p
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - M4
+    - R2
+    to_node_ids:
+    - TS5RR
+  gate: null
+- id: K4
+  literature_id: L4
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: gfn2_alpb_toluene
+    from_node_ids:
+    - TS5RR
+    to_node_ids:
+    - TS5SS
+  gate: null
+- id: K1g
+  literature_id: L4
+  plan: gfn2
+  selector:
+    kind: selectivity
+    column: signed_ddG_dagger_kcal_mol
+    key: ss_vs_rr
+  gate: null
+- id: K3g
+  literature_id: L6p
+  plan: gfn2
+  selector:
+    kind: node_difference
+    level_id: gfn2
+    from_node_ids:
+    - M4
+    - R2
+    to_node_ids:
+    - TS5RR
+  gate: null
+plans:
+- id: uma
+  engine: uma
+  path: plans/uma.plan.yaml
+  role: tutorial
+- id: gfn2
+  engine: gfn2
+  path: plans/gfn2.plan.yaml
+  role: harness
+tutorial: ../../../../../docs/tutorials/nhc-michael-wang2020.md
