@@ -32,6 +32,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   title omits the sign gate; lore note for TJ); the GFN2 100+-atom TS 1800 s P-RFO wall (polish).
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.2.1) A new case plan must be pinned in tests/unit/test_dump_stability.py (plan_sha256); the case tests alone do not catch it, only the full suite did. anchors: none
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.2.1) ensure-node --from-spec adds spec/compiled/architecture.yml to a node when the slice lists it in hacf_touches; v0.10.1 slice 01 removed that. Leave the ledger file out of hacf_touches. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.2.2) A non-metal TS whose H-included bond graph has more than max_automorphisms (default 100000) fails its whole ensemble as dedup_capped after the TS search and frequencies, even with one seeds-only member; NHC TS5RR/TS5SS have 1990656 (heavy only 192), and the fake-engine toy tutorial cannot catch it. Count it offline when a case is planned. anchors: none
 
 ## Lore capture
 
