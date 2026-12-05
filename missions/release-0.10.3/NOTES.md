@@ -62,6 +62,15 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.3) derive_case_pm.py falls back to the CPA --projection and --solvation names when they are omitted, and reads structure ids from the precompute records: at planning, check the record ids against the case ids and write both options into the command for every new case. anchors: none
 - 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.3) Every new case.yaml needs one CASE_DUMP_SHA256 entry in test_case_dump_pins.py beside the plan pins in test_dump_stability.py; a data slice should list both. anchors: none
 
+- 2026-12-05 [deviation] slice OPR.0.10.3.3 (recorded at slice 04 after its audit): `derive_case_pm.py` takes the
+  PM1-only sign basis automatically for a sign entry with no converged PM2, a branch that runs only where the released
+  tool raised `ValueError` (a window entry still refuses); a deviation in form, not in effect (slice 03 audit).
+- 2026-12-05 15:22Z [deviation] slice OPR.0.10.3.4, lead ruling A (ruled addition): R15 moved a fourth file,
+  `tests/unit/casestudy/test_ru_tutorial.py`: its toy case now sets L3d unconfirmed itself (it had inherited that from
+  the committed `case.yaml`) and a stale docstring says "confirmed". No assertion changed.
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.4) A TS can pass imaginary-mode identity and gain new metal contacts: Ru TS_cis closed onto the ligand's N-aryl ring (Ru0-C33 2.91 to 2.18 A, three new perceived bonds). H-5 had the same end geometry but reported only the planned distances; read ts_review start_vs_end for every TS at planning, not only the named pairs. anchors: none
+- 2026-12-05 [field-note] (agent:hyper-execute, slice OPR.0.10.3.4) Confirming a case's literature rows turns its gates on in any fake-engine tutorial test that copies the committed case.yaml: a toy case must set every row's confirmation itself, and the R15-style slice should list that test. anchors: none
+
 ## Lore capture
 
 - replans: <filled by the lead at mission close>
