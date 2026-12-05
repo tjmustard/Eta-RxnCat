@@ -10,7 +10,7 @@ intent: "After TJ Phase 3 answer, set version 0.10.2, write the CHANGELOG with K
 depends_on: [OPR.0.10.2.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, README.md, CHANGELOG.md, "docs/prd/v0.10.2/**", tests/e2e/data/cases/nhc-michael-wang2020/SOURCES.md, docs/tutorials/nhc-michael-wang2020.md]
@@ -155,11 +155,11 @@ Residual: the copies must be exact; the slice stops if a copied line lacks a DOI
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index; read TJ's Phase 3 record (R22), slice 02's record and proof `01-execute.md`.
-- [ ] Version files; CHANGELOG (Known issues, Phase 3 block); README (Case studies, Roadmap gates and order,
+- [x] Index; read TJ's Phase 3 record (R22), slice 02's record and proof `01-execute.md`.
+- [x] Version files; CHANGELOG (Known issues, Phase 3 block); README (Case studies, Roadmap gates and order,
       References check); tutorial (GFN2 plan, K4, ΔE grep).
-- [ ] DISCREPANCIES; SOURCES.md:83; design export and sweep.
-- [ ] `test_references`; CPU suites through the host line; verdict block; commit; updater once.
+- [x] DISCREPANCIES; SOURCES.md:83; design export and sweep.
+- [x] `test_references`; CPU suites through the host line; verdict block; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
