@@ -2,7 +2,7 @@
 id: OPR.0.10.3.4
 slice: 04-ru-e2e-phase3
 mission: release-0.10.3
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
@@ -10,7 +10,7 @@ intent: "Apply TJ's early-row confirmations, run the Ru tutorial on UMA and the 
 depends_on: [OPR.0.10.3.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_integration
 parent: null
 hacf_touches: [tests/e2e/data/cases/ru-metathesis-martinez2022/case.yaml, tests/unit/casestudy/test_ru_case.py, "docs/prd/v0.10.3/**", "tests/candidate_outputs/v0.10.3/**"]
