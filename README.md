@@ -910,16 +910,45 @@ Basis of the v0.8.0 energetic span analyzer.
 - Fu, Z.; Jiang, K.; Zhu, T.; Torres, J.; Chi, Y. R. *Angew. Chem. Int. Ed.* **2014**, *53*,
   6506–6510. DOI: [`10.1002/anie.201402620`](https://doi.org/10.1002/anie.201402620). Used for: the
   experiment behind the v0.10.2 case's measured ee (the reaction the 2020 study computes).
+- Martínez, J. P.; Trzaskowski, B. Olefin Metathesis Catalyzed by a Hoveyda–Grubbs-like Complex
+  Chelated to Bis(2-mercaptoimidazolyl) Methane: A Predictive DFT Study. *J. Phys. Chem. A*
+  **2022**, *126*, 720–732. DOI: [`10.1021/acs.jpca.1c09336`](https://doi.org/10.1021/acs.jpca.1c09336).
+  Used for: the structures, energies and literature values of the ruthenium [2+2] case study
+  (v0.10.3), against which Eta-RxnCat's own UMA and GFN2 values are compared.
+- Peschek, N.; Wannowius, K.-J.; Plenio, H. The Initiation Reaction of Hoveyda–Grubbs Complexes
+  with Ethene. *ACS Catal.* **2019**, *9*, 951–959. DOI:
+  [`10.1021/acscatal.8b03445`](https://doi.org/10.1021/acscatal.8b03445). Used for: background of
+  the v0.10.3 case; no data is taken from it.
+- Hay, P. J.; Wadt, W. R. Ab initio effective core potentials for molecular calculations.
+  Potentials for K to Au including the outermost core orbitals. *J. Chem. Phys.* **1985**, *82*,
+  299–310. DOI: [`10.1063/1.448975`](https://doi.org/10.1063/1.448975). Used for: the effective core
+  potential of the ruthenium basis sets of the v0.10.3 case's literature level.
+- Goerigk, L.; Grimme, S. A thorough benchmark of density functional methods for general main group
+  thermochemistry, kinetics, and noncovalent interactions. *Phys. Chem. Chem. Phys.* **2011**, *13*,
+  6670. DOI: [`10.1039/c0cp02984j`](https://doi.org/10.1039/c0cp02984j). Used for: the
+  dispersion-corrected functional level of the v0.10.3 case's literature geometries.
+- Tannor, D. J.; Marten, B.; Murphy, R.; Friesner, R. A.; Sitkoff, D.; Nicholls, A.; Honig, B.;
+  Ringnalda, M.; Goddard, W. A. Accurate First Principles Calculation of Molecular Charge
+  Distributions and Solvation Energies from Ab Initio Quantum Mechanics and Continuum Dielectric
+  Theory. *J. Am. Chem. Soc.* **1994**, *116*, 11875–11882. DOI:
+  [`10.1021/ja00105a030`](https://doi.org/10.1021/ja00105a030). Used for: the Poisson–Boltzmann
+  solvation model of the v0.10.3 case's literature free energies.
+- Marten, B.; Kim, K.; Cortis, C.; Friesner, R. A.; Murphy, R. B.; Ringnalda, M. N.; Sitkoff, D.;
+  Honig, B. New Model for Calculation of Solvation Free Energies: Correction of Self-Consistent
+  Reaction Field Continuum Dielectric Theory for Short-Range Hydrogen-Bonding Effects. *J. Phys.
+  Chem.* **1996**, *100*, 11775–11788. DOI:
+  [`10.1021/jp953087x`](https://doi.org/10.1021/jp953087x). Used for: the same solvation model.
+- Bochevarov, A. D.; Harder, E.; Hughes, T. F.; Greenwood, J. R.; Braden, D. A.; Philipp, D. M.;
+  Rinaldo, D.; Halls, M. D.; Zhang, J.; Friesner, R. A. Jaguar: A high-performance quantum
+  chemistry software program with strengths in life and materials sciences. *Int. J. Quantum Chem.*
+  **2013**, *113*, 2110–2142. DOI: [`10.1002/qua.24481`](https://doi.org/10.1002/qua.24481). Used
+  for: the program of the v0.10.3 case's literature calculations.
 - Wang, J. et al. *Nat. Commun.* **2020**, *11*, 5527. DOI:
   [`10.1038/s41467-020-19294-8`](https://doi.org/10.1038/s41467-020-19294-8). Used for: the other
   candidate considered for the v0.10.1 case when it was planned; no data is taken from it.
 - B3LYP functional. Becke, A. D. Density-functional thermochemistry. III. The role of exact exchange. *J. Chem. Phys.* **1993**, *98*, 5648–5652. DOI: [`10.1063/1.464913`](https://doi.org/10.1063/1.464913); Lee, C.; Yang, W.; Parr, R. G. Development of the Colle-Salvetti correlation-energy formula into a functional of the electron density. *Phys. Rev. B* **1988**, *37*, 785–789. DOI: [`10.1103/physrevb.37.785`](https://doi.org/10.1103/physrevb.37.785); Stephens, P. J.; Devlin, F. J.; Chabalowski, C. F.; Frisch, M. J. Ab initio calculation of vibrational absorption and circular dichroism spectra using density functional force fields. *J. Phys. Chem.* **1994**, *98*, 11623–11627. DOI: [`10.1021/j100096a001`](https://doi.org/10.1021/j100096a001). Used for:
   the geometries and thermal corrections of the v0.3.0 reference values.
 - ωB97M-V functional (with VV10 nonlocal correlation). Mardirossian, N.; Head-Gordon, M. ωB97M-V: A combinatorially optimized, range-separated hybrid, meta-GGA density functional with VV10 nonlocal correlation. *J. Chem. Phys.* **2016**, *144*, 214110. DOI: [`10.1063/1.4952647`](https://doi.org/10.1063/1.4952647); Vydrov, O. A.; Van Voorhis, T. Nonlocal van der Waals density functional: The simpler the better. *J. Chem. Phys.* **2010**, *133*, 244103. DOI: [`10.1063/1.3521275`](https://doi.org/10.1063/1.3521275). Used for: the gating single points of the v0.3.0 reference values.
-
-#### Planned case studies
-
-- Ru case study. Martínez, J. P.; Trzaskowski, B. Olefin Metathesis Catalyzed by a Hoveyda–Grubbs-like Complex Chelated to Bis(2-mercaptoimidazolyl) Methane: A Predictive DFT Study. *J. Phys. Chem. A* **2022**, *126*, 720–732. DOI: [`10.1021/acs.jpca.1c09336`](https://doi.org/10.1021/acs.jpca.1c09336). Used for: planning the v0.10.3 Ru case study (roadmap; the v0.10.0 red-team export checks its licence). No v0.10.0 code or result uses it.
 
 ## 📄 License
 

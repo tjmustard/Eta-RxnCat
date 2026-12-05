@@ -1,0 +1,54 @@
+# ru-metathesis-martinez2022, GFN2 plan (v0.10.3 slice 03), gas phase. Report-only (ADR-0047).
+# Provenance and citations: ../SOURCES.md.
+# The same graph and bindings as uma.plan.yaml; every index is SI order, 0-based.
+# int4atrans is optimised by geomeTRIC; the TS searches are P-RFO at its defaults (max_wall_time_s 1800).
+# min_forming_stretch_overlap 0.35 on both TSs (ADR-0094); a GFN2 level gates no forming distance.
+# A pre-build run moved the N75-H79 proton to Ru in the GFN2 minimum, so no GFN2 barrier is compared.
+schema_version: 1
+graph_path: ../graph/ru.graph.yaml
+levels:
+- id: gfn2
+  engine_stage:
+    kind: geometry_opt
+    engine: xtb_subprocess
+    method: gfn2
+    basis: null
+    solvation: {model: none, solvent: null, dielectric: null}
+    frozen_atom_indices: []
+    options: {alpb_state: gsolv}
+  engine_runtime: {}
+  optimizer: prfo
+  optimizer_options: {}
+opt_level_ids: [gfn2]
+refine_levels: []
+species:
+- node_id: int4atrans
+  template_id: t1
+  component_index: 0
+  identity: perceived_graph
+  conformer_options: {seeds_only_bool: true}
+  seed_xyz: [../xyz/int4atrans.xyz]
+ts:
+- node_id: TS_trans
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - [1, 94]  # C1-C94, SI order 0-based
+    constrained_core: [0, 1, 94, 95]  # SI order 0-based
+    expected_face: null
+    orientation_centers: []
+    min_forming_stretch_overlap: 0.35
+  reactant_node_ids: [int4atrans]
+- node_id: TS_cis
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - [1, 95]  # C1-C95, SI order 0-based
+    constrained_core: [0, 1, 94, 95]  # SI order 0-based
+    expected_face: null
+    orientation_centers: []
+    min_forming_stretch_overlap: 0.35
+  reactant_node_ids: [int4atrans]
+ensemble_options: {seeds_only_bool: true}
+topology_policy: report
+cycles: []

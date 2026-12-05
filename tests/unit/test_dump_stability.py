@@ -86,6 +86,12 @@ PLAN_SHA256_V0102 = {
 }
 """The NHC case's plans (v0.10.2); the digests its promoted runs recorded."""
 
+PLAN_SHA256_V0103 = {
+    "cases/ru-metathesis-martinez2022/plans/gfn2.plan.yaml": "52f8c79c99864814",
+    "cases/ru-metathesis-martinez2022/plans/uma.plan.yaml": "1bb0112b4797d587",
+}
+"""The Ru case's plans (v0.10.3 slice 03)."""
+
 
 def committed(name: str) -> list[Path]:
     """The committed files called ``name``."""
@@ -111,19 +117,18 @@ def test_a_committed_record_re_dumps_byte_equal(path: Path) -> None:
 def test_every_committed_yaml_plan_is_pinned() -> None:
     """A YAML run plan added under ``tests/e2e/data`` must be pinned here."""
     found = sorted(str(p.relative_to(TESTS / "e2e" / "data")) for p in committed("*.plan.yaml"))
-    later = PLAN_SHA256_V0100 | PLAN_SHA256_V0101 | PLAN_SHA256_V0102
-    assert found == sorted(PLAN_SHA256 | later)
+    assert found == sorted(PLAN_SHA256 | LATER_PLAN_SHA256)
 
 
-@pytest.mark.parametrize("name", sorted(PLAN_SHA256_V0100 | PLAN_SHA256_V0101 | PLAN_SHA256_V0102))
+LATER_PLAN_SHA256 = PLAN_SHA256_V0100 | PLAN_SHA256_V0101 | PLAN_SHA256_V0102 | PLAN_SHA256_V0103
+
+
+@pytest.mark.parametrize("name", sorted(LATER_PLAN_SHA256))
 def test_a_later_yaml_plan_keeps_its_sha256(name: str) -> None:
     """The digest of a plan added in v0.10.0 or later is pinned too."""
     plan = load_run_plan(TESTS / "e2e" / "data" / name)
     dump = canonical_json(plan.model_dump(mode="json"))
-    assert (
-        hashlib.sha256(dump).hexdigest()[:16]
-        == (PLAN_SHA256_V0100 | PLAN_SHA256_V0101 | PLAN_SHA256_V0102)[name]
-    )
+    assert hashlib.sha256(dump).hexdigest()[:16] == LATER_PLAN_SHA256[name]
 
 
 @pytest.mark.parametrize("name", sorted(PLAN_SHA256))

@@ -132,3 +132,128 @@ def test_a_malformed_option_is_refused(tmp_path: Path, options: list[str], messa
     """Closed options."""
     with pytest.raises(ValueError, match=message):
         derived(tmp_path, options=[*OPTIONS, *options])
+
+
+# --- v0.10.3 slice 03: a PM1-only sign basis, --basis-e and --alias ----------------------------
+
+
+def unconverged(tmp_path: Path, name: str) -> Path:
+    """A copy of the records in which the PM2 search of ``name`` ran out of steps."""
+    root = tmp_path / "unconverged"
+    shutil.copytree(FIXTURES, root)
+    path = root / f"syn-uma-pm2-{name}" / "part1" / "result.json"
+    record = json.loads(path.read_bytes())
+    record["structures"][name]["outcome"] = "ts_search_failed:max_steps"
+    path.write_text(json.dumps(record), encoding="utf-8")
+    return root
+
+
+def no_relaxation() -> list[str]:
+    """``OPTIONS`` without ``--relaxation``, which needs every named PM2 converged."""
+    at = OPTIONS.index("--relaxation")
+    return [*OPTIONS[:at], *OPTIONS[at + 2 :]]
+
+
+def test_a_sign_basis_may_rest_on_pm1_alone(tmp_path: Path) -> None:
+    """No converged PM2 for TB: K1 is [PM1], its optimised value null with the reason."""
+    record = derived(tmp_path, unconverged(tmp_path, "TB"), no_relaxation())
+    assert record["values_kcal_mol"]["K1"] == pytest.approx([0.001 * KCAL], abs=1e-3)
+    assert record["pm2_kcal_mol"]["K1"] is None
+    assert record["pm2_missing"] == {"K1": {"TB": "ts_search_failed:max_steps"}}
+    assert list(record["windows_kcal_mol"]) == ["K2"]
+    assert len(record["values_kcal_mol"]["K2"]) == 2
+
+
+def test_a_window_basis_still_needs_pm2(tmp_path: Path) -> None:
+    """K2 (window) reads TA, whose PM2 did not converge."""
+    with pytest.raises(ValueError, match="exactly one converged UMA optimisation of TA"):
+        derived(tmp_path, unconverged(tmp_path, "TA"), no_relaxation())
+
+
+def test_a_complete_record_names_none_of_the_new_keys(tmp_path: Path) -> None:
+    """Default off: without the options and with every PM2 converged, no new key appears."""
+    record = derived(tmp_path)
+    assert not {"pm2_missing", "electronic_energy_basis", "structure_aliases"} & set(record)
+
+
+def test_an_electronic_energy_basis_is_pm1_alone_and_has_no_window(tmp_path: Path) -> None:
+    """``--basis-e``: PM1's electronic energies, listed as such."""
+    record = derived(tmp_path, options=[*OPTIONS, "--basis-e", "K5=TB:TA"])
+    assert record["values_kcal_mol"]["K5"] == [
+        record["pm1_at_si_geometries"]["projection"]["ddE_b_vs_a_kcal_mol"]
+    ]
+    assert record["values_kcal_mol"]["K5"] != record["values_kcal_mol"]["K1"][:1]
+    assert record["electronic_energy_basis"] == ["K5"]
+    assert "K5" not in record["windows_kcal_mol"]
+    assert "K5" not in record["pm2_kcal_mol"]
+
+
+@pytest.mark.parametrize(
+    ("options", "message"),
+    [
+        (["--basis-e", "K1=TB:TA"], "share an id"),
+        (["--basis-e", "K5=TB:TA", "--gate", "K5=sign"], "names no basis entry"),
+    ],
+)
+def test_an_electronic_energy_basis_is_closed(
+    tmp_path: Path, options: list[str], message: str
+) -> None:
+    """One id, one basis; ``--gate`` does not name an electronic entry."""
+    with pytest.raises(ValueError, match=message):
+        derived(tmp_path, options=[*OPTIONS, *options])
+
+
+def renamed(text: str) -> str:
+    """The case's name of the synthetic structure ``TA``."""
+    return text.replace("TA", "caseTA")
+
+
+def test_an_alias_renames_the_record_structure_everywhere(tmp_path: Path) -> None:
+    """Every number is the unaliased run's, under the case id; the map is recorded."""
+    plain = derived(tmp_path)
+    options = [renamed(option) for option in OPTIONS]
+    record = derived(tmp_path, options=[*options, "--alias", "TA=caseTA"])
+    assert record.pop("structure_aliases") == {"TA": "caseTA"}
+    for key in (
+        "pm1_at_si_geometries",
+        "distances_si0_angstrom",
+        "relaxation_dE_kcal_mol",
+        "values_kcal_mol",
+        "windows_kcal_mol",
+        "pm2_kcal_mol",
+    ):
+        expected = json.dumps(plain[key], sort_keys=True).replace('"TA"', '"caseTA"')
+        assert json.loads(expected) == record[key], key
+    # the same files, under the record's own names; listed in the order of the case ids
+
+    def by_path(entry: dict[str, str]) -> str:
+        return entry["path"]
+
+    assert sorted(record["geometry_sources"], key=by_path) == sorted(
+        plain["geometry_sources"], key=by_path
+    )
+    assert "caseTA" in record["distances_si0_angstrom"]["at_pm2_final"]
+    (part,) = record["pm2_and_pm2b"]["syn-uma-pm2-TA"]
+    assert part["structure"] == "caseTA"
+    # only a source the alias touched says what the record itself calls the structure
+    names = [source.pop("record_names", None) for source in record["sources"]]
+    assert record["sources"] == plain["sources"]
+    assert [n for n in names if n] == [{"caseTA": "TA"}] * len([n for n in names if n])
+    assert 0 < len([n for n in names if n]) < len(names)
+
+
+@pytest.mark.parametrize(
+    ("aliases", "message"),
+    [
+        (["XX=caseXX"], "names no record structure"),
+        (["TA=TB"], "colliding alias"),
+        (["TA=same", "TB=same"], "colliding alias"),
+        (["TA=one", "TA=two"], "colliding alias"),
+        (["TA"], "NAME=VALUE"),
+    ],
+)
+def test_a_wrong_alias_is_refused(tmp_path: Path, aliases: list[str], message: str) -> None:
+    """An unknown record id or a collision is never ignored."""
+    options = [*OPTIONS, *(item for alias in aliases for item in ("--alias", alias))]
+    with pytest.raises(ValueError, match=message):
+        derived(tmp_path, options=options)

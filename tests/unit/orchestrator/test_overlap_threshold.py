@@ -132,6 +132,25 @@ def test_a_per_ts_threshold_gates_its_own_node_only(
         assert not FIELDS & set(dumped)
 
 
+def test_two_nodes_sharing_a_template_id_keep_their_own_thresholds(tmp_path: Path) -> None:
+    """The threshold is looked up by node and template id, never by template id alone.
+
+    ``TSn`` binds 0.35 (passes at an overlap of about 0.43) and ``TSx`` 0.45 (fails), both on a
+    template called ``t1``.
+    """
+    data = sch.toy_plan(exo=("seed",)).model_dump(mode="json")
+    for node in data["graph"]["nodes"]:
+        if node["id"] in ("TSn", "TSx"):
+            node["templates"][0]["id"] = "t1"
+    for binding, threshold in zip(data["ts"], (THRESHOLD, 0.45), strict=True):
+        binding["templates"][0]["template_id"] = "t1"
+        binding["templates"][0]["min_forming_stretch_overlap"] = threshold
+    record = sch.run(RunPlan.model_validate(data), tmp_path / "s.sqlite")
+    assert [record.nodes[n].status for n in ("TSn", "TSx")] == ["computed", "failed"]
+    used = {n: unit(record, n).min_forming_stretch_overlap for n in ("TSn", "TSx")}
+    assert used == {"TSn": THRESHOLD, "TSx": 0.45}
+
+
 def test_a_refined_member_carries_its_numbers(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
