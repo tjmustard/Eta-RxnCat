@@ -2,7 +2,7 @@
 id: OPR.0.10.3.3
 slice: 03-ru-case-data-tutorial
 mission: release-0.10.3
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
@@ -10,7 +10,7 @@ intent: "Re-transcribe the three Martinez 2022 SI structures byte-equal to the m
 depends_on: [OPR.0.10.3.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_casestudy
 parent: null
 hacf_touches: ["tests/e2e/data/cases/ru-metathesis-martinez2022/**", tests/e2e/derive_case_pm.py, "docs/prd/v0.10.3/measurements/**", docs/tutorials/ru-metathesis-martinez2022.md, docs/licence-inventory.md, README.md, "tests/unit/**"]
