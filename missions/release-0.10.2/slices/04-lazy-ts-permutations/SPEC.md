@@ -2,7 +2,7 @@
 id: OPR.0.10.2.4
 slice: 04-lazy-ts-permutations
 mission: release-0.10.2
-status: active
+status: done
 stage: wip
 verified: "2026-12-05 against scaffold (hyper_scope slice create)"
 created: "2026-12-05"
@@ -10,7 +10,7 @@ intent: "Build the TS ensemble's automorphism relabelling table only when a cand
 depends_on: [OPR.0.10.2.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_selectivity
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/ts_ensemble.py, tests/unit/orchestrator/test_seeds_only_window.py, CHANGELOG.md]
