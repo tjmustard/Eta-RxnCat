@@ -2,7 +2,7 @@
 id: OPR.0.10.2.2
 slice: 02-nhc-e2e-phase3
 mission: release-0.10.2
-status: active
+status: done
 stage: wip
 verified: "2026-12-04 against scaffold (hyper_scope slice create)"
 created: "2026-12-04"
@@ -10,7 +10,7 @@ intent: "Apply the early-row confirmations, run the NHC tutorial on UMA and the 
 depends_on: [OPR.0.10.2.1, OPR.0.10.2.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_integration
 parent: null
 hacf_touches: [tests/e2e/data/cases/nhc-michael-wang2020/case.yaml, tests/unit/casestudy/test_nhc_case.py, "docs/prd/v0.10.2/**", "tests/candidate_outputs/v0.10.2/**"]
