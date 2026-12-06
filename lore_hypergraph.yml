@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 94
+  ADR: 97
   STORY: 0
   CANON: 0
 nodes:
@@ -4895,3 +4895,142 @@ nodes:
     by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
     warrant: 2026-12-06 lore approval
     ref: approve nonce 32a01580f17caaf0f245f96582beee61
+- id: ADR-0095
+  type: decision
+  title: Structure identity gates X-H at every optimisation level against the SI graph;
+    metal-heavy contacts are recorded
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0095-structure-identity-gates-x-h-at-every-optimisation-level-aga.md
+  content_sha256: a0331267dfc46a686efb6341dad2beecc48e722adae7f39e374b5dab4e699957
+  anchors:
+    components:
+    - eta_rxncat_topology_audit
+    - eta_rxncat_species_runner
+    - eta_rxncat_selectivity
+    - eta_rxncat_scheduler
+    - eta_rxncat_core
+    files:
+    - src/eta_rxncat/orchestrator/topology_audit.py
+    - src/eta_rxncat/orchestrator/species.py
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    - src/eta_rxncat/orchestrator/refine.py
+    - src/eta_rxncat/core/run_plan_models.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0035
+  - ADR-0047
+  - ADR-0074
+  - ADR-0085
+  - ADR-0094
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T20:47:31+00:00'
+    source: OPR.0.10.4
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T20:47:31+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.4
+- id: ADR-0096
+  type: decision
+  title: An over-cap non-metal TS graph dedups on heavy atoms only (recorded), and
+    min_rmsds is chunked with identical results
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0096-an-over-cap-non-metal-ts-graph-dedups-on-heavy-atoms-only-re.md
+  content_sha256: d35180299d857c9ddfc649e9f4c6e7dba3ce80ddea5db48f21329e21183a9bee
+  anchors:
+    components:
+    - eta_rxncat_conformers
+    files:
+    - src/eta_rxncat/conformers/_rmsd.py
+    - src/eta_rxncat/conformers/ts_sampler.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0044
+  - ADR-0092
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T20:47:35+00:00'
+    source: OPR.0.10.4
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T20:47:35+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.4
+- id: ADR-0097
+  type: decision
+  title: The CREST pre-optimisation window is 8.7 kcal/mol (measured GFN-FF to UMA
+    re-ranking 6.72 + 2); CREST energies are recorded as sampling-level provenance
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0097-the-crest-pre-optimisation-window-is-8-7-kcal-mol-measured-g.md
+  content_sha256: 0eb551d025471efda17d3c68ee2b6f888e3e2f96c057c05b2a8bfcd3b3d8c563
+  anchors:
+    components:
+    - eta_rxncat_crest_sampler
+    - eta_rxncat_selectivity
+    - eta_rxncat_core
+    files:
+    - src/eta_rxncat/conformers/crest_sampler.py
+    - src/eta_rxncat/conformers/ts_sampler.py
+    - src/eta_rxncat/core/selectivity_models.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0044
+  - ADR-0087
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-06T20:47:37+00:00'
+    source: OPR.0.10.4
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-06T20:47:37+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.4
