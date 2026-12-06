@@ -42,7 +42,10 @@ CSP = (
     "img-src 'self' data:; connect-src 'none'"
 )
 START = "7b55c8d"
-"""The slice's start commit: no asset has changed since."""
+"""The slice's start commit: no other asset has changed since."""
+# v0.10.4 slice 01 (lead ruling A): eta-view.js changed once, so it is pinned by its sha256 (see
+# test_views_v090); a future change to the file needs a lead ruling.
+ETA_VIEW_JS_SHA256 = "977013b2f6b8d5546b784ada20819882bb44c970b24c78ddbc27f2cc01946365"
 
 COMMITTED = sorted(
     [
@@ -272,6 +275,9 @@ def test_the_csp_scripts_and_assets_are_byte_equal(
         assert (tmp_path / "with" / "assets" / name).read_bytes() == (
             tmp_path / "without" / "assets" / name
         ).read_bytes()
+        if name == "eta-view.js":  # v0.10.4 slice 01 (lead ruling A): pinned by its own sha256
+            assert hashlib.sha256((ASSETS / name).read_bytes()).hexdigest() == ETA_VIEW_JS_SHA256
+            continue
         shown = subprocess.run(
             ["git", "show", f"{START}:src/eta_rxncat/review/assets/{name}"],
             cwd=ROOT,

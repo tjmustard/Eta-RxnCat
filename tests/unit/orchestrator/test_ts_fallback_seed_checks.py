@@ -325,7 +325,8 @@ def test_without_seed_checks_nothing_is_checked(
     relax = TagRelax(["move"])
     result = run(tmp_path / "s.sqlite", relax, ts=MovingTS, seed_checks=False)
     assert relax.calls == 1
-    assert reasons(result.ensemble) == {1: "connectivity_changed"}
+    # v0.10.4: the main path judges the sample against the SI graph (``identity_changed``)
+    assert reasons(result.ensemble) == {1: "identity_changed:h_count_differs"}
     # v0.10.0 (slice 08): the exclusion says why even relabelled hydrogens would not do
     (excluded,) = result.ensemble.excluded
     assert excluded.detail is not None and excluded.detail.identity_reason is not None

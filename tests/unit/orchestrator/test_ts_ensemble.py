@@ -470,7 +470,7 @@ SCRIPT_REASONS = [
     "two_imag",  # 4  ts_validation_failed
     "gate",  # 5  gate_failed:active_core
     "X",  # 6  face_mismatch
-    "conn",  # 7  connectivity_changed
+    "conn",  # 7  identity_changed (v0.10.4; connectivity_changed before)
     "far",  # 8  outside_window
     "pre_core",  # 9  pre_relax_failed:CoreDisplacementError
     "pre_fail",  # 10 pre_relax_failed:OptimizationFailedError
@@ -485,7 +485,7 @@ EXPECTED = {
     4: "ts_validation_failed",
     5: "gate_failed:active_core",
     6: "face_mismatch",
-    7: "connectivity_changed",
+    7: "identity_changed:h_not_single_parent",  # v0.10.4: was connectivity_changed
     8: "outside_window",
     9: "pre_relax_failed:CoreDisplacementError",
     10: "pre_relax_failed:OptimizationFailedError",

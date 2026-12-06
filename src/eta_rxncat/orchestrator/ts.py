@@ -20,6 +20,7 @@ import numpy as np
 
 from eta_rxncat.core import (
     EngineIdentity,
+    LastFrameIdentity,
     MolecularState,
     OptimizationFrame,
     PotentialResult,
@@ -42,6 +43,7 @@ from eta_rxncat.orchestrator.species import (
     _with_kind,
     build_engine,
 )
+from eta_rxncat.orchestrator.topology_audit import forming_distance_bounds, identity_check
 from eta_rxncat.store import (
     ArtifactStatus,
     ArtifactStore,
@@ -166,6 +168,9 @@ class TSRunResult:
             without a reference or a final geometry. Reported only.
         metrics: Per stage kind (``ts_opt``, ``frequency``).
         keys: The stage key per kind.
+        last_frame_identity: A failed search's last stored frame against the start's chemistry
+            (v0.10.4, RT-03); recorded only, never read by a gate. ``None`` when the search
+            stored no frame, and not part of ``as_payload``.
     """
 
     ts_id: str
@@ -176,6 +181,7 @@ class TSRunResult:
     connectivity_equal_bool: bool | None
     metrics: dict[str, StageMetrics]
     keys: dict[str, str]
+    last_frame_identity: LastFrameIdentity | None = None
 
     def as_payload(self) -> dict[str, Any]:
         """Return a JSON-ready mapping; ``search.history`` is included but never compared (N11)."""
@@ -301,6 +307,31 @@ class _TSRun:
         self.metrics = {kind: StageMetrics() for kind in TS_STAGE_KINDS}
         self.keys: dict[str, str] = {}
         self.pairs = _sorted_pairs(spec.forming_bonds)
+        self.failed_frame: list[list[float]] | None = None
+        """The last stored frame of a failed search, fresh or cached (``last_frame_identity``)."""
+
+    def _note_last_frame(self, frames: Sequence[OptimizationFrame]) -> None:
+        if frames:
+            self.failed_frame = frames[-1].coordinates_angstrom
+
+    def last_frame_identity(self) -> LastFrameIdentity | None:
+        """The identity of the failed search's last frame against the start (RT-03)."""
+        if self.failed_frame is None:
+            return None
+        start = self.spec.start
+        verdict = identity_check(
+            start.symbols,
+            perceive_bonds(start),
+            perceive_bonds(start.model_copy(update={"coordinates": self.failed_frame})),
+            reference_xyz=start.coordinates,
+            found_xyz=self.failed_frame,
+            forming=self.pairs,
+            protected={a for p in self.pairs for a in p} | set(start.active_atom_indices),
+            forming_max=forming_distance_bounds(
+                start.symbols, self.pairs, self.recipe.validation_options
+            ),
+        )
+        return LastFrameIdentity(reason=verdict.reason, h_moved=list(verdict.h_moved))
 
     def _lookup(self, kind: str, key: StageKey) -> dict[str, Any] | None:
         self.keys[kind] = key.key
@@ -331,6 +362,9 @@ class _TSRun:
         with _Timed(self, "ts_opt"):
             payload = self._lookup("ts_opt", key)
             if payload is not None and "failed_reason" in payload:
+                frames = payload.get("frames")
+                if frames:
+                    self.failed_frame = frames[-1]["coordinates_angstrom"]
                 return str(payload["failed_reason"])
             if payload is not None:
                 return TSSearchResult.model_validate(payload)
@@ -346,12 +380,15 @@ class _TSRun:
                 reason = f"ts_search_failed:{exc.reason}"
                 failure = {"failed_reason": reason, "message": str(exc)}
                 self._save("ts_opt", key, {**failure, **_frames_entry(recorder.frames)})
+                self._note_last_frame(recorder.frames)
                 return reason
             except ScfConvergenceError as exc:
                 failure = {"failed_reason": "scf_convergence", "message": str(exc)}
                 self._save("ts_opt", key, {**failure, **_frames_entry(recorder.frames)})
+                self._note_last_frame(recorder.frames)
                 return "scf_convergence"
             except EngineRuntimeError as exc:
+                self._note_last_frame(recorder.frames)
                 payload = {**_runtime_failure(exc), **_frames_entry(recorder.frames)}
                 self._save("ts_opt", key, payload)
                 return "engine_error"
@@ -459,7 +496,7 @@ def run_transition_state(spec: TSSpec, recipe: TSRecipe, store: ArtifactStore) -
     run = _TSRun(spec, recipe, store)
     search = run.search()
     if isinstance(search, str):
-        return run.result(failed_reason=search)
+        return run.result(failed_reason=search, last_frame_identity=run.last_frame_identity())
     state = search.final_state
     bonds = perceive_bonds(state)
     connectivity = run.connectivity(bonds)

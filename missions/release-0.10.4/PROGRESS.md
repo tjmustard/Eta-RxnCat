@@ -13,7 +13,7 @@
 <!-- BEGIN HACF GENERATED: slice-table -->
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
-| OPR.0.10.4.1 | 01-identity-gate | compiled |  | 2026-12-06T20:41:05+00:00 compiled |
+| OPR.0.10.4.1 | 01-identity-gate | executing |  | 2026-12-06T20:51:29+00:00 executing |
 | OPR.0.10.4.2 | 02-plan-fields-case-roles | compiled | OPR.0.10.4.1 | 2026-12-06T20:41:53+00:00 compiled |
 | OPR.0.10.4.3 | 03-identity-e2e | compiled | OPR.0.10.4.2 | 2026-12-06T20:42:45+00:00 compiled |
 | OPR.0.10.4.4 | 04-dedup-fallback-chunked-rmsd | compiled | OPR.0.10.4.3 | 2026-12-06T20:43:22+00:00 compiled |

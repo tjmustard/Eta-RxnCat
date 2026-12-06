@@ -182,7 +182,7 @@ def test_a_fixture_replay_keeps_the_frozen_atoms_and_runs_no_other_sampler(
         monkeypatch.setattr(sampler, other, never)
     seed, block, frozen, forming = replay(name, fake_crest, monkeypatch)
     bonds = graph(seed, forming)
-    check = _crest_start_check(bonds, sorted(forming), {a for p in forming for a in p})
+    check = _crest_start_check(seed, bonds, sorted(forming), {a for p in forming for a in p})
     checked: list[NDArray[np.float64]] = []
 
     def recording(state: MolecularState) -> sampler.CrestStartRefusal | None:
@@ -277,7 +277,7 @@ def test_the_start_check_names_a_broken_bond_and_a_clash() -> None:
     clashing = methanes()
     bonds = [(0, k) for k in range(1, 5)] + [(5, k) for k in range(6, 10)]
     assert sorted(perceive_bonds(clashing)) == bonds
-    check = _crest_start_check(bonds, [], set())
+    check = _crest_start_check(clashing, bonds, [], set())
     assert check(clashing) == "clash"
     xyz = np.asarray(clashing.coordinates)
 
@@ -289,7 +289,7 @@ def test_the_start_check_names_a_broken_bond_and_a_clash() -> None:
     assert judged(2.0) is None
     broken = xyz.copy()
     broken[2] += np.array([-20.0, 0.0, 0.0])
-    assert check(clashing.model_copy(update={"coordinates": broken.tolist()})) == "bond_changed"
+    assert check(clashing.model_copy(update={"coordinates": broken.tolist()})) == "identity_changed"
 
 
 @pytest.mark.parametrize("missing", ["crest_block", "crest_check"])

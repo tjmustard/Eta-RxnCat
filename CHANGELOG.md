@@ -4,6 +4,34 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- A structure identity rule, `identity_check` (`orchestrator/topology_audit.py`), built on
+  `same_chemistry`. It judges a structure against its SI graph: a SMILES minimum against the SMILES
+  graph, a `perceived_graph` minimum against its own bonds, a TS against the perceived bonds of its
+  template start, never against the seed's end point. Forming and breaking pairs and metal-heavy
+  pairs are set aside (a metal-H pair never is), and an undeclared X-H change fails with a closed
+  reason: `h_count_differs`, `h_not_single_parent`, `protected_h_moved` or `heavy_bonds_differ`.
+  A declared `[H, X, Y]` move counts H on X or on Y as one state and records where it ended.
+- Metal-heavy contacts a structure gained or lost are recorded (`metal_contacts_formed`,
+  `metal_contacts_lost`, each `[i, j, d_ref_A, d_found_A]`), never gated. The records also gain
+  `identity_reason`, `h_moved` and `h_move`, all left out while empty, on the topology audit
+  records, the TS ensemble's seed (`seed_*`) and the RunData topology entries, sample dispositions
+  and candidates. `identity.csv` joins the summary tables when a run has any. A failed seed search
+  records `last_frame_identity` from its last stored frame, never gated.
+- Closed codes `identity_changed:<reason>` and `seed:identity_changed:<reason>`, and the CREST start
+  refusal `identity_changed` with its `crest_excluded_identity_changed` count. Every old code stays
+  valid, so committed records validate and re-dump unchanged.
+
+### Changed
+
+- X-H identity always gates a minimum, whatever `topology_policy` says; the metal graph species
+  that v0.10.0 kept record-only is now record-only for metal-heavy contacts alone. The main-path
+  TS seed, the TS samples, the CREST start check and a re-optimising `ts_refine` level judge
+  against the SI graph. The seed-checks path keeps its old `bond_changed:*` codes.
+- The CREST start check no longer refuses a start that only lost a metal-heavy contact.
+- The release waits on TJ's approval of the identity ADR (PROPOSED).
+
 ## [0.10.3] - 2026-12-05
 
 v0.10.3 runs the first metal catalyst-family case: the ethene [2+2] cycloaddition step of a chelated

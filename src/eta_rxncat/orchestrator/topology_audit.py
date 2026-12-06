@@ -14,11 +14,12 @@ and the same number of H on every heavy atom, with H labels free to permute.
 that embeds them (``core`` never imports ``orchestrator``); they are re-exported here.
 """
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 import numpy as np
 
+from eta_rxncat.conformers.openconf_sampler import contains_metal
 from eta_rxncat.core import (
     BondChange,
     BondChangeKind,
@@ -26,8 +27,10 @@ from eta_rxncat.core import (
     IdentityRule,
     MolecularState,
     TopologyAudit,
+    TSValidationOptions,
 )
-from eta_rxncat.mapping.report import perceive_bonds
+from eta_rxncat.core.ts_models import forming_window_for
+from eta_rxncat.mapping.report import covalent_radius_angstrom, perceive_bonds
 
 
 class TopologyReferenceError(ValueError):
@@ -123,6 +126,204 @@ def same_chemistry(
         for label, h in zip(missing, incoming, strict=True):
             perm[label] = h
     return ChemistryIdentity("h_relabel", tuple(perm))
+
+
+@dataclass(frozen=True)
+class IdentityVerdict:
+    """What ``identity_check`` found (v0.10.4, mission R1).
+
+    Attributes:
+        passed: Whether the structure is its reference's chemistry (``exact`` or ``h_relabel``,
+            the declared pairs and moves and every metal-heavy contact set aside).
+        reason: The closed reason when ``passed`` is false, else ``None``.
+        h_moved: ``(H, reference parent, found parent)`` for every H whose single heavy or metal
+            neighbour changed, ascending by H. Recorded on a pass too (a relabel).
+        metal_contacts_formed: ``(i, j, d_ref, d_found)`` for each metal-heavy pair the found graph
+            has and the reference lacks. Recorded, never gated.
+        metal_contacts_lost: The same for a pair the reference has and the found graph lacks.
+        h_move: ``(H, from, to)`` for each declared ``allowed_h_moves`` H that ended on the other
+            declared atom.
+    """
+
+    passed: bool
+    reason: IdentityReason | None
+    h_moved: tuple[tuple[int, int, int], ...] = ()
+    metal_contacts_formed: tuple[tuple[int, int, float, float], ...] = ()
+    metal_contacts_lost: tuple[tuple[int, int, float, float], ...] = ()
+    h_move: tuple[tuple[int, int, int], ...] = ()
+
+
+_PERCEIVER_MARGIN_ANGSTROM = 0.45
+"""RDKit's ``DetermineConnectivity`` cutoff beyond the covalent-radius sum (ADR-0036)."""
+
+
+def _distance_xyz(xyz: Sequence[Sequence[float]] | None, i: int, j: int) -> float:
+    if xyz is None:
+        raise ValueError("identity_check needs coordinates to measure a contact or a declared H")
+    a, b = np.asarray(xyz[i], dtype=np.float64), np.asarray(xyz[j], dtype=np.float64)
+    return float(np.linalg.norm(a - b))
+
+
+def identity_check(
+    symbols: Sequence[str],
+    reference: Iterable[Sequence[int]],
+    found: Iterable[Sequence[int]],
+    *,
+    reference_xyz: Sequence[Sequence[float]] | None = None,
+    found_xyz: Sequence[Sequence[float]] | None = None,
+    forming: Iterable[Sequence[int]] = (),
+    breaking: Iterable[Sequence[int]] = (),
+    allowed_h_moves: Iterable[Sequence[int]] = (),
+    protected: Iterable[int] = (),
+    gate_heavy: bool = True,
+    forming_max: Mapping[tuple[int, int], float] | None = None,
+) -> IdentityVerdict:
+    """Whether a found graph is its reference's chemistry (v0.10.4, mission R1). Pure, no I/O.
+
+    ``reference`` is always the SI graph and never a seed's end point. In order:
+
+    1. The forming and breaking pairs leave both graphs.
+    2. Every metal-heavy pair (an atom of the ``contains_metal`` set, the other atom not H) leaves
+       both graphs and is listed with its distance in the reference and the found geometry.
+       Metal-H pairs are never exempt.
+    3. A heavy-heavy difference fails ``heavy_bonds_differ``, unless ``gate_heavy`` is false (a
+       minimum under ``topology_policy: report``), where it is left to the topology record.
+    4. An H in a declared X-H forming or breaking pair leaves the single-parent check and the H
+       counts, but must lie within the bound of a declared partner in ``found_xyz``, else
+       ``h_not_single_parent``. The bound is the forming maximum for a forming partner (lead
+       ruling 1, ``forming_max``) and the perceiver cutoff for any other.
+    5. Each declared ``[H, X, Y]`` counts the H on X or on Y as one state, and the verdict names
+       where it ended (``h_move``). An H on neither fails ``h_count_differs``.
+    6. ``same_chemistry`` judges what remains: ``exact`` and ``h_relabel`` pass, and
+       ``h_count_differs``, ``h_not_single_parent`` and ``protected_h_moved`` fail.
+
+    Args:
+        symbols: The element symbols, in the atom order both graphs use.
+        reference: The SI graph.
+        found: The bonds perceived in the structure.
+        reference_xyz: The geometry the reference describes (the start), for contact distances.
+        found_xyz: The structure's coordinates, for contact distances and the declared-H cutoff.
+        forming: A TS's forming pairs.
+        breaking: A TS's breaking pairs.
+        allowed_h_moves: Declared ``[H, X, Y]`` triples.
+        protected: Atoms whose H is never relabelled.
+        gate_heavy: Whether a non-metal heavy-bond difference fails the check.
+        forming_max: The longest distance (Angstrom) a forming pair's H may keep from its partner,
+            by sorted pair (lead ruling 1: the TS validator's forming maximum for that pair, from
+            ``forming_distance_bounds``). A forming pair absent from it, and every breaking or
+            other declared pair, is held to the perceiver cutoff.
+
+    Raises:
+        ValueError: A contact or a declared H needs a geometry that was not given.
+    """
+    n_atoms = len(symbols)
+    metal = [contains_metal([s]) for s in symbols]
+    declared = set(_pairs(forming)) | set(_pairs(breaking))
+    wanted = set(_pairs(reference)) - declared
+    seen = set(_pairs(found)) - declared
+
+    def metal_heavy(pair: tuple[int, int]) -> bool:
+        a, b = pair
+        return (metal[a] or metal[b]) and symbols[a] != "H" and symbols[b] != "H"
+
+    ref_contacts = {p for p in wanted if metal_heavy(p)}
+    found_contacts = {p for p in seen if metal_heavy(p)}
+    wanted -= ref_contacts
+    seen -= found_contacts
+
+    def contact(pair: tuple[int, int]) -> tuple[int, int, float, float]:
+        i, j = pair
+        return (i, j, _distance_xyz(reference_xyz, i, j), _distance_xyz(found_xyz, i, j))
+
+    formed = tuple(contact(p) for p in sorted(found_contacts - ref_contacts))
+    lost = tuple(contact(p) for p in sorted(ref_contacts - found_contacts))
+
+    def parent(bonds: set[tuple[int, int]], h: int) -> int | None:
+        partners = [b[0] if b[1] == h else b[1] for b in bonds if h in b]
+        return partners[0] if len(partners) == 1 else None
+
+    h_moved = tuple(
+        (h, then, now)
+        for h in range(n_atoms)
+        if symbols[h] == "H"
+        and (then := parent(wanted, h)) is not None
+        and (now := parent(seen, h)) is not None
+        and then != now
+    )
+
+    _forming_bound = {
+        _pair(*p): float(bound)
+        for p in _pairs(forming)
+        if (bound := (forming_max or {}).get(_pair(*p))) is not None
+    }
+    leaving: set[int] = set()  # H that leave the single-parent check and the H counts
+    reason: IdentityReason | None = None
+    for a, b in sorted(declared):
+        for h, other in ((a, b), (b, a)):
+            if symbols[h] == "H" and symbols[other] != "H":
+                leaving.add(h)
+    for h in sorted(leaving):
+        partners = [b if a == h else a for a, b in sorted(declared) if h in (a, b)]
+        cutoff = [
+            _forming_bound[_pair(h, p)]
+            if _pair(h, p) in _forming_bound
+            else covalent_radius_angstrom("H")
+            + covalent_radius_angstrom(symbols[p])
+            + _PERCEIVER_MARGIN_ANGSTROM
+            for p in partners
+        ]
+        if not any(
+            _distance_xyz(found_xyz, h, p) <= c for p, c in zip(partners, cutoff, strict=True)
+        ):
+            reason = reason or "h_not_single_parent"
+    moves: list[tuple[int, int, int]] = []
+    for triple in allowed_h_moves:
+        h, x, y = (int(a) for a in triple)
+        leaving.add(h)
+        now, then = parent(seen, h), parent(wanted, h)
+        if now is None:
+            reason = reason or "h_not_single_parent"
+        elif now not in (x, y):
+            reason = reason or "h_count_differs"
+        elif then is not None and then != now:
+            moves.append((h, then, now))
+
+    if not gate_heavy:
+        heavy = {p for p in wanted | seen if symbols[p[0]] != "H" and symbols[p[1]] != "H"}
+        wanted -= heavy
+        seen -= heavy
+    wanted = {p for p in wanted if not leaving.intersection(p)}
+    seen = {p for p in seen if not leaving.intersection(p)}
+    judged = ["Xx" if a in leaving else s for a, s in enumerate(symbols)]
+    chemistry = same_chemistry(judged, seen, wanted, protected_atoms=protected)
+    if reason is None and chemistry.rule is None:
+        reason = chemistry.reason
+    return IdentityVerdict(
+        passed=reason is None,
+        reason=reason,
+        h_moved=h_moved,
+        metal_contacts_formed=formed,
+        metal_contacts_lost=lost,
+        h_move=tuple(sorted(moves)),
+    )
+
+
+def _pair(i: int, j: int) -> tuple[int, int]:
+    return (i, j) if i < j else (j, i)
+
+
+def forming_distance_bounds(
+    symbols: Sequence[str], forming: Iterable[Sequence[int]], options: TSValidationOptions
+) -> dict[tuple[int, int], float]:
+    """The TS validator's forming-distance maximum for each forming pair (lead ruling 1).
+
+    The same number ``forming_window_for`` gives the validator: the element-pair table entry, else
+    the options' window (the template's ``forming_window_angstrom`` once ``with_forming_window``
+    applied it). Passed to ``identity_check`` as ``forming_max``; a minimum has no forming pairs.
+    """
+    return {
+        p: forming_window_for(symbols[p[0]], symbols[p[1]], options)[1] for p in _pairs(forming)
+    }
 
 
 def relabel_permutation(n_atoms: int, moved: Iterable[Sequence[int]]) -> tuple[int, ...]:
@@ -295,11 +496,13 @@ __all__ = [
     "BondChange",
     "BondChangeKind",
     "ChemistryIdentity",
+    "IdentityVerdict",
     "TopologyAudit",
     "TopologyReferenceError",
     "audit_structure",
     "declared_bonds_from_smiles",
     "fragment_count",
+    "identity_check",
     "relabel_permutation",
     "relabelled",
     "same_chemistry",

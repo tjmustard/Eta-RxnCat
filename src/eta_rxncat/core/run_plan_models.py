@@ -37,7 +37,10 @@ from eta_rxncat.core.models import (
 from eta_rxncat.core.optimization_models import OptimizerIdentity
 from eta_rxncat.core.selectivity_models import (
     FrozenAtoms,
+    HMoved,
+    IdentityReason,
     IdentityRule,
+    MetalContact,
     PruningDecision,
     SelectivityKind,
     SelectivityResult,
@@ -990,7 +993,16 @@ class TopologyAuditRecord(CoreModel):
         audit: The comparison.
         disposition: ``kept``, ``excluded`` (a gated species member) or ``recorded`` (a TS).
         reason_code: ``topology_changed:<kind>`` for an excluded member, or a kept one under
-            ``report`` that changed; otherwise ``None``.
+            ``report`` that changed; otherwise ``None``. A member the identity rule excluded
+            carries ``identity_changed:<reason>`` (v0.10.4).
+        identity_reason: Why the structure is not its reference's chemistry (v0.10.4).
+        h_moved: ``(H, reference parent, found parent)`` for each H whose neighbour changed.
+        metal_contacts_formed: ``(i, j, d_ref_A, d_found_A)`` of each metal-heavy pair gained.
+        metal_contacts_lost: The same for each pair lost. Recorded, never gated.
+        h_move: ``(H, from, to)`` of each declared H move the structure made.
+
+    The five identity fields are left out of the serialised form while empty, so a record made
+    before v0.10.4 keeps its bytes.
     """
 
     node_id: str
@@ -1005,6 +1017,21 @@ class TopologyAuditRecord(CoreModel):
     audit: TopologyAudit
     disposition: Literal["kept", "excluded", "recorded"]
     reason_code: _Code | None = None
+    identity_reason: IdentityReason | None = None
+    h_moved: list[HMoved] = Field(default_factory=list)
+    metal_contacts_formed: list[MetalContact] = Field(default_factory=list)
+    metal_contacts_lost: list[MetalContact] = Field(default_factory=list)
+    h_move: list[HMoved] = Field(default_factory=list)
+
+    @model_serializer(mode="wrap")
+    def _omit_empty_identity(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.identity_reason is None:
+            data.pop("identity_reason", None)
+        for name in ("h_moved", "metal_contacts_formed", "metal_contacts_lost", "h_move"):
+            if not getattr(self, name):
+                data.pop(name, None)
+        return data
 
 
 def topology_audit_order(

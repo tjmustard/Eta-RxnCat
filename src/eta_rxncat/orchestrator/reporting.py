@@ -127,6 +127,22 @@ ENERGY_TABLE = "node_energies"
 ENERGY_COLUMNS = ("plan_sha256", "node_id", "level_id", "e_hartree")
 """``ENERGY_TABLE``'s columns, in file order."""
 
+IDENTITY_TABLE = "identity"
+"""The optional table of structure identity records (v0.10.4); not one of ``TABLES``."""
+
+IDENTITY_COLUMNS = (
+    "plan_sha256",
+    "node_id",
+    "level_id",
+    "member_index",
+    "role",
+    "verdict",
+    "reason",
+    "h_moved",
+    "metal_contacts",
+)
+"""``IDENTITY_TABLE``'s columns, in file order."""
+
 SIGMA_COLUMN = "sigma_provisional_reason"
 """Appended to a table's columns only when one of its rows rests on a provisional sigma
 (v0.10.0, R12), so a table without one keeps its bytes."""
@@ -196,6 +212,8 @@ class RunSummary(CoreModel):
         node_energies: One row per (node, level) with an electronic energy: that of the
             level's lowest-G member (ADR-0093), unlike ``nodes``' ensemble G. Omitted from the
             dump while empty.
+        identity: One row per audited structure that carries an identity record (a reason, a
+            moved H or a metal contact; v0.10.4). Omitted from the dump while empty.
     """
 
     plan_sha256: str
@@ -207,11 +225,12 @@ class RunSummary(CoreModel):
     candidates: list[Row]
     samplers: list[Row] = Field(default_factory=list)
     node_energies: list[Row] = Field(default_factory=list)
+    identity: list[Row] = Field(default_factory=list)
 
     @model_serializer(mode="wrap")
     def _omit_empty_tables(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
-        for table in ("samplers", ENERGY_TABLE):
+        for table in ("samplers", ENERGY_TABLE, IDENTITY_TABLE):
             if not getattr(self, table):
                 data.pop(table, None)
         return data
@@ -369,6 +388,35 @@ def _selectivity_row(plan_sha256: str, record: Mapping[str, Any]) -> Row | None:
     }
 
 
+def _identity_rows(plan_sha256: str, record: Mapping[str, Any]) -> list[Row]:
+    """One row per audit record that carries identity fields; none when no record does."""
+    rows: list[Row] = []
+    for item in record.get("topology_audits", []):
+        reason = item.get("identity_reason")
+        moved = item.get("h_moved", [])
+        formed = item.get("metal_contacts_formed", [])
+        lost = item.get("metal_contacts_lost", [])
+        if reason is None and not (moved or formed or lost):
+            continue
+        rows.append(
+            {
+                "plan_sha256": plan_sha256,
+                "node_id": item["node_id"],
+                "level_id": item["level_id"],
+                "member_index": item["member_index"],
+                "role": item["role"],
+                "verdict": "pass" if reason is None else "fail",
+                "reason": reason,
+                "h_moved": [f"H{h}:{then}>{now}" for h, then, now in moved],
+                "metal_contacts": [
+                    *(f"formed:{i}-{j}:{ref:.3f}>{now:.3f}" for i, j, ref, now in formed),
+                    *(f"lost:{i}-{j}:{ref:.3f}>{now:.3f}" for i, j, ref, now in lost),
+                ],
+            }
+        )
+    return rows
+
+
 def _topology_rows(plan_sha256: str, record: Mapping[str, Any]) -> list[Row]:
     rows: list[Row] = []
     for item in record.get("topology_audits", []):  # omitted when empty (M-3)
@@ -483,11 +531,14 @@ def summarize(pairs: Sequence[RunPair]) -> SummaryReport:
                 candidates=ranked.get(pair.run_file_sha256, []),
                 samplers=_sampler_rows(pair.run),
                 node_energies=_energy_rows(sha, record),
+                identity=_identity_rows(sha, record),
             )
         )
     columns = {table: list(names) for table, names in CSV_COLUMNS.items()}
     if any(run.node_energies for run in runs):
         columns[ENERGY_TABLE] = list(ENERGY_COLUMNS)
+    if any(run.identity for run in runs):
+        columns[IDENTITY_TABLE] = list(IDENTITY_COLUMNS)
     for table in _FREE_ENERGY_TABLES:
         parts = [getattr(run, table) for run in runs]
         rows = [r for p in parts if p is not None for r in ([p] if isinstance(p, dict) else p)]
@@ -569,7 +620,10 @@ def write_summary(report: SummaryReport, out_dir: Path) -> list[Path]:
         OSError: A directory or file that cannot be written.
     """
     texts = {SUMMARY_FILE: summary_text(report)}
-    tables = [*TABLES, *([ENERGY_TABLE] if ENERGY_TABLE in report.csv_columns else [])]
+    tables = [
+        *TABLES,
+        *(t for t in (ENERGY_TABLE, IDENTITY_TABLE) if t in report.csv_columns),
+    ]
     texts.update({f"{table}.csv": csv_text(report, table) for table in tables})
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)

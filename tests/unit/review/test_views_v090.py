@@ -263,20 +263,15 @@ def test_the_csp_and_the_scripts_are_unchanged(tmp_path: Path) -> None:
     assert text.count("<script") == len(scripts) + 1
 
 
-def test_eta_view_js_is_unchanged() -> None:
-    """Requirement 3: no new JS. The file is the one at the slice's start commit."""
-    import subprocess
+# v0.10.4 slice 01 (lead ruling A): the RunData panel shows metal contacts and moved H, so
+# ``eta-view.js`` changed once, and this literal sha256 replaces the v0.9.0 comparison with
+# 1c83ba5 ("no new JS"). A further change to the file needs a lead ruling and a new pin.
+ETA_VIEW_JS_SHA256 = "977013b2f6b8d5546b784ada20819882bb44c970b24c78ddbc27f2cc01946365"
 
-    root = Path(__file__).parents[3]
-    shown = subprocess.run(
-        ["git", "show", "1c83ba5:src/eta_rxncat/review/assets/eta-view.js"],
-        cwd=root,
-        capture_output=True,
-        check=True,
-    ).stdout
-    assert hashlib.sha256((ASSETS / "eta-view.js").read_bytes()).hexdigest() == (
-        hashlib.sha256(shown).hexdigest()
-    )
+
+def test_eta_view_js_is_unchanged() -> None:
+    """Requirement 3: no new JS since the v0.10.4 slice 01 pin (RunData: contacts, moved H)."""
+    assert hashlib.sha256((ASSETS / "eta-view.js").read_bytes()).hexdigest() == ETA_VIEW_JS_SHA256
 
 
 # --- Requirement 4: the budget -------------------------------------------------------------------

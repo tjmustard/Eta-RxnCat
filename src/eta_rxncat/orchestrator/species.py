@@ -71,6 +71,7 @@ from eta_rxncat.engines import (
     UMADirectEngine,
     XTBSubprocessEngine,
 )
+from eta_rxncat.mapping import perceive_bonds
 from eta_rxncat.optimize import (
     DihedralConstraint,
     OptimizationFailedError,
@@ -83,8 +84,10 @@ from eta_rxncat.optimize import (
 from eta_rxncat.optimize.errors import StallBudgetKind
 from eta_rxncat.orchestrator.counting import CountingEngine
 from eta_rxncat.orchestrator.topology_audit import (
+    IdentityVerdict,
     audit_structure,
     declared_bonds_from_smiles,
+    identity_check,
     start_matches_declared,
 )
 from eta_rxncat.store import (
@@ -425,7 +428,10 @@ class SpeciesAudit:
         audit: The comparison of the end geometry with the SMILES graph.
         disposition: ``kept``, or ``excluded`` (the conformer left the run at this check).
         reason_code: ``topology_changed:<kind of the first change>`` when the audit found a change
-            (also under ``report``, which keeps the member); otherwise ``None``.
+            (also under ``report``, which keeps the member); ``identity_changed:<reason>`` when
+            the identity rule excluded a member the topology policy kept (v0.10.4); otherwise
+            ``None``.
+        identity: The identity rule's verdict against the SMILES or perceived graph (v0.10.4).
     """
 
     member_index: int
@@ -434,6 +440,7 @@ class SpeciesAudit:
     audit: TopologyAudit
     disposition: Literal["kept", "excluded"]
     reason_code: str | None
+    identity: IdentityVerdict | None = None
 
 
 class SpeciesEnsembleEmptyError(EnsembleEmptyError):
@@ -580,7 +587,12 @@ class _Runner:
         The graph is the SMILES's, or the species' own bond graph. The audit is recorded either
         way. Under ``gate`` a changed member is excluded and its code is
         ``topology_changed:<kind of the first change>``; under ``report`` it is kept with that
-        code on its record. A metal-containing graph species is always record-only (v0.10.0, M-3).
+        code on its record. A metal-heavy contact change is recorded, never gated (v0.10.4; it
+        narrows v0.10.0's M-3, which kept any change of a metal graph species).
+
+        The identity rule (``identity_check``) runs on every member whatever the policy: an
+        undeclared X-H change, a metal-H pair and a hydrogen that left its heavy atom exclude the
+        member as ``identity_changed:<reason>`` unless the topology gate already excluded it.
 
         Raises:
             TopologyReferenceError: The member's atom order does not tie to the SMILES graph.
@@ -591,7 +603,6 @@ class _Runner:
                 if self.spec.bonds is None
                 else sorted((min(b), max(b)) for b in self.spec.bonds)
             )
-        report_only = self.spec.bonds is not None and contains_metal(start.symbols)
         result = audit_structure(
             self._declared,
             end,
@@ -599,8 +610,24 @@ class _Runner:
             spectator_rings=self.spec.spectator_rings,
             start=start,
         )
+        verdict = identity_check(
+            end.symbols,
+            self._declared,
+            perceive_bonds(end),
+            reference_xyz=start.coordinates,
+            found_xyz=end.coordinates,
+            gate_heavy=self.spec.topology_policy == "gate",
+        )
         code = None if result.intact_bool else f"topology_changed:{result.changes[0].kind}"
-        excluded = code is not None and self.spec.topology_policy == "gate" and not report_only
+        metal = [contains_metal([s]) for s in end.symbols]
+        only_metal_contacts = all(
+            (metal[a] or metal[b]) and "H" not in (end.symbols[a], end.symbols[b])
+            for a, b in (c.atoms for c in result.changes)
+        )
+        gated = code is not None and self.spec.topology_policy == "gate" and not only_metal_contacts
+        excluded = gated or not verdict.passed
+        if excluded and not gated:
+            code = f"identity_changed:{verdict.reason}"
         self.audits.append(
             SpeciesAudit(
                 member_index=member_index,
@@ -609,6 +636,7 @@ class _Runner:
                 audit=result,
                 disposition="excluded" if excluded else "kept",
                 reason_code=code,
+                identity=verdict,
             )
         )
         return code if excluded else None

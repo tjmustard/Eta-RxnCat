@@ -125,7 +125,7 @@ def test_the_crest_branch_end_to_end_on_proline_n(crest_binary: str, tmp_path: P
         bonds,
         TSEnsembleOptions(sampler="crest"),
         crest_block=block.coordinates,
-        crest_check=_crest_start_check(bonds, FORMING, {a for p in FORMING for a in p}),
+        crest_check=_crest_start_check(seed, bonds, FORMING, {a for p in FORMING for a in p}),
     )
     print(
         f"crest branch: raw={block.n_crest_conformers} distinct={len(found.samples)} "

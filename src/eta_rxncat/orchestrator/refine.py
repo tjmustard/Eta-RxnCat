@@ -66,7 +66,9 @@ from eta_rxncat.orchestrator.species import (
     run_species,
 )
 from eta_rxncat.orchestrator.topology_audit import (
+    IdentityVerdict,
     audit_structure,
+    forming_distance_bounds,
     relabel_permutation,
     relabelled,
     same_chemistry,
@@ -75,10 +77,16 @@ from eta_rxncat.orchestrator.ts import (
     TSRecipe,
     TSRunResult,
     TSSpec,
+    _sorted_pairs,
     overlap_record,
     run_transition_state,
 )
-from eta_rxncat.orchestrator.ts_ensemble import MemberGates, SampleKeys, TSSampleAudit
+from eta_rxncat.orchestrator.ts_ensemble import (
+    MemberGates,
+    SampleKeys,
+    TSSampleAudit,
+    identity_verdict,
+)
 from eta_rxncat.store import (
     KEY_SCHEMA,
     ArtifactStatus,
@@ -665,7 +673,18 @@ def refine_ts_ensemble(
                 sample.ff_energy_kcal_mol,
             )
         )
-        if run.record is not None:  # R4: a record of the refined TS, no gate
+        verdict: IdentityVerdict | None = None
+        if run.record is not None:  # R4: a record of the refined TS, and the identity verdict
+            forming = [a for pair in spec.forming_bonds for a in pair]
+            verdict = identity_verdict(
+                job.template.start,
+                run.record.state,
+                _sorted_pairs(spec.forming_bonds),
+                {*forming, *start.active_atom_indices},
+                forming_max=forming_distance_bounds(
+                    start.symbols, _sorted_pairs(spec.forming_bonds), recipe.validation_options
+                ),
+            )
             audits.append(
                 TSSampleAudit(
                     member.index,
@@ -678,6 +697,7 @@ def refine_ts_ensemble(
                         spectator_rings=job.spectator_rings,
                         start=start,
                     ),
+                    verdict,
                 )
             )
         reason = run.failed_reason
@@ -685,6 +705,10 @@ def refine_ts_ensemble(
             reason = next(
                 (f"gate_failed:{name}" for name, ok in job.gates(run).items() if not ok), None
             )
+        if reason is None and verdict is not None and not verdict.passed:
+            # v0.10.4: the refine level stays report-only (ADR-0047), but a row whose structure is
+            # not the SI's chemistry is withheld
+            reason = f"identity_changed:{verdict.reason}"
         face: tuple[int, ...] = ()
         moved: list[tuple[int, int]] = []
         if reason is None:

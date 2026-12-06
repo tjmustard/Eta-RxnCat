@@ -68,7 +68,7 @@ def test_the_audit_sees_the_bonds_the_connectivity_gate_sees(
         assert audit.n_bonds_reference == len(seed_bonds)
         # the gate's own comparison: the perceived bonds differ from the seed's
         assert (gate_bonds != seed_bonds) == bool(audit.changes)
-        if excluded.get(sample.index) == "connectivity_changed":
+        if str(excluded.get(sample.index)).startswith("identity_changed:"):
             assert audit.changes and not audit.intact_bool
         if sample.index == 13:  # the valid distinct saddle
             assert audit.changes == [] and audit.intact_bool

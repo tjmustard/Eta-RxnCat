@@ -76,7 +76,7 @@ def test_the_furthest_other_pucker_start_is_chosen() -> None:
         bonds,
         OPTIONS,
         crest_block=block,
-        crest_check=_crest_start_check(bonds, FORMING, {8, 10}),
+        crest_check=_crest_start_check(seed, bonds, FORMING, {8, 10}),
     )
     selection = diagnostic.select_loose_start(
         seed, sampling.samples, bonds, OPTIONS.max_automorphisms
@@ -104,7 +104,7 @@ def test_no_other_pucker_start_chooses_none() -> None:
         bonds,
         OPTIONS,
         crest_block=[seed.coordinates],
-        crest_check=_crest_start_check(bonds, FORMING, {8, 10}),
+        crest_check=_crest_start_check(seed, bonds, FORMING, {8, 10}),
     )
     selection = diagnostic.select_loose_start(
         seed, sampling.samples, bonds, OPTIONS.max_automorphisms

@@ -15,7 +15,8 @@ so they are the gated ones. Only allow-listed fields leave a row; its ``message`
 import hashlib
 import json
 from collections import Counter
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from functools import partial
 from pathlib import Path
 from typing import Any, Final
 
@@ -59,6 +60,7 @@ from eta_rxncat.review.run_data import (
     GraftRefusal,
     ImaginaryMode,
     Member,
+    MetalContact,
     Network,
     NetworkEdge,
     NetworkNode,
@@ -81,6 +83,7 @@ from eta_rxncat.review.run_data import (
     Species,
     StageKeyEntry,
     StallEntry,
+    StructureIdentity,
     ThermoOptionsEntry,
     TopologyChange,
     TopologyEntry,
@@ -521,6 +524,16 @@ class _Export:
                     detail = excluded.detail
             if index == 0:  # the seed: its acceptance is the seed check's
                 moved = run.ensemble.seed_h_relabel or moved
+                symbols = self.spec(run.species_id).state.symbols
+                chemistry = _structure_identity(
+                    lambda i: f"{symbols[i]}{i}" if i < len(symbols) else str(i),
+                    h_moved=run.ensemble.seed_h_moved,
+                    h_move=run.ensemble.seed_h_move,
+                    formed=run.ensemble.seed_metal_contacts_formed,
+                    lost=run.ensemble.seed_metal_contacts_lost,
+                )
+                if chemistry is not None:
+                    found["chemistry"] = chemistry
             if moved:
                 found["accepted_h_relabel"] = moved
         if detail is not None:
@@ -695,7 +708,20 @@ class _Export:
             ),
             frozen_atoms=run.frozen_atoms,
             crest=_crest_sampling(run.ensemble),
+            last_frame_identity=_last_frame(run.ensemble, state.symbols),
         )
+
+
+def _last_frame(ensemble: TSEnsemble | None, symbols: Sequence[str]) -> StructureIdentity | None:
+    """A failed seed search's last frame against its SI graph (v0.10.4, RT-03), or ``None``."""
+    found = None if ensemble is None else ensemble.last_frame_identity
+    if found is None:
+        return None
+    return _structure_identity(
+        lambda i: f"{symbols[i]}{i}" if i < len(symbols) else str(i),
+        reason=found.reason,
+        h_moved=found.h_moved,
+    )
 
 
 def _crest_sampling(ensemble: TSEnsemble | None) -> CrestSampling | None:
@@ -1269,6 +1295,34 @@ def _run_summary(run: SchedulerRun) -> RunSummary:
     )
 
 
+def _structure_identity(
+    name: Callable[[int], str],
+    *,
+    reason: str | None = None,
+    h_moved: Iterable[Sequence[int]] = (),
+    h_move: Iterable[Sequence[int]] = (),
+    formed: Iterable[Sequence[float]] = (),
+    lost: Iterable[Sequence[float]] = (),
+) -> StructureIdentity | None:
+    """The identity block of one structure, atoms named by ``name``; ``None`` while empty."""
+
+    def contact(item: Sequence[float]) -> MetalContact:
+        return MetalContact(
+            atoms=[name(int(item[0])), name(int(item[1]))],
+            distance_reference_angstrom=item[2],
+            distance_found_angstrom=item[3],
+        )
+
+    block = StructureIdentity(
+        reason_code=reason,
+        h_moved=[[name(a) for a in item] for item in h_moved],
+        h_move=[[name(a) for a in item] for item in h_move],
+        metal_contacts_formed=[contact(item) for item in formed],
+        metal_contacts_lost=[contact(item) for item in lost],
+    )
+    return block if block.model_dump() else None
+
+
 def _topology(
     run: SchedulerRun, ids: Mapping[_Slot, str], species: Sequence[RecordSpecies]
 ) -> list[TopologyEntry]:
@@ -1318,6 +1372,14 @@ def _topology(
                 ],
                 disposition=a.disposition,
                 reason_code=a.reason_code,
+                chemistry=_structure_identity(
+                    partial(named, slot),
+                    reason=a.identity_reason,
+                    h_moved=a.h_moved,
+                    h_move=a.h_move,
+                    formed=a.metal_contacts_formed,
+                    lost=a.metal_contacts_lost,
+                ),
             )
         )
     return entries
