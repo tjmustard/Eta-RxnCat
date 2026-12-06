@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-qa.md - qa PASS: auditor: both forks exit 0 (5332/1, 5329/4); U1-U4 re-mutated, 9/9 caught; 21 nodes clean
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
