@@ -2,7 +2,7 @@
 id: OPR.0.10.4.1
 slice: 01-identity-gate
 mission: release-0.10.4
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Add one structure-identity rule (identity_check) and apply it to minima
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: audited
 node_id: eta_rxncat_topology_audit
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/topology_audit.py, src/eta_rxncat/orchestrator/species.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/reporting.py, src/eta_rxncat/orchestrator/ts.py, src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/core/enumeration_models.py, src/eta_rxncat/core/__init__.py, src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/bundle.py, src/eta_rxncat/review/schema/run_data.v1.schema.json, src/eta_rxncat/review/assets/eta-view.js, "tests/unit/**", tests/e2e/acceptance_record_v0100.py, tests/e2e/acceptance_record_v070.py, tests/e2e/loose_pucker_diagnostic.py, tests/e2e/test_acceptance_record_v070.py, tests/e2e/test_crest_stage.py, tests/e2e/test_t4_flexible_helpers.py, CHANGELOG.md]

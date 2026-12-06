@@ -4904,7 +4904,7 @@ nodes:
   context: null
   pointer:
     path: lore/ADRs/ADR-0095-structure-identity-gates-x-h-at-every-optimisation-level-aga.md
-  content_sha256: a0331267dfc46a686efb6341dad2beecc48e722adae7f39e374b5dab4e699957
+  content_sha256: cd4b2077ebc9034cef7b997760afea6b5a7abe981cd97d4ceb6ee8264b96b026
   anchors:
     components:
     - eta_rxncat_topology_audit
@@ -4930,8 +4930,8 @@ nodes:
   - ADR-0094
   supersedes: []
   superseded_by: null
-  stale: false
-  stale_reason: null
+  stale: true
+  stale_reason: impact
   legacy: null
   provenance:
     created_by: agent
@@ -4972,8 +4972,8 @@ nodes:
   - ADR-0092
   supersedes: []
   superseded_by: null
-  stale: false
-  stale_reason: null
+  stale: true
+  stale_reason: impact
   legacy: null
   provenance:
     created_by: agent
@@ -5017,8 +5017,8 @@ nodes:
   - ADR-0087
   supersedes: []
   superseded_by: null
-  stale: false
-  stale_reason: null
+  stale: true
+  stale_reason: impact
   legacy: null
   provenance:
     created_by: agent
