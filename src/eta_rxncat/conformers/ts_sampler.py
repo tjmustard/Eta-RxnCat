@@ -113,6 +113,8 @@ class TSSampling:
         rmsd_heavy_atom_only: ``True`` for a metal-containing seed.
         crest_excluded_bond_changed: ``crest`` only: placed starts whose chemistry changed.
         crest_excluded_clash: ``crest`` only: placed starts with a clash.
+        crest_excluded_identity_changed: ``crest`` only: placed starts that are not the SI's
+            chemistry (v0.10.4); ``None`` while none was.
         crest_frozen_drift_max_angstrom: ``crest`` only: the largest drift of ``place_and_reset``.
         crest_translation_only_fit: ``True`` when ``place_and_reset`` could only translate.
     """
@@ -127,12 +129,17 @@ class TSSampling:
     rmsd_heavy_atom_only: bool | None = None
     crest_excluded_bond_changed: int | None = None
     crest_excluded_clash: int | None = None
+    crest_excluded_identity_changed: int | None = None
     crest_frozen_drift_max_angstrom: float | None = None
     crest_translation_only_fit: bool | None = None
 
 
-CrestStartRefusal = Literal["bond_changed", "clash"]
-"""Why a placed CREST start is not searched."""
+CrestStartRefusal = Literal["bond_changed", "identity_changed", "clash"]
+"""Why a placed CREST start is not searched.
+
+``identity_changed`` (v0.10.4) is the identity rule against the SI graph; ``bond_changed`` stays
+valid for a check written against the seed's graph.
+"""
 
 CrestStartCheck = Callable[[MolecularState], CrestStartRefusal | None]
 """The caller's pure post-reset check of one placed start (v0.10.0, T32)."""
@@ -638,6 +645,7 @@ def search_ts_samples(
     truncated: bool | None = None
     excluded_bond_changed: int | None = None
     excluded_clash: int | None = None
+    excluded_identity_changed = 0
     drift_max: float | None = None
     translation_only: bool | None = None
     candidates: list[_Candidate] = []
@@ -673,6 +681,8 @@ def search_ts_samples(
                 refusal = crest_check(seed.model_copy(update={"coordinates": coords.tolist()}))
                 if refusal == "bond_changed":
                     excluded_bond_changed += 1
+                elif refusal == "identity_changed":
+                    excluded_identity_changed += 1
                 elif refusal == "clash":
                     excluded_clash += 1
                 else:
@@ -711,6 +721,7 @@ def search_ts_samples(
         rmsd_heavy_atom_only=True if metal else None,
         crest_excluded_bond_changed=excluded_bond_changed,
         crest_excluded_clash=excluded_clash,
+        crest_excluded_identity_changed=excluded_identity_changed or None,
         crest_frozen_drift_max_angstrom=drift_max,
         crest_translation_only_fit=translation_only,
     )

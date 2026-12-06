@@ -166,12 +166,15 @@ def test_ts_refine_never_sums_two_members_of_one_shape(tmp_path: Path) -> None:
 def test_ts_refine_merges_on_the_seed_graph_automorphisms(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """ADR-0044: two H of a CH2 swapped are one shape, though the refined graph unbonds one."""
+    """ADR-0044: two H of a CH2 swapped are one shape, merged on the seed graph's automorphisms.
+
+    v0.10.4 (identity gate): the refined graph stays the seed's, because a refine level that
+    perceives another graph is withheld (``test_a_graph_changing_refine_is_withheld``).
+    """
     seed_bonds = perceive_bonds(SEED_STATE)
     carbon, h1, h2 = 6, 14, 15  # a CH2 away from both forming bonds
     assert {(carbon, h1), (carbon, h2)} <= set(seed_bonds)
     stretched = test_ts_ensemble.saddle_coordinates("A")
-    stretched[h1] = stretched[carbon] + 2.5 * (stretched[h1] - stretched[carbon])
     order = np.arange(N_ATOMS)
     order[[h1, h2]] = order[[h2, h1]]
 
@@ -187,12 +190,27 @@ def test_ts_refine_merges_on_the_seed_graph_automorphisms(
         outcome = refine_ts_ensemble(previous, job(), store, only_lowest_bool=False)
         assert outcome.failed_reason is None and outcome.ensemble is not None
         assert outcome.geometry is not None
-        for member in previous.ensemble.members:  # both refined geometries perceive another graph
+        for member in previous.ensemble.members:  # both refined geometries keep the seed graph
             _, final = _member_rows(outcome.geometry, member, store)
-            assert sorted(perceive_bonds(final)) != sorted(seed_bonds)
+            assert sorted(perceive_bonds(final)) == sorted(seed_bonds)
     assert [m.index for m in outcome.ensemble.members] == [kept]
     assert [(m.kept_index, m.merged_index) for m in outcome.ensemble.merges] == [(kept, merged)]
     assert outcome.ensemble.merges[0].rmsd_angstrom == pytest.approx(0.0, abs=1e-6)
+
+
+def test_a_graph_changing_refine_is_withheld(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """v0.10.4, R2: a refine level whose geometry perceives another graph is withheld, named."""
+    carbon, h1 = 6, 14  # a CH2 H stretched 2.5x away from its carbon: the refined graph unbonds it
+    stretched = test_ts_ensemble.saddle_coordinates("A")
+    stretched[h1] = stretched[carbon] + 2.5 * (stretched[h1] - stretched[carbon])
+    with ArtifactStore(tmp_path / "s.sqlite") as store:
+        previous = previous_level(store, ["B"])
+        monkeypatch.setattr(test_ts_ensemble, "saddle_coordinates", lambda tag: stretched.copy())
+        outcome = refine_ts_ensemble(previous, job(), store, only_lowest_bool=False)
+    assert outcome.failed_reason == "identity_changed:h_not_single_parent"
+    assert outcome.g_hartree is None and outcome.geometry is None
 
 
 def outcome_run(store: ArtifactStore, previous: LevelGeometry) -> Any:
@@ -231,7 +249,7 @@ def test_a_failed_search_or_gate_fails_the_refinement(
 def test_the_refined_face_is_judged_on_the_seed_graph(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """ADR-0042: a refined geometry that perceives another graph keeps the seed's, also chained."""
+    """ADR-0042: the refined face is judged on the seed graph, also chained."""
     seed_bonds = perceive_bonds(SEED_STATE)
     real = test_ts_ensemble.saddle_coordinates
 
@@ -241,8 +259,8 @@ def test_the_refined_face_is_judged_on_the_seed_graph(
 
     def stretched(tag: str) -> Any:
         xyz = real(tag)
-        for atom in (others[1], others[2]):  # radially from the end: the seed-graph face holds
-            xyz[atom] = xyz[end] + 2.5 * (xyz[atom] - xyz[end])
+        for atom in (others[1], others[2]):  # radially from the end, inside the seed graph
+            xyz[atom] = xyz[end] + 1.08 * (xyz[atom] - xyz[end])
         return xyz
 
     with ArtifactStore(tmp_path / "s.sqlite") as store:
@@ -253,15 +271,11 @@ def test_the_refined_face_is_judged_on_the_seed_graph(
         assert outcome.geometry.bonds is not None
         assert sorted(outcome.geometry.bonds) == sorted(seed_bonds)
         _, final = _member_rows(outcome.geometry, outcome.geometry.ensemble.members[0], store)
-        # Slice 12: an end left with fewer than two neighbours on its own graph no longer raises
-        # (its sign comes from the other end), so the old "its own graph gives no face" assertion
-        # cannot hold. The guard is that the two graphs give DIFFERENT faces here (own (-1, -1),
-        # seed graph (1, 1)): judged on the member's own graph the refinement would fail
-        # ``face_mismatch``; on the seed's it passes with the member's recorded face.
-        own_graph_face = forming_bond_configuration(final, FORMING, perceive_bonds(final))
+        # v0.10.4: a refined geometry that perceives another graph is withheld by the identity
+        # gate (``test_a_graph_changing_refine_is_withheld``), so the refined graph is the seed's
+        # and the face is judged on it, also chained.
         seed_graph_face = forming_bond_configuration(final, FORMING, seed_bonds)
-        assert sorted(perceive_bonds(final)) != sorted(seed_bonds)
-        assert own_graph_face != seed_graph_face
+        assert sorted(perceive_bonds(final)) == sorted(seed_bonds)
         assert seed_graph_face == tuple(outcome.geometry.ensemble.members[0].face)
         again = refine_ts_ensemble(outcome.geometry, job(), store, only_lowest_bool=True)
     assert again.failed_reason is None and again.geometry is not None

@@ -147,13 +147,37 @@
     return atom(symbols, i) + "–" + atom(symbols, j);
   }
 
+  /* The moved H, declared H move and metal contacts of one structure (v0.10.4), or "". */
+  function chemistryText(c) {
+    if (!c) {
+      return "";
+    }
+    function contacts(verb, found) {
+      return found && found.length ? "metal contacts " + verb + " " + found.map(function (m) {
+        return m.atoms.join("–") + " " + m.distance_reference_angstrom.toFixed(3) + "→" +
+          m.distance_found_angstrom.toFixed(3) + " Å";
+      }).join(", ") : "";
+    }
+    var parts = [["moved H", c.h_moved], ["declared H move", c.h_move]].filter(function (p) {
+      return p[1] && p[1].length;
+    }).map(function (p) {
+      return p[0] + " " + p[1].map(function (m) {
+        return m[0] + " " + m[1] + "→" + m[2];
+      }).join(", ");
+    });
+    parts.push(contacts("formed", c.metal_contacts_formed), contacts("lost", c.metal_contacts_lost));
+    parts = parts.filter(function (p) { return p; });
+    return parts.length ? ", " + parts.join("; ") : "";
+  }
+
   function sampleLabel(d, symbols) {
+    var chemistry = chemistryText(d.chemistry);
     if (d.kind === "member") {
-      return d.weight_fraction === null || d.weight_fraction === undefined ? "member" :
-        "member (weight " + d.weight_fraction.toFixed(3) + ")";
+      return (d.weight_fraction === null || d.weight_fraction === undefined ? "member" :
+        "member (weight " + d.weight_fraction.toFixed(3) + ")") + chemistry;
     }
     if (d.kind === "merged") {
-      return "merged into sample " + d.merged_into_index;
+      return "merged into sample " + d.merged_into_index + chemistry;
     }
     var reason = d.reason_code || "no reason recorded";
     if (d.clash) {
@@ -168,7 +192,7 @@
     if (changes.length) {
       reason += " (" + changes.join("; ") + ")";
     }
-    return (d.kind === "excluded" ? "excluded: " : "fell through: ") + reason;
+    return (d.kind === "excluded" ? "excluded: " : "fell through: ") + reason + chemistry;
   }
 
   function endpointLabel(d) {

@@ -265,7 +265,8 @@ def test_a_sample_with_swapped_h_merges_into_the_seed(tmp_path: Path, seed_check
 
 
 @pytest.mark.parametrize(
-    ("seed_checks", "code"), [(False, "connectivity_changed"), (True, "bond_changed:ts")]
+    ("seed_checks", "code"),
+    [(False, "identity_changed:protected_h_moved"), (True, "bond_changed:ts")],
 )
 def test_the_same_swap_of_a_protected_h_keeps_todays_code(
     tmp_path: Path, seed_checks: bool, code: str
@@ -280,24 +281,26 @@ def test_the_same_swap_of_a_protected_h_keeps_todays_code(
     assert excluded.detail.bonds_formed and excluded.detail.bonds_broken
 
 
-@pytest.mark.parametrize(
-    ("seed_checks", "code"), [(False, "connectivity_changed"), (True, "bond_changed:ts")]
-)
-def test_the_same_swap_of_a_forming_bond_h_keeps_todays_code(
-    tmp_path: Path, seed_checks: bool, code: str
+@pytest.mark.parametrize("seed_checks", [False, True])
+def test_a_forming_bond_h_that_is_not_near_its_partner_fails_the_seed(
+    tmp_path: Path, seed_checks: bool
 ) -> None:
-    """A third forming bond ends on ``H_A``, which is not in the active atoms."""
+    """v0.10.4, RT-13 (superseding the swap this test asserted before).
+
+    A third forming bond is declared between atom 2 and ``H_A``, but ``H_A`` sits on its own
+    carbon, beyond the perceiver cutoff of atom 2. An H in a declared X-H pair leaves the
+    single-parent check, so the swap of ``H_A`` is no longer judged; the flown-off H is: the seed
+    fails ``seed:identity_changed:h_not_single_parent``, on both paths.
+    """
     result = run(
         tmp_path / "s.sqlite",
         TagRelax(["swap"]),
         seed_checks=seed_checks,
         forming=(*FORMING, (2, H_A)),
     )
-    assert result.ensemble.failed_reason is None
-    assert reasons(result.ensemble) == {1: code}
-    (excluded,) = result.ensemble.excluded
-    assert excluded.detail is not None
-    assert excluded.detail.identity_reason == "protected_h_moved"
+    assert result.ensemble.failed_reason == "seed:identity_changed:h_not_single_parent"
+    detail = result.ensemble.failed_detail
+    assert detail is not None and detail.identity_reason == "h_not_single_parent"
 
 
 def test_a_swap_at_pre_relax_is_accepted_and_the_search_input_is_not_permuted(

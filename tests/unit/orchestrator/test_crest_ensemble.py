@@ -132,7 +132,7 @@ def test_a_crest_ensemble_records_what_ran_and_reruns_from_the_cache(
     assert result.crest_binary_sha256 is not None
     assert result.n_crest_conformers == 3
     assert result.crest_cache_hit is False and result.crest_wall_s is not None
-    assert result.crest_excluded_bond_changed == 1 and result.crest_excluded_clash == 0
+    assert result.crest_excluded_identity_changed == 1 and result.crest_excluded_clash == 0
     assert result.crest_frozen_drift_max_angstrom == pytest.approx(0.0, abs=1e-8)
     assert result.crest_translation_only_fit is None
     assert result.crest_runtime is not None
@@ -285,7 +285,7 @@ def test_the_records_the_bundle_and_the_summary_carry_crest(
     candidate = next(c for c in data.candidates if c.node_id == "TSn")
     assert candidate.sampler_used == "crest" and candidate.crest is not None
     assert candidate.crest.n_crest_conformers == 3
-    assert candidate.crest.crest_excluded_bond_changed == 1
+    assert candidate.crest.crest_excluded_identity_changed == 1
     written = write_review_bundle(data, tmp_path / "bundle")
     page = "".join(p.read_text() for p in Path(tmp_path / "bundle").rglob("*.html"))
     assert written is not None and "crest:0" in page and "CREST binary sha256" in page

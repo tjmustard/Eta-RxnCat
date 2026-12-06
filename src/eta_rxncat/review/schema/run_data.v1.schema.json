@@ -144,6 +144,17 @@
           ],
           "title": "Graft Rmsd Angstrom"
         },
+        "last_frame_identity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StructureIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "members": {
           "items": {
             "$ref": "#/$defs/Member"
@@ -849,6 +860,19 @@
           "minimum": 0,
           "title": "Crest Excluded Clash",
           "type": "integer"
+        },
+        "crest_excluded_identity_changed": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Crest Excluded Identity Changed"
         },
         "crest_frozen_drift_max_angstrom": {
           "minimum": 0.0,
@@ -1715,6 +1739,35 @@
       "title": "Member",
       "type": "object"
     },
+    "MetalContact": {
+      "additionalProperties": false,
+      "description": "A metal-heavy pair a structure gained or lost against its SI graph (v0.10.4).\n\nRecorded, never gated. The atoms are named ``<symbol><0-based index>``.",
+      "properties": {
+        "atoms": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Atoms",
+          "type": "array"
+        },
+        "distance_found_angstrom": {
+          "title": "Distance Found Angstrom",
+          "type": "number"
+        },
+        "distance_reference_angstrom": {
+          "title": "Distance Reference Angstrom",
+          "type": "number"
+        }
+      },
+      "required": [
+        "atoms",
+        "distance_reference_angstrom",
+        "distance_found_angstrom"
+      ],
+      "title": "MetalContact",
+      "type": "object"
+    },
     "Network": {
       "additionalProperties": false,
       "description": "The reaction network of a run: the graph and each node's outcome.",
@@ -2202,6 +2255,17 @@
           "default": null,
           "title": "Bonds Formed"
         },
+        "chemistry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StructureIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "clash": {
           "anyOf": [
             {
@@ -2504,6 +2568,63 @@
       "title": "StallEntry",
       "type": "object"
     },
+    "StructureIdentity": {
+      "additionalProperties": false,
+      "description": "What the identity rule found in one structure (v0.10.4); every list is omitted while empty.\n\n``reason_code`` is the closed reason a structure is not its SI graph's chemistry. ``h_moved``\nholds ``[H, reference parent, found parent]`` per hydrogen whose neighbour changed, and\n``h_move`` ``[H, from, to]`` per declared move it made.",
+      "properties": {
+        "h_move": {
+          "items": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "H Move",
+          "type": "array"
+        },
+        "h_moved": {
+          "items": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "H Moved",
+          "type": "array"
+        },
+        "metal_contacts_formed": {
+          "items": {
+            "$ref": "#/$defs/MetalContact"
+          },
+          "title": "Metal Contacts Formed",
+          "type": "array"
+        },
+        "metal_contacts_lost": {
+          "items": {
+            "$ref": "#/$defs/MetalContact"
+          },
+          "title": "Metal Contacts Lost",
+          "type": "array"
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason Code"
+        }
+      },
+      "title": "StructureIdentity",
+      "type": "object"
+    },
     "TSIdentity": {
       "additionalProperties": false,
       "description": "The validator's verdict on one stored Hessian, recomputed with the run's own options.\n\n``imaginary_frequency_cm1``, ``forming_overlap``, ``active_core_ke_fraction`` and\n``in_phase_bool`` are ``None`` without an imaginary mode.\n``min_forming_stretch_overlap`` (the per-TS threshold) and ``max_non_reaction_overlap`` are\nset only under a threshold other than the default, and omitted when ``None`` (v0.10.3).",
@@ -2736,6 +2857,17 @@
           "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
           "title": "Check",
           "type": "string"
+        },
+        "chemistry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StructureIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "component_index": {
           "anyOf": [

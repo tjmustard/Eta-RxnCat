@@ -31,6 +31,20 @@ def stretched(state: MolecularState) -> MolecularState:
     return state.model_copy(update={"coordinates": xyz.tolist()})
 
 
+def stretched_methyl(state: MolecularState) -> MolecularState:
+    """``state`` with atom 0 and its H pulled 1.6 A off the chain: a heavy-heavy change only."""
+    xyz = np.asarray(state.coordinates, dtype=np.float64)
+    axis = xyz[0] - xyz[1]
+    axis /= np.linalg.norm(axis)
+    group = [0] + [
+        i
+        for i, symbol in enumerate(state.symbols)
+        if symbol == "H" and np.linalg.norm(xyz[i] - xyz[0]) < 1.3
+    ]
+    xyz[group] += 1.6 * axis
+    return state.model_copy(update={"coordinates": xyz.tolist()})
+
+
 def classify(state: MolecularState) -> str:
     """Anti if the heavy-atom dihedral is past 120 degrees, else gauche."""
     from eta_rxncat.conformers import dihedral_deg
@@ -39,9 +53,17 @@ def classify(state: MolecularState) -> str:
 
 
 def break_optimizations(
-    monkeypatch: pytest.MonkeyPatch, *, calls: frozenset[int] | None, energy_shift: float = 0.0
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    calls: frozenset[int] | None,
+    energy_shift: float = 0.0,
+    heavy_only: bool = False,
 ) -> None:
-    """Make the numbered ``_Runner.optimize`` calls (1-based; ``None`` = all) return a stretch."""
+    """Make the numbered ``_Runner.optimize`` calls (1-based; ``None`` = all) return a stretch.
+
+    ``heavy_only`` pulls the whole methyl group off, so only a heavy-heavy bond changes (the
+    default stretch also orphans the methyl H: an X-H change, which always gates, v0.10.4).
+    """
     original = species._Runner.optimize
     seen = {"n": 0}
 
@@ -52,7 +74,9 @@ def break_optimizations(
         if result is not None and (calls is None or seen["n"] in calls):
             result = result.model_copy(
                 update={
-                    "final_state": stretched(result.final_state),
+                    "final_state": (stretched_methyl if heavy_only else stretched)(
+                        result.final_state
+                    ),
                     "final_energy_hartree": result.final_energy_hartree + energy_shift,
                 }
             )
@@ -126,7 +150,7 @@ def test_the_gate_runs_before_dedup_and_the_energy_window(
     assert "energy_window" not in [reason for _, reason in gated.dropped]
 
     monkeypatch.undo()
-    break_optimizations(monkeypatch, calls=frozenset({1}), energy_shift=-5.0)
+    break_optimizations(monkeypatch, calls=frozenset({1}), energy_shift=-5.0, heavy_only=True)
     with ArtifactStore(tmp_path / "report.sqlite") as store:
         try:
             reported = run_species(with_policy(butane(), "report"), uff_recipe(), store)
@@ -141,8 +165,8 @@ def test_the_gate_runs_before_dedup_and_the_energy_window(
 def test_report_keeps_the_changed_member_and_records_the_change(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Report: the audit says what changed, the member is not excluded for it."""
-    break_optimizations(monkeypatch, calls=frozenset({1}))
+    """Report: the audit says what changed, the member is not excluded for a heavy-bond change."""
+    break_optimizations(monkeypatch, calls=frozenset({1}), heavy_only=True)
     with ArtifactStore(tmp_path / "s.sqlite") as store:
         try:
             audits = run_species(
@@ -155,6 +179,18 @@ def test_report_keeps_the_changed_member_and_records_the_change(
     assert len(first) == 1  # the one member the patch stretched
     assert all(a.disposition == "kept" and not a.audit.intact_bool for a in changed)
     assert all(a.reason_code == CODE for a in changed)
+
+
+def test_an_x_h_change_is_gated_even_under_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """v0.10.4, R2: an orphaned H is excluded ``identity_changed:h_not_single_parent`` in report."""
+    break_optimizations(monkeypatch, calls=frozenset({1}))
+    with ArtifactStore(tmp_path / "s.sqlite") as store:
+        result = run_species(with_policy(butane(), "report"), uff_recipe(), store)
+    reasons = [reason for _, reason in result.dropped]
+    assert reasons == ["identity_changed:h_not_single_parent"]
+    assert sorted(classify(r.state) for r in result.ensemble.records) == ["anti", "gauche"]
 
 
 def test_no_intact_member_raises_the_existing_error_with_the_codes(

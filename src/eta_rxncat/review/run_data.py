@@ -65,6 +65,12 @@ CHANGES: tuple[tuple[int, str], ...] = (
     (1, "v0.10.0: sampler_used may be crest on candidates, with an optional crest block."),
     (1, "v0.10.1: optional case section."),
     (1, "v0.10.1: sampler_used may be seeds_only on conformer sets and candidates."),
+    (
+        1,
+        "v0.10.4: optional chemistry (identity reason, moved H, metal contacts) on topology "
+        "entries and sample dispositions, optional last_frame_identity on candidates, and "
+        "optional crest_excluded_identity_changed on the crest block.",
+    ),
 )
 """``(schema_version, what changed)``, oldest first."""
 
@@ -606,6 +612,39 @@ class TSIdentity(_Strict):
         return data
 
 
+class MetalContact(_Strict):
+    """A metal-heavy pair a structure gained or lost against its SI graph (v0.10.4).
+
+    Recorded, never gated. The atoms are named ``<symbol><0-based index>``.
+    """
+
+    atoms: list[Name]
+    distance_reference_angstrom: FiniteFloat
+    distance_found_angstrom: FiniteFloat
+
+
+class StructureIdentity(_Strict):
+    """What the identity rule found in one structure (v0.10.4); every list is omitted while empty.
+
+    ``reason_code`` is the closed reason a structure is not its SI graph's chemistry. ``h_moved``
+    holds ``[H, reference parent, found parent]`` per hydrogen whose neighbour changed, and
+    ``h_move`` ``[H, from, to]`` per declared move it made.
+    """
+
+    reason_code: Code | None = None
+    h_moved: list[list[Name]] = Field(default_factory=list)
+    h_move: list[list[Name]] = Field(default_factory=list)
+    metal_contacts_formed: list[MetalContact] = Field(default_factory=list)
+    metal_contacts_lost: list[MetalContact] = Field(default_factory=list)
+
+    @model_serializer(mode="wrap")
+    def _omit_empty(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return _without(
+            handler(self),
+            ("reason_code", "h_moved", "h_move", "metal_contacts_formed", "metal_contacts_lost"),
+        )
+
+
 class SampleDisposition(_Strict):
     """Whether one transition-state sample fed the result, and why not.
 
@@ -628,12 +667,15 @@ class SampleDisposition(_Strict):
     bonds_broken: list[tuple[Index, Index]] | None = None
     identity: TSIdentity | None = None
     accepted_h_relabel: list[tuple[Index, Index]] | None = None
+    chemistry: StructureIdentity | None = None
 
     @model_serializer(mode="wrap")
     def _omit_absent_relabel(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
         if self.accepted_h_relabel is None:
             data.pop("accepted_h_relabel", None)
+        if self.chemistry is None:
+            data.pop("chemistry", None)
         return data
 
 
@@ -664,10 +706,13 @@ class CrestSampling(_Strict):
     crest_excluded_clash: Count
     crest_runtime: CrestRuntimeRecord
     crest_translation_only_fit: bool | None = None
+    crest_excluded_identity_changed: Count | None = None
 
     @model_serializer(mode="wrap")
     def _omit_rotating_fit(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        return _without(handler(self), ("crest_translation_only_fit",))
+        return _without(
+            handler(self), ("crest_translation_only_fit", "crest_excluded_identity_changed")
+        )
 
 
 class Candidate(_Strict):
@@ -715,6 +760,7 @@ class Candidate(_Strict):
     frozen_atoms: FrozenAtoms | None = None
     sigma_provisional_reason: Code | None = None
     crest: CrestSampling | None = None
+    last_frame_identity: StructureIdentity | None = None
 
     @model_serializer(mode="wrap")
     def _omit_empty(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
@@ -728,6 +774,7 @@ class Candidate(_Strict):
                 "frozen_atoms",
                 "sigma_provisional_reason",
                 "crest",
+                "last_frame_identity",
             ),
         )
 
@@ -937,6 +984,11 @@ class TopologyEntry(_Strict):
     allowed_changes: list[list[Name]]
     disposition: Code
     reason_code: Code | None
+    chemistry: StructureIdentity | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_chemistry(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return _without(handler(self), ("chemistry",))
 
 
 class ConformerMember(_Strict):

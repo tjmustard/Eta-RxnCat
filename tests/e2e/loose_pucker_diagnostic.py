@@ -216,7 +216,7 @@ def diagnose(record_path: Path, store_path: Path, plan_path: Path, out: Path) ->
                 seed_bonds,
                 options,
                 crest_block=block.coordinates,
-                crest_check=_crest_start_check(seed_bonds, pairs, protected),
+                crest_check=_crest_start_check(seed, seed_bonds, pairs, protected),
             )
             selection = select_loose_start(
                 seed, sampling.samples, seed_bonds, options.max_automorphisms

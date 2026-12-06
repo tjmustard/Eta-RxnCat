@@ -220,4 +220,5 @@ def test_the_ensemble_hands_the_sampler_no_forming_pair(
 def test_another_bond_changing_is_still_a_connectivity_change(tmp_path: Path) -> None:
     """Slice 12: only forming pairs are ignored; another broken bond is still excluded."""
     run, _ = ensemble(tmp_path / "s.sqlite", ["conn"])
-    assert reasons(run.ensemble) == {1: "connectivity_changed"}
+    # v0.10.4: the main path judges the sample against the SI graph (``identity_changed``)
+    assert reasons(run.ensemble) == {1: "identity_changed:h_not_single_parent"}

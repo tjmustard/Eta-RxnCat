@@ -80,6 +80,8 @@ _FALL_THROUGH_REASONS = frozenset(
     | {"seed:no_embedding"}
 )
 _GATE_PREFIX = "seed:gate_failed:"
+_IDENTITY_PREFIX = "seed:identity_changed:"
+"""The seed is not the SI's chemistry (v0.10.4); like ``seed:bond_changed:ts``, it falls through."""
 
 
 class FallbackInputError(ValueError):
@@ -90,6 +92,8 @@ def falls_through(reason: str) -> bool:
     """Whether ``reason`` is on the R4 allow-list (the next template may be tried)."""
     if reason.startswith(_GATE_PREFIX):
         return len(reason) > len(_GATE_PREFIX)
+    if reason.startswith(_IDENTITY_PREFIX):
+        return len(reason) > len(_IDENTITY_PREFIX)
     return reason in _FALL_THROUGH_REASONS
 
 

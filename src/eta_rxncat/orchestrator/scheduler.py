@@ -102,6 +102,7 @@ from eta_rxncat.orchestrator.species import (
     SpeciesStall,
     run_species,
 )
+from eta_rxncat.orchestrator.topology_audit import IdentityVerdict
 from eta_rxncat.orchestrator.ts import (
     TSRecipe,
     TSRunResult,
@@ -445,6 +446,19 @@ class _Failure:
 
     status: Literal["failed", "stopped"]
     reason: str
+
+
+def _identity_fields(verdict: IdentityVerdict | None) -> dict[str, Any]:
+    """The identity fields of a ``TopologyAuditRecord`` (v0.10.4); empty ones leave the dump."""
+    if verdict is None:
+        return {}
+    return {
+        "identity_reason": verdict.reason,
+        "h_moved": [list(item) for item in verdict.h_moved],
+        "metal_contacts_formed": [list(item) for item in verdict.metal_contacts_formed],
+        "metal_contacts_lost": [list(item) for item in verdict.metal_contacts_lost],
+        "h_move": [list(item) for item in verdict.h_move],
+    }
 
 
 def _record(
@@ -836,6 +850,7 @@ class _Scheduler:
                 audit=audit.audit,
                 disposition=audit.disposition,
                 reason_code=audit.reason_code,
+                **_identity_fields(audit.identity),
             )
             for audit in audits
         )
@@ -902,6 +917,7 @@ class _Scheduler:
                         start_matches_declared_bool=None,
                         audit=sample_audit.audit,
                         disposition="recorded",
+                        **_identity_fields(sample_audit.identity),
                     )
                     for sample_audit in run.topology_audits
                 )
@@ -1498,6 +1514,7 @@ class _Scheduler:
                 start_matches_declared_bool=None,
                 audit=member_audit.audit,
                 disposition="recorded",
+                **_identity_fields(member_audit.identity),
             )
             for member_audit in outcome.topology_audits
         )

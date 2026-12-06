@@ -26,9 +26,11 @@ from eta_rxncat.review.run_data import (
     FrequencyEntry,
     FrequencyFailed,
     Gate,
+    MetalContact,
     Network,
     RunData,
     SampleDisposition,
+    StructureIdentity,
     TopologyEntry,
     TSIdentity,
 )
@@ -132,10 +134,43 @@ def _h_relabel_text(pairs: Sequence[tuple[int, int]], symbols: Sequence[str]) ->
     return f"H relabel ({moved})"
 
 
+def _chemistry_text(chemistry: StructureIdentity | None) -> str:
+    """Return the moved H, declared move and metal contacts of one structure (v0.10.4).
+
+    Empty when the structure has none, else a leading ``, `` so it follows a label.
+    """
+    if chemistry is None:
+        return ""
+
+    def contacts(verb: str, found: Sequence[MetalContact]) -> str:
+        listed = ", ".join(
+            f"{'–'.join(c.atoms)} {c.distance_reference_angstrom:.3f}→"
+            f"{c.distance_found_angstrom:.3f} Å"
+            for c in found
+        )
+        return f"metal contacts {verb} {listed}"
+
+    parts = [
+        f"{label} {', '.join(f'{m[0]} {m[1]}→{m[2]}' for m in moves)}"
+        for label, moves in (("moved H", chemistry.h_moved), ("declared H move", chemistry.h_move))
+        if moves
+    ]
+    parts += [
+        contacts(verb, found)
+        for verb, found in (
+            ("formed", chemistry.metal_contacts_formed),
+            ("lost", chemistry.metal_contacts_lost),
+        )
+        if found
+    ]
+    return f", {'; '.join(parts)}" if parts else ""
+
+
 def _sample_label(disposition: SampleDisposition, symbols: Sequence[str]) -> str:
     """Return what became of a transition-state sample, as its block heading names it."""
     pairs = disposition.accepted_h_relabel
     relabel = f", {_h_relabel_text(pairs, symbols)}" if pairs else ""
+    relabel += _chemistry_text(disposition.chemistry)
     if disposition.kind == "member":
         weight = disposition.weight_fraction
         return ("member" if weight is None else f"member (weight {weight:.3f})") + relabel
@@ -156,7 +191,7 @@ def _sample_label(disposition: SampleDisposition, symbols: Sequence[str]) -> str
     ]
     if changes:
         reason += f" ({'; '.join(changes)})"
-    return f"{prefix}: {reason}"
+    return f"{prefix}: {reason}{_chemistry_text(disposition.chemistry)}"
 
 
 def _endpoint_label(disposition: EndpointDisposition) -> str:
@@ -451,6 +486,11 @@ def _sampling_table(candidate: Candidate, symbols: Sequence[str]) -> str:
             ("Cache hit", "yes" if found.crest_cache_hit else "no"),
             ("Largest frozen drift / \u00c5", f"{found.crest_frozen_drift_max_angstrom:.3f}"),
             ("Dropped: bonds changed", str(found.crest_excluded_bond_changed)),
+            *(
+                [("Dropped: identity changed", str(found.crest_excluded_identity_changed))]
+                if found.crest_excluded_identity_changed is not None
+                else []
+            ),
             ("Dropped: clash", str(found.crest_excluded_clash)),
             ("Fit", "translation only" if found.crest_translation_only_fit else "rotation"),
             ("Runtime", f"{runtime.threads} threads, {runtime.timeout_s:g} s, cap {cap}"),
@@ -625,10 +665,27 @@ def _topology_view(entries: Sequence[TopologyEntry]) -> str:
         ],
         rows,
     )
+    identity = [
+        [
+            _text(_structure_label(e)),
+            _text(e.disposition + ("" if e.reason_code is None else f" [{e.reason_code}]")),
+            _text(e.chemistry.reason_code or "same chemistry"),
+            _text(_chemistry_text(e.chemistry).removeprefix(", ")),
+        ]
+        for e in entries
+        if e.chemistry is not None
+    ]
+    chemistry = (
+        "<h3>Structure identity</h3>"
+        + _table(["Structure", "Disposition", "Identity", "Moved H and metal contacts"], identity)
+        if identity
+        else ""
+    )
     return (
         "<h2>Topology</h2>"
         f"{changed if rows else '<p>No structure changed its covalent topology.</p>'}"
         f"<h3>Intact structures</h3><ul>{''.join(intact) or '<li>none</li>'}</ul>"
+        f"{chemistry}"
     )
 
 

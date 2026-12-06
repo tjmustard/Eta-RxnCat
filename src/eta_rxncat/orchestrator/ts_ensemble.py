@@ -88,7 +88,10 @@ from eta_rxncat.orchestrator.species import (
 )
 from eta_rxncat.orchestrator.topology_audit import (
     ChemistryIdentity,
+    IdentityVerdict,
     audit_structure,
+    forming_distance_bounds,
+    identity_check,
     relabelled,
     same_chemistry,
 )
@@ -185,11 +188,14 @@ class TSSampleAudit:
         index: The sample's index in the ensemble (the seed, 0, is its own reference).
         source: The sample's source, as in ``SampleKeys``.
         audit: The sample's perceived bonds against the seed's, the forming bonds allowed.
+        identity: The identity rule's verdict against the SI graph (v0.10.4); ``None`` for an
+            audit made outside the ensemble runner.
     """
 
     index: int
     source: str
     audit: TopologyAudit
+    identity: IdentityVerdict | None = None
 
 
 @dataclass(frozen=True)
@@ -257,6 +263,47 @@ def _identity_fields(moved: list[tuple[int, int]], prefix: str = "") -> dict[str
 
 def _unordered(pairs: Sequence[tuple[int, int]]) -> set[tuple[int, int]]:
     return {(min(i, j), max(i, j)) for i, j in pairs}
+
+
+def _seed_identity_extras(verdict: IdentityVerdict) -> dict[str, Any]:
+    """The ``TSEnsemble`` seed fields of an accepted seed's verdict; none while all are empty."""
+    return {
+        name: list(value)
+        for name, value in (
+            ("seed_h_moved", verdict.h_moved),
+            ("seed_h_move", verdict.h_move),
+            ("seed_metal_contacts_formed", verdict.metal_contacts_formed),
+            ("seed_metal_contacts_lost", verdict.metal_contacts_lost),
+        )
+        if value
+    }
+
+
+def identity_detail(
+    state: MolecularState,
+    reference_bonds: Sequence[tuple[int, int]],
+    forming: Sequence[tuple[int, int]],
+    verdict: IdentityVerdict,
+) -> SeedCheckDetail:
+    """The detail of a failed identity check: the bond changes, with the closed reason (v0.10.4).
+
+    The changes are those of ``bond_changes`` (forming pairs ignored); a failure with no bond
+    difference (a flown-off forming H) carries the reason alone.
+    """
+    detail = bond_changes(state, reference_bonds, forming) or SeedCheckDetail(check="bond_changed")
+    return detail.model_copy(update={"identity_reason": verdict.reason})
+
+
+def _metal_heavy_pairs(
+    state: MolecularState, bonds: Sequence[tuple[int, int]]
+) -> set[tuple[int, int]]:
+    """The metal-heavy pairs of ``bonds`` (the identity rule sets these aside)."""
+    metal = [contains_metal([s]) for s in state.symbols]
+    return {
+        (i, j)
+        for i, j in _unordered(bonds)
+        if (metal[i] or metal[j]) and state.symbols[i] != "H" and state.symbols[j] != "H"
+    }
 
 
 def find_clash(
@@ -346,21 +393,61 @@ def chemistry_check(
     return identity, changed.model_copy(update={"identity_reason": identity.reason})
 
 
+def identity_verdict(
+    reference: MolecularState,
+    state: MolecularState,
+    forming: Sequence[tuple[int, int]],
+    protected: set[int],
+    *,
+    reference_bonds: Sequence[tuple[int, int]] | None = None,
+    forming_max: Mapping[tuple[int, int], float] | None = None,
+) -> IdentityVerdict:
+    """Judge ``state`` against the SI structure ``reference`` by ``identity_check`` (v0.10.4).
+
+    The reference graph is the perceived bonds of the SI structure (the template start), never
+    the seed's end point. ``reference_bonds`` lets a caller that judges many structures perceive
+    it once. ``forming_max`` is the validator's forming maximum per forming pair (lead ruling 1,
+    ``forming_distance_bounds``). No breaking pair and no declared H move arrives yet (slice 02
+    adds the plan fields).
+    """
+    return identity_check(
+        reference.symbols,
+        perceive_bonds(reference) if reference_bonds is None else reference_bonds,
+        perceive_bonds(state),
+        reference_xyz=reference.coordinates,
+        found_xyz=state.coordinates,
+        forming=forming,
+        protected=protected,
+        forming_max=forming_max,
+    )
+
+
 def _crest_start_check(
+    reference: MolecularState,
     seed_bonds: Sequence[tuple[int, int]],
     forming: Sequence[tuple[int, int]],
     protected: set[int],
+    forming_max: Mapping[tuple[int, int], float] | None = None,
 ) -> CrestStartCheck:
-    """The post-reset check of a placed CREST start (v0.10.0, R28, T32).
+    """The post-reset check of a placed CREST start (v0.10.0, R28, T32; v0.10.4, R2).
 
-    The same chemistry as the seed (``same_chemistry``, forming pairs ignored), then no clash
-    (``find_clash``, the forming bonds counted as bonds). Whatever ``seed_checks`` says.
+    The identity rule against the SI structure ``reference``, metal-heavy contacts set aside (M-1:
+    a start that had only lost a Ru contact is no longer refused), then no clash (``find_clash``,
+    the seed's bonds and the forming bonds counted as bonds). Whatever ``seed_checks`` says.
     """
+    reference_bonds = perceive_bonds(reference)
 
     def check(state: MolecularState) -> CrestStartRefusal | None:
-        _, changed = chemistry_check(state, seed_bonds, forming, protected)
-        if changed is not None:
-            return "bond_changed"
+        verdict = identity_verdict(
+            reference,
+            state,
+            forming,
+            protected,
+            reference_bonds=reference_bonds,
+            forming_max=forming_max,
+        )
+        if not verdict.passed:
+            return "identity_changed"
         return None if find_clash(state, [*seed_bonds, *forming]) is None else "clash"
 
     return check
@@ -693,17 +780,35 @@ def run_ts_ensemble_detailed(
         )
     )
     if seed_result.record is None:
+        if seed_result.last_frame_identity is not None:  # RT-03: recorded, never gated
+            seed_identity["last_frame_identity"] = seed_result.last_frame_identity
         return fail(f"seed:{seed_result.failed_reason}", seed_result)
     pairs = _sorted_pairs(seed.forming_bonds)
     # an H on the reaction coordinate or in the active core is never relabelled
     protected = {a for p in pairs for a in p} | set(seed.start.active_atom_indices)
+    # the identity reference is the SI graph (the start), never the seed's end point (v0.10.4)
+    si_bonds = perceive_bonds(seed.start)
     if seed_checks:
-        found, changed = chemistry_check(
-            seed_result.record.state, perceive_bonds(seed.start), pairs, protected
-        )
+        found, changed = chemistry_check(seed_result.record.state, si_bonds, pairs, protected)
         if changed is not None:
             return fail("seed:bond_changed:ts", seed_result, changed)
         seed_identity.update(_identity_fields(found.moved, "seed_"))
+    forming_max = forming_distance_bounds(seed.start.symbols, pairs, recipe.validation_options)
+    seed_verdict = identity_verdict(
+        seed.start,
+        seed_result.record.state,
+        pairs,
+        protected,
+        reference_bonds=si_bonds,
+        forming_max=forming_max,
+    )
+    seed_identity.update(_seed_identity_extras(seed_verdict))
+    if not seed_verdict.passed:
+        return fail(
+            f"seed:identity_changed:{seed_verdict.reason}",
+            seed_result,
+            identity_detail(seed_result.record.state, si_bonds, pairs, seed_verdict),
+        )
     failed_gate = _first_failed_gate(member_gates(seed_result))
     if failed_gate is not None:
         return fail(f"seed:gate_failed:{failed_gate}", seed_result)
@@ -784,7 +889,9 @@ def run_ts_ensemble_detailed(
             return fail(f"seed:crest_failed:{exc.code}", seed_result)
         crest_inputs = {
             "crest_block": block.coordinates,
-            "crest_check": _crest_start_check(seed_bonds, pairs, protected),
+            "crest_check": _crest_start_check(
+                seed.start, seed_bonds, pairs, protected, forming_max
+            ),
         }
         crest_record = {
             "crest_version": searcher.binary.version,
@@ -817,6 +924,7 @@ def run_ts_ensemble_detailed(
             crest_translation_only_fit=sampling.crest_translation_only_fit,
             crest_excluded_bond_changed=sampling.crest_excluded_bond_changed,
             crest_excluded_clash=sampling.crest_excluded_clash,
+            crest_excluded_identity_changed=sampling.crest_excluded_identity_changed,
         )
     pre_relax = _PreRelax(recipe, store, optimizer, core_indices)
     wall_times: list[float] = []
@@ -891,39 +999,63 @@ def run_ts_ensemble_detailed(
         if result.record is None:
             exclude(index, sample.source, str(result.failed_reason), wall)
             continue
+        final = result.record.state
+        verdict = identity_verdict(
+            seed.start,
+            final,
+            pairs,
+            protected,
+            reference_bonds=si_bonds,
+            forming_max=forming_max,
+        )
         audits.append(
             TSSampleAudit(
                 index,
                 sample.source,
                 audit_structure(
                     seed_bonds,
-                    result.record.state,
+                    final,
                     active_atom_indices=seed.start.active_atom_indices,
                     allowed_changes=pairs,
                     spectator_rings=spectator_rings,
                     start=relaxed,
                 ),
+                verdict,
             )
         )
-        final = result.record.state
-        # a forming bond may cross the perceiver's cutoff either way: it is the one bond allowed
-        # to change, so forming pairs are ignored on both sides
-        found, changed = chemistry_check(final, seed_bonds, pairs, protected)
-        if seed_checks and changed is not None:
-            exclude(index, sample.source, "bond_changed:ts", wall, changed)
-            continue
+        if seed_checks:
+            # the seed-checks path keeps its old gate and code (a forming bond may cross the
+            # perceiver's cutoff either way, so forming pairs are ignored on both sides)
+            _, old_changed = chemistry_check(final, seed_bonds, pairs, protected)
+            if old_changed is not None:
+                exclude(index, sample.source, "bond_changed:ts", wall, old_changed)
+                continue
         failed_gate = _first_failed_gate(member_gates(result))
         if failed_gate is not None:
             exclude(index, sample.source, f"gate_failed:{failed_gate}", wall)
             continue
-        if changed is None and found.rule == "h_relabel":
-            # once, before face, orientation and dedup; the bonds are then compared again
-            final = relabelled(final, found.perm)
-            again, changed = chemistry_check(final, seed_bonds, pairs, protected)
-            assert changed is not None or again.rule == "exact"
-        if changed is not None:
-            exclude(index, sample.source, "connectivity_changed", wall, changed)
+        if not verdict.passed:
+            exclude(
+                index,
+                sample.source,
+                f"identity_changed:{verdict.reason}",
+                wall,
+                identity_detail(final, si_bonds, pairs, verdict),
+            )
             continue
+        # once, before face, orientation and dedup: hydrogens that differ only by label take the
+        # seed's labels. Metal-heavy contacts are set aside on both sides, as in the verdict.
+        both = _unordered(perceive_bonds(final)) | _unordered(seed_bonds)
+        relabel = same_chemistry(
+            final.symbols,
+            perceive_bonds(final),
+            seed_bonds,
+            ignored_pairs=[*pairs, *_metal_heavy_pairs(final, sorted(both))],
+            protected_atoms=protected,
+        )
+        if relabel.rule == "h_relabel":
+            final = relabelled(final, relabel.perm)
+        found = relabel if relabel.rule is not None else ChemistryIdentity("exact")
         try:
             face = forming_bond_configuration(final, pairs, seed_bonds)
         except FaceDescriptorError:

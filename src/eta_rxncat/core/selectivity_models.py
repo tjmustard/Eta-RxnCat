@@ -40,7 +40,9 @@ _EXCLUSION_REASON = re.compile(
     r"^(ts_search_failed:\S.*|scf_convergence|engine_error|ts_validation_failed"
     r"|gate_failed:\S.*|face_mismatch|pre_relax_failed:\S.*|outside_window"
     r"|face_undetermined|connectivity_changed|orientation_mismatch"
-    r"|seed_clash|bond_changed:(pre_relax|ts))$"
+    r"|seed_clash|bond_changed:(pre_relax|ts)"
+    r"|identity_changed:(h_count_differs|h_not_single_parent|protected_h_moved"
+    r"|heavy_bonds_differ))$"
 )
 
 SelectivityKind = Literal["ee", "de", "regio"]
@@ -54,6 +56,27 @@ IdentityReason = Literal[
     "heavy_bonds_differ", "h_not_single_parent", "h_count_differs", "protected_h_moved"
 ]
 """Why a structure is not its reference's chemistry, even with hydrogens relabelled."""
+
+
+HMoved = tuple[NonNegativeInt, NonNegativeInt, NonNegativeInt]
+"""``(H, reference parent, found parent)`` or, for a declared move, ``(H, from, to)`` (v0.10.4)."""
+
+MetalContact = tuple[NonNegativeInt, NonNegativeInt, NonNegativeFiniteFloat, NonNegativeFiniteFloat]
+"""``(i, j, d_ref_A, d_found_A)``: a metal-heavy pair gained or lost; recorded, never gated."""
+
+
+class LastFrameIdentity(CoreModel):
+    """What a failed TS search's last stored frame says about its chemistry (v0.10.4, RT-03).
+
+    Recorded only; it never gates anything.
+
+    Attributes:
+        reason: The reason the frame is not the SI's chemistry, or ``None`` when it is.
+        h_moved: ``(H, reference parent, found parent)`` for each H whose neighbour changed.
+    """
+
+    reason: IdentityReason | None = None
+    h_moved: list[HMoved] = Field(default_factory=list)
 
 
 def _check_identity(rule: str, pairs: list[tuple[int, int]]) -> None:
@@ -526,6 +549,13 @@ class TSEnsemble(CoreModel):
         crest_excluded_bond_changed: Placed starts dropped because their chemistry is not the
             seed's (before the pre-dedup and ``max_research``).
         crest_excluded_clash: Placed starts dropped for a clash (same stage).
+        crest_excluded_identity_changed: Placed starts dropped because they are not the SI's
+            chemistry (v0.10.4); ``None`` while none was.
+        seed_h_moved: ``(H, reference parent, found parent)`` of the accepted seed (v0.10.4).
+        seed_h_move: The declared H moves the accepted seed made, ``(H, from, to)``.
+        seed_metal_contacts_formed: ``(i, j, d_ref_A, d_found_A)`` the accepted seed gained.
+        seed_metal_contacts_lost: The same for contacts it lost; recorded, never gated.
+        last_frame_identity: A failed seed search's last stored frame against the SI (RT-03).
         crest_runtime: Threads, timeout and memory cap of the run that made the block.
 
     The ``crest`` fields, the seven v0.10.0 sampling fields and ``sigma_provisional_reason`` are
@@ -554,6 +584,11 @@ class TSEnsemble(CoreModel):
     rmsd_heavy_atom_only: bool | None = None
     seed_identity_rule: IdentityRule = "exact"
     seed_h_relabel: list[tuple[NonNegativeInt, NonNegativeInt]] = Field(default_factory=list)
+    seed_h_moved: list[HMoved] = Field(default_factory=list)
+    seed_h_move: list[HMoved] = Field(default_factory=list)
+    seed_metal_contacts_formed: list[MetalContact] = Field(default_factory=list)
+    seed_metal_contacts_lost: list[MetalContact] = Field(default_factory=list)
+    last_frame_identity: LastFrameIdentity | None = None
     sigma_provisional_reason: str | None = None
     crest_version: str | None = Field(default=None, min_length=1)
     crest_binary_sha256: str | None = Field(default=None, pattern=_SHA256)
@@ -565,6 +600,7 @@ class TSEnsemble(CoreModel):
     crest_translation_only_fit: bool | None = None
     crest_excluded_bond_changed: NonNegativeInt | None = None
     crest_excluded_clash: NonNegativeInt | None = None
+    crest_excluded_identity_changed: NonNegativeInt | None = None
     crest_runtime: CrestRuntimeRecord | None = None
 
     @property
@@ -585,9 +621,19 @@ class TSEnsemble(CoreModel):
             "truncated_by_ff_energy",
             "rmsd_heavy_atom_only",
             "sigma_provisional_reason",
+            "last_frame_identity",
+            "crest_excluded_identity_changed",
             *CREST_ENSEMBLE_FIELDS,
         ):
             if getattr(self, name) is None:
+                data.pop(name, None)
+        for name in (  # the v0.10.4 identity records, left out while empty
+            "seed_h_moved",
+            "seed_h_move",
+            "seed_metal_contacts_formed",
+            "seed_metal_contacts_lost",
+        ):
+            if not getattr(self, name):
                 data.pop(name, None)
         return _omit_exact(data, "seed_identity_rule", "seed_h_relabel")
 
