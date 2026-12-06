@@ -20,7 +20,7 @@ What eta does today (`b438fcd`):
    - re-optimising refine levels.
 
    The reference is always the **SI structure's graph**, never the seed's own end point.
-2. **Exempt pairs.** Declared forming and breaking pairs are removed from both graphs. An H in a declared X–H pair must still lie within the perceiver cutoff of one declared partner.
+2. **Exempt pairs.** Declared forming and breaking pairs are removed from both graphs. An H in a declared X–H pair must still lie within the bound of at least one declared partner, else `h_not_single_parent`. For a forming partner the bound is the forming-distance maximum the TS validator already applies to that TS (the template's `forming_window_angstrom` max when set, else the validator's window via `forming_window_for`); for any other declared partner it is the perceiver cutoff. (Amended by lead ruling 1, 12-06: the perceiver cutoff alone fails every forming H at a TS, e.g. the shipped Cu TS's H79–C81 at 1.667 Å vs the 1.52 Å C–H cutoff.)
 3. **Metal–heavy contacts are recorded, never gated** (TJ Q-S2), with both distances. **Metal–H pairs are never exempt**: an H that moves onto a metal fails.
 4. **X–H changes always fail**, whatever `topology_policy` says: `identity_changed:h_count_differs`, `h_not_single_parent` or `protected_h_moved`. `exact` and `h_relabel` pass.
 5. **A TS's non-metal heavy bonds are gated against the SI graph** (`identity_changed:heavy_bonds_differ`). This is wider than TJ's X–H words, and it is stated here so that it is approved knowingly.

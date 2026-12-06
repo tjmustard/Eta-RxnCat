@@ -203,7 +203,7 @@ Part 1 reuses `same_chemistry` (ADR-0085), which already catches every named tra
 | RT-10 (M) | Coverage counts identity exclusions by reason. The page flags a gated row whose ensemble kept ≤ 1 member or lost > half its searched members to identity. "A gated node with ≤ 1 kept member" is stop-and-report. | slices 05, 06 |
 | RT-11 (L) | Done (M-4: no RSS creep over 3 searches). | — |
 | RT-12 (L) | The NHC ensemble probes rotors outside the frozen core, not the proton site. | text |
-| RT-13 (L) | A declared X–H pair (both exempt) still requires the H within the perceiver cutoff of one declared partner, else `h_not_single_parent`. | slice 01 |
+| RT-13 (L) | A declared X–H pair (both exempt) still requires the H within the bound of at least one declared partner, else `h_not_single_parent`. **Amended by lead ruling 1 (12-06):** for a forming partner the bound is the forming-distance maximum the TS validator already applies to that TS (the template's `forming_window_angstrom` max when set, else the validator's window via `forming_window_for`); for any other declared partner it is the perceiver cutoff. The compiled wording (the perceiver cutoff for every partner) failed every forming H at a TS, e.g. the shipped Cu TS's H79–C81 at 1.667 Å vs the 1.52 Å C–H cutoff. | slice 01 |
 | RT-14 (L) | Both NHC TSs declare `[86, 69, 85]`. The record notes TS5RR's SI 0.293 Å nearest-atom margin. | slice 02 |
 | RT-15 (L) | The fallback only in `permutations_and_atoms` and the sampler table. The ADR states the heavy-only basis and keeps the > 0.05 kcal/mol merge flag. | slice 04 |
 | RT-16 (I) | The automorphism count is recorded on the graph actually used. | slice 05 |
@@ -237,7 +237,7 @@ Part 1 reuses `same_chemistry` (ADR-0085), which already catches every named tra
     3. Metal–heavy pairs (the `contains_metal` set) are removed from both graphs and listed with both distances. **Metal–H pairs are never exempt.**
     4. A non-metal heavy difference fails `heavy_bonds_differ`. The exception is a minimum under `topology_policy: report`, where it is recorded only. **TSs are always gated (RT-07).**
     5. `same_chemistry` on what remains: `exact` and `h_relabel` pass. `h_count_differs`, `h_not_single_parent` and `protected_h_moved` **fail whatever `topology_policy` says**.
-    6. An H in a declared X–H forming or breaking pair is left out of the single-parent check and the H counts. It must still lie within the perceiver cutoff of at least one declared partner, else `h_not_single_parent` (RT-13).
+    6. An H in a declared X–H forming or breaking pair is left out of the single-parent check and the H counts. It must still lie within the bound of at least one declared partner, else `h_not_single_parent` (RT-13, amended by lead ruling 1, 12-06). For a forming partner the bound is the TS validator's forming-distance maximum for that TS (the template's `forming_window_angstrom` max when set, else `forming_window_for`); for any other declared partner it is the perceiver cutoff. Code: `identity_check(..., forming_max=)` and `forming_distance_bounds` in `orchestrator/topology_audit.py`.
     7. Each declared `[H, X, Y]` (X, Y ∈ {N, O, S}, all three declared active atoms): H on X or Y counts as one state. H is relabelled to its reference parent, and the record names where it ended (`h_move`).
 - **R2 Wiring.** Every comparison below uses `identity_check`:
 
