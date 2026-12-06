@@ -12,7 +12,7 @@ Two metal families fail the global 0.50 at real saddles:
   four light ethene H carry about 44 % of the Cartesian mode's norm (sp² → sp³ pyramidalisation) and only
   25–30 % lies on the forming pair, so a one-pair overlap is capped near √0.25–0.30 ≈ 0.50–0.55 even at a
   real saddle. The motion on the pair itself is well aligned with the stretch (cos 0.84–0.86).
-- **Pd oxidative addition (v0.10.6, Melvin 2017).** The Pd–O forming-stretch overlap is 0.007–0.022 at all
+- **Pd oxidative addition (v0.10.7, Melvin 2017).** The Pd–O forming-stretch overlap is 0.007–0.022 at all
   three TSs; the mode is the C–O bond breaking.
 
 ## Decision (amends ADR-0035 and ADR-0047; extends ADR-0077 to the overlap)
@@ -28,9 +28,9 @@ Two metal families fail the global 0.50 at real saddles:
    TJ; the value is never changed to make a run pass.
 3. **Ru (TJ Q-F5 A, "Per-TS threshold 0.35 (Rec)").** 0.35 on TS_trans and TS_cis. The pre-compile margins
    allowed [0.343, 0.370].
-4. **Pd (TJ Q-J4 A; built in v0.10.6, which cites or extends this node).** An additive `breaking_bonds` on
+4. **Pd (TJ Q-J4 A; built in v0.10.7, which cites or extends this node).** An additive `breaking_bonds` on
    the TS template; P-RFO's first-step mode pick and the overlap use the signed reaction vector (forming pairs
-   contract, breaking pairs extend); the distance window and the in-phase check stay forming-only. The
+   contract, breaking pairs extend), for a TS that also sets its per-TS share and threshold; the distance window and the in-phase check stay forming-only. The
    per-TS threshold of item 1 applies (0.35 on the three Pd TSs from signed overlaps 0.43–0.56). TJ also
    ruled (Q-T1, "Each bond must move right (Rec)"; Q-T2, "Per-TS (Ru rule)") that every declared bond must
    move the declared way with a minimum share of the motion, that share set per TS by the same rule, and
