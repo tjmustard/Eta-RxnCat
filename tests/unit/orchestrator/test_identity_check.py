@@ -311,3 +311,19 @@ def test_ru_int4atrans_h_leaving_nitrogen_for_ruthenium_fails_h_count_differs() 
     )
     assert (verdict.passed, verdict.reason) == (False, "h_count_differs")
     assert verdict.h_moved == ((79, 75, 0),)
+
+
+def test_the_cpa_ts_breaking_c0_c1_pair_is_exempt_only_when_declared() -> None:
+    """The CPA aza-Cope TS (SI, v0.10.1 case): C0-C1 is the breaking sigma bond (mission R1)."""
+    ts = read_xyz(CASES / "cpa-aza-cope-falcone2021" / "xyz" / "TS-1-major.xyz")
+    reference = perceive_bonds(ts)
+    assert (0, 1) in reference  # 1.68 A in the SI geometry
+    broken = [pair for pair in reference if pair != (0, 1)]  # the product side of the coordinate
+    undeclared = identity_check(ts.symbols, reference, broken)
+    assert (undeclared.passed, undeclared.reason) == (False, "heavy_bonds_differ")
+    declared = identity_check(ts.symbols, reference, broken, breaking=[(0, 1)])
+    assert declared.passed and declared.reason is None
+    # the exemption is the one pair: a second heavy bond lost still fails
+    second = [pair for pair in broken if pair != (0, 2)]
+    still = identity_check(ts.symbols, reference, second, breaking=[(0, 1)])
+    assert (still.passed, still.reason) == (False, "heavy_bonds_differ")

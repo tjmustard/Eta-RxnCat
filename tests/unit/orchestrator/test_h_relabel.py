@@ -41,6 +41,7 @@ from eta_rxncat.core import (
     TSEnsembleOptions,
 )
 from eta_rxncat.mapping import perceive_bonds
+from eta_rxncat.optimize import TSSearchFailedError
 from eta_rxncat.orchestrator import (
     TSRecipe,
     TSSpec,
@@ -288,7 +289,7 @@ def test_a_forming_bond_h_that_is_not_near_its_partner_fails_the_seed(
     """v0.10.4, RT-13 (superseding the swap this test asserted before).
 
     A third forming bond is declared between atom 2 and ``H_A``, but ``H_A`` sits on its own
-    carbon, beyond the perceiver cutoff of atom 2. An H in a declared X-H pair leaves the
+    carbon, beyond the forming-distance maximum of atom 2. An H in a declared X-H pair leaves the
     single-parent check, so the swap of ``H_A`` is no longer judged; the flown-off H is: the seed
     fails ``seed:identity_changed:h_not_single_parent``, on both paths.
     """
@@ -672,3 +673,92 @@ def test_pm11_dedup_and_face_after_relabelling(name: str, rmsd: float, merges: b
     assert forming_bond_configuration(after, forming, bonds) == forming_bond_configuration(
         reference, forming, bonds
     )
+
+
+# --- a failed seed search records what its last frame was (v0.10.4, RT-03) -----------------------
+
+
+class FrameThenFailTS(TagTS):
+    """A search that evaluates one frame (the start with ``move`` applied), then fails."""
+
+    move: Any = staticmethod(swap_methylene)
+
+    def find_saddle(self, state: MolecularState, engine: Any, **kwargs: Any) -> Any:
+        """Evaluate the moved state, which the runner keeps as the last frame, and fail."""
+        engine.evaluate(type(self).move(state), forces=True)
+        raise TSSearchFailedError(
+            "stub", reason="max_steps", steps=("0",), last_energy_hartree=-1.0
+        )
+
+
+def fly_off(state: MolecularState) -> MolecularState:
+    """``state`` with ``H_A`` 6 A away from every atom: an H that left its heavy atom."""
+    xyz = np.asarray(state.coordinates).copy()
+    xyz[H_A] += np.array([6.0, 6.0, 6.0])
+    return state.model_copy(update={"coordinates": xyz.tolist()})
+
+
+@pytest.mark.parametrize(
+    ("move", "reason", "h_moved"),
+    [
+        (swap_methylene, None, [(H_A, 6, 7), (H_B, 7, 6)]),
+        (fly_off, "h_not_single_parent", []),
+    ],
+)
+def test_a_failed_seed_search_records_its_last_frames_identity(
+    tmp_path: Path, move: Any, reason: str | None, h_moved: list[tuple[int, int, int]]
+) -> None:
+    """The record names the reason and the moved H, never gates, and a cached rerun repeats it."""
+    FrameThenFailTS.move = staticmethod(move)
+    records = []
+    for _ in range(2):  # the second run reads the failure and its frames back from the store
+        with ArtifactStore(tmp_path / "s.sqlite") as store:
+            result = run_ts_ensemble_detailed(
+                TSSpec(ts_id="TS1a_n", start=SEED_STATE, forming_bonds=FORMING),
+                TSRecipe(name="stub", engine_stage=STAGE, ts_optimizer=FrameThenFailTS()),
+                store,
+                optimizer=TagRelax(),
+                core_indices=CORE,
+                pathway="endo",
+                reactant_key=REACTANTS,
+                options=ONE,
+                member_gates=gates,
+            )
+        assert result.ensemble.failed_reason == "seed:ts_search_failed:max_steps"
+        records.append(result.ensemble.last_frame_identity)
+    assert records[0] is not None
+    assert (records[0].reason, [tuple(m) for m in records[0].h_moved]) == (reason, h_moved)
+    assert records[1] == records[0]
+
+
+def test_a_search_that_failed_without_a_frame_records_no_last_frame_identity(
+    tmp_path: Path,
+) -> None:
+    """RT-03: the field is omitted when there is no stored frame."""
+    with ArtifactStore(tmp_path / "s.sqlite") as store:
+        result = run_ts_ensemble_detailed(
+            TSSpec(
+                ts_id="TS1a_n",
+                start=SEED_STATE.model_copy(update={"metadata": {"tag": "unavail_none"}}),
+                forming_bonds=FORMING,
+            ),
+            TSRecipe(name="stub", engine_stage=STAGE, ts_optimizer=NoFrameTS()),
+            store,
+            optimizer=TagRelax(),
+            core_indices=CORE,
+            pathway="endo",
+            reactant_key=REACTANTS,
+            options=ONE,
+            member_gates=gates,
+        )
+    assert result.ensemble.failed_reason == "seed:ts_search_failed:max_steps"
+    assert result.ensemble.last_frame_identity is None
+    assert "last_frame_identity" not in result.ensemble.model_dump(mode="json")
+
+
+class NoFrameTS(TagTS):
+    """A search that fails before it evaluates anything."""
+
+    def find_saddle(self, state: MolecularState, engine: Any, **kwargs: Any) -> Any:
+        """Raise at once: no frame is kept."""
+        raise TSSearchFailedError("stub", reason="max_steps", steps=(), last_energy_hartree=None)

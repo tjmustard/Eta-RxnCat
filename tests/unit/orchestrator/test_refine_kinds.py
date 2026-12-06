@@ -273,7 +273,8 @@ def test_the_refined_face_is_judged_on_the_seed_graph(
         _, final = _member_rows(outcome.geometry, outcome.geometry.ensemble.members[0], store)
         # v0.10.4: a refined geometry that perceives another graph is withheld by the identity
         # gate (``test_a_graph_changing_refine_is_withheld``), so the refined graph is the seed's
-        # and the face is judged on it, also chained.
+        # and the face is judged on it, also chained. A metal-heavy contact change is the one
+        # graph change the gate lets through; ``test_identity_wiring`` pins the face for that.
         seed_graph_face = forming_bond_configuration(final, FORMING, seed_bonds)
         assert sorted(perceive_bonds(final)) == sorted(seed_bonds)
         assert seed_graph_face == tuple(outcome.geometry.ensemble.members[0].face)
