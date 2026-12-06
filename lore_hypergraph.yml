@@ -4837,12 +4837,12 @@ nodes:
   title: A TS's identity overlap threshold may be set per TS template from measured
     overlaps, at every level, under a two-sided stop rule; Ru 0.35, Pd breaking bonds
     (amends ADR-0035 and ADR-0047)
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
     path: lore/ADRs/ADR-0094-a-ts-s-identity-overlap-threshold-may-be-set-per-ts-template.md
-  content_sha256: ac72c15d398e22ef975073c56b2e036fa19cfe518ad7255c3f5546873e79f89b
+  content_sha256: 24bd9c5e66ea385529396c3a25ff03b1745af945af8cbe6e32a71b4c0d9c024b
   anchors:
     components:
     - eta_rxncat_core
@@ -4874,7 +4874,14 @@ nodes:
     source: OPR.0.10.3
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-06T20:30:47+00:00'
+    warrant: 2026-12-06 lore approval
+    warrant_sha256: ee43eadf80f6122c84c2c9b0a57cd9a74be94c12e23b94861508fae9db63020e
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 24bd9c5e66ea385529396c3a25ff03b1745af945af8cbe6e32a71b4c0d9c024b
+    nonce: 32a01580f17caaf0f245f96582beee61
   history:
   - at: '2026-12-05T10:22:00+00:00'
     from: null
@@ -4882,3 +4889,9 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.3
+  - at: '2026-12-06T20:30:47+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: 2026-12-06 lore approval
+    ref: approve nonce 32a01580f17caaf0f245f96582beee61
