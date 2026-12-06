@@ -1,0 +1,149 @@
+---
+id: OPR.0.10.4.6
+slice: 06-ensemble-e2e-phase3
+mission: release-0.10.4
+status: active
+stage: wip
+verified: "2026-12-06 against scaffold (hyper_scope slice create)"
+created: "2026-12-06"
+intent: "Run the Ru, NHC and CPA CREST ensemble plans through the host line one job per case, write each member's start-to-end record before any junit, re-check every kept member's identity offline, apply ADR-0094's stop rule to every searched Ru member (Q-I3 B), measure each case's GFN-FF-to-UMA re-ranking against the 6.72 basis, commit the candidates alone, and write TJ's one Phase 3 body."
+depends_on: [OPR.0.10.4.5]
+hacf_schema: 1
+hacf_type: MiniPRD
+hacf_status: compiled
+node_id: eta_rxncat_integration
+parent: null
+hacf_touches: ["tests/candidate_outputs/v0.10.4/**", "docs/prd/v0.10.4/**"]
+hacf_oracle: [[uv, run, "--no-sync", ruff, check, .], [uv, run, "--no-sync", ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, "--no-sync", mypy], [uv, run, "--no-sync", pytest], [python3, tools/publish_scrub.py]]
+lore_refs: []
+hacf_legacy_source: null
+hacf_legacy_order: null
+---
+
+# MiniPRD: Heavy ensemble E2E, the offline checks, and TJ's one Phase 3 batch (the record slice for part 2)
+
+## Intent
+
+Run the three CREST ensemble plans (Ru, CPA, NHC) through the host line, one job per case. Read each member's start → end record before any junit, then:
+- re-check every kept member's identity offline with an independent script;
+- apply ADR-0094's stop rule to every searched Ru member (TJ Q-I3 B);
+- measure each case's GFN-FF→UMA re-ranking against the 6.72 basis (TJ Q-I8 A, T7).
+
+Commit the candidates alone, and write the version's one Phase 3 body for TJ: structures first, three values side by side, member lists to confirm or reject, the window and coverage records. Mission R23–R26; G3; RT-09 and RT-10; ADR-0027. Heavy.
+
+**Context the builder needs:**
+
+- **Jobs (SR-2).** One job per case. `ETA_RXNCAT_CREST` set to the CREST 3.0.2 binary, `ETA_RXNCAT_CREST_TIMEOUT_S=3600` and `ETA_RXNCAT_CREST_MEMORY_MAX_MB=256` (lead 12-06; T4), `ETA_RXNCAT_XTB` set (the GFN2 single-point refine), `PYTHONFAULTHANDLER=1`, `TMPDIR` on disk.
+  - Command: `ETA_RXNCAT_ACCEPTANCE=1 timeout --signal=ABRT --kill-after=30 <T> uv run --no-sync pytest tests/e2e/test_case_studies.py -m e2e -k "<case> and ensemble" -v -rs -p no:cacheprovider --basetemp=<scratch>/<job>-basetemp --junitxml=<scratch>/<job>-junit.xml` (slice 05's parametrization), under `/usr/bin/time -v`.
+  - Line: `python3 <rig spec>/bin/hacf-host.py job run --job v0104-s06-<case>-ens --rig eta-rxncat-hacf --ram-mb <N> -- bash -c '<host check> && <command>'`, no `--gpu`.
+
+  | Case | `--ram-mb` | Projection (recompute from slice 04/05 numbers; write it in the proof) | `<T>` = 2 × projection |
+  |---|---|---|---|
+  | Ru | 7936 (M-4 job peak 6,798 MiB + 1 GiB) | CREST 2 × ~1,000 s + 20 member searches × ~170 s (measured 66–530 s) + int4atrans openconf (~9 opt + Hessian) ~1,600 s + seed work 768 s ≈ 7,800 s | ≈ 15,600 s |
+  | NHC | 7936 (6,798 + 1 GiB) | CREST 2 × ~750 s + 20 × ~360 s (unmeasured: the draft's estimate) + minima (11 + 7) × ~120 s + 1,031 s ≈ 11,900 s | ≈ 23,800 s |
+  | CPA | **slice 04's ruling**: max(7936, re-measured pre-dedup peak + 1 GiB) | CREST 2 × ~400 s + pre-dedup 2 × (slice 04's wall) + 20 × ~180 s + 498 s | 2 × that |
+
+  - Order: Ru, NHC, CPA. One at a time.
+  - A peak above the reservation, a timeout, a cap kill or an OOM is stop-and-report. Exit 75 or 3 means re-submit (3 also wakes the lead). A background chain ends with a wake to the lead.
+  - **A CREST timeout inside a run is a recorded node outcome, not a re-run reason** (resolve saw one Ru CREST run time out at 1500 s and finish in 988 s on a rerun; the plan cap is now 3600 s).
+- **The order (v0.10.2's slip).**
+  1. After each job, read only its exit, wall and peak RSS.
+  2. Then, from a copy of the kept store, write per TS node a timestamped start → end record:
+     - CREST conformers;
+     - exclusions by reason (`frozen_drift` with the drifts, `identity_changed:*`, `clash`);
+     - distinct starts, starts searched, `max_research_reached`;
+     - per member: `sampling_energy_rel_kcal_mol`, identity verdict, face, forming distance, reaction overlap, threshold, highest non-reaction overlap, ν, G, whether it is in the window, whether it is kept.
+
+     Per minimum: pool, survivors, members.
+  3. Only then read the junit, the summary and the comparison.
+- **Offline checks (each an independent scratch script, recorded with its sha256, command and exit):**
+  1. **Identity re-check (mission §3.7 of the draft; R24).** Apply `identity_check` (and, independently, `same_chemistry` with the mission R1 pair filtering re-implemented in the script) to every kept member's final geometry from the store and from the bundle. Expect **0 failures**; a failure is stop-and-report (it means the in-run check was bypassed).
+  2. **Q-I3 B (T5).** For Ru TS_cis and TS_trans, every **searched** member (kept or not, at every gated level): reaction overlap ≥ 0.40 and highest non-reaction overlap ≤ 0.32 (threshold 0.35; ADR-0094 item 2, CANON). A break withholds the Ru rows and is stop-and-report, with every number. CPA and NHC use the global 0.50 and set no per-TS threshold, so the rule does not apply to them (TJ's reading, recorded at Phase A).
+  3. **Window basis (T7, Q-I8).** For each case's TS nodes, by resolve's M-7 method:
+     - xtb 6.8.0 `--gfnff --opt` with `$fix` on the node's frozen set, run on the seed and on every searched start;
+     - each start's relative energy vs the seed, against its member's UMA G vs the seed;
+     - re-ranking = ΔG(UMA) − ΔE(GFN-FF).
+
+     The per-case largest |re-ranking| goes to `docs/prd/v0.10.4/measurements/window_gap.json`, committed with the script's sha (GFN-FF jobs through the line at `--ram-mb 4096`, MemoryMax 3G).
+     - **A case gap above 6.72 kcal/mol is stop-and-report** (TJ Q-I8: its window changes only on TJ's word).
+     - Resolve's Ru basis, for comparison: TS_cis +6.72/+6.72/+6.60, TS_trans +5.94/+5.59/+6.25; the excluded openconf start was +103 at GFN-FF.
+- **Stop-and-report** (R25; lesson d; never re-tune, never re-run for a better number):
+  - an ensemble row fails where its single-conformer row passed;
+  - a gated value moves by more than its margin vs the shipped value (CPA 1.5 kcal/mol; sign rows: a flip);
+  - a kept member fails the re-check;
+  - a Q-I3 break;
+  - a gated node with ≤ 1 kept member (RT-10);
+  - a case gap > 6.72;
+  - a sampler failure on a metal (int4atrans openconf);
+  - a timeout, cap kill or OOM.
+
+  Each goes to the lead with the numbers.
+
+  Under Q-I6 A an ensemble row that fails its gate does **not** block the release. It is reported, and the verdict states it plainly.
+- **Candidates (SR-3).** `tests/candidate_outputs/v0.10.4/<case>.uma-ens/` with `ts_review/`, junit `hostname` replaced, committed **alone**, verified by sha. Make one bundle per case with the case page, the identity panel and the coverage/window panel, and verify each manifest. Acceptance records go to `docs/prd/v0.10.4/ensemble/`, with the ensemble block recording verdicts.
+- **Phase 3 body (R26).** `docs/prd/v0.10.4/PHASE3_BODY.md`, from this slice's own scratch outputs and slice 03's. TJ sees structures on a page first; the advisor builds the page from this body. Contents:
+  1. Slice 03's identity panel: NHC TS5RR `h_move`, the Ru GFN2 int4atrans exclusion with the H79 distances, both Ru GFN2 TSs' `last_frame_identity`, the Ru TS_cis metal contacts.
+  2. Per gated row (Ru K1/K2/K5, CPA K1/K2, NHC K1): shipped, v0.10.4 re-run and ensemble values, each verdict, members behind the ensemble value, `lowest_is_seed_bool`, and the page flags.
+  3. For every gated TS: its member list (ν, reaction overlap vs threshold, highest non-reaction overlap, metal contacts, `h_move`, re-ranking, G, in/out of the window), with a confirm/reject per member (Q-C8).
+  4. The window records (8.7 = 6.72 + 2) and the measured gap per case; coverage per node; the drift refusals.
+  5. Promotion options A/B/C as v0.10.3's.
+
+  Every ΔG cites Grimme 2012 (SR-6). Nothing is promoted by a seat.
+- **Ledger.** Node `eta_rxncat_integration`. `architecture.yml` is not in touches.
+- **Seat rules.** Mission §5 SR-1…SR-8 are normative.
+
+## 1. The Confidence Mandate
+
+**Score: 9/10.**
+- Every component ran on these structures before compile: CREST on all three cases (M-1, M-6), eight UMA member searches on Ru with RSS (M-4), the pre-dedup (M-6, chunked in slice 04), and the level gap (M-7).
+- The walls are projections from measured parts.
+
+Residual: NHC member searches have never run sampled (wall unknown, ~6 min estimated), and CPA's pre-dedup time grows with the wider window. Both have a stated stop rule.
+
+## Mini-requirements
+
+1. **Three ensemble jobs through the line,** each with line, exit, wall and peak RSS recorded; no peak above its reservation.
+2. **Start → end records,** written before the junit reads, per TS node and minimum.
+3. **Offline checks:** 0 identity re-check failures; the Q-I3 check on Ru (pass, or a stop-and-report with numbers); the per-case window gap file (≤ 6.72, or a stop-and-report).
+4. **Candidates** committed alone, verified by sha; bundles with the coverage/window panel; acceptance records with the ensemble block.
+5. **The Phase 3 body** with sections 1–5, three columns per gated row, and confirm/reject per member.
+
+## 3. Implementation Plan (Task List)
+
+- [ ] Index. Set progress to `executing`. Sweep the host. Compute the three projections and timeouts from slice 04/05 numbers.
+- [ ] Ru job → records → reads; NHC job → records → reads; CPA job → records → reads.
+- [ ] The three offline checks (GFN-FF jobs through the line).
+- [ ] Candidates (alone), bundles, acceptance records, the Phase 3 body, the proof.
+- [ ] Commit the records/body/proof; run the updater once. Hand back to the lead for TJ's batch.
+
+## 4. The Negative Space (Constraints)
+
+- **DO NOT** change src, a plan, the 8.7 window, the 0.50 drift ceiling, 0.35/0.40/0.32, or any gate. This slice only runs, checks and records.
+- **DO NOT** re-run a plan for a better number, raise a reservation without the lead, or run two heavy jobs at once.
+- **DO NOT** promote, and **DO NOT** read `tests/candidate_outputs/` or `spec/archive/`. No `--gpu`, syncing `uv run`, or `--wait-s` above 3600.
+- **DO NOT** report a CREST or openconf energy as a chemistry result. On the page they are labelled sampling-level provenance.
+
+## Proof contract
+
+- [ ] Each job's `job run` line, exit, wall, peak RSS, projection and timeout; the host-check evidence.
+- [ ] The start → end records' paths, timestamps and sha256s, written before the junit read times.
+- [ ] Offline checks: scripts' sha256, commands, exits; identity 0/N; the Q-I3 table for every searched Ru member; the window gap per case vs 6.72.
+- [ ] The three-column table for every gated row; candidate shas; bundle manifests; acceptance exits; the Phase 3 body path.
+- [ ] ruff check, the ruff format oracle, mypy, full pytest (CPU, through the line) and the scrub, each with its command and exit.
+
+## Source material
+
+- The mission SPEC (§5 R23–R26, T4, T5, T7, the dispositions, the resolve measurements); ADR-0044, ADR-0087, ADR-0094 (CANON); slice 03's proof.
+- `tests/e2e/{test_case_studies,case_ts_review,acceptance_record_case}.py`; the three case directories; resolve's M-7 method (mission "Resolve measurements").
+
+## Intent visual
+
+N/A (non-visual slice; the page is the advisor's, from this body).
+
+## Status
+
+- compiled
+
+## Dependencies
+
+- OPR.0.10.4.5 (the ensemble plans, records and tooling must exist).

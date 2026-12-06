@@ -1,0 +1,38 @@
+---
+mission: OPR.0.10.4
+name: release-0.10.4
+created: "2026-12-06"
+---
+
+# Notes - release-0.10.4
+
+Context and observations that help the mission but do not change its `SPEC.md` contract or its
+`PROGRESS.md` acceptance checklist belong here. `hyper_lore.py note --mission <dir>` appends them.
+
+## Notes
+
+- 2026-12-06 - mission scaffolded.
+- 2026-12-06 - compile archive (`archive_specs.py`, for slice 07's design export), hashed before the move:
+  - `spec/archive/20261206_124759_release_0_10_4/Draft_PRD.md`: sha256 `cf192ccb712b74f49e6fe8d1da77335a4fe532436243188ed1c8bd473d4a3d17`, architect rev 0.
+  - `spec/archive/20261206_124759_release_0_10_4/RedTeam_Report.md`: sha256 `705ce6ac2bf25b60eab805ec967c2af69c55b2c758b5c689795e32c9bfd39ca6`.
+  - The draft's README (`60fdea2e…0554`) and resolve's Phase A report (`d2131098…4da6`) and addendum (`ef82c518…`) stay in `<planning>` and scratch; they are not archived.
+- 2026-12-06 - compile: ADR-0095 (structure identity; amends ADR-0035/0047/0074/0085), ADR-0096 (dedup fallback + chunked RMSD; amends ADR-0044) and ADR-0097 (pre-optimisation window 8.7; amends ADR-0087's "never reported") are registered PROPOSED. TJ approves them with `/hyper-lore-approve`. The lead opens the approval rows at the PASS of slices 01, 04 and 05 respectively. **The v0.10.4 push waits on all three.**
+- 2026-12-06 [measurement] (agent:hyper-resolve) M-1…M-7 before compile:
+  - All ran at `c9ac49c` (src identical to `b438fcd`), through `python3 <rig spec>/bin/hacf-host.py job run --rig eta-rxncat-hacf`, with the in-slot host check first (cooperating_pids excluded), no `--gpu`. Every job exited 0.
+  - Table and numbers: mission §5 "Resolve measurements".
+  - Scripts, logs and JSON: `<home>/.cache/eta-rxncat-tmp/v0104-resolve/`. Key inputs for later slices:
+    - `m6_block_TS-1-major.json` sha256 `46aabc98c6327852b6913926d11592795a842daf11af3140a6c3e5bb538526a5` (slice 04 re-measure);
+    - `m6_block_TS5RR.json` `c95651da778e9223d1e4ad56978bde16a6fe7368ed8bd1554f8a505aa54cce99`;
+    - `m6_prededup.py` `8c2d35980ea610b74c22c1b9efead3a3f1ec17035576f27060795517d4ba7450`;
+    - `m7_gfnff.py` `a8bfbece…` (slice 06's method).
+  - Disclosed over-reservations, with no cap or OOM: M-5 5,868 MiB on `--ram-mb 4096`; M-6c 10,351 MiB on 7936 (→ F-5).
+- 2026-12-06 - resolve rulings at compile (engineering, consequences of TJ's answers; the lead may overrule):
+  - T1/T2: NHC's tutorial plan becomes `uma.gate.plan.yaml`, and the shipped plan stays as role `superseded`.
+  - T7: the seed-relative re-ranking is measured offline in slice 06, not in-run.
+  - R28: `docs/ROADMAP.md` is untracked at `b438fcd` and is touched only on the lead's ruling.
+- 2026-12-06 - out of scope, carried by the lead: the CPA openconf-TS `ConformerInputError` (`conformers/ts_sampler._anchor`, M-3), backlog; any η⁵ (Cp) ligand case needs a CREST rotamer check at its own feasibility (resolve's Cp note; no shipped or planned case has one).
+
+## Lore capture
+
+- replans: <filled by the lead at mission close>
+- stories: <STORY ids proposed by the scribe, or none>
