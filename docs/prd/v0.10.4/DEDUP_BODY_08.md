@@ -50,7 +50,7 @@ Before = today's code replayed (`permutations_atoms_basis` + `min_rmsds`, greedy
   - member 35 into 32: after RMSD 0.1269 A, largest displacement 0.322 A, moved atom 83.
   - member 36 into 0: after RMSD 0.1955 A, largest displacement 1.051 A, moved atom 102.
   - member 40 into 5: after RMSD 0.1306 A, largest displacement 0.314 A, moved atom 89.
-  - … 71 more (full table in the scratch JSON).
+  - … 71 more: all 86 are in Appendix A (NHC_TS5RR).
 - Classes 72, largest class 9; guarded run: 6 singleton atoms, 72 classes.
 - Cost: after 39.3 ms/pair (13530 pairs, 531 s, peak RSS 130 MiB, 52 tree nodes); before replay 3 s, peak RSS 372 MiB.
 - Bias, implemented against the unconstrained prototype (Hungarian per class, one start): non-automorphic prototype mappings 0 of 13530; same/different flips at 0.125 A: 0; implemented non-automorphic: 0 (asserted on every mapping).
@@ -255,4 +255,118 @@ The CREST 3.0.2 binary is not iRMSD and offers no pairwise comparison, so it was
 ## 8. Reproducing
 
 `docs/prd/v0.10.4/pairing_measure/` holds the scripts (sha256 in the proof); `measure.py` writes the JSONs this page reads and `body.py` writes this page.
+
+
+## Appendix A. Every before-merge the pairing does not merge (all blocks)
+
+Before = today's code (`permutations_atoms_basis` + `min_rmsds`) merged the member into the kept one at < 0.125 A. After = `pair_rmsd` (unguarded graph) with the same threshold and displacement < D. The before RMSD is on the same atoms with the best automorphism of today's basis; the after columns are the pairing's own. Nothing here points at scratch.
+
+### NHC TS5RR: all 86 before-merges the pairing does not merge
+
+| Member | Into | Before RMSD (A) | After RMSD (A) | Largest displacement (A) | Moved atom | Moved element |
+|---|---|---|---|---|---|---|
+| 2 | 0 | 0.0841 | 0.1976 | 1.114 | 101 | H |
+| 3 | 0 | 0.1111 | 0.1300 | 0.352 | 101 | H |
+| 6 | 0 | 0.0597 | 0.1840 | 1.135 | 101 | H |
+| 7 | 0 | 0.1166 | 0.1331 | 0.395 | 101 | H |
+| 10 | 0 | 0.0659 | 0.1831 | 1.110 | 101 | H |
+| 11 | 0 | 0.1088 | 0.1987 | 1.095 | 102 | H |
+| 13 | 1 | 0.1201 | 0.1684 | 0.589 | 94 | H |
+| 20 | 5 | 0.1189 | 0.2148 | 1.250 | 103 | H |
+| 24 | 18 | 0.0271 | 0.1675 | 1.012 | 101 | H |
+| 25 | 21 | 0.0960 | 0.1995 | 1.074 | 103 | H |
+| 30 | 19 | 0.1176 | 0.1347 | 0.395 | 102 | H |
+| 34 | 0 | 0.1227 | 0.1411 | 0.318 | 78 | H |
+| 35 | 32 | 0.1186 | 0.1269 | 0.322 | 83 | H |
+| 36 | 0 | 0.1036 | 0.1955 | 1.051 | 102 | H |
+| 40 | 5 | 0.1245 | 0.1306 | 0.314 | 89 | O |
+| 41 | 31 | 0.0821 | 0.1850 | 0.965 | 101 | H |
+| 42 | 21 | 0.0488 | 0.1799 | 1.085 | 103 | H |
+| 46 | 33 | 0.0950 | 0.1903 | 0.914 | 101 | H |
+| 49 | 18 | 0.0846 | 0.1953 | 1.047 | 103 | H |
+| 51 | 21 | 0.0484 | 0.1764 | 1.120 | 102 | H |
+| 54 | 19 | 0.0830 | 0.1905 | 1.054 | 103 | H |
+| 55 | 19 | 0.1216 | 0.2133 | 1.272 | 101 | H |
+| 58 | 19 | 0.1202 | 0.2200 | 1.157 | 103 | H |
+| 59 | 57 | 0.0885 | 0.1961 | 1.237 | 101 | H |
+| 60 | 43 | 0.1239 | 0.1390 | 0.366 | 37 | H |
+| 61 | 57 | 0.0597 | 0.1742 | 1.008 | 102 | H |
+| 63 | 28 | 0.1155 | 0.2070 | 1.048 | 103 | H |
+| 66 | 47 | 0.1220 | 0.1382 | 0.266 | 16 | H |
+| 69 | 43 | 0.0803 | 0.1898 | 1.128 | 102 | H |
+| 70 | 53 | 0.1123 | 0.1291 | 0.289 | 102 | H |
+| 71 | 43 | 0.1111 | 0.2106 | 1.191 | 103 | H |
+| 75 | 57 | 0.0995 | 0.2041 | 1.294 | 101 | H |
+| 77 | 28 | 0.0553 | 0.1760 | 1.043 | 103 | H |
+| 78 | 43 | 0.1048 | 0.2082 | 1.195 | 101 | H |
+| 85 | 52 | 0.0462 | 0.1722 | 1.045 | 102 | H |
+| 86 | 43 | 0.1173 | 0.2091 | 1.068 | 102 | H |
+| 87 | 28 | 0.1037 | 0.2117 | 1.275 | 103 | H |
+| 89 | 57 | 0.0781 | 0.1915 | 1.172 | 101 | H |
+| 92 | 21 | 0.1224 | 0.1322 | 0.340 | 101 | H |
+| 93 | 43 | 0.1227 | 0.1403 | 0.423 | 102 | H |
+| 94 | 76 | 0.0452 | 0.1797 | 1.084 | 102 | H |
+| 96 | 67 | 0.1066 | 0.1952 | 1.066 | 103 | H |
+| 97 | 83 | 0.0787 | 0.1908 | 1.088 | 102 | H |
+| 98 | 53 | 0.0753 | 0.1909 | 1.131 | 101 | H |
+| 99 | 43 | 0.1175 | 0.2081 | 1.094 | 101 | H |
+| 101 | 100 | 0.0821 | 0.1864 | 0.964 | 103 | H |
+| 102 | 81 | 0.0147 | 0.1706 | 1.029 | 103 | H |
+| 103 | 100 | 0.0392 | 0.1742 | 1.078 | 101 | H |
+| 105 | 91 | 0.0281 | 0.1716 | 1.020 | 103 | H |
+| 106 | 43 | 0.0877 | 0.2019 | 1.196 | 103 | H |
+| 107 | 33 | 0.1070 | 0.2120 | 1.113 | 102 | H |
+| 108 | 52 | 0.0554 | 0.1694 | 0.980 | 102 | H |
+| 110 | 47 | 0.1176 | 0.1370 | 0.288 | 78 | H |
+| 112 | 33 | 0.1208 | 0.2080 | 1.112 | 101 | H |
+| 113 | 57 | 0.0821 | 0.1937 | 1.185 | 103 | H |
+| 115 | 91 | 0.0528 | 0.1821 | 1.072 | 101 | H |
+| 116 | 83 | 0.0491 | 0.1691 | 1.065 | 102 | H |
+| 119 | 33 | 0.1183 | 0.2081 | 1.137 | 101 | H |
+| 120 | 53 | 0.0754 | 0.1888 | 1.128 | 103 | H |
+| 121 | 43 | 0.1207 | 0.2117 | 1.236 | 101 | H |
+| 123 | 43 | 0.1176 | 0.1366 | 0.323 | 102 | H |
+| 125 | 33 | 0.1100 | 0.1355 | 0.358 | 78 | H |
+| 126 | 57 | 0.1069 | 0.2013 | 1.083 | 102 | H |
+| 128 | 57 | 0.0941 | 0.2016 | 1.282 | 103 | H |
+| 130 | 43 | 0.1232 | 0.1406 | 0.318 | 101 | H |
+| 131 | 28 | 0.1224 | 0.1409 | 0.273 | 37 | H |
+| 132 | 57 | 0.0862 | 0.1992 | 1.276 | 103 | H |
+| 134 | 111 | 0.0903 | 0.1942 | 1.093 | 101 | H |
+| 136 | 5 | 0.1175 | 0.1346 | 0.289 | 102 | H |
+| 137 | 133 | 0.0157 | 0.1717 | 1.039 | 101 | H |
+| 140 | 33 | 0.1149 | 0.1351 | 0.483 | 82 | H |
+| 141 | 57 | 0.1172 | 0.2168 | 1.288 | 103 | H |
+| 142 | 19 | 0.1240 | 0.2228 | 1.251 | 101 | H |
+| 143 | 57 | 0.0972 | 0.2020 | 1.138 | 103 | H |
+| 147 | 53 | 0.0462 | 0.1800 | 1.113 | 103 | H |
+| 149 | 118 | 0.0648 | 0.1691 | 0.978 | 101 | H |
+| 150 | 133 | 0.0498 | 0.1814 | 1.086 | 103 | H |
+| 151 | 133 | 0.0262 | 0.1741 | 1.017 | 103 | H |
+| 153 | 148 | 0.1229 | 0.2158 | 1.198 | 102 | H |
+| 154 | 57 | 0.1167 | 0.2031 | 1.246 | 101 | H |
+| 155 | 81 | 0.1065 | 0.2070 | 1.075 | 101 | H |
+| 156 | 57 | 0.1241 | 0.1436 | 0.483 | 103 | H |
+| 157 | 53 | 0.0874 | 0.1925 | 1.056 | 103 | H |
+| 158 | 95 | 0.1161 | 0.1269 | 0.247 | 65 | H |
+| 161 | 47 | 0.1226 | 0.1436 | 0.317 | 78 | H |
+| 164 | 43 | 0.1231 | 0.1866 | 0.957 | 102 | H |
+
+### CPA TS-1-major: all 3 before-merges the pairing does not merge
+
+| Member | Into | Before RMSD (A) | After RMSD (A) | Largest displacement (A) | Moved atom | Moved element |
+|---|---|---|---|---|---|---|
+| 20 | 0 | 0.1154 | 0.1154 | 0.436 | 96 | H |
+| 52 | 19 | 0.1164 | 0.1164 | 0.436 | 96 | H |
+| 79 | 0 | 0.1016 | 0.1016 | 0.454 | 62 | H |
+
+### Ru TS_cis: all 0 before-merges the pairing does not merge
+
+| Member | Into | Before RMSD (A) | After RMSD (A) | Largest displacement (A) | Moved atom | Moved element |
+|---|---|---|---|---|---|---|
+
+### Ru TS_trans: all 0 before-merges the pairing does not merge
+
+| Member | Into | Before RMSD (A) | After RMSD (A) | Largest displacement (A) | Moved atom | Moved element |
+|---|---|---|---|---|---|---|
 
