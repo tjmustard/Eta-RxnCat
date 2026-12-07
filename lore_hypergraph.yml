@@ -5028,7 +5028,7 @@ nodes:
   context: null
   pointer:
     path: lore/ADRs/ADR-0097-the-crest-pre-optimisation-window-is-8-7-kcal-mol-measured-g.md
-  content_sha256: 0eb551d025471efda17d3c68ee2b6f888e3e2f96c057c05b2a8bfcd3b3d8c563
+  content_sha256: 59b31d3eea026363d9a8a9e37cbf25fd1972c2b40c79406e64692de17927265d
   anchors:
     components:
     - eta_rxncat_crest_sampler

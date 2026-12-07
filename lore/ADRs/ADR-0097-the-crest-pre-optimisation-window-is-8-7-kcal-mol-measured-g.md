@@ -16,7 +16,10 @@ So CREST's 6.0 window is narrower than the measured gap.
    - CPA and NHC use it until their own gap is measured.
    - A case whose measured gap exceeds 6.72 changes only on TJ's word.
    - The 3.0 kcal/mol Boltzmann window stays.
-2. **CREST's energies are recorded** as sampling-level provenance, relative to the block's lowest, and **shown** with the window's basis, margin and value per case and level. They stay never weighted, never windowed by eta and never thermo-used.
+2. **CREST's energies are recorded** as sampling-level provenance, relative to the block's lowest, and **shown** with the window's basis, margin and value per case. They stay never weighted, never windowed by eta and never thermo-used.
+   - The coverage and window records are written on the **sampled (gated) level**, where CREST and the member searches run.
+   - A refine level (a single point or re-optimisation of the kept members, e.g. Ru's `gfn2_alpb_toluene`) inherits those members and carries no coverage or window record of its own. `refine._sampler_record` keeps only the sampler provenance fields.
+   - Wording amended 12-07 to match the v0.10.4 build.
 3. Each member's re-ranking (sampling level → gated G, seed-relative) is measured and shown per case.
 4. Deriving the window per chemistry and level gap, and revisiting it after research, are roadmap items. 8.7 stands until TJ says otherwise.
 
