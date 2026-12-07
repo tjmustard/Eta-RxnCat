@@ -4899,7 +4899,7 @@ nodes:
   type: decision
   title: Structure identity gates X-H at every optimisation level against the SI graph;
     metal-heavy contacts are recorded
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -4939,7 +4939,16 @@ nodes:
     source: OPR.0.10.4
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-07T00:32:21+00:00'
+    warrant: SI-anchored X–H identity check implements my 12-05 H-transfer finding;
+      heavy-atom extension accepted because it never fired on 850+ Ru starts or any
+      shipped seed.
+    warrant_sha256: 669a54ae91cb0aacd632b24072f775b69d74a6cecf41242ae3c3d98330f6502a
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: cd4b2077ebc9034cef7b997760afea6b5a7abe981cd97d4ceb6ee8264b96b026
+    nonce: 3ab57867bebda7ee790bf002841647d0
   history:
   - at: '2026-12-06T20:47:31+00:00'
     from: null
@@ -4947,6 +4956,14 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.4
+  - at: '2026-12-07T00:32:21+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: SI-anchored X–H identity check implements my 12-05 H-transfer finding;
+      heavy-atom extension accepted because it never fired on 850+ Ru starts or any
+      shipped seed.
+    ref: approve nonce 3ab57867bebda7ee790bf002841647d0
 - id: ADR-0096
   type: decision
   title: An over-cap non-metal TS graph dedups on heavy atoms only (recorded), and
