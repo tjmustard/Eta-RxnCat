@@ -661,6 +661,8 @@ def refine_ts_ensemble(
             ts_id=f"{job.template.ts_id}:refine:{member.index}",
             start=start,
             forming_bonds=job.template.forming_bonds,
+            breaking_bonds=job.template.breaking_bonds,
+            allowed_h_moves=job.template.allowed_h_moves,
         )
         run = run_transition_state(spec, recipe, wrapped)
         samples.append(
@@ -684,6 +686,8 @@ def refine_ts_ensemble(
                 forming_max=forming_distance_bounds(
                     start.symbols, _sorted_pairs(spec.forming_bonds), recipe.validation_options
                 ),
+                breaking=_sorted_pairs(spec.breaking_bonds),
+                allowed_h_moves=spec.allowed_h_moves,
             )
             audits.append(
                 TSSampleAudit(

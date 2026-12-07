@@ -67,6 +67,11 @@ class TSSpec:
         forming_bonds: Pairs of atoms whose bond forms or breaks.
         reference: A reference TS for the reported connectivity, if any.
         reference_map: Start index -> reference index; ``None`` means the identity.
+        breaking_bonds: Pairs of atoms whose bond breaks (v0.10.4). Read by the structure identity
+            rule only; the search, the overlap and the validator never see it. Keyed in the
+            ``ts_opt`` stage while non-empty.
+        allowed_h_moves: Declared ``[H, X, Y]`` triples (v0.10.4) the identity rule accepts. Not
+            keyed: it changes a verdict, not a computed value.
     """
 
     ts_id: str
@@ -74,6 +79,8 @@ class TSSpec:
     forming_bonds: tuple[tuple[int, int], ...]
     reference: MolecularState | None = None
     reference_map: tuple[int, ...] | None = None
+    breaking_bonds: tuple[tuple[int, int], ...] = ()
+    allowed_h_moves: tuple[tuple[int, int, int], ...] = ()
 
     def __post_init__(self) -> None:
         """Refuse a reference map that does not cover every start atom."""
@@ -307,6 +314,7 @@ class _TSRun:
         self.metrics = {kind: StageMetrics() for kind in TS_STAGE_KINDS}
         self.keys: dict[str, str] = {}
         self.pairs = _sorted_pairs(spec.forming_bonds)
+        self.breaking = _sorted_pairs(spec.breaking_bonds)
         self.failed_frame: list[list[float]] | None = None
         """The last stored frame of a failed search, fresh or cached (``last_frame_identity``)."""
 
@@ -326,6 +334,8 @@ class _TSRun:
             reference_xyz=start.coordinates,
             found_xyz=self.failed_frame,
             forming=self.pairs,
+            breaking=self.breaking,
+            allowed_h_moves=self.spec.allowed_h_moves,
             protected={a for p in self.pairs for a in p} | set(start.active_atom_indices),
             forming_max=forming_distance_bounds(
                 start.symbols, self.pairs, self.recipe.validation_options
@@ -354,6 +364,8 @@ class _TSRun:
         options["opt.name"] = identity.name
         options["opt.version"] = identity.version
         options["opt.forming_bonds"] = ";".join(f"{i}-{j}" for i, j in self.pairs)
+        if self.breaking:  # keyed only when declared, so every cached shipped key is unchanged
+            options["opt.breaking_bonds"] = ";".join(f"{i}-{j}" for i, j in self.breaking)
         return _with_kind(self.engine.stage, "ts_opt", options)
 
     def search(self) -> TSSearchResult | str:

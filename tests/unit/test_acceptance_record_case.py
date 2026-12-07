@@ -135,6 +135,43 @@ def test_a_complete_tree_is_recorded(tree: tuple[Path, Path]) -> None:
         assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, name
 
 
+@pytest.mark.parametrize("role", ["superseded", "ensemble", "gate_rerun"])
+def test_a_plan_no_e2e_runs_and_its_rows_are_left_out(
+    tree: tuple[Path, Path], tmp_path: Path, role: str
+) -> None:
+    """v0.10.4, RT-02: a third plan on the engine uma with its own row changes nothing recorded.
+
+    Without the filter the record refuses with "two plans of the case use the engine uma" and
+    reads the unrun plan's row, which no comparison file has.
+    """
+    expected = build(tree)
+    cases = tmp_path / "own_cases"  # the module's cases directory is shared: edit a copy
+    shutil.copytree(tree[1], cases)
+    tree = (tree[0], cases)
+    case_path = cases / CASE_ID / "case.yaml"
+    manifest = yaml.safe_load(case_path.read_text(encoding="utf-8"))
+    manifest["plans"].append(
+        {"id": "old", "engine": "uma", "path": "plans/gfn2.plan.yaml", "role": role}
+    )
+    manifest["comparisons"].append(
+        copy.deepcopy(manifest["comparisons"][0]) | {"id": "K9", "plan": "old", "gate": None}
+    )
+    case_path.write_text(
+        yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True), encoding="utf-8"
+    )
+    digest = hashlib.sha256(case_path.read_bytes()).hexdigest()
+    for engine in ("uma", "gfn2"):  # the comparisons name the manifest they read
+        edit(
+            tree[0] / f"{CASE_ID}.{engine}" / "case_comparison.json",
+            lambda report: report.update(case_sha256=digest),
+        )
+    record = build(tree)
+    assert sorted(record["engines"]) == ["gfn2", "uma"]
+    assert "K9" not in record["engines"]["uma"]["rows"]
+    for engine in ("uma", "gfn2"):
+        assert record["engines"][engine]["rows"] == expected["engines"][engine]["rows"]
+
+
 def _row(root: Path, engine: str, row_id: str, **changes: Any) -> None:
     def change(report: Any) -> None:
         next(r for r in report["rows"] if r["id"] == row_id).update(changes)

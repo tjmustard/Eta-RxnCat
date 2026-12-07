@@ -185,6 +185,15 @@ class TSTemplateBinding(CoreModel):
         min_forming_stretch_overlap: Least forming-stretch overlap of this template's imaginary
             mode, in (0, 1], at every level of the plan, replacing the validator's default
             (v0.10.3, ADR-0094). Omitted from the dump at ``None``.
+        breaking_bonds: Atom pairs whose bond breaks (v0.10.4, TJ Q-I7 A). Read by the structure
+            identity rule only, where a declared pair is set aside like a forming one; never by
+            P-RFO's mode pick, the overlap, the distance window or the in-phase check. Keyed in the
+            ``ts_opt`` stage while non-empty. Omitted from the dump while empty, so a plan without
+            any keeps its ``plan_sha256`` and its cached keys.
+        allowed_h_moves: Declared ``[H, X, Y]`` triples (v0.10.4, TJ Q-I1 A): the H may sit on X
+            or on Y and either counts as the same structure. The binder checks that H is an H, X
+            and Y are N, O or S, X differs from Y and all three are declared active atoms. Not
+            keyed: it changes a verdict, not a computed value. Omitted from the dump while empty.
     """
 
     template_id: str
@@ -198,6 +207,8 @@ class TSTemplateBinding(CoreModel):
     min_forming_stretch_overlap: Annotated[float, Field(gt=0, le=1, allow_inf_nan=False)] | None = (
         None
     )
+    breaking_bonds: list[tuple[StrictInt, StrictInt]] = Field(default_factory=list)
+    allowed_h_moves: list[tuple[StrictInt, StrictInt, StrictInt]] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _check_spectator_rings(self) -> Self:
@@ -216,6 +227,10 @@ class TSTemplateBinding(CoreModel):
             data.pop("forming_window_angstrom", None)
         if self.min_forming_stretch_overlap is None:
             data.pop("min_forming_stretch_overlap", None)
+        if not self.breaking_bonds:
+            data.pop("breaking_bonds", None)
+        if not self.allowed_h_moves:
+            data.pop("allowed_h_moves", None)
         return _without_empty_rings(data, self.spectator_rings)
 
 

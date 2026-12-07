@@ -133,6 +133,11 @@ def junit_block(files: Candidates, key: str, case_id: str) -> dict[str, Any]:
     return {"tests": len(tests), "skips": skipped, "source": files.name(f"{key}/junit.xml")}
 
 
+def unrun_plan_ids(spec: CaseSpec) -> set[str]:
+    """The case plans no E2E runs: ``superseded``, ``gate_rerun`` and ``ensemble`` (v0.10.4)."""
+    return {p.id for p in spec.plans if p.role in ("superseded", "gate_rerun", "ensemble")}
+
+
 def comparison_rows(
     files: Candidates, key: str, spec: CaseSpec, case_sha256: str, summaries: Sequence[str]
 ) -> dict[str, dict[str, Any]]:
@@ -150,7 +155,8 @@ def comparison_rows(
     if sorted(report["summary_sha256s"]) != expected:
         raise RecordError(f"{key}: the comparison did not read the summaries of {list(summaries)}")
     rows = {row["id"]: row for row in report["rows"]}
-    gated = {c.id: c.gate is not None for c in spec.comparisons}
+    unrun = unrun_plan_ids(spec)  # v0.10.4: a superseded or ensemble plan's rows are not run
+    gated = {c.id: c.gate is not None for c in spec.comparisons if c.plan not in unrun}
     if len(rows) != len(report["rows"]) or set(rows) != set(gated):
         raise RecordError(f"{key}: comparison rows differ: {sorted(set(rows) ^ set(gated))}")
     for row_id, row in sorted(rows.items()):
@@ -263,7 +269,8 @@ def build_record(root: Path, case_id: str, version: str, cases: Path = CASES) ->
         engines: dict[str, Any] = {}
         records: dict[str, Any] = {}
         comparisons: dict[str, dict[str, dict[str, Any]]] = {}
-        for plan in sorted(spec.plans, key=lambda p: p.role != "tutorial"):
+        run_plans = [p for p in spec.plans if p.id not in unrun_plan_ids(spec)]
+        for plan in sorted(run_plans, key=lambda p: p.role != "tutorial"):
             key = f"{case_id}.{plan.engine}"
             if key in records:
                 raise RecordError(f"two plans of the case use the engine {plan.engine}")

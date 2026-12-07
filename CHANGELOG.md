@@ -22,6 +22,22 @@ All notable changes to this project are documented here. The format follows [Kee
 - Closed codes `identity_changed:<reason>` and `seed:identity_changed:<reason>`, and the CREST start
   refusal `identity_changed` with its `crest_excluded_identity_changed` count. Every old code stays
   valid, so committed records validate and re-dump unchanged.
+- Two fields of a TS template binding, both left out of the dump while empty (so every committed
+  `plan_sha256` is unchanged): `breaking_bonds` (TJ Q-I7 A) and `allowed_h_moves` (TJ Q-I1 A),
+  `[H, X, Y]` with H an H, X and Y each N, O or S and different, all three declared active atoms.
+  The binder refuses each defect with its own closed code (`breaking_bond_*`, `allowed_h_move_*`).
+  Both reach the identity rule on every path that judges a TS: the failed-frame record, the seed,
+  the CREST starts, the samples and the refined members of a re-optimising `ts_refine` level.
+  `breaking_bonds` keys the `ts_opt` stage while non-empty and nothing else reads it: not P-RFO,
+  the overlap, the distance window or the in-phase check. `allowed_h_moves` is not keyed.
+- `case check` reports `plan_bonds_differ:<structure>` when a plan's TS bonds differ from
+  `case.yaml`'s; the shipped seeds-only plans are exempt by name (the CPA mismatch is row DV-01 of
+  `docs/prd/v0.10.4/DISCREPANCIES.md`). `CasePlan.role` also takes `superseded`, `gate_rerun` and
+  `ensemble`; acceptance and the case tests ignore plans no E2E runs.
+- The NHC case's tutorial plan is `plans/uma.gate.plan.yaml`: the shipped plan plus the allowed
+  move of H86 between O69 and N85 on TS5RR and TS5SS (TJ's Q-S3 and Q-I1 A). The v0.10.2 plan
+  `plans/uma.plan.yaml` is unchanged and kept as the `superseded` plan. The case's dump pin moved
+  once, as ruled.
 
 ### Changed
 

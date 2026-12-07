@@ -401,14 +401,16 @@ def identity_verdict(
     *,
     reference_bonds: Sequence[tuple[int, int]] | None = None,
     forming_max: Mapping[tuple[int, int], float] | None = None,
+    breaking: Sequence[tuple[int, int]] = (),
+    allowed_h_moves: Sequence[tuple[int, int, int]] = (),
 ) -> IdentityVerdict:
     """Judge ``state`` against the SI structure ``reference`` by ``identity_check`` (v0.10.4).
 
     The reference graph is the perceived bonds of the SI structure (the template start), never
     the seed's end point. ``reference_bonds`` lets a caller that judges many structures perceive
     it once. ``forming_max`` is the validator's forming maximum per forming pair (lead ruling 1,
-    ``forming_distance_bounds``). No breaking pair and no declared H move arrives yet (slice 02
-    adds the plan fields).
+    ``forming_distance_bounds``). ``breaking`` and ``allowed_h_moves`` are the plan's declared
+    breaking pairs and ``[H, X, Y]`` triples (slice 02); both default to none.
     """
     return identity_check(
         reference.symbols,
@@ -417,6 +419,8 @@ def identity_verdict(
         reference_xyz=reference.coordinates,
         found_xyz=state.coordinates,
         forming=forming,
+        breaking=breaking,
+        allowed_h_moves=allowed_h_moves,
         protected=protected,
         forming_max=forming_max,
     )
@@ -428,6 +432,8 @@ def _crest_start_check(
     forming: Sequence[tuple[int, int]],
     protected: set[int],
     forming_max: Mapping[tuple[int, int], float] | None = None,
+    breaking: Sequence[tuple[int, int]] = (),
+    allowed_h_moves: Sequence[tuple[int, int, int]] = (),
 ) -> CrestStartCheck:
     """The post-reset check of a placed CREST start (v0.10.0, R28, T32; v0.10.4, R2).
 
@@ -445,6 +451,8 @@ def _crest_start_check(
             protected,
             reference_bonds=reference_bonds,
             forming_max=forming_max,
+            breaking=breaking,
+            allowed_h_moves=allowed_h_moves,
         )
         if not verdict.passed:
             return "identity_changed"
@@ -784,6 +792,7 @@ def run_ts_ensemble_detailed(
             seed_identity["last_frame_identity"] = seed_result.last_frame_identity
         return fail(f"seed:{seed_result.failed_reason}", seed_result)
     pairs = _sorted_pairs(seed.forming_bonds)
+    breaking = _sorted_pairs(seed.breaking_bonds)
     # an H on the reaction coordinate or in the active core is never relabelled
     protected = {a for p in pairs for a in p} | set(seed.start.active_atom_indices)
     # the identity reference is the SI graph (the start), never the seed's end point (v0.10.4)
@@ -801,6 +810,8 @@ def run_ts_ensemble_detailed(
         protected,
         reference_bonds=si_bonds,
         forming_max=forming_max,
+        breaking=breaking,
+        allowed_h_moves=seed.allowed_h_moves,
     )
     seed_identity.update(_seed_identity_extras(seed_verdict))
     if not seed_verdict.passed:
@@ -890,7 +901,13 @@ def run_ts_ensemble_detailed(
         crest_inputs = {
             "crest_block": block.coordinates,
             "crest_check": _crest_start_check(
-                seed.start, seed_bonds, pairs, protected, forming_max
+                seed.start,
+                seed_bonds,
+                pairs,
+                protected,
+                forming_max,
+                breaking=breaking,
+                allowed_h_moves=seed.allowed_h_moves,
             ),
         }
         crest_record = {
@@ -985,6 +1002,8 @@ def run_ts_ensemble_detailed(
                 ts_id=f"{seed.ts_id}:{sample.source}",
                 start=relaxed,
                 forming_bonds=seed.forming_bonds,
+                breaking_bonds=seed.breaking_bonds,
+                allowed_h_moves=seed.allowed_h_moves,
             ),
             recipe,
             store,
@@ -1007,6 +1026,8 @@ def run_ts_ensemble_detailed(
             protected,
             reference_bonds=si_bonds,
             forming_max=forming_max,
+            breaking=breaking,
+            allowed_h_moves=seed.allowed_h_moves,
         )
         audits.append(
             TSSampleAudit(

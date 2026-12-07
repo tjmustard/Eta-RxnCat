@@ -1,5 +1,6 @@
 """Formulas, checks and the closed codes (v0.10.1 slice 02, requirements 2 and 3, A1)."""
 
+import copy
 import math
 from pathlib import Path
 
@@ -232,6 +233,17 @@ def _doi(m: Manifest) -> None:
     m["citations"][0]["doi"] = "10.1000/not-listed"
 
 
+def _plan_bonds(m: Manifest) -> None:
+    # a second TS structure under the id of the plans' TS node, with bonds the plans do not declare
+    twin = copy.deepcopy(structure(m, "T"))
+    twin["id"] = "TS1b_n"
+    twin["forming_bonds"] = [[0, 2]]
+    twin["breaking_bonds"] = []
+    for item in twin["si_energies"]:
+        item["id"] = item["id"].replace("T.", "TS1b_n.")
+    m["structures"].append(twin)
+
+
 MUTATIONS: list[tuple[str, Mutation]] = [
     ("sha256_mismatch", _sha),
     ("formula_mismatch", _formula),
@@ -264,6 +276,7 @@ MUTATIONS: list[tuple[str, Mutation]] = [
     ("basis_outside_window", _outside_window),
     ("basis_outside_window", _sign_basis),
     ("doi_not_in_readme", _doi),
+    ("plan_bonds_differ", _plan_bonds),
 ]
 
 

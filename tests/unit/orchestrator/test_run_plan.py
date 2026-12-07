@@ -42,6 +42,16 @@ CLOSED_CODES = {
     "selectivity_atom_duplicate",
     "frozen_atoms_cover_all",
     "seeds_only_without_seed",  # v0.10.1
+    "breaking_bond_out_of_range",  # v0.10.4, R7 and R8 (the ten below)
+    "breaking_bond_self",
+    "breaking_bond_duplicate",
+    "breaking_bond_is_forming",
+    "allowed_h_move_out_of_range",
+    "allowed_h_move_not_h",
+    "allowed_h_move_partner_element",
+    "allowed_h_move_same_partner",
+    "allowed_h_move_not_active",
+    "allowed_h_move_duplicate",
 }
 
 H2: dict[str, Any] = {

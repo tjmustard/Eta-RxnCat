@@ -52,6 +52,11 @@ L3' and L4'.
 - `xyz/*.xyz` and every index list of `case.yaml` and of the plans' TS bindings are in the SI's atom
   order, numbered from 0. In that order the forming bond is C5-C10, the breaking bond C0-C1, the
   proton H13 sits between N7 and O31 and the active atoms are 0, 1, 2, 5, 7, 10, 13, 31.
+- `case check`'s `plan_bonds_differ` (v0.10.4) compares a TS's `forming_bonds` and `breaking_bonds`
+  in `case.yaml` with the plans' TS bindings. The shipped seeds-only plans `plans/uma.plan.yaml` and
+  `plans/gfn2.plan.yaml` are exempt by name: they declare the forming bond and no breaking bond,
+  while `case.yaml` lists the breaking bond C0-C1 (`[[0, 1]]`). That mismatch is row DV-01 of
+  `docs/prd/v0.10.4/DISCREPANCIES.md`. A plan added from v0.10.4 on is checked.
 - The minima templates of `graph/cpa.graph.yaml` are in the `AddHs(SMILES)` order of their binding.
 - The precompute records number atoms from 1 (N8-H14, H14-O32, C6-C11);
   `docs/prd/v0.10.1/measurements/PM.json` writes them from 0.

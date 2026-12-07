@@ -227,8 +227,13 @@ def bind_plan(plan: RunPlan) -> BoundPlan:
             ``reactant_priority_after_ts:<ts>:<species>``,
             ``seeds_only_without_seed:<node>``,
             ``selectivity_atom_out_of_range:<node>:<template>:<i>``,
-            ``selectivity_atom_duplicate:<node>:<template>:<i>`` or
-            ``frozen_atoms_cover_all:<node>:<template>``.
+            ``selectivity_atom_duplicate:<node>:<template>:<i>``,
+            ``frozen_atoms_cover_all:<node>:<template>``, then (v0.10.4)
+            ``breaking_bond_out_of_range``, ``breaking_bond_self``, ``breaking_bond_duplicate``,
+            ``breaking_bond_is_forming``, ``allowed_h_move_out_of_range``,
+            ``allowed_h_move_not_h``, ``allowed_h_move_partner_element``,
+            ``allowed_h_move_same_partner``, ``allowed_h_move_not_active`` or
+            ``allowed_h_move_duplicate``, each ``:<node>:<template>:<pair or triple, - joined>``.
         ValueError: A species binding on a TS node, a TS binding on another node, a TS template
             that is not a single species, invalid conformer options or atom indices, or TS
             ensemble options openconf refuses (``openconf_max_out_exceeds_pool``).
@@ -497,6 +502,59 @@ def _bind_frozen(
     return frozen
 
 
+def _bind_identity_fields(
+    node_id: str, template_id: str, start: MolecularState, binding: TSTemplateBinding
+) -> tuple[tuple[tuple[int, int], ...], tuple[tuple[int, int, int], ...]]:
+    """Check ``breaking_bonds`` and ``allowed_h_moves`` and return them (v0.10.4, R7, R8).
+
+    ``breaking_bonds`` come back as sorted pairs: each in range, distinct from its end, not
+    repeated and disjoint from the forming pairs. ``allowed_h_moves`` are ``[H, X, Y]``: all in
+    range, H an H, X and Y each N, O or S and different, and all three declared active atoms (the
+    constrained core or an atom of a forming or breaking pair).
+    """
+    n_atoms = len(start.symbols)
+    forming = {tuple(sorted(pair)) for pair in binding.forming_bonds}
+    breaking: list[tuple[int, int]] = []
+    for i, j in binding.breaking_bonds:
+        pair = (min(i, j), max(i, j))
+        text = f"{i}-{j}"
+        if pair[0] < 0 or pair[1] >= n_atoms:
+            raise PlanBindingError("breaking_bond_out_of_range", node_id, template_id, text)
+        if i == j:
+            raise PlanBindingError("breaking_bond_self", node_id, template_id, text)
+        if pair in breaking:
+            raise PlanBindingError("breaking_bond_duplicate", node_id, template_id, text)
+        if pair in forming:
+            raise PlanBindingError("breaking_bond_is_forming", node_id, template_id, text)
+        breaking.append(pair)
+    active = {
+        *binding.constrained_core,
+        *(a for pair in forming for a in pair),
+        *(a for pair in breaking for a in pair),
+    }
+    moves: list[tuple[int, int, int]] = []
+    for h, x, y in binding.allowed_h_moves:
+        text = f"{h}-{x}-{y}"
+        if any(a < 0 or a >= n_atoms for a in (h, x, y)):
+            raise PlanBindingError("allowed_h_move_out_of_range", node_id, template_id, text)
+        if start.symbols[h] != "H":
+            raise PlanBindingError("allowed_h_move_not_h", node_id, template_id, text)
+        if any(start.symbols[a] not in _H_MOVE_PARTNERS for a in (x, y)):
+            raise PlanBindingError("allowed_h_move_partner_element", node_id, template_id, text)
+        if x == y:
+            raise PlanBindingError("allowed_h_move_same_partner", node_id, template_id, text)
+        if not {h, x, y} <= active:
+            raise PlanBindingError("allowed_h_move_not_active", node_id, template_id, text)
+        if (h, x, y) in moves:
+            raise PlanBindingError("allowed_h_move_duplicate", node_id, template_id, text)
+        moves.append((h, x, y))
+    return tuple(breaking), tuple(moves)
+
+
+_H_MOVE_PARTNERS = frozenset({"N", "O", "S"})
+"""The elements an allowed H move may name as its two partners (TJ Q-I1 A: tight limits)."""
+
+
 def _bind_ts(
     nodes: Mapping[str, ReactionNode],
     binding: TSBinding,
@@ -518,17 +576,23 @@ def _bind_ts(
                 "active_atom_indices": list(bound.constrained_core),
             }
         )
+        frozen = _bind_frozen(node.id, template.id, start, bound)
+        breaking, allowed_h_moves = _bind_identity_fields(node.id, template.id, start, bound)
         templates.append(
             BoundTSTemplate(
                 template_id=template.id,
                 rank=template.rank,
                 spec=TSSpec(
-                    ts_id=template.id, start=start, forming_bonds=tuple(bound.forming_bonds)
+                    ts_id=template.id,
+                    start=start,
+                    forming_bonds=tuple(bound.forming_bonds),
+                    breaking_bonds=breaking,
+                    allowed_h_moves=allowed_h_moves,
                 ),
                 core_indices=tuple(bound.constrained_core),
                 expected_face=bound.expected_face,
                 orientation_centers=tuple(bound.orientation_centers),
-                frozen=_bind_frozen(node.id, template.id, start, bound),
+                frozen=frozen,
                 forming_window_angstrom=bound.forming_window_angstrom,
             )
         )

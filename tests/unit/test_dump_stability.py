@@ -92,6 +92,11 @@ PLAN_SHA256_V0103 = {
 }
 """The Ru case's plans (v0.10.3 slice 03)."""
 
+PLAN_SHA256_V0104 = {
+    "cases/nhc-michael-wang2020/plans/uma.gate.plan.yaml": "c081aa8664374fc0",
+}
+"""The NHC gate plan (v0.10.4 slice 02): the shipped plan plus ``allowed_h_moves``."""
+
 
 def committed(name: str) -> list[Path]:
     """The committed files called ``name``."""
@@ -120,7 +125,13 @@ def test_every_committed_yaml_plan_is_pinned() -> None:
     assert found == sorted(PLAN_SHA256 | LATER_PLAN_SHA256)
 
 
-LATER_PLAN_SHA256 = PLAN_SHA256_V0100 | PLAN_SHA256_V0101 | PLAN_SHA256_V0102 | PLAN_SHA256_V0103
+LATER_PLAN_SHA256 = (
+    PLAN_SHA256_V0100
+    | PLAN_SHA256_V0101
+    | PLAN_SHA256_V0102
+    | PLAN_SHA256_V0103
+    | PLAN_SHA256_V0104
+)
 
 
 @pytest.mark.parametrize("name", sorted(LATER_PLAN_SHA256))

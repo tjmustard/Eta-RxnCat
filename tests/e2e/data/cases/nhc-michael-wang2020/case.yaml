@@ -494,7 +494,7 @@ literature:
 comparisons:
 - id: K1
   literature_id: L4
-  plan: uma
+  plan: uma-gate
   selector:
     kind: selectivity
     column: signed_ddG_dagger_kcal_mol
@@ -506,7 +506,7 @@ comparisons:
       sha256: cd0fe09836f1de9c859babad28fc914c61cf8a9977330d7a38c6ad379b7f1098
 - id: K3
   literature_id: L6p
-  plan: uma
+  plan: uma-gate
   selector:
     kind: node_difference
     level_id: uma
@@ -518,7 +518,7 @@ comparisons:
   gate: null
 - id: K4
   literature_id: L4
-  plan: uma
+  plan: uma-gate
   selector:
     kind: node_difference
     level_id: gfn2_alpb_toluene
@@ -548,10 +548,14 @@ comparisons:
     - TS5RR
   gate: null
 plans:
+- id: uma-gate
+  engine: uma
+  path: plans/uma.gate.plan.yaml
+  role: tutorial
 - id: uma
   engine: uma
   path: plans/uma.plan.yaml
-  role: tutorial
+  role: superseded
 - id: gfn2
   engine: gfn2
   path: plans/gfn2.plan.yaml
