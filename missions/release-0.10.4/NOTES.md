@@ -49,6 +49,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   - **Slice 05, R20b:** `export_scheduler_run` takes `last_frame_identity` from the first-ranked failed unit when no template was chosen (`_shared_run` took `ensemble` only from the chosen unit), and the page shows it in the identity panel. Tests 1–3, one with a named mutation.
   - **Pre-ruled in slice 05's R21:** the two `eta-view.js` sha256 pins from slice 01 (`test_case_section.py`, `test_views_v090.py`), one move each.
   - **Slice 06:** the Phase 3 body cites the Ru GFN2 last frames in section 1, from slice 03's proof (`01-execute.md`, "Ru GFN2 last_frame_identity"), with no re-run.
+- 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.10.4.4) Chunked min_rmsds is byte-identical only if each chunk reproduces the whole call's array layout (non-contiguous batches change _proper_rotation_rmsd's sum order by ~7e-14) and never is a 1-pair chunk. Heavy-only dedup can have more automorphisms than H-included. Probe heavy graphs only through job run. anchors: none
 
 ## Lore capture
 
