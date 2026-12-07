@@ -459,6 +459,7 @@ def _sampler_record(source: TSEnsemble) -> dict[str, Any]:
             "rmsd_heavy_atom_only",
             "seed_identity_rule",
             "seed_h_relabel",
+            "dedup_atoms",
         )
     }
 
