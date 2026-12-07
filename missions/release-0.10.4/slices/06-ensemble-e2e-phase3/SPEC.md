@@ -129,11 +129,11 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
     - CREST conformers, distinct starts, starts searched, members kept;
     - every pre-dedup and ensemble merge, with RMSD, largest displacement, the moved atom, `displacement_margin`, `in_gap` and (ensemble) ΔG;
     - the merges that differ only in a non-equivalent H;
-    - ADR-0044's > 0.05 kcal/mol flags;
+    - ADR-0044's > 0.05 kcal/mol flags. These are the merges an energy gate at 0.05 kcal/mol would have refused. The page says so in one sentence and counts them per site (amended 12-07, for v0.10.5's pre-filter question). At the sampler pre-dedup, which has no ADR-0044 ΔG, the page gives each merge's CREST energy difference if the block records one, and otherwise says that it does not;
     - every singleton-class (guard) event, with its pair, distance and RT ln k bound;
     - pathway G per TS, NHC ΔΔG(RR − SS), and the barrier against the minima;
     - the largest merged group n and RT ln n (298.15 K);
-    - dedup runtime and peak memory;
+    - dedup runtime and peak memory, with dedup's share of the job's wall time as a percentage (amended 12-07: v0.10.5's scaling line applies only above about 10 %);
     - the released value beside each. The released Ru TS_cis (v0.10.3) is seeds-only and does not move; the ensemble values are new numbers, not a change to a released one.
   - **Oracle comparison on the real runs (TJ's DO 12-07 ~13:00Z).** This uses slice 08's harness, its `oracle` marker and its pinned binaries (spyrmsd; iRMSD and molalign by env var, CLI only). It is evidence, not a gate.
     - **Inputs:** every after-run ensemble's pre-dedup and ensemble pairs, taken offline from store copies. Heavy runs go through the line.
