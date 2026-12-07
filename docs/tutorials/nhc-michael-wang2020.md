@@ -67,17 +67,32 @@ on UMA (`uma-s-1p2p1`), and adds a GFN2-xTB single point with the ALPB model for
 structure.
 
 ```sh eta-run
-eta-rxncat run "$ETA_CASES/nhc-michael-wang2020/plans/uma.plan.yaml" \
+eta-rxncat run "$ETA_CASES/nhc-michael-wang2020/plans/uma.gate.plan.yaml" \
   --store nhc.sqlite --out run-uma
 ```
 
 Each transition state is measured against the two separate reactants `M4` and `R2`.
 
+The plan is `uma.gate.plan.yaml`, the v0.10.2 plan plus one declaration, `allowed_h_moves: [[86, 69, 85]]`
+on both transition states. The structure identity rule (v0.10.4) refuses an optimised structure
+whose hydrogens sit on different atoms than in the paper's. In TS5RR the acidic proton H86 sits
+between the oxygen O69 and the nitrogen N85 of the SI structure (1.089 Å from O69, 1.382 Å from N85),
+and the optimised structure may hold it on either. The declaration says that move is the same
+structure, and it names only those three atoms. TJ reviewed the transfer: "This is a acidic proton
+transfer. It's kind of being stabilized by both the nitrogen and the oxygen. I don't think this
+transfer changes anything." (Q-S3, 2026-12-05), and he approved declarable moves with tight limits
+(Q-I1 A). The plan the v0.10.2 record used, `plans/uma.plan.yaml`, is kept unchanged as the case's
+`superseded` plan, so that record still ties to a file in the tree. The structures and the
+reference values are those of Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. *J. Org. Chem.* **2020**, *85*,
+8437-8446, DOI [`10.1021/acs.joc.0c00769`](https://doi.org/10.1021/acs.joc.0c00769); the reaction
+is that of Fu, Z.; Jiang, K.; Zhu, T.; Torres, J.; Chi, Y. R. *Angew. Chem. Int. Ed.* **2014**,
+*53*, 6506-6510, DOI [`10.1002/anie.201402620`](https://doi.org/10.1002/anie.201402620).
+
 ## 3. Summarise the run
 
 ```sh eta-run
 eta-rxncat summary run-uma/scheduler_run.json \
-  --plan "$ETA_CASES/nhc-michael-wang2020/plans/uma.plan.yaml" --out summary-uma
+  --plan "$ETA_CASES/nhc-michael-wang2020/plans/uma.gate.plan.yaml" --out summary-uma
 ```
 
 ## 4. Compare with the paper
@@ -109,7 +124,7 @@ from eta_rxncat.store import ArtifactStore
 
 case_dir = Path(os.environ["ETA_CASES"]) / "nhc-michael-wang2020"
 spec = load_case(case_dir / "case.yaml")
-plan = load_run_plan(case_dir / "plans" / "uma.plan.yaml")
+plan = load_run_plan(case_dir / "plans" / "uma.gate.plan.yaml")
 run = SchedulerRun.model_validate_json(Path("run-uma/scheduler_run.json").read_bytes())
 comparison = json.loads(Path("comparison/case_comparison.json").read_bytes())
 
@@ -117,7 +132,7 @@ comparison = json.loads(Path("comparison/case_comparison.json").read_bytes())
 def nodes_read(item):
     """The network nodes a comparison reads, for the rows of this run's plan."""
     selector = item.selector
-    if item.plan != "uma":
+    if item.plan != "uma-gate":
         return []
     if selector.kind == "node_difference":
         return [*selector.from_node_ids, *selector.to_node_ids]

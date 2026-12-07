@@ -25,6 +25,8 @@ from eta_rxncat.core import MolecularState
 from eta_rxncat.engines.units import HARTREE_KCAL_MOL
 from eta_rxncat.mapping import perceive_bonds
 from eta_rxncat.orchestrator.run_plan import bind_plan, load_run_plan, smiles_ordered
+from eta_rxncat.orchestrator.topology_audit import forming_distance_bounds
+from eta_rxncat.orchestrator.ts_ensemble import identity_verdict
 
 ROOT = Path(__file__).resolve().parents[3]
 CASE = ROOT / "tests" / "e2e" / "data" / "cases" / "nhc-michael-wang2020"
@@ -184,9 +186,9 @@ def test_every_literature_row_is_confirmed_by_the_review_item() -> None:
         ) == ("confirmed", "2026-12-05", "E1"), row.id
 
 
-@pytest.mark.parametrize("name", ["uma", "gfn2"])
+@pytest.mark.parametrize("name", ["uma", "uma.gate", "gfn2"])
 def test_plan_binds_offline_with_seeds_only_and_two_reactants(name: str) -> None:
-    """Both plans load and bind; each TS is measured against M4 and R2 once each."""
+    """The three plans load and bind; each TS is measured against M4 and R2 once each."""
     plan = load_run_plan(CASE / "plans" / f"{name}.plan.yaml")
     bound = bind_plan(plan)
     assert plan.ensemble_options.seeds_only_bool
@@ -205,11 +207,14 @@ def test_plan_binds_offline_with_seeds_only_and_two_reactants(name: str) -> None
         assert list(template.core_indices) == ACTIVE
         assert ts.reactant_node_ids == ("M4", "R2")
         assert dict(ts.reactant_key) == {SMILES["M4"]: 1, SMILES["R2"]: 1}
+        # only the gate plan declares the proton move (RT-01: never in case.yaml)
+        assert list(template.spec.allowed_h_moves) == ([(86, 69, 85)] if name == "uma.gate" else [])
+        assert template.spec.breaking_bonds == ()
         state = _state(node_id)
         assert list(template.spec.start.symbols) == list(state.symbols)
         assert template.spec.start.coordinates == state.coordinates
     levels = [level.id for level in plan.levels]
-    if name == "uma":
+    if name in ("uma", "uma.gate"):
         assert levels == ["uma", "gfn2_alpb_toluene"]
         assert [(r.level_id, r.kind) for r in plan.refine_levels] == [
             ("gfn2_alpb_toluene", "single_point")
@@ -270,6 +275,60 @@ def test_m1_the_proton_of_each_printed_transition_state(name: str, on: int, off:
     assert tuple(sorted((86, off))) not in bonds
 
 
+UMA_TS_REVIEW = ROOT / "tests" / "fixtures" / "v0.10.2" / "nhc-michael-wang2020.uma" / "ts_review"
+
+
+def _fixture_state(name: str) -> MolecularState:
+    rows = [line.split() for line in (UMA_TS_REVIEW / name).read_text().splitlines()[2:]]
+    return MolecularState(
+        symbols=[r[0] for r in rows],
+        coordinates=[[float(v) for v in r[1:]] for r in rows],
+        charge=0,
+        spin_multiplicity=1,
+    )
+
+
+def _gate_verdict(plan_name: str, node: str, found: MolecularState):  # type: ignore[no-untyped-def]
+    """The identity verdict of ``found`` against the SI ``node``, with the plan's own request."""
+    bound = bind_plan(load_run_plan(CASE / "plans" / plan_name)).ts[node].templates[0]
+    request = bound.spec
+    pairs = sorted(request.forming_bonds)
+    return identity_verdict(
+        request.start,
+        found,
+        pairs,
+        {a for p in pairs for a in p} | set(request.start.active_atom_indices),
+        forming_max=forming_distance_bounds(request.start.symbols, pairs, TSRecipe_options()),
+        breaking=request.breaking_bonds,
+        allowed_h_moves=request.allowed_h_moves,
+    )
+
+
+def TSRecipe_options():  # type: ignore[no-untyped-def]  # noqa: N802
+    """The validator's default options, as a plan without a window uses them."""
+    from eta_rxncat.core import TSValidationOptions
+
+    return TSValidationOptions()
+
+
+def test_the_gate_plan_passes_the_ts5rr_uma_geometry_with_the_allowed_h_move() -> None:
+    """T1: UMA's TS5RR holds H86 on N85 where the SI has it on O69, and the declared move passes."""
+    found = _fixture_state("TS5RR.t1.uma.m0.xyz")
+    si = _state("TS5RR")
+    assert tuple(sorted((86, 69))) in perceive_bonds(si)  # the SI: H86 on O69
+    assert tuple(sorted((86, 85))) in perceive_bonds(found)  # the UMA geometry: on N85
+    verdict = _gate_verdict("uma.gate.plan.yaml", "TS5RR", found)
+    assert verdict.passed, verdict.reason
+    assert verdict.h_move == ((86, 69, 85),)
+
+
+def test_the_shipped_plan_without_the_declaration_fails_the_same_geometry() -> None:
+    """The shipped plan declares no move, so it refuses the same structure."""
+    found = _fixture_state("TS5RR.t1.uma.m0.xyz")
+    verdict = _gate_verdict("uma.plan.yaml", "TS5RR", found)
+    assert not verdict.passed
+
+
 def test_k1_is_the_sign_gate_of_the_pm_record_and_has_no_window() -> None:
     """The one gate: sign, on the PM record's two values, both with L4's sign."""
     spec = load_case(CASE / "case.yaml")
@@ -286,9 +345,9 @@ def test_k1_is_the_sign_gate_of_the_pm_record_and_has_no_window() -> None:
     assert record["values_kcal_mol"]["K1"] == pytest.approx([0.487, 3.548], abs=1e-3)
     assert record["windows_kcal_mol"] == {}
     assert [(c.id, c.plan, c.literature_id) for c in spec.comparisons] == [
-        ("K1", "uma", "L4"),
-        ("K3", "uma", "L6p"),
-        ("K4", "uma", "L4"),
+        ("K1", "uma-gate", "L4"),
+        ("K3", "uma-gate", "L6p"),
+        ("K4", "uma-gate", "L4"),
         ("K1g", "gfn2", "L4"),
         ("K3g", "gfn2", "L6p"),
     ]

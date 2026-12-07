@@ -383,12 +383,18 @@ class CaseComparison(CoreModel):
 
 
 class CasePlan(CoreModel):
-    """A run plan of the case."""
+    """A run plan of the case.
+
+    ``role``: ``tutorial`` is the plan the tutorial runs, one per case; ``harness`` a plan a test
+    runs; ``superseded`` (v0.10.4) is kept so a released record ties to a plan in the tree, and
+    no E2E runs it; ``gate_rerun`` is reserved for an evidence-only re-run plan (none is listed
+    in v0.10.4); ``ensemble`` is a conformer-ensemble plan (listed from slice 05).
+    """
 
     id: Slug
     engine: Literal["uma", "gfn2"]
     path: Text
-    role: Literal["tutorial", "harness"]
+    role: Literal["tutorial", "harness", "superseded", "gate_rerun", "ensemble"]
 
 
 class CaseSpec(CoreModel):

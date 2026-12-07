@@ -52,8 +52,10 @@ CODES: tuple[str, ...] = (
     "unconfirmed_not_gated",
     "quantity_missing",
     "plan_run_missing",
+    "plan_bonds_differ",
 )
-"""The closed codes; the last three are given by ``case compare`` only."""
+"""The closed codes; ``unconfirmed_not_gated``, ``quantity_missing`` and ``plan_run_missing`` are
+given by ``case compare`` only."""
 
 _NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
 _PRINTED_RATIO = re.compile(r"(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)")
@@ -301,6 +303,45 @@ def _gate_findings(case_dir: Path, spec: CaseSpec, plans: dict[str, RunPlan]) ->
     return found
 
 
+_SHIPPED_PLAN_NAMES = frozenset({"uma.plan.yaml", "gfn2.plan.yaml"})
+"""The seeds-only plan files shipped before v0.10.4: exempt from ``plan_bonds_differ`` by name."""
+
+
+def _sorted_pairs(pairs: list[tuple[int, int]] | None) -> list[tuple[int, int]]:
+    return sorted((min(i, j), max(i, j)) for i, j in pairs or [])
+
+
+def _plan_bonds_findings(spec: CaseSpec, plans: dict[str, RunPlan]) -> list[Finding]:
+    """``plan_bonds_differ:<structure>``: a plan's TS bonds against the case's (v0.10.4, R8).
+
+    The case's ``forming_bonds`` and ``breaking_bonds`` of a TS structure must equal those of
+    every template of the plan's TS binding with the same node id. A plan is checked when it
+    declares ``breaking_bonds`` on any template, or when it is not one of the shipped seeds-only
+    plans (``uma.plan.yaml``, ``gfn2.plan.yaml``). ``allowed_h_moves`` is never compared: it
+    never appears in case.yaml.
+    """
+    found: list[Finding] = []
+    for case_plan in spec.plans:
+        plan = plans[case_plan.id]
+        declares = any(t.breaking_bonds for ts in plan.ts for t in ts.templates)
+        if Path(case_plan.path).name in _SHIPPED_PLAN_NAMES and not declares:
+            continue
+        by_node = {ts.node_id: ts for ts in plan.ts}
+        for structure in spec.structures:
+            binding = by_node.get(structure.id)
+            if structure.role != "ts" or binding is None:
+                continue
+            forming = _sorted_pairs(structure.forming_bonds)
+            breaking = _sorted_pairs(structure.breaking_bonds)
+            if any(
+                _sorted_pairs(t.forming_bonds) != forming
+                or _sorted_pairs(t.breaking_bonds) != breaking
+                for t in binding.templates
+            ):
+                found.append(Finding("plan_bonds_differ", structure.id))
+    return found
+
+
 def default_readme(case_dir: Path) -> Path | None:
     """The nearest README with a ``### References`` section at or above ``case_dir``."""
     for directory in (case_dir.resolve(), *case_dir.resolve().parents):
@@ -349,6 +390,7 @@ def check_case(path: str | Path, *, readme: Path | None = None) -> list[Finding]
     found += _transcription_findings(spec)
     found += _derivation_findings(spec)
     found += _gate_findings(case_dir, spec, plans)
+    found += _plan_bonds_findings(spec, plans)
     listed = readme_dois(readme or default_readme(case_dir))
     found += [
         Finding("doi_not_in_readme", citation.key)

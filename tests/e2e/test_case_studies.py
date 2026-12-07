@@ -69,5 +69,7 @@ def test_the_case_tutorial(case_path: Path, tmp_path: Path) -> None:
 
     assert not tutorial_runner.failure_text(results), tutorial_runner.failure_text(results)
     report = json.loads((tmp_path / "comparison" / "case_comparison.json").read_bytes())
-    gated = {c.id: c.gate is not None for c in spec.comparisons}
+    # v0.10.4: a superseded or ensemble plan's rows are not this tutorial's (no E2E runs them)
+    unrun = {p.id for p in spec.plans if p.role in ("superseded", "ensemble", "gate_rerun")}
+    gated = {c.id: c.gate is not None for c in spec.comparisons if c.plan not in unrun}
     assert tutorial_runner.comparison_problems(report, gated) == []

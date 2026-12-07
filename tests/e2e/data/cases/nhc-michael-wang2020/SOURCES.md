@@ -114,4 +114,15 @@ its surface (largest forces 0.020 and 0.021 Eh/bohr).
   **2012**, *18*, 9955-9964, DOI [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497).
   The literature values follow the paper's own method (above).
 
+## Plans (v0.10.4)
+
+- `plans/uma.gate.plan.yaml` is the tutorial plan: the shipped `plans/uma.plan.yaml` plus
+  `allowed_h_moves: [[86, 69, 85]]` on TS5RR and TS5SS, because TJ judged the acidic proton H86,
+  shared between O69 and N85, "doesn't change anything" (Q-S3, 2026-12-05) and approved declarable
+  moves with tight limits (Q-I1 A). In the SI structure of TS5RR, H86 sits 1.089 Å from O69 and
+  1.382 Å from N85 (a 0.293 Å nearest-atom margin); in TS5SS it sits on N85 at 1.033 Å.
+- `plans/uma.plan.yaml` is the plan the v0.10.2 released record used. It is unchanged, role
+  `superseded`: kept so that record ties to a plan in the tree, and no E2E runs it.
+- `allowed_h_moves` is never listed in `case.yaml`; `plan_bonds_differ` does not compare it.
+
 All of them are in README `### References`.

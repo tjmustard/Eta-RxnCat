@@ -133,7 +133,9 @@ def toy_case(root: Path, *, ss_tag: str = "costly") -> Path:
     """``case_copy`` with the toy plan, and the toy surface's atoms as the two TS structures."""
     cases = case_copy(root)
     case_dir = cases / CASE_ID
-    _write_yaml(case_dir / "plans" / "uma.plan.yaml", toy(ss_tag=ss_tag).model_dump(mode="json"))
+    _write_yaml(
+        case_dir / "plans" / "uma.gate.plan.yaml", toy(ss_tag=ss_tag).model_dump(mode="json")
+    )
     manifest = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))
     lines = [str(len(SEED_STATE.symbols)), "toy"]
     lines += [
@@ -174,7 +176,7 @@ def review(
     case_ts_review.main(
         [
             str(case_dir / "case.yaml"),
-            str(case_dir / "plans" / "uma.plan.yaml"),
+            str(case_dir / "plans" / "uma.gate.plan.yaml"),
             str(scratch / "run-uma" / "scheduler_run.json"),
             str(store or scratch / "nhc.sqlite"),
             "--out",

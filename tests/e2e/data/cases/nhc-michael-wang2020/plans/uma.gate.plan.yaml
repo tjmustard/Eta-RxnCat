@@ -1,0 +1,82 @@
+# nhc-michael-wang2020, UMA gate plan (v0.10.4 slice 02): the shipped uma.plan.yaml plus one
+# declared allowed H move, H86 between O69 and N85 on TS5RR and TS5SS (allowed_h_moves [H, X, Y]).
+# Why: TJ Q-S3 (12-05 ~21:25Z): "This is a acidic proton transfer. It's kind of being stabilized by
+# both the nitrogen and the oxygen. I don't think this transfer changes anything."; and Q-I1 A
+# (declarable, tight limits). The shipped uma.plan.yaml is unchanged (role superseded).
+# nhc-michael-wang2020, UMA plan (v0.10.2 slice 01). Provenance and citations: ../SOURCES.md.
+# Seeds-only: no conformer search and no embedding; every node starts from its SI geometry.
+# Atom order: TS indices below are SI order, 0-based (xyz/*.xyz); species seeds are the SI XYZ files,
+# reordered by eta into the graph's AddHs(SMILES) order.
+# Two reactants, M4 + R2, for both pathways rr (TS5RR) and ss (TS5SS), selectivity kind ee, one
+# member each. A node whose only member is excluded stops the node.
+# No forming_window_angstrom: the default C-C window holds at both SI geometries (C3-C71, SI order).
+# gfn2_alpb_toluene is a report-only single-point refinement (ADR-0047).
+schema_version: 1
+graph_path: ../graph/nhc.graph.yaml
+levels:
+- id: uma
+  engine_stage:
+    kind: geometry_opt
+    engine: uma_direct
+    method: uma-s-1p2p1
+    basis: null
+    solvation: {model: none, solvent: null, dielectric: null}
+    frozen_atom_indices: []
+    options: {inference_settings: high-precision}
+  engine_runtime: {device: cuda}
+  optimizer: geometric
+  optimizer_options: {}
+- id: gfn2_alpb_toluene
+  engine_stage:
+    kind: geometry_opt
+    engine: xtb_subprocess
+    method: gfn2
+    basis: null
+    solvation: {model: alpb, solvent: toluene, dielectric: null}
+    frozen_atom_indices: []
+    options: {alpb_state: gsolv}
+  engine_runtime: {}
+  optimizer: null
+  optimizer_options: {}
+opt_level_ids: [uma]
+refine_levels:
+- {level_id: gfn2_alpb_toluene, kind: single_point}
+species:
+- node_id: M4
+  template_id: t1
+  component_index: 0
+  smiles: 'CC(C)(C)C[C@H]1CCC2=NN(c3ccccc3)/C(=C(O)\C=C\c3ccccc3)N21'
+  conformer_options: {seeds_only_bool: true}
+  seed_xyz: [../xyz/M4.xyz]
+- node_id: R2
+  template_id: t1
+  component_index: 0
+  smiles: 'Cc1ccc(S(=O)(=O)Nc2ccccc2C(=O)/C=C/c2ccccc2)cc1'
+  conformer_options: {seeds_only_bool: true}
+  seed_xyz: [../xyz/R2.xyz]
+ts:
+- node_id: TS5RR
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - [3, 71]  # C3-C71, SI order 0-based
+    constrained_core: [3, 69, 71, 85, 86]  # SI order 0-based
+    expected_face: null
+    orientation_centers: []
+    allowed_h_moves:
+    - [86, 69, 85]  # H86 between O69 and N85, SI order 0-based
+  reactant_node_ids: [M4, R2]
+- node_id: TS5SS
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - [3, 71]  # C3-C71, SI order 0-based
+    constrained_core: [3, 69, 71, 85, 86]  # SI order 0-based
+    expected_face: null
+    orientation_centers: []
+    allowed_h_moves:
+    - [86, 69, 85]  # H86 between O69 and N85, SI order 0-based
+  reactant_node_ids: [M4, R2]
+ensemble_options: {seeds_only_bool: true}
+cycles: []
+selectivity_kind: ee

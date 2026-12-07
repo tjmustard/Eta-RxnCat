@@ -4,6 +4,11 @@ The values were computed at ``8ddb82c``, before the metal contract fields existe
 is pinned elsewhere: every committed plan's ``plan_sha256`` and record re-dump in
 ``tests/unit/test_dump_stability.py``, and the committed v0.10.1 ``case_comparison.json`` in
 ``test_node_energy_compare.py``.
+
+The NHC value moved once, in v0.10.4 slice 02 (pre-ruled): the case gained the plan ``uma-gate``
+(``plans/uma.gate.plan.yaml``, role ``tutorial``), the shipped plan ``uma`` became ``superseded``,
+and the three ``uma`` comparison rows read ``uma-gate``. The old value was
+``c104a6dacf56f6144316df05629566ddd78b31317a63f199ba19d0fc3a995d66``.
 """
 
 import hashlib
@@ -18,7 +23,7 @@ CASES = Path(__file__).resolve().parents[2] / "e2e" / "data" / "cases"
 
 CASE_DUMP_SHA256 = {
     "cpa-aza-cope-falcone2021": "b7fc5c1108b82b9fd513f264c2877b1312bbf088283f434369c9d7f5358036b8",
-    "nhc-michael-wang2020": "c104a6dacf56f6144316df05629566ddd78b31317a63f199ba19d0fc3a995d66",
+    "nhc-michael-wang2020": "ea35946d9f3f699f376b6604297e2ea3a5e03b442893755455ff756e1de34765",
     "ru-metathesis-martinez2022": "f89bbfd1da09d58578a7ee0c0386f00997bc244855e92454048ede95e253deb9",  # noqa: E501
 }
 """The sha256 of each released case's ``load_case`` dump."""
