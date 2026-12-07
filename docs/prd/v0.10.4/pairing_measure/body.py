@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 from common import BLOCKS, SCRATCH, load
-from measure import guard_for
+from measure import D_CHOSEN, ends, guard_for
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[3] / "tests" / "unit" / "conformers"))
@@ -32,6 +32,7 @@ from pairing_cases import (  # noqa: E402
     cp_methyl_metal,
     embedded,
     eta2_alkene_metal,
+    frame_cases,
     metal_hydride,
     oh_rotamer_pair,
     read_xyz,
@@ -103,6 +104,16 @@ def hard_cases(g_unused=None) -> list[dict]:
     open_ = ago.xyz[0].copy()
     open_[2] = [2.55, 0.85, 0.0]
     add("agostic H opened to a terminal site", ago, ago.xyz[0], open_, "different", "agostic -> free H")
+    for case in frame_cases():  # the same local moves in the rigid frame (slice 10, Q-D6 A)
+        graph = P.PairingGraph.build(case.symbols, case.bonds, singletons=case.frame)
+        r = P.pair_rmsd(graph, case.reference, case.other)
+        out.append(
+            {
+                "case": f"{case.name} in a frame ({len(case.symbols)} atoms)", "atoms": len(case.symbols),
+                "rmsd": r.rmsd, "disp": r.max_displacement, "moved": r.moved_atom, "expected": case.expected,
+                "note": "94 pinned Ar frame atoms", "classes": graph.class_count,
+            }
+        )
     return out
 
 
@@ -124,7 +135,7 @@ def oracle_rows() -> list[dict]:
                 "irmsd": irm, "irmsd_exit": code,
                 "set": name, "atoms": len(mol.symbols), "eta": ours.rmsd, "spyrmsd": spy,
                 "delta": ours.rmsd - spy, "eta_same": ours.rmsd < THRESHOLD,
-                "spy_same": spy < THRESHOLD, "d_alone_decides": ours.rmsd < THRESHOLD and ours.max_displacement >= 0.6,
+                "spy_same": spy < THRESHOLD, "d_alone_decides": ours.rmsd < THRESHOLD and ours.max_displacement >= D_CHOSEN,
             }
         )
 
@@ -159,6 +170,56 @@ def cannot_run() -> list[dict]:
     return sets
 
 
+def oracle_section() -> str:
+    """Section 7, re-running spyrmsd and the iRMSD CLI (only with ``--rerun-oracles``).
+
+    iRMSD ground rules (ruling 2): CLI only, stderr discarded unread, exit codes only.
+    """
+    parts: list[str] = []
+    w = parts.append
+    w("## 7. Oracles (test-only; evidence, not a gate)\n")
+    w("### 7.1 spyrmsd 0.9.0 (MIT, networkx backend selected at run time; rustworkx 0.18.1 is its required dependency)\n")
+    if spyrmsd_available():
+        w("| Set | Atoms | eta RMSD | spyrmsd RMSD | difference | eta same | spyrmsd same | iRMSD (small set, `--inversion off`) |")
+        w("|---|---|---|---|---|---|---|---|")
+        for r in oracle_rows():
+            irm = f"{r['irmsd']:.6f}" if r["irmsd"] is not None else f"oracle failed: exit {r['irmsd_exit']}"
+            w(f"| {r['set']} | {r['atoms']} | {r['eta']:.6f} | {r['spyrmsd']:.6f} | {r['delta']:+.1e} | {r['eta_same']} | {r['spy_same']} | {irm} |")
+    w("\nSets spyrmsd could not run:\n")
+    w("| Set | Atoms | Why |")
+    w("|---|---|---|")
+    for r in cannot_run():
+        w(f"| {r['set']} | {r['atoms']} | {r['why']} |")
+    w("\n### 7.2 iRMSD 0.2.0 (LGPL-3.0; isolated venv outside every repo; TJ Q-O1 B)\n")
+    w("Run as `irmsd compare --inversion off` (eta's pairing never reflects), CLI only, stderr discarded unread, exit codes only. Wheel `irmsd-0.2.0-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl`, sha256 `3f2467ffaadc06f2077f952bbcbb0cc76f0a20aff631df9b886812d01741e4e5` (from PyPI metadata, checked by `pip --require-hashes`). iRMSD's value is a single-structure heuristic match; it is evidence, not the exact minimum.\n")
+    path = OUT / "irmsd_blocks.json"
+    if path.exists():
+        w("| Block | Atoms | Member vs 0 | eta RMSD (A) | eta largest displacement (A) | iRMSD (A) | iRMSD exit | iRMSD s |")
+        w("|---|---|---|---|---|---|---|---|")
+        for r in json.loads(path.read_text(encoding="utf-8")):
+            val = f"{r['irmsd']:.4f}" if r["irmsd"] is not None else f"oracle failed: exit {r['irmsd_exit']}"
+            w(f"| {r['block']} | {r['atoms']} | {r['member']} | {r['eta_rmsd']:.4f} | {r['eta_max_displacement']:.3f} | {val} | {r['irmsd_exit']} | {r['irmsd_seconds']:.1f} |")
+        rows = json.loads(path.read_text(encoding="utf-8"))
+        ok = [r for r in rows if r["irmsd"] is not None]
+        equal = [r for r in ok if abs(r["irmsd"] - r["eta_rmsd"]) < 1e-6]
+        higher = [r for r in ok if r["irmsd"] - r["eta_rmsd"] >= 1e-6]
+        lower = [r for r in ok if r["eta_rmsd"] - r["irmsd"] >= 1e-6]
+        w(
+            f"\nOf {len(rows)} block pairs, {len(ok)} returned a value (exit 0); iRMSD equals eta's RMSD "
+            f"to 1e-6 A on {len(equal)}, is higher on {len(higher)} and lower on {len(lower)}. "
+            "Higher means the heuristic stopped above the exact minimum eta found; lower would mean "
+            "eta missed a better pairing (or iRMSD paired outside the graph)."
+        )
+    else:
+        w("The block run did not produce a result file (see the proof).")
+    w("\n### 7.3 molalign/conformsd: could not run\n")
+    w("| Tool | Licence | conda-forge | GitHub releases | PyPI | Outcome |")
+    w("|---|---|---|---|---|---|")
+    w("| molalign/conformsd (`qcuaeh/molalignlib`) | GPL-3.0 | not found | none | not found | not run (no binary; TJ's Q-O1 B covers iRMSD only) |")
+    w("\nThe CREST 3.0.2 binary is not iRMSD and offers no pairwise comparison, so it was not substituted. The molalign test skips cleanly while `ETA_RXNCAT_MOLALIGN` is unset.\n")
+    return "\n".join(parts)
+
+
 def main() -> None:
     spreads = json.loads((OUT / "spread.json").read_text())
     b = max(s["B"]["value"] for s in spreads)
@@ -168,7 +229,6 @@ def main() -> None:
     w = rows_out.append
     hard = hard_cases()
     per_block = {}
-    d_i = 0.0
     for name in BLOCKS:
         s = slug(name)
         after_u, after_g = jload(f"after_{s}_u"), jload(f"after_{s}_g")
@@ -177,32 +237,89 @@ def main() -> None:
         n = after_u["members"]
         close = [r for r in after_u["rows"] if r[2] < THRESHOLD]
         d_block = max((r[3] for r in close), default=0.0)
-        d_i = max(d_i, d_block)
         per_block[name] = (after_u, after_g, before, proto, close, d_block, n)
-    d_ii = min(h["disp"] for h in hard if h["expected"] == "different")
-    d = 0.5 * (d_i + d_ii)
+    # D is TJ's value (Q-D6 A); the ends are recomputed here by measure.ends(), which stops the
+    # page when the midpoint leaves 0.781 +- 0.005 A (the frame is never tuned to hit it)
+    e = ends()
+    d = D_CHOSEN
+    lo, hi = float(e["lower"]["value"]), float(e["upper"]["disp"])  # type: ignore[index]
     methyl_worst = 2 * 1.03 * math.sin(math.radians(30))
-    w("# DEDUP_BODY_08: the exact graph-consistent pairing, measured offline (OPR.0.10.4.8)\n")
+    hydride_small = next(h for h in hard if h["case"].startswith("metal hydride moved 90"))
+    frame_rows = {h["case"]: h for h in hard if "in a frame" in h["case"]}
+    g_rows = {name: [r for r in vals[1]["rows"] if r[2] < THRESHOLD] for name, vals in per_block.items()}
+    g_lower = {name: max((r[3] for r in rows), default=0.0) for name, rows in g_rows.items()}
+    w("# DEDUP_BODY_08: the exact graph-consistent pairing, measured offline (OPR.0.10.4.8, frame evidence OPR.0.10.4.10)\n")
     w("For TJ's approval of ADR-0098. Facts and sources only; every number below is from a file named beside it.\n")
     w("## 1. The one plain sentence\n")
     w("No released number moves: all nine released case plans are seeds-only, so the pairing is never built for them (count first).\n")
-    w(f"## 2. D, B and B_H, measured (never picked)\n")
-    if d_i < d_ii:
-        w(f"- **D = {d:.3f} A**, the midpoint of the gap [{d_i:.3f}, {d_ii:.3f}] (Q-D1 A).")
-    else:
-        w(
-            f"- **No D separates the two ends: the measured ranges overlap.** The largest displacement "
-            f"of a pair that RMSD alone calls the same ({d_i:.3f} A) is *larger* than the smallest "
-            f"displacement of a pair that is really different ({d_ii:.3f} A), so no displacement limit "
-            f"keeps every distinct pair apart and merges every same pair. Any value in "
-            f"[{d_ii:.3f}, {d_i:.3f}] (the midpoint is {d:.3f} A) trades one error for the other; "
-            f"this page reports the ends and does not pick (Q-D1 A needs a gap; this is the finding "
-            f"for TJ). The counts below use the midpoint {d:.3f} A only so that a number exists."
-        )
-    w(f"  - Lower end, (i): the largest atom displacement of any pair with all-atom RMSD < 0.125 A on the four blocks (unguarded pairing): " + ", ".join(f"{k} {v[5]:.3f}" for k, v in per_block.items()) + ".")
-    w("  - Upper end, (ii): the smallest displacement of a real distinct hard-case pair: " + ", ".join(f"{h['case']} {h['disp']:.3f}" for h in hard if h['expected'] == 'different') + ".")
+    w("## 2. D, B and B_H, measured (never picked)\n")
+    w(
+        f"- **D = {d:.3f} A** (TJ, Q-D6 A, 12-07: \"A: 0.781 A (Rec)\"; Q-D1 A: the data midpoint). "
+        f"It is the midpoint of the real gap [{lo:.3f}, {hi:.3f}] A; `measure.py ends` recomputes it as "
+        f"{e['d']:.4f} A and stops the run when that leaves 0.781 +- 0.005 A. "
+        f"D sits {d - lo:.3f} A above the lower end and {hi - d:.3f} A below the upper."
+    )
+    w(
+        "  - **The gap exists.** The earlier draft of this page reported no gap (0.536 A against 0.321 A). "
+        "That upper end, 0.321 A, came from the 6-atom hydride model and is an artefact of the model's size, "
+        "explained below; with the frame, every distinct pair under 0.125 A RMSD moves an atom by at least "
+        f"{hi:.3f} A while every same-structure pair moves its largest atom by at most {lo:.3f} A."
+    )
+    w(
+        f"  - **Lower end, {lo:.3f} A.** The largest displacement of any pair with all-atom RMSD < 0.125 A on "
+        f"the four blocks, guarded pairing, from the stored rows ({', '.join(f'`{k}` `{v[:12]}…`' for k, v in e['input_rows_sha256'].items())}): "  # type: ignore[attr-defined]
+        + ", ".join(f"{k} {v:.3f}" for k, v in g_lower.items())
+        + f". The maximum is {e['lower']['block']} (pair {tuple(e['lower']['pair'])}, RMSD {e['lower']['rmsd']:.4f} A, moved atom {e['lower']['moved']})."  # type: ignore[index]
+    )
+    w(
+        f"  - **Upper end, {hi:.3f} A.** The smallest displacement of a distinct pair under 0.125 A RMSD: "
+        f"{e['upper']['case']} ({e['upper']['atoms']} atoms, RMSD {e['upper']['rmsd']:.4f} A) "  # type: ignore[index]
+        "against "
+        + ", ".join(f"{c['case']} {c['disp']:.3f}" for c in e["candidates"] if c["expected"] == "different" and c["rmsd"] < THRESHOLD and c is not e["upper"])  # type: ignore[attr-defined,index]
+        + "."
+    )
+    w(
+        "  - **The frame.** Each hard case is set in a rigid frame of about 100 atoms, so that the same local "
+        "change shows its real displacement: 94 Ar atoms at `numpy.random.default_rng(3).uniform(-6.0, 6.0, "
+        "size=(94, 3)) + [12.0, 0.0, 0.0]`, identical in both structures, bonded to nothing, each a singleton "
+        "class (`PairingGraph.build(..., singletons=frame)`), the model's own atoms first. The moves: the "
+        "hydride (`metal_hydride()`, H index 1) turned in the yz plane to `[0, 1.6 sin t, 1.6 cos t]`; the "
+        "agostic H (`agostic_methyl()`, H index 2) moved to `[2.55, 0.85, 0.0]`. Construction: "
+        "`tests/unit/conformers/pairing_cases.py` (`frame_cases`); verdicts and table values asserted to "
+        "0.002 A by `test_frame_cases_reproduce_the_recorded_table`."
+    )
+    w(
+        f"  - **Why the ends are taken over pairs under 0.125 A RMSD only.** A pair at or over 0.125 A is split by "
+        f"RMSD alone whatever D is, so its displacement says nothing about D. The 90 degree hydride shows it: "
+        f"in the 6-atom model the Kabsch fit rotates the whole model to absorb the moved atom, giving RMSD "
+        f"{hydride_small['rmsd']:.3f} A (RMSD alone splits it) and displacement {hydride_small['disp']:.3f} A; "
+        f"in the frame the RMSD is {frame_rows['hydride 90 deg in a frame (100 atoms)']['rmsd']:.3f} A and the displacement "
+        f"{frame_rows['hydride 90 deg in a frame (100 atoms)']['disp']:.3f} A. Taking the 6-atom 0.321 A as an end was the "
+        "mistake of the earlier draft."
+    )
+    w(
+        f"  - **A 30 degree hydride shift merges, as TJ chose.** In the frame it moves the hydride "
+        f"{frame_rows['hydride 30 deg in a frame (100 atoms)']['disp']:.3f} A (< D) at RMSD "
+        f"{frame_rows['hydride 30 deg in a frame (100 atoms)']['rmsd']:.3f} A. The OH rotamer, the agostic H opened and a "
+        f"45 degree hydride shift ({frame_rows['hydride 45 deg in a frame (100 atoms)']['disp']:.3f} A) stay separate."
+    )
     w(f"  - A methyl at the worst cyclic mismatch moves 2 r sin 30 = {methyl_worst:.2f} A (r = 1.03 A), for context: D sits {'below' if d < methyl_worst else 'above'} it.")
-    w("  - `in_gap` is displacement > " + f"{d_i:.3f} A (the lower end)" + (" (no gap exists here, see above)." if d_i >= d_ii else "."))
+    w(f"  - `in_gap` is displacement above {lo:.3f} A (the lower end): a merge whose displacement exceeds every displacement the measured same-structure pairs reach.")
+    counts = {}
+    for name, rows in per_block.items():
+        n = rows[6]
+        gr = rows[1]["rows"]
+        counts[name] = (
+            len(greedy(gr, n, lambda r: r[2] < THRESHOLD)[0]),
+            len(greedy(gr, n, lambda r: r[2] < THRESHOLD and r[3] < lo + 0.001)[0]),
+            len(greedy(gr, n, lambda r: r[2] < THRESHOLD and r[3] < d)[0]),
+            len(greedy(gr, n, lambda r: r[2] < THRESHOLD and r[3] < hi - 0.001)[0]),
+        )
+    w(
+        f"  - Kept structures (guarded rows, greedy first-kept) by RMSD alone / D = {lo + 0.001:.3f} / D = {d:.3f} / D = {hi - 0.001:.3f} A: "
+        + "; ".join(f"{k} {v[0]} / {v[1]} / {v[2]} / {v[3]}" for k, v in counts.items())
+        + ". Any D in the gap keeps the RMSD-only counts."
+    )
     w(f"- **B = {b:.4f} A**, the largest heavy-contact spread: " + "; ".join(f"{s['block']} {s['B']['value']:.4f} (pair {s['B']['pair']}, member {s['B']['member']}, d {s['B']['d_reference']:.3f} -> {s['B']['d_member']:.3f})" for s in spreads) + ".")
     w(f"- **B_H = {b_h:.4f} A**, the same over H-heavy contacts: " + "; ".join(f"{s['block']} {s['B_H']['value']:.4f}" for s in spreads) + ".")
     w("  - Without the forming pairs: " + "; ".join(f"{s['block']} B {s['B']['value_without_forming_pairs']:.4f}, B_H {s['B_H']['value_without_forming_pairs']:.4f}" for s in spreads) + ".")
@@ -290,46 +407,14 @@ def main() -> None:
         w(f"| {h['case']} | {h['atoms']} | {h['classes']} | {h['rmsd']:.4f} | {h['disp']:.3f} | {h['moved']} | {verdict} | {h['expected']} |")
     oh = next(h for h in hard if h["case"].startswith("OH"))
     w(f"\nThe OH pair has all-atom RMSD {oh['rmsd']:.4f} A (< 0.125 A: RMSD alone merges it) and displacement {oh['disp']:.3f} A (>= D: the displacement check keeps it apart). Routes and licence evidence: `tests/unit/conformers/data/pairing/SOURCES.md`.\n")
-    w("## 7. Oracles (test-only; evidence, not a gate)\n")
-    w("### 7.1 spyrmsd 0.9.0 (MIT, networkx backend selected at run time; rustworkx 0.18.1 is its required dependency)\n")
-    if spyrmsd_available():
-        w("| Set | Atoms | eta RMSD | spyrmsd RMSD | difference | eta same | spyrmsd same | iRMSD (small set, `--inversion off`) |")
-        w("|---|---|---|---|---|---|---|---|")
-        for r in oracle_rows():
-            irm = f"{r['irmsd']:.6f}" if r["irmsd"] is not None else f"oracle failed: exit {r['irmsd_exit']}"
-            w(f"| {r['set']} | {r['atoms']} | {r['eta']:.6f} | {r['spyrmsd']:.6f} | {r['delta']:+.1e} | {r['eta_same']} | {r['spy_same']} | {irm} |")
-    w("\nSets spyrmsd could not run:\n")
-    w("| Set | Atoms | Why |")
-    w("|---|---|---|")
-    for r in cannot_run():
-        w(f"| {r['set']} | {r['atoms']} | {r['why']} |")
-    w("\n### 7.2 iRMSD 0.2.0 (LGPL-3.0; isolated venv outside every repo; TJ Q-O1 B)\n")
-    w("Run as `irmsd compare --inversion off` (eta's pairing never reflects), CLI only, stderr discarded unread, exit codes only. Wheel `irmsd-0.2.0-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl`, sha256 `3f2467ffaadc06f2077f952bbcbb0cc76f0a20aff631df9b886812d01741e4e5` (from PyPI metadata, checked by `pip --require-hashes`). iRMSD's value is a single-structure heuristic match; it is evidence, not the exact minimum.\n")
-    path = OUT / "irmsd_blocks.json"
-    if path.exists():
-        w("| Block | Atoms | Member vs 0 | eta RMSD (A) | eta largest displacement (A) | iRMSD (A) | iRMSD exit | iRMSD s |")
-        w("|---|---|---|---|---|---|---|---|")
-        for r in json.loads(path.read_text(encoding="utf-8")):
-            val = f"{r['irmsd']:.4f}" if r["irmsd"] is not None else f"oracle failed: exit {r['irmsd_exit']}"
-            w(f"| {r['block']} | {r['atoms']} | {r['member']} | {r['eta_rmsd']:.4f} | {r['eta_max_displacement']:.3f} | {val} | {r['irmsd_exit']} | {r['irmsd_seconds']:.1f} |")
-        rows = json.loads(path.read_text(encoding="utf-8"))
-        ok = [r for r in rows if r["irmsd"] is not None]
-        equal = [r for r in ok if abs(r["irmsd"] - r["eta_rmsd"]) < 1e-6]
-        higher = [r for r in ok if r["irmsd"] - r["eta_rmsd"] >= 1e-6]
-        lower = [r for r in ok if r["eta_rmsd"] - r["irmsd"] >= 1e-6]
-        w(
-            f"\nOf {len(rows)} block pairs, {len(ok)} returned a value (exit 0); iRMSD equals eta's RMSD "
-            f"to 1e-6 A on {len(equal)}, is higher on {len(higher)} and lower on {len(lower)}. "
-            "Higher means the heuristic stopped above the exact minimum eta found; lower would mean "
-            "eta missed a better pairing (or iRMSD paired outside the graph)."
-        )
+    target = HERE.parent / "DEDUP_BODY_08.md"
+    if "--rerun-oracles" in sys.argv:
+        w(oracle_section())
     else:
-        w("The block run did not produce a result file (see the proof).")
-    w("\n### 7.3 molalign/conformsd: could not run\n")
-    w("| Tool | Licence | conda-forge | GitHub releases | PyPI | Outcome |")
-    w("|---|---|---|---|---|---|")
-    w("| molalign/conformsd (`qcuaeh/molalignlib`) | GPL-3.0 | not found | none | not found | not run (no binary; TJ's Q-O1 B covers iRMSD only) |")
-    w("\nThe CREST 3.0.2 binary is not iRMSD and offers no pairwise comparison, so it was not substituted. The molalign test skips cleanly while `ETA_RXNCAT_MOLALIGN` is unset.\n")
+        # slice 10 does not re-run the oracles: section 7 is carried over byte for byte from the
+        # page as committed by slice 08 (the proof shows the section's sha256 before and after)
+        old = target.read_text(encoding="utf-8")
+        w(old[old.index("## 7. Oracles") : old.index("## 8. Reproducing")].rstrip("\n") + "\n")
     w("## 8. Reproducing\n")
     w("`docs/prd/v0.10.4/pairing_measure/` holds the scripts (sha256 in the proof); `measure.py` writes the JSONs this page reads and `body.py` writes this page.\n")
     w("\n## Appendix A. Every before-merge the pairing does not merge (all blocks)\n")
@@ -340,7 +425,6 @@ def main() -> None:
         "today's basis; the after columns are the pairing's own. Nothing here points at scratch.\n"
     )
     rows_out.extend(appendix)
-    target = HERE.parent / "DEDUP_BODY_08.md"
     target.write_text("\n".join(rows_out) + "\n", encoding="utf-8")
     print(target, hashlib.sha256(target.read_bytes()).hexdigest())
 

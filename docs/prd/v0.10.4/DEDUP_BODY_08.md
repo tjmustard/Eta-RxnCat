@@ -1,4 +1,4 @@
-# DEDUP_BODY_08: the exact graph-consistent pairing, measured offline (OPR.0.10.4.8)
+# DEDUP_BODY_08: the exact graph-consistent pairing, measured offline (OPR.0.10.4.8, frame evidence OPR.0.10.4.10)
 
 For TJ's approval of ADR-0098. Facts and sources only; every number below is from a file named beside it.
 
@@ -8,11 +8,16 @@ No released number moves: all nine released case plans are seeds-only, so the pa
 
 ## 2. D, B and B_H, measured (never picked)
 
-- **No D separates the two ends: the measured ranges overlap.** The largest displacement of a pair that RMSD alone calls the same (0.536 A) is *larger* than the smallest displacement of a pair that is really different (0.321 A), so no displacement limit keeps every distinct pair apart and merges every same pair. Any value in [0.321, 0.536] (the midpoint is 0.428 A) trades one error for the other; this page reports the ends and does not pick (Q-D1 A needs a gap; this is the finding for TJ). The counts below use the midpoint 0.428 A only so that a number exists.
-  - Lower end, (i): the largest atom displacement of any pair with all-atom RMSD < 0.125 A on the four blocks (unguarded pairing): NHC TS5RR 0.536, CPA TS-1-major 0.507, Ru TS_cis 0.000, Ru TS_trans 0.000.
-  - Upper end, (ii): the smallest displacement of a real distinct hard-case pair: OH rotamer (213 atoms) 1.625, metal hydride moved 90 deg 0.321, agostic H opened to a terminal site 0.648.
+- **D = 0.781 A** (TJ, Q-D6 A, 12-07: "A: 0.781 A (Rec)"; Q-D1 A: the data midpoint). It is the midpoint of the real gap [0.536, 1.026] A; `measure.py ends` recomputes it as 0.7808 A and stops the run when that leaves 0.781 +- 0.005 A. D sits 0.245 A above the lower end and 0.245 A below the upper.
+  - **The gap exists.** The earlier draft of this page reported no gap (0.536 A against 0.321 A). That upper end, 0.321 A, came from the 6-atom hydride model and is an artefact of the model's size, explained below; with the frame, every distinct pair under 0.125 A RMSD moves an atom by at least 1.026 A while every same-structure pair moves its largest atom by at most 0.536 A.
+  - **Lower end, 0.536 A.** The largest displacement of any pair with all-atom RMSD < 0.125 A on the four blocks, guarded pairing, from the stored rows (`after_NHC_TS5RR_g.json` `617077be4a91…`, `after_CPA_TS-1-major_g.json` `338328c9adf6…`, `after_Ru_TS_cis_g.json` `268b09b1b9df…`, `after_Ru_TS_trans_g.json` `3154c8fc21a4…`): NHC TS5RR 0.536, CPA TS-1-major 0.507, Ru TS_cis 0.000, Ru TS_trans 0.000. The maximum is NHC TS5RR (pair (143, 164), RMSD 0.1091 A, moved atom 101).
+  - **Upper end, 1.026 A.** The smallest displacement of a distinct pair under 0.125 A RMSD: agostic H opened (99 atoms, RMSD 0.1036 A) against hydride 45 deg 1.145, OH rotamer 1.625.
+  - **The frame.** Each hard case is set in a rigid frame of about 100 atoms, so that the same local change shows its real displacement: 94 Ar atoms at `numpy.random.default_rng(3).uniform(-6.0, 6.0, size=(94, 3)) + [12.0, 0.0, 0.0]`, identical in both structures, bonded to nothing, each a singleton class (`PairingGraph.build(..., singletons=frame)`), the model's own atoms first. The moves: the hydride (`metal_hydride()`, H index 1) turned in the yz plane to `[0, 1.6 sin t, 1.6 cos t]`; the agostic H (`agostic_methyl()`, H index 2) moved to `[2.55, 0.85, 0.0]`. Construction: `tests/unit/conformers/pairing_cases.py` (`frame_cases`); verdicts and table values asserted to 0.002 A by `test_frame_cases_reproduce_the_recorded_table`.
+  - **Why the ends are taken over pairs under 0.125 A RMSD only.** A pair at or over 0.125 A is split by RMSD alone whatever D is, so its displacement says nothing about D. The 90 degree hydride shows it: in the 6-atom model the Kabsch fit rotates the whole model to absorb the moved atom, giving RMSD 0.211 A (RMSD alone splits it) and displacement 0.321 A; in the frame the RMSD is 0.219 A and the displacement 2.116 A. Taking the 6-atom 0.321 A as an end was the mistake of the earlier draft.
+  - **A 30 degree hydride shift merges, as TJ chose.** In the frame it moves the hydride 0.774 A (< D) at RMSD 0.080 A. The OH rotamer, the agostic H opened and a 45 degree hydride shift (1.145 A) stay separate.
   - A methyl at the worst cyclic mismatch moves 2 r sin 30 = 1.03 A (r = 1.03 A), for context: D sits below it.
-  - `in_gap` is displacement > 0.536 A (the lower end) (no gap exists here, see above).
+  - `in_gap` is displacement above 0.536 A (the lower end): a merge whose displacement exceeds every displacement the measured same-structure pairs reach.
+  - Kept structures (guarded rows, greedy first-kept) by RMSD alone / D = 0.537 / D = 0.781 / D = 1.025 A: NHC TS5RR 76 / 76 / 76 / 76; CPA TS-1-major 17 / 17 / 17 / 17; Ru TS_cis 24 / 24 / 24 / 24; Ru TS_trans 13 / 13 / 13 / 13. Any D in the gap keeps the RMSD-only counts.
 - **B = 0.3063 A**, the largest heavy-contact spread: NHC TS5RR 0.0687 (pair [85, 87], member 79, d 1.638 -> 1.707); CPA TS-1-major 0.0433 (pair [5, 10], member 68, d 1.725 -> 1.769); Ru TS_cis 0.3063 (pair [1, 3], member 15, d 1.478 -> 1.784); Ru TS_trans 0.1260 (pair [0, 73], member 0, d 2.504 -> 2.378).
 - **B_H = 0.2487 A**, the same over H-heavy contacts: NHC TS5RR 0.0125; CPA TS-1-major 0.0115; Ru TS_cis 0.2426; Ru TS_trans 0.2487.
   - Without the forming pairs: NHC TS5RR B 0.0687, B_H 0.0125; CPA TS-1-major B 0.0403, B_H 0.0115; Ru TS_cis B 0.3063, B_H 0.2426; Ru TS_trans B 0.1260, B_H 0.2487.
@@ -24,12 +29,12 @@ Before = today's code replayed (`permutations_atoms_basis` + `min_rmsds`, greedy
 
 | Block | sha256 | Atoms | Members | Before basis | Before kept | After kept (unguarded) | After kept (guarded) |
 |---|---|---|---|---|---|---|---|
-| NHC TS5RR | `c95651da778e9223…` | 104 | 165 | heavy_only_fallback (192 automorphisms) | 45 | 77 | 77 |
-| CPA TS-1-major | `46aabc98c6327852…` | 123 | 95 | all_atoms (65,536 automorphisms) | 17 | 19 | 19 |
+| NHC TS5RR | `c95651da778e9223…` | 104 | 165 | heavy_only_fallback (192 automorphisms) | 45 | 76 | 76 |
+| CPA TS-1-major | `46aabc98c6327852…` | 123 | 95 | all_atoms (65,536 automorphisms) | 17 | 17 | 17 |
 | Ru TS_cis | `7ea43e6fda24038f…` | 100 | 24 | heavy_only_metal (4 automorphisms) | 24 | 24 | 24 |
 | Ru TS_trans | `ce1e7c724a974fad…` | 100 | 13 | heavy_only_metal (16 automorphisms) | 13 | 13 | 13 |
 
-**NHC TS5RR: 77 kept after (unguarded), 77 guarded, against 45 under ADR-0096's heavy-only fallback and 45 measured for today's code in this replay.**
+**NHC TS5RR: 76 kept after (unguarded), 76 guarded, against 45 under ADR-0096's heavy-only fallback and 45 measured for today's code in this replay.**
 
 ### NHC TS5RR
 
@@ -56,11 +61,8 @@ Before = today's code replayed (`permutations_atoms_basis` + `min_rmsds`, greedy
 - Bias, implemented against the unconstrained prototype (Hungarian per class, one start): non-automorphic prototype mappings 0 of 13530; same/different flips at 0.125 A: 0; implemented non-automorphic: 0 (asserted on every mapping).
 ### CPA TS-1-major
 
-- First ten kept: before [0, 7, 14, 19, 23, 26, 27, 31, 53, 57]; after (unguarded) [0, 7, 14, 19, 23, 26, 27, 31, 52, 53]; after (guarded) [0, 7, 14, 19, 23, 26, 27, 31, 52, 53].
-- Before-merges that the pairing does not merge: **3** of 78; of these 3 differ in a hydrogen (the largest move is an H).
-  - member 20 into 0: after RMSD 0.1154 A, largest displacement 0.436 A, moved atom 96.
-  - member 52 into 19: after RMSD 0.1164 A, largest displacement 0.436 A, moved atom 96.
-  - member 79 into 0: after RMSD 0.1016 A, largest displacement 0.454 A, moved atom 62.
+- First ten kept: before [0, 7, 14, 19, 23, 26, 27, 31, 53, 57]; after (unguarded) [0, 7, 14, 19, 23, 26, 27, 31, 53, 57]; after (guarded) [0, 7, 14, 19, 23, 26, 27, 31, 53, 57].
+- Before-merges that the pairing does not merge: **0** of 78; of these 0 differ in a hydrogen (the largest move is an H).
 - Classes 60, largest class 4; guarded run: 7 singleton atoms, 93 classes.
 - Cost: after 48.8 ms/pair (4465 pairs, 218 s, peak RSS 132 MiB, 26 tree nodes); before replay 614 s, peak RSS 534 MiB.
 - Bias, implemented against the unconstrained prototype (Hungarian per class, one start): non-automorphic prototype mappings 0 of 4465; same/different flips at 0.125 A: 0; implemented non-automorphic: 0 (asserted on every mapping).
@@ -166,6 +168,11 @@ Recomputed here with `ensemble_guard` over the saddle and every member, at B = 0
 | metal hydride moved 90 deg | 6 | 4 | 0.2109 | 0.321 | 1 | different | different |
 | eta2-alkene, carbons swapped | 7 | 3 | 0.0000 | 0.000 | 1 | same | same |
 | agostic H opened to a terminal site | 5 | 3 | 0.3672 | 0.648 | 2 | different | different |
+| hydride 15 deg in a frame (100 atoms) | 100 | 98 | 0.0404 | 0.390 | 1 | same | same |
+| hydride 30 deg in a frame (100 atoms) | 100 | 98 | 0.0801 | 0.774 | 1 | same | same |
+| hydride 45 deg in a frame (100 atoms) | 100 | 98 | 0.1184 | 1.145 | 1 | different | different |
+| hydride 90 deg in a frame (100 atoms) | 100 | 98 | 0.2188 | 2.116 | 1 | different | different |
+| agostic H opened in a frame (99 atoms) | 99 | 97 | 0.1036 | 1.026 | 2 | different | different |
 
 The OH pair has all-atom RMSD 0.1119 A (< 0.125 A: RMSD alone merges it) and displacement 1.625 A (>= D: the displacement check keeps it apart). Routes and licence evidence: `tests/unit/conformers/data/pairing/SOURCES.md`.
 
@@ -352,13 +359,10 @@ Before = today's code (`permutations_atoms_basis` + `min_rmsds`) merged the memb
 | 161 | 47 | 0.1226 | 0.1436 | 0.317 | 78 | H |
 | 164 | 43 | 0.1231 | 0.1866 | 0.957 | 102 | H |
 
-### CPA TS-1-major: all 3 before-merges the pairing does not merge
+### CPA TS-1-major: all 0 before-merges the pairing does not merge
 
 | Member | Into | Before RMSD (A) | After RMSD (A) | Largest displacement (A) | Moved atom | Moved element |
 |---|---|---|---|---|---|---|
-| 20 | 0 | 0.1154 | 0.1154 | 0.436 | 96 | H |
-| 52 | 19 | 0.1164 | 0.1164 | 0.436 | 96 | H |
-| 79 | 0 | 0.1016 | 0.1016 | 0.454 | 62 | H |
 
 ### Ru TS_cis: all 0 before-merges the pairing does not merge
 

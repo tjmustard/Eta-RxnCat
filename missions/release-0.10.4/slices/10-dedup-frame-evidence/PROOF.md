@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-guard.md - guard CLEAR: D = 0.7808 A recomputed (0.536 / 1.026); 3 mutations caught by named tests; full pytest 5541 passed
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
