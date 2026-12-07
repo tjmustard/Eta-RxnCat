@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: eta_rxncat_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -47,30 +47,29 @@ nodes:
   - docs/tutorials/nhc-michael-wang2020.md
   - docs/tutorials/ru-metathesis-martinez2022.md
   description: >-
-    uv MIT package eta-rxncat 0.10.3 (hatchling, src, Py>=3.12,<3.14, uv.lock). Deps
-    openconf==0.0.21 (MIT, docs/licences/openconf.md), numpy, scipy, pydantic>=2,
-    pyyaml, rdkit, pyscf. Extras: gpu (torch, gpu4pyscf/cupy-cuda12x), mlip-mace (mace-torch),
-    mlip-uma (fairchem-core>=2.22), opt-geometric (geometric==1.1.1, also dev); MLIP
-    extras uv-exclusive; torch 2.13.0+cu129 only from pytorch-cu129. eta-rxncat =
-    cli:main; __init__ imports no backend. Gates: ruff, strict mypy (openconf.* ignore_missing_imports),
-    pytest. Markers (ADR-0019): gpu, xtb, crest, mlip_mace/uma, slow, acceptance,
-    e2e off; integration on; conftest: HF_HUB/TRANSFORMERS offline, ETA_RXNCAT_ACCEPTANCE=1
-    fails skips/xfails; AST: no module-level skips in engine/acceptance/integration
-    tests; .venv-accept-* ignored. tools/licence_gate.py --profile base|<extra>: dists
-    vs [tool.eta-rxncat.licence-gate], pinned exemptions; stale ones, bad dist-infos
-    fail. test_package.py bans copyleft, crest imports/files/ELF/deps (LGPL, external),
-    heavy engines/optimize imports, geometric outside optimize/geometric_impl.py and
-    _geometric_worker.py functions. Wheel ships review assets+schema. CI: checks +
-    licence-extras matrix. Public: README (badge, roadmap, claims), CHANGELOG, WebP
-    media, LICENSE; test_identity.py pins the author; test_references.py: README References
-    has every tracked DOI. licence-inventory.md: tools; third-party data (Falcone
-    2021 CPA, CC-BY 3.0; Wang 2020 NHC, (c) ACS; v0.10.3 Martinez 2022 Ru, CC BY 4.0).
-    quality_record_v071.py. docs/prd/v<ver>/: starters, DISCREPANCIES (v0.10.4 DV-01
-    CPA plan-bonds exemption, DV-02 refine), records (ACCEPTANCE_RESULT v0.10.1 CPA,
-    .2 NHC, .3 Ru, .4 identity/ Ru; measurements/PM.json v0.10.1-v0.10.3), E2E docs,
-    design/; PLAN_DISCREPANCIES.md. tutorials: openconf-conformers (v0.10.0), cpa-aza-cope
-    (.1), nhc-michael-wang2020 (.2; from v0.10.4 runs plans/uma.gate.plan.yaml), ru-metathesis-martinez2022
-    (.3): sh eta-run blocks run by the E2E; case-studies/POLICY.md.
+    uv MIT pkg eta-rxncat 0.10.3 (hatchling, src, Py>=3.12,<3.14, uv.lock). Deps openconf==0.0.21
+    (MIT, docs/licences/openconf.md), numpy, scipy, pydantic>=2, pyyaml, rdkit, pyscf.
+    Extras gpu (torch, gpu4pyscf/cupy-cuda12x), mlip-mace (mace-torch), mlip-uma (fairchem-core>=2.22),
+    opt-geometric (geometric==1.1.1, also dev); MLIP extras uv-exclusive; torch 2.13.0+cu129
+    only from pytorch-cu129. eta-rxncat = cli:main; __init__ imports no backend. Gates
+    ruff, strict mypy (openconf.* ignore_missing_imports), pytest. Markers (ADR-0019)
+    gpu, xtb, crest, mlip_mace/uma, slow, acceptance, e2e off, integration on; conftest:
+    HF_HUB/TRANSFORMERS offline, ETA_RXNCAT_ACCEPTANCE=1 fails skips/xfails; AST bans
+    module-level skips (engine/acceptance/integration); .venv-accept-* ignored. tools/licence_gate.py
+    --profile base|<extra>: dists vs [tool.eta-rxncat.licence-gate], pinned exemptions
+    (stale ones, bad dist-infos fail). test_package.py bans copyleft, crest (LGPL)
+    imports/files/ELF/deps, heavy engine/optimize imports, geometric outside optimize/geometric_impl.py
+    + _geometric_worker.py. Wheel ships review assets+schema. CI: checks, licence-extras
+    matrix. README (badge, roadmap, claims), CHANGELOG, WebP media, LICENSE; test_identity.py
+    pins the author; test_references.py: every tracked DOI in README References. licence-inventory.md:
+    tools, data (Falcone 2021 CPA CC-BY 3.0; Wang 2020 NHC (c) ACS; Martinez 2022
+    Ru CC BY 4.0). quality_record_v071.py. docs/prd/v<ver>/: starters, DISCREPANCIES
+    (v0.10.4 DV-01 CPA plan-bonds exempt, DV-02 refine), ACCEPTANCE_RESULT (.1 CPA,
+    .2 NHC, .3 Ru, .4 identity/Ru), measurements/PM.json (.1-.3), E2E docs, design/;
+    PLAN_DISCREPANCIES.md. tutorials (E2E runs their sh blocks): openconf-conformers
+    (v0.10.0), cpa-aza-cope (.1), nhc-michael-wang2020 (.2; .4 runs plans/uma.gate.plan.yaml),
+    ru-metathesis-martinez2022 (.3); case-studies/POLICY.md. S05: CHANGELOG; tutorials'
+    Ensemble (v0.10.4) (uma.ens.plan.yaml: CREST -ewin 8.7, 0.50 A drift cap; unrun).
   inputs: []
   outputs:
   - data_type: python_package_eta_rxncat_version
@@ -84,9 +83,9 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.5
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
+    summary: patched description
   spec_refs:
   - OPR.0.2.0.11
   - OPR.0.3.0.1
@@ -95,7 +94,7 @@ nodes:
   - OPR.0.3.0.6
 - id: eta_rxncat_core
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/core/**
   - tests/unit/core/**
@@ -105,29 +104,29 @@ nodes:
   - src/eta_rxncat/core/__init__.py
   - tests/unit/test_dump_stability.py
   description: >-
-    eta_rxncat.core frozen extra=forbid Pydantic v2, YAML/JSON graph loader. models:
-    MolecularState, Solvation, StageConfig, StageKind, EngineIdentity, AtomMappingSpec,
-    ThermoConfig, PotentialResult (a.u.); result models; selectivity_models: TSEnsembleOptions
-    (sampler openconf|etkdg|crest, seeds_only_bool), FrozenAtoms (active|face_closure|selectivity),
+    core: frozen extra=forbid pydantic, YAML/JSON loader. models: MolecularState,
+    Solvation, StageConfig, StageKind, EngineIdentity, AtomMappingSpec, ThermoConfig,
+    PotentialResult, result models. selectivity_models: TSEnsembleOptions (sampler
+    openconf|etkdg|crest, seeds_only_bool), FrozenAtoms (active|face_closure|selectivity),
     source seed|openconf:k|fragment_embed:k|perturb:k|crest:k, TSEnsemble (G_pathway
-    xor failed_reason; sampler fields; S11 CREST_ENSEMBLE_FIELDS), SamplerUsedName
-    +crest/+seeds_only, PruningDecision, SelectivityResult. S08: IdentityRule exact|h_relabel,
-    IdentityReason, SeedCheckDetail. R12 sigma_provisional_reason on records. enumeration_models:
-    plans, grafts, candidates, fallbacks. run_plan_models: RunPlan (refs resolve,
-    nodes bound, candidate = graph, selectivity_kind iff >=2 TS paths), bindings (spectator_rings,
-    selectivity_atoms, v0.10.1 TSTemplateBinding.forming_window_angstrom (min<max),
-    SpeciesBinding.identity smiles|perceived_graph), CycleSpec, TaskOutcome, EnergeticSpanResult,
-    SchedulerRun (finite; unit, stall, topology-audit and conformer records). v0.9.0:
-    topology_policy gate|report, BondChange, TopologyAudit. v0.10.3 e_hartree_by_level
-    (ADR-0093); ADR-0094 TSTemplateBinding.min_forming_stretch_overlap (0<x<=1); threshold
-    on TSUnitRecord, threshold + 2 overlaps on TSEnsembleMember; TSValidation.max_non_reaction_overlap.
-    Empty fields omitted; old bytes and every plan digest hold (test_dump_stability).
-    v0.10.4 S01: IdentityReason, HMoved, MetalContact, LastFrameIdentity; TopologyAuditRecord
-    identity_reason/h_moved/metal_contacts_formed/_lost/h_move; TSEnsemble seed_*
-    of those, last_frame_identity, crest_excluded_identity_changed; codes identity_changed:<reason>,
-    seed:identity_changed:<reason>; all omitted while empty. S02: TSTemplateBinding.breaking_bonds,
-    allowed_h_moves [H,X,Y], omitted while empty. S04: TSEnsemble.dedup_atoms (DedupAtomsName
-    heavy_only_metal|heavy_only_fallback; omitted while None).
+    xor failed_reason, CREST_ENSEMBLE_FIELDS), SamplerUsedName, PruningDecision, SelectivityResult,
+    IdentityRule exact|h_relabel, IdentityReason, SeedCheckDetail, sigma_provisional_reason.
+    enumeration_models: plans, grafts, candidates, fallbacks. run_plan_models: RunPlan
+    (selectivity_kind iff >=2 TS paths), bindings (spectator_rings, selectivity_atoms,
+    SpeciesBinding.identity smiles|perceived_graph; TSTemplateBinding forming_window_angstrom,
+    min_forming_stretch_overlap, breaking_bonds, allowed_h_moves [H,X,Y]), CycleSpec,
+    TaskOutcome, EnergeticSpanResult, SchedulerRun (finite; unit/stall/audit/conformer);
+    topology_policy gate|report, BondChange, TopologyAudit; e_hartree_by_level (ADR-0093);
+    ADR-0094 thresholds/overlaps on TSUnitRecord, TSEnsembleMember, TSValidation.max_non_reaction_overlap.
+    Unset fields omitted: old bytes, plan digests hold (test_dump_stability). v0.10.4:
+    HMoved, MetalContact, LastFrameIdentity; TopologyAuditRecord identity_reason/h_moved/metal_contacts_formed/_lost/h_move;
+    TSEnsemble seed_* of those, last_frame_identity, crest_excluded_identity_changed,
+    dedup_atoms (DedupAtomsName); codes [seed:]identity_changed:<reason>. S05: TSEnsembleOptions
+    frozen_drift_max_angstrom, crest_energy_window_kcal_mol, crest_window_basis/_margin_kcal_mol,
+    ensemble_records_bool; TSEnsemble crest_excluded_frozen_drift, crest_start_drifts_angstrom/_energies_rel_kcal_mol,
+    coverage (TSCoverage, DedupBasisName), window (TSWindowRecord); members/SampleKeyRecord
+    sampling_energy_rel_kcal_mol; SpeciesConformerRecord pool_size, pre_dedup_survivors,
+    lowest_is_seed_bool.
   inputs:
   - data_type: reaction_graph_file_yaml_or_json
     external: graph_files
@@ -143,15 +142,15 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.5
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: patched description
   spec_refs:
   - OPR.0.2.0.3
   - OPR.0.3.0.2
 - id: eta_rxncat_store
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/store/**
   - tests/unit/store/**
@@ -200,8 +199,8 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.5
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: reviewed; nothing patched
   spec_refs:
   - OPR.0.1.0.9
@@ -255,7 +254,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: eta_rxncat_cli
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/cli.py
   - src/eta_rxncat/__main__.py
@@ -327,12 +326,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.5
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: reviewed; nothing patched
 - id: eta_rxncat_engines
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/engines/**
   - tests/unit/engines/**
@@ -392,12 +391,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.5
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: reviewed; nothing patched
 - id: eta_rxncat_thermo
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/thermo/__init__.py
   files:
   - src/eta_rxncat/thermo/**
@@ -451,12 +450,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.5
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: reviewed; nothing patched
 - id: eta_rxncat_optimize
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/optimize/base.py
   files:
   - src/eta_rxncat/optimize/**
@@ -506,14 +505,14 @@ nodes:
   spec_refs:
   - OPR.0.3.0.4
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.10.4.5
 - id: eta_rxncat_conformers
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_rxncat/conformers/generate.py
   files:
   - src/eta_rxncat/conformers/**
@@ -521,30 +520,28 @@ nodes:
   - src/eta_rxncat/conformers/ts_sampler.py
   - src/eta_rxncat/conformers/_rmsd.py
   description: >-
-    eta_rxncat.conformers (v0.3.0+): pools, dedup, degeneracy, ensembles from SMILES
-    or (R11) a bond graph; RDKit/numpy/openconf only. options: ConformerOptions (sampler
-    openconf|etkdg; openconf_*, torsion_supplement, validators; seeds_only_bool omitted
-    while False); as_stage_options: etkdg = v0.9.0's 8 keys, seeds_only = those +
-    seeds_only_bool. errors: ConformerInput/DedupCapped/EmbeddingFailed/EnsembleEmpty/OpenconfFailedError.
+    conformers (v0.3.0+): pools, dedup, degeneracy, ensembles from SMILES or (R11)
+    a bond graph; RDKit/numpy/openconf only. ConformerOptions (sampler openconf|etkdg;
+    openconf_*, torsion_supplement, validators; seeds_only_bool); as_stage_options:
+    etkdg = v0.9.0's 8 keys, seeds_only + seeds_only_bool. errors: ConformerInput/DedupCapped/EmbeddingFailed/EnsembleEmpty/OpenconfFailedError.
     generate: openconf minima (seeds first) or ETKDGv3; organic -> etkdg_fallback,
     metal -> OpenconfFailedError; seeds perceived, stereo-checked, reordered. generate_graph:
     search_minimum on first seed + bonds, no ETKDG/fallback; bad seeds -> ConformerInputError.
-    Both with seeds_only_bool: no sampler, pool = seeds, sampler_used seeds_only;
-    no seed -> ConformerInputError. species_graph: graph_key graph:<sha256-12>, match_graph.
-    _rmsd: proper-rotation RMSD over automorphisms; v0.10.4 S04 permutations_atoms_basis
-    -> all_atoms | heavy_only_metal | heavy_only_fallback (non-metal past the cap;
-    the species path keeps the cap); min_rmsds chunked (256 MiB budget, running min,
+    seeds_only_bool: pool = seeds (sampler_used seeds_only), none -> ConformerInputError.
+    species_graph: graph_key graph:<sha256-12>, match_graph. _rmsd: proper-rotation
+    RMSD over automorphisms; permutations_atoms_basis -> all_atoms|heavy_only_metal|heavy_only_fallback
+    (non-metal past cap; species keep cap); min_rmsds chunked (256 MiB, running min,
     byte-identical); dedup (bonds=), degeneracy, ensemble, geometry. ts_sampler: forming_bond_configuration;
     frozen_atoms (active, face closure, selectivity); search_ts_samples -> TSSampling:
-    seeds_only_bool -> the seed alone (source seed, sampler_used seeds_only); openconf
-    = build_openconf_mol + search_from_pose, openconf:k (ts_openconf_settings: metal
-    max_out = pool); organic fallback code -> per-fragment ETKDGv3 + perturbation
-    (etkdg_fallback); metal -> OpenconfFailedError; S11 crest: caller's crest_block
-    + crest_check (identity_changed v0.10.4, bond_changed kept|clash|None; crest_excluded_identity_changed),
-    else ConformerInputError; no fallback; place_and_reset (Kabsch on frozen atoms,
-    exact reset); refused starts counted, rest crest:k; drift max, translation_only_fit;
-    pre-dedup (fallback recorded as TSSampling.dedup_atoms); sample_ts_conformers;
-    ts_crest_settings -> crest_method.
+    seeds_only_bool -> seed alone; openconf = build_openconf_mol + search_from_pose,
+    openconf:k (ts_openconf_settings: metal max_out = pool); fallback as generate
+    (per-fragment ETKDGv3 + perturbation); crest: crest_block + crest_check (identity_changed|bond_changed|clash|None)
+    required, no fallback; place_and_reset (Kabsch on frozen, exact reset); refused
+    counted (crest_excluded_identity_changed etc.), rest crest:k; drift max, translation_only_fit;
+    pre-dedup (fallback -> TSSampling.dedup_atoms); sample_ts_conformers; ts_crest_settings
+    -> crest_method. S05: frozen_drift_max_angstrom refusal frozen_drift before crest_check;
+    crest_energies_hartree -> TSSample.sampling_energy_rel_kcal_mol; TSSampling crest_excluded_frozen_drift,
+    crest_start_drifts_angstrom, crest_start_energies_rel_kcal_mol, pre_dedup_input.
   inputs:
   - data_type: smiles_charge_multiplicity_and_seed_states
     external: eta_rxncat_consumers
@@ -580,14 +577,14 @@ nodes:
   - OPR.0.10.0.3
   - OPR.0.10.0.4
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: patched description
   provenance:
     last_slice: OPR.0.10.4.5
 - id: eta_rxncat_species_runner
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_rxncat/orchestrator/species.py
   files:
   - src/eta_rxncat/orchestrator/species.py
@@ -616,28 +613,27 @@ nodes:
   description: >-
     species.py: SpeciesSpec/Recipe/SinglePoint; run_species caches conformers, opt,
     dedup, window, freq, push, not_a_minimum, re-dedup, ensemble, SPs; kept|superseded_by_push|dropped;
-    cap->SpeciesEnsembleEmptyError(0,dedup_capped). Opt/SCF fails cached w/ frames;
-    stall uncached; death raises. v0.9.0: topology_policy, spectator_rings; members
-    audited vs declared graph (SpeciesAudit), gate drops topology_changed:*; frequency_keys.
-    R11 graph species: generate_graph, dedup/thermo by bonds, degeneracy 1; metal
-    audit record-only. run_constrained_point; LazyEngineGroup; CountingEngine. ts.py:
-    run_transition_state->TSRunResult (ts_opt keyed w/ forming bonds, freq, validation,
-    TransitionStateRecord); v0.10.1 with_forming_window: validation window (table
-    pairs win; None = recipe), unkeyed; v0.10.3 with_min_overlap (per-TS overlap threshold,
-    ADR-0094; None = recipe), overlap_record (member fields off the default). reaction/barrier:
-    dG (1 M). report: JSON v1. e2e: t3, T4, plans, v070, review_*; acceptance_record_*.
-    five_tier: rows, T4 EXO_START, t5_node_plan, ts_topology_scan, rejudge, store
-    readers; crest_vs_openconf; test_crest_stage; test_tutorial_openconf. v0.10.1:
-    case cpa-aza-cope-falcone2021 (SI XYZ, seeds-only). v0.10.2: case nhc-michael-wang2020;
-    derive_case_pm -> PM.json; case_ts_review; tutorial_runner; test_case_studies
-    (per case.yaml); acceptance_record_case (per <case>.<engine>; fail-closed). v0.10.3:
-    case ru-metathesis-martinez2022 (perceived_graph minimum, 2 TS at 0.35). None
-    reads candidates. v0.10.4 S01: identity_check on every member whatever the policy
-    -> identity_changed:<reason> (SpeciesAudit.identity); ts.py last_frame_identity
-    of a failed search (never gated). S02: TSSpec.breaking_bonds (keys ts_opt only
-    while non-empty; search/validator never read it), allowed_h_moves (unkeyed), both
-    to identity_check; acceptance_record_case and test_case_studies skip superseded|gate_rerun|ensemble
-    plans; NHC plan uma-gate (uma.gate.plan.yaml, tutorial), uma superseded.
+    cap->SpeciesEnsembleEmptyError(0,dedup_capped). Opt/SCF fails cached w/frames;
+    stall uncached; death raises. topology_policy, spectator_rings; members audited
+    vs declared graph (SpeciesAudit), gate drops topology_changed:*; frequency_keys.
+    R11 graph species: generate_graph, bond dedup/thermo, degeneracy 1; metal audit
+    record-only. run_constrained_point; LazyEngineGroup; CountingEngine. ts.py: run_transition_state->TSRunResult
+    (ts_opt keyed w/ forming bonds, freq, validation, TransitionStateRecord); with_forming_window,
+    with_min_overlap (ADR-0094; None=recipe, unkeyed), overlap_record. reaction/barrier
+    dG (1M); report JSON v1. e2e t3, T4, plans, v070, review_*, acceptance_record_*;
+    five_tier (rows, T4 EXO_START, t5_node_plan, ts_topology_scan, rejudge, store
+    readers); crest_vs_openconf; test_crest_stage; test_tutorial_openconf. cpa-aza-cope-falcone2021
+    (SI XYZ, seeds-only), nhc-michael-wang2020, ru-metathesis-martinez2022 (perceived_graph
+    minimum, 2 TS at 0.35); derive_case_pm -> PM.json, case_ts_review, tutorial_runner,
+    test_case_studies, acceptance_record_case (<case>.<engine>; fail-closed). None
+    reads candidates. v0.10.4: identity_check on all members (any policy) -> identity_changed:<reason>
+    (SpeciesAudit.identity); ts.py: failed-search last_frame_identity (ungated); TSSpec.breaking_bonds
+    (keyed only if non-empty), allowed_h_moves (unkeyed), both to identity_check;
+    NHC plan uma-gate (uma.gate.plan.yaml, tutorial), uma superseded; recorder/test_case_studies
+    skip superseded|gate_rerun|ensemble. S05: SpeciesResult pool_size, pre_dedup_survivors,
+    lowest_is_seed_bool; per-case uma.ens.plan.yaml (uma-ens, ensemble; test_the_case_ensemble_plan);
+    acceptance_record_case --plans (plans_not_run), --bundle-plan, ensemble block,
+    ignored_rows (R20c), --rederived-from (comparison_rederived).
   inputs:
   - data_type: species_spec_recipe_and_single_points
     external: eta_rxncat_consumers
@@ -694,14 +690,14 @@ nodes:
   - OPR.0.3.0.9
   - OPR.0.3.0.10
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
+    summary: patched description
   provenance:
     last_slice: OPR.0.10.4.5
 - id: eta_rxncat_mapping
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/mapping/__init__.py
   files:
   - src/eta_rxncat/mapping/**
@@ -760,14 +756,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.10.4.5
 - id: eta_rxncat_selectivity
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_rxncat/orchestrator/selectivity.py
   files:
   - src/eta_rxncat/orchestrator/__init__.py
@@ -783,30 +779,30 @@ nodes:
   - tests/unit/orchestrator/test_crest_cache.py
   - tests/unit/orchestrator/test_crest_ensemble.py
   description: >-
-    Selectivity side. selectivity.py: score_selectivity, evaluate_pathway_pruning,
-    run_selectivity. ts_ensemble.py: run_ts_ensemble(_detailed): seed, samples, preopt,
-    re-search, exclusions, dedup, window, weights; SampleKeys; seed_checks. v0.8.0
-    stall -> pre_relax_failed. v0.9.0: spectator_rings; sample TSs audited vs seed
-    graph (forming allowed), record only; no_embedding (seed kept). v0.10.0: core_indices
-    frozen in sampling, pre-relax (never P-RFO); sampler fields, ff_energy; dedup_capped;
-    metal: openconf_failed:<code>. S08: same_chemistry judges seed:bond_changed:ts,
-    bond_changed:*, connectivity_changed (forming pairs ignored; protected forming+seed
-    active); h_relabel TS relabelled once before face/RMSD/merge. S04 R12 sigma_provisional_reason.
-    S10 CrestBlock cached. S11 sampler crest (not seeds_only): _CrestSearch on seed_final
-    + core; CrestRunError -> seed:crest_failed:<code>; _crest_start_check (identity,
-    then find_clash) -> search_ts_samples; crest_* + CrestRuntimeRecord onto TSEnsemble.
-    v0.10.1 seeds_only: seed is member 0, no relabel table. v0.10.3 (ADR-0094): members
-    carry overlap_record (threshold, reaction and highest non-reaction overlap off
-    the default). _deadline.py: PreRelaxTimeout. ts_fallback.py: enumerated_pathway_inputs;
+    selectivity.py: score_selectivity, evaluate_pathway_pruning, run_selectivity.
+    ts_ensemble.py: run_ts_ensemble(_detailed): seed, samples, preopt, re-search,
+    exclusions, dedup, window, weights; SampleKeys; seed_checks. stall->pre_relax_failed.
+    spectator_rings; sample TSs audited vs seed graph (forming allowed), record only;
+    no_embedding (seed kept). core_indices frozen in sampling, pre-relax (never P-RFO);
+    sampler fields, ff_energy; dedup_capped; metal openconf_failed:<code>. same_chemistry
+    judges seed:bond_changed:ts, bond_changed:*, connectivity_changed (forming pairs
+    ignored; protected forming+seed active); h_relabel TS relabelled once pre face/RMSD/merge.
+    sigma_provisional_reason. CrestBlock cached. sampler crest (not seeds_only): _CrestSearch
+    on seed_final + core; CrestRunError -> seed:crest_failed:<code>; _crest_start_check
+    (identity, find_clash) -> search_ts_samples; crest_* + CrestRuntimeRecord onto
+    TSEnsemble. seeds_only: seed is member 0, no relabel table. members carry overlap_record
+    (ADR-0094). _deadline.py: PreRelaxTimeout. ts_fallback.py: enumerated_pathway_inputs;
     run_ts_with_fallback (frozen per template; forming_windows, min_overlaps by template
     id; rank order, R4 fall-through, cap 2; seed pre-relax same_chemistry (h_relabel
-    start relabelled, recorded); stops graft_pre_relax_stall|timeout, optimizer_worker_died).
-    v0.10.4: identity_verdict vs SI (seed.start) for seed (seed:identity_changed:*,
+    start relabelled+recorded); stops graft_pre_relax_stall|timeout, optimizer_worker_died).
+    v0.10.4 identity_verdict vs SI (seed.start) for seed (seed:identity_changed:*,
     seed_*), samples, CREST starts (metal contacts pass); face on seed graph; fallback
-    falls through. S02: plan breaking pairs and allowed H moves reach the seed, CREST-start
-    and sample verdicts and the sample TSSpecs. S04: seed table via permutations_atoms_basis;
-    heavy_only_fallback (own table or the sampler's) recorded as TSEnsemble.dedup_atoms;
-    a capped heavy-only table -> dedup_capped.
+    falls through; breaking_bonds/allowed_h_moves reach all verdicts, sample TSSpecs;
+    seed table via permutations_atoms_basis; heavy_only_fallback -> TSEnsemble.dedup_atoms;
+    capped heavy-only -> dedup_capped. S05: _CrestSearch ewin_kcal_mol (key crest.ewin_kcal_mol
+    when set), crest_energies_hartree; SampleKeys/member sampling_energy_rel_kcal_mol;
+    TSEnsemble crest_excluded_frozen_drift, start drifts/energies, coverage (TSCoverage;
+    ensemble_records_bool), window (TSWindowRecord).
   inputs:
   - data_type: ts_ensembles_per_pathway
     external: eta_rxncat_consumers
@@ -864,14 +860,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: patched description
   provenance:
     last_slice: OPR.0.10.4.5
 - id: eta_rxncat_enumerator
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/mapping/enumerator.py
   - tests/unit/mapping/test_enumerator*.py
@@ -912,14 +908,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.10.4.5
 - id: eta_rxncat_review
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/review/**
   - tests/unit/review/**
@@ -929,30 +925,29 @@ nodes:
   - src/eta_rxncat/review/bundle.py
   - src/eta_rxncat/review/schema/run_data.v1.schema.json
   description: >-
-    eta_rxncat.review (v0.7.0+). run_data.py: frozen RunRecord input RunData v1 (extra=forbid,
-    no inf/nan): provenance, species, frequencies, trajectories, candidates, gates;
-    optional network/cycles/run_summary, v0.9.0 topology, conformers (ConformerSet
-    per species+level; sampler_used), v0.10.1 case (CaseView: case_id, title, citations,
-    licence_note, CaseRow per comparison row, class alias, node_ids; unique row ids).
-    Candidate/RecordRun: sampler_used (+crest; +seeds_only, also on ConformerSet),
-    fallback reason, frozen_atoms; Candidate.crest = CrestSampling; accepted_h_relabel;
-    R12 sigma_provisional_reason; new fields omitted if None; CHANGES rows; refs validated.
-    read_run_data: lenient (aliases kept) then strict; version > 1 raises. Schema
-    = model_json_schema(), drift test. export.py: export_run_data reads rows by key;
-    crest block only for sampler_used crest; modes/TSIdentity from stored Hessians,
-    each TS judged with its template's forming_window_angstrom and (v0.10.3, ADR-0094)
-    min_forming_stretch_overlap (_validation; one shared -> validation, else by template);
-    TSIdentity threshold/max_non_reaction_overlap only off the default (omitted at
-    None); ExportBudgetError. Canonical JSON. export_scheduler_run(run, plan, store,
-    *, case_comparison=None): refuses plan_sha256 mismatch; one run per TS node and
-    level; clashing ids qualified; pruning codes by gap; topology and conformers from
-    their records; lowest member's frequency row by key; case section from a plain
-    mapping (never imports casestudy; ExportError if malformed). bundle.py: write_review_bundle:
-    index.html (CSP, JS-free summary and tables), run_data.json, sha-pinned 3Dmol
-    2.5.5, Cytoscape 3.35.0 (network only), MANIFEST.sha256. eta-view.js: schema_version
-    1 only. v0.10.4: StructureIdentity/MetalContact chemistry on topology entries,
-    dispositions, candidates; crest_excluded_identity_changed; bundle Structure identity
-    table; eta-view.js shows the chemistry.
+    review (v0.7.0+). run_data.py: RunRecord in; RunData v1 (extra=forbid, no inf/nan):
+    provenance, species, frequencies, trajectories, candidates, gates; optional network/cycles/run_summary,
+    topology, conformers (ConformerSet per species+level, sampler_used), case (CaseView:
+    case_id, title, citations, licence_note, CaseRow class alias, node_ids, unique
+    ids). Candidate/RecordRun: sampler_used (+crest/+seeds_only), fallback reason,
+    frozen_atoms; Candidate.crest CrestSampling; accepted_h_relabel; sigma_provisional_reason;
+    unset fields omitted; CHANGES rows; refs validated. read_run_data: lenient then
+    strict; version>1 raises. schema = model_json_schema() (drift test). export.py:
+    export_run_data reads rows by key; crest block only for crest; modes/TSIdentity
+    from stored Hessians, judged per template (forming_window_angstrom, min_forming_stretch_overlap;
+    _validation); TSIdentity threshold/max_non_reaction_overlap off default; ExportBudgetError;
+    canonical JSON. export_scheduler_run(case_comparison=): plan_sha256 must match;
+    one run per TS node+level; clashing ids qualified; pruning codes by gap; topology/conformers
+    from records; lowest member's freq row; case from a plain mapping (no casestudy
+    import; ExportError). bundle.py write_review_bundle: index.html (CSP, JS-free),
+    run_data.json, sha-pinned 3Dmol 2.5.5, Cytoscape 3.35.0, MANIFEST.sha256; eta-view.js
+    schema_version 1 only. v0.10.4 StructureIdentity/MetalContact on topology entries,
+    dispositions, candidates; crest_excluded_identity_changed; identity table. S05:
+    Candidate coverage (EnsembleCoverage), window (PreOptWindow), ensemble_flags (ENSEMBLE_FLAGS,
+    _ensemble_flags); CrestSampling crest_excluded_frozen_drift, crest_start_drifts_angstrom/_energies_rel_kcal_mol;
+    Member.sampling_energy_rel_kcal_mol; RecordRun.failed_last_frame_identity (_failed_last_frame);
+    CaseRow flags (value_moved_over_margin, _case_row), shipped_eta_value_kcal_mol,
+    margin_kcal_mol; bundle _ensemble_records; eta-view.js ensembleLines.
   inputs:
   - data_type: run_record_models
     source_id: eta_rxncat_core
@@ -979,14 +974,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
+    summary: patched description
   provenance:
     last_slice: OPR.0.10.4.5
 - id: eta_rxncat_integration
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - tests/integration/**
   description: >-
@@ -1031,12 +1026,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.5
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: reviewed; nothing patched
 - id: eta_rxncat_energetic_span
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/energetic_span.py
   - tests/unit/orchestrator/test_energetic_span*.py
@@ -1076,12 +1071,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.5
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: reviewed; nothing patched
 - id: eta_rxncat_scheduler
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/scheduler.py
   - src/eta_rxncat/orchestrator/run_plan.py
@@ -1092,29 +1087,30 @@ nodes:
   - tests/unit/orchestrator/test_refine*.py
   - tests/unit/orchestrator/test_resume*.py
   description: >-
-    run_plan.py: bind_plan -> BoundPlan (v0.10.1 seeds_only_without_seed:<node>, BoundTSTemplate.forming_window_angstrom;
+    run_plan.py: bind_plan -> BoundPlan (seeds_only_without_seed:<node>, BoundTSTemplate.forming_window_angstrom;
     R11 _check_identity (metal/smiles/seed graph checks; perceive_bonds(first seed),
     match_graph reorder)), load_run_plan, plan_from_candidate. scheduler.py: run_plan(plan,
     store_path, *, _engine_factory) refuses bad levels, faces, crest bindings; flock,
     store. Phase A tier/level/node/template from bound seeds, pruning gates once per
     rule, species fallback SPECIES_REASONS, TS falls_through walk or run_ts_with_fallback;
-    Phase B refine : single_point|reoptimize|ts_refine, only_lowest_bool|all, from
-    the latest earlier reoptimize/ts_refine geometry else last opt; refined TS judged,
+    Phase B refine: single_point|reoptimize|ts_refine, only_lowest_bool|all, from
+    latest earlier reoptimize/ts_refine geometry else last opt; refined TS judged,
     merged under seed bonds; failed refinement fails the node. Phase C analyze_cycle.
-    v0.9.0: topology_policy, spectator_rings; refined TS audits; SpeciesConformerRecord
-    per species unit. v0.10.0: TS ensemble/fallback get each template's frozen set;
-    TSUnitRecord.frozen_atoms; dedup_capped; reoptimize discards an openconf search;
-    refine relabels H before face/merge. v0.10.1: with_forming_window per template
-    on ensembles, fallback, refine TSJob. v0.10.3 (ADR-0093): node E/level = lowest-G
-    member E, count-summed (refine.lowest_conformer_energy; TS lowest_member_energy
-    from its frequency row; RefinementOutcome.e_hartree). v0.10.3 (ADR-0094): min_overlap(node,
-    template) -> with_min_overlap on ensembles, refine TSJob, fallback min_overlaps;
-    TSUnitRecord threshold; GFN2 core gate reads validation.options; refine.py overlap_record.
-    result_projection omits review lists, wall times. v0.10.4 S01: _identity_fields
-    onto audit records; refine judges a re-optimised TS vs the template start (identity_verdict),
-    else withheld identity_changed:<reason>. S02: _bind_identity_fields checks breaking_bonds/allowed_h_moves
-    (closed breaking_bond_*, allowed_h_move_* codes) onto TSSpec; refine carries both
-    to its request and verdict. S04: refine _sampler_record carries dedup_atoms.
+    topology_policy, spectator_rings; refined TS audits; SpeciesConformerRecord per
+    species unit. TS ensemble/fallback get per-template frozen sets; TSUnitRecord.frozen_atoms;
+    dedup_capped; reoptimize discards an openconf search; refine relabels H before
+    face/merge. with_forming_window per template on ensembles, fallback, refine TSJob.
+    ADR-0093: node E/level = lowest-G member E, count-summed (refine.lowest_conformer_energy;
+    TS lowest_member_energy from its freq row; RefinementOutcome.e_hartree). ADR-0094:
+    min_overlap(node, template) -> with_min_overlap on ensembles, refine TSJob, fallback
+    min_overlaps; TSUnitRecord threshold; GFN2 core gate reads validation.options;
+    refine.py overlap_record. result_projection omits review lists, wall times. v0.10.4
+    _identity_fields onto audit records; refine judges a reoptimised TS vs template
+    start (identity_verdict), else withheld identity_changed:<reason>; _bind_identity_fields
+    checks breaking_bonds/allowed_h_moves (closed breaking_bond_*, allowed_h_move_*
+    codes) onto TSSpec; refine carries both to request and verdict, and dedup_atoms
+    (_sampler_record). S05: _conformer_record coverage_bool (ensemble_records_bool)
+    -> pool_size, pre_dedup_survivors, lowest_is_seed_bool.
   inputs:
   - data_type: run_plan_file_yaml_or_json_with_graph_and_seed_paths
     external: run_plan_author
@@ -1176,12 +1172,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.5
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: patched description
 - id: eta_rxncat_topology_audit
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/topology_audit.py
   description: >-
@@ -1219,41 +1215,41 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.5
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: reviewed; nothing patched
 - id: eta_rxncat_reporting
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/reporting.py
   - tests/unit/orchestrator/test_reporting.py
   - tests/unit/cli/test_summary_cli.py
   description: >-
-    eta_rxncat.orchestrator.reporting (v0.9.0, slice 03): summarize(pairs) -> SummaryReport
-    and write_summary(report, out_dir) derive a canonical summary.json (SUMMARY_SCHEMA
-    1; eta_version, ranking_key, ranking_direction, csv_columns, references = Grimme
-    2012, runs) and six fixed-column CSVs (nodes, cycles, selectivity, topology, candidates;
-    v0.10.0 samplers: plan_sha256, node_id, level_id, kind, sampler_used, sampler_fallback_reason
-    per species conformer record, then per TS ensemble that states a sampler (kind
-    ts, v0.10.0), legacy reads etkdg; RunSummary.samplers omitted from summary.json
-    when empty; v0.10.0 slice 04 R12: nodes, cycles (from sigma_provisional:* notes,
-    as automorphism_cap via thermo.rrho.SIGMA_CAP_REASON), selectivity and candidates
-    rows carry sigma_provisional_reason, and SIGMA_COLUMN is appended to that table's
-    csv_columns only when a row has one, so other tables keep their bytes) from scheduler_run.json
-    files and their RunPlans only, never the store. load_pairs/pair_runs pair each
-    run with the plan whose recomputed plan_sha256 it names, never by position; duplicate_plan,
-    duplicate_run, unmatched_run and unmatched_plan are SummaryError codes. runs sorted
-    by (plan_sha256, eta_version, run file sha256); JSON sorted-key, indent 2, as
-    report_text (its _check_floats refuses NaN); an infinite ratio is the SchedulerRun
-    serializer's "Infinity"; CSV via stdlib csv, LF, floats by repr, lists sorted
-    and ';'-joined, mappings key=value. candidates.csv: one row per run whose plan
-    has a candidate, ranked by the run's selectivity ddG_dagger_kcal_mol descending,
-    then candidate_id ; no selectivity ranks last. v0.10.3 (ADR-0093): RunSummary.node_energies
-    (plan_sha256, node_id, level_id, e_hartree; lowest-G member E) and node_energies.csv
-    only when a run has E; not in TABLES/CSV_COLUMNS, omitted when empty, so older
-    summaries keep their bytes. Backs eta-rxncat summary (cli). v0.10.4: identity.csv
-    (IDENTITY_TABLE, not in TABLES) only when a run has identity records.
+    orchestrator.reporting (v0.9.0): summarize(pairs) -> SummaryReport, write_summary(report,
+    out_dir): canonical summary.json (SUMMARY_SCHEMA 1; eta_version, ranking_key,
+    ranking_direction, csv_columns, references Grimme 2012, runs) and six fixed-column
+    CSVs (nodes, cycles, selectivity, topology, candidates; samplers: plan_sha256,
+    node_id, level_id, kind, sampler_used, sampler_fallback_reason per species conformer
+    record, then per TS ensemble with a sampler (kind ts), legacy reads etkdg; RunSummary.samplers
+    omitted when empty; R12: nodes, cycles (sigma_provisional:* notes, as automorphism_cap
+    via thermo.rrho.SIGMA_CAP_REASON), selectivity and candidates rows carry sigma_provisional_reason;
+    SIGMA_COLUMN appended to a table's csv_columns only when a row has one, other
+    tables keep bytes) from scheduler_run.json files and their RunPlans only, never
+    the store. load_pairs/pair_runs pair each run with the plan whose recomputed plan_sha256
+    it names, never by position; SummaryError codes duplicate_plan, duplicate_run,
+    unmatched_run, unmatched_plan. runs sorted by (plan_sha256, eta_version, run file
+    sha256); JSON sorted-key, indent 2, as report_text (_check_floats refuses NaN);
+    infinite ratio = SchedulerRun's "Infinity"; CSV via stdlib csv, LF, floats by
+    repr, lists sorted ';'-joined, mappings key=value. candidates.csv: a row per run
+    whose plan has a candidate, ranked by selectivity ddG_dagger_kcal_mol descending,
+    then candidate_id; no selectivity ranks last. v0.10.3 (ADR-0093): RunSummary.node_energies
+    (plan_sha256, node_id, level_id, e_hartree; lowest-G member E), node_energies.csv
+    only when a run has E; not in TABLES/CSV_COLUMNS, omitted when empty (older summaries
+    keep bytes). Backs eta-rxncat summary (cli). v0.10.4: identity.csv (IDENTITY_TABLE,
+    not in TABLES) only when a run has identity records. S05: ensemble.csv (ENSEMBLE_TABLE/ENSEMBLE_COLUMNS,
+    _ensemble_rows; RunSummary.ensemble omitted when empty): a row per TS ensemble
+    with coverage/window, not in TABLES.
   inputs:
   - data_type: scheduler_run_and_run_plan_models
     source_id: eta_rxncat_core
@@ -1281,12 +1277,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.5
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
+    summary: patched description
 - id: eta_rxncat_openconf_sampler
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/conformers/openconf_sampler.py
   files:
   - src/eta_rxncat/conformers/openconf_sampler.py
@@ -1342,12 +1338,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.5
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
     summary: reviewed; nothing patched
 - id: eta_rxncat_crest_sampler
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_rxncat/conformers/crest_sampler.py
   files:
   - src/eta_rxncat/conformers/crest_sampler.py
@@ -1356,30 +1352,30 @@ nodes:
   - tests/e2e/test_crest_stage.py
   - tests/data/crest/**
   description: >-
-    External CREST 3.0.2 runner (v0.10.0 S10; LGPL-3.0-or-later, user-provisioned,
-    never vendored or imported), conformers/crest_sampler.py; imports core.MolecularState,
-    engines.errors (CrestUnavailableError, EngineInputError), engines.identity.sha256_file.
-    resolve_binary: binary -> $ETA_RXNCAT_CREST -> crest on PATH (explicit non-executable
-    refused); check_crest: --version must be 3.0.2, and sha256, once per process and
-    path, then temp root ($TMPDIR, else system) not tmpfs (longest /proc/self/mounts
-    prefix). CrestUnavailableError codes crest_binary_unavailable (names the provisioning),
-    crest_version_mismatch, crest_tmpdir_on_tmpfs. CREST_IMPL 1 (keyed crest.impl).
-    write_cinp: $fix frozen, $metadyn the rest, 1-based, never a one-item atoms line
-    (v3.0.2 parser crash); no frozen atom or bad index -> EngineInputError. run_crest(binary,
-    seed, cinp, method, runtime) -> CrestOutput: seed.xyz + constr.inp in a fresh
-    dir under the temp root, always removed; argv seed.xyz --gfnff|--gfn2 --cinp --subrmsd
-    --chrg --uhf -T, in a systemd-run --user scope (MemoryMax, MemorySwapMax=0) when
-    capped; Popen, no shell, own session, raised stack limit, OMP_NUM_THREADS/OMP_STACKSIZE;
-    group killed on timeout and swept after any run. CrestRuntime (threads 8, timeout
-    1800 s, cap none; ETA_RXNCAT_CREST_THREADS/_TIMEOUT_S/_MEMORY_MAX_MB; non-positive
-    -> EngineInputError) recorded, never keyed. CrestRunError codes exit_<n> (signal
+    CREST 3.0.2 runner (v0.10.0; LGPL-3.0-or-later, user-provisioned, never vendored/imported),
+    crest_sampler.py; imports core.MolecularState, engines.errors (CrestUnavailableError,
+    EngineInputError), engines.identity.sha256_file. resolve_binary: binary -> $ETA_RXNCAT_CREST
+    -> crest on PATH (explicit non-executable refused); check_crest: --version 3.0.2
+    + sha256, once per process+path, temp root ($TMPDIR, else system) not tmpfs (longest
+    /proc/self/mounts prefix). CrestUnavailableError codes crest_binary_unavailable
+    (names provisioning), crest_version_mismatch, crest_tmpdir_on_tmpfs. write_cinp:
+    $fix frozen, $metadyn rest, 1-based, never a one-item atoms line (v3.0.2 crash);
+    no frozen atom/bad index -> EngineInputError. run_crest -> CrestOutput: seed.xyz
+    + constr.inp in a fresh temp-root dir, always removed; argv seed.xyz --gfnff|--gfn2
+    --cinp --subrmsd --chrg --uhf -T, in a systemd-run --user scope (MemoryMax, MemorySwapMax=0)
+    if capped; Popen, no shell, own session, raised stack limit, OMP_NUM_THREADS/OMP_STACKSIZE;
+    group killed on timeout, swept after each run. CrestRuntime (threads 8, timeout
+    1800 s, no cap; ETA_RXNCAT_CREST_THREADS/_TIMEOUT_S/_MEMORY_MAX_MB; non-positive
+    -> EngineInputError) recorded, not keyed. CrestRunError codes exit_<n> (signal
     128+n), timeout, no_output, parse, atom_order_changed; never cached. parse_conformers:
-    coordinates in seed atom order, CREST's order and frame, energies_hartree (provenance);
-    argv recorded with the binary as crest. S11 wired: ts_ensemble _CrestSearch (cached
-    ts_conformer_search) runs it under sampler crest, block -> search_ts_samples;
-    scheduler _check_crest_binding calls check_crest before the lock. Tests: test_crest_sampler.py
-    + fake_crest.py, e2e test_crest_stage.py (crest marker; S11 crest branch on proline_N);
-    tests/data/crest: probe blocks + seeds (SOURCES.md).
+    coords in seed atom order, CREST's order/frame, energies_hartree (provenance);
+    argv recorded with binary as crest. ts_ensemble _CrestSearch (cached ts_conformer_search)
+    runs it for sampler crest -> search_ts_samples; scheduler _check_crest_binding
+    runs check_crest before the lock. test_crest_sampler.py + fake_crest.py, e2e test_crest_stage.py
+    (crest marker; crest branch on proline_N); tests/data/crest probe blocks + seeds
+    (SOURCES.md). S05: CREST_IMPL 2 (keyed crest.impl): build_argv/run_crest ewin_kcal_mol
+    -> -ewin (None: no flag); _CrestSearch keys crest.ewin_kcal_mol when set, energies_hartree
+    -> crest_energies_hartree.
   inputs:
   - data_type: molecular_state_seed
     source_id: eta_rxncat_core
@@ -1407,12 +1403,12 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.5
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
+    summary: patched description
 - id: eta_rxncat_casestudy
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/casestudy/**
   - tests/unit/casestudy/**
@@ -1420,30 +1416,30 @@ nodes:
   - src/eta_rxncat/casestudy/check.py
   - src/eta_rxncat/casestudy/derive.py
   description: >-
-    eta_rxncat.casestudy (v0.10.1): case-study harness; no review import. models:
-    frozen extra=forbid case.yaml schema 1 (CaseSpec, Citation, LicenceNote, CaseStructure,
-    SIEnergy + Transcription, LiteratureValue reported|derived|experimental with Source,
-    nested Derivation, check rows by checks_id, Confirmation, CaseComparison with
-    Selector node_difference (v0.10.3 energy g|e, g dropped from dumps; e reads node_energies,
-    ADR-0093)|selectivity|cycle and Gate sign|window + basis, CasePlan); load_case
-    resolves files beside the manifest and reads every XYZ; v0.10.3: CaseStructure
-    identity smiles|perceived_graph + graph_key (perceive_bonds of the XYZ; closed
-    refusals), SIEnergy value_hartree xor value_kcal_mol (operand unit; plausibility
-    hartree only); defaults dropped. Load defects are CaseError manifest_invalid;
-    printed numbers are strict decimal strings (A1 c). derive: the closed formula
-    set (difference b-a, g_sp_plus_corr, e_opt_from_g, hartree_to_kcal_mol, kj_mol_to_kcal_mol,
-    standard_state_shift (A1 sign), er_to_ddg); arity and unit checks; float64 from
-    the strings. check: check_case -> sorted Findings over the closed CODES (sha256,
-    formula, graph_key, parity, transcription, derivation, known_mismatch, implausible_energy,
-    R8 gates with gate_on_gfn2 from the selector's level and the scheduler's fallbacks,
-    basis sha256/window/sign, doi_not_in_readme; v0.10.4 plan_bonds_differ:<structure>:
-    case vs plan TS bonds, shipped uma/gfn2.plan.yaml exempt unless declaring breaking);
-    plans via load_run_plan. CasePlan.role tutorial|harness|superseded|gate_rerun|ensemble.
-    compare: compare_case pairs runs by plan_digest, reads summary.json only, verdict
-    pass|fail|reported|missing, delta = eta - literature; writes case_comparison.json
-    (schema 1, sorted keys, Grimme 2012 with any dG row) and comparison.csv, byte-deterministic.
-    Tests: test_{cpa,nhc,ru}_case, test_{nhc,ru}_tutorial, test_derive_case_pm, test_node_energy_compare,
-    test_metal_contracts, test_case_dump_pins, test_plan_bonds.
+    casestudy (v0.10.1): harness; no review import. models: frozen extra=forbid case.yaml
+    schema 1 (CaseSpec, Citation, LicenceNote, CaseStructure, SIEnergy + Transcription,
+    LiteratureValue reported|derived|experimental + Source, Derivation, checks_id
+    rows, Confirmation, CaseComparison: Selector node_difference (energy g|e; e reads
+    node_energies, ADR-0093)|selectivity|cycle, Gate sign|window + basis; CasePlan);
+    load_case resolves files by the manifest, reads all XYZ; CaseStructure identity
+    smiles|perceived_graph + graph_key (perceive_bonds; closed refusals); SIEnergy
+    value_hartree xor value_kcal_mol; defaults dropped. load defects CaseError manifest_invalid;
+    numbers strict decimal strings (A1 c). derive: closed formulas (difference, g_sp_plus_corr,
+    e_opt_from_g, hartree_to_kcal_mol, kj_mol_to_kcal_mol, standard_state_shift, er_to_ddg);
+    arity/unit checks; float64 from strings. check: check_case -> sorted Findings
+    over closed CODES (sha256, formula, graph_key, parity, transcription, derivation,
+    known_mismatch, implausible_energy, R8 gates (gate_on_gfn2 from selector level,
+    scheduler fallbacks), basis sha256/window/sign, doi_not_in_readme, plan_bonds_differ:<structure>
+    (shipped uma/gfn2 plans exempt unless declaring breaking)); plans via load_run_plan.
+    CasePlan.role tutorial|harness|superseded|gate_rerun|ensemble. compare: compare_case
+    pairs runs by plan_digest, reads summary.json only, verdict pass|fail|reported|missing,
+    delta = eta - literature; case_comparison.json (schema 1, Grimme 2012 with any
+    dG row) + comparison.csv, byte-deterministic. Tests: test_{cpa,nhc,ru}_case, test_{nhc,ru}_tutorial,
+    test_derive_case_pm, test_node_energy_compare, test_metal_contracts, test_case_dump_pins,
+    test_plan_bonds. S05: mirrored_gate_differs (_mirrored_gate_findings: an ensemble
+    K..e row copies K..'s literature_id, selector, gate); basis_values reads the mirrored
+    row's; _judge ensemble_unrun_bool: gated row of an un-run ensemble plan -> missing;
+    test_ensemble_plans_v0104.
   inputs:
   - data_type: case_manifest_structures_plans_and_basis_records
     external: case_directory
@@ -1483,6 +1479,6 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.5
   review:
-    reviewed_at: '2026-12-07T10:28:43+00:00'
-    reviewed_by: audit:OPR.0.10.4.4
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-07T13:51:19+00:00'
+    reviewed_by: audit:OPR.0.10.4.5
+    summary: patched description

@@ -2,7 +2,7 @@
 id: OPR.0.10.4.5
 slice: 05-ensemble-plans-records
 mission: release-0.10.4
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Add the 0.50 A frozen-drift refusal, CREST's keyed 8.7 kcal/mol pre-opt
 depends_on: [OPR.0.10.4.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_selectivity
 parent: null
 hacf_touches: [src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/conformers/crest_sampler.py, src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/species.py, src/eta_rxncat/orchestrator/reporting.py, src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/bundle.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/schema/run_data.v1.schema.json, src/eta_rxncat/review/assets/eta-view.js, src/eta_rxncat/casestudy/models.py, src/eta_rxncat/casestudy/check.py, tests/e2e/acceptance_record_case.py, tests/e2e/test_case_studies.py, tests/e2e/data/cases/cpa-aza-cope-falcone2021/case.yaml, tests/e2e/data/cases/cpa-aza-cope-falcone2021/SOURCES.md, tests/e2e/data/cases/cpa-aza-cope-falcone2021/plans/uma.ens.plan.yaml, tests/e2e/data/cases/nhc-michael-wang2020/case.yaml, tests/e2e/data/cases/nhc-michael-wang2020/SOURCES.md, tests/e2e/data/cases/nhc-michael-wang2020/plans/uma.ens.plan.yaml, tests/e2e/data/cases/ru-metathesis-martinez2022/case.yaml, tests/e2e/data/cases/ru-metathesis-martinez2022/SOURCES.md, tests/e2e/data/cases/ru-metathesis-martinez2022/plans/uma.ens.plan.yaml, docs/tutorials/cpa-aza-cope.md, docs/tutorials/nhc-michael-wang2020.md, docs/tutorials/ru-metathesis-martinez2022.md, "tests/unit/**", CHANGELOG.md]
