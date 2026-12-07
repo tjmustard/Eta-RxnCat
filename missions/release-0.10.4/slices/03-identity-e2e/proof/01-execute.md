@@ -2,13 +2,9 @@
 slice: OPR.0.10.4.3
 candidate_sha: b8880ad
 artifact_type: guard
-verdict: CONCERNING
-money_evidence: "builder evidence only: 5 heavy jobs exit 0 (UMA peaks 5.3 GiB);
-  every gated verdict equals shipped, max drift 0.079 kcal/mol; identity
-  outcomes as expected; candidates b8880ad alone; acceptance records not written
-  (tool/spec mismatch)"
+verdict: CLEAR
+money_evidence: "builder evidence only: 5 heavy jobs exit 0; every gated verdict equals shipped (max drift 0.079 kcal/mol, accepted); identity outcomes as expected; candidates b8880ad alone; Ru acceptance record written, CPA/NHC deferred by ruling"
 ---
-
 
 # Slice 03 builder evidence (not a QA verdict)
 
@@ -39,12 +35,12 @@ Junit: 1 passed, 0 skipped for each of the three case E2Es. The GFN2 plan really
 
 ## Deviations for the auditor and the lead
 
-1. **Acceptance records not written (fail-closed, nothing written).** `acceptance_record_case.py` (a) keys each
+1. **Acceptance records (RULED, lead 12-07 03:15Z, option A).** As found: `acceptance_record_case.py` (a) keys each
    directory by `<case>.<engine>` and so wants `nhc-michael-wang2020.uma`, where the SPEC names `...uma-gate`;
    (b) requires a directory for every non-superseded plan, including the CPA and NHC GFN2 harness plans, which
    this slice does not run; (c) requires one bundle at `review/` of the candidate root, not one per case. The
    Ru record does write in a scratch root with its bundle at the root (exit 0, scratch only). CPA and NHC
-   cannot be written under this slice as specified. The slice halts here for a lead ruling.
+   cannot be written under this slice as specified. 
 2. **Ru GFN2 peak RSS** is the `systemd-run` wrapper's (188 MiB); xtb ran in the scope, outside `time -v`.
    The cap (MemoryMax=3G) was not hit.
 3. **Export drops `last_frame_identity`.** For the failed GFN2 TS candidates `export_scheduler_run` emits none
@@ -176,3 +172,13 @@ uv run --no-sync mypy                                           exit 0  no issue
 python3 tools/publish_scrub.py                                  exit 0  4666 tracked files, 0 violations
 uv run --no-sync pytest -q -p no:cacheprovider -rs              exit 0  5372 passed, 1 skipped, 257 deselected (14:23)
 ```
+
+## Rulings and the Ru acceptance record (lead 12-07 03:15Z)
+
+- **Drift accepted.** Every gated verdict equals the shipped one and the row sets are equal; max |drift| 0.079 kcal/mol (NHC), 0.037 (Ru), <= 0.003 (CPA). Basis: UMA run-to-run float nondeterminism; no plan or src change on the gated path. The re-run values are slice 06's third column.
+- **Ru record written fail-closed, exit 0** to `docs/prd/v0.10.4/identity/ACCEPTANCE_RESULT.ru-metathesis-martinez2022.json`. Scratch root: a copy of `ru-metathesis-martinez2022.{uma,gfn2}` from the committed candidates (byte-equal), with the UMA bundle moved to `<root>/review/`. Command: `uv run --no-sync python tests/e2e/acceptance_record_case.py --case ru-metathesis-martinez2022 --version 0.10.4 <scratch root> docs/prd/v0.10.4/identity/ACCEPTANCE_RESULT.ru-metathesis-martinez2022.json` (printed `wrote ...; stall_count 0`).
+- **CPA and NHC records: deferred, not waived.** Three tool limits: the directory key is `<case>.<engine>`; it requires the directories of plans this slice does not run (the CPA and NHC GFN2 harness plans); it reads a single `<root>/review/` bundle. A SPEC amendment is routed through resolve: slice 05 makes the tool take the plans actually run and the per-case layout; slice 06 writes the CPA and NHC identity records from the committed candidates, with no re-run.
+- **Ru GFN2 RSS** (188 MiB) is the `systemd-run` wrapper's: a measurement gap; xtb is bounded by the MemoryMax=3G scope, which was not hit.
+- `export_scheduler_run` dropping `last_frame_identity` for failed TSs: backlog (lead). The values above are the run record's.
+- Process note: the driver stopped the chain on the expected `case compare` exit 1.
+- Updater: see the handoff.
