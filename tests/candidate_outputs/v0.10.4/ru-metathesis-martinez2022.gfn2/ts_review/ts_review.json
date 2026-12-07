@@ -1,0 +1,24 @@
+[
+ {
+  "failed_reason": "seed:ts_search_failed:mode_lost",
+  "level_id": "gfn2",
+  "min_forming_stretch_overlap": 0.35,
+  "node_id": "TS_cis",
+  "status": "failed_unit",
+  "template_id": "t1",
+  "tj_note": "",
+  "tj_verdict": "",
+  "ts_id": "TS_cis.t1.gfn2.failed"
+ },
+ {
+  "failed_reason": "seed:ts_search_failed:max_steps",
+  "level_id": "gfn2",
+  "min_forming_stretch_overlap": 0.35,
+  "node_id": "TS_trans",
+  "status": "failed_unit",
+  "template_id": "t1",
+  "tj_note": "",
+  "tj_verdict": "",
+  "ts_id": "TS_trans.t1.gfn2.failed"
+ }
+]

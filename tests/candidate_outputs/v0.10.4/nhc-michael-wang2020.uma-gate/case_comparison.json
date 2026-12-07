@@ -1,0 +1,100 @@
+{
+  "case_id": "nhc-michael-wang2020",
+  "case_sha256": "edad57d11cd47e41ee197f8f8254407ab46dbb8f987a12c8580cf795e6b03127",
+  "eta_version": "0.10.3",
+  "references": [
+    {
+      "citation": "Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. Unveiling the Chemo- and Stereoselectivities of NHC-Catalyzed Reactions of an Aliphatic Ester with Aminochalcone. J. Org. Chem. 2020, 85, 8437-8446.",
+      "doi": "10.1021/acs.joc.0c00769"
+    },
+    {
+      "citation": "Fu, Z.; Jiang, K.; Zhu, T.; Torres, J.; Chi, Y. R. Angew. Chem. Int. Ed. 2014, 53, 6506-6510. The experiment.",
+      "doi": "10.1002/anie.201402620"
+    },
+    {
+      "citation": "Grimme, S. Supramolecular binding thermodynamics by dispersion-corrected density functional theory. Chem. Eur. J. 2012, 18, 9955-9964.",
+      "doi": "10.1002/chem.201200497"
+    }
+  ],
+  "rows": [
+    {
+      "class": "derived",
+      "code": null,
+      "delta_kcal_mol": -1.7857156417190754,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": 3.5537843582809248,
+      "gate_kind": "sign",
+      "id": "K1",
+      "literature_unit": "kcal_mol",
+      "literature_value": "5.3395",
+      "locator": "SI pp. S35, S39",
+      "quantity": "ddG_dagger",
+      "verdict": "pass",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": "plan_run_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "gfn2",
+      "eta_value_kcal_mol": null,
+      "gate_kind": null,
+      "id": "K1g",
+      "literature_unit": "kcal_mol",
+      "literature_value": "5.3395",
+      "locator": "SI pp. S35, S39",
+      "quantity": "ddG_dagger",
+      "verdict": "missing",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": null,
+      "delta_kcal_mol": -1.7914957388037682,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": 3.497304261196232,
+      "gate_kind": null,
+      "id": "K3",
+      "literature_unit": "kcal_mol",
+      "literature_value": "5.2888",
+      "locator": "SI pp. S21, S34, S35",
+      "quantity": "dG_dagger",
+      "verdict": "reported",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": "plan_run_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "gfn2",
+      "eta_value_kcal_mol": null,
+      "gate_kind": null,
+      "id": "K3g",
+      "literature_unit": "kcal_mol",
+      "literature_value": "5.2888",
+      "locator": "SI pp. S21, S34, S35",
+      "quantity": "dG_dagger",
+      "verdict": "missing",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": null,
+      "delta_kcal_mol": -2.389169067740302,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": 2.950330932259698,
+      "gate_kind": null,
+      "id": "K4",
+      "literature_unit": "kcal_mol",
+      "literature_value": "5.3395",
+      "locator": "SI pp. S35, S39",
+      "quantity": "ddG_dagger",
+      "verdict": "reported",
+      "window_kcal_mol": null
+    }
+  ],
+  "schema_version": 1,
+  "summary_sha256s": [
+    "05ef5a9866c8c4c39997e4878244f0ccc08d438d6e826b190f450817522a91ca"
+  ]
+}
