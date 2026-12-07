@@ -10,7 +10,7 @@ intent: "Add the rigid-frame hard cases (hydride at 15/30/45/90 degrees, the ope
 depends_on: [OPR.0.10.4.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: ["tests/unit/conformers/**", "docs/prd/v0.10.4/**"]
@@ -104,11 +104,11 @@ At this slice's PASS, the lead opens TJ's approval row (lead ruling F5, as it ap
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index. Set progress to `executing`.
-- [ ] Frame and cases; tests (items 1 and 2).
-- [ ] The ends script (item 3), run through the line if it re-runs pair rows; the rows it reads are named by sha256.
-- [ ] `body.py` → `DEDUP_BODY_08.md` (item 4).
-- [ ] Scrub; suites through the line; commit; updater once.
+- [x] Index. Set progress to `executing`.
+- [x] Frame and cases; tests (items 1 and 2).
+- [x] The ends script (item 3), run through the line if it re-runs pair rows; the rows it reads are named by sha256.
+- [x] `body.py` → `DEDUP_BODY_08.md` (item 4).
+- [x] Scrub; suites through the line; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 

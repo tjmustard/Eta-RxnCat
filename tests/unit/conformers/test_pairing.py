@@ -10,11 +10,15 @@ import numpy as np
 import pytest
 from pairing_cases import (
     INT4ATRANS,
+    FrameCase,
     Mol,
+    agostic_in_frame,
     agostic_methyl,
     cp_methyl_metal,
     embedded,
     eta2_alkene_metal,
+    frame_cases,
+    hydride_in_frame,
     metal_hydride,
     neighbours,
     oh_rotamer_pair,
@@ -29,6 +33,12 @@ from eta_rxncat.core import MolecularState
 from eta_rxncat.mapping import perceive_bonds
 
 RNG = np.random.default_rng(20261207)
+
+# The displacement limit D (ADR-0098 decision 3; TJ Q-D6 A, 12-07: "A: 0.781 A (Rec)"): the
+# midpoint of the measured gap between 0.536 A (NHC TS5RR, the largest displacement of a pair
+# under 0.125 A) and 1.026 A (the agostic H opened, in a ~100-atom frame). Defined once here.
+D = 0.781
+RMSD_MAX = 0.125
 
 
 def graph_of(mol: Mol, **kw: object) -> P.PairingGraph:
@@ -272,11 +282,11 @@ def test_oh_rotamer_is_merged_by_rmsd_and_split_by_displacement() -> None:
     for state in (xyz, rotamer):
         assert P.uncertain_atoms(mol.symbols, state, mol.bonds, 0.1, 0.1).atoms == frozenset()
     result = P.pair_rmsd(graph, xyz, rotamer)  # guard: nothing uncertain in either state
-    assert result.rmsd < 0.125  # RMSD alone would call it the same structure
+    assert result.rmsd < RMSD_MAX  # RMSD alone would call it the same structure
     assert result.moved_atom == h
     assert 1.4 < result.max_displacement < 1.7
-    assert P.same_structure(result, 0.125, 1e9)
-    assert not P.same_structure(result, 0.125, 0.6)
+    assert P.same_structure(result, RMSD_MAX, 1e9)
+    assert not P.same_structure(result, RMSD_MAX, D)
 
 
 def test_same_structure_operators() -> None:
@@ -363,7 +373,7 @@ def test_cp_ring_is_one_part_when_all_metal_carbon_bonds_are_perceived() -> None
     quiet = P.uncertain_atoms(mol.symbols, mol.xyz[0], mol.bonds, 0.3, 0.25)
     assert quiet.atoms == frozenset()  # guard: every M-C contact is well inside the cutoff
     same = P.pair_rmsd(graph, mol.xyz[0], turned.xyz[0])
-    assert P.same_structure(same, 0.125, 0.6)  # verdict: a ring turn is the same structure
+    assert P.same_structure(same, RMSD_MAX, D)  # verdict: a ring turn is the same structure
     # an uncertain M-C contact pins that carbon (and the metal): the ring splits, and the same
     # ring turn is then not merged (fail-safe)
     near = contact_at(mol, 0, 1, -0.04)
@@ -372,7 +382,7 @@ def test_cp_ring_is_one_part_when_all_metal_carbon_bonds_are_perceived() -> None
     pinned = graph_of(mol, singletons=guard.atoms)
     assert tuple(range(1, 6)) not in pinned.classes
     split = P.pair_rmsd(pinned, mol.xyz[0], turned.xyz[0])
-    assert not P.same_structure(split, 0.125, 0.6)
+    assert not P.same_structure(split, RMSD_MAX, D)
 
 
 def test_eta2_alkene_both_carbons_are_one_class_and_swap() -> None:
@@ -387,7 +397,7 @@ def test_eta2_alkene_both_carbons_are_one_class_and_swap() -> None:
     swapped[[3, 4, 5, 6]] = swapped[[5, 6, 3, 4]]
     result = P.pair_rmsd(graph, mol.xyz[0], swapped)
     assert result.rmsd == pytest.approx(0.0, abs=1e-9)
-    assert P.same_structure(result, 0.125, 0.6)  # verdict: the swap is the same structure
+    assert P.same_structure(result, RMSD_MAX, D)  # verdict: the swap is the same structure
     near = contact_at(mol, 0, 1, 0.04)  # one Pd-C contact just past the cutoff: uncertain
     guard = P.uncertain_atoms(mol.symbols, near, mol.bonds, 0.1, 0.1)
     assert {0, 1} <= guard.atoms
@@ -397,7 +407,7 @@ def test_eta2_alkene_both_carbons_are_one_class_and_swap() -> None:
     # and the verdict stays "same": the split costs nothing where the geometry is symmetric
     pinned_result = P.pair_rmsd(pinned, mol.xyz[0], swapped)
     assert pinned_result.mapping[1] == 1
-    assert P.same_structure(pinned_result, 0.125, 0.6)
+    assert P.same_structure(pinned_result, RMSD_MAX, D)
 
 
 def test_metal_hydride_is_its_own_part_and_a_moved_hydride_is_different() -> None:
@@ -414,8 +424,8 @@ def test_metal_hydride_is_its_own_part_and_a_moved_hydride_is_different() -> Non
     moved[1] = [0.0, 1.6, 0.0]
     result = P.pair_rmsd(graph, mol.xyz[0], moved)
     assert result.moved_atom == 1
-    assert not P.same_structure(result, 0.125, 0.6)  # verdict: different
-    assert P.same_structure(P.pair_rmsd(graph, mol.xyz[0], mol.xyz[0]), 0.125, 0.6)
+    assert not P.same_structure(result, RMSD_MAX, D)  # verdict: different
+    assert P.same_structure(P.pair_rmsd(graph, mol.xyz[0], mol.xyz[0]), RMSD_MAX, D)
 
 
 def test_agostic_case_hydrogens_pair_inside_their_parent() -> None:
@@ -431,8 +441,8 @@ def test_agostic_case_hydrogens_pair_inside_their_parent() -> None:
     opened[2] = [2.55, 0.85, 0.0]  # the agostic H opened to a terminal site
     result = P.pair_rmsd(guarded, mol.xyz[0], opened)
     assert result.moved_atom == 2
-    assert not P.same_structure(result, 0.125, 0.6)  # verdict: different
-    assert P.same_structure(P.pair_rmsd(guarded, mol.xyz[0], mol.xyz[0]), 0.125, 0.6)
+    assert not P.same_structure(result, RMSD_MAX, D)  # verdict: different
+    assert P.same_structure(P.pair_rmsd(guarded, mol.xyz[0], mol.xyz[0]), RMSD_MAX, D)
 
 
 def test_int4atrans_near_cutoff_ru_h_contact_is_not_a_bond_and_the_guard_leaves_it() -> None:
@@ -453,7 +463,7 @@ def test_int4atrans_near_cutoff_ru_h_contact_is_not_a_bond_and_the_guard_leaves_
     shifted[79] += np.array([1.6, 0.0, 0.0])
     result = P.pair_rmsd(graph, xyz, shifted)
     assert result.moved_atom == 79 and result.max_displacement > 1.2
-    assert not P.same_structure(result, 0.125, 0.6)
+    assert not P.same_structure(result, RMSD_MAX, D)
 
 
 def test_h_coordinates_swapped_between_methyls_are_not_a_free_assignment() -> None:
@@ -475,3 +485,93 @@ def test_h_coordinates_swapped_between_methyls_are_not_a_free_assignment() -> No
     assert result.rmsd == pytest.approx(exact_min(mol, ref, other), abs=1e-9)
     assert result.rmsd > 0.3  # a cross-methyl assignment would give 0.0
     assert graph.is_automorphism(result.mapping)
+
+
+# --- the rigid frame (OPR.0.10.4.10): the local changes in a catalyst-sized structure ----------
+#
+# In the 6-atom hydride model the Kabsch fit rotates the whole model to absorb the moved atom, so
+# the RMSD alone splits it (0.211 A) and the displacement shows 0.321 A, not the move's own. Set
+# in a rigid frame of about 100 atoms the same local change shows its real displacement. Table:
+# (RMSD, largest displacement) in A, to +-0.002, from missions/release-0.10.4 slice 10.
+
+FRAME_TABLE = {
+    "hydride 15 deg": (100, 0.0404, 0.390, "same"),
+    "hydride 30 deg": (100, 0.0801, 0.774, "same"),
+    "hydride 45 deg": (100, 0.1184, 1.145, "different"),
+    "hydride 90 deg": (100, 0.2188, 2.116, "different"),
+    "agostic H opened": (99, 0.1036, 1.026, "different"),
+}
+
+
+def framed(case: FrameCase) -> tuple[P.PairingGraph, P.PairResult]:
+    """Return the case's graph (frame atoms pinned as singleton classes) and its pairing."""
+    graph = P.PairingGraph.build(case.symbols, case.bonds, singletons=case.frame)
+    return graph, P.pair_rmsd(graph, case.reference, case.other)
+
+
+def verdict(result: P.PairResult) -> str:
+    """The verdict at RMSD < 0.125 A and D."""
+    return "same" if P.same_structure(result, RMSD_MAX, D) else "different"
+
+
+@pytest.mark.parametrize("case", frame_cases(), ids=lambda c: c.name)
+def test_frame_cases_reproduce_the_recorded_table(case: FrameCase) -> None:
+    """Each frame case: atom count, RMSD and largest displacement to 0.002 A, and its verdict."""
+    atoms, rmsd, disp, expected = FRAME_TABLE[case.name]
+    _, result = framed(case)
+    assert len(case.symbols) == atoms
+    assert result.rmsd == pytest.approx(rmsd, abs=0.002)
+    assert result.max_displacement == pytest.approx(disp, abs=0.002)
+    assert case.expected == expected == verdict(result)
+    assert result.moved_atom == (1 if case.name.startswith("hydride") else 2)
+
+
+def test_frame_atoms_are_singleton_classes_and_identical_in_both_structures() -> None:
+    """Pinned frame: every frame atom its own class and fixed by the pairing, never relabelled."""
+    for case in frame_cases():
+        graph, result = framed(case)
+        model = len(case.symbols) - len(case.frame)
+        assert sorted(case.frame) == list(range(model, len(case.symbols)))  # model atoms first
+        assert all(graph.class_size(a) == 1 for a in case.frame)
+        bare = graph_of(Mol(case.symbols[:model], case.bonds, []))
+        assert graph.class_count == bare.class_count + len(case.frame)
+        assert all(result.mapping[a] == a for a in case.frame)
+        assert np.array_equal(case.reference[model:], case.other[model:])  # the frame never moves
+        assert set(case.symbols[model:]) == {"Ar"} and len(case.frame) == 94
+
+
+def test_hydride_shifts_of_15_and_30_degrees_merge_in_a_frame() -> None:
+    """TJ Q-D6 A: a 30 degree hydride shift merges (0.774 A < D); D = 0.428 would split it."""
+    for degrees, disp in ((15, 0.390), (30, 0.774)):
+        _, result = framed(hydride_in_frame(degrees))
+        assert result.rmsd < RMSD_MAX
+        assert result.max_displacement == pytest.approx(disp, abs=0.002)
+        assert P.same_structure(result, RMSD_MAX, D)
+
+
+def test_hydride_45_degrees_stays_separate_by_displacement_in_a_frame() -> None:
+    """A 45 degree hydride shift: RMSD alone merges it (0.118 A), D keeps it apart (1.145 A)."""
+    _, result = framed(hydride_in_frame(45))
+    assert result.rmsd < RMSD_MAX and P.same_structure(result, RMSD_MAX, 1e9)
+    assert result.max_displacement > D
+    assert not P.same_structure(result, RMSD_MAX, D)
+
+
+def test_hydride_90_degrees_is_split_by_rmsd_alone_whatever_d_is() -> None:
+    """A 90 degree hydride in a frame has RMSD 0.219 A: no displacement limit can merge it."""
+    _, result = framed(hydride_in_frame(90))
+    assert result.rmsd > RMSD_MAX
+    for limit in (D, 1e9, float("inf")):
+        assert not P.same_structure(result, RMSD_MAX, limit)
+
+
+def test_agostic_h_opened_in_a_frame_stays_separate_by_displacement() -> None:
+    """The upper end: RMSD alone merges the opened agostic H (0.104 A); its 1.026 A keeps it apart.
+
+    D = 1.1 would merge it, which is why D sits below the displacement of this case.
+    """
+    _, result = framed(agostic_in_frame())
+    assert result.rmsd < RMSD_MAX and P.same_structure(result, RMSD_MAX, 1e9)
+    assert result.max_displacement == pytest.approx(1.026, abs=0.002)
+    assert result.max_displacement > D
+    assert not P.same_structure(result, RMSD_MAX, D)

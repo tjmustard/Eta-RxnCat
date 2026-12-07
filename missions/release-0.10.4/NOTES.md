@@ -145,6 +145,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-07 [resolve] (agent:hyper-resolve) **After slice 08's PASS (`d66fced`):**
   - **DOI:** slice 08's SPEC now cites `10.26434/chemrxiv.10002011/v8`, as ADR-0098 does. The slice 08 proof (`proof/01-guard.md`) still names the unversioned DOI. It is the auditor's record, so it was not edited, and this note stands in for a correction.
   - **Slice 09** gains a task to correct the `MAX_TREE_NODES` docstring ("52-55 nodes on the shipped blocks") from measured values. Slice 08's audit found 17–109 nodes, and 34–242 for `MAX_ASSIGN_OPTIONS`. No bound value changes.
+- 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.10.4.10) Slice 10: body.py carries section 7 (oracles) over byte for byte unless --rerun-oracles; re-measured D = 0.7808 A (ends 0.536 / 1.026); the DEDUP_BODY_08.md sha in the SPEC (0e1f0a9f) is the a02f733 page, the fix-round page was 341949ea. anchors: none
 
 ## Lore capture
 

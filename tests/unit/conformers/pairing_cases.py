@@ -168,3 +168,86 @@ def agostic_methyl() -> Mol:
     # the agostic H sits between the metal and the carbon, 1.85 A from Ti
     xyz[2] = [1.531, 1.039, 0.0]
     return Mol(symbols, [(0, 1), (1, 2), (1, 3), (1, 4)], [xyz])
+
+
+# --- the rigid frame (OPR.0.10.4.10, ADR-0098 decision 3, TJ Q-D6 A) ------------------------------
+
+FRAME_ATOMS = 94
+FRAME_SEED = 3
+FRAME_OFFSET = (12.0, 0.0, 0.0)
+HYDRIDE_ANGLES = (15, 30, 45, 90)
+AGOSTIC_OPENED = (2.55, 0.85, 0.0)
+
+
+@dataclass(frozen=True)
+class FrameCase:
+    """One local move set in the rigid frame: the structures, the graph inputs and the verdict.
+
+    ``expected`` is the verdict at RMSD < 0.125 A and D = 0.781 A (ADR-0098; Q-D6 A): ``same`` or
+    ``different``. ``frame`` holds the indices of the frame atoms, each a singleton class.
+    """
+
+    name: str
+    symbols: list[str]
+    bonds: list[Bond]
+    reference: Array
+    other: Array
+    frame: frozenset[int]
+    expected: str
+
+
+def rigid_frame() -> Array:
+    """Return the 94 frame positions, identical in both structures of every frame case.
+
+    ``default_rng(3).uniform(-6, 6, (94, 3))`` shifted by +12 A along x: a cloud about the size of
+    a catalyst's remainder, eta's own construction (no third-party geometry).
+    """
+    rng = np.random.default_rng(FRAME_SEED)
+    return np.asarray(rng.uniform(-6.0, 6.0, size=(FRAME_ATOMS, 3)) + np.array(FRAME_OFFSET))
+
+
+def in_frame(
+    name: str, mol: Mol, atom: int, new_position: list[float] | tuple[float, ...], expected: str
+) -> FrameCase:
+    """Set ``mol``'s local move (``atom`` to ``new_position``) in the rigid frame.
+
+    The frame atoms are Ar, bond nothing, and are listed as singletons so each pairs only with
+    itself; the model's own atoms come first.
+    """
+    frame = rigid_frame()
+    reference = mol.xyz[0]
+    other = reference.copy()
+    other[atom] = new_position
+    k = len(mol.symbols)
+    return FrameCase(
+        name,
+        mol.symbols + ["Ar"] * len(frame),
+        list(mol.bonds),
+        np.vstack([reference, frame]),
+        np.vstack([other, frame]),
+        frozenset(range(k, k + len(frame))),
+        expected,
+    )
+
+
+def hydride_in_frame(degrees: int) -> FrameCase:
+    """The Ir-H hydride (H index 1) turned ``degrees`` in the yz plane, in the frame (100 atoms)."""
+    t = np.radians(degrees)
+    expected = "same" if degrees <= 30 else "different"
+    return in_frame(
+        f"hydride {degrees} deg",
+        metal_hydride(),
+        1,
+        [0.0, 1.6 * float(np.sin(t)), 1.6 * float(np.cos(t))],
+        expected,
+    )
+
+
+def agostic_in_frame() -> FrameCase:
+    """The agostic H (index 2) opened to a terminal site, in the frame (99 atoms)."""
+    return in_frame("agostic H opened", agostic_methyl(), 2, AGOSTIC_OPENED, "different")
+
+
+def frame_cases() -> list[FrameCase]:
+    """The five frame cases of the Q-D6 table, in table order."""
+    return [hydride_in_frame(d) for d in HYDRIDE_ANGLES] + [agostic_in_frame()]
