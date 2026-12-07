@@ -111,6 +111,29 @@ Mission R14–R22, T3, T6 and T7; RT-02, RT-04, RT-10 and RT-16; F-1 and F-3. CP
   - `casestudy/check.py` gains `mirrored_gate_differs:<row>`: an ensemble row's gate must equal the row it mirrors. The mirror relation is the id with an `e` suffix.
   - `tests/e2e/test_case_studies.py` gains an ensemble parametrization (`-m e2e`). It runs `uma-ens` and asserts every ensemble row **has a value**; `missing` is red.
   - `tests/e2e/acceptance_record_case.py` gains an ensemble block that records each ensemble row's verdict and never fails on `fail` (Q-I6 A). The tutorial assertion stays on tutorial rows only.
+- **R20a: the acceptance recorder reads the plans actually run, in the per-case layout** (amended by the lead's ruling, 12-07 ~03:15Z).
+  - **Why.** Slice 03 found three limits in `tests/e2e/acceptance_record_case.py` at `45625b1` (fail-closed, so nothing wrong was written). CPA's and NHC's identity records could not be written; Ru's was.
+    1. It keys run dirs `<case>.<plan.engine>` (`build_record` ~268, ~274), but NHC's tutorial dir is `nhc-michael-wang2020.uma-gate`.
+    2. It requires a dir for every plan outside `unrun_plan_ids` (~136-138, ~273), so the un-run GFN2 harness plans of CPA and NHC block it.
+    3. It reads one bundle at `<root>/review/` (`REVIEW`, `bundle_block` ~223), while slice 03 (and slice 06) make one bundle per case.
+
+    The ensemble plan hits the same limits: `uma-ens` is role `ensemble`, which is in `unrun_plan_ids`; its engine `uma` is the tutorial's, so engine keying collides; and its dir is `<case>.uma-ens/`.
+  - **Do (resolve's design; the smallest change that keeps every committed record re-derivable):**
+    - **Dir key = `<case>.<plan.id>`.** Every plan shipped before v0.10.4 has `id == engine` (`uma`, `gfn2`), so the v0.10.1–v0.10.3 layouts read unchanged.
+    - **`--plans <id>[,<id>…]`** (optional). Without it the plan set is today's (every plan outside `unrun_plan_ids`), and the record is unchanged. With it the record covers exactly those plan ids, in that order with the tutorial first:
+      - an unknown id, a missing dir, or a non-ensemble plan sharing another selected plan's engine is a `RecordError`;
+      - a harness plan selected without the tutorial is a `RecordError` (its comparison reads the tutorial's summary);
+      - `superseded` and `gate_rerun` plans may not be selected (they are evidence, not acceptance);
+      - the record lists the case's other plans as `plans_not_run` (key present only when `--plans` is given, so older records stay byte-equal).
+    - **Ensemble plans** are recorded only when selected, in their own block `ensemble: {<plan id>: …}`, not in `engines`. Every row verdict is recorded; `fail` does not raise (Q-I6 A); `missing` raises. They are left out of the "rows differ from the tutorial's" and "no row passed" checks, which apply only when the tutorial is selected. An ensemble-only selection (slice 06) is allowed.
+    - **`--bundle-plan <id>`** (optional). The bundle is read from `<root>/<case>.<id>/review/`, and its case section is compared with that plan's rows. Without it, the bundle is read from `<root>/review/` against the tutorial's rows, as today.
+  - **Tests (`tests/unit/test_acceptance_record_case.py`), each failing under the named mutation (the auditor runs them in a worktree):**
+    1. A tree with a tutorial dir and no harness dir records with `--plans <tutorial>`; it lists the harness plan in `plans_not_run`. *Mutation:* ignore `--plans` → refused for the missing harness dir.
+    2. An NHC-shaped tree (tutorial id `uma-gate`, engine `uma`) records from `<case>.uma-gate/`. *Mutation:* key by engine → refused.
+    3. A per-case bundle at `<case>.<id>/review/` verifies with `--bundle-plan`. *Mutation:* read `<root>/review/` → refused.
+    4. An ensemble-only selection records a `fail` row without raising and refuses a `missing` row. *Mutation:* treat `fail` as a refusal → test fails.
+    5. A selected unknown plan, a selected harness without its tutorial, and a selected `superseded` plan are each refused, with nothing written.
+    6. The existing tests pass unchanged (the default path, the v0.10.1 tree); state this in the proof.
 - **R21 pre-ruled pin moves (this slice only):**
   - `CASE_DUMP_SHA256` for Ru (`f89bbfd1…`), CPA (`b7fc5c11…`) and NHC (slice 02's value). Old values go in the docstring.
   - `tests/unit/casestudy/test_node_energy_compare.py`'s CPA re-derive (~90-107) compares the shipped rows only: filter the case to plans with role `tutorial`/`harness`.
@@ -142,6 +165,7 @@ Residual: the size of the slice (src + three cases). The task list orders it so 
 4. Coverage and window records are written, omitted at defaults, and shown on the page with the four flags.
 5. **Three ensemble plans,** pinned. Their bindings give the F-1 frozen sets, and `case check` is clean, including `mirrored_gate_differs`.
 6. **Ensemble rows.** Mirrored exactly. The ensemble E2E parametrization exists, and acceptance records ensemble verdicts without failing on `fail`.
+6a. **The acceptance recorder (R20a)** keys dirs by plan id, records the selected plans (`--plans`), reads a per-case bundle (`--bundle-plan`), and keeps every older record re-derivable unchanged; tests 1–6 green.
 7. **Pin moves.** Exactly the pre-ruled ones, old and new values in the proof.
 8. Tutorials and SOURCES carry the sections. CHANGELOG `### Added`.
 
@@ -149,7 +173,7 @@ Residual: the size of the slice (src + three cases). The task list orders it so 
 
 - [ ] Index. Set progress to `executing`. Run the pins at the base, green.
 - [ ] src: options and their validation; `frozen_drift`; `-ewin` + key + `CREST_IMPL`; energies; coverage/window records; page; their unit tests. Full suite green **before** any case data.
-- [ ] Data: three plans + pins; case.yaml plans and rows; `mirrored_gate_differs`; the E2E parametrization and the acceptance block; the pre-ruled pin moves.
+- [ ] Data: three plans + pins; case.yaml plans and rows; `mirrored_gate_differs`; the E2E parametrization and the acceptance block; R20a (recorder plan selection, plan-id keys, per-case bundle) with its tests; the pre-ruled pin moves.
 - [ ] Tutorials, SOURCES, CHANGELOG; scrub; suites through the line; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
@@ -165,7 +189,7 @@ Residual: the size of the slice (src + three cases). The task list orders it so 
 - [ ] Pins at the base. The pre-ruled moves with old and new values; all else unchanged.
 - [ ] Unit tests for R14–R18, including the Boltzmann-unchanged test and the default-off byte tests.
 - [ ] Plan-binding tests (frozen sets, `breaking_bonds`, options); `case check` exits 0 on all three cases; `mirrored_gate_differs` refuses a changed gate.
-- [ ] Mutations (auditor, worktree): drift check after the bond check → the reason test fails; `-ewin` unkeyed → the key test fails; an energy fed to the Boltzmann sum → the test fails; the mirror check removed → its test fails.
+- [ ] Mutations (auditor, worktree): drift check after the bond check → the reason test fails; `-ewin` unkeyed → the key test fails; an energy fed to the Boltzmann sum → the test fails; the mirror check removed → its test fails; R20a's four mutations (ignore `--plans`, key by engine, root `review/`, `fail` refused) → each test fails.
 - [ ] ruff check, the ruff format oracle, mypy, full pytest and the scrub, each with its command and exit.
 
 ## Source material
