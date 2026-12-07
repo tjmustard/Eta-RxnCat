@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-07T12:43:57+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-07T13:51:52+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -19,3 +19,4 @@
 - 2026-12-07T11:58:02+00:00 audit_failed - audit iteration 1 FAIL at 9ee8daf: U1 recorder tutorial path refuses the unselected ensemble rows; U2 R20b test 1 does not isolate the first-ranked unit; U3 openconf not re-cited in the Ru/NHC tutorial Ensemble sections
 - 2026-12-07T12:10:48+00:00 executing
 - 2026-12-07T12:43:57+00:00 executed - fix round 1 (U1-U3, R20c); full pytest 5506 passed; proof/02-guard.md
+- 2026-12-07T13:51:52+00:00 audited
