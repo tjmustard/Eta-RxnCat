@@ -525,3 +525,131 @@ def test_a_bad_plan_selection_is_refused_and_nothing_is_written(
     assert module.main(argv) == 1
     assert "RecordError" in capsys.readouterr().err
     assert not out.parent.exists()
+
+
+def _current_shape(
+    tree: tuple[Path, Path], tmp_path: Path, role: str = "ensemble"
+) -> tuple[Path, Path]:
+    """The tree as the shipped cases now are: an unrun ensemble plan and its ``K1e`` row.
+
+    ``case compare`` lists ``K1e`` as ``missing`` / ``plan_run_missing`` in the tutorial's and the
+    harness's comparison and in the tutorial's bundle (v0.10.4, R20), though no run covers it.
+    """
+
+    def add(manifest: dict[str, Any]) -> None:
+        manifest["plans"].append(
+            {"id": "uma-ens", "engine": "uma", "path": "plans/gfn2.plan.yaml", "role": role}
+        )
+        row = copy.deepcopy(manifest["comparisons"][0]) | {"id": "K1e", "plan": "uma-ens"}
+        manifest["comparisons"].append(row | {"gate": None})
+
+    root, cases = _manifest_edit(tree, tmp_path, add)
+    shown = copy.deepcopy(
+        next(r for r in json.loads((_gfn2(root) / "case_comparison.json").read_text())["rows"])
+    )
+    shown.update(id="K1e", verdict="missing", code="plan_run_missing", eta_value_kcal_mol=None)
+    shown.update(delta_kcal_mol=None)
+    for engine in ("uma", "gfn2"):
+        edit(
+            root / f"{CASE_ID}.{engine}" / "case_comparison.json",
+            lambda report: report["rows"].append(copy.deepcopy(shown)),
+        )
+    run_data = root / "review" / "run_data.json"
+    edit(run_data, lambda d: d["case"]["rows"].append(copy.deepcopy(shown)))
+    manifest_path = root / "review" / "MANIFEST.sha256"
+    digest = hashlib.sha256(run_data.read_bytes()).hexdigest()
+    fixed = [
+        f"{digest}  run_data.json" if line.endswith("  run_data.json") else line
+        for line in manifest_path.read_text(encoding="utf-8").splitlines()
+    ]
+    manifest_path.write_text("\n".join(fixed) + "\n", encoding="utf-8")
+    return root, cases
+
+
+def test_unrun_ensemble_rows_do_not_refuse_a_tutorial_record(
+    tree: tuple[Path, Path], tmp_path: Path
+) -> None:
+    """Fix round 1, U1: a current-shape case records, by default and with ``plans``.
+
+    Mutation (drop the ``ignored`` filter in ``comparison_rows``): ``comparison rows differ:
+    ['K1e']`` is refused, as the auditor's probe found.
+    """
+    expected = build(tree)
+    root, cases = _current_shape(tree, tmp_path)
+    for plans in (None, ["uma", "gfn2"]):
+        record = module.build_record(root, CASE_ID, "0.10.1", cases, plans=plans)
+        assert sorted(record["engines"]) == ["gfn2", "uma"]
+        assert "K1e" not in record["engines"]["uma"]["rows"]
+        assert record["engines"]["uma"]["rows"] == expected["engines"]["uma"]["rows"]
+
+
+@pytest.mark.parametrize("role", ["superseded", "gate_rerun"])
+def test_the_rows_of_any_unrun_plan_are_skipped_too(
+    tree: tuple[Path, Path], tmp_path: Path, role: str
+) -> None:
+    """R20c (1): a superseded or gate_rerun plan's ``missing`` row is skipped, not refused.
+
+    Mutation (``ignored_rows`` back to ensemble plans only): the row is refused.
+    """
+    expected = build(tree)
+    root, cases = _current_shape(tree, tmp_path, role)
+    record = module.build_record(root, CASE_ID, "0.10.1", cases)
+    assert record["engines"]["uma"]["rows"] == expected["engines"]["uma"]["rows"]
+
+
+def test_a_rederived_record_names_what_it_was_derived_from(
+    tree: tuple[Path, Path], tmp_path: Path
+) -> None:
+    """R20c (2): with the committed root, the same summaries give ``comparison_rederived``.
+
+    Absent flag: the record has no such key and is byte-equal to today's. Mutation (drop the
+    block): the key is missing.
+    """
+    committed = tree[0]
+    plain = build(tree)
+    assert "comparison_rederived" not in plain
+    root = tmp_path / "current"
+    shutil.copytree(committed, root)
+    new_root, cases = _manifest_edit((root, tree[1]), tmp_path, lambda m: None)
+    first = tmp_path / "own_cases" / CASE_ID / "case.yaml"
+    record = module.build_record(new_root, CASE_ID, "0.10.1", cases, rederived_from=committed)
+    block = record["comparison_rederived"]
+    assert sorted(block) == [f"{CASE_ID}.gfn2", f"{CASE_ID}.uma"]
+    uma = block[f"{CASE_ID}.uma"]
+    assert uma["case_sha256"] == hashlib.sha256(first.read_bytes()).hexdigest()
+    assert (
+        uma["committed_case_sha256"]
+        == json.loads((committed / f"{CASE_ID}.uma" / "case_comparison.json").read_text())[
+            "case_sha256"
+        ]
+    )
+    assert (
+        uma["committed_case_comparison_sha256"]
+        == hashlib.sha256(
+            (committed / f"{CASE_ID}.uma" / "case_comparison.json").read_bytes()
+        ).hexdigest()
+    )
+    assert uma["summary_sha256s"] == [
+        hashlib.sha256(
+            (committed / f"{CASE_ID}.uma" / "summary" / "summary.json").read_bytes()
+        ).hexdigest()
+    ]
+    assert uma["reason"] == module.REDERIVED_REASON
+    assert {k: v for k, v in record.items() if k != "comparison_rederived"}.keys() == plain.keys()
+
+
+def test_a_rederived_record_refuses_other_summaries(
+    tree: tuple[Path, Path], tmp_path: Path
+) -> None:
+    """R20c (2): a current summary that is not the committed one is refused.
+
+    Mutation (skip the sha256 comparison): the record is written from other summaries.
+    """
+    committed = tmp_path / "committed"
+    shutil.copytree(tree[0], committed)
+    edit(
+        committed / f"{CASE_ID}.uma" / "summary" / "summary.json",
+        lambda data: data.update(altered=True),
+    )
+    with pytest.raises(module.RecordError, match="other summaries"):
+        module.build_record(tree[0], CASE_ID, "0.10.1", tree[1], rederived_from=committed)

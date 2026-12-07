@@ -270,6 +270,7 @@ shipped rows' literature value, selector and gate, and read `missing` here.
 - **Drift ceiling.** A CREST start whose frozen atoms moved more than 0.50 angstrom is refused as `frozen_drift`, before the bond check.
 - **`max_research`.** 10, as before.
 - **Minima.** `M4` and `R2` are sampled by openconf (resolve found 24 and 12 samples, all with the SI graph's chemistry).
+- **openconf.** Wagen, C. *openconf* (Rowan), version 0.0.21, <https://github.com/rowansci/openconf>, commit `fdc1af5`, MIT; software, no paper.
 
 The ensemble probes the rotors outside the frozen core. It does not probe the proton site: the proton H86 that `allowed_h_moves` declares is frozen with the core, so the ensemble cannot move it.
 

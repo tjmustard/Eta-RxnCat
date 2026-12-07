@@ -291,6 +291,7 @@ shipped rows' literature value, selector and gate, and read `missing` here.
 - **Drift ceiling.** A CREST start whose frozen atoms moved more than 0.50 angstrom is refused as `frozen_drift`, before the bond check.
 - **`max_research`.** 10, as before.
 - **Minima.** `int4atrans` is sampled by openconf (resolve found 8 samples, all with the SI graph's chemistry).
+- **openconf.** Wagen, C. *openconf* (Rowan), version 0.0.21, <https://github.com/rowansci/openconf>, commit `fdc1af5`, MIT; software, no paper.
 
 The review page shows, for each transition state, how many conformers CREST gave, how many starts were refused and why, the members kept, the window, each start's drift and CREST energy, and the flags that mark a thin ensemble.
 
