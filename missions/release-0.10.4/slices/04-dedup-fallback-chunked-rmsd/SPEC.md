@@ -10,7 +10,7 @@ intent: "Let an over-cap non-metal TS graph dedup on heavy atoms only (recorded 
 depends_on: [OPR.0.10.4.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/_rmsd.py, src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/core/selectivity_models.py, "tests/unit/**", "docs/prd/v0.10.4/**", CHANGELOG.md]
