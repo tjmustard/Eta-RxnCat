@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-07 against scaffold (hyper_scope slice create)"
 created: "2026-12-07"
 intent: "Once ADR-0098 is CANON, wire the pairing into all five dedup sites (sampler pre-dedup, TS ensemble, refine, species dedup, generate pool pre-dedup) on one named reference graph with count-first and the fail-safe guard, record each merge's basis, delete ADR-0096's fallback code with the pre-ruled slice 04 test moves, and inventory every committed dedup result offline with no re-run."
-depends_on: [OPR.0.10.4.8]
+depends_on: [OPR.0.10.4.8, OPR.0.10.4.10]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -22,9 +22,9 @@ hacf_legacy_order: null
 
 # MiniPRD: Every dedup site uses the pairing, ADR-0096's code is removed, and every shipped result is accounted for (starts only when ADR-0098 is CANON)
 
-**Depends on:** [OPR.0.10.4.8].
+**Depends on:** [OPR.0.10.4.8, OPR.0.10.4.10].
 
-**Start condition (lead ruling F5, 12-07 12:51Z):** **ADR-0098 (the new dedup ADR) is CANON** (TJ's approval row opens at slice 08's PASS). The builder checks `lore_hypergraph.yml` before setting `executing`.
+**Start condition (lead ruling F5, 12-07 12:51Z):** **ADR-0098 (the new dedup ADR) is CANON**. TJ's approval row opens at slice 10's PASS (amended 12-07 after Q-D6 A); slice 10 records D on audited evidence. The builder checks `lore_hypergraph.yml` before setting `executing`.
 
 **Node:** `eta_rxncat_conformers` (others: selectivity, scheduler, species_runner, core, review). CPU only.
 
@@ -106,6 +106,10 @@ Checked against the v0.10.3 tag (red team F17). NHC's `uma.gate.plan.yaml` is v0
      - applies the guard (uncertain atoms become singleton parts, Q-RT1 B, each event recorded);
      - compares with `same_structure(pair_rmsd(...), threshold, D, <its current operator>)`.
    - The TS ensemble keeps ADR-0044's face equality.
+   - **D is one named constant (amended 12-07, TJ Q-D6 A: "A: 0.781 Å (Rec)").** `pairing.py` gains `DISPLACEMENT_MAX_ANGSTROM = 0.781`, the D of ADR-0098 decision 3, and `DISPLACEMENT_SAME_END_ANGSTROM = 0.536`, the lower end and the `in_gap` threshold. Each comes with a docstring line that cites ADR-0098 and slice 10's page.
+     - All five sites pass `DISPLACEMENT_MAX_ANGSTROM`; no site has its own literal.
+     - `in_gap` is a merge whose displacement exceeds `DISPLACEMENT_SAME_END_ANGSTROM`. `displacement_margin` is `DISPLACEMENT_MAX_ANGSTROM` minus the displacement.
+     - A test pins both values. Slice 10's tests switch to the constant.
 2. **Records** (additive, omitted when absent; regenerate the run data schema if it carries them):
    - per ensemble, species or sampler run: `dedup_atoms: pairing`, D, B, B_H, the class count and largest class, the uncertain atoms, `include_h_in_rmsd` when false;
    - per merge: RMSD, largest displacement, moved atom, `displacement_margin` and `in_gap`, beside ADR-0044's ΔG and its flag;
@@ -182,7 +186,7 @@ Checked against the v0.10.3 tag (red team F17). NHC's `uma.gate.plan.yaml` is v0
 
 - ADR-0098, which must be CANON before this slice starts.
 - ADR-0044, ADR-0096 (CANON); ADR-0083, ADR-0092 (PROPOSED).
-- Slice 08's proof (D, B, B_H and the `pairing.py` API).
+- Slice 08's proof (B, B_H and the `pairing.py` API); slice 10's proof (D = 0.781 Å, its two ends and the frame cases).
 - The mission NOTES "Dedup redesign (12-07)".
 - The five site files above.
 
@@ -196,4 +200,4 @@ N/A (non-visual slice).
 
 ## Dependencies
 
-- OPR.0.10.4.8. Start condition: ADR-0098 is CANON (lead ruling F5, 12-07 12:51Z).
+- OPR.0.10.4.8 and OPR.0.10.4.10 (D recorded on audited evidence). Start condition: ADR-0098 is CANON (lead ruling F5, 12-07 12:51Z).

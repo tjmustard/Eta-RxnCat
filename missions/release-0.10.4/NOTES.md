@@ -132,6 +132,15 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   - **The options (A, the gap midpoint 0.781 Å, Recommended; A′ 0.655; B, the same-structure end plus B_H, 0.785; C, per-class; D, RMSD only; E, 0.428), their ADR wording and the slice deltas** are in the hand-back to the lead.
   - **DOI:** ChemRxiv DOIs carry a version. ADR-0098 now cites `10.26434/chemrxiv.10002011/v8`: Crossref lists v1, v2 and v6–v8 as the JCTC article's preprint, and all five resolve at doi.org (12-07). Slice 08's SPEC line waits for its audit to close.
   - **Licence log:** no third-party code read; only eta's own `pairing.py` and the slice 08 scripts were run.
+- 2026-12-07 [resolve] (agent:hyper-resolve) **Q-D6 A applied** (TJ, verbatim: "A: 0.781 Å (Rec)", relayed in the lead's row of 12-07 19:09Z).
+  - **ADR-0098 decision 3** now takes both ends only over pairs under 0.125 Å, with the hard cases in a rigid frame of about 100 atoms. D = 0.781 Å, the midpoint of 0.536 Å (NHC) and 1.026 Å (the agostic H in the frame). A 30° hydride shift merges. The ADR stays PROPOSED.
+  - **Slice 10 (`10-dedup-frame-evidence`, OPR.0.10.4.10, depends on .8)** adds the frame cases, their tests, the ends script and the regenerated `DEDUP_BODY_08.md`. It has no `src/` change, and a stop rule if the midpoint leaves 0.781 ± 0.005 Å.
+    - **Why a new slice:** slice 08's audit ends at `audited`, which `hyper_spec` treats as terminal, so slice 08 cannot take more build work.
+    - **Why not slice 09:** slice 09 starts only once ADR-0098 is CANON, and TJ's approval needs this evidence first.
+    - TJ's approval row now opens at slice 10's PASS.
+  - **Slice 09** depends on .8 and .10. It adds `DISPLACEMENT_MAX_ANGSTROM = 0.781` and `DISPLACEMENT_SAME_END_ANGSTROM = 0.536` (the `in_gap` threshold) to `pairing.py`, used at all five sites.
+  - **Slice 06:** `in_gap` means above 0.536 Å; the per-TS header shows the recorded D (any other value is stop-and-report); the page shows D with both ends and the frame.
+  - **Slice 08's SPEC DOI line** waits for its audit to close.
 
 ## Lore capture
 
