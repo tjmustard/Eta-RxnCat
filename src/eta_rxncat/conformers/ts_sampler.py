@@ -31,7 +31,7 @@ from rdkit import Chem, rdBase
 from rdkit.Chem import rdDetermineBonds, rdDistGeom
 from rdkit.Geometry import Point3D
 
-from eta_rxncat.conformers._rmsd import min_rmsds, permutations_and_atoms
+from eta_rxncat.conformers._rmsd import min_rmsds, permutations_atoms_basis
 from eta_rxncat.conformers.errors import (
     ConformerInputError,
     EmbeddingFailedError,
@@ -53,7 +53,7 @@ from eta_rxncat.core import (
     SamplerUsedName,
     TSEnsembleOptions,
 )
-from eta_rxncat.core.selectivity_models import CrestMethod
+from eta_rxncat.core.selectivity_models import CrestMethod, DedupAtomsName
 from eta_rxncat.store.keys import geometry_payload
 
 FloatArray = NDArray[np.float64]
@@ -111,6 +111,8 @@ class TSSampling:
         generated_before_truncation: Conformers openconf's pool held before the ``max_out`` cut.
         truncated_by_ff_energy: Whether that cut dropped any.
         rmsd_heavy_atom_only: ``True`` for a metal-containing seed.
+        dedup_atoms: ``heavy_only_fallback`` when the seed graph with its hydrogens passed the
+            automorphism cap and the pre-dedup ran on heavy atoms (v0.10.4, R12); else ``None``.
         crest_excluded_bond_changed: ``crest`` only: placed starts whose chemistry changed.
         crest_excluded_clash: ``crest`` only: placed starts with a clash.
         crest_excluded_identity_changed: ``crest`` only: placed starts that are not the SI's
@@ -127,6 +129,7 @@ class TSSampling:
     generated_before_truncation: int | None = None
     truncated_by_ff_energy: bool | None = None
     rmsd_heavy_atom_only: bool | None = None
+    dedup_atoms: DedupAtomsName | None = None
     crest_excluded_bond_changed: int | None = None
     crest_excluded_clash: int | None = None
     crest_excluded_identity_changed: int | None = None
@@ -690,7 +693,7 @@ def search_ts_samples(
         case _:
             assert_never(options.sampler)
 
-    perms, atoms = permutations_and_atoms(symbols, bonds, options.max_automorphisms)
+    perms, atoms, basis = permutations_atoms_basis(symbols, bonds, options.max_automorphisms)
     kept: list[FloatArray] = [xyz]
     samples: list[TSSample] = []
     for source, coords, bond_orders, energy in candidates:
@@ -719,6 +722,7 @@ def search_ts_samples(
         generated_before_truncation=generated,
         truncated_by_ff_energy=truncated,
         rmsd_heavy_atom_only=True if metal else None,
+        dedup_atoms="heavy_only_fallback" if basis == "heavy_only_fallback" else None,
         crest_excluded_bond_changed=excluded_bond_changed,
         crest_excluded_clash=excluded_clash,
         crest_excluded_identity_changed=excluded_identity_changed or None,

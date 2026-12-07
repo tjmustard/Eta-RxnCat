@@ -519,6 +519,7 @@ nodes:
   - src/eta_rxncat/conformers/**
   - tests/unit/conformers/**
   - src/eta_rxncat/conformers/ts_sampler.py
+  - src/eta_rxncat/conformers/_rmsd.py
   description: >-
     eta_rxncat.conformers (v0.3.0+): pools, dedup, degeneracy, ensembles from SMILES
     or (R11) a bond graph; RDKit/numpy/openconf only. __init__ re-exports openconf_/crest_sampler

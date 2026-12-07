@@ -10,7 +10,7 @@ intent: "Let an over-cap non-metal TS graph dedup on heavy atoms only (recorded 
 depends_on: [OPR.0.10.4.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/_rmsd.py, src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/core/selectivity_models.py, "tests/unit/**", "docs/prd/v0.10.4/**", CHANGELOG.md]
@@ -81,10 +81,10 @@ Residual: a NumPy reduction order that differs by chunk shape. The byte-identity
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index. Set progress to `executing`. Run the pins at the base.
-- [ ] Write the reference-implementation test **first** (unchunked copy, fixed sets), green at the base. Then chunk.
-- [ ] The fallback in both tables; the record field; tests.
-- [ ] The re-measure jobs through the line; CHANGELOG; scrub; suites; commit; updater once.
+- [x] Index. Set progress to `executing`. Run the pins at the base.
+- [x] Write the reference-implementation test **first** (unchunked copy, fixed sets), green at the base. Then chunk.
+- [x] The fallback in both tables; the record field; tests.
+- [x] The re-measure jobs through the line; CHANGELOG; scrub; suites; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -95,11 +95,11 @@ Residual: a NumPy reduction order that differs by chunk shape. The byte-identity
 
 ## Proof contract
 
-- [ ] The byte-identity tests (CPA and Ru) and the memory-bound test: their names and results.
-- [ ] Fallback tests: toy graph, NHC TS 192, the sampler table, the under-cap no-change case.
-- [ ] Re-measure jobs: `job run` lines, exits, walls, peak RSS, distinct starts (CPA 17; NHC as found), and **the slice 06 CPA `--ram-mb`**.
-- [ ] Mutations (auditor, worktree): fallback disabled → the NHC test raises; chunk minimum taken per chunk only (not running) → the byte-identity test fails.
-- [ ] ruff check, the ruff format oracle, mypy, full pytest and the scrub, each with its command and exit.
+- [x] The byte-identity tests (CPA and Ru) and the memory-bound test: their names and results.
+- [x] Fallback tests: toy graph, NHC TS 192, the sampler table, the under-cap no-change case.
+- [x] Re-measure jobs: `job run` lines, exits, walls, peak RSS, distinct starts (CPA 17; NHC as found), and **the slice 06 CPA `--ram-mb`**.
+- [x] Mutations (auditor, worktree): fallback disabled → the NHC test raises; chunk minimum taken per chunk only (not running) → the byte-identity test fails.
+- [x] ruff check, the ruff format oracle, mypy, full pytest and the scrub, each with its command and exit.
 
 ## Source material
 

@@ -22,7 +22,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from eta_rxncat.conformers._rmsd import min_rmsds, permutations_and_atoms
+from eta_rxncat.conformers._rmsd import min_rmsds, permutations_atoms_basis
 from eta_rxncat.conformers.crest_sampler import (
     CREST_IMPL,
     CrestRunError,
@@ -837,13 +837,16 @@ def run_ts_ensemble_detailed(
     # only a sampled candidate is compared with the seed: a seeds-only ensemble builds no table.
     # Not deferred to the first rmsd(): a capped graph must stop here, before any sampling.
     table = None
+    table_fell_back = False
     if not options.seeds_only_bool:
         try:
-            table = permutations_and_atoms(
+            perms, atoms, basis = permutations_atoms_basis(
                 seed_final.symbols, seed_bonds, options.max_automorphisms
             )
         except DedupCappedError:
             return fail("dedup_capped", seed_result)
+        table = (perms, atoms)
+        table_fell_back = basis == "heavy_only_fallback"  # v0.10.4, R12: recorded on the ensemble
 
     def rmsd(a: FloatArray, b: FloatArray) -> float:
         assert table is not None, "a seeds-only ensemble has nothing to compare with the seed"
@@ -1181,6 +1184,7 @@ def run_ts_ensemble_detailed(
         generated_before_truncation=sampling.generated_before_truncation,
         truncated_by_ff_energy=sampling.truncated_by_ff_energy,
         rmsd_heavy_atom_only=sampling.rmsd_heavy_atom_only,
+        dedup_atoms=("heavy_only_fallback" if table_fell_back else None) or sampling.dedup_atoms,
         sigma_provisional_reason=next((c.provisional for c in summed if c.provisional), None),
         **seed_identity,
         **crest_record,

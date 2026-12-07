@@ -38,9 +38,22 @@ All notable changes to this project are documented here. The format follows [Kee
   move of H86 between O69 and N85 on TS5RR and TS5SS (TJ's Q-S3 and Q-I1 A). The v0.10.2 plan
   `plans/uma.plan.yaml` is unchanged and kept as the `superseded` plan. The case's dump pin moved
   once, as ruled.
+- A non-metal TS graph whose automorphisms with hydrogens pass `max_automorphisms` now deduplicates
+  on its heavy atoms, as a metal graph does (TJ Q-I2 A), in the sampler's pre-dedup and in the
+  ensemble's seed comparison and merges. The ensemble records it as `dedup_atoms:
+  heavy_only_fallback`, left out of the dump otherwise. NHC's TS5RR and TS5SS go from 1,990,656
+  automorphisms (a `dedup_capped` stop) to 192. The 0.125 A threshold was calibrated with
+  hydrogens, so a heavy-only RMSD merges more; each merge loses at most RT ln 2 (0.41 kcal/mol) of
+  Boltzmann weight, and the 0.05 kcal/mol merge flag is unchanged. A graph under the cap, a metal
+  graph and a perceived-graph species (still `dedup_capped`) are unchanged. The ADR amending
+  ADR-0044 is PROPOSED.
 
 ### Changed
 
+- `min_rmsds` fits its (structure, automorphism) pairs in chunks of at most 256 MiB, keeping the
+  running least RMSD, so CPA's 65,536-automorphism pre-dedup no longer needs 10 GiB. The results
+  are byte-identical to the unchunked computation (tested on CPA's and Ru's committed geometries);
+  no result changes.
 - X-H identity always gates a minimum, whatever `topology_policy` says; the metal graph species
   that v0.10.0 kept record-only is now record-only for metal-heavy contacts alone. The main-path
   TS seed, the TS samples, the CREST start check and a re-optimising `ts_refine` level judge

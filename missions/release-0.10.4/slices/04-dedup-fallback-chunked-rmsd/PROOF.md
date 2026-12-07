@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CONCERNING: builder evidence: byte identity CPA/Ru, NHC 192 fallback, CPA 17 starts 470 MiB 1141.6 s vs 10351 MiB 1987.4 s unchunked; scrub+1 pytest fail from slice 03 proof 02-qa.md home_path, not in diff
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
