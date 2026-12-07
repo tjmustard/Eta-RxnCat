@@ -10,7 +10,7 @@ intent: "Re-run the shipped seeds-only plans (CPA UMA, Ru UMA, Ru GFN2, NHC's ga
 depends_on: [OPR.0.10.4.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: eta_rxncat_integration
 parent: null
 hacf_touches: ["tests/candidate_outputs/v0.10.4/**", "docs/prd/v0.10.4/**"]
@@ -102,8 +102,8 @@ Residual: UMA run-to-run drift, which has no tolerance in the tree, so it is rep
 - [x] Index. Set progress to `executing`. Sweep the host. Write the scratch timestamp file.
 - [x] Jobs in order: CPA UMA, Ru UMA, NHC gate UMA, NHC superseded UMA, Ru GFN2. After each, exit/wall/RSS only.
 - [x] The start → end records per structure (timestamped), then the junit/summary/comparison reads; the drift table.
-- [ ] `case_ts_review.py`, bundles, candidates (alone), acceptance records; the proof.
-- [ ] Commit the records/proof; run the updater once.
+- [x] `case_ts_review.py`, bundles, candidates (alone), acceptance records (Ru now; CPA/NHC deferred by ruling); the proof.
+- [x] Commit the records/proof; run the updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -114,11 +114,11 @@ Residual: UMA run-to-run drift, which has no tolerance in the tree, so it is rep
 
 ## Proof contract
 
-- [ ] The expected-vs-observed table per node (5 plans), with identity verdicts, reasons, `h_move`, metal contacts and `last_frame_identity`.
-- [ ] The shipped/re-run/drift table for every gated and reported row; any verdict change reported.
-- [ ] Each job: the `job run` line, exit, wall, peak RSS and the host-check evidence (excluded `cooperating_pids`).
-- [ ] Candidate shas matched to the builder's scratch; the bundle manifests verified; the acceptance records' exits.
-- [ ] ruff check, the ruff format oracle, mypy, full pytest (CPU suite through the line) and the scrub, each with its command and exit.
+- [x] The expected-vs-observed table per node (5 plans), with identity verdicts, reasons, `h_move`, metal contacts and `last_frame_identity`.
+- [x] The shipped/re-run/drift table for every gated and reported row; any verdict change reported.
+- [x] Each job: the `job run` line, exit, wall, peak RSS and the host-check evidence (excluded `cooperating_pids`).
+- [x] Candidate shas matched to the builder's scratch; the bundle manifests verified; the acceptance records' exits.
+- [x] ruff check, the ruff format oracle, mypy, full pytest (CPU suite through the line) and the scrub, each with its command and exit.
 
 ## Source material
 
