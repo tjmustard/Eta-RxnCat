@@ -142,6 +142,9 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   - **Slice 06:** `in_gap` means above 0.536 Å; the per-TS header shows the recorded D (any other value is stop-and-report); the page shows D with both ends and the frame.
   - **Slice 08's SPEC DOI line** waits for its audit to close.
 - 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.10.4.8) Fix round 1: a skipped refinement hung until pairing.py got MAX_TREE_NODES and MAX_ASSIGN_OPTIONS bounds (PairingError); mutation copies need the int4atrans data or the baseline fails. anchors: none
+- 2026-12-07 [resolve] (agent:hyper-resolve) **After slice 08's PASS (`d66fced`):**
+  - **DOI:** slice 08's SPEC now cites `10.26434/chemrxiv.10002011/v8`, as ADR-0098 does. The slice 08 proof (`proof/01-guard.md`) still names the unversioned DOI. It is the auditor's record, so it was not edited, and this note stands in for a correction.
+  - **Slice 09** gains a task to correct the `MAX_TREE_NODES` docstring ("52-55 nodes on the shipped blocks") from measured values. Slice 08's audit found 17–109 nodes, and 34–242 for `MAX_ASSIGN_OPTIONS`. No bound value changes.
 
 ## Lore capture
 
