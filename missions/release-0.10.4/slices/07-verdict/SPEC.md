@@ -39,7 +39,7 @@ Mission R27–R31; G4. CPU only.
 
 - **Gate before starting.** TJ's Phase 3 answer for slice 06's batch, which includes slice 03's candidates, exists. Any promotion has been copied by the operator and committed by the lead (SR-3). The push also waits on TJ's approval of:
   - the identity ADR;
-  - the dedup-fallback ADR;
+  - the dedup ADR (amended 12-07: ADR-0098, which supersedes ADR-0096; slice 09 already required it CANON);
   - the pre-optimisation-window ADR.
 
   If any is still PROPOSED when this slice is done, say so in the hand-back. The slice does not wait on them.
@@ -48,7 +48,8 @@ Mission R27–R31; G4. CPU only.
   - the identity gate and its codes;
   - the plan fields and NHC's tutorial plan change (T1);
   - slice 03's per-node outcomes;
-  - the dedup fallback and the chunked RMSD (same results, memory measured);
+  - the dedup fallback and the chunked RMSD (same results, memory measured), superseded within the version by the pairing (slices 08–09: D, B, B_H, the regression inventory, the NHC before/after);
+  - ROADMAP: the mirror/degeneracy check moving onto the pairing next version, under its own ADR (TJ Q-D3 B);
   - the ensemble options and records;
   - slice 06's values;
   - every stop-and-report and how TJ ruled.

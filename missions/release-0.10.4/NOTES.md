@@ -60,6 +60,52 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   - Ru's identity record is not rewritten. The push gate is unchanged.
 - 2026-12-07 [amendment] (agent:hyper-resolve) ADR-0097 is re-worded to what is built (lead, 12-07 ~12:20Z). The coverage and window records are on the sampled (gated) level; refine levels (e.g. Ru's `gfn2_alpb_toluene` single point) inherit the members and carry no record of their own (`refine._sampler_record`/`_summed` do not carry them).
 
+- 2026-12-07 [amendment] (agent:hyper-resolve) **Dedup redesign: ADR-0098 (PROPOSED), slices 08–09, slices 06/07 amended.** This follows TJ's DO (12-07 12:28Z; earlier inputs 12:12Z, 12:15Z, 12:17Z). It was red-teamed: 2 Critical, 5 High, 8 Medium, 3 Low (F1–F18); report sha256 `fc5bd009…`.
+  - **TJ's answers (12-07):**
+    - Q-D1 A: D is the data midpoint.
+    - Q-D3 B: the mirror/degeneracy check moves onto the pairing next version, under its own ADR (roadmap; slice 07).
+    - Q-D4 B-then-A: licence-verified benchmark sets first, else constructed or generated structures; the route is recorded per case.
+    - Q-D5 A: B is measured.
+    - Q-RT1 B: an uncertain contact gives fail-safe singleton classes, reported on the page.
+    - Q-RT2 A: no local parity.
+    - Q-RT3: keep the midpoint, plus `in_gap`; an `in_gap` merge is stop-and-report in slice 06.
+    - Q-RT4: keep B-then-A, plus int4atrans.
+  - **Lead rulings (12-07):**
+    - F5 (12:51Z): ADR-0096's code stays until ADR-0098 is CANON. TJ's approval row opens at slice 08's PASS. Slice 09 starts only once ADR-0098 is CANON.
+    - conformsd input (12:50Z): HNA from the TJ-approved pseudocode PDF only (sha256 `d639834a…`).
+  - **HNA vs heavy-first + parent-locked: HNA, for four reasons.**
+    - It is exact over graph automorphisms for a fixed orientation, and valid by construction. Covered by construction: t-Bu, Cp C–H, ring flips, and canonical-rank classes that are coarser than orbits.
+    - Class-wise Hungarian without a graph constraint gave non-automorphic mappings on 178 of 354 Ru pairs (`automorphic_check.json` `d4bca1ab…`). Heavy-first + parent-locked would also need a separate repair path for heavy cross-assignments (red team F7).
+    - It needs no parity. Parity was dropped by TJ's Q-RT2; it is a false-split source (F3).
+    - Its cost is a sum over independent branches, not their product. Slice 08 measures it against M-6c.
+  - **Eta departs from the paper in one place:** deterministic starts (identity, 4 inertia sign sets, and 90° extras for near-symmetric tops) replace random rotations, for reproducibility.
+  - **Red-team findings, all accepted, none rebutted:**
+    - F1, F10: B and B_H come from the ensemble spread, not the SI → eta change; H uses a nearest/second-nearest gap.
+    - F2: count first.
+    - F3, F12: parity dropped.
+    - F4: a fifth site (`generate.py` `_pre_dedup`); `include_h_in_rmsd` is inert for dedup and recorded; each site keeps its operator.
+    - F5: as ruled.
+    - F6: one reference graph, `perceive_bonds(seed_final)` ∪ forming pairs, for the sampler and the ensemble. Re-measured: the prototype counts are unchanged on that graph (NHC 76, CPA 17, Ru 24/13; Ru TS_cis largest class 6, not 12; `saddle_graph_rerun.json` `5bea1cf0…`).
+    - F7: the identity is always a candidate; mutations isolated.
+    - F8: `displacement_margin` and `in_gap`.
+    - F9: the OH case needs N > (d/0.125)².
+    - F11: the table is labelled prototype; TJ approves on slice 08's re-measure.
+    - F13: Ru before = replay on the stored CREST block (`ts_ensemble.py` ~702-714); fresh store root.
+    - F14: int4atrans added; Q-D4's route kept.
+    - F15: spyrmsd dropped; eta's own tables are the exact reference.
+    - F16: cap and starts specified.
+    - F17: cite the released plans by tag.
+    - F18: face equality kept; Kabsch 1976 cited.
+  - **ADR-0098 restates ADR-0096's kept clauses** (the chunked `min_rmsds`, and the cap on the remaining tables), because approval supersedes ADR-0096 as a whole.
+  - **Measurements** (resolve, no engine, no candidates read; scripts in `<scratch>/v0104-polarh/`):
+    - `pairing_proto.py` `91fd904b…` / `.json` `174e57ea…`;
+    - `saddle_graph_rerun.py` `016c2d47…` / `.json` `5bea1cf0…`;
+    - `automorphic_check.py` `7b688f28…` / `.json` `d4bca1ab…`.
+    - Inputs in `<scratch>/v0104-resolve/`: `m6_block_TS5RR.json` `c95651da…`, `m6_block_TS-1-major.json` `46aabc98…`, `m1_starts_TS_cis.json` `7ea43e6f…`, `m1_starts_TS_trans.json` `ce1e7c72…`; the CPA baseline M-6c is `m6p_TS-1-major.json` (1,987 s, 10,351 MB, 17 kept).
+  - **Licence log (TJ's hard rule, 12-07 12:39Z):**
+    - Read: eta (MIT, own code); RDKit, scipy, numpy (BSD, installed metadata, 12-07; source not opened); the conformsd SI pseudocode PDF (TJ-approved).
+    - Not read: iRMSD/CREST (LGPL-3.0-or-later, README/LICENSE only, 12-07); molalignlib/conformsd (GPL-3.0, advisor 12-07); Molcomp (GPL per TJ, 12-07); FlashRMSD (no licence).
+
 ## Lore capture
 
 - replans: <filled by the lead at mission close>

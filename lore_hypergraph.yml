@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 97
+  ADR: 98
   STORY: 0
   CANON: 0
 nodes:
@@ -5059,6 +5059,57 @@ nodes:
   approval: null
   history:
   - at: '2026-12-06T20:47:37+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.4
+- id: ADR-0098
+  type: decision
+  title: Conformer dedup pairs graph-equivalent atoms by exact hierarchical assignment
+    (proper rotations, all atoms) with a measured max-displacement check and a fail-safe
+    uncertain-graph guard, everywhere
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0098-conformer-dedup-pairs-graph-equivalent-atoms-by-exact-hierar.md
+  content_sha256: c88f857523307cfe87241ca8631cae3c9ee9b957207fc9bdf3d4bacd169fb743
+  anchors:
+    components:
+    - eta_rxncat_conformers
+    files:
+    - src/eta_rxncat/conformers/_rmsd.py
+    - src/eta_rxncat/conformers/ts_sampler.py
+    - src/eta_rxncat/conformers/dedup.py
+    - src/eta_rxncat/conformers/generate.py
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    - src/eta_rxncat/orchestrator/refine.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_rxncat/conformers/pairing.py
+  relates_to:
+  - ADR-0044
+  - ADR-0083
+  - ADR-0092
+  - ADR-0095
+  supersedes:
+  - ADR-0096
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-07T12:57:43+00:00'
+    source: OPR.0.10.4
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-07T12:57:43+00:00'
     from: null
     to: PROPOSED
     by: agent

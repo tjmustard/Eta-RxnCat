@@ -31,4 +31,10 @@ composition:
     - ref: slices/07-verdict/slice.yaml
       order: 70
       active: true
+    - ref: slices/08-dedup-pairing/slice.yaml
+      order: 80
+      active: true
+    - ref: slices/09-dedup-wiring-regression/slice.yaml
+      order: 90
+      active: true
 # Optional team and SDLC sections are added here.
