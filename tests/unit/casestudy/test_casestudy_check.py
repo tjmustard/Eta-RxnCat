@@ -244,7 +244,24 @@ def _plan_bonds(m: Manifest) -> None:
     m["structures"].append(twin)
 
 
+def _mirror(m: Manifest, *, differs: bool) -> None:
+    """``K3e`` on a plan of role ``ensemble``, a copy of ``K3`` (changed when ``differs``)."""
+    plan = copy.deepcopy(next(p for p in m["plans"] if p["id"] == "uma"))
+    plan["id"], plan["role"] = "uma-ens", "ensemble"
+    m["plans"].append(plan)
+    copy_of = copy.deepcopy(comparison(m, "K3"))
+    copy_of["id"], copy_of["plan"] = "K3e", "uma-ens"
+    if differs:
+        copy_of["literature_id"] = comparison(m, "K4")["literature_id"]
+    m["comparisons"].append(copy_of)
+
+
+def _mirrored_differs(m: Manifest) -> None:
+    _mirror(m, differs=True)
+
+
 MUTATIONS: list[tuple[str, Mutation]] = [
+    ("mirrored_gate_differs", _mirrored_differs),
     ("sha256_mismatch", _sha),
     ("formula_mismatch", _formula),
     ("parity_invalid", _parity),
@@ -301,3 +318,19 @@ def test_an_unconfirmed_gate_passes_check(tmp_path: Path) -> None:
         row(m, "V1")["confirmation"] = {"status": "unconfirmed"}
 
     assert check_case(mutated(tmp_path, mutate)) == []
+
+
+def test_a_faithful_mirror_is_clean_and_a_removed_mirror_is_found(tmp_path: Path) -> None:
+    """R20: ``K3e`` copying ``K3`` is clean; with no ``K3`` to mirror it is a finding.
+
+    Mutation: removing the mirror lookup (or the ``e`` suffix test) fails the second half.
+    """
+    assert "mirrored_gate_differs" not in codes(
+        mutated(tmp_path / "a", lambda m: _mirror(m, differs=False))
+    )
+
+    def orphan(m: Manifest) -> None:
+        _mirror(m, differs=False)
+        m["comparisons"] = [c for c in m["comparisons"] if c["id"] != "K3"]
+
+    assert "mirrored_gate_differs" in codes(mutated(tmp_path / "b", orphan))

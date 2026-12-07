@@ -9,6 +9,12 @@ The NHC value moved once, in v0.10.4 slice 02 (pre-ruled): the case gained the p
 (``plans/uma.gate.plan.yaml``, role ``tutorial``), the shipped plan ``uma`` became ``superseded``,
 and the three ``uma`` comparison rows read ``uma-gate``. The old value was
 ``c104a6dacf56f6144316df05629566ddd78b31317a63f199ba19d0fc3a995d66``.
+
+All three moved again in v0.10.4 slice 05 (pre-ruled, R19/R20): each case gained the plan
+``uma-ens`` (role ``ensemble``) and the mirrored ``K..e`` rows. Old values: Ru
+``f89bbfd1da09d58578a7ee0c0386f00997bc244855e92454048ede95e253deb9``, CPA
+``b7fc5c1108b82b9fd513f264c2877b1312bbf088283f434369c9d7f5358036b8`` and NHC
+``ea35946d9f3f699f376b6604297e2ea3a5e03b442893755455ff756e1de34765``.
 """
 
 import hashlib
@@ -22,9 +28,9 @@ from eta_rxncat.orchestrator.scheduler import canonical_json
 CASES = Path(__file__).resolve().parents[2] / "e2e" / "data" / "cases"
 
 CASE_DUMP_SHA256 = {
-    "cpa-aza-cope-falcone2021": "b7fc5c1108b82b9fd513f264c2877b1312bbf088283f434369c9d7f5358036b8",
-    "nhc-michael-wang2020": "ea35946d9f3f699f376b6604297e2ea3a5e03b442893755455ff756e1de34765",
-    "ru-metathesis-martinez2022": "f89bbfd1da09d58578a7ee0c0386f00997bc244855e92454048ede95e253deb9",  # noqa: E501
+    "cpa-aza-cope-falcone2021": "ade85691bcf12e3ad018d0a29348e91ce1e93eda1e0ba08aab70575b61a89d10",
+    "nhc-michael-wang2020": "e5eb8764f6cf5f741df8f6584976f17c0ac0ef7e9f1f97baee29801ec31e70ac",
+    "ru-metathesis-martinez2022": "9ae46a8d56163af96cd0bb5fcc7f4abaf2edbab3bb325440f0cf07871256e7dc",  # noqa: E501
 }
 """The sha256 of each released case's ``load_case`` dump."""
 

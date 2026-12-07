@@ -487,13 +487,23 @@ def _attempt(
 
 
 def _conformer_record(
-    work: _Work, template_id: str, component: int, result: SpeciesResult
+    work: _Work,
+    template_id: str,
+    component: int,
+    result: SpeciesResult,
+    *,
+    coverage_bool: bool = False,
 ) -> SpeciesConformerRecord:
     """The ensemble of one species run, as the runner built it (T12).
 
     Nothing is re-derived: the weights, the lowest index, the temperature and the ensemble free
     energy are the runner's; ``g_rel_kcal_mol`` is each member's G minus the lowest member's, in
     kcal/mol, and the drop codes are the runner's verbatim.
+
+    ``coverage_bool`` (v0.10.4, R17) adds the pool size, the pre-dedup survivors and
+    ``lowest_is_seed_bool``. The caller sets it from ``plan.ensemble_options.ensemble_records_bool``
+    (``frozen_drift_max_angstrom`` or ``crest_energy_window_kcal_mol`` set), so a plan that asks
+    for neither keeps its record's bytes.
     """
     ensemble = result.ensemble
     lowest_g = ensemble.records[ensemble.lowest_index].thermo.gibbs_free_energy_hartree
@@ -529,6 +539,9 @@ def _conformer_record(
         torsion_supplement=result.torsion_supplement,
         torsion_supplement_sha256=result.torsion_supplement_sha256,
         rmsd_heavy_atom_only=True if contains_metal(ensemble.records[0].state.symbols) else None,
+        pool_size=result.pool_size if coverage_bool else None,
+        pre_dedup_survivors=result.pre_dedup_survivors if coverage_bool else None,
+        lowest_is_seed_bool=result.lowest_is_seed_bool if coverage_bool else None,
         sigma_provisional_reason=next(
             (
                 r.thermo.sigma_provisional_reason
@@ -867,7 +880,13 @@ class _Scheduler:
             )
         )
         if isinstance(result, SpeciesResult):
-            conformers = _conformer_record(work, template_id, component, result)
+            conformers = _conformer_record(
+                work,
+                template_id,
+                component,
+                result,
+                coverage_bool=self.plan.ensemble_options.ensemble_records_bool,
+            )
             self.species_conformers.append(conformers)
             self.mark_sigma(work.node_id, conformers.sigma_provisional_reason)
         self.stalls.extend(

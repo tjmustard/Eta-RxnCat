@@ -168,13 +168,23 @@ def _eta_value(comparison: CaseComparison, run: RunSummary) -> float | None:
 
 
 def _judge(
-    comparison: CaseComparison, row: LiteratureValue, value: float | None, absent: str
+    comparison: CaseComparison,
+    row: LiteratureValue,
+    value: float | None,
+    absent: str,
+    *,
+    ensemble_unrun_bool: bool = False,
 ) -> tuple[Verdict, str | None]:
-    """The verdict and code of one row; a gated value that is missing is a fail."""
+    """The verdict and code of one row; a gated value that is missing is a fail.
+
+    ``ensemble_unrun_bool`` (v0.10.4, R20): the row is on a plan of role ``ensemble`` that has no
+    run in the compared summaries (the tutorials do not run it), so a gated row is ``missing``
+    and reported, not a ``fail``. A gated row of any other plan keeps failing.
+    """
     gate = comparison.gate
     gated = gate is not None and row.confirmation.status == "confirmed"
     if value is None:
-        return ("fail" if gated else "missing"), absent
+        return ("fail" if gated and not ensemble_unrun_bool else "missing"), absent
     if gate is None:
         return "reported", None
     if not gated:
@@ -220,7 +230,11 @@ def compare_case(case_path: str | Path, summary_paths: Sequence[Path]) -> CaseCo
         run = runs.get(digests[comparison.plan])
         value = None if run is None else _eta_value(comparison, run)
         verdict, code = _judge(
-            comparison, row, value, "plan_run_missing" if run is None else "quantity_missing"
+            comparison,
+            row,
+            value,
+            "plan_run_missing" if run is None else "quantity_missing",
+            ensemble_unrun_bool=run is None and spec.plan(comparison.plan).role == "ensemble",
         )
         literature = float(row.value) / (CAL_J if row.unit == "kj_mol" else 1.0)
         gate = comparison.gate

@@ -330,6 +330,19 @@ def test_charge_and_multiplicity_reach_the_command() -> None:
     assert argv[argv.index("--chrg") + 1] == "-1" and argv[argv.index("--uhf") + 1] == "1"
 
 
+def test_the_window_adds_ewin_only_when_given() -> None:
+    """R15: ``-ewin <kcal/mol>`` follows ``-T``; without a window the argv is unchanged."""
+    plain = build_argv("crest", "gfnff", 0, 1, FAST)
+    windowed = build_argv("crest", "gfnff", 0, 1, FAST, ewin_kcal_mol=8.7)
+    assert "-ewin" not in plain
+    assert windowed[: len(plain)] == plain
+    assert windowed[len(plain) :] == ["-ewin", "8.7"]
+    capped = build_argv(
+        "crest", "gfnff", 0, 1, CrestRuntime(threads=2, memory_max_mb=1536), ewin_kcal_mol=8.7
+    )
+    assert capped[-2:] == ["-ewin", "8.7"] and capped[0] == "systemd-run"
+
+
 def test_a_cap_prefixes_a_memory_scope() -> None:
     """T31: the child runs inside its own capped user scope."""
     plain = build_argv("/x/crest", "gfnff", 0, 1, FAST)

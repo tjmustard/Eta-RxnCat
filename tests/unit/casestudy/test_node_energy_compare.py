@@ -87,6 +87,11 @@ def test_a_released_case_dumps_no_energy_key(name: str) -> None:
     assert '"energy":' not in json.dumps(body)
 
 
+def tutorial_or_harness(case: Path) -> set[str]:
+    """The ids of the case's plans with role ``tutorial`` or ``harness``."""
+    return {p.id for p in load_case(case).plans if p.role in ("tutorial", "harness")}
+
+
 @pytest.mark.parametrize("engine", ["uma", "gfn2"])
 def test_the_committed_comparison_re_derives_byte_equal(tmp_path: Path, engine: str) -> None:
     """v0.10.1's ``case_comparison.json`` from its summaries, but for ``eta_version``.
@@ -101,7 +106,17 @@ def test_the_committed_comparison_re_derives_byte_equal(tmp_path: Path, engine: 
         FIXTURES / f"cpa-aza-cope-falcone2021.{e}" / "summary" / "summary.json" for e in used
     ]
     report = compare_case(case, summaries)
-    report = report.model_copy(update={"eta_version": json.loads(committed)["eta_version"]})
+    # v0.10.4 slice 05 (pre-ruled): the case gained the ``uma-ens`` plan and its ``K..e`` rows, so
+    # its bytes (``case_sha256``) moved and the shipped rows are compared alone
+    shipped = {c.id for c in load_case(case).comparisons if c.plan in tutorial_or_harness(case)}
+    committed_doc = json.loads(committed)
+    report = report.model_copy(
+        update={
+            "eta_version": committed_doc["eta_version"],
+            "case_sha256": committed_doc["case_sha256"],
+            "rows": [r for r in report.rows if r.id in shipped],
+        }
+    )
     write_comparison(report, tmp_path)
     assert (tmp_path / "case_comparison.json").read_bytes() == committed
     assert (tmp_path / "comparison.csv").read_bytes() == (folder / "comparison.csv").read_bytes()

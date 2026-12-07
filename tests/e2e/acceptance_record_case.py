@@ -7,11 +7,16 @@ Usage::
 
 Family-specific facts come from the case manifest alone. Below ``<candidates_root>``
 (``tests/candidate_outputs/v<v>``) it reads, for each plan of the case, the directory
-``<case>.<engine>/``: ``scheduler_run.json``, ``summary/summary.json`` (and its CSVs),
-``case_comparison.json`` and ``comparison.csv``; the walls are ``tutorial_blocks.json`` plus
-``junit.xml`` for the tutorial plan and ``walls.json`` for a harness plan. A tutorial plan's
-comparison reads its own summary; a harness plan's comparison reads both its own and the
-tutorial's, so the tutorial plan's gated rows are filled in it. ``review/`` is the bundle.
+``<case>.<plan id>/`` (v0.10.4; every plan shipped before has id == engine, so older trees read
+unchanged): ``scheduler_run.json``, ``summary/summary.json`` (and its CSVs),
+``case_comparison.json`` and ``comparison.csv``; ``--plans <id>[,<id>...]`` records only those
+plans (the others are listed as ``plans_not_run``) and ``--bundle-plan <id>`` reads the bundle at
+``<case>.<id>/review/``; a selected ensemble plan is recorded in its own ``ensemble`` block, where
+a ``fail`` row is recorded and a ``missing`` row is refused (Q-I6 A); the walls are
+``tutorial_blocks.json`` plus ``junit.xml`` for the tutorial plan and ``walls.json`` for a
+harness plan. A tutorial plan's comparison reads its own summary; a harness plan's comparison
+reads both its own and the tutorial's, so the tutorial plan's gated rows are filled in it.
+``review/`` is the bundle.
 
 It fails closed (``RecordError``, nothing written): a missing file, a gated row that is not
 ``pass``, any ``fail``, an unknown verdict, a command without a wall, a comparison row that is
@@ -39,6 +44,7 @@ from acceptance_record_v080 import RecordError, stall_block
 
 from eta_rxncat.casestudy import CaseError, CaseSpec, load_case
 from eta_rxncat.casestudy.check import load_plan
+from eta_rxncat.casestudy.models import CasePlan
 from eta_rxncat.orchestrator.reporting import plan_digest
 
 CASES = Path(__file__).resolve().parent / "data" / "cases"
@@ -139,13 +145,23 @@ def unrun_plan_ids(spec: CaseSpec) -> set[str]:
 
 
 def comparison_rows(
-    files: Candidates, key: str, spec: CaseSpec, case_sha256: str, summaries: Sequence[str]
+    files: Candidates,
+    key: str,
+    spec: CaseSpec,
+    case_sha256: str,
+    summaries: Sequence[str],
+    ensemble: str | None = None,
 ) -> dict[str, dict[str, Any]]:
     """One ``case_comparison.json``, checked against the manifest and the summaries it names.
 
+    With ``ensemble`` (an ensemble plan's id, v0.10.4 R20a) the file may also hold the rows of the
+    plans that are run; only the ensemble plan's own rows are judged, and a ``fail`` among them is
+    recorded, never refused (Q-I6 A): ``missing`` and an unknown verdict still are.
+
     Raises:
         RecordError: Another case or other summaries, a row absent or unknown, a verdict outside
-            the four, any ``fail``, or a gated row that is not ``pass``.
+            the four, any ``fail`` (not for an ensemble plan's rows), or a gated row that is not
+            ``pass`` (an ensemble plan's rows: ``missing``).
     """
     report = files.json(f"{key}/case_comparison.json")
     files.bytes(f"{key}/comparison.csv")
@@ -157,13 +173,22 @@ def comparison_rows(
     rows = {row["id"]: row for row in report["rows"]}
     unrun = unrun_plan_ids(spec)  # v0.10.4: a superseded or ensemble plan's rows are not run
     gated = {c.id: c.gate is not None for c in spec.comparisons if c.plan not in unrun}
-    if len(rows) != len(report["rows"]) or set(rows) != set(gated):
+    own = {c.id for c in spec.comparisons if ensemble is not None and c.plan == ensemble}
+    wanted = gated.keys() | own
+    if len(rows) != len(report["rows"]) or not own <= set(rows) or not set(rows) <= wanted:
+        raise RecordError(f"{key}: comparison rows differ: {sorted(set(rows) ^ set(wanted))}")
+    if ensemble is None and set(rows) != set(gated):
         raise RecordError(f"{key}: comparison rows differ: {sorted(set(rows) ^ set(gated))}")
     for row_id, row in sorted(rows.items()):
         verdict = row["verdict"]
         if verdict not in VERDICTS:
             raise RecordError(f"{key}: row {row_id} has verdict {verdict!r}")
-        if verdict == "fail" or (gated[row_id] and verdict != "pass"):
+        if row_id in own:
+            if verdict == "missing":  # an ensemble row must have a value; a fail is recorded
+                raise RecordError(f"{key}: row {row_id} is {verdict} [{row.get('code')}]")
+        elif ensemble is not None:
+            continue  # another plan's row in an ensemble comparison: not this record's to judge
+        elif verdict == "fail" or (gated[row_id] and verdict != "pass"):
             raise RecordError(f"{key}: row {row_id} is {verdict} [{row.get('code')}]")
     return rows
 
@@ -206,21 +231,24 @@ def _same_row(shown: dict[str, Any], row: dict[str, Any]) -> bool:
 
 
 def bundle_block(
-    files: Candidates, case_id: str, rows: dict[str, dict[str, Any]]
+    files: Candidates, case_id: str, rows: dict[str, dict[str, Any]], review_dir: str = REVIEW
 ) -> dict[str, Any]:
     """The review bundle: manifest verified, nothing unlisted, the case section as compared.
+
+    ``review_dir`` is the bundle's directory below the candidate root: ``review`` (one bundle for
+    the case) or ``<case>.<plan id>/review`` (``--bundle-plan``, v0.10.4 R20a).
 
     Raises:
         RecordError: A listed file missing or different, an unlisted file, or a run data whose
             case section is not the tutorial plan's comparison.
     """
-    relative = f"{REVIEW}/MANIFEST.sha256"
+    relative = f"{review_dir}/MANIFEST.sha256"
     manifest = files.bytes(relative)
     listed: dict[str, str] = {}
     for line in manifest.decode("utf-8").splitlines():
         digest, _, name = line.partition("  ")
         listed[name] = digest
-    review = files.root / REVIEW
+    review = files.root / review_dir
     present = {
         p.relative_to(review).as_posix()
         for p in review.rglob("*")
@@ -236,25 +264,73 @@ def bundle_block(
     absent = [name for name in ("index.html", "run_data.json") if name not in listed]
     if absent:
         raise RecordError(f"the bundle lacks {absent}")
-    case = files.json(f"{REVIEW}/run_data.json").get("case")
+    case = files.json(f"{review_dir}/run_data.json").get("case")
     if not case or case["case_id"] != case_id:
         raise RecordError("the bundle has no case section of this case")
     shown = {row["id"]: row for row in case["rows"]}
     if set(shown) != set(rows) or not all(_same_row(shown[k], rows[k]) for k in rows):
         raise RecordError("the bundle's case rows are not the tutorial plan's comparison")
     return {
-        "path": files.name(f"{REVIEW}/"),
+        "path": files.name(f"{review_dir}/"),
         "root_manifest_sha256": hashlib.sha256(manifest).hexdigest(),
         "files_listed": len(listed),
         "source": files.name(relative),
     }
 
 
-def build_record(root: Path, case_id: str, version: str, cases: Path = CASES) -> dict[str, Any]:
-    """The whole record of one case from its candidate root.
+def select_plans(spec: CaseSpec, plans: Sequence[str] | None) -> list[CasePlan]:
+    """The plans the record covers, the tutorial first (v0.10.4, R20a).
+
+    Without ``plans`` it is every plan outside ``unrun_plan_ids``. With it, exactly those ids.
 
     Raises:
-        RecordError: A missing, failing or disagreeing input.
+        RecordError: An unknown or repeated id, a ``superseded`` or ``gate_rerun`` plan (evidence,
+            not acceptance), a harness plan without the tutorial (its comparison reads the
+            tutorial's summary), or a non-ensemble plan on another selected plan's engine.
+    """
+    if plans is None:
+        chosen = [p for p in spec.plans if p.id not in unrun_plan_ids(spec)]
+    else:
+        by_id = {p.id: p for p in spec.plans}
+        if not plans or len(set(plans)) != len(plans):
+            raise RecordError(f"the plan selection {list(plans)} is empty or repeats a plan")
+        if unknown := [i for i in plans if i not in by_id]:
+            raise RecordError(f"unknown plans {unknown}")
+        chosen = [by_id[i] for i in plans]
+        if evidence := [p.id for p in chosen if p.role in ("superseded", "gate_rerun")]:
+            raise RecordError(f"plans {evidence} are evidence, not acceptance")
+        if any(p.role == "harness" for p in chosen) and not any(
+            p.role == "tutorial" for p in chosen
+        ):
+            raise RecordError("a harness plan is selected without the tutorial plan")
+    chosen = sorted(chosen, key=lambda p: p.role != "tutorial")
+    engines = [p.engine for p in chosen if p.role != "ensemble"]
+    if len(set(engines)) != len(engines):
+        raise RecordError(
+            f"two plans of the case use the engine {Counter(engines).most_common(1)[0][0]}"
+        )
+    return chosen
+
+
+def build_record(
+    root: Path,
+    case_id: str,
+    version: str,
+    cases: Path = CASES,
+    *,
+    plans: Sequence[str] | None = None,
+    bundle_plan: str | None = None,
+) -> dict[str, Any]:
+    """The whole record of one case from its candidate root.
+
+    Each plan's files are in ``<case>.<plan id>/`` (equal to ``<case>.<engine>`` for every plan
+    shipped before v0.10.4). ``plans`` limits the record to those plan ids, in that order with the
+    tutorial first, and adds ``plans_not_run``; an ensemble plan is recorded in ``ensemble`` only
+    when selected. ``bundle_plan`` reads the bundle at ``<case>.<id>/review/`` against that plan's
+    comparison rows instead of ``review/`` against the tutorial's.
+
+    Raises:
+        RecordError: A missing, failing or disagreeing input, or a plan selection that is refused.
     """
     files = Candidates(root, version)
     case_path = cases / case_id / "case.yaml"
@@ -265,20 +341,34 @@ def build_record(root: Path, case_id: str, version: str, cases: Path = CASES) ->
         case_sha256 = hashlib.sha256(case_path.read_bytes()).hexdigest()
         digests = {p.id: plan_digest(load_plan(case_path.parent, p)) for p in spec.plans}
         (tutorial,) = [p for p in spec.plans if p.role == "tutorial"]
-        tutorial_key = f"{case_id}.{tutorial.engine}"
         engines: dict[str, Any] = {}
+        ensembles: dict[str, Any] = {}
         records: dict[str, Any] = {}
         comparisons: dict[str, dict[str, dict[str, Any]]] = {}
-        run_plans = [p for p in spec.plans if p.id not in unrun_plan_ids(spec)]
-        for plan in sorted(run_plans, key=lambda p: p.role != "tutorial"):
-            key = f"{case_id}.{plan.engine}"
-            if key in records:
-                raise RecordError(f"two plans of the case use the engine {plan.engine}")
+        every_rows: dict[str, dict[str, dict[str, Any]]] = {}
+        selected = select_plans(spec, plans)
+        tutorial_key = f"{case_id}.{tutorial.id}"
+        for plan in selected:
+            key = f"{case_id}.{plan.id}"
             is_tutorial = plan.id == tutorial.id
             records[key], block = run_block(files, key, digests[plan.id])
+            if plan.role == "ensemble":
+                every_rows[key] = comparison_rows(
+                    files, key, spec, case_sha256, [key], ensemble=plan.id
+                )
+                own = {c.id for c in spec.comparisons if c.plan == plan.id}
+                shown_own = {row_id: every_rows[key][row_id] for row_id in sorted(own)}
+                counts = Counter(row["verdict"] for row in shown_own.values())
+                ensembles[plan.id] = block | {
+                    "rows_by_verdict": {v: counts[v] for v in VERDICTS},
+                    "rows": shown_own,
+                }
+                continue
             walls = tutorial_walls(files, key) if is_tutorial else harness_walls(files, key)
             summaries = [key] if is_tutorial else [tutorial_key, key]
-            comparisons[key] = comparison_rows(files, key, spec, case_sha256, summaries)
+            comparisons[key] = every_rows[key] = comparison_rows(
+                files, key, spec, case_sha256, summaries
+            )
             counts = Counter(row["verdict"] for row in comparisons[key].values())
             block |= {
                 "rows_by_verdict": {v: counts[v] for v in VERDICTS},
@@ -291,18 +381,30 @@ def build_record(root: Path, case_id: str, version: str, cases: Path = CASES) ->
             if is_tutorial:
                 block["junit"] = junit_block(files, key, case_id)
             engines[plan.engine] = block
-        shown = comparisons[tutorial_key]
-        if not any(row["verdict"] == "pass" for row in shown.values()):
-            raise RecordError("no row passed")
-        for key, rows in comparisons.items():
-            differing = sorted(
-                row_id
-                for row_id, row in shown.items()
-                if row["eta_value_kcal_mol"] is not None
-                and rows[row_id]["eta_value_kcal_mol"] != row["eta_value_kcal_mol"]
-            )
-            if differing:
-                raise RecordError(f"{key}: rows differ from the tutorial's: {differing}")
+        if tutorial_key in comparisons:  # these two checks need the tutorial's own rows
+            shown = comparisons[tutorial_key]
+            if not any(row["verdict"] == "pass" for row in shown.values()):
+                raise RecordError("no row passed")
+            for key, rows in comparisons.items():
+                differing = sorted(
+                    row_id
+                    for row_id, row in shown.items()
+                    if row["eta_value_kcal_mol"] is not None
+                    and rows[row_id]["eta_value_kcal_mol"] != row["eta_value_kcal_mol"]
+                )
+                if differing:
+                    raise RecordError(f"{key}: rows differ from the tutorial's: {differing}")
+        if bundle_plan is None:
+            if tutorial_key not in comparisons:
+                raise RecordError(
+                    "no tutorial plan is selected: name the bundle with --bundle-plan"
+                )
+            bundle = bundle_block(files, case_id, comparisons[tutorial_key])
+        else:
+            bundle_key = f"{case_id}.{bundle_plan}"
+            if bundle_key not in every_rows:
+                raise RecordError(f"the bundle plan {bundle_plan!r} is not a selected plan")
+            bundle = bundle_block(files, case_id, every_rows[bundle_key], f"{bundle_key}/{REVIEW}")
         record: dict[str, Any] = {
             "version": version,
             "derived_by": "tests/e2e/acceptance_record_case.py",
@@ -317,8 +419,12 @@ def build_record(root: Path, case_id: str, version: str, cases: Path = CASES) ->
             ),
             "engines": engines,
             "stalls": stall_block(records),
-            "bundle": bundle_block(files, case_id, shown),
+            "bundle": bundle,
         }
+        if ensembles:
+            record["ensemble"] = ensembles
+        if plans is not None:
+            record["plans_not_run"] = [p.id for p in spec.plans if p not in selected]
     except CaseError as exc:
         raise RecordError(f"the case cannot be loaded: {exc.code}") from exc
     except (KeyError, TypeError, IndexError, AttributeError) as exc:
@@ -332,11 +438,20 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="acceptance_record_case.py")
     parser.add_argument("--case", required=True, help="the case id")
     parser.add_argument("--version", required=True, help="the release, without a leading v")
+    parser.add_argument(
+        "--plans", help="comma-separated plan ids to record (default: every plan that is run)"
+    )
+    parser.add_argument(
+        "--bundle-plan", help="read the bundle at <case>.<id>/review/ against that plan's rows"
+    )
     parser.add_argument("candidates_root", type=Path)
     parser.add_argument("out", type=Path)
     args = parser.parse_args(argv)
     try:
-        record = build_record(args.candidates_root, args.case, args.version)
+        plans = None if args.plans is None else args.plans.split(",")
+        record = build_record(
+            args.candidates_root, args.case, args.version, plans=plans, bundle_plan=args.bundle_plan
+        )
     except RecordError as exc:
         print(f"error: RecordError: {exc}", file=sys.stderr)
         return 1

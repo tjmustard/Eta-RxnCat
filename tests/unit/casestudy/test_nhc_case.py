@@ -334,7 +334,8 @@ def test_k1_is_the_sign_gate_of_the_pm_record_and_has_no_window() -> None:
     spec = load_case(CASE / "case.yaml")
     record = json.loads(PM_JSON.read_bytes())
     gated = {c.id: c for c in spec.comparisons if c.gate is not None}
-    assert list(gated) == ["K1"]
+    assert list(gated) == ["K1", "K1e"]  # v0.10.4 slice 05: K1e mirrors K1 on uma-ens
+    assert gated["K1e"].gate == gated["K1"].gate
     k1 = gated["K1"]
     gate = k1.gate
     assert gate is not None and gate.basis is not None
@@ -350,6 +351,7 @@ def test_k1_is_the_sign_gate_of_the_pm_record_and_has_no_window() -> None:
         ("K4", "uma-gate", "L4"),
         ("K1g", "gfn2", "L4"),
         ("K3g", "gfn2", "L6p"),
+        ("K1e", "uma-ens", "L4"),
     ]
 
 

@@ -156,8 +156,13 @@ def test_the_gates_are_the_pm_record_s() -> None:
     spec = load_case(CASE / "case.yaml")
     record = json.loads(PM_JSON.read_bytes())
     digest = hashlib.sha256(PM_JSON.read_bytes()).hexdigest()
-    gates = {c.id: c.gate for c in spec.comparisons if c.gate is not None}
+    base = [c for c in spec.comparisons if c.plan != "uma-ens"]
+    gates = {c.id: c.gate for c in base if c.gate is not None}
     assert sorted(gates) == ["K1", "K2", "K5"]
+    # v0.10.4 slice 05 (R20): K1e, K2e, K5e mirror the gated rows, the rest mirror the reported
+    mirror = {c.id: c for c in spec.comparisons if c.plan == "uma-ens"}
+    assert sorted(mirror) == ["K1e", "K2e", "K3e", "K4e", "K5e", "K6e"]
+    assert {i for i, c in mirror.items() if c.gate is not None} == {"K1e", "K2e", "K5e"}
     for gate in gates.values():
         assert gate.basis is not None
         assert (CASE / gate.basis.path).resolve() == PM_JSON
@@ -174,8 +179,7 @@ def test_the_gates_are_the_pm_record_s() -> None:
     assert record["values_kcal_mol"]["K2"] == pytest.approx([18.489, 15.908], abs=1e-3)
     assert record["values_kcal_mol"]["K5"] == pytest.approx([6.902], abs=1e-3)
     assert [
-        (c.id, c.plan, c.literature_id, c.selector.level_id, c.selector.energy)
-        for c in spec.comparisons
+        (c.id, c.plan, c.literature_id, c.selector.level_id, c.selector.energy) for c in base
     ] == [
         ("K1", "uma", "L1", "uma", "g"),
         ("K2", "uma", "L3d", "uma", "g"),

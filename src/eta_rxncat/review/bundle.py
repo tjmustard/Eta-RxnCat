@@ -455,7 +455,7 @@ def _unit_summary(run_data: RunData, candidate: Candidate) -> str:
 def _sampling_table(candidate: Candidate, symbols: Sequence[str]) -> str:
     """Return the unit's sampler and frozen atoms (v0.10.0), or nothing for an older document."""
     if candidate.sampler_used is None and candidate.frozen_atoms is None:
-        return ""
+        return _ensemble_records(candidate)
     frozen = candidate.frozen_atoms
     atoms = (
         ABSENT
@@ -491,6 +491,11 @@ def _sampling_table(candidate: Candidate, symbols: Sequence[str]) -> str:
                 if found.crest_excluded_identity_changed is not None
                 else []
             ),
+            *(
+                [("Dropped: frozen drift", str(found.crest_excluded_frozen_drift))]
+                if found.crest_excluded_frozen_drift is not None
+                else []
+            ),
             ("Dropped: clash", str(found.crest_excluded_clash)),
             ("Fit", "translation only" if found.crest_translation_only_fit else "rotation"),
             ("Runtime", f"{runtime.threads} threads, {runtime.timeout_s:g} s, cap {cap}"),
@@ -501,7 +506,54 @@ def _sampling_table(candidate: Candidate, symbols: Sequence[str]) -> str:
         ]
         crest = _table(["CREST", "Value"], [[_text(k), _text(v)] for k, v in values])
         crest += _table(["Member", "Source", "Weight"], members)
-    return f"<h4>Transition-state sampling</h4>{_table(header, [row])}{crest}"
+    return f"<h4>Transition-state sampling</h4>{_table(header, [row])}{crest}" + _ensemble_records(
+        candidate
+    )
+
+
+def _ensemble_records(candidate: Candidate) -> str:
+    """The unit's coverage, window and flags (v0.10.4, R17, R18, RT-10); nothing without them."""
+    rows: list[list[str]] = []
+    found = candidate.coverage
+    if found is not None:
+        for key, value in (
+            ("CREST conformers", found.crest_conformers),
+            ("Distinct starts", found.distinct_starts),
+            ("Starts searched", found.starts_searched),
+            ("max_research reached", "yes" if found.max_research_reached_bool else "no"),
+            (
+                "Refused starts",
+                ", ".join(f"{k} {v}" for k, v in found.refused_starts_by_reason.items()),
+            ),
+            (
+                "Excluded samples",
+                ", ".join(f"{k} {v}" for k, v in found.excluded_by_reason.items()),
+            ),
+            ("Members kept", found.members_kept),
+            ("Members in the energy window", found.members_in_window),
+            ("Lowest member is the seed", "yes" if found.lowest_is_seed_bool else "no"),
+            ("Automorphisms (table)", found.automorphism_count),
+            ("Dedup basis", found.dedup_basis),
+        ):
+            if value not in (None, ""):
+                rows.append([_text(key), _text(str(value))])
+    window = candidate.window
+    if window is not None:
+        window_rows: tuple[tuple[str, float | str | None], ...] = (
+            ("Pre-optimisation window / kcal/mol", window.pre_opt_window_kcal_mol),
+            ("Window basis (largest re-ranking) / kcal/mol", window.pre_opt_window_basis_kcal_mol),
+            ("Window margin / kcal/mol", window.pre_opt_window_margin_kcal_mol),
+            ("Sampling level", window.sampling_level),
+            ("Gated level", window.gated_level),
+        )
+        for window_key, number in window_rows:
+            if number is not None:
+                rows.append([_text(window_key), _text(str(number))])
+    for flag in candidate.ensemble_flags:
+        rows.append(['<span class="fail">FLAG</span>', _text(flag)])
+    if not rows:
+        return ""
+    return "<h4>Ensemble coverage and window</h4>" + _table(["Record", "Value"], rows)
 
 
 def _candidate_sections(run_data: RunData) -> str:
@@ -884,6 +936,8 @@ def _case_gate(row: CaseRow) -> str:
 
 def _case_verdict(row: CaseRow) -> str:
     text = row.verdict if row.code is None else f"{row.verdict} [{row.code}]"
+    if "value_moved_over_margin" in row.flags:
+        text += f" [FLAG: moved over its {row.margin_kcal_mol:g} kcal/mol margin]"
     if row.verdict in ("pass", "fail"):
         return f'<span class="{row.verdict}">{_text(text)}</span>'
     return _text(text)

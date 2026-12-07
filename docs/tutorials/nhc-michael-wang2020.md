@@ -258,6 +258,29 @@ expected to read `missing`, and the v0.10.2 release's run
 - `K3g`, the GFN2 ΔG‡ from `M4` + `R2` to TS5RR, is -1.90 kcal/mol (quasi-RRHO, Grimme 2012),
   reported.
 
+## Ensemble (v0.10.4)
+
+`plans/uma.ens.plan.yaml` is the tutorial plan with a CREST conformer ensemble on every transition
+state. It is not run by this tutorial; its rows (`K1e` and the others ending in `e`) copy the
+shipped rows' literature value, selector and gate, and read `missing` here.
+
+- **Sampler.** CREST 3.0.2 with GFN-FF (`sampler: crest`, `crest_method: gfnff`; Pracht, P. et al. *J. Chem. Phys.* **2024**, *160*, 114110, DOI [`10.1063/5.0197592`](https://doi.org/10.1063/5.0197592); Spicher, S.; Grimme, S. *Angew. Chem. Int. Ed.* **2020**, *59*, 15665-15673, DOI [`10.1002/anie.202004239`](https://doi.org/10.1002/anie.202004239)).
+- **Frozen set.** `[2, 3, 5, 69, 70, 71, 73, 85, 86]`, eta's own set (no hydrogen is added to it).
+- **Window.** `crest_energy_window_kcal_mol: 8.7`, passed to CREST as `-ewin`: the largest GFN-FF to UMA re-ranking measured (6.72 kcal/mol) plus 2.0, TJ's value. It selects starts; it is never a weight, and the free energies stay UMA's, quasi-RRHO (Grimme, *Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)).
+- **Drift ceiling.** A CREST start whose frozen atoms moved more than 0.50 angstrom is refused as `frozen_drift`, before the bond check.
+- **`max_research`.** 10, as before.
+- **Minima.** `M4` and `R2` are sampled by openconf (resolve found 24 and 12 samples, all with the SI graph's chemistry).
+
+The ensemble probes the rotors outside the frozen core. It does not probe the proton site: the proton H86 that `allowed_h_moves` declares is frozen with the core, so the ensemble cannot move it.
+
+The review page shows, for each transition state, how many conformers CREST gave, how many starts were refused and why, the members kept, the window, each start's drift and CREST energy, and the flags that mark a thin ensemble.
+
+| Row | Shipped (v0.10.3) | v0.10.4 re-run | Ensemble |
+|---|---|---|---|
+| K1 / K1e | | | |
+
+The blank cells are filled by the release's run.
+
 ## References
 
 - Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. *J. Org. Chem.* **2020**, *85*, 8437-8446. DOI

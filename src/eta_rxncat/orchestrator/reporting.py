@@ -143,6 +143,33 @@ IDENTITY_COLUMNS = (
 )
 """``IDENTITY_TABLE``'s columns, in file order."""
 
+ENSEMBLE_TABLE = "ensemble"
+"""The optional table of TS ensemble coverage and window records (v0.10.4, R17, R18); not one of
+``TABLES``, and written only when a run carries one (the ADR-0093 pattern)."""
+
+ENSEMBLE_COLUMNS = (
+    "plan_sha256",
+    "node_id",
+    "level_id",
+    "crest_conformers",
+    "distinct_starts",
+    "starts_searched",
+    "max_research_reached_bool",
+    "refused_starts",
+    "excluded_samples",
+    "members_kept",
+    "members_in_window",
+    "lowest_is_seed_bool",
+    "automorphism_count",
+    "dedup_basis",
+    "pre_opt_window_kcal_mol",
+    "pre_opt_window_basis_kcal_mol",
+    "pre_opt_window_margin_kcal_mol",
+    "sampling_level",
+    "gated_level",
+)
+"""``ENSEMBLE_TABLE``'s columns, in file order."""
+
 SIGMA_COLUMN = "sigma_provisional_reason"
 """Appended to a table's columns only when one of its rows rests on a provisional sigma
 (v0.10.0, R12), so a table without one keeps its bytes."""
@@ -214,6 +241,8 @@ class RunSummary(CoreModel):
             dump while empty.
         identity: One row per audited structure that carries an identity record (a reason, a
             moved H or a metal contact; v0.10.4). Omitted from the dump while empty.
+        ensemble: One row per TS ensemble that wrote a coverage or window record (v0.10.4);
+            omitted from the dump while empty.
     """
 
     plan_sha256: str
@@ -226,11 +255,12 @@ class RunSummary(CoreModel):
     samplers: list[Row] = Field(default_factory=list)
     node_energies: list[Row] = Field(default_factory=list)
     identity: list[Row] = Field(default_factory=list)
+    ensemble: list[Row] = Field(default_factory=list)
 
     @model_serializer(mode="wrap")
     def _omit_empty_tables(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
-        for table in ("samplers", ENERGY_TABLE, IDENTITY_TABLE):
+        for table in ("samplers", ENERGY_TABLE, IDENTITY_TABLE, ENSEMBLE_TABLE):
             if not getattr(self, table):
                 data.pop(table, None)
         return data
@@ -474,6 +504,48 @@ def _sampler_rows(run: SchedulerRun) -> list[Row]:
     ]
 
 
+def _ensemble_rows(run: SchedulerRun) -> list[Row]:
+    """One row per TS ensemble with a coverage or window record (v0.10.4); none for an older run."""
+    rows: list[Row] = []
+    for unit in run.ts_units:
+        ensemble = unit.ensemble
+        if ensemble is None or (ensemble.coverage is None and ensemble.window is None):
+            continue
+        coverage, window = ensemble.coverage, ensemble.window
+        rows.append(
+            {
+                "plan_sha256": run.plan_sha256,
+                "node_id": unit.node_id,
+                "level_id": unit.level_id,
+                "crest_conformers": None if coverage is None else coverage.crest_conformers,
+                "distinct_starts": None if coverage is None else coverage.distinct_starts,
+                "starts_searched": None if coverage is None else coverage.starts_searched,
+                "max_research_reached_bool": (
+                    None if coverage is None else coverage.max_research_reached_bool
+                ),
+                "refused_starts": None if coverage is None else coverage.refused_starts_by_reason,
+                "excluded_samples": None if coverage is None else coverage.excluded_by_reason,
+                "members_kept": None if coverage is None else coverage.members_kept,
+                "members_in_window": None if coverage is None else coverage.members_in_window,
+                "lowest_is_seed_bool": None if coverage is None else coverage.lowest_is_seed_bool,
+                "automorphism_count": None if coverage is None else coverage.automorphism_count,
+                "dedup_basis": None if coverage is None else coverage.dedup_basis,
+                "pre_opt_window_kcal_mol": (
+                    None if window is None else window.pre_opt_window_kcal_mol
+                ),
+                "pre_opt_window_basis_kcal_mol": (
+                    None if window is None else window.pre_opt_window_basis_kcal_mol
+                ),
+                "pre_opt_window_margin_kcal_mol": (
+                    None if window is None else window.pre_opt_window_margin_kcal_mol
+                ),
+                "sampling_level": None if window is None else window.sampling_level,
+                "gated_level": None if window is None else window.gated_level,
+            }
+        )
+    return rows
+
+
 def summarize(pairs: Sequence[RunPair]) -> SummaryReport:
     """Summarize paired runs (R9), sorted so that the order of ``pairs`` never matters (M-4a).
 
@@ -532,6 +604,7 @@ def summarize(pairs: Sequence[RunPair]) -> SummaryReport:
                 samplers=_sampler_rows(pair.run),
                 node_energies=_energy_rows(sha, record),
                 identity=_identity_rows(sha, record),
+                ensemble=_ensemble_rows(pair.run),
             )
         )
     columns = {table: list(names) for table, names in CSV_COLUMNS.items()}
@@ -539,6 +612,8 @@ def summarize(pairs: Sequence[RunPair]) -> SummaryReport:
         columns[ENERGY_TABLE] = list(ENERGY_COLUMNS)
     if any(run.identity for run in runs):
         columns[IDENTITY_TABLE] = list(IDENTITY_COLUMNS)
+    if any(run.ensemble for run in runs):
+        columns[ENSEMBLE_TABLE] = list(ENSEMBLE_COLUMNS)
     for table in _FREE_ENERGY_TABLES:
         parts = [getattr(run, table) for run in runs]
         rows = [r for p in parts if p is not None for r in ([p] if isinstance(p, dict) else p)]
@@ -622,7 +697,7 @@ def write_summary(report: SummaryReport, out_dir: Path) -> list[Path]:
     texts = {SUMMARY_FILE: summary_text(report)}
     tables = [
         *TABLES,
-        *(t for t in (ENERGY_TABLE, IDENTITY_TABLE) if t in report.csv_columns),
+        *(t for t in (ENERGY_TABLE, IDENTITY_TABLE, ENSEMBLE_TABLE) if t in report.csv_columns),
     ]
     texts.update({f"{table}.csv": csv_text(report, table) for table in tables})
     out = Path(out_dir)
@@ -639,6 +714,8 @@ __all__ = [
     "CSV_COLUMNS",
     "ENERGY_COLUMNS",
     "ENERGY_TABLE",
+    "ENSEMBLE_COLUMNS",
+    "ENSEMBLE_TABLE",
     "RANKING_DIRECTION",
     "RANKING_KEY",
     "REFERENCES",

@@ -839,6 +839,44 @@ comparisons:
     to_node_ids:
     - B-1
   gate: null
+- id: K1e
+  literature_id: L3p
+  plan: uma-ens
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - A-1
+    to_node_ids:
+    - TS-1-major
+  gate:
+    kind: window
+    window_kcal_mol:
+    - 21.9
+    - 28.4
+    margin_kcal_mol: 1.5
+    basis:
+      path: ../../../../../docs/prd/v0.10.1/measurements/PM.json
+      sha256: c700da16ccf045c579f138a059aa849b8ff4f0bd3fdd266ba3c4b4410e5e8c79
+- id: K2e
+  literature_id: L4p
+  plan: uma-ens
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - A-1
+    to_node_ids:
+    - B-1
+  gate:
+    kind: window
+    window_kcal_mol:
+    - -10.7
+    - -5.2
+    margin_kcal_mol: 1.5
+    basis:
+      path: ../../../../../docs/prd/v0.10.1/measurements/PM.json
+      sha256: c700da16ccf045c579f138a059aa849b8ff4f0bd3fdd266ba3c4b4410e5e8c79
 plans:
 - id: uma
   engine: uma
@@ -848,4 +886,8 @@ plans:
   engine: gfn2
   path: plans/gfn2.plan.yaml
   role: harness
+- id: uma-ens
+  engine: uma
+  path: plans/uma.ens.plan.yaml
+  role: ensemble
 tutorial: ../../../../../docs/tutorials/cpa-aza-cope.md

@@ -49,6 +49,7 @@ from eta_rxncat.review.run_data import (
     CycleResult,
     EndpointDisposition,
     EngineEntry,
+    EnsembleCoverage,
     FallbackAttemptCode,
     FormingDistance,
     Frame,
@@ -67,6 +68,7 @@ from eta_rxncat.review.run_data import (
     NetworkPruning,
     NetworkTier,
     OptimizerEntry,
+    PreOptWindow,
     Provenance,
     RecordCandidate,
     RecordEndpoint,
@@ -643,6 +645,7 @@ class _Export:
                     frequency_id=found[0],
                     trajectory_ids=found[1],
                     sigma_provisional_reason=member.sigma_provisional_reason,
+                    sampling_energy_rel_kcal_mol=member.sampling_energy_rel_kcal_mol,
                 )
             )
         # A grafted template is ``<reference id>__<candidate id>``; records name the reference.
@@ -708,13 +711,60 @@ class _Export:
             ),
             frozen_atoms=run.frozen_atoms,
             crest=_crest_sampling(run.ensemble),
-            last_frame_identity=_last_frame(run.ensemble, state.symbols),
+            last_frame_identity=_last_frame(
+                run.ensemble, state.symbols, run.failed_last_frame_identity
+            ),
+            coverage=_coverage(run.ensemble),
+            window=_window(run.ensemble),
+            ensemble_flags=_ensemble_flags(run.ensemble),
         )
 
 
-def _last_frame(ensemble: TSEnsemble | None, symbols: Sequence[str]) -> StructureIdentity | None:
-    """A failed seed search's last frame against its SI graph (v0.10.4, RT-03), or ``None``."""
-    found = None if ensemble is None else ensemble.last_frame_identity
+def _coverage(ensemble: TSEnsemble | None) -> EnsembleCoverage | None:
+    """The coverage record of an ensemble that wrote one (v0.10.4, R17), or ``None``."""
+    if ensemble is None or ensemble.coverage is None:
+        return None
+    return EnsembleCoverage.model_validate(ensemble.coverage.model_dump(mode="json"))
+
+
+def _window(ensemble: TSEnsemble | None) -> PreOptWindow | None:
+    """The pre-optimisation window record of an ensemble that wrote one (v0.10.4, R18)."""
+    if ensemble is None or ensemble.window is None:
+        return None
+    return PreOptWindow.model_validate(ensemble.window.model_dump(mode="json"))
+
+
+def _ensemble_flags(ensemble: TSEnsemble | None) -> list[Any]:
+    """The flags an ensemble's coverage raises (v0.10.4, RT-10); none without a coverage record.
+
+    ``kept_members_le_1``: the merge left one member or none, so the value is one conformer's.
+    ``identity_loss_over_half``: more than half the searched starts were lost to the identity rule.
+    ``max_research_reached``: ``max_research`` cut the distinct starts.
+    """
+    found = None if ensemble is None else ensemble.coverage
+    if found is None:
+        return []
+    flags: list[Any] = []
+    if found.members_kept <= 1:
+        flags.append("kept_members_le_1")
+    lost = sum(n for r, n in found.excluded_by_reason.items() if r.startswith("identity_changed:"))
+    if found.starts_searched and 2 * lost > found.starts_searched:
+        flags.append("identity_loss_over_half")
+    if found.max_research_reached_bool:
+        flags.append("max_research_reached")
+    return flags
+
+
+def _last_frame(
+    ensemble: TSEnsemble | None,
+    symbols: Sequence[str],
+    fallback: Any = None,
+) -> StructureIdentity | None:
+    """A failed seed search's last frame against its SI graph (v0.10.4, RT-03), or ``None``.
+
+    ``fallback`` is the first-ranked failed unit's frame when no template was chosen (R20b).
+    """
+    found = fallback if ensemble is None else ensemble.last_frame_identity
     if found is None:
         return None
     return _structure_identity(
@@ -1179,6 +1229,7 @@ def _shared_run(
         validation_by_template=validation_by_template,
         fallback=fallback,
         ensemble=None if chosen is None else chosen.ensemble,
+        failed_last_frame_identity=_failed_last_frame(chosen, ordered, first),
         stall_cap_reached_bool=(
             any(u.stall_cap_reached_bool for u in units)
             if chosen is None
@@ -1189,6 +1240,22 @@ def _shared_run(
         # a refined level samples nothing: the template's set is on its opt-level unit
         frozen_atoms=(chosen or ordered[0]).frozen_atoms if ordered else None,
     )
+
+
+def _failed_last_frame(
+    chosen: TSUnitRecord | None, ordered: Sequence[TSUnitRecord], first: str
+) -> Any:
+    """The first-ranked failed unit's last frame when no template was chosen (v0.10.4, R20b).
+
+    Only that field is taken; the run keeps ``ensemble=None``. ``None`` when a template was chosen
+    or the unit recorded none, so every older document is unchanged.
+    """
+    if chosen is not None:
+        return None
+    unit = next((u for u in ordered if u.template_id == first), None)
+    if unit is None or unit.ensemble is None:
+        return None
+    return unit.ensemble.last_frame_identity
 
 
 def _pruning_code(decision: PruningDecision) -> str:
@@ -1482,6 +1549,23 @@ def _conformers(
     return [sets[k] for k in sorted(sets)], [rows[k] for k in sorted(rows)]
 
 
+def _case_row(row: Mapping[str, Any]) -> dict[str, Any]:
+    """One comparison row for ``CaseRow``, flagged when its value moved past its margin.
+
+    A row may carry ``shipped_eta_value_kcal_mol`` (the mirrored shipped row's value) and
+    ``margin_kcal_mol``; with both and a value, a move larger than the margin is flagged
+    ``value_moved_over_margin`` (v0.10.4, RT-10). The caller supplies both; nothing is inferred.
+    """
+    data: dict[str, Any] = {"node_ids": [], **row}
+    value = data.get("eta_value_kcal_mol")
+    shipped = data.get("shipped_eta_value_kcal_mol")
+    margin = data.get("margin_kcal_mol")
+    if value is not None and shipped is not None and margin is not None:
+        if abs(float(value) - float(shipped)) > float(margin):
+            data["flags"] = ["value_moved_over_margin"]
+    return data
+
+
 def _case_view(comparison: Mapping[str, Any]) -> CaseView:
     """The ``case`` section of a comparison mapping (v0.10.1, R16).
 
@@ -1496,7 +1580,7 @@ def _case_view(comparison: Mapping[str, Any]) -> CaseView:
                 "title": comparison["title"],
                 "citations": comparison["references"],
                 "licence_note": comparison["licence_note"],
-                "rows": [{"node_ids": [], **row} for row in comparison["rows"]],
+                "rows": [_case_row(row) for row in comparison["rows"]],
             }
         )
     except KeyError as exc:

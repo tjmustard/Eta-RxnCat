@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- CREST ensembles with provenance (v0.10.4 slice 05). Three options on `TSEnsembleOptions`, all left
+  out of a dump while unset: `frozen_drift_max_angstrom` (a CREST start whose frozen atoms moved more
+  is refused as `frozen_drift`, before the bond check), `crest_energy_window_kcal_mol` (passed as
+  `-ewin`; `CREST_IMPL` is 2, so the CREST cache key moves once) and the recorded, unkeyed
+  `crest_window_basis_kcal_mol` / `crest_window_margin_kcal_mol`. CREST's own energy, relative to its
+  block's lowest, is kept per sample as `sampling_energy_rel_kcal_mol`; it is never weighted or
+  windowed by eta. A plan that asks for the window or the ceiling also records `coverage` and
+  `window` per TS ensemble and `pool_size`, `pre_dedup_survivors` and `lowest_is_seed_bool` per
+  species, shown on the review page with three ensemble flags (and `value_moved_over_margin` on a
+  case row); a failed TS's last frame reaches the export. Three case plans `uma.ens.plan.yaml`,
+  mirrored `K..e` comparison rows (`case check` code `mirrored_gate_differs`), an ensemble E2E and
+  acceptance-recorder block. A gated row of an unrun `ensemble` plan reads `missing`, not `fail`.
 - A structure identity rule, `identity_check` (`orchestrator/topology_audit.py`), built on
   `same_chemistry`. It judges a structure against its SI graph: a SMILES minimum against the SMILES
   graph, a `perceived_graph` minimum against its own bonds, a TS against the perceived bonds of its

@@ -30,6 +30,17 @@
           ],
           "title": "Chosen Template Id"
         },
+        "coverage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EnsembleCoverage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "crest": {
           "anyOf": [
             {
@@ -91,6 +102,18 @@
           "minLength": 1,
           "title": "Engine Id",
           "type": "string"
+        },
+        "ensemble_flags": {
+          "items": {
+            "enum": [
+              "kept_members_le_1",
+              "identity_loss_over_half",
+              "max_research_reached"
+            ],
+            "type": "string"
+          },
+          "title": "Ensemble Flags",
+          "type": "array"
         },
         "entry_ids_by_site": {
           "additionalProperties": {
@@ -274,6 +297,17 @@
           },
           "title": "Trajectory Ids",
           "type": "array"
+        },
+        "window": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PreOptWindow"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -379,6 +413,14 @@
           ],
           "title": "Eta Value Kcal Mol"
         },
+        "flags": {
+          "items": {
+            "const": "value_moved_over_margin",
+            "type": "string"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
         "gate_kind": {
           "anyOf": [
             {
@@ -414,6 +456,19 @@
           "title": "Locator",
           "type": "string"
         },
+        "margin_kcal_mol": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Margin Kcal Mol"
+        },
         "node_ids": {
           "items": {
             "minLength": 1,
@@ -426,6 +481,18 @@
           "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
           "title": "Quantity",
           "type": "string"
+        },
+        "shipped_eta_value_kcal_mol": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shipped Eta Value Kcal Mol"
         },
         "verdict": {
           "enum": [
@@ -861,6 +928,19 @@
           "title": "Crest Excluded Clash",
           "type": "integer"
         },
+        "crest_excluded_frozen_drift": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Crest Excluded Frozen Drift"
+        },
         "crest_excluded_identity_changed": {
           "anyOf": [
             {
@@ -889,6 +969,38 @@
         },
         "crest_runtime": {
           "$ref": "#/$defs/CrestRuntimeRecord"
+        },
+        "crest_start_drifts_angstrom": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Crest Start Drifts Angstrom"
+        },
+        "crest_start_energies_rel_kcal_mol": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Crest Start Energies Rel Kcal Mol"
         },
         "crest_translation_only_fit": {
           "anyOf": [
@@ -1192,6 +1304,113 @@
         "model"
       ],
       "title": "EngineEntry",
+      "type": "object"
+    },
+    "EnsembleCoverage": {
+      "additionalProperties": false,
+      "description": "What one TS ensemble searched and kept (v0.10.4, R17); ``TSCoverage``'s fields.",
+      "properties": {
+        "automorphism_count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Automorphism Count"
+        },
+        "crest_conformers": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Crest Conformers"
+        },
+        "dedup_basis": {
+          "anyOf": [
+            {
+              "enum": [
+                "all_atoms",
+                "heavy_only_metal",
+                "heavy_only_fallback"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dedup Basis"
+        },
+        "distinct_starts": {
+          "minimum": 0,
+          "title": "Distinct Starts",
+          "type": "integer"
+        },
+        "excluded_by_reason": {
+          "patternProperties": {
+            "^[A-Za-z0-9_.:+=,@-]+$": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "title": "Excluded By Reason",
+          "type": "object"
+        },
+        "lowest_is_seed_bool": {
+          "title": "Lowest Is Seed Bool",
+          "type": "boolean"
+        },
+        "max_research_reached_bool": {
+          "title": "Max Research Reached Bool",
+          "type": "boolean"
+        },
+        "members_in_window": {
+          "minimum": 0,
+          "title": "Members In Window",
+          "type": "integer"
+        },
+        "members_kept": {
+          "minimum": 0,
+          "title": "Members Kept",
+          "type": "integer"
+        },
+        "refused_starts_by_reason": {
+          "patternProperties": {
+            "^[A-Za-z0-9_.:+=,@-]+$": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "title": "Refused Starts By Reason",
+          "type": "object"
+        },
+        "starts_searched": {
+          "minimum": 0,
+          "title": "Starts Searched",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "distinct_starts",
+        "starts_searched",
+        "max_research_reached_bool",
+        "members_kept",
+        "members_in_window",
+        "lowest_is_seed_bool"
+      ],
+      "title": "EnsembleCoverage",
       "type": "object"
     },
     "FallbackAttemptCode": {
@@ -1693,6 +1912,19 @@
           "title": "Rmsd To Seed Angstrom",
           "type": "number"
         },
+        "sampling_energy_rel_kcal_mol": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sampling Energy Rel Kcal Mol"
+        },
         "sigma_provisional_reason": {
           "anyOf": [
             {
@@ -2049,6 +2281,60 @@
         "version"
       ],
       "title": "OptimizerEntry",
+      "type": "object"
+    },
+    "PreOptWindow": {
+      "additionalProperties": false,
+      "description": "The pre-optimisation window of one ensemble and its basis (v0.10.4, R18).",
+      "properties": {
+        "gated_level": {
+          "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+          "title": "Gated Level",
+          "type": "string"
+        },
+        "pre_opt_window_basis_kcal_mol": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pre Opt Window Basis Kcal Mol"
+        },
+        "pre_opt_window_kcal_mol": {
+          "minimum": 0.0,
+          "title": "Pre Opt Window Kcal Mol",
+          "type": "number"
+        },
+        "pre_opt_window_margin_kcal_mol": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pre Opt Window Margin Kcal Mol"
+        },
+        "sampling_level": {
+          "pattern": "^[A-Za-z0-9_.:+=,@-]+$",
+          "title": "Sampling Level",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pre_opt_window_kcal_mol",
+        "sampling_level",
+        "gated_level"
+      ],
+      "title": "PreOptWindow",
       "type": "object"
     },
     "Provenance": {

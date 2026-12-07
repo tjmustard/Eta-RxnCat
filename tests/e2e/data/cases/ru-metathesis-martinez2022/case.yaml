@@ -430,6 +430,90 @@ comparisons:
     to_node_ids:
     - TS_cis
   gate: null
+- id: K1e
+  literature_id: L1
+  plan: uma-ens
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - TS_trans
+    to_node_ids:
+    - TS_cis
+  gate:
+    kind: sign
+    basis:
+      path: ../../../../../docs/prd/v0.10.3/measurements/PM.json
+      sha256: 337a09283af7e29fc15eaecff83cbdb93d32b96b0197da79d16af3e1ff3e2fc6
+- id: K2e
+  literature_id: L3d
+  plan: uma-ens
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - int4atrans
+    to_node_ids:
+    - TS_trans
+  gate:
+    kind: window
+    window_kcal_mol:
+    - 14.4
+    - 20.0
+    margin_kcal_mol: 1.5
+    basis:
+      path: ../../../../../docs/prd/v0.10.3/measurements/PM.json
+      sha256: 337a09283af7e29fc15eaecff83cbdb93d32b96b0197da79d16af3e1ff3e2fc6
+- id: K5e
+  literature_id: L2
+  plan: uma-ens
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - TS_trans
+    to_node_ids:
+    - TS_cis
+    energy: e
+  gate:
+    kind: sign
+    basis:
+      path: ../../../../../docs/prd/v0.10.3/measurements/PM.json
+      sha256: 337a09283af7e29fc15eaecff83cbdb93d32b96b0197da79d16af3e1ff3e2fc6
+- id: K3e
+  literature_id: L7
+  plan: uma-ens
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - int4atrans
+    to_node_ids:
+    - TS_cis
+  gate: null
+- id: K4e
+  literature_id: L1
+  plan: uma-ens
+  selector:
+    kind: node_difference
+    level_id: gfn2_alpb_toluene
+    from_node_ids:
+    - TS_trans
+    to_node_ids:
+    - TS_cis
+  gate: null
+- id: K6e
+  literature_id: L6
+  plan: uma-ens
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - int4atrans
+    to_node_ids:
+    - TS_trans
+    energy: e
+  gate: null
 plans:
 - id: uma
   engine: uma
@@ -439,4 +523,8 @@ plans:
   engine: gfn2
   path: plans/gfn2.plan.yaml
   role: harness
+- id: uma-ens
+  engine: uma
+  path: plans/uma.ens.plan.yaml
+  role: ensemble
 tutorial: ../../../../../docs/tutorials/ru-metathesis-martinez2022.md

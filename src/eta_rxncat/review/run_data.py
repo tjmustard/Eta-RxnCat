@@ -37,6 +37,7 @@ from eta_rxncat.core import (
     FallbackRecord,
     FrozenAtoms,
     GraftRecord,
+    LastFrameIdentity,
     MolecularState,
     OptimizerIdentity,
     SelectivityResult,
@@ -70,6 +71,13 @@ CHANGES: tuple[tuple[int, str], ...] = (
         "v0.10.4: optional chemistry (identity reason, moved H, metal contacts) on topology "
         "entries and sample dispositions, optional last_frame_identity on candidates, and "
         "optional crest_excluded_identity_changed on the crest block.",
+    ),
+    (
+        1,
+        "v0.10.4: optional coverage, window and ensemble_flags on candidates, "
+        "crest_excluded_frozen_drift, crest_start_drifts_angstrom and "
+        "crest_start_energies_rel_kcal_mol on the crest block, sampling_energy_rel_kcal_mol on "
+        "members, and flags, shipped_eta_value_kcal_mol and margin_kcal_mol on case rows.",
     ),
 )
 """``(schema_version, what changed)``, oldest first."""
@@ -233,6 +241,9 @@ class RecordRun(_Record):
         validation_by_template: The thresholds of each template whose thresholds
             ``validation`` does not give (v0.10.1: each template has its own forming window);
             an empty map is left out of the serialised form.
+        failed_last_frame_identity: When no template was chosen, the first-ranked attempt's
+            failed search's last frame against its SI graph (v0.10.4, R20b); left out when
+            absent, and always absent when a template was chosen.
     """
 
     candidate_id: Name
@@ -250,10 +261,13 @@ class RecordRun(_Record):
     validation: TSValidationOptions | None = None
     frozen_atoms: FrozenAtoms | None = None
     validation_by_template: dict[str, TSValidationOptions] = Field(default_factory=dict)
+    failed_last_frame_identity: LastFrameIdentity | None = None
 
     @model_serializer(mode="wrap")
     def _omit_absent(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
+        if self.failed_last_frame_identity is None:
+            data.pop("failed_last_frame_identity", None)
         if self.validation is None:
             data.pop("validation", None)
         if self.frozen_atoms is None:
@@ -560,10 +574,11 @@ class Member(_Strict):
     frequency_id: Name | None
     trajectory_ids: list[Name]
     sigma_provisional_reason: Code | None = None
+    sampling_energy_rel_kcal_mol: NonNegative | None = None
 
     @model_serializer(mode="wrap")
     def _omit_firm_sigma(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        return _without(handler(self), ("sigma_provisional_reason",))
+        return _without(handler(self), ("sigma_provisional_reason", "sampling_energy_rel_kcal_mol"))
 
 
 class Clash(_Strict):
@@ -707,12 +722,82 @@ class CrestSampling(_Strict):
     crest_runtime: CrestRuntimeRecord
     crest_translation_only_fit: bool | None = None
     crest_excluded_identity_changed: Count | None = None
+    crest_excluded_frozen_drift: Count | None = None
+    crest_start_drifts_angstrom: list[NonNegative] | None = None
+    crest_start_energies_rel_kcal_mol: list[NonNegative] | None = None
 
     @model_serializer(mode="wrap")
     def _omit_rotating_fit(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         return _without(
-            handler(self), ("crest_translation_only_fit", "crest_excluded_identity_changed")
+            handler(self),
+            (
+                "crest_translation_only_fit",
+                "crest_excluded_identity_changed",
+                "crest_excluded_frozen_drift",
+                "crest_start_drifts_angstrom",
+                "crest_start_energies_rel_kcal_mol",
+            ),
         )
+
+
+class EnsembleCoverage(_Strict):
+    """What one TS ensemble searched and kept (v0.10.4, R17); ``TSCoverage``'s fields."""
+
+    crest_conformers: Count | None = None
+    distinct_starts: Count
+    starts_searched: Count
+    max_research_reached_bool: bool
+    refused_starts_by_reason: dict[Code, Count] = Field(default_factory=dict)
+    excluded_by_reason: dict[Code, Count] = Field(default_factory=dict)
+    members_kept: Count
+    members_in_window: Count
+    lowest_is_seed_bool: bool
+    automorphism_count: Positive | None = None
+    dedup_basis: Literal["all_atoms", "heavy_only_metal", "heavy_only_fallback"] | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_empty(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for name in (
+            "crest_conformers",
+            "refused_starts_by_reason",
+            "excluded_by_reason",
+            "automorphism_count",
+            "dedup_basis",
+        ):
+            if getattr(self, name) in (None, {}):
+                data.pop(name, None)
+        return data
+
+
+class PreOptWindow(_Strict):
+    """The pre-optimisation window of one ensemble and its basis (v0.10.4, R18)."""
+
+    pre_opt_window_kcal_mol: NonNegative
+    pre_opt_window_basis_kcal_mol: NonNegative | None = None
+    pre_opt_window_margin_kcal_mol: NonNegative | None = None
+    sampling_level: Code
+    gated_level: Code
+
+    @model_serializer(mode="wrap")
+    def _omit_absent(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        return _without(
+            handler(self),
+            tuple(
+                name
+                for name in ("pre_opt_window_basis_kcal_mol", "pre_opt_window_margin_kcal_mol")
+                if getattr(self, name) is None
+            ),
+        )
+
+
+ENSEMBLE_FLAGS = (
+    "kept_members_le_1",
+    "identity_loss_over_half",
+    "max_research_reached",
+)
+"""The ensemble flags a candidate can carry (v0.10.4, RT-10); ``value_moved_over_margin`` is a
+case row's (``CaseRow.flags``), because it compares with the shipped row's value."""
 
 
 class Candidate(_Strict):
@@ -761,6 +846,11 @@ class Candidate(_Strict):
     sigma_provisional_reason: Code | None = None
     crest: CrestSampling | None = None
     last_frame_identity: StructureIdentity | None = None
+    coverage: EnsembleCoverage | None = None
+    window: PreOptWindow | None = None
+    ensemble_flags: list[
+        Literal["kept_members_le_1", "identity_loss_over_half", "max_research_reached"]
+    ] = Field(default_factory=list)
 
     @model_serializer(mode="wrap")
     def _omit_empty(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
@@ -775,6 +865,9 @@ class Candidate(_Strict):
                 "sigma_provisional_reason",
                 "crest",
                 "last_frame_identity",
+                "coverage",
+                "window",
+                "ensemble_flags",
             ),
         )
 
@@ -1082,6 +1175,17 @@ class CaseRow(_Strict):
     verdict: Literal["pass", "fail", "reported", "missing"]
     code: Code | None
     node_ids: list[Name]
+    flags: list[Literal["value_moved_over_margin"]] = Field(default_factory=list)
+    shipped_eta_value_kcal_mol: FiniteFloat | None = None
+    margin_kcal_mol: NonNegative | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_flags(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for name in ("flags", "shipped_eta_value_kcal_mol", "margin_kcal_mol"):
+            if data.get(name) in (None, []):
+                data.pop(name, None)
+        return data
 
 
 class CaseView(_Strict):
