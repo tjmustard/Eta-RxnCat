@@ -1,0 +1,750 @@
+"""Exact graph-consistent pairing of two conformers (ADR-0098, decision 2).
+
+Two structures of one molecule share a bond graph. ``pair_rmsd`` finds the atom mapping that is a
+graph automorphism, and the proper rotation, that minimise the RMSD over every atom, hydrogens
+included. A mapping that is not an automorphism never exists in the search, so no hydrogen of a
+t-butyl group crosses to another methyl, a Cp ring turns as one, and a ring flip stays consistent.
+
+The method is the exact hierarchical node assignment (HNA) of J. M. Vasquez-Perez, J. Chem. Theory
+Comput. 2026, 22 (12), 6118-6127, DOI 10.1021/acs.jctc.6c00545, written from the published
+pseudocode of its SI 3 (S1 to S3 and Figure S1) alone. No code of that work, of iRMSD or CREST
+(P. Pracht, J. Chem. Inf. Model. 2025, 65 (9), 4501-4511, DOI 10.1021/acs.jcim.4c02143), of
+FlashRMSD or of Molcomp was read (the iRMSD program is only ever run, as a test-only oracle in an
+isolated venv, and its files are never opened). The fit is
+Kabsch's (W. Kabsch, Acta Cryst. A 1976, 32, 922-923, DOI 10.1107/S0567739476001873), proper
+rotations only: a structure and its mirror image do not superimpose.
+
+How the pseudocode is realised here:
+
+* S1 (``_refine``): atoms are partitioned by element and refined by the multiset of their
+  neighbours' parts until stable. The paper compares neighbour *sets*; a multiset is a strictly
+  finer comparison that also separates atoms of different degree, so every mapping it admits is
+  still an automorphism. The two structures share the graph, so both are refined together as two
+  copies and a part holds the same number of atoms of each.
+* S2 (``_Node``): the assignment tree, built lazily and once per graph. A node is a group of
+  coupled unassigned parts. It fixes one atom of its smallest part and tries every image of it;
+  each choice refines to the atoms it forces, and the parts left over fall into independent child
+  groups. Parts are coupled when assigning an atom in one splits the other.
+* S3 (``_solve``): depth-first search of that tree for the exact minimum of the summed squared
+  distances. Independent children add; only a chain of dependent choices multiplies.
+* Figure S1 (``_best_for_start``): alternate Kabsch alignment with the assignment until the mapping
+  repeats, at most 50 times. Eta departs from the paper here: the random initial rotations are
+  replaced by deterministic ones, so a run reproduces. The starts are the identity, two Kabsch
+  fits under the identity mapping (all atoms, then the heavy atoms), the four proper
+  principal-axis sign sets, and, when two principal moments lie within 1 %, turns of 30 degree
+  steps about the unique axis (every 90 degree and every order-3, 5 and 6 turn lies on that grid).
+  An alternation from one start can stop in a local minimum above the exact one (measured on
+  ethane, mesitylene and Cp models), so a final stage scores a 3-D rotation grid of icosahedral
+  directions with the cheap ``forced_rms`` bound and takes its 3 best distinct mappings through
+  the full alternation. The identity mapping is always a candidate too.
+
+There is no parity restriction (ADR-0098, Q-RT2 A): swapping the two hydrogens of a diastereotopic
+CH2 gives the same point set, so it is the same structure.
+
+Uncertain contacts (ADR-0098, decision 5) become singleton parts, through ``uncertain_atoms``: the
+uncertain atom is paired with itself only, which can split a class and never merge two. ``B`` and
+``B_H`` are arguments, never defaults. Slice 08 measured them as the largest change of any bonded
+contact (perceiver cutoff, H one bond) between the saddle, the reference and every ensemble
+member, over the four stored blocks: B = 0.3063 A (Ru cis, a forming pair) and B_H = 0.2487 A
+(Ru trans). The other blocks' B and B_H are in ``docs/prd/v0.10.4/DEDUP_BODY_08.md`` with their
+sources; the rule and the scripts are in that slice's proof.
+"""
+
+from collections import defaultdict
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass, field
+from functools import lru_cache
+from typing import Literal
+
+import numpy as np
+from numpy.typing import NDArray
+
+FloatArray = NDArray[np.float64]
+IntArray = NDArray[np.intp]
+
+MAX_ITERATIONS = 50
+"""Figure S1's alternation stops here and returns the best mapping seen (``capped``)."""
+
+NEAR_DEGENERATE = 0.01
+"""Two principal moments within this relative gap add the 90 degree starts."""
+
+PERCEIVER_MARGIN = 0.45
+"""``mapping.report.perceive_bonds`` bonds a pair closer than the covalent-radius sum + 0.45 A."""
+
+
+class PairingError(Exception):
+    """The pairing could not be completed (an internal inconsistency, never a verdict)."""
+
+
+@dataclass(frozen=True)
+class PairResult:
+    """The best pairing of two structures.
+
+    ``mapping[i]`` is the atom of ``other_xyz`` placed at atom ``i`` of the reference; it is a
+    graph automorphism. ``rmsd`` and ``max_displacement`` are after the best proper rotation of
+    that mapping, over every atom; ``max_displacement`` belongs to atom ``moved_atom``.
+    """
+
+    rmsd: float
+    max_displacement: float
+    moved_atom: int
+    mapping: tuple[int, ...]
+    start: str
+    iterations: int
+    capped: bool
+
+
+@dataclass(frozen=True)
+class UncertainEvent:
+    """One reason an atom pair or an H was made a singleton part (reported on the page)."""
+
+    kind: Literal["heavy_pair", "h_gap"]
+    atoms: tuple[int, ...]
+    value: float
+    threshold: float
+    bonded: bool
+
+
+@dataclass(frozen=True)
+class UncertainAtoms:
+    """The atoms the fail-safe guard makes singleton parts, with each event behind them."""
+
+    atoms: frozenset[int] = frozenset()
+    events: tuple[UncertainEvent, ...] = field(default_factory=tuple)
+
+    def union(self, other: "UncertainAtoms") -> "UncertainAtoms":
+        """Return the guard of two structures together (the ensemble's guard is their union)."""
+        return UncertainAtoms(self.atoms | other.atoms, self.events + other.events)
+
+
+# ---------------------------------------------------------------------------------------------
+# S1: refinement of the partition
+
+
+def _refine(
+    adj: Sequence[Sequence[int]],
+    left: list[int],
+    right: list[int],
+    dirty_left: Iterable[int],
+    dirty_right: Iterable[int],
+) -> tuple[bool, set[int]]:
+    """Refine two colourings of one graph to a self-consistent partition (S1), in place.
+
+    A part is a colour; it holds atoms of both copies. Atoms of one part whose neighbour colours
+    differ are split into new parts, until nothing splits. Only parts next to a changed atom are
+    re-examined. Returns ``(consistent, split_colours)``: not consistent when a split would leave a
+    part with different atom counts on the two sides, so no automorphism extends the choice.
+    """
+    members: dict[int, tuple[list[int], list[int]]] = defaultdict(lambda: ([], []))
+    for atom, colour in enumerate(left):
+        members[colour][0].append(atom)
+    for atom, colour in enumerate(right):
+        members[colour][1].append(atom)
+    next_colour = max(max(left, default=0), max(right, default=0)) + 1
+    queue = {left[a] for a in dirty_left} | {right[a] for a in dirty_right}
+    split: set[int] = set()
+    while queue:
+        colour = queue.pop()
+        atoms_l, atoms_r = members[colour]
+        if len(atoms_l) + len(atoms_r) <= 2:
+            continue
+        groups: dict[tuple[int, ...], tuple[list[int], list[int]]] = {}
+        for atom in atoms_l:
+            sig = tuple(sorted(left[w] for w in adj[atom]))
+            groups.setdefault(sig, ([], []))[0].append(atom)
+        for atom in atoms_r:
+            sig = tuple(sorted(right[w] for w in adj[atom]))
+            groups.setdefault(sig, ([], []))[1].append(atom)
+        if len(groups) == 1:
+            continue
+        ordered = [groups[sig] for sig in sorted(groups)]
+        if any(len(g_l) != len(g_r) for g_l, g_r in ordered):
+            return False, split
+        split.add(colour)
+        members[colour] = ordered[0]
+        for g_l, g_r in ordered[1:]:
+            new = next_colour
+            next_colour += 1
+            members[new] = (g_l, g_r)
+            for atom in g_l:
+                left[atom] = new
+                queue.update(left[w] for w in adj[atom])
+            for atom in g_r:
+                right[atom] = new
+                queue.update(right[w] for w in adj[atom])
+    return True, split
+
+
+# ---------------------------------------------------------------------------------------------
+# S2: the assignment tree
+
+
+@dataclass
+class _Option:
+    """One choice in a node: the pairs it forces, and the independent groups left to assign."""
+
+    rows: IntArray
+    cols: IntArray
+    children: tuple["_Node", ...]
+
+
+@dataclass
+class _Cell:
+    left: tuple[int, ...]
+    right: tuple[int, ...]
+
+
+class _Node:
+    """A group of coupled unassigned parts, expanded on first use and then kept (S2)."""
+
+    __slots__ = ("cells", "colours", "options")
+
+    def __init__(self, cells: tuple[_Cell, ...], left: list[int], right: list[int]) -> None:
+        """Store the refined partition and the root of the assignment tree."""
+        self.cells = cells
+        self.colours: tuple[list[int], list[int]] | None = (left, right)
+        self.options: list[_Option] | None = None
+
+
+class PairingGraph:
+    """The reference graph's refined partition and assignment tree, built once and reused.
+
+    Build it with ``PairingGraph.build``; ``pair_rmsd`` takes it with two coordinate sets.
+    """
+
+    def __init__(
+        self,
+        symbols: Sequence[str],
+        adjacency: tuple[tuple[int, ...], ...],
+        edges: frozenset[tuple[int, int]],
+        left: list[int],
+        right: list[int],
+        singletons: frozenset[int],
+    ) -> None:
+        """Store the refined partition and the root of the assignment tree."""
+        self.symbols = tuple(symbols)
+        self.n_atoms = len(symbols)
+        self._adj = adjacency
+        self._edges = edges
+        self.singletons = singletons
+        self._nodes: dict[tuple[tuple[tuple[int, ...], tuple[int, ...]], ...], _Node] = {}
+        by_colour: dict[int, list[int]] = defaultdict(list)
+        for atom, colour in enumerate(left):
+            by_colour[colour].append(atom)
+        self.classes: tuple[tuple[int, ...], ...] = tuple(
+            sorted(tuple(atoms) for atoms in by_colour.values())
+        )
+        forced = [atoms[0] for atoms in self.classes if len(atoms) == 1]
+        cells = [_Cell(atoms, atoms) for atoms in self.classes if len(atoms) > 1]
+        children = self._components(cells, left, right)
+        rows = np.asarray(forced, dtype=np.intp)
+        self._root = _Option(rows, rows.copy(), children)
+
+    @classmethod
+    def build(
+        cls,
+        symbols: Sequence[str],
+        bonds: Sequence[tuple[int, int]],
+        singletons: Iterable[int] = (),
+    ) -> "PairingGraph":
+        """Partition the atoms of a bond graph (S1) and prepare its assignment tree (S2).
+
+        Atoms are labelled by element; charge, spin and bond orders do not enter. Each atom of
+        ``singletons`` is made a part of its own, so it can only pair with itself.
+        """
+        n = len(symbols)
+        adj: list[set[int]] = [set() for _ in range(n)]
+        for i, j in bonds:
+            if i != j:
+                adj[i].add(j)
+                adj[j].add(i)
+        adjacency = tuple(tuple(sorted(a)) for a in adj)
+        edges = frozenset((min(i, j), max(i, j)) for i, j in bonds if i != j)
+        element_id = {s: k for k, s in enumerate(sorted(set(symbols)))}
+        colours = [element_id[s] for s in symbols]
+        next_colour = len(element_id)
+        fixed = frozenset(singletons)
+        for atom in sorted(fixed):
+            colours[atom] = next_colour
+            next_colour += 1
+        left, right = list(colours), list(colours)
+        ok, _ = _refine(adjacency, left, right, range(n), range(n))
+        if not ok:  # two identical copies always refine consistently
+            raise PairingError("the reference graph did not refine consistently")
+        return cls(symbols, adjacency, edges, left, right, fixed)
+
+    # -- reported structure ------------------------------------------------------------------
+
+    @property
+    def class_count(self) -> int:
+        """The number of atom classes (parts of the refined partition)."""
+        return len(self.classes)
+
+    @property
+    def largest_class(self) -> int:
+        """The size of the largest atom class."""
+        return max((len(c) for c in self.classes), default=0)
+
+    def class_size(self, atom: int) -> int:
+        """Return the size of the class of ``atom`` in this graph's refined partition."""
+        return next(len(c) for c in self.classes if atom in c)
+
+    @property
+    def tree_size(self) -> int:
+        """The assignment-tree nodes expanded so far (grows as pairs visit new states)."""
+        return len(self._nodes)
+
+    # -- tree construction -------------------------------------------------------------------
+
+    def _components(
+        self, cells: list[_Cell], left: list[int], right: list[int]
+    ) -> tuple["_Node", ...]:
+        """Group unassigned parts into independent nodes: parts that an assignment couples."""
+        if not cells:
+            return ()
+        owner = {}
+        for k, cell in enumerate(cells):
+            for atom in cell.left:
+                owner[left[atom]] = k
+        parent = list(range(len(cells)))
+
+        def find(k: int) -> int:
+            """Find."""
+            while parent[k] != k:
+                parent[k] = parent[parent[k]]
+                k = parent[k]
+            return k
+
+        for k, cell in enumerate(cells):
+            trial_l, trial_r = list(left), list(right)
+            fresh = max(max(left), max(right)) + 1
+            a, b = cell.left[0], cell.right[0]
+            trial_l[a] = trial_r[b] = fresh
+            ok, split = _refine(self._adj, trial_l, trial_r, self._adj[a], self._adj[b])
+            if not ok:  # this representative extends to no automorphism; couple it to nothing
+                continue
+            for colour in split:
+                other = owner.get(colour)
+                if other is not None and other != k:
+                    parent[find(other)] = find(k)
+        groups: dict[int, list[_Cell]] = defaultdict(list)
+        for k, cell in enumerate(cells):
+            groups[find(k)].append(cell)
+        nodes = []
+        for group in groups.values():
+            key = tuple(sorted((c.left, c.right) for c in group))
+            node = self._nodes.get(key)
+            if node is None:
+                node = _Node(tuple(group), left, right)
+                self._nodes[key] = node
+            nodes.append(node)
+        return tuple(nodes)
+
+    def _expand(self, node: _Node) -> list[_Option]:
+        """Build a node's options: fix one atom of its smallest part, try every image of it."""
+        if node.options is not None:
+            return node.options
+        assert node.colours is not None
+        left0, right0 = node.colours
+        target = min(node.cells, key=lambda c: (len(c.left), c.left[0]))
+        a = target.left[0]
+        region_l = sorted({atom for c in node.cells for atom in c.left})
+        region_r = sorted({atom for c in node.cells for atom in c.right})
+        in_l, in_r = set(region_l), set(region_r)
+        options: list[_Option] = []
+        for b in target.right:
+            left, right = list(left0), list(right0)
+            fresh = max(max(left), max(right)) + 1
+            left[a] = right[b] = fresh
+            ok, _ = _refine(self._adj, left, right, self._adj[a], self._adj[b])
+            if not ok:
+                continue
+            for atom in range(self.n_atoms):
+                if (atom not in in_l and left[atom] != left0[atom]) or (
+                    atom not in in_r and right[atom] != right0[atom]
+                ):
+                    raise PairingError("an assignment reached a part outside its group")
+            by_colour: dict[int, tuple[list[int], list[int]]] = defaultdict(lambda: ([], []))
+            for atom in region_l:
+                by_colour[left[atom]][0].append(atom)
+            for atom in region_r:
+                by_colour[right[atom]][1].append(atom)
+            rows: list[int] = []
+            cols: list[int] = []
+            cells: list[_Cell] = []
+            for atoms_l, atoms_r in by_colour.values():
+                atoms_l = sorted(set(atoms_l))
+                atoms_r = sorted(set(atoms_r))
+                if len(atoms_l) != len(atoms_r):
+                    break
+                if len(atoms_l) == 1:
+                    rows.append(atoms_l[0])
+                    cols.append(atoms_r[0])
+                else:
+                    cells.append(_Cell(tuple(atoms_l), tuple(atoms_r)))
+            else:
+                children = self._components(cells, left, right)
+                options.append(
+                    _Option(
+                        np.asarray(rows, dtype=np.intp), np.asarray(cols, dtype=np.intp), children
+                    )
+                )
+        if not options:
+            raise PairingError("a group of parts admits no automorphism")
+        node.options = options
+        node.colours = None
+        return options
+
+    # -- S3 ----------------------------------------------------------------------------------
+
+    def _solve(
+        self, node: _Node, dist: FloatArray
+    ) -> tuple[float, list[tuple[IntArray, IntArray]]]:
+        best = np.inf
+        best_pairs: list[tuple[IntArray, IntArray]] = []
+        for option in self._expand(node):
+            cost = float(dist[option.rows, option.cols].sum())
+            pairs = [(option.rows, option.cols)]
+            for child in option.children:
+                child_cost, child_pairs = self._solve(child, dist)
+                cost += child_cost
+                pairs.extend(child_pairs)
+            if cost < best:
+                best, best_pairs = cost, pairs
+        return best, best_pairs
+
+    def assign(self, dist: FloatArray) -> tuple[IntArray, float]:
+        """Return the automorphism minimising the summed squared distance, and that sum.
+
+        ``dist[i, j]`` is the squared distance of reference atom ``i`` to other atom ``j``. The
+        result ``perm`` has ``perm[i]`` the other atom placed at ``i``.
+        """
+        cost = float(dist[self._root.rows, self._root.cols].sum())
+        pairs = [(self._root.rows, self._root.cols)]
+        for child in self._root.children:
+            child_cost, child_pairs = self._solve(child, dist)
+            cost += child_cost
+            pairs.extend(child_pairs)
+        perm = np.empty(self.n_atoms, dtype=np.intp)
+        for rows, cols in pairs:
+            perm[rows] = cols
+        return perm, cost
+
+    def forced_rms(self, dist: FloatArray) -> float:
+        """Return the RMS displacement of the atoms that can pair only with themselves."""
+        rows = self._root.rows
+        if len(rows) == 0:
+            return 0.0
+        return float(np.sqrt(dist[rows, self._root.cols].mean()))
+
+    def is_automorphism(self, mapping: Sequence[int] | IntArray) -> bool:
+        """Whether ``mapping`` permutes the atoms onto the same elements and bonds."""
+        perm = np.asarray(mapping, dtype=np.intp)
+        if sorted(perm.tolist()) != list(range(self.n_atoms)):
+            return False
+        if any(self.symbols[i] != self.symbols[int(perm[i])] for i in range(self.n_atoms)):
+            return False
+        mapped = {
+            (min(int(perm[i]), int(perm[j])), max(int(perm[i]), int(perm[j])))
+            for i, j in self._edges
+        }
+        return mapped == set(self._edges)
+
+
+# ---------------------------------------------------------------------------------------------
+# Figure S1: alignment and assignment
+
+
+def _centred(xyz: FloatArray) -> FloatArray:
+    return np.asarray(xyz - xyz.mean(axis=0), dtype=np.float64)
+
+
+def _kabsch(reference: FloatArray, moved: FloatArray) -> FloatArray:
+    """Return the proper rotation R with ``moved @ R.T`` best fitting ``reference`` (centred)."""
+    u, _, vt = np.linalg.svd(moved.T @ reference)
+    d = np.sign(np.linalg.det(vt.T @ u.T))
+    return np.asarray(vt.T @ np.diag([1.0, 1.0, d if d != 0.0 else 1.0]) @ u.T, dtype=np.float64)
+
+
+def _axes(xyz: FloatArray) -> tuple[FloatArray, FloatArray]:
+    """Return the principal moments (ascending) and axes (columns) of unit-mass atoms."""
+    inertia = (xyz**2).sum() * np.eye(3) - xyz.T @ xyz
+    moments, axes = np.linalg.eigh(inertia)
+    return moments, axes
+
+
+TURN_STEP_DEGREES = 30
+"""Turns about a symmetric top's unique axis: 90 degrees and every order-3, 5 and 6 turn lie on it
+within 15 degrees of some start, which is near enough for the alternation to reach their basin."""
+
+
+def _rotation(axis: int, degrees: float) -> FloatArray:
+    c, s = float(np.cos(np.radians(degrees))), float(np.sin(np.radians(degrees)))
+    i, j = (axis + 1) % 3, (axis + 2) % 3
+    rot = np.eye(3)
+    rot[i, i], rot[i, j], rot[j, i], rot[j, j] = c, -s, s, c
+    return rot
+
+
+def _starts(
+    ref: FloatArray, other: FloatArray, heavy: NDArray[np.bool_]
+) -> list[tuple[str, FloatArray]]:
+    """Return the deterministic initial rotations of ``other`` (the identity first).
+
+    Besides the identity and the principal-axis sets, two starts fit the structures with the
+    identity mapping (all atoms, then the heavy atoms): they follow the atom order the structures
+    were written in, which resolves the orientation a symmetric top's axes leave open.
+    """
+    starts: list[tuple[str, FloatArray]] = [("identity", np.eye(3))]
+    starts.append(("fit", _kabsch(ref, other)))
+    if 3 <= int(heavy.sum()) < len(ref):
+        sub_r, sub_o = _centred(ref[heavy]), _centred(other[heavy])
+        starts.append(("fit-heavy", _kabsch(sub_r, sub_o)))
+    # the sub-fit's centring differs from the whole structure's, so its rotation is reused as is
+    moments_r, axes_r = _axes(ref)
+    _, axes_o = _axes(other)
+    unique: list[int] = []
+    scale = max(float(moments_r.max()), 1e-12)
+    close = [
+        abs(moments_r[i] - moments_r[j]) <= NEAR_DEGENERATE * scale
+        for i, j in ((0, 1), (1, 2), (0, 2))
+    ]
+    if close[0] and close[1]:
+        unique = [0, 1, 2]
+    elif close[0]:
+        unique = [2]
+    elif close[1]:
+        unique = [0]
+    elif close[2]:
+        unique = [1]
+    det = float(np.linalg.det(axes_r) * np.linalg.det(axes_o))
+    for s1 in (1.0, -1.0):
+        for s2 in (1.0, -1.0):
+            signs = np.diag([s1, s2, det * s1 * s2])
+            tag = "".join("+" if v > 0 else "-" for v in np.diag(signs))
+            base = axes_r @ signs @ axes_o.T
+            starts.append((f"inertia{tag}", base))
+            for axis in unique:
+                for degrees in range(TURN_STEP_DEGREES, 360, TURN_STEP_DEGREES):
+                    turned = axes_r @ _rotation(axis, degrees) @ signs @ axes_o.T
+                    starts.append((f"inertia{tag}+{degrees}.{axis}", turned))
+    return starts
+
+
+GRID_REFINE = 3
+"""How many of the rotation grid's distinct best mappings are taken through the full alternation."""
+
+
+@lru_cache(maxsize=1)
+def _icosahedral() -> tuple[FloatArray, ...]:
+    """Return the 60 proper rotations of the icosahedron, built by closing two generators."""
+    phi = (1.0 + 5.0**0.5) / 2.0
+
+    def about(axis: Sequence[float], turns: int, of: int) -> FloatArray:
+        """About."""
+        k = np.asarray(axis, dtype=np.float64)
+        k = k / np.linalg.norm(k)
+        cross = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+        theta = 2.0 * np.pi * turns / of
+        return np.asarray(
+            np.eye(3) + np.sin(theta) * cross + (1.0 - np.cos(theta)) * (cross @ cross),
+            dtype=np.float64,
+        )
+
+    generators = [about((0.0, 1.0, phi), 1, 5), about((1.0, 1.0, 1.0), 1, 3)]
+    group: list[FloatArray] = [np.eye(3)]
+    frontier = [np.eye(3)]
+    while frontier:
+        fresh = []
+        for element in frontier:
+            for gen in generators:
+                product = gen @ element
+                if not any(np.allclose(product, seen, atol=1e-9) for seen in group):
+                    group.append(product)
+                    fresh.append(product)
+        frontier = fresh
+    return tuple(group)
+
+
+def _squared_distances(ref: FloatArray, moved: FloatArray) -> FloatArray:
+    return np.asarray(((ref[:, None, :] - moved[None, :, :]) ** 2).sum(axis=2), dtype=np.float64)
+
+
+def _fit(ref: FloatArray, other: FloatArray, perm: IntArray) -> tuple[float, FloatArray]:
+    """Return the RMSD of ``other[perm]`` after the best proper rotation, and the residuals."""
+    placed = other[perm]
+    rot = _kabsch(ref, placed)
+    resid = ref - placed @ rot.T
+    return float(np.sqrt((resid**2).sum() / len(ref))), resid
+
+
+def _best_for_start(
+    graph: PairingGraph, ref: FloatArray, other: FloatArray, rotation: FloatArray
+) -> tuple[IntArray, float, int, bool]:
+    """Alternate assignment and alignment from one rotation: (mapping, rmsd, steps, capped)."""
+    rot = rotation
+    last: IntArray | None = None
+    best_perm: IntArray | None = None
+    best_rmsd = np.inf
+    for step in range(1, MAX_ITERATIONS + 1):
+        moved = other @ rot.T
+        dist = ((ref[:, None, :] - moved[None, :, :]) ** 2).sum(axis=2)
+        perm, _ = graph.assign(dist)
+        rmsd, _ = _fit(ref, other, perm)
+        if rmsd < best_rmsd:
+            best_perm, best_rmsd = perm, rmsd
+        if last is not None and np.array_equal(perm, last):
+            assert best_perm is not None
+            return best_perm, best_rmsd, step, False
+        last = perm
+        rot = _kabsch(ref, other[perm])
+    assert best_perm is not None
+    return best_perm, best_rmsd, MAX_ITERATIONS, True
+
+
+def pair_rmsd(graph: PairingGraph, reference_xyz: FloatArray, other_xyz: FloatArray) -> PairResult:
+    """Return the best graph-consistent pairing of ``other_xyz`` onto ``reference_xyz``.
+
+    Every atom counts, hydrogens included, with the proper rotation only. The result is the lowest
+    RMSD over the deterministic starts, with the identity mapping always a candidate; the returned
+    mapping is checked to be an automorphism of the graph.
+    """
+    ref = _centred(np.asarray(reference_xyz, dtype=np.float64))
+    other = _centred(np.asarray(other_xyz, dtype=np.float64))
+    if ref.shape != (graph.n_atoms, 3) or other.shape != ref.shape:
+        raise PairingError(f"coordinates must be {graph.n_atoms} x 3")
+    identity = np.arange(graph.n_atoms, dtype=np.intp)
+    best_perm = identity
+    best_rmsd, _ = _fit(ref, other, identity)
+    best_start, best_steps, any_capped = "identity-mapping", 0, False
+    heavy = np.asarray([s != "H" for s in graph.symbols], dtype=bool)
+    for name, rotation in _starts(ref, other, heavy):
+        perm, rmsd, steps, capped = _best_for_start(graph, ref, other, rotation)
+        any_capped = any_capped or capped
+        if rmsd < best_rmsd - 1e-12:
+            best_perm, best_rmsd, best_start, best_steps = perm, rmsd, name, steps
+    screened: dict[bytes, tuple[float, IntArray]] = {}
+    for base_name, base in _starts(ref, other, heavy)[1:4]:
+        for turn in _icosahedral():
+            dist = _squared_distances(ref, other @ (turn @ base).T)
+            if graph.forced_rms(dist) > 3.0 * best_rmsd + 0.3:
+                continue  # the atoms that can only pair with themselves are far apart: no use
+            perm, _ = graph.assign(dist)
+            screened.setdefault(perm.tobytes(), (_fit(ref, other, perm)[0], perm))
+    for rmsd0, perm0 in sorted(screened.values(), key=lambda item: item[0])[:GRID_REFINE]:
+        if rmsd0 > best_rmsd * 4.0 + 1e-9:
+            break
+        perm, rmsd, steps, capped = _best_for_start(graph, ref, other, _kabsch(ref, other[perm0]))
+        any_capped = any_capped or capped
+        if rmsd < best_rmsd - 1e-12:
+            best_perm, best_rmsd, best_start, best_steps = perm, rmsd, "grid", steps
+    if not graph.is_automorphism(best_perm):
+        raise PairingError("the pairing is not a graph automorphism")
+    rmsd, resid = _fit(ref, other, best_perm)
+    moves = np.linalg.norm(resid, axis=1)
+    moved = int(np.argmax(moves))
+    return PairResult(
+        rmsd=rmsd,
+        max_displacement=float(moves[moved]),
+        moved_atom=moved,
+        mapping=tuple(int(i) for i in best_perm),
+        start=best_start,
+        iterations=best_steps,
+        capped=any_capped,
+    )
+
+
+def same_structure(
+    result: PairResult,
+    rmsd_max: float,
+    displacement_max: float,
+    operator: Literal["lt", "le"] = "lt",
+) -> bool:
+    """Whether a pairing is one structure: RMSD under ``rmsd_max`` and displacement under ``D``.
+
+    ``operator`` is the calling site's comparison for the RMSD (``lt`` or ``le``; ADR-0044 keeps
+    each site's own). The displacement is always strictly below ``displacement_max``.
+    """
+    rmsd_ok = result.rmsd < rmsd_max if operator == "lt" else result.rmsd <= rmsd_max
+    return bool(rmsd_ok and result.max_displacement < displacement_max)
+
+
+# ---------------------------------------------------------------------------------------------
+# The fail-safe guard
+
+
+@lru_cache(maxsize=None)
+def _covalent_radius(symbol: str) -> float:
+    from eta_rxncat.mapping.report import covalent_radius_angstrom
+
+    return covalent_radius_angstrom(symbol)
+
+
+def uncertain_atoms(
+    symbols: Sequence[str],
+    xyz: FloatArray,
+    bonds: Sequence[tuple[int, int]],
+    B: float,
+    B_H: float,
+) -> UncertainAtoms:
+    """Return the atoms whose bonding the perceiver might read the other way (ADR-0098, item 5).
+
+    * a non-H pair within ``B`` of the perceiver's cutoff (covalent-radius sum + 0.45 A), on either
+      side of it: both atoms are uncertain;
+    * an H whose nearest and second-nearest heavy atoms differ by less than ``2 * B_H``.
+
+    ``bonds`` is the perceived graph, used only to say which events lie on a bond.
+    """
+    pos = np.asarray(xyz, dtype=np.float64)
+    bonded = {(min(i, j), max(i, j)) for i, j in bonds}
+    heavy = [i for i, s in enumerate(symbols) if s != "H"]
+    atoms: set[int] = set()
+    events: list[UncertainEvent] = []
+    for ai, i in enumerate(heavy):
+        for j in heavy[ai + 1 :]:
+            cutoff = _covalent_radius(symbols[i]) + _covalent_radius(symbols[j]) + PERCEIVER_MARGIN
+            dist = float(np.linalg.norm(pos[i] - pos[j]))
+            if abs(dist - cutoff) < B:
+                atoms.update((i, j))
+                events.append(UncertainEvent("heavy_pair", (i, j), dist, cutoff, (i, j) in bonded))
+    for h, symbol in enumerate(symbols):
+        if symbol != "H" or len(heavy) < 2:
+            continue
+        dists = np.linalg.norm(pos[heavy] - pos[h], axis=1)
+        order = np.argsort(dists)
+        near, second = int(heavy[order[0]]), int(heavy[order[1]])
+        gap = float(dists[order[1]] - dists[order[0]])
+        if gap < 2.0 * B_H:
+            atoms.add(h)
+            events.append(
+                UncertainEvent(
+                    "h_gap",
+                    (h, near, second),
+                    gap,
+                    2.0 * B_H,
+                    (min(h, near), max(h, near)) in bonded,
+                )
+            )
+    return UncertainAtoms(frozenset(atoms), tuple(events))
+
+
+def ensemble_guard(
+    symbols: Sequence[str],
+    structures: Sequence[FloatArray],
+    bonds: Sequence[tuple[int, int]],
+    B: float,
+    B_H: float,
+    *,
+    guard: Callable[..., UncertainAtoms] = uncertain_atoms,
+) -> UncertainAtoms:
+    """Return the union of every structure's uncertain atoms; nothing is built for fewer than two.
+
+    Count first (ADR-0098, item 4): a seeds-only or one-state run has nothing to compare, so the
+    guard is never evaluated and the run is unchanged.
+    """
+    if len(structures) < 2:
+        return UncertainAtoms()
+    merged = UncertainAtoms()
+    for xyz in structures:
+        merged = merged.union(guard(symbols, xyz, bonds, B, B_H))
+    return merged

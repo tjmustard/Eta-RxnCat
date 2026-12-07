@@ -881,6 +881,9 @@ what it is used for. A detail not yet confirmed from the repository or the paper
 - Horn, B. K. P. Closed-form solution of absolute orientation using unit quaternions. *J. Opt. Soc. Am. A* **1987**, *4*, 629. DOI: [`10.1364/josaa.4.000629`](https://doi.org/10.1364/josaa.4.000629). Used for: the quaternion superposition of the conserved-core mapper.
 - Kabsch superposition. Kabsch, W. A solution for the best rotation to relate two sets of vectors. *Acta Crystallogr. A* **1976**, *32*, 922–923. DOI: [`10.1107/s0567739476001873`](https://doi.org/10.1107/s0567739476001873). Used for:
   RMSD fits in conformer deduplication and transition-state sampling.
+- Exact symmetry-corrected RMSD. Vásquez-Pérez, J. M. Fast Computation of Exact Symmetry-Corrected RMSD of Conformers. *J. Chem. Theory Comput.* **2026**, *22*, 6118–6127. DOI: [`10.1021/acs.jctc.6c00545`](https://doi.org/10.1021/acs.jctc.6c00545). Used for: the exact hierarchical node assignment behind `eta_rxncat.conformers.pairing`, written from the paper's published pseudocode only.
+- Permutation-invariant RMSD. Pracht, P. Conformational Pruning via the Permutation Invariant Root-Mean-Square Deviation of Atomic Positions. *J. Chem. Inf. Model.* **2025**, *65*, 4501–4511. DOI: [`10.1021/acs.jcim.4c02143`](https://doi.org/10.1021/acs.jcim.4c02143). Used for: the method behind the iRMSD program that runs as a test-only oracle (`tests/oracle/`); no code of it is read.
+- Bursch, M.; Hansen, A.; Pracht, P.; Kohn, J. T.; Grimme, S. Theoretical study on conformational energies of transition metal complexes. *Phys. Chem. Chem. Phys.* **2021**, *23*, 287–299. DOI: [`10.1039/d0cp04696e`](https://doi.org/10.1039/d0cp04696e). Used for: the benchmark set checked, and rejected for want of a verifiable data licence, as a source of the pairing's hard cases (`tests/unit/conformers/data/pairing/SOURCES.md`).
 
 #### Thermochemistry
 

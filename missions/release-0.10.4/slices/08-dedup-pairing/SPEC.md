@@ -10,7 +10,7 @@ intent: "Build ADR-0098's exact graph-consistent pairing (HNA from the TJ-approv
 depends_on: [OPR.0.10.4.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/pairing.py, "tests/unit/conformers/**", "tests/oracle/**", "docs/prd/v0.10.4/**", CHANGELOG.md, pyproject.toml, uv.lock]
@@ -189,15 +189,15 @@ Build the ADR's comparison as one pure, tested module. **It is not wired into an
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index. Set progress to `executing`.
-- [ ] **Licence and terms checks first** (benchmark sets, any SI), recorded. Choose the route per case.
-- [ ] `pairing.py`, following the PDF, plus the correctness tests.
-- [ ] Hard cases and their tests; B and B_H; D; bias and cost.
-- [ ] Oracle setup (item 8): licence checks; spyrmsd dev pin; the two pinned binaries, sha256-verified (or stop and report); the `oracle` marker; the harness.
-- [ ] Oracle runs on the stored blocks and the hard cases (heavy runs through the line); the agreement table.
-- [ ] `DEDUP_BODY_08.md`, with the oracle table.
-- [ ] CHANGELOG `### Added`, citing Pracht 2025, Vásquez-Pérez 2026 and Kabsch 1976. Cite scipy only with a Crossref-verified DOI.
-- [ ] Scrub; suites through the line; commit; updater once.
+- [x] Index. Set progress to `executing`.
+- [x] **Licence and terms checks first** (benchmark sets, any SI), recorded. Choose the route per case.
+- [x] `pairing.py`, following the PDF, plus the correctness tests.
+- [x] Hard cases and their tests; B and B_H; D; bias and cost.
+- [x] Oracle setup (item 8): licence checks; spyrmsd dev pin; the two pinned binaries, sha256-verified (or stop and report); the `oracle` marker; the harness.
+- [x] Oracle runs on the stored blocks and the hard cases (heavy runs through the line); the agreement table.
+- [x] `DEDUP_BODY_08.md`, with the oracle table.
+- [x] CHANGELOG `### Added`, citing Pracht 2025, Vásquez-Pérez 2026 and Kabsch 1976. Cite scipy only with a Crossref-verified DOI.
+- [x] Scrub; suites through the line; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 

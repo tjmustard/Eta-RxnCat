@@ -20,6 +20,6 @@
 | OPR.0.10.4.5 | 05-ensemble-plans-records | audited | OPR.0.10.4.4 | 2026-12-07T13:51:52+00:00 audited |
 | OPR.0.10.4.6 | 06-ensemble-e2e-phase3 | compiled | OPR.0.10.4.9 | 2026-12-06T20:45:54+00:00 compiled |
 | OPR.0.10.4.7 | 07-verdict | compiled | OPR.0.10.4.6 | 2026-12-06T20:46:33+00:00 compiled |
-| OPR.0.10.4.8 | 08-dedup-pairing | compiled | OPR.0.10.4.5 | 2026-12-07T12:58:14+00:00 compiled |
+| OPR.0.10.4.8 | 08-dedup-pairing | executed | OPR.0.10.4.5 | 2026-12-07T17:35:16+00:00 executed |
 | OPR.0.10.4.9 | 09-dedup-wiring-regression | compiled | OPR.0.10.4.8 | 2026-12-07T12:58:19+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->
