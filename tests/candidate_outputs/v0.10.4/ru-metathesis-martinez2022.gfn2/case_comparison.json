@@ -1,0 +1,130 @@
+{
+  "case_id": "ru-metathesis-martinez2022",
+  "case_sha256": "6419a17a968f90524ba9b2ceb6cdc309976c16e99cdf6c7392e4dd6700b15749",
+  "eta_version": "0.10.3",
+  "references": [
+    {
+      "citation": "Mart\u00ednez, J. P.; Trzaskowski, B. Olefin Metathesis Catalyzed by a Hoveyda\u2013Grubbs-like Complex Chelated to Bis(2-mercaptoimidazolyl) Methane: A Predictive DFT Study. J. Phys. Chem. A 2022, 126, 720-732.",
+      "doi": "10.1021/acs.jpca.1c09336"
+    },
+    {
+      "citation": "Grimme, S. Supramolecular binding thermodynamics by dispersion-corrected density functional theory. Chem. Eur. J. 2012, 18, 9955-9964.",
+      "doi": "10.1002/chem.201200497"
+    }
+  ],
+  "rows": [
+    {
+      "class": "derived",
+      "code": null,
+      "delta_kcal_mol": -7.211087284896917,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": 5.382912715103083,
+      "gate_kind": "sign",
+      "id": "K1",
+      "literature_unit": "kcal_mol",
+      "literature_value": "12.594",
+      "locator": "SI p. S10, Table S3",
+      "quantity": "ddG_dagger",
+      "verdict": "pass",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": "quantity_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "gfn2",
+      "eta_value_kcal_mol": null,
+      "gate_kind": null,
+      "id": "K1g",
+      "literature_unit": "kcal_mol",
+      "literature_value": "12.594",
+      "locator": "SI p. S10, Table S3",
+      "quantity": "ddG_dagger",
+      "verdict": "missing",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": null,
+      "delta_kcal_mol": -3.055981917892831,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": 15.880018082107169,
+      "gate_kind": "window",
+      "id": "K2",
+      "literature_unit": "kcal_mol",
+      "literature_value": "18.936",
+      "locator": "SI p. S10, Table S3",
+      "quantity": "dG_dagger",
+      "verdict": "pass",
+      "window_kcal_mol": [
+        14.4,
+        20.0
+      ]
+    },
+    {
+      "class": "derived",
+      "code": null,
+      "delta_kcal_mol": -10.267069202789749,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": 21.262930797210252,
+      "gate_kind": null,
+      "id": "K3",
+      "literature_unit": "kcal_mol",
+      "literature_value": "31.530",
+      "locator": "SI p. S10, Table S3",
+      "quantity": "dG_dagger",
+      "verdict": "reported",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": null,
+      "delta_kcal_mol": -7.762420512004912,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": 4.8315794879950875,
+      "gate_kind": null,
+      "id": "K4",
+      "literature_unit": "kcal_mol",
+      "literature_value": "12.594",
+      "locator": "SI p. S10, Table S3",
+      "quantity": "ddG_dagger",
+      "verdict": "reported",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": null,
+      "delta_kcal_mol": -8.352683855395686,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": 2.4243161446043144,
+      "gate_kind": "sign",
+      "id": "K5",
+      "literature_unit": "kcal_mol",
+      "literature_value": "10.777",
+      "locator": "SI p. S10, Table S3",
+      "quantity": "ddE_dagger",
+      "verdict": "pass",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": null,
+      "delta_kcal_mol": -2.823294196571972,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": 17.11870580342803,
+      "gate_kind": null,
+      "id": "K6",
+      "literature_unit": "kcal_mol",
+      "literature_value": "19.942",
+      "locator": "SI p. S10, Table S3",
+      "quantity": "dE_dagger",
+      "verdict": "reported",
+      "window_kcal_mol": null
+    }
+  ],
+  "schema_version": 1,
+  "summary_sha256s": [
+    "3a1b23688dd0e687fc7f0c2728b7511a2e718531ed4f39661b237f81a6cc2f6e",
+    "a27987d7871857b1260ea4d0588a39bc01330c3fc0cd392dcb5460cb11ce216f"
+  ]
+}

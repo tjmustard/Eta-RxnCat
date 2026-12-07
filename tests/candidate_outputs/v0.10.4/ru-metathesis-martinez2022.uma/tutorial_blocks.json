@@ -1,0 +1,27 @@
+[
+  {
+    "block": "eta-rxncat case check \"$ETA_CASES/ru-metathesis-martinez2022/case.yaml\"\n",
+    "returncode": 0,
+    "wall_s": 0.383
+  },
+  {
+    "block": "eta-rxncat run \"$ETA_CASES/ru-metathesis-martinez2022/plans/uma.plan.yaml\" \\\n  --store ru.sqlite --out run-uma\n",
+    "returncode": 0,
+    "wall_s": 774.129
+  },
+  {
+    "block": "eta-rxncat summary run-uma/scheduler_run.json \\\n  --plan \"$ETA_CASES/ru-metathesis-martinez2022/plans/uma.plan.yaml\" --out summary-uma\n",
+    "returncode": 0,
+    "wall_s": 0.268
+  },
+  {
+    "block": "eta-rxncat case compare \"$ETA_CASES/ru-metathesis-martinez2022/case.yaml\" \\\n  summary-uma/summary.json --out comparison\n",
+    "returncode": 0,
+    "wall_s": 0.309
+  },
+  {
+    "block": "python - <<'EOF'\nimport json\nimport os\nfrom pathlib import Path\n\nfrom eta_rxncat.casestudy import load_case\nfrom eta_rxncat.core import SchedulerRun\nfrom eta_rxncat.orchestrator.run_plan import load_run_plan\nfrom eta_rxncat.review import TRAJECTORY_BYTE_BUDGET, export_scheduler_run, write_review_bundle\nfrom eta_rxncat.store import ArtifactStore\n\ncase_dir = Path(os.environ[\"ETA_CASES\"]) / \"ru-metathesis-martinez2022\"\nspec = load_case(case_dir / \"case.yaml\")\nplan = load_run_plan(case_dir / \"plans\" / \"uma.plan.yaml\")\nrun = SchedulerRun.model_validate_json(Path(\"run-uma/scheduler_run.json\").read_bytes())\ncomparison = json.loads(Path(\"comparison/case_comparison.json\").read_bytes())\n\n\ndef nodes_read(item):\n    \"\"\"The network nodes a comparison reads, for the rows of this run's plan.\"\"\"\n    if item.plan != \"uma\":\n        return []\n    return [*item.selector.from_node_ids, *item.selector.to_node_ids]\n\n\nnodes = {item.id: nodes_read(item) for item in spec.comparisons}\nlicence = spec.licence\ncomparison[\"title\"] = spec.title\ncomparison[\"licence_note\"] = (\n    f\"Article: {licence.article} ({licence.article_locator}). \"\n    f\"Supporting information licence: {licence.si}. \"\n    f\"Committed from the paper: {', '.join(licence.committed)}. \"\n    f\"Checked {licence.verified_on}.\"\n)\nfor row in comparison[\"rows\"]:\n    row[\"node_ids\"] = nodes[row[\"id\"]]\n\nwith ArtifactStore(\"ru.sqlite\") as store:\n    data = export_scheduler_run(\n        run,\n        plan,\n        store,\n        trajectory_byte_budget=TRAJECTORY_BYTE_BUDGET,\n        case_comparison=comparison,\n    )\nwrite_review_bundle(data, \"bundle\")\nEOF\n",
+    "returncode": 0,
+    "wall_s": 0.984
+  }
+]

@@ -1,0 +1,335 @@
+{
+  "csv_columns": {
+    "candidates": [
+      "rank",
+      "plan_sha256",
+      "candidate_id",
+      "ranking_value_kcal_mol",
+      "status"
+    ],
+    "cycles": [
+      "plan_sha256",
+      "cycle_id",
+      "energy_level_id",
+      "temperature_k",
+      "delta_g_rxn_kcal_mol",
+      "energetic_span_kcal_mol",
+      "tdi_node_id",
+      "tdts_node_id",
+      "tdts_before_tdi_bool",
+      "tof_span_per_s",
+      "tof_sos_per_s",
+      "refused_reason"
+    ],
+    "node_energies": [
+      "plan_sha256",
+      "node_id",
+      "level_id",
+      "e_hartree"
+    ],
+    "nodes": [
+      "plan_sha256",
+      "node_id",
+      "status",
+      "template_id_used",
+      "level_id",
+      "g_hartree",
+      "reason_code",
+      "sigma_provisional_reason"
+    ],
+    "samplers": [
+      "plan_sha256",
+      "node_id",
+      "level_id",
+      "kind",
+      "sampler_used",
+      "sampler_fallback_reason"
+    ],
+    "selectivity": [
+      "plan_sha256",
+      "kind",
+      "major_pathway",
+      "ddG_dagger_kcal_mol",
+      "signed_ddG_dagger_kcal_mol",
+      "ratio",
+      "selectivity_percent",
+      "temperature_k",
+      "sigma_provisional_reason"
+    ],
+    "topology": [
+      "plan_sha256",
+      "node_id",
+      "template_id",
+      "component_index",
+      "level_id",
+      "stage_kind",
+      "member_index",
+      "check",
+      "role",
+      "intact_bool",
+      "n_changes",
+      "change_kinds",
+      "disposition",
+      "reason_code"
+    ]
+  },
+  "eta_version": "0.10.3",
+  "ranking_direction": "descending",
+  "ranking_key": "ddG_dagger_kcal_mol",
+  "references": [
+    {
+      "citation": "Grimme, S. Supramolecular binding thermodynamics by dispersion-corrected density functional theory. Chem. Eur. J. 2012, 18, 9955-9964.",
+      "doi": "10.1002/chem.201200497"
+    }
+  ],
+  "runs": [
+    {
+      "candidates": [],
+      "cycles": [],
+      "node_energies": [
+        {
+          "e_hartree": -81.18955887928,
+          "level_id": "gfn2_alpb_toluene",
+          "node_id": "M4",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030"
+        },
+        {
+          "e_hartree": -1209.5218186139655,
+          "level_id": "uma",
+          "node_id": "M4",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030"
+        },
+        {
+          "e_hartree": -75.15368008563,
+          "level_id": "gfn2_alpb_toluene",
+          "node_id": "R2",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030"
+        },
+        {
+          "e_hartree": -1528.4043318489355,
+          "level_id": "uma",
+          "node_id": "R2",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030"
+        },
+        {
+          "e_hartree": -156.37332277225,
+          "level_id": "gfn2_alpb_toluene",
+          "node_id": "TS5RR",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030"
+        },
+        {
+          "e_hartree": -2737.9512533996353,
+          "level_id": "uma",
+          "node_id": "TS5RR",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030"
+        },
+        {
+          "e_hartree": -156.36886034328,
+          "level_id": "gfn2_alpb_toluene",
+          "node_id": "TS5SS",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030"
+        },
+        {
+          "e_hartree": -2737.945829306418,
+          "level_id": "uma",
+          "node_id": "TS5SS",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030"
+        }
+      ],
+      "nodes": [
+        {
+          "g_hartree": -80.74672489881598,
+          "level_id": "gfn2_alpb_toluene",
+          "node_id": "M4",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -1209.0789846335015,
+          "level_id": "uma",
+          "node_id": "M4",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -74.8409871059403,
+          "level_id": "gfn2_alpb_toluene",
+          "node_id": "R2",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -1528.0916388692458,
+          "level_id": "uma",
+          "node_id": "R2",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -155.58711956626342,
+          "level_id": "gfn2_alpb_toluene",
+          "node_id": "TS5RR",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "reason_code": null,
+          "sigma_provisional_reason": "automorphism_cap",
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -2737.1650501936488,
+          "level_id": "uma",
+          "node_id": "TS5RR",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "reason_code": null,
+          "sigma_provisional_reason": "automorphism_cap",
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -155.58241791464826,
+          "level_id": "gfn2_alpb_toluene",
+          "node_id": "TS5SS",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "reason_code": null,
+          "sigma_provisional_reason": "automorphism_cap",
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -2737.1593868777863,
+          "level_id": "uma",
+          "node_id": "TS5SS",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "reason_code": null,
+          "sigma_provisional_reason": "automorphism_cap",
+          "status": "computed",
+          "template_id_used": "t1"
+        }
+      ],
+      "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+      "run_file_sha256": "684865bf94f4b1940c8216a5e59f97fee96f509831b8a95e5bcec6748a24d3a6",
+      "samplers": [
+        {
+          "kind": "species",
+          "level_id": "gfn2_alpb_toluene",
+          "node_id": "M4",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "sampler_fallback_reason": null,
+          "sampler_used": "seeds_only"
+        },
+        {
+          "kind": "species",
+          "level_id": "uma",
+          "node_id": "M4",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "sampler_fallback_reason": null,
+          "sampler_used": "seeds_only"
+        },
+        {
+          "kind": "species",
+          "level_id": "gfn2_alpb_toluene",
+          "node_id": "R2",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "sampler_fallback_reason": null,
+          "sampler_used": "seeds_only"
+        },
+        {
+          "kind": "species",
+          "level_id": "uma",
+          "node_id": "R2",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "sampler_fallback_reason": null,
+          "sampler_used": "seeds_only"
+        },
+        {
+          "kind": "ts",
+          "level_id": "gfn2_alpb_toluene",
+          "node_id": "TS5RR",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "sampler_fallback_reason": null,
+          "sampler_used": "seeds_only"
+        },
+        {
+          "kind": "ts",
+          "level_id": "uma",
+          "node_id": "TS5RR",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "sampler_fallback_reason": null,
+          "sampler_used": "seeds_only"
+        },
+        {
+          "kind": "ts",
+          "level_id": "gfn2_alpb_toluene",
+          "node_id": "TS5SS",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "sampler_fallback_reason": null,
+          "sampler_used": "seeds_only"
+        },
+        {
+          "kind": "ts",
+          "level_id": "uma",
+          "node_id": "TS5SS",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "sampler_fallback_reason": null,
+          "sampler_used": "seeds_only"
+        }
+      ],
+      "selectivity": {
+        "ddG_dagger_kcal_mol": 3.5537843582809248,
+        "kind": "ee",
+        "major_pathway": "rr",
+        "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+        "ratio": 402.66326572094687,
+        "selectivity_percent": 99.50453752673582,
+        "sigma_provisional_reason": "automorphism_cap",
+        "signed_ddG_dagger_kcal_mol": {
+          "ss_vs_rr": 3.5537843582809248
+        },
+        "temperature_k": 298.15
+      },
+      "topology": [
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "uma",
+          "member_index": 100,
+          "n_changes": 0,
+          "node_id": "M4",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "uma",
+          "member_index": 100,
+          "n_changes": 0,
+          "node_id": "R2",
+          "plan_sha256": "c081aa8664374fc069cf5fd88b9702dba493e72371454bf9d69fe8987eb9c030",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        }
+      ]
+    }
+  ],
+  "schema_version": 1
+}

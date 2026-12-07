@@ -1,0 +1,163 @@
+{
+  "csv_columns": {
+    "candidates": [
+      "rank",
+      "plan_sha256",
+      "candidate_id",
+      "ranking_value_kcal_mol",
+      "status"
+    ],
+    "cycles": [
+      "plan_sha256",
+      "cycle_id",
+      "energy_level_id",
+      "temperature_k",
+      "delta_g_rxn_kcal_mol",
+      "energetic_span_kcal_mol",
+      "tdi_node_id",
+      "tdts_node_id",
+      "tdts_before_tdi_bool",
+      "tof_span_per_s",
+      "tof_sos_per_s",
+      "refused_reason"
+    ],
+    "identity": [
+      "plan_sha256",
+      "node_id",
+      "level_id",
+      "member_index",
+      "role",
+      "verdict",
+      "reason",
+      "h_moved",
+      "metal_contacts"
+    ],
+    "nodes": [
+      "plan_sha256",
+      "node_id",
+      "status",
+      "template_id_used",
+      "level_id",
+      "g_hartree",
+      "reason_code"
+    ],
+    "samplers": [
+      "plan_sha256",
+      "node_id",
+      "level_id",
+      "kind",
+      "sampler_used",
+      "sampler_fallback_reason"
+    ],
+    "selectivity": [
+      "plan_sha256",
+      "kind",
+      "major_pathway",
+      "ddG_dagger_kcal_mol",
+      "signed_ddG_dagger_kcal_mol",
+      "ratio",
+      "selectivity_percent",
+      "temperature_k"
+    ],
+    "topology": [
+      "plan_sha256",
+      "node_id",
+      "template_id",
+      "component_index",
+      "level_id",
+      "stage_kind",
+      "member_index",
+      "check",
+      "role",
+      "intact_bool",
+      "n_changes",
+      "change_kinds",
+      "disposition",
+      "reason_code"
+    ]
+  },
+  "eta_version": "0.10.3",
+  "ranking_direction": "descending",
+  "ranking_key": "ddG_dagger_kcal_mol",
+  "references": [
+    {
+      "citation": "Grimme, S. Supramolecular binding thermodynamics by dispersion-corrected density functional theory. Chem. Eur. J. 2012, 18, 9955-9964.",
+      "doi": "10.1002/chem.201200497"
+    }
+  ],
+  "runs": [
+    {
+      "candidates": [],
+      "cycles": [],
+      "identity": [
+        {
+          "h_moved": [
+            "H79:75>0"
+          ],
+          "level_id": "gfn2",
+          "member_index": 0,
+          "metal_contacts": [],
+          "node_id": "int4atrans",
+          "plan_sha256": "52f8c79c99864814d696e6bc94baa611e963a51362b91ab3bab703d9161b75ec",
+          "reason": "h_count_differs",
+          "role": "species_member",
+          "verdict": "fail"
+        }
+      ],
+      "nodes": [
+        {
+          "g_hartree": null,
+          "level_id": null,
+          "node_id": "TS_cis",
+          "plan_sha256": "52f8c79c99864814d696e6bc94baa611e963a51362b91ab3bab703d9161b75ec",
+          "reason_code": "all_templates_failed",
+          "status": "failed",
+          "template_id_used": null
+        },
+        {
+          "g_hartree": null,
+          "level_id": null,
+          "node_id": "TS_trans",
+          "plan_sha256": "52f8c79c99864814d696e6bc94baa611e963a51362b91ab3bab703d9161b75ec",
+          "reason_code": "all_templates_failed",
+          "status": "failed",
+          "template_id_used": null
+        },
+        {
+          "g_hartree": null,
+          "level_id": null,
+          "node_id": "int4atrans",
+          "plan_sha256": "52f8c79c99864814d696e6bc94baa611e963a51362b91ab3bab703d9161b75ec",
+          "reason_code": "stopped:identity_changed:h_count_differs",
+          "status": "stopped",
+          "template_id_used": null
+        }
+      ],
+      "plan_sha256": "52f8c79c99864814d696e6bc94baa611e963a51362b91ab3bab703d9161b75ec",
+      "run_file_sha256": "fb266e064c098c214ae4497becdb277c5814857b948c496816e9884c1b54f5c2",
+      "selectivity": null,
+      "topology": [
+        {
+          "change_kinds": [
+            "spectator_broken",
+            "spectator_formed"
+          ],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "excluded",
+          "intact_bool": false,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "n_changes": 2,
+          "node_id": "int4atrans",
+          "plan_sha256": "52f8c79c99864814d696e6bc94baa611e963a51362b91ab3bab703d9161b75ec",
+          "reason_code": "identity_changed:h_count_differs",
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        }
+      ]
+    }
+  ],
+  "schema_version": 1
+}
