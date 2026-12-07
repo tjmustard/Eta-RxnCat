@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-guard.md - guard CLEAR: D = 0.7808 A recomputed (0.536 / 1.026); 3 mutations caught by named tests; full pytest 5541 passed
+- proof/02-qa.md - qa PASS: D = 0.7808 A re-measured (0.5358 / 1.0258); page regenerates byte-identical 0973e350; 3/3 mutations caught; full pytest 5541 passed
 
 ## Residue / caveats
 
