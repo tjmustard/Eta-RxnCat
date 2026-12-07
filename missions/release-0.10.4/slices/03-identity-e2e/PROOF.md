@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CONCERNING: builder evidence only: 5 heavy jobs exit 0 (UMA peaks 5.3 GiB); every gated verdict equals shipped, max drift 0.079 kcal/mol; identity outcomes as expected; candidates b8880ad alone; acceptance records not written (tool/spec mismatch)
+- proof/02-qa.md - qa PASS: audit PASS: per-node identity, drift (max 0.079), candidates (103 by sha) and Ru record (byte-equal) re-derived from raw records; gates exit 0 (5371 passed)
 
 ## Residue / caveats
 

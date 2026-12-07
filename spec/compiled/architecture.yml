@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: eta_rxncat_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -67,10 +67,10 @@ nodes:
     2021 CPA, CC-BY 3.0; Wang 2020 NHC, (c) ACS; v0.10.3 Martinez 2022 Ru, CC BY 4.0).
     quality_record_v071.py. docs/prd/v<ver>/: starters, DISCREPANCIES (v0.10.4 DV-01
     CPA plan-bonds exemption, DV-02 refine), records (ACCEPTANCE_RESULT v0.10.1 CPA,
-    .2 NHC, .3 Ru; measurements/PM.json v0.10.1-v0.10.3), E2E docs, design/; PLAN_DISCREPANCIES.md.
-    tutorials: openconf-conformers (v0.10.0), cpa-aza-cope (.1), nhc-michael-wang2020
-    (.2; from v0.10.4 runs plans/uma.gate.plan.yaml), ru-metathesis-martinez2022 (.3):
-    sh eta-run blocks run by the E2E; case-studies/POLICY.md.
+    .2 NHC, .3 Ru, .4 identity/ Ru; measurements/PM.json v0.10.1-v0.10.3), E2E docs,
+    design/; PLAN_DISCREPANCIES.md. tutorials: openconf-conformers (v0.10.0), cpa-aza-cope
+    (.1), nhc-michael-wang2020 (.2; from v0.10.4 runs plans/uma.gate.plan.yaml), ru-metathesis-martinez2022
+    (.3): sh eta-run blocks run by the E2E; case-studies/POLICY.md.
   inputs: []
   outputs:
   - data_type: python_package_eta_rxncat_version
@@ -84,8 +84,8 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.3
   review:
-    reviewed_at: '2026-12-07T00:49:22+00:00'
-    reviewed_by: audit:OPR.0.10.4.2
+    reviewed_at: '2026-12-07T03:36:23+00:00'
+    reviewed_by: audit:OPR.0.10.4.3
     summary: patched description
   spec_refs:
   - OPR.0.2.0.11
