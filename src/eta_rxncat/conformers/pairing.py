@@ -45,9 +45,17 @@ Uncertain contacts (ADR-0098, decision 5) become singleton parts, through ``unce
 uncertain atom is paired with itself only, which can split a class and never merge two. ``B`` and
 ``B_H`` are arguments, never defaults. Slice 08 measured them as the largest change of any bonded
 contact (perceiver cutoff, H one bond) between the saddle, the reference and every ensemble
-member, over the four stored blocks: B = 0.3063 A (Ru cis, a forming pair) and B_H = 0.2487 A
-(Ru trans). The other blocks' B and B_H are in ``docs/prd/v0.10.4/DEDUP_BODY_08.md`` with their
-sources; the rule and the scripts are in that slice's proof.
+member, over the four stored blocks.
+
+* **Rule:** the largest ``|d_member - d_reference|`` over every pair bonded (perceiver cutoff, H one
+  bond) in the reference or in any member; B over heavy-heavy pairs, B_H over H-heavy pairs.
+* **B = 0.3063 A:** Ru TS_cis, atom pair [1, 3] (a heavy-atom contact; this block's forming pair is
+  1-95, not this one), member 15, d from 1.4776 A (reference, min) to 1.7839 A (member, max).
+* **B_H = 0.2487 A:** Ru TS_trans, atom pair [94, 97], member 7, d from 1.0796 A (reference, max)
+  down to 0.8309 A (member, min).
+
+Source: ``docs/prd/v0.10.4/pairing_measure/measure.py spread`` (values copied from its JSON). The
+other blocks' B and B_H are in ``docs/prd/v0.10.4/DEDUP_BODY_08.md`` with their source rows.
 """
 
 from collections import defaultdict
@@ -64,6 +72,16 @@ IntArray = NDArray[np.intp]
 
 MAX_ITERATIONS = 50
 """Figure S1's alternation stops here and returns the best mapping seen (``capped``)."""
+
+MAX_TREE_NODES = 10_000
+"""The assignment tree stops growing here and raises ``PairingError``.
+
+A well-refined partition keeps the tree small (52-55 nodes on the shipped blocks); a tree this big
+means the partition was not refined, so it fails fast and clearly instead of enumerating.
+"""
+
+MAX_ASSIGN_OPTIONS = 200_000
+"""One ``assign`` call evaluates at most this many tree options, then raises ``PairingError``."""
 
 NEAR_DEGENERATE = 0.01
 """Two principal moments within this relative gap add the 90 degree starts."""
@@ -335,6 +353,11 @@ class PairingGraph:
             key = tuple(sorted((c.left, c.right) for c in group))
             node = self._nodes.get(key)
             if node is None:
+                if len(self._nodes) >= MAX_TREE_NODES:
+                    raise PairingError(
+                        f"the assignment tree passed {MAX_TREE_NODES} nodes: the partition is "
+                        "not refined"
+                    )
                 node = _Node(tuple(group), left, right)
                 self._nodes[key] = node
             nodes.append(node)
@@ -398,15 +421,21 @@ class PairingGraph:
     # -- S3 ----------------------------------------------------------------------------------
 
     def _solve(
-        self, node: _Node, dist: FloatArray
+        self, node: _Node, dist: FloatArray, budget: list[int]
     ) -> tuple[float, list[tuple[IntArray, IntArray]]]:
         best = np.inf
         best_pairs: list[tuple[IntArray, IntArray]] = []
         for option in self._expand(node):
+            budget[0] -= 1
+            if budget[0] < 0:
+                raise PairingError(
+                    f"one assignment passed {MAX_ASSIGN_OPTIONS} options: the partition is "
+                    "not refined"
+                )
             cost = float(dist[option.rows, option.cols].sum())
             pairs = [(option.rows, option.cols)]
             for child in option.children:
-                child_cost, child_pairs = self._solve(child, dist)
+                child_cost, child_pairs = self._solve(child, dist, budget)
                 cost += child_cost
                 pairs.extend(child_pairs)
             if cost < best:
@@ -421,8 +450,9 @@ class PairingGraph:
         """
         cost = float(dist[self._root.rows, self._root.cols].sum())
         pairs = [(self._root.rows, self._root.cols)]
+        budget = [MAX_ASSIGN_OPTIONS]
         for child in self._root.children:
-            child_cost, child_pairs = self._solve(child, dist)
+            child_cost, child_pairs = self._solve(child, dist, budget)
             cost += child_cost
             pairs.extend(child_pairs)
         perm = np.empty(self.n_atoms, dtype=np.intp)

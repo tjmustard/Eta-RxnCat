@@ -120,12 +120,21 @@ def test_tbutyl_turned_never_crosses_methyls() -> None:
     turned = turn_group(ref, hs, first, quaternary, 120.0)
     graph = graph_of(mol)
     relabelled = relabel(random_rigid(ref, RNG), random_automorphism(mol, 3))
-    for other, zero in ((turned, False), (relabelled, True)):
+    # the hydrogens of two methyls exchange places: a per-part assignment (no graph) would pair
+    # them across methyls for a cost of zero, the graph-consistent one cannot
+    second = methyls[1]
+    h_first, h_second = hs, [j for j in neighbours(mol.bonds, second) if mol.symbols[j] == "H"]
+    crossed = ref.copy()
+    crossed[h_first], crossed[h_second] = ref[h_second].copy(), ref[h_first].copy()
+    for other, zero in ((turned, False), (relabelled, True), (crossed, False)):
         result = P.pair_rmsd(graph, ref, other)
         if zero:
             assert result.rmsd == pytest.approx(0.0, abs=1e-9)
         else:
             assert result.rmsd == pytest.approx(exact_min(mol, ref, other), abs=1e-9)
+        if other is crossed:
+            assert result.rmsd > 0.3  # a cross-methyl assignment would give 0.0
+        assert graph.is_automorphism(result.mapping)
         for h, symbol in enumerate(mol.symbols):
             if symbol == "H":
                 # the carbon an H maps to is the image of the H's own carbon
@@ -150,6 +159,13 @@ def test_aryl_relabelling_keeps_ortho_and_meta_consistent(smiles: str) -> None:
     mol = embedded(smiles)
     ref = mol.xyz[0]
     graph = graph_of(mol)
+    # the refined partition is exactly eta's automorphism orbits: ortho, meta and para carbons
+    # and their hydrogens are separate classes (a graph that was not refined has one class per
+    # element, and the ring flip would then be paired anywhere)
+    perms, _ = _table(mol.symbols, mol.bonds, 100_000, False)
+    orbits = {tuple(sorted({int(p[i]) for p in perms})) for i in range(len(mol.symbols))}
+    assert set(graph.classes) == orbits
+    assert graph.class_count > 2 * len(set(mol.symbols))
     for seed in (1, 2, 3):
         other = random_rigid(relabel(ref, random_automorphism(mol, seed)), RNG)
         result = P.pair_rmsd(graph, ref, other)
@@ -251,7 +267,11 @@ def test_oh_rotamer_is_merged_by_rmsd_and_split_by_displacement() -> None:
     mol, xyz, rotamer, h = oh_rotamer_pair()
     n = len(mol.symbols)
     assert n >= 163
-    result = P.pair_rmsd(graph_of(mol), xyz, rotamer)
+    graph = graph_of(mol)
+    assert graph.class_size(h) == 1  # partition: the O-H hydrogen is its own part
+    for state in (xyz, rotamer):
+        assert P.uncertain_atoms(mol.symbols, state, mol.bonds, 0.1, 0.1).atoms == frozenset()
+    result = P.pair_rmsd(graph, xyz, rotamer)  # guard: nothing uncertain in either state
     assert result.rmsd < 0.125  # RMSD alone would call it the same structure
     assert result.moved_atom == h
     assert 1.4 < result.max_displacement < 1.7
@@ -320,48 +340,99 @@ def test_singleton_atoms_only_split_classes() -> None:
 # --- hard cases: partition, guard, one verdict -------------------------------------------------
 
 
+def contact_at(mol: Mol, metal: int, atom: int, offset: float) -> np.ndarray:
+    """Return the first structure with ``atom`` moved along the M line to cutoff + ``offset``."""
+    xyz = mol.xyz[0].copy()
+    cutoff = (
+        P._covalent_radius(mol.symbols[metal])
+        + P._covalent_radius(mol.symbols[atom])
+        + P.PERCEIVER_MARGIN
+    )
+    direction = xyz[atom] - xyz[metal]
+    xyz[atom] = xyz[metal] + direction / np.linalg.norm(direction) * (cutoff + offset)
+    return xyz
+
+
 def test_cp_ring_is_one_part_when_all_metal_carbon_bonds_are_perceived() -> None:
-    """Cp ring is one part when all metal carbon bonds are perceived."""
+    """Cp ring: one part, quiet guard, same under a turn; an uncertain M-C contact splits it."""
     mol = cp_methyl_metal(RNG, 0.0, 0.0)
+    turned = cp_methyl_metal(RNG, 72.0, 120.0)
     graph = graph_of(mol)
-    assert tuple(range(1, 6)) in graph.classes
+    assert tuple(range(1, 6)) in graph.classes  # partition: ring C one part
     assert tuple(range(6, 11)) in graph.classes
-    # an uncertain M-C contact pins those carbons, and the ring splits
-    pinned = graph_of(mol, singletons={1})
+    quiet = P.uncertain_atoms(mol.symbols, mol.xyz[0], mol.bonds, 0.3, 0.25)
+    assert quiet.atoms == frozenset()  # guard: every M-C contact is well inside the cutoff
+    same = P.pair_rmsd(graph, mol.xyz[0], turned.xyz[0])
+    assert P.same_structure(same, 0.125, 0.6)  # verdict: a ring turn is the same structure
+    # an uncertain M-C contact pins that carbon (and the metal): the ring splits, and the same
+    # ring turn is then not merged (fail-safe)
+    near = contact_at(mol, 0, 1, -0.04)
+    guard = P.uncertain_atoms(mol.symbols, near, mol.bonds, 0.1, 0.1)
+    assert {0, 1} <= guard.atoms
+    pinned = graph_of(mol, singletons=guard.atoms)
     assert tuple(range(1, 6)) not in pinned.classes
+    split = P.pair_rmsd(pinned, mol.xyz[0], turned.xyz[0])
+    assert not P.same_structure(split, 0.125, 0.6)
 
 
 def test_eta2_alkene_both_carbons_are_one_class_and_swap() -> None:
-    """Eta2 alkene both carbons are one class and swap."""
+    """Eta2 alkene: C=C ends one class, quiet guard, swap is the same; a pinned carbon splits it."""
     mol = eta2_alkene_metal()
     graph = graph_of(mol)
-    assert (1, 2) in graph.classes and (3, 4, 5, 6) in graph.classes
+    assert (1, 2) in graph.classes and (3, 4, 5, 6) in graph.classes  # partition
+    quiet = P.uncertain_atoms(mol.symbols, mol.xyz[0], mol.bonds, 0.3, 0.25)
+    assert quiet.atoms == frozenset()  # guard: both M-C contacts are far from the cutoff
     swapped = mol.xyz[0].copy()
     swapped[[1, 2]] = swapped[[2, 1]]
     swapped[[3, 4, 5, 6]] = swapped[[5, 6, 3, 4]]
-    assert P.pair_rmsd(graph, mol.xyz[0], swapped).rmsd == pytest.approx(0.0, abs=1e-9)
+    result = P.pair_rmsd(graph, mol.xyz[0], swapped)
+    assert result.rmsd == pytest.approx(0.0, abs=1e-9)
+    assert P.same_structure(result, 0.125, 0.6)  # verdict: the swap is the same structure
+    near = contact_at(mol, 0, 1, 0.04)  # one Pd-C contact just past the cutoff: uncertain
+    guard = P.uncertain_atoms(mol.symbols, near, mol.bonds, 0.1, 0.1)
+    assert {0, 1} <= guard.atoms
+    pinned = graph_of(mol, singletons=guard.atoms)
+    assert (1, 2) not in pinned.classes
+    # the swap is also a proper rotation about z, so the pinned carbon still pairs with itself
+    # and the verdict stays "same": the split costs nothing where the geometry is symmetric
+    pinned_result = P.pair_rmsd(pinned, mol.xyz[0], swapped)
+    assert pinned_result.mapping[1] == 1
+    assert P.same_structure(pinned_result, 0.125, 0.6)
 
 
 def test_metal_hydride_is_its_own_part_and_a_moved_hydride_is_different() -> None:
-    """Metal hydride is its own part and a moved hydride is different."""
+    """Hydride: its own part, quiet guard unless bridging, and a moved hydride is different."""
     mol = metal_hydride()
     graph = graph_of(mol)
-    assert (1,) in graph.classes and (3, 4, 5) in graph.classes
+    assert (1,) in graph.classes and (3, 4, 5) in graph.classes  # partition
+    quiet = P.uncertain_atoms(mol.symbols, mol.xyz[0], mol.bonds, 0.3, 0.25)
+    assert quiet.atoms == frozenset()  # guard: the hydride has one near metal, no gap to fear
+    bridging = mol.xyz[0].copy()
+    bridging[1] = [1.0, 0.3, 0.0]  # nearly equidistant to Ir and C
+    assert 1 in P.uncertain_atoms(mol.symbols, bridging, mol.bonds, 0.1, 0.1).atoms
     moved = mol.xyz[0].copy()
     moved[1] = [0.0, 1.6, 0.0]
     result = P.pair_rmsd(graph, mol.xyz[0], moved)
     assert result.moved_atom == 1
-    assert not P.same_structure(result, 0.125, 0.6)
+    assert not P.same_structure(result, 0.125, 0.6)  # verdict: different
+    assert P.same_structure(P.pair_rmsd(graph, mol.xyz[0], mol.xyz[0]), 0.125, 0.6)
 
 
 def test_agostic_case_hydrogens_pair_inside_their_parent() -> None:
-    """Agostic case hydrogens pair inside their parent."""
+    """Agostic: methyl H one class as a graph, the gap rule pins the agostic H, opening differs."""
     mol = agostic_methyl()
     graph = graph_of(mol)
-    assert (2, 3, 4) in graph.classes  # as a graph the three methyl H are equivalent
+    assert (2, 3, 4) in graph.classes  # partition: as a graph the three methyl H are equivalent
     guard = P.uncertain_atoms(mol.symbols, mol.xyz[0], mol.bonds, 0.1, 0.5)
+    assert guard.atoms == {2}  # guard: the gap rule fires below 2 B_H
     guarded = graph_of(mol, singletons=guard.atoms)
     assert (3, 4) in guarded.classes and (2,) in guarded.classes
+    opened = mol.xyz[0].copy()
+    opened[2] = [2.55, 0.85, 0.0]  # the agostic H opened to a terminal site
+    result = P.pair_rmsd(guarded, mol.xyz[0], opened)
+    assert result.moved_atom == 2
+    assert not P.same_structure(result, 0.125, 0.6)  # verdict: different
+    assert P.same_structure(P.pair_rmsd(guarded, mol.xyz[0], mol.xyz[0]), 0.125, 0.6)
 
 
 def test_int4atrans_near_cutoff_ru_h_contact_is_not_a_bond_and_the_guard_leaves_it() -> None:

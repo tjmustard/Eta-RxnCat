@@ -141,6 +141,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   - **Slice 09** depends on .8 and .10. It adds `DISPLACEMENT_MAX_ANGSTROM = 0.781` and `DISPLACEMENT_SAME_END_ANGSTROM = 0.536` (the `in_gap` threshold) to `pairing.py`, used at all five sites.
   - **Slice 06:** `in_gap` means above 0.536 Å; the per-TS header shows the recorded D (any other value is stop-and-report); the page shows D with both ends and the frame.
   - **Slice 08's SPEC DOI line** waits for its audit to close.
+- 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.10.4.8) Fix round 1: a skipped refinement hung until pairing.py got MAX_TREE_NODES and MAX_ASSIGN_OPTIONS bounds (PairingError); mutation copies need the int4atrans data or the baseline fails. anchors: none
 
 ## Lore capture
 

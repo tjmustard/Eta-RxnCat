@@ -164,6 +164,7 @@ def main() -> None:
     b = max(s["B"]["value"] for s in spreads)
     b_h = max(s["B_H"]["value"] for s in spreads)
     rows_out: list[str] = []
+    appendix: list[str] = []
     w = rows_out.append
     hard = hard_cases()
     per_block = {}
@@ -241,7 +242,14 @@ def main() -> None:
         for m, k, r in diff[:15]:
             w(f"  - member {m} into {k}: after RMSD {r[2]:.4f} A, largest displacement {r[3]:.3f} A, moved atom {r[4]}.")
         if len(diff) > 15:
-            w(f"  - … {len(diff) - 15} more (full table in the scratch JSON).")
+            w(f"  - … {len(diff) - 15} more: all {len(diff)} are in Appendix A ({slug(name)}).")
+        appendix.append(f"### {name}: all {len(diff)} before-merges the pairing does not merge\n")
+        appendix.append("| Member | Into | Before RMSD (A) | After RMSD (A) | Largest displacement (A) | Moved atom | Moved element |")
+        appendix.append("|---|---|---|---|---|---|---|")
+        for m, k, r in diff:
+            before_rmsd = next((v for kk, v in bf["pairs"][str(m)] if kk == k), float("nan"))
+            appendix.append(f"| {m} | {k} | {before_rmsd:.4f} | {r[2]:.4f} | {r[3]:.3f} | {r[4]} | {symbols[r[4]]} |")
+        appendix.append("")
         singles = au["classes"], au["largest_class"]
         w(f"- Classes {singles[0]}, largest class {singles[1]}; guarded run: {len(ag['singletons'])} singleton atoms, {ag['classes']} classes.")
         w(f"- Cost: after {au['ms_per_pair']:.1f} ms/pair ({au['pairs']} pairs, {au['wall_s']:.0f} s, peak RSS {au['peak_rss_mib']} MiB, {au['tree_nodes']} tree nodes); before replay {bf['wall_s']:.0f} s, peak RSS {bf['peak_rss_mib']} MiB.")
@@ -324,6 +332,14 @@ def main() -> None:
     w("\nThe CREST 3.0.2 binary is not iRMSD and offers no pairwise comparison, so it was not substituted. The molalign test skips cleanly while `ETA_RXNCAT_MOLALIGN` is unset.\n")
     w("## 8. Reproducing\n")
     w("`docs/prd/v0.10.4/pairing_measure/` holds the scripts (sha256 in the proof); `measure.py` writes the JSONs this page reads and `body.py` writes this page.\n")
+    w("\n## Appendix A. Every before-merge the pairing does not merge (all blocks)\n")
+    w(
+        "Before = today's code (`permutations_atoms_basis` + `min_rmsds`) merged the member into the "
+        "kept one at < 0.125 A. After = `pair_rmsd` (unguarded graph) with the same threshold and "
+        "displacement < D. The before RMSD is on the same atoms with the best automorphism of "
+        "today's basis; the after columns are the pairing's own. Nothing here points at scratch.\n"
+    )
+    rows_out.extend(appendix)
     target = HERE.parent / "DEDUP_BODY_08.md"
     target.write_text("\n".join(rows_out) + "\n", encoding="utf-8")
     print(target, hashlib.sha256(target.read_bytes()).hexdigest())
