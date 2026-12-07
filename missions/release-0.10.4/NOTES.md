@@ -119,6 +119,19 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.10.4.8) D has no separating value: pairs under 0.125 A RMSD reach 0.536 A displacement (NHC TS5RR, CPA 0.507) while the smallest really-distinct hard case moves 0.321 A (moved hydride); Q-D1 A midpoint 0.428 is not a gap, so the page reports both ends and TJ decides. anchors: docs/prd/v0.10.4/DEDUP_BODY_08.md anchors: none
 - 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.10.4.8) A pairing mutation (per-part Hungarian instead of the graph-constrained assignment) passed the t-Bu turn and exactness tests; only an explicit H-coordinate swap between methyls catches it. A one-start Kabsch alternation sticks above the exact minimum on ethane and mesitylene, hence the fit starts and rotation grid. anchors: tests/unit/conformers/test_pairing.py anchors: none
 - 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.10.4.8) iRMSD compare defaults to --inversion auto (may match a mirror image): run it with --inversion off against a never-reflecting pairing. The ChemRxiv DOI the SPEC cites for the HNA preprint does not resolve at doi.org or DataCite; cite only the JCTC DOI. anchors: tests/oracle/oracle_tools.py anchors: none
+- 2026-12-07 [resolve] (agent:hyper-resolve) **D without a gap: Q-D6 drafted** (lead's row, 12-07 17:37Z). ADR-0098 stays PROPOSED; D's wording waits for TJ.
+  - **Measured:**
+    - Both scripts are in `<scratch>/v0104-qd6/`: `qd6_options.py` `ab2bcdda…` → `.json` `d16ca463…`, and `qd6_hydride_angles.py`.
+    - They read slice 08's guarded rows, `after_*_g.json`: NHC `617077be…`, CPA `338328c9…`, Ru cis `268b09b1…`, Ru trans `3154c8fc…`.
+  - **The 0.321 Å end is a 6-atom artefact.** In the 6-atom model, RMSD alone already separates the moved hydride (0.211 Å). In a rigid 100-atom frame, the same move gives RMSD 0.219 Å and moves the atom 2.12 Å.
+  - **Over pairs under 0.125 Å RMSD only, the ends are 0.536 Å and 1.026 Å.** The 1.026 Å end is the agostic H in a 99-atom frame, at RMSD 0.104 Å. The other high-end cases are a hydride at 45° in the frame (1.145 Å) and the OH rotamer (1.625 Å).
+  - **A 30° hydride in the frame moves 0.774 Å**, at RMSD 0.080 Å.
+  - **Any D above 0.536 Å keeps what RMSD alone keeps:** NHC 76, CPA 17, Ru 24 and 13. The NHC rise from 45 comes from the H-included RMSD, not from D: all 86 declined merges are at RMSD 0.127–0.223 Å.
+  - **Per-class D gains nothing.** Heavy atoms in same-structure pairs move up to 0.507 Å.
+  - **The guard plays no part for the hydride**, which is its own class.
+  - **The options (A, the gap midpoint 0.781 Å, Recommended; A′ 0.655; B, the same-structure end plus B_H, 0.785; C, per-class; D, RMSD only; E, 0.428), their ADR wording and the slice deltas** are in the hand-back to the lead.
+  - **DOI:** ChemRxiv DOIs carry a version. ADR-0098 now cites `10.26434/chemrxiv.10002011/v8`: Crossref lists v1, v2 and v6–v8 as the JCTC article's preprint, and all five resolve at doi.org (12-07). Slice 08's SPEC line waits for its audit to close.
+  - **Licence log:** no third-party code read; only eta's own `pairing.py` and the slice 08 scripts were run.
 
 ## Lore capture
 

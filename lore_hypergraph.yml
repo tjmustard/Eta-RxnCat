@@ -5074,7 +5074,7 @@ nodes:
   context: null
   pointer:
     path: lore/ADRs/ADR-0098-conformer-dedup-pairs-graph-equivalent-atoms-by-exact-hierar.md
-  content_sha256: c88f857523307cfe87241ca8631cae3c9ee9b957207fc9bdf3d4bacd169fb743
+  content_sha256: c2b2051a179e25d3d548dc01a6fe67885173638a6d9f0552dff75ea4a9feb40e
   anchors:
     components:
     - eta_rxncat_conformers

@@ -38,7 +38,7 @@ Licence hard rule: 12-07 12:39Z.
 
 **Method sources.** Licences were checked before anything was read.
 - **Permutation-invariant RMSD:** P. Pracht, *J. Chem. Inf. Model.* 2025, 65 (9), 4501–4511, DOI 10.1021/acs.jcim.4c02143. Its code (CREST, `pprcht/irmsd`) is LGPL-3.0-or-later and is not read.
-- **Exact hierarchical node assignment (HNA):** J. M. Vásquez-Pérez, *J. Chem. Theory Comput.* 2026, 22 (12), 6118–6127, DOI 10.1021/acs.jctc.6c00545; open preprint DOI 10.26434/chemrxiv.10002011.
+- **Exact hierarchical node assignment (HNA):** J. M. Vásquez-Pérez, *J. Chem. Theory Comput.* 2026, 22 (12), 6118–6127, DOI 10.1021/acs.jctc.6c00545; open preprint DOI 10.26434/chemrxiv.10002011/v8 (ChemRxiv DOIs carry the version; Crossref links versions v1, v2 and v6–v8 to the article as its preprint, checked 12-07).
   - Its code (`qcuaeh/molalignlib`, and the SI code archive) is GPL-3.0 and is not read.
   - Only the published pseudocode is used: SI 3, S1–S3 and Figure S1 (TJ, 12-07: "Yes, PDF only (Rec)").
 - **Kabsch fit:** W. Kabsch, *Acta Cryst. A* 1976, 32, 922–923, DOI 10.1107/S0567739476001873.
