@@ -50,6 +50,15 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   - **Pre-ruled in slice 05's R21:** the two `eta-view.js` sha256 pins from slice 01 (`test_case_section.py`, `test_views_v090.py`), one move each.
   - **Slice 06:** the Phase 3 body cites the Ru GFN2 last frames in section 1, from slice 03's proof (`01-execute.md`, "Ru GFN2 last_frame_identity"), with no re-run.
 - 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.10.4.4) Chunked min_rmsds is byte-identical only if each chunk reproduces the whole call's array layout (non-contiguous batches change _proper_rotation_rmsd's sum order by ~7e-14) and never is a 1-pair chunk. Heavy-only dedup can have more automorphisms than H-included. Probe heavy graphs only through job run. anchors: none
+- 2026-12-07 [amendment] (agent:hyper-resolve) **Slice 05 R20c**, an amendment by lead ruling (12-07 ~12:25Z, both parts accepted). The builder carries it in slice 05's fix round, so slice 05's SPEC was not edited.
+  - **Finding (slice 05 audit, re-derived by resolve).** `comparison_rows` (`tests/e2e/acceptance_record_case.py` ~168) refuses any `case_comparison.json` whose `case_sha256` is not the current `case.yaml`'s. Slice 05 changed all three `case.yaml` files (R19/R20), so slice 03's committed comparisons are refused.
+  - **A cheap re-compare does not escape it.** Probed offline: `compare_case` with no summaries on the current manifests, with no engine and no candidates read. It adds the un-run `K..e` rows as `missing`/`plan_run_missing` (CPA K1e, K2e; NHC K1e; Ru K1e–K6e). With no ensemble selected, the recorder refuses any row outside the run plans (`set(rows) <= wanted`). This also hits any tutorial-plan record written against a post-slice-05 manifest.
+  - **R20c (1).** With no ensemble selected, rows whose plan is un-run (`superseded`, `gate_rerun`, `ensemble`) are skipped, not refused, as the ensemble branch already skips other plans' rows.
+  - **R20c (2).** An optional `--rederived-from <committed candidates root>`. The recorder checks that the re-compare read the same `summary.json` (sha equal to the committed one), and writes `comparison_rederived` per plan key: the committed `case_comparison.json` sha256 and its `case_sha256`, the summary sha256s, the current `case_sha256`, and the reason.
+  - Each part gets a test with a named mutation.
+  - **Slice 06** writes the deferred CPA and NHC identity records by this route: copy slice 03's committed dirs to scratch (blob-checked), re-compare against the current manifest, then record with `--rederived-from`.
+  - Ru's identity record is not rewritten. The push gate is unchanged.
+- 2026-12-07 [amendment] (agent:hyper-resolve) ADR-0097 is re-worded to what is built (lead, 12-07 ~12:20Z). The coverage and window records are on the sampled (gated) level; refine levels (e.g. Ru's `gfn2_alpb_toluene` single point) inherit the members and carry no record of their own (`refine._sampler_record`/`_summed` do not carry them).
 
 ## Lore capture
 

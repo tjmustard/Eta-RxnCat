@@ -87,8 +87,27 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
     - CPA: `--plans uma`;
     - NHC: `--plans uma-gate`;
     - each with `--bundle-plan <that id>` if slice 03's proof puts the case's bundle in `<case>.<id>/review/`, else without it. Take the bundle location from slice 03's proof, not by reading the candidate directory.
-  - The recorder is fail-closed. A refusal is stop-and-report to the lead, with its message; never edit a candidate to make it pass.
-  - Ru's record stays as slice 03 committed it.
+  - **The manifest changed after slice 03 ran (amended by the lead's ruling, 12-07 ~12:20Z).**
+    - **Hazard.** The recorder requires each `case_comparison.json`'s `case_sha256` to equal the current `case.yaml`'s sha (`comparison_rows`, `tests/e2e/acceptance_record_case.py` ~168). Slice 05 changed all three `case.yaml` files (R19/R20: plan `uma-ens` and the `K..e` rows). So slice 03's committed comparisons are refused with "the comparison is of another case manifest".
+    - **A re-compare alone is not enough.** Resolve probed this offline (12-07; `compare_case` with no summaries on the current manifests; no engine, no candidates read). It adds every un-run `K..e` row as `missing`/`plan_run_missing` (CPA K1e, K2e; NHC K1e; Ru K1e–K6e). With no ensemble selected, the recorder refuses rows outside the run plans' set.
+    - **Route: slice 05's recorder change R20c** (lead ruling, 12-07 ~12:25Z, both parts; built in slice 05's fix round; recorded in the mission NOTES):
+      - the recorder skips the rows of un-run plans (`superseded`, `gate_rerun`, `ensemble`) when no ensemble is selected;
+      - an optional `--rederived-from <committed candidates root>` makes the record state the re-derivation.
+
+      Before starting, confirm R20c is in the tree (the flag in `--help`, and its tests). If it is not, stop and report. Use the flag name as built if the fix round named it differently.
+    - **Steps, CPU only, no engine, in slice 06's scratch (`<scratch>/identity-root/`):**
+      1. Copy slice 03's committed dirs for the plan (`<case>.uma/` for CPA, `<case>.uma-gate/` for NHC) by the paths slice 03's proof names (`missions/release-0.10.4/slices/03-identity-e2e/proof/01-execute.md`, candidates commit `b8880ad`). Check each copied file's sha256 against `git ls-tree`/`git cat-file` blob ids of that commit, not by reading the candidate directory. Copy the bundle to where `--bundle-plan` (or the root `review/`) expects it.
+      2. Re-derive the comparison: `uv run --no-sync eta-rxncat case compare` with the current `tests/e2e/data/cases/<case>/case.yaml` and the copied `summary/summary.json`. Write it to `case_comparison.json` and `comparison.csv` in the copied dir, replacing the committed pair in scratch only. Record the command and exit; exit 1 is expected only if a row the record judges fails.
+      3. Record: `uv run --no-sync python tests/e2e/acceptance_record_case.py --case <case> --version 0.10.4 --plans <uma|uma-gate> [--bundle-plan <id>] --rederived-from tests/candidate_outputs/v0.10.4 <scratch>/identity-root docs/prd/v0.10.4/identity/ACCEPTANCE_RESULT.<case>.json`.
+    - **How the record says so.** Each re-derived plan key carries `comparison_rederived` with:
+      - the committed `case_comparison.json` sha256 and the `case_sha256` it was of (slice 03's manifest);
+      - the `summary_sha256s` it read, which must equal the committed `summary.json`'s sha256, or the recorder refuses;
+      - the current `case_sha256`;
+      - the reason ("case.yaml changed after the run: v0.10.4 slice 05 R19/R20").
+
+      The proof shows the committed and re-derived rows side by side. The judged rows must have the same values and verdicts; a difference is stop-and-report.
+  - The recorder is fail-closed. A refusal is stop-and-report to the lead, with its message; never edit a committed candidate to make it pass.
+  - Ru's record stays as slice 03 committed it (written before slice 05 changed the manifest). It is **not rewritten**. If it ever must be, the same route applies.
   - **The mission's push gate is unchanged:** all three identity records (Ru, CPA, NHC) exist before release.
 - **Phase 3 body (R26).** `docs/prd/v0.10.4/PHASE3_BODY.md`, from this slice's own scratch outputs and slice 03's. TJ sees structures on a page first; the advisor builds the page from this body. Contents:
   1. Slice 03's identity panel: NHC TS5RR `h_move`, the Ru GFN2 int4atrans exclusion with the H79 distances, both Ru GFN2 TSs' `last_frame_identity`, the Ru TS_cis metal contacts.
@@ -118,7 +137,7 @@ Residual: NHC member searches have never run sampled (wall unknown, ~6 min estim
 2. **Start → end records,** written before the junit reads, per TS node and minimum.
 3. **Offline checks:** 0 identity re-check failures; the Q-I3 check on Ru (pass, or a stop-and-report with numbers); the per-case window gap file (≤ 6.72, or a stop-and-report).
 4. **Candidates** committed alone, verified by sha; bundles with the coverage/window panel; acceptance records with the ensemble block.
-4a. **CPA's and NHC's identity records** written from slice 03's committed candidates (no re-run, fail-closed), so all three identity records exist.
+4a. **CPA's and NHC's identity records** written from slice 03's committed candidates (no re-run, fail-closed), with the comparison re-derived against the current manifest and stated as such (`comparison_rederived`, summary matched by sha), so all three identity records exist.
 5. **The Phase 3 body** with sections 1–5, three columns per gated row, and confirm/reject per member.
 
 ## 3. Implementation Plan (Task List)
@@ -126,7 +145,7 @@ Residual: NHC member searches have never run sampled (wall unknown, ~6 min estim
 - [ ] Index. Set progress to `executing`. Sweep the host. Compute the three projections and timeouts from slice 04/05 numbers.
 - [ ] Ru job → records → reads; NHC job → records → reads; CPA job → records → reads.
 - [ ] The three offline checks (GFN-FF jobs through the line).
-- [ ] The deferred CPA and NHC identity records (from slice 03's committed candidates; no engine, CPU only).
+- [ ] The deferred CPA and NHC identity records (from slice 03's committed candidates; comparison re-derived in scratch against the current manifest; no engine, CPU only).
 - [ ] Candidates (alone), bundles, acceptance records, the Phase 3 body, the proof.
 - [ ] Commit the records/body/proof; run the updater once. Hand back to the lead for TJ's batch.
 
