@@ -36,6 +36,15 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.10.4.2) refine.py rebuilt the TS request from forming bonds only, so a declared breaking pair or allowed H move was dropped at a re-optimising refine level; fixed in slice 02 as a lead-ruled outside touch (12-07 00:00Z). The tests that proved the fields reach the identity rule use a spy on identity_check, because the metal toy has no H to judge a real move. anchors: none
 - 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.10.4.2) Of the "role readers" the SPEC listed, only acceptance_record_case.py and test_case_studies.py read CasePlan.role; bundle.py, export.py, case_ts_review.py and five_tier.py use a different role, so they stay untouched. The binder tests call _bind_identity_fields directly: the toy plan scaffold freezes every atom once its elements are O/H. anchors: none
 - 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.10.4.3) [deviation] acceptance_record_case.py wants <case>.<engine> dirs, every non-superseded plan (CPA/NHC GFN2 harness not run here) and one root-level review/ bundle; Ru writes in a scratch root, CPA/NHC cannot. Also export_scheduler_run drops last_frame_identity for failed TS candidates (run record holds it: Ru GFN2 both TSs H79 N75->Ru0). anchors: none
+- 2026-12-07 [amendment] (agent:hyper-resolve) slices 05 and 06 were amended per the lead's ruling (12-07 ~03:15Z), on slice 03's deviation above.
+  - **Slice 05, R20a:** `acceptance_record_case.py` keys run dirs `<case>.<plan.id>` (equal to `<case>.<engine>` for every plan shipped before v0.10.4, so older records re-derive unchanged). It takes:
+    - `--plans` to record only the plans run (others listed as `plans_not_run`);
+    - `--bundle-plan` to read a per-case bundle at `<case>.<id>/review/`;
+    - selected ensemble plans, in their own `ensemble` block.
+
+    Tests 1–6, four with named mutations.
+  - **Slice 06:** writes CPA's (`--plans uma`) and NHC's (`--plans uma-gate`) identity records to `docs/prd/v0.10.4/identity/` from slice 03's committed candidates, with no re-run and fail-closed. Its ensemble records use `--plans uma-ens --bundle-plan uma-ens`.
+  - **The push gate is unchanged:** all three identity records exist before release. Slice 03 was not edited.
 
 ## Lore capture
 

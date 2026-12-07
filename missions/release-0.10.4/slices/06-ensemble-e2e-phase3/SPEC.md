@@ -80,7 +80,16 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
   Each goes to the lead with the numbers.
 
   Under Q-I6 A an ensemble row that fails its gate does **not** block the release. It is reported, and the verdict states it plainly.
-- **Candidates (SR-3).** `tests/candidate_outputs/v0.10.4/<case>.uma-ens/` with `ts_review/`, junit `hostname` replaced, committed **alone**, verified by sha. Make one bundle per case with the case page, the identity panel and the coverage/window panel, and verify each manifest. Acceptance records go to `docs/prd/v0.10.4/ensemble/`, with the ensemble block recording verdicts.
+- **Candidates (SR-3).** `tests/candidate_outputs/v0.10.4/<case>.uma-ens/` with `ts_review/`, junit `hostname` replaced, committed **alone**, verified by sha. Make one bundle per case with the case page, the identity panel and the coverage/window panel, and verify each manifest. Acceptance records go to `docs/prd/v0.10.4/ensemble/`, with the ensemble block recording verdicts: `tests/e2e/acceptance_record_case.py --case <case> --version 0.10.4 --plans uma-ens --bundle-plan uma-ens` (slice 05's R20a).
+- **The deferred identity records (amended by the lead's ruling, 12-07 ~03:15Z).**
+  - Slice 03 wrote Ru's identity record. CPA's and NHC's were **deferred, not waived**, because the recorder could not read slice 03's layout (slice 05 R20a fixes it).
+  - Write them from slice 03's **committed** candidates, with **no re-run**, to `docs/prd/v0.10.4/identity/ACCEPTANCE_RESULT.<case>.json`:
+    - CPA: `--plans uma`;
+    - NHC: `--plans uma-gate`;
+    - each with `--bundle-plan <that id>` if slice 03's proof puts the case's bundle in `<case>.<id>/review/`, else without it. Take the bundle location from slice 03's proof, not by reading the candidate directory.
+  - The recorder is fail-closed. A refusal is stop-and-report to the lead, with its message; never edit a candidate to make it pass.
+  - Ru's record stays as slice 03 committed it.
+  - **The mission's push gate is unchanged:** all three identity records (Ru, CPA, NHC) exist before release.
 - **Phase 3 body (R26).** `docs/prd/v0.10.4/PHASE3_BODY.md`, from this slice's own scratch outputs and slice 03's. TJ sees structures on a page first; the advisor builds the page from this body. Contents:
   1. Slice 03's identity panel: NHC TS5RR `h_move`, the Ru GFN2 int4atrans exclusion with the H79 distances, both Ru GFN2 TSs' `last_frame_identity`, the Ru TS_cis metal contacts.
   2. Per gated row (Ru K1/K2/K5, CPA K1/K2, NHC K1): shipped, v0.10.4 re-run and ensemble values, each verdict, members behind the ensemble value, `lowest_is_seed_bool`, and the page flags.
@@ -106,6 +115,7 @@ Residual: NHC member searches have never run sampled (wall unknown, ~6 min estim
 2. **Start → end records,** written before the junit reads, per TS node and minimum.
 3. **Offline checks:** 0 identity re-check failures; the Q-I3 check on Ru (pass, or a stop-and-report with numbers); the per-case window gap file (≤ 6.72, or a stop-and-report).
 4. **Candidates** committed alone, verified by sha; bundles with the coverage/window panel; acceptance records with the ensemble block.
+4a. **CPA's and NHC's identity records** written from slice 03's committed candidates (no re-run, fail-closed), so all three identity records exist.
 5. **The Phase 3 body** with sections 1–5, three columns per gated row, and confirm/reject per member.
 
 ## 3. Implementation Plan (Task List)
@@ -113,6 +123,7 @@ Residual: NHC member searches have never run sampled (wall unknown, ~6 min estim
 - [ ] Index. Set progress to `executing`. Sweep the host. Compute the three projections and timeouts from slice 04/05 numbers.
 - [ ] Ru job → records → reads; NHC job → records → reads; CPA job → records → reads.
 - [ ] The three offline checks (GFN-FF jobs through the line).
+- [ ] The deferred CPA and NHC identity records (from slice 03's committed candidates; no engine, CPU only).
 - [ ] Candidates (alone), bundles, acceptance records, the Phase 3 body, the proof.
 - [ ] Commit the records/body/proof; run the updater once. Hand back to the lead for TJ's batch.
 
@@ -128,7 +139,7 @@ Residual: NHC member searches have never run sampled (wall unknown, ~6 min estim
 - [ ] Each job's `job run` line, exit, wall, peak RSS, projection and timeout; the host-check evidence.
 - [ ] The start → end records' paths, timestamps and sha256s, written before the junit read times.
 - [ ] Offline checks: scripts' sha256, commands, exits; identity 0/N; the Q-I3 table for every searched Ru member; the window gap per case vs 6.72.
-- [ ] The three-column table for every gated row; candidate shas; bundle manifests; acceptance exits; the Phase 3 body path.
+- [ ] The three-column table for every gated row; candidate shas; bundle manifests; acceptance exits (ensemble and the two identity records, each with its command line); the Phase 3 body path.
 - [ ] ruff check, the ruff format oracle, mypy, full pytest (CPU, through the line) and the scrub, each with its command and exit.
 
 ## Source material
