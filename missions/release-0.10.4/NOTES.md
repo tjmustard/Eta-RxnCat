@@ -106,6 +106,16 @@ Context and observations that help the mission but do not change its `SPEC.md` c
     - Read: eta (MIT, own code); RDKit, scipy, numpy (BSD, installed metadata, 12-07; source not opened); the conformsd SI pseudocode PDF (TJ-approved).
     - Not read: iRMSD/CREST (LGPL-3.0-or-later, README/LICENSE only, 12-07); molalignlib/conformsd (GPL-3.0, advisor 12-07); Molcomp (GPL per TJ, 12-07); FlashRMSD (no licence).
 
+- 2026-12-07 [amendment] (agent:hyper-resolve) **Test-only oracle comparison** (TJ's DO, 12-07 ~13:00Z: "Ok let's go with that plan for now. If it doesn't work out then we will restart and prioritize cleanroom."). Slices 08 and 06 are amended; slice 09 and ADR-0098 are unchanged.
+  - **The oracles:**
+    - spyrmsd (MIT) returns as a dev dependency, on the networkx backend only. This reverses red-team F15's settle on TJ's word, and it meets F15's two concerns: the runtime licence gate never sees a dev package, so its licence and dependencies are checked by hand; and the graph-tool (LGPL) backend is excluded.
+    - iRMSD (LGPL-3.0-or-later) and molalign/conformsd (GPL-3.0) run as pinned, sha256-verified, pre-built binaries, CLI only, with their paths in env vars (`ETA_RXNCAT_IRMSD`, `ETA_RXNCAT_MOLALIGN`). No pip install and no source build. A crash is recorded and skipped, never debugged.
+  - **Marker:** a default-skipped `oracle` marker, like `crest`. The oracle table is evidence; the release gate stays on eta's own tests.
+  - **Where the tables land:** slice 08 owns the harness and the agreement table on the stored blocks and the hard cases, inside `DEDUP_BODY_08.md` (the page TJ approves ADR-0098 on). Slice 06 runs the same harness on the real after-runs for the Phase 3 page.
+  - **Stop rule:** if no pre-built binary exists at a pinned version, if an oracle cannot run usefully on these sets, or if the papers do not specify behaviour eta needs, the builder stops and reports to the lead with the evidence. Never read code to work around it.
+  - **No new red-team pass is needed (resolve's judgement).** The amendment adds test evidence and changes no dedup decision. The one red-team decision it touches (F15) is reversed by TJ, with both F15 concerns handled as above.
+  - **Licence log:** no new third-party code was read for this amendment. The binaries' and spyrmsd's licences are checked by the slice 08 builder, first, and recorded.
+
 ## Lore capture
 
 - replans: <filled by the lead at mission close>
