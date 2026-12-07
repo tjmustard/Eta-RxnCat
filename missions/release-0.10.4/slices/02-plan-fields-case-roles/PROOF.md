@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-qa.md - qa PASS: NHC TS5RR UMA geometry passes the gate plan with h_move (86,69,85); 21/22 auditor mutations caught; 5371 passed
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

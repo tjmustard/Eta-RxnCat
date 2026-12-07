@@ -14,7 +14,7 @@
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
 | OPR.0.10.4.1 | 01-identity-gate | audited |  | 2026-12-06T23:56:02+00:00 audited |
-| OPR.0.10.4.2 | 02-plan-fields-case-roles | compiled | OPR.0.10.4.1 | 2026-12-06T20:41:53+00:00 compiled |
+| OPR.0.10.4.2 | 02-plan-fields-case-roles | audited | OPR.0.10.4.1 | 2026-12-07T00:50:05+00:00 audited |
 | OPR.0.10.4.3 | 03-identity-e2e | compiled | OPR.0.10.4.2 | 2026-12-06T20:42:45+00:00 compiled |
 | OPR.0.10.4.4 | 04-dedup-fallback-chunked-rmsd | compiled | OPR.0.10.4.3 | 2026-12-06T20:43:22+00:00 compiled |
 | OPR.0.10.4.5 | 05-ensemble-plans-records | compiled | OPR.0.10.4.4 | 2026-12-06T20:44:47+00:00 compiled |

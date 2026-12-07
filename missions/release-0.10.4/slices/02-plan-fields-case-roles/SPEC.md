@@ -2,7 +2,7 @@
 id: OPR.0.10.4.2
 slice: 02-plan-fields-case-roles
 mission: release-0.10.4
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Carry breaking_bonds (keyed when non-empty) and allowed_h_moves from ne
 depends_on: [OPR.0.10.4.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: audited
 node_id: eta_rxncat_core
 parent: null
 hacf_touches: [src/eta_rxncat/core/run_plan_models.py, src/eta_rxncat/orchestrator/run_plan.py, src/eta_rxncat/orchestrator/ts.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/casestudy/models.py, src/eta_rxncat/casestudy/check.py, src/eta_rxncat/review/bundle.py, src/eta_rxncat/review/export.py, tests/e2e/acceptance_record_case.py, tests/e2e/test_case_studies.py, tests/e2e/case_ts_review.py, tests/e2e/five_tier.py, tests/e2e/data/cases/nhc-michael-wang2020/case.yaml, tests/e2e/data/cases/nhc-michael-wang2020/SOURCES.md, tests/e2e/data/cases/nhc-michael-wang2020/plans/uma.gate.plan.yaml, tests/e2e/data/cases/cpa-aza-cope-falcone2021/SOURCES.md, docs/tutorials/nhc-michael-wang2020.md, docs/prd/v0.10.4/DISCREPANCIES.md, "tests/unit/**", CHANGELOG.md]
@@ -98,10 +98,10 @@ Residual: a reader of `CasePlan.role` outside the grep (e.g. a doc test). The fu
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index. Set progress to `executing`. Run the pins at the base, green.
-- [ ] Fields, the binder, `TSSeedSpec`/`TSSpec`, the stage key; their tests.
-- [ ] `plan_bonds_differ`; the roles; acceptance and `test_case_studies`; the NHC plan, its pin, case.yaml, SOURCES, the tutorial; the NHC dump re-pin.
-- [ ] DISCREPANCIES; CHANGELOG; scrub; suites through the host line (`--ram-mb 4096`); commit; updater once.
+- [x] Index. Set progress to `executing`. Run the pins at the base, green.
+- [x] Fields, the binder, `TSSeedSpec`/`TSSpec`, the stage key; their tests.
+- [x] `plan_bonds_differ`; the roles; acceptance and `test_case_studies`; the NHC plan, its pin, case.yaml, SOURCES, the tutorial; the NHC dump re-pin.
+- [x] DISCREPANCIES; CHANGELOG; scrub; suites through the host line (`--ram-mb 4096`); commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
