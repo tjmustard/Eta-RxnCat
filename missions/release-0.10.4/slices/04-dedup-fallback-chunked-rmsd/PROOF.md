@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CONCERNING: builder evidence: byte identity CPA/Ru, NHC 192 fallback, CPA 17 starts 470 MiB 1141.6 s vs 10351 MiB 1987.4 s unchunked; scrub+1 pytest fail from slice 03 proof 02-qa.md home_path, not in diff
+- proof/02-qa.md - qa PASS: audit PASS iter 2: join test fails under L8 on ru+cpa97, passes as built; seed scan 20/50 and 27/50; 86 slice tests pass; ledger 21 nodes clean
 
 ## Residue / caveats
 

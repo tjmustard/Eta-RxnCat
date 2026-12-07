@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: audit_failed
-- status: active
-- last event: 2026-12-07T09:08:40+00:00 audit_failed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-07T10:30:30+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -17,3 +17,6 @@
 - 2026-12-07T03:39:35+00:00 executing - escape_tracking: v1 Start: 256e25ca952a3d9895d0d951ce67f7845dbc12b6
 - 2026-12-07T06:35:51+00:00 executed
 - 2026-12-07T09:08:40+00:00 audit_failed
+- 2026-12-07T10:30:27+00:00 executing - fix round 1 after audit_failed (fix 0290c26); recorded by the auditor at close-out because the fix round did not record it
+- 2026-12-07T10:30:29+00:00 executed - fix round 1 after audit_failed (fix 0290c26); recorded by the auditor at close-out because the fix round did not record it
+- 2026-12-07T10:30:30+00:00 audited
