@@ -16,7 +16,9 @@ a ``fail`` row is recorded and a ``missing`` row is refused (Q-I6 A); the walls 
 ``tutorial_blocks.json`` plus ``junit.xml`` for the tutorial plan and ``walls.json`` for a
 harness plan. A tutorial plan's comparison reads its own summary; a harness plan's comparison
 reads both its own and the tutorial's, so the tutorial plan's gated rows are filled in it.
-``review/`` is the bundle.
+``review/`` is the bundle. ``--rederived-from <committed root>`` (R20c) checks that each plan's
+summary.json is the committed one and adds ``comparison_rederived``; without it the record is
+unchanged.
 
 It fails closed (``RecordError``, nothing written): a missing file, a gated row that is not
 ``pass``, any ``fail``, an unknown verdict, a command without a wall, a comparison row that is
@@ -144,6 +146,17 @@ def unrun_plan_ids(spec: CaseSpec) -> set[str]:
     return {p.id for p in spec.plans if p.role in ("superseded", "gate_rerun", "ensemble")}
 
 
+def ignored_rows(spec: CaseSpec, ensemble: str | None) -> set[str]:
+    """The comparison ids of the un-run plans other than ``ensemble`` (v0.10.4, R20a, R20c).
+
+    A ``superseded``, ``gate_rerun`` or ``ensemble`` plan that is not the selected ensemble plan
+    has no run in the candidates, so ``case compare`` lists its rows ``missing`` and the record
+    skips them rather than refusing.
+    """
+    unrun = unrun_plan_ids(spec) - {ensemble}
+    return {c.id for c in spec.comparisons if c.plan in unrun}
+
+
 def comparison_rows(
     files: Candidates,
     key: str,
@@ -171,11 +184,16 @@ def comparison_rows(
     if sorted(report["summary_sha256s"]) != expected:
         raise RecordError(f"{key}: the comparison did not read the summaries of {list(summaries)}")
     rows = {row["id"]: row for row in report["rows"]}
+    duplicated = len(rows) != len(report["rows"])
+    # v0.10.4 (R20a): the rows of an ensemble plan that is not this record's are left out; ``case
+    # compare`` lists them ``missing`` for a plan no tutorial or harness run covers
+    ignored = ignored_rows(spec, ensemble)
+    rows = {i: row for i, row in rows.items() if i not in ignored}
     unrun = unrun_plan_ids(spec)  # v0.10.4: a superseded or ensemble plan's rows are not run
     gated = {c.id: c.gate is not None for c in spec.comparisons if c.plan not in unrun}
     own = {c.id for c in spec.comparisons if ensemble is not None and c.plan == ensemble}
     wanted = gated.keys() | own
-    if len(rows) != len(report["rows"]) or not own <= set(rows) or not set(rows) <= wanted:
+    if duplicated or not own <= set(rows) or not set(rows) <= wanted:
         raise RecordError(f"{key}: comparison rows differ: {sorted(set(rows) ^ set(wanted))}")
     if ensemble is None and set(rows) != set(gated):
         raise RecordError(f"{key}: comparison rows differ: {sorted(set(rows) ^ set(gated))}")
@@ -231,7 +249,11 @@ def _same_row(shown: dict[str, Any], row: dict[str, Any]) -> bool:
 
 
 def bundle_block(
-    files: Candidates, case_id: str, rows: dict[str, dict[str, Any]], review_dir: str = REVIEW
+    files: Candidates,
+    case_id: str,
+    rows: dict[str, dict[str, Any]],
+    review_dir: str = REVIEW,
+    ignored: set[str] = frozenset(),  # type: ignore[assignment]
 ) -> dict[str, Any]:
     """The review bundle: manifest verified, nothing unlisted, the case section as compared.
 
@@ -267,7 +289,7 @@ def bundle_block(
     case = files.json(f"{review_dir}/run_data.json").get("case")
     if not case or case["case_id"] != case_id:
         raise RecordError("the bundle has no case section of this case")
-    shown = {row["id"]: row for row in case["rows"]}
+    shown = {row["id"]: row for row in case["rows"] if row["id"] not in ignored}
     if set(shown) != set(rows) or not all(_same_row(shown[k], rows[k]) for k in rows):
         raise RecordError("the bundle's case rows are not the tutorial plan's comparison")
     return {
@@ -320,6 +342,7 @@ def build_record(
     *,
     plans: Sequence[str] | None = None,
     bundle_plan: str | None = None,
+    rederived_from: Path | None = None,
 ) -> dict[str, Any]:
     """The whole record of one case from its candidate root.
 
@@ -328,6 +351,10 @@ def build_record(
     tutorial first, and adds ``plans_not_run``; an ensemble plan is recorded in ``ensemble`` only
     when selected. ``bundle_plan`` reads the bundle at ``<case>.<id>/review/`` against that plan's
     comparison rows instead of ``review/`` against the tutorial's.
+
+    ``rederived_from`` (v0.10.4, R20c) is a committed candidates root whose comparisons the
+    current ones re-derive after a manifest change: each plan's current ``summary.json`` must be
+    byte-equal (sha256) to the committed one, and the record gains ``comparison_rederived``.
 
     Raises:
         RecordError: A missing, failing or disagreeing input, or a plan selection that is refused.
@@ -343,6 +370,7 @@ def build_record(
         (tutorial,) = [p for p in spec.plans if p.role == "tutorial"]
         engines: dict[str, Any] = {}
         ensembles: dict[str, Any] = {}
+        summary_names: dict[str, list[str]] = {}
         records: dict[str, Any] = {}
         comparisons: dict[str, dict[str, dict[str, Any]]] = {}
         every_rows: dict[str, dict[str, dict[str, Any]]] = {}
@@ -353,6 +381,7 @@ def build_record(
             is_tutorial = plan.id == tutorial.id
             records[key], block = run_block(files, key, digests[plan.id])
             if plan.role == "ensemble":
+                summary_names[key] = [key]
                 every_rows[key] = comparison_rows(
                     files, key, spec, case_sha256, [key], ensemble=plan.id
                 )
@@ -366,6 +395,7 @@ def build_record(
                 continue
             walls = tutorial_walls(files, key) if is_tutorial else harness_walls(files, key)
             summaries = [key] if is_tutorial else [tutorial_key, key]
+            summary_names[key] = summaries
             comparisons[key] = every_rows[key] = comparison_rows(
                 files, key, spec, case_sha256, summaries
             )
@@ -399,12 +429,20 @@ def build_record(
                 raise RecordError(
                     "no tutorial plan is selected: name the bundle with --bundle-plan"
                 )
-            bundle = bundle_block(files, case_id, comparisons[tutorial_key])
+            bundle = bundle_block(
+                files, case_id, comparisons[tutorial_key], ignored=ignored_rows(spec, None)
+            )
         else:
             bundle_key = f"{case_id}.{bundle_plan}"
             if bundle_key not in every_rows:
                 raise RecordError(f"the bundle plan {bundle_plan!r} is not a selected plan")
-            bundle = bundle_block(files, case_id, every_rows[bundle_key], f"{bundle_key}/{REVIEW}")
+            bundle = bundle_block(
+                files,
+                case_id,
+                every_rows[bundle_key],
+                f"{bundle_key}/{REVIEW}",
+                ignored_rows(spec, bundle_plan),
+            )
         record: dict[str, Any] = {
             "version": version,
             "derived_by": "tests/e2e/acceptance_record_case.py",
@@ -423,6 +461,10 @@ def build_record(
         }
         if ensembles:
             record["ensemble"] = ensembles
+        if rederived_from is not None:
+            record["comparison_rederived"] = rederived_block(
+                files, rederived_from, summary_names, case_sha256
+            )
         if plans is not None:
             record["plans_not_run"] = [p.id for p in spec.plans if p not in selected]
     except CaseError as exc:
@@ -431,6 +473,45 @@ def build_record(
         raise RecordError(f"a candidate file lacks {exc}") from exc
     record["inputs"] = dict(sorted(files.inputs.items()))
     return record
+
+
+REDERIVED_REASON = (
+    "the case manifest changed after the committed comparison; the comparison was derived again "
+    "from the same summary.json"
+)
+
+
+def rederived_block(
+    files: Candidates,
+    committed: Path,
+    summary_names: dict[str, list[str]],
+    case_sha256: str,
+) -> dict[str, Any]:
+    """What each plan's comparison was re-derived from (v0.10.4, R20c).
+
+    Raises:
+        RecordError: A committed file is absent, or a current ``summary.json`` is not the
+            committed one (the re-compare read other summaries).
+    """
+    block: dict[str, Any] = {}
+    for key, names in sorted(summary_names.items()):
+        try:
+            report_bytes = (committed / key / "case_comparison.json").read_bytes()
+            old = [(committed / n / "summary" / "summary.json").read_bytes() for n in names]
+        except OSError as exc:
+            raise RecordError(f"{key}: the committed candidates lack {exc.filename}") from exc
+        old_hashes = [hashlib.sha256(b).hexdigest() for b in old]
+        new_hashes = [files.sha256(f"{n}/summary/summary.json") for n in names]
+        if old_hashes != new_hashes:
+            raise RecordError(f"{key}: the re-compare read other summaries than the committed ones")
+        block[key] = {
+            "committed_case_comparison_sha256": hashlib.sha256(report_bytes).hexdigest(),
+            "committed_case_sha256": json.loads(report_bytes)["case_sha256"],
+            "summary_sha256s": new_hashes,
+            "case_sha256": case_sha256,
+            "reason": REDERIVED_REASON,
+        }
+    return block
 
 
 def main(argv: list[str]) -> int:
@@ -444,13 +525,23 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--bundle-plan", help="read the bundle at <case>.<id>/review/ against that plan's rows"
     )
+    parser.add_argument(
+        "--rederived-from",
+        type=Path,
+        help="a committed candidates root: check the same summaries and record the re-derivation",
+    )
     parser.add_argument("candidates_root", type=Path)
     parser.add_argument("out", type=Path)
     args = parser.parse_args(argv)
     try:
         plans = None if args.plans is None else args.plans.split(",")
         record = build_record(
-            args.candidates_root, args.case, args.version, plans=plans, bundle_plan=args.bundle_plan
+            args.candidates_root,
+            args.case,
+            args.version,
+            plans=plans,
+            bundle_plan=args.bundle_plan,
+            rederived_from=args.rederived_from,
         )
     except RecordError as exc:
         print(f"error: RecordError: {exc}", file=sys.stderr)

@@ -216,6 +216,7 @@ shipped rows' literature value, selector and gate, and read `missing` here.
 - **Drift ceiling.** A CREST start whose frozen atoms moved more than 0.50 angstrom is refused as `frozen_drift`, before the bond check.
 - **`max_research`.** 10, as before.
 - **Minima.** The minima `A-1` and `B-1` stay **seeds-only**: openconf placed the two fragments of each minimum on top of each other, so every sampled member lost the SI graph's heavy-atom bonds (`heavy_bonds_differ`) and none could be kept. The ensemble therefore samples the transition states only.
+- **openconf.** Wagen, C. *openconf* (Rowan), version 0.0.21, <https://github.com/rowansci/openconf>, commit `fdc1af5`, MIT; software, no paper.
 
 The review page shows, for each transition state, how many conformers CREST gave, how many starts were refused and why, the members kept, the window, each start's drift and CREST energy, and the flags that mark a thin ensemble.
 

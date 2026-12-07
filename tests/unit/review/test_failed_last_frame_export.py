@@ -23,6 +23,7 @@ from eta_rxncat.review import RunData, canonical_run_data_json, export_scheduler
 from eta_rxncat.store import ArtifactStore  # noqa: E402
 
 FRAME = LastFrameIdentity(reason="h_not_single_parent", h_moved=[(7, 2, 3)])
+OTHER = LastFrameIdentity(reason="heavy_bonds_differ")
 
 
 def export(path: Path, record: SchedulerRun, plan: RunPlan) -> RunData:
@@ -31,22 +32,33 @@ def export(path: Path, record: SchedulerRun, plan: RunPlan) -> RunData:
         return export_scheduler_run(record, plan, store)
 
 
-def with_frame(record: SchedulerRun, node_id: str, frame: LastFrameIdentity | None) -> SchedulerRun:
-    """``record`` with ``frame`` on the first-ranked unit of ``node_id`` (the others untouched)."""
-    units = [
+def with_frame(
+    record: SchedulerRun,
+    node_id: str,
+    first: LastFrameIdentity | None,
+    later: LastFrameIdentity | None,
+) -> SchedulerRun:
+    """``record`` with ``first`` on the node's first-ranked unit, ``later`` on all others."""
+    units = [u for u in record.ts_units if u.node_id == node_id]
+    top = min(units, key=lambda u: u.template_id).template_id  # TSn1 ranks before TSn2
+    changed = [
         u.model_copy(
-            update={"ensemble": u.ensemble.model_copy(update={"last_frame_identity": frame})}
+            update={
+                "ensemble": u.ensemble.model_copy(
+                    update={"last_frame_identity": first if u.template_id == top else later}
+                )
+            }
         )
         if u.node_id == node_id and u.ensemble is not None
         else u
         for u in record.ts_units
     ]
-    return record.model_copy(update={"ts_units": units})
+    return record.model_copy(update={"ts_units": changed})
 
 
 def failed(path: Path) -> tuple[SchedulerRun, RunPlan]:
-    """A run whose node ``TSn`` has no template that works."""
-    plan = toy_plan(endo=("two_imag",))
+    """A run whose node ``TSn`` has two templates, neither of which works."""
+    plan = toy_plan(endo=("two_imag", "two_imag"))
     return run(plan, path), plan
 
 
@@ -56,9 +68,13 @@ def candidates_of(data: RunData, node_id: str) -> list[Any]:
 
 
 def test_a_failed_node_exports_its_first_ranked_last_frame(tmp_path: Path) -> None:
-    """Test 1. Mutation: dropping the fallback (``ensemble=None`` path only) omits the field."""
+    """Test 1: the frame is the first-ranked unit's, not a later one's.
+
+    Mutations: dropping the fallback omits the field; taking the last-ranked unit (``reversed``)
+    exports ``heavy_bonds_differ``.
+    """
     record, plan = failed(tmp_path / "s.sqlite")
-    data = export(tmp_path / "s.sqlite", with_frame(record, "TSn", FRAME), plan)
+    data = export(tmp_path / "s.sqlite", with_frame(record, "TSn", FRAME, OTHER), plan)
     found = candidates_of(data, "TSn")
     assert found
     for candidate in found:
