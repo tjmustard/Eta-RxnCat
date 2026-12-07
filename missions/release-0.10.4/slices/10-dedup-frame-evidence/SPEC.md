@@ -2,7 +2,7 @@
 id: OPR.0.10.4.10
 slice: 10-dedup-frame-evidence
 mission: release-0.10.4
-status: active
+status: done
 stage: wip
 verified: "2026-12-07 against scaffold (hyper_scope slice create)"
 created: "2026-12-07"
@@ -10,7 +10,7 @@ intent: "Add the rigid-frame hard cases (hydride at 15/30/45/90 degrees, the ope
 depends_on: [OPR.0.10.4.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: ["tests/unit/conformers/**", "docs/prd/v0.10.4/**"]
