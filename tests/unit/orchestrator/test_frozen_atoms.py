@@ -153,7 +153,7 @@ def test_a_capped_node_is_recorded_and_the_plan_continues(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """One TS node stops ``dedup_capped``; the reactant and the other pathway still compute."""
-    real = ensemble_module.permutations_and_atoms
+    real = ensemble_module.permutations_atoms_basis
     calls: list[int] = []
 
     def capped_once(*args: Any) -> Any:
@@ -162,7 +162,7 @@ def test_a_capped_node_is_recorded_and_the_plan_continues(
             raise DedupCappedError("automorphism cap reached")
         return real(*args)
 
-    monkeypatch.setattr(ensemble_module, "permutations_and_atoms", capped_once)
+    monkeypatch.setattr(ensemble_module, "permutations_atoms_basis", capped_once)
     record = run(toy_plan(), tmp_path / "s.sqlite")
     assert record.nodes["TSn"].status == "stopped"
     assert record.nodes["TSn"].reason_code == "stopped:dedup_capped"

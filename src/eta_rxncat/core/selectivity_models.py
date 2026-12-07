@@ -141,6 +141,10 @@ OpenconfPreset = Literal[
 SamplerUsedName = Literal["etkdg", "openconf", "etkdg_fallback", "crest", "seeds_only"]
 """Which sampler made an ensemble's samples; ``seeds_only``: none ran (v0.10.1)."""
 
+DedupAtomsName = Literal["heavy_only_metal", "heavy_only_fallback"]
+"""The heavy-atom basis an ensemble's RMSDs were taken on (v0.10.4, R12). ``heavy_only_fallback``:
+a non-metal graph whose H-included automorphisms passed the cap (ADR-0044 amended)."""
+
 TS_OPENCONF_PRESET: OpenconfPreset = "rapid"
 """The TS default preset, chosen by PM1 on proline_N's ``N_Anti_12`` (v0.10.0, slice 03)."""
 
@@ -530,6 +534,13 @@ class TSEnsemble(CoreModel):
             force-field energy, which eta otherwise never uses.
         rmsd_heavy_atom_only: ``True`` for a metal-containing seed: every RMSD of the ensemble is
             over heavy atoms and the H-suppressed graph's automorphisms.
+        dedup_atoms: ``heavy_only_fallback`` when the seed's graph with its hydrogens passed the
+            automorphism cap and the ensemble's RMSDs (the pre-dedup and the merges) were taken on
+            heavy atoms only, as for a metal (v0.10.4, R12). The 0.125 A threshold was calibrated
+            with hydrogens, so a heavy-only RMSD merges more; each merge loses at most
+            RT ln 2 of Boltzmann weight, and the merge flag is unchanged. ``None`` (left out of
+            the dump) on every other ensemble, a metal-containing seed's included (see
+            ``rmsd_heavy_atom_only``).
         seed_identity_rule: ``h_relabel`` when the seed check accepted the seed TS only with
             hydrogens relabelled against its start (v0.10.0, slice 08).
         seed_h_relabel: The seed's moved ``(label, found index)`` pairs, ascending.
@@ -582,6 +593,7 @@ class TSEnsemble(CoreModel):
     generated_before_truncation: NonNegativeInt | None = None
     truncated_by_ff_energy: bool | None = None
     rmsd_heavy_atom_only: bool | None = None
+    dedup_atoms: DedupAtomsName | None = None
     seed_identity_rule: IdentityRule = "exact"
     seed_h_relabel: list[tuple[NonNegativeInt, NonNegativeInt]] = Field(default_factory=list)
     seed_h_moved: list[HMoved] = Field(default_factory=list)
@@ -620,6 +632,7 @@ class TSEnsemble(CoreModel):
             "generated_before_truncation",
             "truncated_by_ff_energy",
             "rmsd_heavy_atom_only",
+            "dedup_atoms",
             "sigma_provisional_reason",
             "last_frame_identity",
             "crest_excluded_identity_changed",
