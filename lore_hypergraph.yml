@@ -5023,7 +5023,7 @@ nodes:
   type: decision
   title: The CREST pre-optimisation window is 8.7 kcal/mol (measured GFN-FF to UMA
     re-ranking 6.72 + 2); CREST energies are recorded as sampling-level provenance
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -5056,7 +5056,14 @@ nodes:
     source: OPR.0.10.4
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-07T19:50:05+00:00'
+    warrant: Approved 2026-12-07
+    warrant_sha256: 4390a71def652620ba1619e8141b6a77292fdfad0618931af829dd2f8f78b616
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 59b31d3eea026363d9a8a9e37cbf25fd1972c2b40c79406e64692de17927265d
+    nonce: dabbc4d4544839c43d83acb1612c717d
   history:
   - at: '2026-12-06T20:47:37+00:00'
     from: null
@@ -5064,6 +5071,12 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.4
+  - at: '2026-12-07T19:50:05+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Approved 2026-12-07
+    ref: approve nonce dabbc4d4544839c43d83acb1612c717d
 - id: ADR-0098
   type: decision
   title: Conformer dedup pairs graph-equivalent atoms by exact hierarchical assignment
