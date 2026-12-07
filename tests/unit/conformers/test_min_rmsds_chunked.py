@@ -160,6 +160,28 @@ def test_the_running_minimum_crosses_chunks() -> None:
     assert reference_min_rmsds(reference, others, perms[:4], atoms)[0] > 0.1
 
 
+@pytest.mark.parametrize("path", [RU, CPA], ids=["ru", "cpa97"])
+def test_a_trailing_one_pair_chunk_joins_the_one_before_it(path: Path) -> None:
+    """The ``_spans`` join: one other, best fit at the LAST automorphism, a budget of (m - 1) pairs.
+
+    The budget leaves a trailing chunk of one pair. Without the join that chunk is laid out
+    differently by numpy and the last bit moves (about 2e-12 on CPA); the test pins byte equality.
+    """
+    state = read_state(path)
+    perms, atoms = permutations_and_atoms(state.symbols, perceive_bonds(state), 100_000)
+    if path == CPA:
+        perms = perms[:97]
+    reference = np.asarray(state.coordinates, dtype=np.float64)
+    m = len(perms)
+    rng = np.random.default_rng(0)  # a seed at which the join-free spans differ on both sets
+    other = reference[np.argsort(perms[m - 1])] + rng.normal(scale=1e-3, size=reference.shape)
+    expected = reference_min_rmsds(reference, [other], perms, atoms)
+    budget = (m - 1) * pair_bytes(perms, atoms)
+    assert m % (m - 1) == 1  # the trailing chunk is one pair
+    got = min_rmsds(reference, [other], perms, atoms, budget_bytes=budget)
+    assert np.array_equal(got, expected)
+
+
 def test_the_working_set_stays_within_the_budget() -> None:
     """R13: 4 others against 65,536 automorphisms peak under 32 MiB, not at ~2.3 GiB."""
     reference, others, perms, atoms = fixed_set(CPA, 4, 20261207)

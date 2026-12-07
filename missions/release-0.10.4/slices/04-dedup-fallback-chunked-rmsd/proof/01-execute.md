@@ -69,8 +69,9 @@ starts (drift 0.570-0.739; conformer 38 is the maximum). The 34 kept starts span
 
 ## Disclosures
 - Inline heavy probes outside the line (operator flag 03:51Z): `count3.py` (NHC automorphism enumeration at cap 10**7)
-  reached 13.9 GB RSS and was killed; a rerun at cap 70000 and `count.py` (cap 100000) were also inline, as were targeted
-  CPA pytest runs (~2 GB). I did this before the rule was stated; everything heavy since went through `job run`.
+  reached 13.9 GB RSS and was killed; `count4.py` (the rerun at cap 70000) and `count.py` (cap 100000) were also inline, as were
+  targeted CPA pytest runs (~2 GB). The 12-01 host rule already covered heavy runs; the probes were named explicitly at 03:51Z.
+  Everything heavy since went through `job run`.
 - First CPA re-measure chain exited 1: my driver `s04_prededup.py` called `_crest_start_check` without `protected`
   (TypeError). A setup error, not a product result. Fixed to the real signature, dry-checked on 2 conformers, resubmitted.
 - NHC re-measure uses the NHC gate plan (`uma.gate.plan.yaml`) in my `common.py` copy; the superseded plan excluded both
@@ -86,5 +87,5 @@ starts (drift 0.570-0.739; conformer 38 is the maximum). The 34 kept starts span
   pytest 0 (5442 passed, 1 skipped, 257 deselected, 889.9 s). No pin moved.
 - Accepted rulings: species path stays on the old cap (the SPEC scopes the fallback to TS graphs). Chunk budget floor of 2 pairs and the
   leftover-join rule exist because a 1-pair or non-contiguous chunk changes `_proper_rotation_rmsd`'s sum order by ~7e-14; the
-  byte-identity tests are the guard. The NHC kept start at 0.595 A is the passer resolve measured when the 0.50 A ceiling was set;
+  byte-identity tests are the guard, and the join itself is guarded by `test_a_trailing_one_pair_chunk_joins_the_one_before_it` (K=1, best fit at the last automorphism, a budget of m-1 pairs; Ru and CPA[:97]; fails with the two join lines deleted, passes as built, jobs `v0104-s04-seeds` (seed scan; seed 0 differs on both sets) and `v0104-s04-join2`: as built 2 passed, join lines deleted 2 failed and nothing else in the file fails). The NHC kept start at 0.595 A is the passer resolve measured when the 0.50 A ceiling was set;
   slice 05's R14 refuses it.
