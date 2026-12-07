@@ -25,6 +25,7 @@ TJ's later answers on 12-07:
 - **Q-RT2 A:** no parity.
 - **Q-RT3:** keep the midpoint, plus `in_gap`.
 - **Q-RT4:** keep B-then-A, plus int4atrans.
+- **Q-D6 A** (after slice 08 found the 6-atom ends crossing): "A: 0.781 Å (Rec)", the midpoint of the gap measured over pairs RMSD would merge.
 
 Licence hard rule: 12-07 12:39Z.
 
@@ -96,11 +97,16 @@ The figures below are the prototype's, unconstrained variant: evidence only. TJ 
 
    Each site keeps its current comparison operator.
 
-   **D (Q-D1 A, Q-RT3)** is the midpoint between two measured ends:
-   - the largest displacement of any duplicate pair on the stored blocks;
-   - the smallest displacement of a real rotamer pair, including a designed OH pair whose RMSD is under 0.125 Å.
+   **D (Q-D1 A, Q-RT3, Q-D6 A)** is the midpoint between two measured ends. Each end is taken only over pairs whose RMSD is under 0.125 Å, because D decides only those:
+   - the largest single-atom displacement of a duplicate pair on the stored blocks;
+   - the smallest displacement of a real distinct hard-case pair, with each hard case set in a rigid frame of about 100 atoms so that the fit cannot absorb the move.
 
-   Both ends and D are recorded. Each merge records `displacement_margin`. A merge whose displacement exceeds the lower end is flagged `in_gap`; slice 06 stops and reports it.
+   Both ends, D and the frame construction are recorded.
+   - **The values (TJ, Q-D6 A: "A: 0.781 Å (Rec)"):** **D = 0.781 Å**, the midpoint of the ends 0.536 Å (NHC TS5RR) and 1.026 Å (the agostic H opened, in a 99-atom frame).
+   - **What this decides:** a hydride turned 30° in the frame (0.774 Å) merges. The OH rotamer (1.625 Å), the agostic case and a 45° hydride (1.145 Å) stay separate.
+   - **Why the ends are taken this way:** in a 6-atom model the fit rotates the whole model to absorb a hydride's move (0.321 Å). RMSD already separates that pair, at 0.211 Å in the model and 0.219 Å in the frame.
+
+   Each merge records `displacement_margin`. A merge whose displacement exceeds the lower end (0.536 Å) is flagged `in_gap`; slice 06 stops and reports it.
 4. **Everywhere.** One function serves five sites:
    - the TS sampler's pre-dedup;
    - TS ensemble dedup;
@@ -135,6 +141,6 @@ The figures below are the prototype's, unconstrained variant: evidence only. TJ 
 
 - **Released results do not move.** All nine released case plans (v0.10.3 CPA, NHC and Ru, `gfn2`/`uma`) are seeds-only, and count-first builds nothing for them. Every other committed result that ran a dedup is inventoried in slice 09, with any move named.
 - **CPA's pre-dedup** drops from 1,987 s and 10.3 GB to seconds (prototype; slice 08 measures). **NHC** keeps 76 distinct starts, against 45 heavy-only.
-- **Slice 08** gives TJ an offline before/after on the stored blocks with this ADR. **Slice 09** (wiring, and deleting ADR-0096's code) starts only when this ADR is CANON. **Slice 06** runs the real before/after on the approved code.
+- **Slice 08** gives TJ an offline before/after on the stored blocks with this ADR. **Slice 10** adds the frame hard cases to that page and records D = 0.781 Å on audited evidence. **Slice 09** (wiring, and deleting ADR-0096's code) starts only when this ADR is CANON. **Slice 06** runs the real before/after on the approved code.
 - **The mirror/degeneracy check** keeps its automorphism RMSD in v0.10.4. Moving it onto this pairing is next version's roadmap item, under its own ADR for TJ (Q-D3 B).
 - **Risk: a wrong reference graph gives wrong classes.** The controls are the fail-safe guard, the single named graph, and the hard cases (η5-Cp, η2-alkene, hydride, agostic C–H, and the shipped int4atrans). A wide guard costs only recorded extra splits.

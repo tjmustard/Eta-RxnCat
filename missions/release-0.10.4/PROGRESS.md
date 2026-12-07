@@ -22,4 +22,5 @@
 | OPR.0.10.4.7 | 07-verdict | compiled | OPR.0.10.4.6 | 2026-12-06T20:46:33+00:00 compiled |
 | OPR.0.10.4.8 | 08-dedup-pairing | executed | OPR.0.10.4.5 | 2026-12-07T17:35:16+00:00 executed |
 | OPR.0.10.4.9 | 09-dedup-wiring-regression | compiled | OPR.0.10.4.8 | 2026-12-07T12:58:19+00:00 compiled |
+| OPR.0.10.4.10 | 10-dedup-frame-evidence | compiled | OPR.0.10.4.8 | 2026-12-07T19:11:28+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->

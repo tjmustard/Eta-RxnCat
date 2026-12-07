@@ -78,7 +78,7 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
   - a sampler failure on a metal (int4atrans openconf);
   - a timeout, cap kill or OOM;
   - **(dedup, amended 12-07):**
-    - any `in_gap` merge (TJ Q-RT3);
+    - any `in_gap` merge, meaning a displacement above the lower end of 0.536 Å (TJ Q-RT3; D = 0.781 Å, Q-D6 A);
     - an after pathway G more than RT ln 2 above the before's;
     - a before job that fails where the after passes, or the reverse, for a reason other than dedup;
     - CPA's replayed old and new dedups keeping different starts.
@@ -125,7 +125,7 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
     - If the replay keeps the same starts the after searched, the before's starts are those. Record the replay as Ru's before.
     - Otherwise run a real Ru before job (`v0104-s06-ru-ens-before`, ≈ 7,800 s) the same way as NHC's.
   - **CPA: no before job.** Today's all-H automorphism dedup is under the cap. Replay it offline on CPA's stored block and show that the two dedups keep the same distinct starts (17 = 17 on resolve's block). A difference is stop-and-report.
-  - **Per TS (NHC TS5RR/TS5SS; Ru TS_cis/TS_trans), before vs after,** from the records and an offline script on store copies (sha256 recorded):
+  - **Per TS (NHC TS5RR/TS5SS; Ru TS_cis/TS_trans), before vs after,** from the records and an offline script on store copies (sha256 recorded). The header shows the D each run recorded: 0.781 Å (TJ Q-D6 A). Any other recorded value is stop-and-report.
     - CREST conformers, distinct starts, starts searched, members kept;
     - every pre-dedup and ensemble merge, with RMSD, largest displacement, the moved atom, `displacement_margin`, `in_gap` and (ensemble) ΔG;
     - the merges that differ only in a non-equivalent H;
@@ -158,7 +158,7 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
      - NHC TS5RR's kept starts against 45 under ADR-0096, shown prominently (TJ);
      - the merges that differ only in a non-equivalent H, with structures;
      - the singleton-class events;
-     - slice 08's D, B and B_H with both ends;
+     - D = 0.781 Å (TJ, Q-D6 A) with both ends (0.536 and 1.026 Å) and the frame construction (slice 10); slice 08's B and B_H;
      - the oracle agreement/disagreement table on the real runs, beside slice 08's;
      - slice 09's regression inventory summary;
      - one plain sentence on released numbers.
