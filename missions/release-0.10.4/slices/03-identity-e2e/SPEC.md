@@ -10,7 +10,7 @@ intent: "Re-run the shipped seeds-only plans (CPA UMA, Ru UMA, Ru GFN2, NHC's ga
 depends_on: [OPR.0.10.4.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: blocked
 node_id: eta_rxncat_integration
 parent: null
 hacf_touches: ["tests/candidate_outputs/v0.10.4/**", "docs/prd/v0.10.4/**"]
@@ -99,9 +99,9 @@ Residual: UMA run-to-run drift, which has no tolerance in the tree, so it is rep
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index. Set progress to `executing`. Sweep the host. Write the scratch timestamp file.
-- [ ] Jobs in order: CPA UMA, Ru UMA, NHC gate UMA, NHC superseded UMA, Ru GFN2. After each, exit/wall/RSS only.
-- [ ] The start → end records per structure (timestamped), then the junit/summary/comparison reads; the drift table.
+- [x] Index. Set progress to `executing`. Sweep the host. Write the scratch timestamp file.
+- [x] Jobs in order: CPA UMA, Ru UMA, NHC gate UMA, NHC superseded UMA, Ru GFN2. After each, exit/wall/RSS only.
+- [x] The start → end records per structure (timestamped), then the junit/summary/comparison reads; the drift table.
 - [ ] `case_ts_review.py`, bundles, candidates (alone), acceptance records; the proof.
 - [ ] Commit the records/proof; run the updater once.
 
