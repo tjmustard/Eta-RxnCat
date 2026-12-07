@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-07T21:24:32+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-07T22:34:55+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -21,3 +21,4 @@
 - 2026-12-07T19:33:29+00:00 audit_failed
 - 2026-12-07T19:34:53+00:00 executing - fix round 1 of slice 08 (audit FAIL 1/5); escape_tracking: v1; Start 06d1671
 - 2026-12-07T21:24:32+00:00 executed
+- 2026-12-07T22:34:55+00:00 audited
