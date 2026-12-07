@@ -4973,7 +4973,7 @@ nodes:
   context: null
   pointer:
     path: lore/ADRs/ADR-0096-an-over-cap-non-metal-ts-graph-dedups-on-heavy-atoms-only-re.md
-  content_sha256: d35180299d857c9ddfc649e9f4c6e7dba3ce80ddea5db48f21329e21183a9bee
+  content_sha256: 1e4d636d3407a98a66e17103378a38d6913b8c3589717cf9dfa88e13db5b5fef
   anchors:
     components:
     - eta_rxncat_conformers
