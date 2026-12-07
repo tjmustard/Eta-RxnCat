@@ -4968,7 +4968,7 @@ nodes:
   type: decision
   title: An over-cap non-metal TS graph dedups on heavy atoms only (recorded), and
     min_rmsds is chunked with identical results
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -4998,7 +4998,14 @@ nodes:
     source: OPR.0.10.4
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-07T11:59:31+00:00'
+    warrant: 2026-12-07 - heavy atom only dedup approved
+    warrant_sha256: 43f56cfd072294925ae427c108ee89e7874c3931b0f8e2d25d5a5969f2a77f67
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 1e4d636d3407a98a66e17103378a38d6913b8c3589717cf9dfa88e13db5b5fef
+    nonce: f2907713a9b281e095c00be0cc413e67
   history:
   - at: '2026-12-06T20:47:35+00:00'
     from: null
@@ -5006,6 +5013,12 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.4
+  - at: '2026-12-07T11:59:31+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: 2026-12-07 - heavy atom only dedup approved
+    ref: approve nonce f2907713a9b281e095c00be0cc413e67
 - id: ADR-0097
   type: decision
   title: The CREST pre-optimisation window is 8.7 kcal/mol (measured GFN-FF to UMA
