@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: eta_rxncat_conformers
 parent: null
-hacf_touches: [src/eta_rxncat/conformers/pairing.py, "tests/unit/conformers/**", "docs/prd/v0.10.4/**", CHANGELOG.md]
+hacf_touches: [src/eta_rxncat/conformers/pairing.py, "tests/unit/conformers/**", "tests/oracle/**", "docs/prd/v0.10.4/**", CHANGELOG.md, pyproject.toml, uv.lock]
 hacf_oracle: [[uv, run, "--no-sync", ruff, check, .], [uv, run, "--no-sync", ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, "--no-sync", mypy], [uv, run, "--no-sync", pytest], [python3, tools/publish_scrub.py]]
 lore_refs: []
 hacf_legacy_source: null
@@ -36,6 +36,7 @@ Build the ADR's comparison as one pure, tested module. **It is not wired into an
   - a designed large-molecule OH rotamer pair;
   - the metal hard cases (η5-Cp, η2-alkene, metal hydride, agostic C–H), plus the shipped int4atrans.
 - **Measure D, B and B_H** by TJ's rules.
+- **Compare against test-only oracles** (spyrmsd; the iRMSD and molalign binaries, CLI only), giving an agreement/disagreement table. It is evidence, not a gate (amended 12-07).
 - **Produce the offline before/after body** that goes to TJ with the ADR. At this slice's PASS the lead opens TJ's approval row (lead ruling F5); slice 09 starts only when the ADR is CANON.
 
 ## Context the builder needs (re-derived by resolve at `99a26f8`)
@@ -58,7 +59,10 @@ Build the ADR's comparison as one pure, tested module. **It is not wired into an
   - Eta_Scripts/nMap and TJ's thesis code.
 
   Running the CREST **binary** is not reading its source.
-- spyrmsd is dropped (F15). The exact reference is eta's own `permutations_and_atoms` + `min_rmsds` (`conformers/_rmsd.py` ~89, ~215).
+- **The exact reference inside eta's own tests** is eta's `permutations_and_atoms` + `min_rmsds` (`conformers/_rmsd.py` ~89, ~215).
+- **Test-only oracles (amended 12-07, TJ's DO ~13:00Z).** TJ: "Ok let's go with that plan for now. If it doesn't work out then we will restart and prioritize cleanroom." These are evidence, not a gate; see item 8. This reverses the F15 settle on TJ's word.
+  - **spyrmsd (MIT):** a dev/test dependency only. Seats may read it.
+  - **iRMSD (LGPL-3.0) and molalign/conformsd (GPL-3.0):** run as external pinned binaries, CLI only, like CREST.
 
 **Code that stays.** `_rmsd.py`'s automorphism tables and chunked `min_rmsds` serve the mirror/degeneracy check and thermo. This slice adds a module and changes no caller.
 
@@ -147,6 +151,41 @@ Build the ADR's comparison as one pure, tested module. **It is not wired into an
    - **NHC TS5RR's kept count, after against 45 under ADR-0096, shown prominently (TJ).**
    - Also: D, B and B_H with their ends; every singleton-class (guard) event, with its RT ln k bound; the hard-case verdicts; one plain sentence on released numbers (none moves).
    - The advisor builds the page from it.
+   - It includes item 8's oracle table.
+8. **Test-only oracle comparison** (amended 12-07, TJ's DO ~13:00Z: "done = agreement/disagreement table on the before/after page").
+
+   **Where the work lands.** This slice owns the harness, the spyrmsd exact checks, and the oracle table on the stored blocks and the hard cases; that table is in `DEDUP_BODY_08.md`, the page TJ approves ADR-0098 on. Slice 06 re-runs the same harness on its real after-run ensembles for the Phase 3 page.
+
+   The table is **evidence, not a gate**. The release gate stays on eta's own tests.
+
+   **Licence first** (TJ's rule). Record each check in the licence log: package or binary, version, licence, where read, date.
+
+   - **spyrmsd** (MIT): a `[dependency-groups] dev` entry, pinned.
+     - Never a runtime dependency, and never imported by `src/`.
+     - Use the networkx backend only (BSD-3). graph-tool (LGPL) is never installed (red team F15).
+     - Check the licence of each dependency it pulls in.
+     - In `uv.lock`, only the new dev packages may change. Any changed runtime pin is stop-and-report (`uv run --no-sync` always).
+     - It is the exact symmetry-corrected reference on small molecules whose automorphism count is ≤ 5,000 (the stated cap).
+   - **iRMSD** (`pprcht/irmsd`, LGPL-3.0-or-later) and **molalign/conformsd** (`qcuaeh/molalignlib`, GPL-3.0):
+     - Each is an external binary, like CREST 3.0.2: pinned version, sha256-verified, path in an env var (`ETA_RXNCAT_IRMSD`, `ETA_RXNCAT_MOLALIGN`), installed under the user's eta-rxncat data directory.
+     - **Pre-built binaries only** (a conda-forge package or a release asset). **No pip install, no build from source.**
+     - If any source lands on disk, nobody opens it. Seats use only `--help`, the published docs and program output.
+     - **A crash is recorded and skipped, never debugged** (tracebacks show source).
+   - **Harness** (`tests/oracle/`):
+     - a new default-skipped marker `oracle`, added to `[tool.pytest.ini_options]` markers and to the `addopts` exclusion, like `crest`;
+     - each oracle test skips cleanly when its env var or package is absent;
+     - outside the wheel (tests are not packaged; confirm);
+     - heavy runs go through `hacf-host.py job run`.
+   - **Per set:** the four stored blocks (NHC TS5RR, CPA TS-1-major, Ru TS_cis/TS_trans), the large-molecule OH pair and the metal hard cases. Per oracle:
+     - RMSD agreement and disagreement (eta's `pair_rmsd` against the oracle, the same pairs);
+     - same/different agreement at 0.125 Å (eta also applies D; say when D alone decides);
+     - every disagreement, with its cause as far as outputs show (oracle symmetry handling, reflection allowed, H treatment, a different graph);
+     - each case an oracle cannot run, and why (metals, size, crash, timeout).
+   - **Moved pins (pre-ruled):** the `pyproject.toml` markers and `addopts` line, the dev group and `uv.lock`. Any existing test that pins them is listed with its old and new value.
+   - **The stop rule:**
+     - **Trigger:** no pre-built binary exists at a pinned version; or an oracle cannot be run usefully on these sets (e.g. it refuses every metal case or every 100+ atom case); or the papers do not specify behaviour eta needs.
+     - **Then:** the builder **stops and reports to the lead with the evidence**. It never works around this by reading code. The lead relays to the advisor; TJ may restart under a two-machine clean room.
+     - One crashed case, recorded and skipped, is not a stop.
 
 ## 3. Implementation Plan (Task List)
 
@@ -154,7 +193,9 @@ Build the ADR's comparison as one pure, tested module. **It is not wired into an
 - [ ] **Licence and terms checks first** (benchmark sets, any SI), recorded. Choose the route per case.
 - [ ] `pairing.py`, following the PDF, plus the correctness tests.
 - [ ] Hard cases and their tests; B and B_H; D; bias and cost.
-- [ ] `DEDUP_BODY_08.md`.
+- [ ] Oracle setup (item 8): licence checks; spyrmsd dev pin; the two pinned binaries, sha256-verified (or stop and report); the `oracle` marker; the harness.
+- [ ] Oracle runs on the stored blocks and the hard cases (heavy runs through the line); the agreement table.
+- [ ] `DEDUP_BODY_08.md`, with the oracle table.
 - [ ] CHANGELOG `### Added`, citing Pracht 2025, Vásquez-Pérez 2026 and Kabsch 1976. Cite scipy only with a Crossref-verified DOI.
 - [ ] Scrub; suites through the line; commit; updater once.
 
@@ -163,7 +204,9 @@ Build the ADR's comparison as one pure, tested module. **It is not wired into an
 - **DO NOT** wire into any dedup site, or delete ADR-0096 code (slice 09, after CANON).
 - **DO NOT** read any code or data before its licence. Never read the sources named above (iRMSD, CREST, molalignlib/conformsd, FlashRMSD, Molcomp, nMap).
 - **DO NOT** pick D, B or B_H: compute them by the rules.
-- **DO NOT** add a dependency. **DO NOT** change 0.125.
+- **DO NOT** add a runtime dependency. spyrmsd is dev-only and never imported by `src/`. **DO NOT** change 0.125.
+- **DO NOT** pip-install or build iRMSD or molalign, open any of their files other than `--help` and program output, or debug a crash.
+- **DO NOT** gate anything on an oracle.
 - **DO NOT** read `tests/candidate_outputs/` or `spec/archive/`.
 
 ## Proof contract
@@ -179,6 +222,13 @@ Build the ADR's comparison as one pure, tested module. **It is not wired into an
   - guard skipped → the near-cutoff test fails;
   - count check after guard → the one-structure test fails.
 - [ ] D, B, B_H: data, rule, both ends, scripts' sha256. The bias table. Cost against M-6c. The body's path and sha256.
+- [ ] Oracles:
+  - each binary's source (conda-forge package or release asset), version and sha256, and its env var;
+  - spyrmsd's version and its backend;
+  - the `oracle` marker run's command and exit;
+  - the agreement table per set and oracle, with every disagreement and every case that could not run;
+  - any crash recorded with its exit (not debugged);
+  - the default suite's count with the marker skipped.
 - [ ] ruff, the format oracle, mypy, full pytest (through the line), the scrub: each with its command and exit.
 
 ## Source material
