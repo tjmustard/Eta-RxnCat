@@ -155,6 +155,7 @@ Checked against the v0.10.3 tag (red team F17). NHC's `uma.gate.plan.yaml` is v0
 - [ ] Confirm the ADR is CANON. Index. Set progress to `executing`. Run the pins at the base.
 - [ ] Wire the five sites, plus the records and the cache keys. Do the removal. Write the tests.
 - [ ] Write the regression inventory.
+- [ ] Correct the `MAX_TREE_NODES` docstring in `pairing.py` (it says "52-55 nodes on the shipped blocks"; slice 08's audit, 12-07, found 17–109 nodes, and 34–242 for `MAX_ASSIGN_OPTIONS`) to the range measured on the stored blocks for both bounds, and give the measuring command in the proof. No bound value changes.
 - [ ] CHANGELOG `### Changed`: name every moved result, or say "none moved" with the inventory's path.
 - [ ] Scrub; suites through the line; commit; updater once.
 

@@ -49,7 +49,7 @@ Build the ADR's comparison as one pure, tested module. **It is not wired into an
 **Clean room and licences (hard rules).** Read a licence before any third-party code or data, and record every check.
 - **May use:**
   - the HNA pseudocode PDF, `conformsd-JCTC2026-SI3-pseudocode.pdf` (sha256 `d639834a…`), in the rig's dedup-research drafts. Its path is given in the lead's conformsd input of 12-07 12:50Z; ask the lead if it is not at hand. TJ: "Yes, PDF only (Rec)";
-  - the conformsd paper text, for the method only (ACS, not open access; open preprint DOI 10.26434/chemrxiv.10002011);
+  - the conformsd paper text, for the method only (ACS, not open access; open preprint DOI 10.26434/chemrxiv.10002011/v8; ChemRxiv DOIs carry the version, and Crossref links v1, v2 and v6–v8 to the article as its preprint, checked 12-07);
   - the Pracht 2025 paper.
 - **Never read:**
   - `qcuaeh/molalignlib` / conformsd (GPL-3.0), including any copy, the packages and SI 001;
