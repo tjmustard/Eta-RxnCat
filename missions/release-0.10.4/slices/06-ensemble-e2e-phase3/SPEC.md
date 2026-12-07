@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
 intent: "Run the Ru, NHC and CPA CREST ensemble plans through the host line one job per case, write each member's start-to-end record before any junit, re-check every kept member's identity offline, apply ADR-0094's stop rule to every searched Ru member (Q-I3 B), measure each case's GFN-FF-to-UMA re-ranking against the 6.72 basis, commit the candidates alone, and write TJ's one Phase 3 body."
-depends_on: [OPR.0.10.4.5]
+depends_on: [OPR.0.10.4.9]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -41,9 +41,10 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
   |---|---|---|---|
   | Ru | 7936 (M-4 job peak 6,798 MiB + 1 GiB) | CREST 2 × ~1,000 s + 20 member searches × ~170 s (measured 66–530 s) + int4atrans openconf (~9 opt + Hessian) ~1,600 s + seed work 768 s ≈ 7,800 s | ≈ 15,600 s |
   | NHC | 7936 (6,798 + 1 GiB) | CREST 2 × ~750 s + 20 × ~360 s (unmeasured: the draft's estimate) + minima (11 + 7) × ~120 s + 1,031 s ≈ 11,900 s | ≈ 23,800 s |
-  | CPA | **slice 04's ruling**: max(7936, re-measured pre-dedup peak + 1 GiB) | CREST 2 × ~400 s + pre-dedup 2 × (slice 04's wall) + 20 × ~180 s + 498 s | 2 × that |
+  | CPA | 7936 (amended 12-07: the pairing's pre-dedup no longer dominates; slice 08 measures its cost on CPA's block. A slice 08 CPA peak above 6,912 MiB is stop-and-report before this job) | CREST 2 × ~400 s + pre-dedup 2 × (slice 08's measured wall) + 20 × ~180 s + 498 s | 2 × that |
+  | NHC **before** (dedup) | 7936 | as NHC | as NHC |
 
-  - Order: Ru, NHC, CPA. One at a time.
+  - Order: Ru, then the Ru dedup replay (a Ru before job only if the replay calls for one; see below), NHC, NHC before, CPA. One at a time.
   - A peak above the reservation, a timeout, a cap kill or an OOM is stop-and-report. Exit 75 or 3 means re-submit (3 also wakes the lead). A background chain ends with a wake to the lead.
   - **A CREST timeout inside a run is a recorded node outcome, not a re-run reason** (resolve saw one Ru CREST run time out at 1500 s and finish in 988 s on a rerun; the plan cap is now 3600 s).
 - **The order (v0.10.2's slip).**
@@ -75,9 +76,14 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
   - a gated node with ≤ 1 kept member (RT-10);
   - a case gap > 6.72;
   - a sampler failure on a metal (int4atrans openconf);
-  - a timeout, cap kill or OOM.
+  - a timeout, cap kill or OOM;
+  - **(dedup, amended 12-07):**
+    - any `in_gap` merge (TJ Q-RT3);
+    - an after pathway G more than RT ln 2 above the before's;
+    - a before job that fails where the after passes, or the reverse, for a reason other than dedup;
+    - CPA's replayed old and new dedups keeping different starts.
 
-  Each goes to the lead with the numbers.
+  Each goes to the lead with the numbers. A singleton-class event is recorded and shown, not a stop.
 
   Under Q-I6 A an ensemble row that fails its gate does **not** block the release. It is reported, and the verdict states it plainly.
 - **Candidates (SR-3).** `tests/candidate_outputs/v0.10.4/<case>.uma-ens/` with `ts_review/`, junit `hostname` replaced, committed **alone**, verified by sha. Make one bundle per case with the case page, the identity panel and the coverage/window panel, and verify each manifest. Acceptance records go to `docs/prd/v0.10.4/ensemble/`, with the ensemble block recording verdicts: `tests/e2e/acceptance_record_case.py --case <case> --version 0.10.4 --plans uma-ens --bundle-plan uma-ens` (slice 05's R20a).
@@ -109,6 +115,26 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
   - The recorder is fail-closed. A refusal is stop-and-report to the lead, with its message; never edit a committed candidate to make it pass.
   - Ru's record stays as slice 03 committed it (written before slice 05 changed the manifest). It is **not rewritten**. If it ever must be, the same route applies.
   - **The mission's push gate is unchanged:** all three identity records (Ru, CPA, NHC) exist before release.
+- **Dedup before/after (amended 12-07; ADR-0098, slices 08–09).** The **after** is this slice's own ensemble jobs, run on slice 09's code with the ADR CANON. The **before** is the code at slice 09's Start sha (ADR-0096 heavy-only for NHC, ADR-0083 heavy-only for Ru). TJ already approved the ADR on slice 08's offline before/after; these are the real runs.
+  - **NHC: a real before job** (`v0104-s06-nhc-ens-before`). Slice 08 showed that the searched starts change (76 kept vs 45 heavy-only; the first ten differ).
+    - Run it in a throwaway worktree at slice 09's Start sha, with `<main>/.venv/bin/python -m pytest` and `PYTHONPATH=<worktree>/src`. **Never run `uv` in a worktree.**
+    - Use the same plan, env, `--ram-mb` and timeout as NHC's after job.
+    - Point it at a **fresh store root** and record that root's path. A shared store can serve entries keyed before slice 09's `dedup.rule: 2`.
+    - Remove the worktree by its literal path afterwards.
+  - **Ru: an offline replay first.** In the slice-09-Start worktree's code, with no engine, replay the old pre-dedup on the **after** run's stored CREST block. The block is a store stage (`ts_ensemble.py` ~702-714); the run record carries its key (slice 09).
+    - If the replay keeps the same starts the after searched, the before's starts are those. Record the replay as Ru's before.
+    - Otherwise run a real Ru before job (`v0104-s06-ru-ens-before`, ≈ 7,800 s) the same way as NHC's.
+  - **CPA: no before job.** Today's all-H automorphism dedup is under the cap. Replay it offline on CPA's stored block and show that the two dedups keep the same distinct starts (17 = 17 on resolve's block). A difference is stop-and-report.
+  - **Per TS (NHC TS5RR/TS5SS; Ru TS_cis/TS_trans), before vs after,** from the records and an offline script on store copies (sha256 recorded):
+    - CREST conformers, distinct starts, starts searched, members kept;
+    - every pre-dedup and ensemble merge, with RMSD, largest displacement, the moved atom, `displacement_margin`, `in_gap` and (ensemble) ΔG;
+    - the merges that differ only in a non-equivalent H;
+    - ADR-0044's > 0.05 kcal/mol flags;
+    - every singleton-class (guard) event, with its pair, distance and RT ln k bound;
+    - pathway G per TS, NHC ΔΔG(RR − SS), and the barrier against the minima;
+    - the largest merged group n and RT ln n (298.15 K);
+    - dedup runtime and peak memory;
+    - the released value beside each. The released Ru TS_cis (v0.10.3) is seeds-only and does not move; the ensemble values are new numbers, not a change to a released one.
 - **Phase 3 body (R26).** `docs/prd/v0.10.4/PHASE3_BODY.md`, from this slice's own scratch outputs and slice 03's. TJ sees structures on a page first; the advisor builds the page from this body. Contents:
   1. Slice 03's identity panel: NHC TS5RR `h_move`, the Ru GFN2 int4atrans exclusion with the H79 distances, both Ru GFN2 TSs' `last_frame_identity`, the Ru TS_cis metal contacts.
      - **The Ru GFN2 last frames come from slice 03, not a re-run** (lead ruling, 12-07 ~03:20Z). Slice 03's candidates were exported before slice 05's R20b, so their bundle lacks the field. Their source is slice 03's run record (`ts_units[*].ensemble.last_frame_identity`), as tabulated in `missions/release-0.10.4/slices/03-identity-e2e/proof/01-execute.md` under "Ru GFN2 last_frame_identity": TS_cis (`mode_lost`) and TS_trans (`max_steps`), each `h_count_differs` with H79 moved N75 → Ru0.
@@ -118,6 +144,14 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
   3. For every gated TS: its member list (ν, reaction overlap vs threshold, highest non-reaction overlap, metal contacts, `h_move`, re-ranking, G, in/out of the window), with a confirm/reject per member (Q-C8).
   4. The window records (8.7 = 6.72 + 2) and the measured gap per case; coverage per node; the drift refusals.
   5. Promotion options A/B/C as v0.10.3's.
+  6. **Dedup before/after (amended 12-07):**
+     - the per-TS table above;
+     - NHC TS5RR's kept starts against 45 under ADR-0096, shown prominently (TJ);
+     - the merges that differ only in a non-equivalent H, with structures;
+     - the singleton-class events;
+     - slice 08's D, B and B_H with both ends;
+     - slice 09's regression inventory summary;
+     - one plain sentence on released numbers.
 
   Every ΔG cites Grimme 2012 (SR-6). Nothing is promoted by a seat.
 - **Ledger.** Node `eta_rxncat_integration`. `architecture.yml` is not in touches.
@@ -129,7 +163,7 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
 - Every component ran on these structures before compile: CREST on all three cases (M-1, M-6), eight UMA member searches on Ru with RSS (M-4), the pre-dedup (M-6, chunked in slice 04), and the level gap (M-7).
 - The walls are projections from measured parts.
 
-Residual: NHC member searches have never run sampled (wall unknown, ~6 min estimated), and CPA's pre-dedup time grows with the wider window. Both have a stated stop rule.
+Residual: NHC member searches have never run sampled (wall unknown, ~6 min estimated). It has a stated stop rule. CPA's pre-dedup is now the pairing (slice 08 measures it in seconds).
 
 ## Mini-requirements
 
@@ -138,12 +172,17 @@ Residual: NHC member searches have never run sampled (wall unknown, ~6 min estim
 3. **Offline checks:** 0 identity re-check failures; the Q-I3 check on Ru (pass, or a stop-and-report with numbers); the per-case window gap file (≤ 6.72, or a stop-and-report).
 4. **Candidates** committed alone, verified by sha; bundles with the coverage/window panel; acceptance records with the ensemble block.
 4a. **CPA's and NHC's identity records** written from slice 03's committed candidates (no re-run, fail-closed), with the comparison re-derived against the current manifest and stated as such (`comparison_rederived`, summary matched by sha), so all three identity records exist.
-5. **The Phase 3 body** with sections 1–5, three columns per gated row, and confirm/reject per member.
+5. **The Phase 3 body** with sections 1–6, three columns per gated row, and confirm/reject per member.
+6. **The dedup before/after:**
+   - the NHC before job;
+   - the Ru replay (a Ru before job if the replay calls for one);
+   - the CPA replay check;
+   - the per-TS before/after table, with no `in_gap` merge or a stop-and-report.
 
 ## 3. Implementation Plan (Task List)
 
 - [ ] Index. Set progress to `executing`. Sweep the host. Compute the three projections and timeouts from slice 04/05 numbers.
-- [ ] Ru job → records → reads; NHC job → records → reads; CPA job → records → reads.
+- [ ] Ru job → records → reads → Ru replay (and a Ru before job only if the replay calls for one); NHC job → records → reads → NHC before job (worktree, fresh store); CPA job → records → reads → CPA replay check.
 - [ ] The three offline checks (GFN-FF jobs through the line).
 - [ ] The deferred CPA and NHC identity records (from slice 03's committed candidates; comparison re-derived in scratch against the current manifest; no engine, CPU only).
 - [ ] Candidates (alone), bundles, acceptance records, the Phase 3 body, the proof.
@@ -162,6 +201,12 @@ Residual: NHC member searches have never run sampled (wall unknown, ~6 min estim
 - [ ] The start → end records' paths, timestamps and sha256s, written before the junit read times.
 - [ ] Offline checks: scripts' sha256, commands, exits; identity 0/N; the Q-I3 table for every searched Ru member; the window gap per case vs 6.72.
 - [ ] The three-column table for every gated row; candidate shas; bundle manifests; acceptance exits (ensemble and the two identity records, each with its command line); the Phase 3 body path.
+- [ ] Dedup before/after (amended 12-07):
+  - the before job's worktree sha, store root and `job run` line;
+  - the Ru and CPA replay scripts' sha256, commands and exits;
+  - the per-TS table;
+  - `in_gap` count (0, or a stop-and-report);
+  - the singleton-class events.
 - [ ] ruff check, the ruff format oracle, mypy, full pytest (CPU, through the line) and the scrub, each with its command and exit.
 
 ## Source material
@@ -179,4 +224,4 @@ N/A (non-visual slice; the page is the advisor's, from this body).
 
 ## Dependencies
 
-- OPR.0.10.4.5 (the ensemble plans, records and tooling must exist).
+- OPR.0.10.4.9 (amended 12-07). The pairing is wired at every dedup site with ADR-0098 CANON; slice 09 itself depends on 08, which depends on 05 (the ensemble plans, records and tooling).
