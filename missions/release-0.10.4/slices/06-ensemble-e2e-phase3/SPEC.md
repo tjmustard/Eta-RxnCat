@@ -92,6 +92,9 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
   - **The mission's push gate is unchanged:** all three identity records (Ru, CPA, NHC) exist before release.
 - **Phase 3 body (R26).** `docs/prd/v0.10.4/PHASE3_BODY.md`, from this slice's own scratch outputs and slice 03's. TJ sees structures on a page first; the advisor builds the page from this body. Contents:
   1. Slice 03's identity panel: NHC TS5RR `h_move`, the Ru GFN2 int4atrans exclusion with the H79 distances, both Ru GFN2 TSs' `last_frame_identity`, the Ru TS_cis metal contacts.
+     - **The Ru GFN2 last frames come from slice 03, not a re-run** (lead ruling, 12-07 ~03:20Z). Slice 03's candidates were exported before slice 05's R20b, so their bundle lacks the field. Their source is slice 03's run record (`ts_units[*].ensemble.last_frame_identity`), as tabulated in `missions/release-0.10.4/slices/03-identity-e2e/proof/01-execute.md` under "Ru GFN2 last_frame_identity": TS_cis (`mode_lost`) and TS_trans (`max_steps`), each `h_count_differs` with H79 moved N75 → Ru0.
+     - The Phase 3 body cites them **in section 1, in a "Ru GFN2 last frames" table**. It names that proof file and heading as the source and says the slice 03 page predates the export fix.
+     - Slice 06's own bundles (built after R20b) show any new failed TS's last frame on the page directly.
   2. Per gated row (Ru K1/K2/K5, CPA K1/K2, NHC K1): shipped, v0.10.4 re-run and ensemble values, each verdict, members behind the ensemble value, `lowest_is_seed_bool`, and the page flags.
   3. For every gated TS: its member list (ν, reaction overlap vs threshold, highest non-reaction overlap, metal contacts, `h_move`, re-ranking, G, in/out of the window), with a confirm/reject per member (Q-C8).
   4. The window records (8.7 = 6.72 + 2) and the measured gap per case; coverage per node; the drift refusals.

@@ -134,11 +134,23 @@ Mission R14–R22, T3, T6 and T7; RT-02, RT-04, RT-10 and RT-16; F-1 and F-3. CP
     4. An ensemble-only selection records a `fail` row without raising and refuses a `missing` row. *Mutation:* treat `fail` as a refusal → test fails.
     5. A selected unknown plan, a selected harness without its tutorial, and a selected `superseded` plan are each refused, with nothing written.
     6. The existing tests pass unchanged (the default path, the v0.10.1 tree); state this in the proof.
+- **R20b: a failed TS's last frame reaches the export and the page** (lead ruling, 12-07 ~03:20Z; slice 03's deviation in the mission NOTES).
+  - **Cause, read at `7cd34ec`.** `export_scheduler_run` (`review/export.py` ~1508) builds each node and level's `RecordRun` in `_shared_run` (~1108). It takes `ensemble` only from the chosen template's unit (~1135-1136, ~1181: `ensemble=None if chosen is None else chosen.ensemble`). When every template fails (both Ru GFN2 TSs in slice 03), `chosen` is `None`, so `_last_frame` (~716) gets no ensemble and `last_frame_identity` (run_data.py ~763) is omitted. The scheduler's run record keeps it on the failed units' `ensemble` (`ts_units[*].ensemble.last_frame_identity`).
+  - **Do.**
+    - When no template was chosen, the export takes `last_frame_identity` from the failed unit of the **first-ranked attempt** (`_shared_run`'s `first`). Only that field is taken; the rest of the `RecordRun` keeps `ensemble=None` as today.
+    - When a template was chosen, nothing changes.
+    - The field stays omitted when absent. Every shipped record predates it, so the v0.10.1–v0.10.3 bundles and run data re-export byte-equal (74/27/82/24 and the snapshots unchanged).
+    - The page (`review/assets/eta-view.js`) shows it in the identity panel for a failed TS: reason and `h_moved` as `[H, reference parent, found parent]` labels, under "Last frame (failed search)". `run_data.py` and the schema already carry the field (schema ~147), so no schema change is expected. If one is needed, regenerate and state it in the proof.
+  - **Tests (`tests/unit/review/`):**
+    1. A scheduler run whose every template failed with a `last_frame_identity` on its first-ranked unit exports it on that node and level. *Mutation:* keep `ensemble=None`'s path (drop the fallback) → the test fails.
+    2. The same run with no `last_frame_identity` exports a candidate without the key, byte-equal to today's output.
+    3. A run with a chosen template is unchanged.
 - **R21 pre-ruled pin moves (this slice only):**
   - `CASE_DUMP_SHA256` for Ru (`f89bbfd1…`), CPA (`b7fc5c11…`) and NHC (slice 02's value). Old values go in the docstring.
   - `tests/unit/casestudy/test_node_energy_compare.py`'s CPA re-derive (~90-107) compares the shipped rows only: filter the case to plans with role `tutorial`/`harness`.
   - The `test_cpa_case.py`, `test_nhc_case.py`, `test_ru_case.py` and `test_*_tutorial.py` assertions on plan and row lists.
   - `test_crest_cache.py`'s `crest.impl`.
+  - The two `eta-view.js` sha256 pins, added in slice 01 after compile (lead ruling A): `ETA_VIEW_JS_SHA256` in `tests/unit/review/test_case_section.py` (~48) and in `tests/unit/review/test_views_v090.py` (~267-274). Each moves **once**, at the end of the slice, covering R20b's last-frame panel and the coverage, window and flag panels together. Old and new values go in the docstrings and the proof.
   - Nothing else: 74/27/82/24 re-dump byte-equal, and every older `PLAN_SHA256*` entry is unchanged.
 - **R22 docs.**
   - Each tutorial (`docs/tutorials/{cpa-aza-cope,nhc-michael-wang2020,ru-metathesis-martinez2022}.md`) gains an "Ensemble (v0.10.4)" section:
@@ -166,6 +178,7 @@ Residual: the size of the slice (src + three cases). The task list orders it so 
 5. **Three ensemble plans,** pinned. Their bindings give the F-1 frozen sets, and `case check` is clean, including `mirrored_gate_differs`.
 6. **Ensemble rows.** Mirrored exactly. The ensemble E2E parametrization exists, and acceptance records ensemble verdicts without failing on `fail`.
 6a. **The acceptance recorder (R20a)** keys dirs by plan id, records the selected plans (`--plans`), reads a per-case bundle (`--bundle-plan`), and keeps every older record re-derivable unchanged; tests 1–6 green.
+6b. **A failed TS's last frame (R20b)** is exported from the first-ranked failed unit and shown in the identity panel; omitted when absent; tests 1–3 green.
 7. **Pin moves.** Exactly the pre-ruled ones, old and new values in the proof.
 8. Tutorials and SOURCES carry the sections. CHANGELOG `### Added`.
 
@@ -173,7 +186,7 @@ Residual: the size of the slice (src + three cases). The task list orders it so 
 
 - [ ] Index. Set progress to `executing`. Run the pins at the base, green.
 - [ ] src: options and their validation; `frozen_drift`; `-ewin` + key + `CREST_IMPL`; energies; coverage/window records; page; their unit tests. Full suite green **before** any case data.
-- [ ] Data: three plans + pins; case.yaml plans and rows; `mirrored_gate_differs`; the E2E parametrization and the acceptance block; R20a (recorder plan selection, plan-id keys, per-case bundle) with its tests; the pre-ruled pin moves.
+- [ ] Data: three plans + pins; case.yaml plans and rows; `mirrored_gate_differs`; the E2E parametrization and the acceptance block; R20a (recorder plan selection, plan-id keys, per-case bundle) with its tests; R20b (the failed TS's last frame in the export and on the page) with its tests; the pre-ruled pin moves.
 - [ ] Tutorials, SOURCES, CHANGELOG; scrub; suites through the line; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
@@ -189,7 +202,7 @@ Residual: the size of the slice (src + three cases). The task list orders it so 
 - [ ] Pins at the base. The pre-ruled moves with old and new values; all else unchanged.
 - [ ] Unit tests for R14–R18, including the Boltzmann-unchanged test and the default-off byte tests.
 - [ ] Plan-binding tests (frozen sets, `breaking_bonds`, options); `case check` exits 0 on all three cases; `mirrored_gate_differs` refuses a changed gate.
-- [ ] Mutations (auditor, worktree): drift check after the bond check → the reason test fails; `-ewin` unkeyed → the key test fails; an energy fed to the Boltzmann sum → the test fails; the mirror check removed → its test fails; R20a's four mutations (ignore `--plans`, key by engine, root `review/`, `fail` refused) → each test fails.
+- [ ] Mutations (auditor, worktree): drift check after the bond check → the reason test fails; `-ewin` unkeyed → the key test fails; an energy fed to the Boltzmann sum → the test fails; the mirror check removed → its test fails; R20a's four mutations (ignore `--plans`, key by engine, root `review/`, `fail` refused) → each test fails; R20b's fallback dropped → its test 1 fails.
 - [ ] ruff check, the ruff format oracle, mypy, full pytest and the scrub, each with its command and exit.
 
 ## Source material

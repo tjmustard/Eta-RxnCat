@@ -45,6 +45,10 @@ Context and observations that help the mission but do not change its `SPEC.md` c
     Tests 1–6, four with named mutations.
   - **Slice 06:** writes CPA's (`--plans uma`) and NHC's (`--plans uma-gate`) identity records to `docs/prd/v0.10.4/identity/` from slice 03's committed candidates, with no re-run and fail-closed. Its ensemble records use `--plans uma-ens --bundle-plan uma-ens`.
   - **The push gate is unchanged:** all three identity records exist before release. Slice 03 was not edited.
+- 2026-12-07 [amendment] (agent:hyper-resolve) the lead's ruling (12-07 ~03:20Z) on slice 03's second deviation.
+  - **Slice 05, R20b:** `export_scheduler_run` takes `last_frame_identity` from the first-ranked failed unit when no template was chosen (`_shared_run` took `ensemble` only from the chosen unit), and the page shows it in the identity panel. Tests 1–3, one with a named mutation.
+  - **Pre-ruled in slice 05's R21:** the two `eta-view.js` sha256 pins from slice 01 (`test_case_section.py`, `test_views_v090.py`), one move each.
+  - **Slice 06:** the Phase 3 body cites the Ru GFN2 last frames in section 1, from slice 03's proof (`01-execute.md`, "Ru GFN2 last_frame_identity"), with no re-run.
 
 ## Lore capture
 
