@@ -18,6 +18,7 @@ All items are in `proof/01-guard.md` (builder evidence, not a QA verdict):
 ## Artifacts
 
 - proof/01-guard.md - guard CLEAR: builder evidence: 7 mutations caught (refinement by 22 assertions after a hang); iRMSD equals eta on 31 of 32 block pairs; D ends cross (0.536 vs 0.321 A); full pytest 5531 passed; ruff, format, mypy, scrub exit 0
+- proof/02-qa.md - qa PASS: auditor reran 26-test baseline + 9 named mutations + bound mutations at 4155601 (all caught); full suites exit 0 (5530 passed); Appendix A and B/B_H match stored JSON
 
 ## Residue / caveats
 
