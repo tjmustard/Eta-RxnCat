@@ -11,8 +11,8 @@ money_evidence: "builder evidence: byte identity CPA/Ru, NHC 192 fallback, CPA
 # Slice 04 builder evidence (not a QA verdict)
 
 Start 256e25ca952a3d9895d0d951ce67f7845dbc12b6, branch feature/eta-rxncat-v0.10.4. Heavy runs went through
-`python3 ~/.openrig/specs/eta-rxncat-hacf/bin/hacf-host.py job run --rig eta-rxncat-hacf --ram-mb N -- <cmd>`
-(CPU, in-slot `hostcheck.py cpu`, never `--gpu`). Scratch: `~/.cache/eta-rxncat-tmp/v0104-s04/`.
+`python3 <openrig-home>/specs/eta-rxncat-hacf/bin/hacf-host.py job run --rig eta-rxncat-hacf --ram-mb N -- <cmd>`
+(CPU, in-slot `hostcheck.py cpu`, never `--gpu`). Scratch: `<tmpdir>/v0104-s04/`.
 
 ## What changed
 - `conformers/_rmsd.py`: `permutations_atoms_basis` (all atoms, else heavy-only on `DedupCappedError`, metals always
@@ -62,7 +62,7 @@ starts (drift 0.570-0.739; conformer 38 is the maximum). The 34 kept starts span
 - `uv run --no-sync ruff format --check . --extend-exclude spec/archive --extend-exclude spec/process`: exit 0 (1456 files).
 - `uv run --no-sync mypy`: exit 0 (112 files).
 - `python3 tools/publish_scrub.py`: **exit 1**, one violation: `missions/release-0.10.4/slices/03-identity-e2e/proof/02-qa.md`
-  `home_path` 1 (baseline 0), a `~/.cache/...` mention at line 16 of slice 03's audited, committed proof. Not in my diff.
+  `home_path` 1 (baseline 0), a cache-path mention at line 16 of slice 03's audited, committed proof. Not in my diff.
 - `uv run --no-sync pytest -q -p no:cacheprovider`: **exit 1**, 1 failed, 5438 passed, 1 skipped, 257 deselected (942.8 s).
   The one failure is `tests/unit/test_publish_scrub.py::test_real_tree_passes_check`, the same slice 03 violation. No pin
   moved (dump-stability and snapshot tests are inside the 5438 passed).
@@ -76,3 +76,15 @@ starts (drift 0.570-0.739; conformer 38 is the maximum). The 34 kept starts span
 - NHC re-measure uses the NHC gate plan (`uma.gate.plan.yaml`) in my `common.py` copy; the superseded plan excluded both
   dry-check starts as `identity_changed`. `forming_max` comes from the default `TSValidationOptions()`.
 - One extra diagnostic job (`v0104-s04-drift`) beyond the two re-measures, for the drift attribution.
+
+## Fix round (lead ruling 12-07 06:45Z)
+- Own proof home paths removed (3). Scrub at head b2a711c: exit 0, 0 violations (slice 03's file was fixed by the auditor).
+- Declared outside-touch: `orchestrator/refine.py` `_sampler_record` now carries `dedup_atoms` (None is omitted from the dump, so no pin
+  moves). New `tests/unit/orchestrator/test_refine_dedup_atoms.py`: 3 passed; under the mutation (field dropped, throwaway copy via
+  PYTHONPATH, job `v0104-s04-refine`, exit 0) all 3 fail.
+- Gates, job `v0104-s04-gates2`, head b2a711c, job exit 0: ruff check 0, ruff format oracle 0, mypy 0, scrub 0 (0 violations),
+  pytest 0 (5442 passed, 1 skipped, 257 deselected, 889.9 s). No pin moved.
+- Accepted rulings: species path stays on the old cap (the SPEC scopes the fallback to TS graphs). Chunk budget floor of 2 pairs and the
+  leftover-join rule exist because a 1-pair or non-contiguous chunk changes `_proper_rotation_rmsd`'s sum order by ~7e-14; the
+  byte-identity tests are the guard. The NHC kept start at 0.595 A is the passer resolve measured when the 0.50 A ceiling was set;
+  slice 05's R14 refuses it.
