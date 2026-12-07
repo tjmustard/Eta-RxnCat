@@ -6,10 +6,26 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+All items are in `proof/01-guard.md` (builder evidence, not a QA verdict):
+
+- Licence log: its "Licence log" table; the GPL and LGPL sources were never read.
+- Tests, commands, exits, per-hard-case route: "Tests" and `tests/unit/conformers/data/pairing/SOURCES.md`.
+- Mutations: "Mutations", run by the builder in throwaway copies (the SPEC says auditor, in a worktree), all seven caught; several by more than one test, one first caught only by a hang.
+- D, B, B_H, bias, cost against M-6c, the body's path and sha256, the scripts' sha256: "D, B, B_H, bias, cost".
+- Oracles: "Oracles" and "Venv and install safety" (iRMSD under TJ's Q-O1 B, spyrmsd, molalign could not run, the `oracle` marker run, the default suite's count).
+- ruff, format oracle, mypy, full pytest through the line, the scrub: "Suites".
 
 ## Artifacts
 
+- proof/01-guard.md - guard CLEAR: builder evidence: 7 mutations caught (refinement by 22 assertions after a hang); iRMSD equals eta on 31 of 32 block pairs; D ends cross (0.536 vs 0.321 A); full pytest 5531 passed; ruff, format, mypy, scrub exit 0
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+- **D has no separating value** on the measured data (the ends cross: 0.536 A against 0.321 A). This is a finding for TJ, not a defect of the build: the pairing returns the displacement and moved atom, and the limit stays an argument. It decides ADR-0098's approval and slice 06's wiring.
+- The 77 kept for NHC TS5RR (against 45) depends on the midpoint D used so a number exists; the page says so.
+- The SPEC's start list was widened (fit starts, a symmetric-top turn grid, an icosahedral rotation grid) to meet exactness; the refinement uses a neighbour multiset, finer than the paper's sets.
+- Mutations were run by the builder in throwaway copies, not by an auditor in a worktree.
+- spyrmsd cannot run on the four blocks, the OH pair or int4atrans (automorphism count over 5,000); molalign/conformsd could not run (no binary).
+- `uv.lock` dropped two `cuda_bindings` win_amd64 wheel lines on the re-lock (no version moved).
+- The SPEC and ADR-0098 cite a ChemRxiv preprint DOI that does not resolve; it appears in no file of this slice.
+- The page's "no released number moves" rests on the released plans being seeds-only; nothing is wired.

@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- An exact graph-consistent pairing of two conformers, `conformers/pairing.py` (v0.10.4 slice 08,
+  ADR-0098 PROPOSED; not wired into any dedup site yet). `PairingGraph.build` refines the atoms of
+  a bond graph into parts (element, then neighbour parts) and builds an assignment tree once;
+  `pair_rmsd` finds, over deterministic starts, the proper rotation and the graph automorphism that
+  give the lowest all-atom RMSD, so no hydrogen of a t-butyl group crosses to another methyl and a
+  Cp ring turns as one. It returns the RMSD, the largest single-atom displacement and the moved
+  atom; `same_structure` applies the 0.125 A RMSD and the displacement limit, and
+  `uncertain_atoms` / `ensemble_guard` make atoms near a perceiver cutoff singleton parts. The
+  method is the exact hierarchical node assignment of J. M. Vásquez-Pérez, *J. Chem. Theory
+  Comput.* 2026, 22 (12), 6118–6127, DOI 10.1021/acs.jctc.6c00545, written from its published
+  pseudocode alone; the proper-rotation fit is Kabsch's, *Acta Cryst. A* 1976, 32, 922–923, DOI
+  10.1107/S0567739476001873; the permutation-invariant RMSD it is measured against is that of P.
+  Pracht, *J. Chem. Inf. Model.* 2025, 65 (9), 4501–4511, DOI 10.1021/acs.jcim.4c02143. A new
+  default-skipped `oracle` marker runs test-only comparisons (spyrmsd, a dev dependency).
 - CREST ensembles with provenance (v0.10.4 slice 05). Three options on `TSEnsembleOptions`, all left
   out of a dump while unset: `frozen_drift_max_angstrom` (a CREST start whose frozen atoms moved more
   is refused as `frozen_drift`, before the bond check), `crest_energy_window_kcal_mol` (passed as
