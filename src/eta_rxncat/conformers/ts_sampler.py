@@ -54,6 +54,7 @@ from eta_rxncat.core import (
     TSEnsembleOptions,
 )
 from eta_rxncat.core.selectivity_models import CrestMethod, DedupAtomsName
+from eta_rxncat.engines.units import HARTREE_KCAL_MOL
 from eta_rxncat.store.keys import geometry_payload
 
 FloatArray = NDArray[np.float64]
@@ -87,6 +88,9 @@ class TSSample:
             and a ``crest`` sample, which use no bond orders.
         ff_energy_kcal_mol: openconf's force-field energy, provenance only (v0.10.0, R8); ``None``
             for a ``crest`` sample (T30).
+        sampling_energy_rel_kcal_mol: A ``crest`` sample's energy at CREST's level, relative to
+            the lowest of its block, in kcal/mol (v0.10.4, R16); provenance only (ADR-0087), and
+            ``None`` for every other sampler.
     """
 
     source: str
@@ -95,6 +99,7 @@ class TSSample:
     start_sha256: str
     bond_orders: str = "none"
     ff_energy_kcal_mol: float | None = None
+    sampling_energy_rel_kcal_mol: float | None = None
 
 
 @dataclass(frozen=True)
@@ -119,6 +124,14 @@ class TSSampling:
             chemistry (v0.10.4); ``None`` while none was.
         crest_frozen_drift_max_angstrom: ``crest`` only: the largest drift of ``place_and_reset``.
         crest_translation_only_fit: ``True`` when ``place_and_reset`` could only translate.
+        crest_excluded_frozen_drift: ``crest`` only: placed starts whose frozen-set drift passed
+            ``options.frozen_drift_max_angstrom`` (v0.10.4, R14); ``None`` while the option is off.
+        crest_start_drifts_angstrom: ``crest`` only, with that option on: every placed start's
+            drift, in CREST's order.
+        crest_start_energies_rel_kcal_mol: ``crest`` only, with energies given: each start's
+            energy relative to the block's lowest, in kcal/mol, in CREST's order.
+        pre_dedup_input: How many starts reached the pre-dedup (placed and not refused); the
+            samples kept are what it left (v0.10.4, R17).
     """
 
     samples: tuple[TSSample, ...]
@@ -135,13 +148,19 @@ class TSSampling:
     crest_excluded_identity_changed: int | None = None
     crest_frozen_drift_max_angstrom: float | None = None
     crest_translation_only_fit: bool | None = None
+    crest_excluded_frozen_drift: int | None = None
+    crest_start_drifts_angstrom: tuple[float, ...] | None = None
+    crest_start_energies_rel_kcal_mol: tuple[float, ...] | None = None
+    pre_dedup_input: int | None = None
 
 
-CrestStartRefusal = Literal["bond_changed", "identity_changed", "clash"]
+CrestStartRefusal = Literal["bond_changed", "identity_changed", "clash", "frozen_drift"]
 """Why a placed CREST start is not searched.
 
 ``identity_changed`` (v0.10.4) is the identity rule against the SI graph; ``bond_changed`` stays
-valid for a check written against the seed's graph.
+valid for a check written against the seed's graph. ``frozen_drift`` (v0.10.4, R14) is the
+sampler's own, never the caller's: the drift ceiling is checked before ``crest_check`` runs, so
+the bond reason of a start CREST displaced is honest.
 """
 
 CrestStartCheck = Callable[[MolecularState], CrestStartRefusal | None]
@@ -582,6 +601,7 @@ def search_ts_samples(
     *,
     crest_block: Sequence[Sequence[Sequence[float]]] | None = None,
     crest_check: CrestStartCheck | None = None,
+    crest_energies_hartree: Sequence[float] | None = None,
 ) -> TSSampling:
     """Sample start geometries around a verified TS, frozen atoms fixed, and say how.
 
@@ -597,7 +617,11 @@ def search_ts_samples(
 
     ``sampler: crest``: no openconf and no ETKDG call, and no fallback to either. Every conformer
     of ``crest_block`` is placed with ``place_and_reset``; a placed start ``crest_check`` refuses
-    is dropped and counted; the rest are ``crest:<k>``, ``k`` CREST's order index.
+    is dropped and counted; the rest are ``crest:<k>``, ``k`` CREST's order index. With
+    ``options.frozen_drift_max_angstrom`` (v0.10.4, R14) a start whose frozen-set drift passes it
+    is refused as ``frozen_drift`` first, so ``crest_check`` never sees it and its bond reason is
+    honest. With ``crest_energies_hartree`` each kept sample carries its energy relative to the
+    block's lowest, in kcal/mol (R16), as provenance only.
 
     In every sample the frozen coordinates are then the seed's, exactly. Samples within
     ``pre_dedup_rmsd_angstrom`` of the seed or of a kept sample (proper-rotation RMSD over the
@@ -617,6 +641,8 @@ def search_ts_samples(
         crest_block: CREST's raw conformers around ``seed`` with the same frozen atoms; required
             under ``sampler: crest`` and unused otherwise.
         crest_check: The post-reset check; required under ``sampler: crest``.
+        crest_energies_hartree: CREST's energy per conformer of ``crest_block`` (same length), used
+            only as provenance.
 
     Raises:
         ConformerInputError: A fragment has no usable anchor (ETKDG path), or ``sampler: crest``
@@ -649,6 +675,9 @@ def search_ts_samples(
     excluded_bond_changed: int | None = None
     excluded_clash: int | None = None
     excluded_identity_changed = 0
+    excluded_frozen_drift: int | None = None
+    start_drifts: tuple[float, ...] | None = None
+    start_energies: tuple[float, ...] | None = None
     drift_max: float | None = None
     translation_only: bool | None = None
     candidates: list[_Candidate] = []
@@ -680,8 +709,29 @@ def search_ts_samples(
             drift_max = float(drift.max()) if len(drift) else 0.0
             translation_only = crest_fit_is_translation_only(seed, frozen_sorted) or None
             excluded_bond_changed = excluded_clash = 0
+            ceiling = options.frozen_drift_max_angstrom
+            if ceiling is not None:
+                excluded_frozen_drift = 0
+                start_drifts = tuple(float(d) for d in drift)
+            if crest_energies_hartree is not None:
+                if len(crest_energies_hartree) != len(placed):
+                    raise ConformerInputError(
+                        f"{len(crest_energies_hartree)} CREST energies for {len(placed)} conformers"
+                    )
+                lowest = min(crest_energies_hartree)
+                start_energies = tuple(
+                    (float(e) - lowest) * HARTREE_KCAL_MOL for e in crest_energies_hartree
+                )
             for k, coords in enumerate(placed):
+                if ceiling is not None and float(drift[k]) > ceiling:
+                    # before the bond check: CREST moved the frozen core and the reset snapped it
+                    # back, so a bond reason would blame the wrong thing (R14)
+                    assert excluded_frozen_drift is not None
+                    excluded_frozen_drift += 1
+                    continue
                 refusal = crest_check(seed.model_copy(update={"coordinates": coords.tolist()}))
+                if refusal == "frozen_drift":
+                    raise ConformerInputError("crest_check may not refuse frozen_drift")
                 if refusal == "bond_changed":
                     excluded_bond_changed += 1
                 elif refusal == "identity_changed":
@@ -696,6 +746,7 @@ def search_ts_samples(
     perms, atoms, basis = permutations_atoms_basis(symbols, bonds, options.max_automorphisms)
     kept: list[FloatArray] = [xyz]
     samples: list[TSSample] = []
+    pre_dedup_input = len(candidates) if used == "crest" else None
     for source, coords, bond_orders, energy in candidates:
         coords[frozen_sorted] = xyz[frozen_sorted]
         if float(min_rmsds(coords, kept, perms, atoms).min()) < options.pre_dedup_rmsd_angstrom:
@@ -710,6 +761,11 @@ def search_ts_samples(
                 start_sha256=_digest(state),
                 bond_orders=bond_orders,
                 ff_energy_kcal_mol=energy,
+                sampling_energy_rel_kcal_mol=(
+                    start_energies[int(source.split(":")[1])]
+                    if start_energies is not None and used == "crest"
+                    else None
+                ),
             )
         )
     supplemented = used == "openconf" and options.openconf_torsion_supplement == "diene_v1"
@@ -728,6 +784,10 @@ def search_ts_samples(
         crest_excluded_identity_changed=excluded_identity_changed or None,
         crest_frozen_drift_max_angstrom=drift_max,
         crest_translation_only_fit=translation_only,
+        crest_excluded_frozen_drift=excluded_frozen_drift,
+        crest_start_drifts_angstrom=start_drifts,
+        crest_start_energies_rel_kcal_mol=start_energies,
+        pre_dedup_input=pre_dedup_input,
     )
 
 

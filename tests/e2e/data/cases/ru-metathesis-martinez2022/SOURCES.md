@@ -182,3 +182,10 @@ GFN2 barrier from that minimum is compared.
   The literature values follow the paper's own method (above).
 
 All of them are in README `### References`.
+
+## Ensemble plan (v0.10.4)
+
+- `plans/uma.ens.plan.yaml` is the Ru case's CREST ensemble plan (role `ensemble`, never run by the tutorial): the tutorial plan plus `sampler: crest`, the GFN-FF method, `crest_energy_window_kcal_mol: 8.7` (6.72, the largest measured GFN-FF to UMA re-ranking, plus 2.0; TJ's value), a 0.50 angstrom frozen-drift ceiling and `max_research` 10. Minima: `int4atrans` by openconf (8 sampled, all identity-exact). Transition states by CREST: TS_cis and TS_trans.
+- F-3: openconf's own transition-state sampler was found unusable on these cases, so every ensemble transition state uses CREST.
+- The `K..e` rows copy their shipped row's literature id, selector and gate; `case check` refuses a copy that differs (`mirrored_gate_differs`).
+- Citations, all in README `### References`: CREST (`10.1063/5.0197592`), GFN-FF (`10.1002/anie.202004239`), openconf (software, no paper), and Grimme 2012 (`10.1002/chem.201200497`) for every free energy.

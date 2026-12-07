@@ -40,7 +40,7 @@ _EXCLUSION_REASON = re.compile(
     r"^(ts_search_failed:\S.*|scf_convergence|engine_error|ts_validation_failed"
     r"|gate_failed:\S.*|face_mismatch|pre_relax_failed:\S.*|outside_window"
     r"|face_undetermined|connectivity_changed|orientation_mismatch"
-    r"|seed_clash|bond_changed:(pre_relax|ts)"
+    r"|seed_clash|frozen_drift|bond_changed:(pre_relax|ts)"
     r"|identity_changed:(h_count_differs|h_not_single_parent|protected_h_moved"
     r"|heavy_bonds_differ))$"
 )
@@ -157,8 +157,12 @@ _TS_ADDED_KEYS = (
     "openconf_energy_window_kcal_mol",
     "openconf_torsion_supplement",
     "crest_method",
+    "frozen_drift_max_angstrom",
+    "crest_energy_window_kcal_mol",
+    "crest_window_basis_kcal_mol",
+    "crest_window_margin_kcal_mol",
 )
-"""The v0.10.0 option keys, each omitted from a dump at its default."""
+"""The option keys added since v0.10.0, each omitted from a dump at its default."""
 
 
 class FrozenAtoms(CoreModel):
@@ -256,11 +260,26 @@ class TSEnsembleOptions(CoreModel):
         seeds_only_bool: Search the seed alone: no sampler runs, whatever ``sampler`` says
             (v0.10.1, R23). Omitted from the dump while ``False``, so a default plan and
             ensemble record keep their bytes.
+        frozen_drift_max_angstrom: A CREST start whose frozen-set drift (``place_and_reset``'s,
+            before the reset) exceeds this is refused as ``frozen_drift`` (v0.10.4, R14); ``None``
+            is off. The shipped ensemble plans set 0.50: CREST moved the frozen core there and the
+            reset snapped it back, stretching bonds whose partners are not frozen. The measured
+            drifts: Ru max 0.294 (TS_cis) and 0.246 (TS_trans); CPA max 0.121; NHC passing
+            148 starts top 0.305-0.346, then 0.429, then 0.595; NHC refused 17 starts
+            0.570-0.739. 0.50 sits in the 0.429-0.570 gap, 0.21 A above Ru's maximum.
+        crest_energy_window_kcal_mol: CREST's own energy window (``-ewin``), the pre-optimisation
+            window (v0.10.4, R15); ``None`` leaves CREST's default and adds no flag. Keyed in the
+            CREST stage as ``crest.ewin_kcal_mol`` when set. The plans set 8.7 (TJ): the largest
+            measured GFN-FF to UMA re-ranking, 6.72, plus 2.
+        crest_window_basis_kcal_mol: The measured re-ranking the window rests on (6.72). Recorded
+            on the ensemble, never keyed: it changes no computation.
+        crest_window_margin_kcal_mol: The margin over that basis (2.0). Recorded, never keyed.
 
     Raises:
         pydantic.ValidationError: Naming ``openconf_option_with_etkdg``,
             ``openconf_option_with_crest``, ``crest_option_without_crest``,
-            ``openconf_seed_not_positive`` or ``openconf_max_out_exceeds_pool``.
+            ``frozen_drift_without_crest``, ``openconf_seed_not_positive`` or
+            ``openconf_max_out_exceeds_pool``.
     """
 
     n_embed: PositiveInt = 10
@@ -282,6 +301,18 @@ class TSEnsembleOptions(CoreModel):
     openconf_energy_window_kcal_mol: PositiveFiniteFloat | None = None
     openconf_torsion_supplement: Literal["diene_v1", "none"] = "diene_v1"
     crest_method: CrestMethod = "gfnff"
+    frozen_drift_max_angstrom: PositiveFiniteFloat | None = None
+    crest_energy_window_kcal_mol: PositiveFiniteFloat | None = None
+    crest_window_basis_kcal_mol: PositiveFiniteFloat | None = None
+    crest_window_margin_kcal_mol: PositiveFiniteFloat | None = None
+
+    @property
+    def ensemble_records_bool(self) -> bool:
+        """Whether the v0.10.4 coverage and window records are written (a plan asked for them)."""
+        return (
+            self.frozen_drift_max_angstrom is not None
+            or self.crest_energy_window_kcal_mol is not None
+        )
 
     def _given(self, prefix: str) -> list[str]:
         """The ``prefix`` keys a plan set to something other than ``None``."""
@@ -294,6 +325,11 @@ class TSEnsembleOptions(CoreModel):
     @model_validator(mode="after")
     def _check_sampler(self) -> Self:
         openconf_keys, crest_keys = self._given("openconf_"), self._given("crest_")
+        if self.frozen_drift_max_angstrom is not None and self.sampler != "crest":
+            raise ValueError(
+                f"frozen_drift_without_crest: frozen_drift_max_angstrom with sampler "
+                f"{self.sampler!r}"
+            )
         match self.sampler:
             case "etkdg" if openconf_keys:
                 raise ValueError(
@@ -349,9 +385,12 @@ class TSEnsembleMember(CoreModel):
             ADR-0094); this and the two fields below are ``None`` under the default threshold.
         forming_stretch_overlap: Its imaginary mode's forming-stretch overlap.
         max_non_reaction_overlap: The highest overlap of a real mode with the same stretch.
+        sampling_energy_rel_kcal_mol: A ``crest`` member's start energy at CREST's level,
+            relative to the lowest of its block, in kcal/mol (v0.10.4, R16). Provenance only: it
+            is never weighted, windowed by eta or thermo-used (ADR-0087).
 
     ``identity_rule`` and ``h_relabel`` are omitted from a dump at ``exact``, and the three
-    overlap fields while ``None``.
+    overlap fields and the sampling energy while ``None``.
     """
 
     index: NonNegativeInt
@@ -370,6 +409,7 @@ class TSEnsembleMember(CoreModel):
     min_forming_stretch_overlap: UnitInterval | None = None
     forming_stretch_overlap: NonNegativeFiniteFloat | None = None
     max_non_reaction_overlap: NonNegativeFiniteFloat | None = None
+    sampling_energy_rel_kcal_mol: NonNegativeFiniteFloat | None = None
 
     @model_validator(mode="after")
     def _check_member_identity(self) -> Self:
@@ -383,6 +423,7 @@ class TSEnsembleMember(CoreModel):
             "min_forming_stretch_overlap",
             "forming_stretch_overlap",
             "max_non_reaction_overlap",
+            "sampling_energy_rel_kcal_mol",
         ):
             if getattr(self, name) is None:
                 data.pop(name, None)
@@ -489,6 +530,85 @@ class CrestRuntimeRecord(CoreModel):
     memory_max_mb: PositiveInt | None = None
 
 
+DedupBasisName = Literal["all_atoms", "heavy_only_metal", "heavy_only_fallback"]
+"""The atoms an ensemble's RMSD table was taken over (``conformers._rmsd.DedupBasis``)."""
+
+
+class TSCoverage(CoreModel):
+    """How much of the conformer space one TS ensemble searched and kept (v0.10.4, R17, Q-I5 A).
+
+    Written only when the plan asked for the v0.10.4 records (``TSEnsembleOptions
+    .ensemble_records_bool``), so every older record keeps its bytes.
+
+    Attributes:
+        crest_conformers: Conformers CREST returned (``None`` when CREST did not run).
+        distinct_starts: Starts left after the placement checks and the pre-dedup, before
+            ``max_research`` cut them (the seed excluded).
+        starts_searched: Starts actually pre-relaxed and searched (``<= max_research``).
+        max_research_reached_bool: Whether ``max_research`` cut the starts.
+        refused_starts_by_reason: Placed CREST starts the sampler refused, by reason
+            (``frozen_drift``, ``identity_changed``, ``bond_changed`` or ``clash``); zero counts
+            are left out.
+        excluded_by_reason: Searched samples left out of the sum, by reason with its detail
+            (``identity_changed:h_count_differs``, ``gate_failed:<check>``, ``outside_window`` ...).
+        members_kept: Members left after the RMSD and face merge, before the energy window.
+        members_in_window: Members summed (inside ``energy_window_kcal_mol``).
+        lowest_is_seed_bool: Whether the seed is the lowest-G kept member.
+        automorphism_count: The permutations of the RMSD table actually used (the graph's own,
+            or its heavy-atom graph), ``None`` for a seeds-only ensemble (no table is built).
+        dedup_basis: The atoms that table covers; ``None`` with ``automorphism_count``.
+    """
+
+    crest_conformers: NonNegativeInt | None = None
+    distinct_starts: NonNegativeInt
+    starts_searched: NonNegativeInt
+    max_research_reached_bool: bool
+    refused_starts_by_reason: dict[str, NonNegativeInt] = Field(default_factory=dict)
+    excluded_by_reason: dict[str, NonNegativeInt] = Field(default_factory=dict)
+    members_kept: NonNegativeInt
+    members_in_window: NonNegativeInt
+    lowest_is_seed_bool: bool
+    automorphism_count: PositiveInt | None = None
+    dedup_basis: DedupBasisName | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for name in ("crest_conformers", "automorphism_count", "dedup_basis"):
+            if getattr(self, name) is None:
+                data.pop(name, None)
+        for name in ("refused_starts_by_reason", "excluded_by_reason"):
+            if not getattr(self, name):
+                data.pop(name, None)
+        return data
+
+
+class TSWindowRecord(CoreModel):
+    """The pre-optimisation window of one ensemble and what it rests on (v0.10.4, R18, Q-I8 A).
+
+    Attributes:
+        pre_opt_window_kcal_mol: The window handed to CREST (8.7).
+        pre_opt_window_basis_kcal_mol: The largest measured sampling-to-gated re-ranking (6.72).
+        pre_opt_window_margin_kcal_mol: The margin over that basis (2.0).
+        sampling_level: The level the starts were proposed at (CREST's method, ``gfnff``).
+        gated_level: The engine whose free energies gate the rows (``uma``).
+    """
+
+    pre_opt_window_kcal_mol: PositiveFiniteFloat
+    pre_opt_window_basis_kcal_mol: PositiveFiniteFloat | None = None
+    pre_opt_window_margin_kcal_mol: PositiveFiniteFloat | None = None
+    sampling_level: CrestMethod
+    gated_level: str = Field(min_length=1)
+
+    @model_serializer(mode="wrap")
+    def _omit_absent(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for name in ("pre_opt_window_basis_kcal_mol", "pre_opt_window_margin_kcal_mol"):
+            if getattr(self, name) is None:
+                data.pop(name, None)
+        return data
+
+
 CREST_ENSEMBLE_FIELDS = (
     "crest_version",
     "crest_binary_sha256",
@@ -567,6 +687,14 @@ class TSEnsemble(CoreModel):
         seed_metal_contacts_formed: ``(i, j, d_ref_A, d_found_A)`` the accepted seed gained.
         seed_metal_contacts_lost: The same for contacts it lost; recorded, never gated.
         last_frame_identity: A failed seed search's last stored frame against the SI (RT-03).
+        crest_excluded_frozen_drift: Placed starts dropped for a frozen-set drift above
+            ``frozen_drift_max_angstrom`` (v0.10.4, R14); ``None`` while the option is off.
+        crest_start_drifts_angstrom: Every placed start's frozen-set drift, in CREST's order
+            (omitted while the option is off).
+        crest_start_energies_rel_kcal_mol: Every CREST start's energy at CREST's level relative to
+            the block's lowest, in CREST's order (v0.10.4, R16); provenance only.
+        coverage: What the search covered (v0.10.4, R17); ``None`` unless the plan asked.
+        window: The pre-optimisation window record (v0.10.4, R18); ``None`` unless set.
         crest_runtime: Threads, timeout and memory cap of the run that made the block.
 
     The ``crest`` fields, the seven v0.10.0 sampling fields and ``sigma_provisional_reason`` are
@@ -613,6 +741,11 @@ class TSEnsemble(CoreModel):
     crest_excluded_bond_changed: NonNegativeInt | None = None
     crest_excluded_clash: NonNegativeInt | None = None
     crest_excluded_identity_changed: NonNegativeInt | None = None
+    crest_excluded_frozen_drift: NonNegativeInt | None = None
+    crest_start_drifts_angstrom: list[NonNegativeFiniteFloat] | None = None
+    crest_start_energies_rel_kcal_mol: list[NonNegativeFiniteFloat] | None = None
+    coverage: TSCoverage | None = None
+    window: TSWindowRecord | None = None
     crest_runtime: CrestRuntimeRecord | None = None
 
     @property
@@ -636,6 +769,11 @@ class TSEnsemble(CoreModel):
             "sigma_provisional_reason",
             "last_frame_identity",
             "crest_excluded_identity_changed",
+            "crest_excluded_frozen_drift",
+            "crest_start_drifts_angstrom",
+            "crest_start_energies_rel_kcal_mol",
+            "coverage",
+            "window",
             *CREST_ENSEMBLE_FIELDS,
         ):
             if getattr(self, name) is None:

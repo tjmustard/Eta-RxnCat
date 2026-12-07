@@ -124,9 +124,27 @@ def test_the_key_is_the_engines_stage_with_crests_identity(
         "crest.binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
         "crest.method": "gfnff",
         "crest.cinp_sha256": hashlib.sha256(block.cinp.encode()).hexdigest(),
-        "crest.impl": 1,
+        # pre-ruled pin move (v0.10.4, R15, slice 05): 1 -> 2 with the ``-ewin`` argv template
+        "crest.impl": 2,
     }
     assert block.key == build_stage_key(SEED, stage, runner.engine.identity).key
+
+
+def test_the_window_is_keyed_only_when_set(store: ArtifactStore, tmp_path: Path) -> None:
+    """R15: ``crest.ewin_kcal_mol`` is in the key and in the argv when set, in neither otherwise."""
+    binary = make_fake(tmp_path)
+    plain = search(store, binary)
+    windowed = _CrestSearch(RECIPE, store, method="gfnff", binary=binary, ewin_kcal_mol=8.7)
+    plain_block = plain.run(SEED, FROZEN)
+    assert "crest.ewin_kcal_mol" not in plain.stage(FROZEN, plain_block.cinp).options
+    assert "-ewin" not in plain_block.argv
+    window_block = windowed.run(SEED, FROZEN)
+    assert windowed.stage(FROZEN, window_block.cinp).options["crest.ewin_kcal_mol"] == 8.7
+    assert window_block.argv[window_block.argv.index("-ewin") + 1] == "8.7"
+    assert not window_block.cache_hit and window_block.key != plain_block.key
+    assert calls(binary) == 2
+    again = _CrestSearch(RECIPE, store, method="gfnff", binary=binary, ewin_kcal_mol=8.7)
+    assert again.run(SEED, FROZEN).cache_hit and calls(binary) == 2
 
 
 @pytest.mark.parametrize("change", ["frozen", "method", "binary", "impl"])
@@ -144,7 +162,7 @@ def test_a_changed_key_part_misses(
     elif change == "binary":
         other = make_fake(tmp_path, "crest2", "# another build\n")
     else:
-        monkeypatch.setattr(ts_ensemble, "CREST_IMPL", 2)
+        monkeypatch.setattr(ts_ensemble, "CREST_IMPL", crest_sampler.CREST_IMPL + 1)
     second = search(store, other, method).run(SEED, frozen)
     assert not second.cache_hit and second.key != first.key
     assert calls(binary) + (calls(other) if other != binary else 0) == 2

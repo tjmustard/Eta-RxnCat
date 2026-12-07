@@ -1,0 +1,87 @@
+# ru-metathesis-martinez2022, UMA ensemble plan (v0.10.4 slice 05). Provenance and citations: ../SOURCES.md.
+# A copy of uma.plan.yaml, with a CREST conformer ensemble on every TS (TJ Q-I2 A) and the
+# pre-optimisation window of TJ Q-I8 A: crest_energy_window_kcal_mol 8.7 = 6.72 (the largest measured
+# GFN-FF to UMA re-ranking, resolve M-7) + 2.0 margin. Lead rulings 12-06: a start whose frozen-set
+# drift passes 0.50 A is refused as frozen_drift (measured gap 0.429-0.570 A; Ru max 0.294), the
+# frozen set gains no H, max_research stays 10, the other windows and the dedup stay at their
+# defaults (energy window 3.0, rmsd_dedup 0.125, pre_dedup 0.125). The plan is pinned in
+# PLAN_SHA256_V0104; uma.plan.yaml is unchanged.
+# Minimum: int4atrans by openconf (resolve M-2: 8 sampled, all identity-exact). TSs: CREST (TS_cis, TS_trans).
+# ru-metathesis-martinez2022, UMA plan (v0.10.3 slice 03). Provenance and citations: ../SOURCES.md.
+# Seeds-only: no conformer search and no embedding; every node starts from its SI geometry.
+# Atom order: every index below is SI order, 0-based (xyz/*.xyz): Ru0, C1, S73, N75, H79, C94, C95.
+# int4atrans is a metal complex with no SMILES: identity perceived_graph, its graph perceived from the
+# seed. The TS nodes are measured against int4atrans.
+# The minimum is optimised by geomeTRIC at its defaults; the TS searches are P-RFO with max_steps 300.
+# min_forming_stretch_overlap 0.35 on both TSs (ADR-0094); no forming_window_angstrom.
+# topology_policy report: the bond audit of a metal graph is record-only here.
+# gfn2_alpb_toluene is a report-only single-point refinement (ADR-0047).
+schema_version: 1
+graph_path: ../graph/ru.graph.yaml
+levels:
+- id: uma
+  engine_stage:
+    kind: geometry_opt
+    engine: uma_direct
+    method: uma-s-1p2p1
+    basis: null
+    solvation: {model: none, solvent: null, dielectric: null}
+    frozen_atom_indices: []
+    options: {inference_settings: high-precision}
+  engine_runtime: {device: cuda}
+  optimizer: prfo
+  optimizer_options: {max_steps: 300}
+- id: gfn2_alpb_toluene
+  engine_stage:
+    kind: geometry_opt
+    engine: xtb_subprocess
+    method: gfn2
+    basis: null
+    solvation: {model: alpb, solvent: toluene, dielectric: null}
+    frozen_atom_indices: []
+    options: {alpb_state: gsolv}
+  engine_runtime: {}
+  optimizer: null
+  optimizer_options: {}
+opt_level_ids: [uma]
+refine_levels:
+- {level_id: gfn2_alpb_toluene, kind: single_point}
+species:
+- node_id: int4atrans
+  template_id: t1
+  component_index: 0
+  identity: perceived_graph
+  conformer_options: {seeds_only_bool: false}
+  seed_xyz: [../xyz/int4atrans.xyz]
+ts:
+- node_id: TS_trans
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - [1, 94]  # C1-C94, SI order 0-based
+    constrained_core: [0, 1, 94, 95]  # SI order 0-based
+    expected_face: null
+    orientation_centers: []
+    min_forming_stretch_overlap: 0.35
+  reactant_node_ids: [int4atrans]
+- node_id: TS_cis
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - [1, 95]  # C1-C95, SI order 0-based
+    constrained_core: [0, 1, 94, 95]  # SI order 0-based
+    expected_face: null
+    orientation_centers: []
+    min_forming_stretch_overlap: 0.35
+  reactant_node_ids: [int4atrans]
+ensemble_options:
+  sampler: crest
+  crest_method: gfnff
+  crest_energy_window_kcal_mol: 8.7
+  crest_window_basis_kcal_mol: 6.72
+  crest_window_margin_kcal_mol: 2.0
+  frozen_drift_max_angstrom: 0.5
+  max_research: 10
+  seeds_only_bool: false
+topology_policy: report
+cycles: []

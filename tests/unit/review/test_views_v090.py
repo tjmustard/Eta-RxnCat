@@ -266,7 +266,9 @@ def test_the_csp_and_the_scripts_are_unchanged(tmp_path: Path) -> None:
 # v0.10.4 slice 01 (lead ruling A): the RunData panel shows metal contacts and moved H, so
 # ``eta-view.js`` changed once, and this literal sha256 replaces the v0.9.0 comparison with
 # 1c83ba5 ("no new JS"). A further change to the file needs a lead ruling and a new pin.
-ETA_VIEW_JS_SHA256 = "977013b2f6b8d5546b784ada20819882bb44c970b24c78ddbc27f2cc01946365"
+ETA_VIEW_JS_SHA256 = "a8764796444934998efe21be5a477170fa4e955cffb0e8cb0588c55a212626c3"
+"""Moved once in v0.10.4 slice 05 (pre-ruled): the coverage, window, flag and last-frame panels.
+The old value was ``977013b2f6b8d5546b784ada20819882bb44c970b24c78ddbc27f2cc01946365``."""
 
 
 def test_eta_view_js_is_unchanged() -> None:

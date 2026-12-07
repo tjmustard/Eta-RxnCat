@@ -547,6 +547,18 @@ comparisons:
     to_node_ids:
     - TS5RR
   gate: null
+- id: K1e
+  literature_id: L4
+  plan: uma-ens
+  selector:
+    kind: selectivity
+    column: signed_ddG_dagger_kcal_mol
+    key: ss_vs_rr
+  gate:
+    kind: sign
+    basis:
+      path: ../../../../../docs/prd/v0.10.2/measurements/PM.json
+      sha256: cd0fe09836f1de9c859babad28fc914c61cf8a9977330d7a38c6ad379b7f1098
 plans:
 - id: uma-gate
   engine: uma
@@ -560,4 +572,8 @@ plans:
   engine: gfn2
   path: plans/gfn2.plan.yaml
   role: harness
+- id: uma-ens
+  engine: uma
+  path: plans/uma.ens.plan.yaml
+  role: ensemble
 tutorial: ../../../../../docs/tutorials/nhc-michael-wang2020.md

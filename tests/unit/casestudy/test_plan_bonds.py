@@ -113,6 +113,9 @@ def test_the_cpa_mismatch_is_what_the_exemption_hides() -> None:
     assert breaking and all(b == [(0, 1)] for b in breaking)
     for case_plan in spec.plans:
         plan = load_plan(path.parent, case_plan)
+        if case_plan.role == "ensemble":  # v0.10.4 slice 05: the CREST plan declares them
+            assert all(t.breaking_bonds == [(0, 1)] for ts in plan.ts for t in ts.templates)
+            continue
         assert all(not t.breaking_bonds for ts in plan.ts for t in ts.templates)
         renamed = case_plan.model_copy(update={"path": "plans/renamed.plan.yaml"})
         checked = spec.model_copy(

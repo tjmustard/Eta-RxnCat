@@ -204,14 +204,17 @@ def test_gates_are_the_windows_of_the_pm_record() -> None:
     spec = load_case(CASE / "case.yaml")
     record = json.loads(PM_JSON.read_bytes())
     gated = {c.id: c.gate for c in spec.comparisons if c.gate is not None}
-    assert sorted(gated) == ["K1", "K2"]
+    assert sorted(gated) == ["K1", "K1e", "K2", "K2e"]  # v0.10.4 slice 05: K..e mirror K..
     for key, gate in gated.items():
         assert gate is not None and gate.window_kcal_mol is not None
-        assert list(gate.window_kcal_mol) == record["windows_kcal_mol"][key]
-        assert list(gate.window_kcal_mol) == derive_case_pm.window(record["values_kcal_mol"][key])
+        pm_key = key.removesuffix("e")
+        assert list(gate.window_kcal_mol) == record["windows_kcal_mol"][pm_key]
+        assert list(gate.window_kcal_mol) == derive_case_pm.window(
+            record["values_kcal_mol"][pm_key]
+        )
         assert gate.margin_kcal_mol == 1.5
     assert record["windows_kcal_mol"] == {"K1": [21.9, 28.4], "K2": [-10.7, -5.2]}
-    assert [c.id for c in spec.comparisons] == [
+    assert [c.id for c in spec.comparisons if c.plan != "uma-ens"] == [
         "K1",
         "K2",
         "K3",
@@ -224,6 +227,7 @@ def test_gates_are_the_windows_of_the_pm_record() -> None:
         "K4g",
         "K5g",
     ]
+    assert [c.id for c in spec.comparisons if c.plan == "uma-ens"] == ["K1e", "K2e"]
 
 
 def test_pm_record_indices_are_si_zero_based() -> None:

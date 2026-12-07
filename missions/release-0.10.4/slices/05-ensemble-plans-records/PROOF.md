@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-guard.md - guard CLEAR: builder evidence: 13/13 mutations caught; full pytest 5501 passed; ruff, format, mypy exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

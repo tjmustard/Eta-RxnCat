@@ -170,6 +170,65 @@
     return parts.length ? ", " + parts.join("; ") : "";
   }
 
+  /* The ensemble lines of one unit (v0.10.4): coverage, window, flags and, for a failed TS search,
+   * its last frame's identity as [H, reference parent, found parent]. Absent fields add nothing. */
+  var FLAG_TEXT = {
+    kept_members_le_1: "at most one member kept",
+    identity_loss_over_half: "more than half the searched starts lost to identity",
+    max_research_reached: "max_research reached"
+  };
+
+  function counts(map) {
+    return Object.keys(map || {}).sort().map(function (k) { return k + " " + map[k]; }).join(", ");
+  }
+
+  function ensembleLines(c) {
+    var lines = [];
+    var cov = c.coverage;
+    if (cov) {
+      lines.push("Coverage: " + (cov.crest_conformers === undefined ? "" :
+        cov.crest_conformers + " CREST conformers, ") + cov.distinct_starts + " distinct starts, " +
+        cov.starts_searched + " searched, " + cov.members_kept + " kept, " +
+        cov.members_in_window + " in window; lowest is " + (cov.lowest_is_seed_bool ? "" : "not ") +
+        "the seed" + (cov.automorphism_count ? "; " + cov.automorphism_count + " automorphisms (" +
+        cov.dedup_basis + ")" : ""));
+      if (counts(cov.refused_starts_by_reason)) {
+        lines.push("Refused starts: " + counts(cov.refused_starts_by_reason));
+      }
+      if (counts(cov.excluded_by_reason)) {
+        lines.push("Excluded samples: " + counts(cov.excluded_by_reason));
+      }
+    }
+    var w = c.window;
+    if (w) {
+      lines.push("Pre-optimisation window " + w.pre_opt_window_kcal_mol + " kcal/mol" +
+        (w.pre_opt_window_basis_kcal_mol === undefined ? "" : " = basis " +
+          w.pre_opt_window_basis_kcal_mol + " + margin " + w.pre_opt_window_margin_kcal_mol) +
+        "; sampled at " + w.sampling_level + ", gated at " + w.gated_level);
+    }
+    var crest = c.crest;
+    if (crest && crest.crest_start_drifts_angstrom) {
+      lines.push("Start drifts (Å): " + crest.crest_start_drifts_angstrom.map(function (d, k) {
+        return k + ":" + d.toFixed(3);
+      }).join(" "));
+    }
+    if (crest && crest.crest_start_energies_rel_kcal_mol) {
+      lines.push("Start energies at " + crest.crest_method + " (kcal/mol, relative): " +
+        crest.crest_start_energies_rel_kcal_mol.map(function (e, k) {
+          return k + ":" + e.toFixed(2);
+        }).join(" "));
+    }
+    (c.ensemble_flags || []).forEach(function (f) {
+      lines.push("FLAG: " + (FLAG_TEXT[f] || f));
+    });
+    if (c.last_frame_identity) {
+      lines.push("Last frame (failed search)" + (c.last_frame_identity.reason_code ?
+        ": " + c.last_frame_identity.reason_code : ": no identity change") +
+        chemistryText(c.last_frame_identity));
+    }
+    return lines;
+  }
+
   function sampleLabel(d, symbols) {
     var chemistry = chemistryText(d.chemistry);
     if (d.kind === "member") {
@@ -1217,6 +1276,14 @@
     var frequencies = usedFirst(found).map(function (f) { return f.option; });
 
     empty(element);
+    runData.candidates.forEach(function (c) {
+      var lines = c.candidate_id === candidateId ? ensembleLines(c) : [];
+      if (lines.length) {
+        var list = make("ul", null, { "class": "eta-ensemble" });
+        lines.forEach(function (line) { list.appendChild(make("li", line)); });
+        add(element, make("p", c.pathway + ", " + c.engine_id.split("|")[0] + ": ensemble"), list);
+      }
+    });
     var left = make("div", null, { "class": "eta-left", style: "flex:1 1 440px" });
     var right = make("div", null, { "class": "eta-right", style: "flex:1 1 480px" });
     add(element, add(make("div", null, {

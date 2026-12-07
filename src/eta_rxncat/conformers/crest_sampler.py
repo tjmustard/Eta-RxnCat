@@ -37,8 +37,11 @@ DEFAULT_THREADS = 8
 DEFAULT_TIMEOUT_S = 1800.0
 
 CREST_VERSION = "3.0.2"
-CREST_IMPL = 1
-"""Keyed as ``crest.impl``: bump it when eta's argv template or CREST's environment changes."""
+CREST_IMPL = 2
+"""Keyed as ``crest.impl``: bump it when eta's argv template or CREST's environment changes.
+
+2 (v0.10.4, R15): the argv may carry ``-ewin <kcal/mol>``. A run without a window is unchanged, but
+every cached block re-runs once, as the bump promises."""
 
 PROVISION_HINT = (
     "download crest-gnu-12-ubuntu-latest.tar.xz of the CREST v3.0.2 release (sha256 "
@@ -329,8 +332,14 @@ def build_argv(
     charge: int,
     spin_multiplicity: int,
     runtime: CrestRuntime,
+    *,
+    ewin_kcal_mol: float | None = None,
 ) -> list[str]:
-    """The command, wrapped in a memory-capped ``systemd-run`` user scope when a cap is given."""
+    """The command, wrapped in a memory-capped ``systemd-run`` user scope when a cap is given.
+
+    ``ewin_kcal_mol`` (v0.10.4, R15) adds ``-ewin <value>``, CREST's energy window; ``None`` adds
+    nothing, so the argv is the one of ``CREST_IMPL`` 1.
+    """
     argv = [
         str(binary),
         SEED_FILE,
@@ -345,6 +354,8 @@ def build_argv(
         "-T",
         str(runtime.threads),
     ]
+    if ewin_kcal_mol is not None:
+        argv += ["-ewin", f"{ewin_kcal_mol:g}"]
     if runtime.memory_max_mb is None:
         return argv
     return [
@@ -392,8 +403,12 @@ def run_crest(
     cinp: str,
     method: str,
     runtime: CrestRuntime,
+    *,
+    ewin_kcal_mol: float | None = None,
 ) -> CrestOutput:
     """Run one CREST conformer search on ``seed`` in a fresh temporary directory.
+
+    ``ewin_kcal_mol`` is CREST's own energy window (``build_argv``); ``None`` leaves its default.
 
     The child leads its own process group, which is killed on timeout and swept after any run; the
     directory is removed in every case.
@@ -408,7 +423,14 @@ def run_crest(
     try:
         (work / SEED_FILE).write_text(seed_xyz(seed))
         (work / CINP_FILE).write_text(cinp)
-        argv = build_argv(binary.path, method, seed.charge, seed.spin_multiplicity, runtime)
+        argv = build_argv(
+            binary.path,
+            method,
+            seed.charge,
+            seed.spin_multiplicity,
+            runtime,
+            ewin_kcal_mol=ewin_kcal_mol,
+        )
         env = {**os.environ, "OMP_NUM_THREADS": str(runtime.threads), "OMP_STACKSIZE": "500M"}
         start = time.perf_counter()
         with (work / "crest.out").open("wb") as out, (work / "crest.err").open("wb") as err:

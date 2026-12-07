@@ -45,7 +45,9 @@ START = "7b55c8d"
 """The slice's start commit: no other asset has changed since."""
 # v0.10.4 slice 01 (lead ruling A): eta-view.js changed once, so it is pinned by its sha256 (see
 # test_views_v090); a future change to the file needs a lead ruling.
-ETA_VIEW_JS_SHA256 = "977013b2f6b8d5546b784ada20819882bb44c970b24c78ddbc27f2cc01946365"
+ETA_VIEW_JS_SHA256 = "a8764796444934998efe21be5a477170fa4e955cffb0e8cb0588c55a212626c3"
+"""Moved once in v0.10.4 slice 05 (pre-ruled): the coverage, window, flag and last-frame panels.
+The old value was ``977013b2f6b8d5546b784ada20819882bb44c970b24c78ddbc27f2cc01946365``."""
 
 COMMITTED = sorted(
     [

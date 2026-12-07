@@ -17,7 +17,7 @@
 | OPR.0.10.4.2 | 02-plan-fields-case-roles | audited | OPR.0.10.4.1 | 2026-12-07T00:50:05+00:00 audited |
 | OPR.0.10.4.3 | 03-identity-e2e | audited | OPR.0.10.4.2 | 2026-12-07T03:37:05+00:00 audited |
 | OPR.0.10.4.4 | 04-dedup-fallback-chunked-rmsd | audited | OPR.0.10.4.3 | 2026-12-07T10:30:30+00:00 audited |
-| OPR.0.10.4.5 | 05-ensemble-plans-records | compiled | OPR.0.10.4.4 | 2026-12-06T20:44:47+00:00 compiled |
+| OPR.0.10.4.5 | 05-ensemble-plans-records | executing | OPR.0.10.4.4 | 2026-12-07T10:33:05+00:00 executing |
 | OPR.0.10.4.6 | 06-ensemble-e2e-phase3 | compiled | OPR.0.10.4.5 | 2026-12-06T20:45:54+00:00 compiled |
 | OPR.0.10.4.7 | 07-verdict | compiled | OPR.0.10.4.6 | 2026-12-06T20:46:33+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->

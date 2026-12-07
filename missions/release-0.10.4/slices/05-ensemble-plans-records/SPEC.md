@@ -10,7 +10,7 @@ intent: "Add the 0.50 A frozen-drift refusal, CREST's keyed 8.7 kcal/mol pre-opt
 depends_on: [OPR.0.10.4.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_selectivity
 parent: null
 hacf_touches: [src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/conformers/crest_sampler.py, src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/species.py, src/eta_rxncat/orchestrator/reporting.py, src/eta_rxncat/review/run_data.py, src/eta_rxncat/review/bundle.py, src/eta_rxncat/review/export.py, src/eta_rxncat/review/schema/run_data.v1.schema.json, src/eta_rxncat/review/assets/eta-view.js, src/eta_rxncat/casestudy/models.py, src/eta_rxncat/casestudy/check.py, tests/e2e/acceptance_record_case.py, tests/e2e/test_case_studies.py, tests/e2e/data/cases/cpa-aza-cope-falcone2021/case.yaml, tests/e2e/data/cases/cpa-aza-cope-falcone2021/SOURCES.md, tests/e2e/data/cases/cpa-aza-cope-falcone2021/plans/uma.ens.plan.yaml, tests/e2e/data/cases/nhc-michael-wang2020/case.yaml, tests/e2e/data/cases/nhc-michael-wang2020/SOURCES.md, tests/e2e/data/cases/nhc-michael-wang2020/plans/uma.ens.plan.yaml, tests/e2e/data/cases/ru-metathesis-martinez2022/case.yaml, tests/e2e/data/cases/ru-metathesis-martinez2022/SOURCES.md, tests/e2e/data/cases/ru-metathesis-martinez2022/plans/uma.ens.plan.yaml, docs/tutorials/cpa-aza-cope.md, docs/tutorials/nhc-michael-wang2020.md, docs/tutorials/ru-metathesis-martinez2022.md, "tests/unit/**", CHANGELOG.md]
@@ -184,10 +184,10 @@ Residual: the size of the slice (src + three cases). The task list orders it so 
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index. Set progress to `executing`. Run the pins at the base, green.
-- [ ] src: options and their validation; `frozen_drift`; `-ewin` + key + `CREST_IMPL`; energies; coverage/window records; page; their unit tests. Full suite green **before** any case data.
-- [ ] Data: three plans + pins; case.yaml plans and rows; `mirrored_gate_differs`; the E2E parametrization and the acceptance block; R20a (recorder plan selection, plan-id keys, per-case bundle) with its tests; R20b (the failed TS's last frame in the export and on the page) with its tests; the pre-ruled pin moves.
-- [ ] Tutorials, SOURCES, CHANGELOG; scrub; suites through the line; commit; updater once.
+- [x] Index. Set progress to `executing`. Run the pins at the base, green.
+- [x] src: options and their validation; `frozen_drift`; `-ewin` + key + `CREST_IMPL`; energies; coverage/window records; page; their unit tests. Full suite green **before** any case data.
+- [x] Data: three plans + pins; case.yaml plans and rows; `mirrored_gate_differs`; the E2E parametrization and the acceptance block; R20a (recorder plan selection, plan-id keys, per-case bundle) with its tests; R20b (the failed TS's last frame in the export and on the page) with its tests; the pre-ruled pin moves.
+- [x] Tutorials, SOURCES, CHANGELOG; scrub; suites through the line; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -199,11 +199,11 @@ Residual: the size of the slice (src + three cases). The task list orders it so 
 
 ## Proof contract
 
-- [ ] Pins at the base. The pre-ruled moves with old and new values; all else unchanged.
-- [ ] Unit tests for R14–R18, including the Boltzmann-unchanged test and the default-off byte tests.
-- [ ] Plan-binding tests (frozen sets, `breaking_bonds`, options); `case check` exits 0 on all three cases; `mirrored_gate_differs` refuses a changed gate.
-- [ ] Mutations (auditor, worktree): drift check after the bond check → the reason test fails; `-ewin` unkeyed → the key test fails; an energy fed to the Boltzmann sum → the test fails; the mirror check removed → its test fails; R20a's four mutations (ignore `--plans`, key by engine, root `review/`, `fail` refused) → each test fails; R20b's fallback dropped → its test 1 fails.
-- [ ] ruff check, the ruff format oracle, mypy, full pytest and the scrub, each with its command and exit.
+- [x] Pins at the base. The pre-ruled moves with old and new values; all else unchanged.
+- [x] Unit tests for R14–R18, including the Boltzmann-unchanged test and the default-off byte tests.
+- [x] Plan-binding tests (frozen sets, `breaking_bonds`, options); `case check` exits 0 on all three cases; `mirrored_gate_differs` refuses a changed gate.
+- [x] Mutations (auditor, worktree): drift check after the bond check → the reason test fails; `-ewin` unkeyed → the key test fails; an energy fed to the Boltzmann sum → the test fails; the mirror check removed → its test fails; R20a's four mutations (ignore `--plans`, key by engine, root `review/`, `fail` refused) → each test fails; R20b's fallback dropped → its test 1 fails.
+- [x] ruff check, the ruff format oracle, mypy, full pytest and the scrub, each with its command and exit.
 
 ## Source material
 

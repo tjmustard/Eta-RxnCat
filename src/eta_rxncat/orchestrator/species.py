@@ -487,6 +487,9 @@ class SpeciesResult:
         sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``, else ``None``.
         torsion_supplement: The openconf torsion supplement, when openconf made the pool.
         torsion_supplement_sha256: The sha256 of the supplement's rule; ``None`` for ``none``.
+        pool_size: Conformers in the pool: the seeds and every sampled member (v0.10.4, R17).
+        pre_dedup_survivors: How many of them the pre-dedup kept (v0.10.4, R17).
+        lowest_is_seed_bool: Whether the lowest-G kept member came from a seed (v0.10.4, R17).
     """
 
     ensemble: ConformerEnsemble
@@ -502,6 +505,9 @@ class SpeciesResult:
     sampler_fallback_reason: str | None = None
     torsion_supplement: str | None = None
     torsion_supplement_sha256: str | None = None
+    pool_size: int | None = None
+    pre_dedup_survivors: int | None = None
+    lowest_is_seed_bool: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -1079,6 +1085,12 @@ def _run_species(
         sampler_fallback_reason=pool.sampler_fallback_reason,
         torsion_supplement=pool.torsion_supplement,
         torsion_supplement_sha256=pool.torsion_supplement_sha256,
+        pool_size=len(pool.members),
+        pre_dedup_survivors=len(pool.pre_dedup_survivors),
+        lowest_is_seed_bool=any(
+            pool.member(i).origin == "seed"
+            for i in ensemble.records[ensemble.lowest_index].source_ids
+        ),
     )
 
 

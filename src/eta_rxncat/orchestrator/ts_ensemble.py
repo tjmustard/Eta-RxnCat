@@ -59,7 +59,13 @@ from eta_rxncat.core import (
     TSEnsembleOptions,
 )
 from eta_rxncat.core.models import ScalarValue
-from eta_rxncat.core.selectivity_models import CrestMethod, CrestRuntimeRecord
+from eta_rxncat.core.selectivity_models import (
+    CrestMethod,
+    CrestRuntimeRecord,
+    DedupBasisName,
+    TSCoverage,
+    TSWindowRecord,
+)
 from eta_rxncat.engines import (
     HARTREE_KCAL_MOL,
     EngineRuntimeError,
@@ -149,6 +155,8 @@ class SampleKeys:
         frequency_key: The ``frequency`` row's key, if computed.
         ff_energy_kcal_mol: openconf's force-field energy of an ``openconf`` sample, provenance
             only (v0.10.0, R8).
+        sampling_energy_rel_kcal_mol: A ``crest`` sample's energy at CREST's level relative to its
+            block's lowest, provenance only (v0.10.4, R16).
     """
 
     index: int
@@ -157,6 +165,7 @@ class SampleKeys:
     ts_opt_key: str | None
     frequency_key: str | None
     ff_energy_kcal_mol: float | None = None
+    sampling_energy_rel_kcal_mol: float | None = None
 
 
 @dataclass(frozen=True)
@@ -252,6 +261,8 @@ class _Candidate:
     """Why its G rests on a provisional sigma (v0.10.0, R12)."""
     overlaps: dict[str, float | None] = field(default_factory=dict)
     """The member record's overlap fields (ADR-0094); empty under the default threshold."""
+    sampling_energy_rel_kcal_mol: float | None = None
+    """A ``crest`` member's start energy relative to its block's lowest (v0.10.4, R16)."""
 
 
 def _identity_fields(moved: list[tuple[int, int]], prefix: str = "") -> dict[str, Any]:
@@ -658,12 +669,18 @@ class _CrestSearch:
         method: CrestMethod,
         binary: str | os.PathLike[str] | None = None,
         runtime: CrestRuntime | None = None,
+        ewin_kcal_mol: float | None = None,
     ) -> None:
-        """Check the binary (``CrestUnavailableError``) and build the keying engine."""
+        """Check the binary (``CrestUnavailableError``) and build the keying engine.
+
+        ``ewin_kcal_mol`` (v0.10.4, R15) is CREST's energy window, keyed as ``crest.ewin_kcal_mol``
+        when set and absent from the key otherwise.
+        """
         self.binary = check_crest(binary)
         self.runtime = CrestRuntime.from_env() if runtime is None else runtime
         self.store = store
         self.method: CrestMethod = method
+        self.ewin_kcal_mol = ewin_kcal_mol
         self.engine = build_engine(recipe.engine_stage, recipe.engine_runtime)
         self.metrics = StageMetrics()
 
@@ -676,6 +693,8 @@ class _CrestSearch:
             "crest.cinp_sha256": hashlib.sha256(cinp.encode("utf-8")).hexdigest(),
             "crest.impl": CREST_IMPL,
         }
+        if self.ewin_kcal_mol is not None:
+            options["crest.ewin_kcal_mol"] = self.ewin_kcal_mol
         data = _with_kind(self.engine.stage, CREST_KIND, options).model_dump()
         data["frozen_atom_indices"] = sorted(set(frozen_indices))
         return StageConfig.model_validate(data)
@@ -693,7 +712,14 @@ class _CrestSearch:
         if stored is not None:
             self.metrics.cache_hits += 1
             return CrestBlock(key=key.key, cache_hit=True, **stored)
-        found = run_crest(self.binary, seed_final, cinp, self.method, self.runtime)
+        found = run_crest(
+            self.binary,
+            seed_final,
+            cinp,
+            self.method,
+            self.runtime,
+            ewin_kcal_mol=self.ewin_kcal_mol,
+        )
         payload: dict[str, Any] = {
             "coordinates": found.coordinates,
             "energies_hartree": found.energies_hartree,
@@ -838,6 +864,7 @@ def run_ts_ensemble_detailed(
     # Not deferred to the first rmsd(): a capped graph must stop here, before any sampling.
     table = None
     table_fell_back = False
+    table_basis: DedupBasisName | None = None
     if not options.seeds_only_bool:
         try:
             perms, atoms, basis = permutations_atoms_basis(
@@ -846,6 +873,7 @@ def run_ts_ensemble_detailed(
         except DedupCappedError:
             return fail("dedup_capped", seed_result)
         table = (perms, atoms)
+        table_basis = basis
         table_fell_back = basis == "heavy_only_fallback"  # v0.10.4, R12: recorded on the ensemble
 
     def rmsd(a: FloatArray, b: FloatArray) -> float:
@@ -896,6 +924,7 @@ def run_ts_ensemble_detailed(
             recipe,
             store,
             method=ts_crest_settings(options, contains_metal(seed_final.symbols)),
+            ewin_kcal_mol=options.crest_energy_window_kcal_mol,
         )
         try:
             block = searcher.run(seed_final, core_indices)
@@ -903,6 +932,7 @@ def run_ts_ensemble_detailed(
             return fail(f"seed:crest_failed:{exc.code}", seed_result)
         crest_inputs = {
             "crest_block": block.coordinates,
+            "crest_energies_hartree": block.energies_hartree,
             "crest_check": _crest_start_check(
                 seed.start,
                 seed_bonds,
@@ -945,6 +975,17 @@ def run_ts_ensemble_detailed(
             crest_excluded_bond_changed=sampling.crest_excluded_bond_changed,
             crest_excluded_clash=sampling.crest_excluded_clash,
             crest_excluded_identity_changed=sampling.crest_excluded_identity_changed,
+            crest_excluded_frozen_drift=sampling.crest_excluded_frozen_drift,
+            crest_start_drifts_angstrom=(
+                None
+                if sampling.crest_start_drifts_angstrom is None
+                else list(sampling.crest_start_drifts_angstrom)
+            ),
+            crest_start_energies_rel_kcal_mol=(
+                None
+                if sampling.crest_start_energies_rel_kcal_mol is None
+                else list(sampling.crest_start_energies_rel_kcal_mol)
+            ),
         )
     pre_relax = _PreRelax(recipe, store, optimizer, core_indices)
     wall_times: list[float] = []
@@ -960,7 +1001,15 @@ def run_ts_ensemble_detailed(
             if clash is not None:
                 exclude(index, sample.source, "seed_clash", None, clash)
                 sample_keys.append(
-                    SampleKeys(index, sample.source, None, None, None, sample.ff_energy_kcal_mol)
+                    SampleKeys(
+                        index,
+                        sample.source,
+                        None,
+                        None,
+                        None,
+                        sample.ff_energy_kcal_mol,
+                        sample.sampling_energy_rel_kcal_mol,
+                    )
                 )
                 continue
         relaxed, reason, wall = pre_relax.run(sample.state)
@@ -972,6 +1021,7 @@ def run_ts_ensemble_detailed(
                 None,
                 None,
                 sample.ff_energy_kcal_mol,
+                sample.sampling_energy_rel_kcal_mol,
             )
         )
         wall_times.append(wall)
@@ -1107,6 +1157,7 @@ def run_ts_ensemble_detailed(
                 h_relabel=found.moved,
                 provisional=result.record.thermo.sigma_provisional_reason,
                 overlaps=overlap_record(result.record.validation),
+                sampling_energy_rel_kcal_mol=sample.sampling_energy_rel_kcal_mol,
             )
         )
     _add(metrics[PRE_RELAX_KIND], pre_relax.metrics)
@@ -1146,6 +1197,43 @@ def run_ts_ensemble_detailed(
         else:
             summed.append(candidate)
 
+    v0104: dict[str, Any] = {}
+    if options.ensemble_records_bool:  # R17, R18: only a plan that asked for them
+        refused = {
+            reason: count
+            for reason, count in (
+                ("frozen_drift", sampling.crest_excluded_frozen_drift),
+                ("identity_changed", sampling.crest_excluded_identity_changed),
+                ("bond_changed", sampling.crest_excluded_bond_changed),
+                ("clash", sampling.crest_excluded_clash),
+            )
+            if count
+        }
+        by_reason: dict[str, int] = {}
+        for e in excluded:
+            by_reason[e.reason] = by_reason.get(e.reason, 0) + 1
+        v0104["coverage"] = TSCoverage(
+            crest_conformers=crest_record.get("n_crest_conformers"),
+            distinct_starts=len(others),
+            starts_searched=len(sample_keys) - 1,
+            max_research_reached_bool=len(others) > options.max_research,
+            refused_starts_by_reason=refused,
+            excluded_by_reason=dict(sorted(by_reason.items())),
+            members_kept=len(kept),
+            members_in_window=len(summed),
+            lowest_is_seed_bool=min(kept, key=lambda c: (c.g_hartree, c.index)).index == 0,
+            automorphism_count=None if table is None else len(table[0]),
+            dedup_basis=table_basis,
+        )
+    if options.crest_energy_window_kcal_mol is not None:
+        v0104["window"] = TSWindowRecord(
+            pre_opt_window_kcal_mol=options.crest_energy_window_kcal_mol,
+            pre_opt_window_basis_kcal_mol=options.crest_window_basis_kcal_mol,
+            pre_opt_window_margin_kcal_mol=options.crest_window_margin_kcal_mol,
+            sampling_level=options.crest_method,
+            gated_level=engine_identity.name,
+        )
+
     terms = [c.degeneracy * math.exp(-(c.g_hartree - lowest) / rt) for c in summed]
     total = math.fsum(terms)
     members = [
@@ -1161,6 +1249,7 @@ def run_ts_ensemble_detailed(
             weight=term / total,
             pre_relax_wall_time_s=c.wall_time,
             sigma_provisional_reason=c.provisional,
+            sampling_energy_rel_kcal_mol=c.sampling_energy_rel_kcal_mol,
             **c.overlaps,
             **_identity_fields(c.h_relabel),
         )
@@ -1188,6 +1277,7 @@ def run_ts_ensemble_detailed(
         sigma_provisional_reason=next((c.provisional for c in summed if c.provisional), None),
         **seed_identity,
         **crest_record,
+        **v0104,
     )
     return TSEnsembleRun(
         ensemble,

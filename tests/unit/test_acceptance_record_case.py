@@ -45,6 +45,10 @@ def _two_plan_case(tmp_path: Path) -> Path:
     plan = toy_plan(exo=("seed",)).model_dump(mode="json")
     (case_dir / "plans" / "gfn2.plan.yaml").write_text(yaml.safe_dump(plan), encoding="utf-8")
     manifest = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))
+    # v0.10.4 slice 05: the shipped case now has its own ``uma-ens`` plan and ``K..e`` rows; this
+    # fixture is the v0.10.1 two-plan shape, and the ensemble tests add their own plan
+    manifest["plans"] = [p for p in manifest["plans"] if p["role"] != "ensemble"]
+    manifest["comparisons"] = [c for c in manifest["comparisons"] if not c["id"].endswith("e")]
     harness = copy.deepcopy(manifest["comparisons"][0]) | {"id": "K1g", "plan": "gfn2"}
     harness["gate"] = None
     manifest["comparisons"].append(harness)
@@ -304,3 +308,220 @@ def test_the_command_writes_the_record(
     out = tmp_path / "out" / "ACCEPTANCE_RESULT.json"
     assert module.main(["--case", CASE_ID, "--version", "0.10.1", str(root), str(out)]) == 0
     assert json.loads(out.read_text(encoding="utf-8"))["case_id"] == CASE_ID
+
+
+# --- v0.10.4, R20a: the recorder reads the plans actually run, in the per-case layout -------------
+
+
+def _manifest_edit(
+    tree: tuple[Path, Path], tmp_path: Path, change: Callable[[dict[str, Any]], object]
+) -> tuple[Path, Path]:
+    """The tree with its own copy of the cases directory, the manifest edited by ``change``.
+
+    Every comparison file then names the new manifest's sha256 (the record checks it).
+    """
+    cases = tmp_path / "own_cases"  # the module's cases directory is shared: edit a copy
+    shutil.copytree(tree[1], cases)
+    case_path = cases / CASE_ID / "case.yaml"
+    manifest = yaml.safe_load(case_path.read_text(encoding="utf-8"))
+    change(manifest)
+    case_path.write_text(
+        yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True), encoding="utf-8"
+    )
+    digest = hashlib.sha256(case_path.read_bytes()).hexdigest()
+    for report in tree[0].glob("*/case_comparison.json"):
+        edit(report, lambda data: data.update(case_sha256=digest))
+    return tree[0], cases
+
+
+def test_a_selected_plan_is_recorded_without_the_harness_dir(tree: tuple[Path, Path]) -> None:
+    """R20a test 1: ``plans=[tutorial]`` records a tree with no harness dir, as ``plans_not_run``.
+
+    Mutation (ignore ``plans``): the harness plan's files are required, so the record is refused.
+    """
+    full = build(tree)
+    assert "plans_not_run" not in full  # the default record is the v0.10.1 shape
+    assert "ensemble" not in full
+    shutil.rmtree(_gfn2(tree[0]))
+    with pytest.raises(module.RecordError):
+        build(tree)
+    record = module.build_record(tree[0], CASE_ID, "0.10.1", tree[1], plans=["uma"])
+    assert sorted(record["engines"]) == ["uma"]
+    assert record["plans_not_run"] == ["gfn2"]
+    assert record["engines"]["uma"]["rows"] == full["engines"]["uma"]["rows"]
+
+
+def test_the_run_dir_is_keyed_by_the_plan_id(tree: tuple[Path, Path], tmp_path: Path) -> None:
+    """R20a test 2: an NHC-shaped tree (tutorial id ``uma-gate``, engine ``uma``) is recorded.
+
+    Mutation (key the dir by engine): ``<case>.uma`` does not exist, so the record is refused.
+    """
+    expected = build(tree)
+
+    def rename(manifest: dict[str, Any]) -> None:
+        next(p for p in manifest["plans"] if p["id"] == "uma")["id"] = "uma-gate"
+        for row in manifest["comparisons"]:
+            row["plan"] = "uma-gate" if row["plan"] == "uma" else row["plan"]
+
+    root, cases = _manifest_edit(tree, tmp_path, rename)
+    _uma(root).rename(root / f"{CASE_ID}.uma-gate")
+    record = module.build_record(root, CASE_ID, "0.10.1", cases)
+    assert sorted(record["engines"]) == ["gfn2", "uma"]
+    assert record["engines"]["uma"]["rows"] == expected["engines"]["uma"]["rows"]
+    assert record["engines"]["uma"]["source"].endswith(f"{CASE_ID}.uma-gate/scheduler_run.json")
+
+
+def test_a_per_case_bundle_is_verified_with_bundle_plan(tree: tuple[Path, Path]) -> None:
+    """R20a test 3: the bundle at ``<case>.<id>/review/`` verifies with ``bundle_plan``.
+
+    Mutation (read ``<root>/review/`` whatever ``bundle_plan`` says): the moved bundle is not
+    there, so the record is refused.
+    """
+    root = tree[0]
+    shutil.move(root / "review", _uma(root) / "review")
+    with pytest.raises(module.RecordError):
+        build(tree)
+    record = module.build_record(root, CASE_ID, "0.10.1", tree[1], bundle_plan="uma")
+    assert record["bundle"]["path"].endswith(f"{CASE_ID}.uma/review/")
+    assert record["bundle"]["files_listed"] > 0
+
+
+VALUE = ("eta_value_kcal_mol",)
+
+
+def _ensemble_tree(tree: tuple[Path, Path], tmp_path: Path) -> tuple[Path, Path]:
+    """The tree plus an ensemble plan ``uma-ens`` (engine uma, run as the gfn2 plan) and its row.
+
+    The ensemble's files are the harness plan's, with the row ``K1e`` added to its comparison and
+    to its own bundle's run data (the bundle manifest is rewritten).
+    """
+
+    def add(manifest: dict[str, Any]) -> None:
+        manifest["plans"].append(
+            {"id": "uma-ens", "engine": "uma", "path": "plans/gfn2.plan.yaml", "role": "ensemble"}
+        )
+        row = copy.deepcopy(manifest["comparisons"][0]) | {"id": "K1e", "plan": "uma-ens"}
+        manifest["comparisons"].append(row | {"gate": None})
+
+    root, cases = _manifest_edit(tree, tmp_path, add)
+    ens = root / f"{CASE_ID}.uma-ens"
+    shutil.copytree(_gfn2(root), ens)
+    shutil.copytree(root / "review", ens / "review")
+    summary = hashlib.sha256((ens / "summary" / "summary.json").read_bytes()).hexdigest()
+    shown: dict[str, Any] = {}
+
+    def comparison(report: Any) -> None:
+        shown.update(copy.deepcopy(next(r for r in report["rows"] if r["id"] == "K1g")))
+        shown["id"] = "K1e"
+        report["rows"].append(shown)
+        report["summary_sha256s"] = [summary]
+
+    edit(ens / "case_comparison.json", comparison)
+    rows = {r["id"]: r for r in json.loads((ens / "case_comparison.json").read_text())["rows"]}
+
+    def bundle_rows(data: Any) -> None:  # the bundle shows the ensemble comparison's rows
+        for row in data["case"]["rows"]:
+            row.update(verdict=rows[row["id"]]["verdict"], **{k: rows[row["id"]][k] for k in VALUE})
+        data["case"]["rows"].append(copy.deepcopy(shown))
+
+    run_data = ens / "review" / "run_data.json"
+    edit(run_data, bundle_rows)
+    manifest_path = ens / "review" / "MANIFEST.sha256"
+    lines = []
+    for line in manifest_path.read_text(encoding="utf-8").splitlines():
+        digest, _, name = line.partition("  ")
+        if name == "run_data.json":
+            digest = hashlib.sha256(run_data.read_bytes()).hexdigest()
+        lines.append(f"{digest}  {name}")
+    manifest_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return root, cases
+
+
+def _ensemble_verdict(root: Path, verdict: str) -> None:
+    ens = root / f"{CASE_ID}.uma-ens"
+    _row(root, "uma-ens", "K1e", verdict=verdict)
+    run_data = ens / "review" / "run_data.json"
+    edit(
+        run_data,
+        lambda d: next(r for r in d["case"]["rows"] if r["id"] == "K1e").update(verdict=verdict),
+    )
+    manifest_path = ens / "review" / "MANIFEST.sha256"
+    text = manifest_path.read_text(encoding="utf-8").splitlines()
+    digest = hashlib.sha256(run_data.read_bytes()).hexdigest()
+    fixed = [
+        f"{digest}  run_data.json" if line.endswith("  run_data.json") else line for line in text
+    ]
+    manifest_path.write_text("\n".join(fixed) + "\n", encoding="utf-8")
+
+
+def test_an_ensemble_only_selection_records_a_fail_and_refuses_a_missing_row(
+    tree: tuple[Path, Path], tmp_path: Path
+) -> None:
+    """R20a test 4: the ensemble block records ``fail`` without raising; ``missing`` raises.
+
+    Mutation (treat ``fail`` as a refusal, as for a tutorial row): the ``fail`` record is refused.
+    """
+    root, cases = _ensemble_tree(tree, tmp_path)
+    _ensemble_verdict(root, "fail")
+    record = module.build_record(
+        root, CASE_ID, "0.10.1", cases, plans=["uma-ens"], bundle_plan="uma-ens"
+    )
+    assert record["engines"] == {}
+    assert record["plans_not_run"] == ["uma", "gfn2"]
+    block = record["ensemble"]["uma-ens"]
+    assert block["rows"]["K1e"]["verdict"] == "fail"
+    assert block["rows_by_verdict"]["fail"] == 1
+    assert record["bundle"]["path"].endswith(f"{CASE_ID}.uma-ens/review/")
+    _ensemble_verdict(root, "missing")
+    with pytest.raises(module.RecordError, match="row K1e is missing"):
+        module.build_record(
+            root, CASE_ID, "0.10.1", cases, plans=["uma-ens"], bundle_plan="uma-ens"
+        )
+
+
+def _old_plan(manifest: dict[str, Any]) -> None:
+    manifest["plans"].append(
+        {"id": "old", "engine": "uma", "path": "plans/gfn2.plan.yaml", "role": "superseded"}
+    )
+    manifest["plans"].append(
+        {"id": "uma2", "engine": "uma", "path": "plans/gfn2.plan.yaml", "role": "harness"}
+    )
+
+
+@pytest.mark.parametrize(
+    ("plans", "message"),
+    [
+        (["uma", "nope"], r"unknown plans \['nope'\]"),
+        (["gfn2"], "harness plan is selected without the tutorial"),
+        (["uma", "old"], r"plans \['old'\] are evidence, not acceptance"),
+        (["uma", "uma2"], "two plans of the case use the engine uma"),
+        (["uma", "uma"], "empty or repeats"),
+    ],
+)
+def test_a_bad_plan_selection_is_refused_and_nothing_is_written(
+    tree: tuple[Path, Path],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    plans: list[str],
+    message: str,
+) -> None:
+    """R20a test 5: an unknown plan, a harness without its tutorial and a superseded plan."""
+    root, cases = _manifest_edit(tree, tmp_path, _old_plan)
+    with pytest.raises(module.RecordError, match=message):
+        module.build_record(root, CASE_ID, "0.10.1", cases, plans=plans)
+    monkeypatch.setattr(module.build_record, "__defaults__", (cases,))
+    out = tmp_path / "out" / "ACCEPTANCE_RESULT.json"
+    argv = [
+        "--case",
+        CASE_ID,
+        "--version",
+        "0.10.1",
+        "--plans",
+        ",".join(plans),
+        str(root),
+        str(out),
+    ]
+    assert module.main(argv) == 1
+    assert "RecordError" in capsys.readouterr().err
+    assert not out.parent.exists()

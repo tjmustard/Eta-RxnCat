@@ -637,6 +637,9 @@ class SampleKeyRecord(CoreModel):
         frequency_key: The ``frequency`` row's key, if computed.
         ff_energy_kcal_mol: openconf's force-field energy of an ``openconf`` sample, provenance
             only (v0.10.0, R8); omitted from the dump when ``None``.
+        sampling_energy_rel_kcal_mol: A ``crest`` sample's energy at CREST's level relative to
+            its block's lowest, in kcal/mol, provenance only (v0.10.4, R16); omitted when
+            ``None``.
     """
 
     index: NonNegativeInt
@@ -645,12 +648,14 @@ class SampleKeyRecord(CoreModel):
     ts_opt_key: str | None = None
     frequency_key: str | None = None
     ff_energy_kcal_mol: FiniteFloat | None = None
+    sampling_energy_rel_kcal_mol: FiniteFloat | None = None
 
     @model_serializer(mode="wrap")
     def _omit_absent_energy(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
-        if self.ff_energy_kcal_mol is None:
-            data.pop("ff_energy_kcal_mol", None)
+        for name in ("ff_energy_kcal_mol", "sampling_energy_rel_kcal_mol"):
+            if getattr(self, name) is None:
+                data.pop(name, None)
         return data
 
 
@@ -842,6 +847,10 @@ class SpeciesConformerRecord(CoreModel):
         torsion_supplement_sha256: The sha256 of the supplement's rule (absent for ``none``).
         rmsd_heavy_atom_only: ``True`` for a metal-containing species: its conformers were
             deduplicated by heavy-atom RMSD over H-suppressed automorphisms (v0.10.0, T10).
+        pool_size: Conformers in the pool, seeds included (v0.10.4, R17); ``None`` in an older
+            record and then left out of the dump.
+        pre_dedup_survivors: How many of them the pre-dedup kept (v0.10.4, R17).
+        lowest_is_seed_bool: Whether the lowest-G member came from a seed (v0.10.4, R17).
 
     The sampler fields and ``rmsd_heavy_atom_only`` are omitted from a dump while ``None``, as is
     ``sigma_provisional_reason`` (v0.10.0, R12): set when any member's sigma is a provisional 1,
@@ -863,6 +872,9 @@ class SpeciesConformerRecord(CoreModel):
     torsion_supplement_sha256: str | None = None
     rmsd_heavy_atom_only: bool | None = None
     sigma_provisional_reason: _Code | None = None
+    pool_size: NonNegativeInt | None = None
+    pre_dedup_survivors: NonNegativeInt | None = None
+    lowest_is_seed_bool: bool | None = None
 
     @property
     def sampler(self) -> Literal["etkdg", "openconf", "etkdg_fallback", "seeds_only"]:
@@ -879,6 +891,9 @@ class SpeciesConformerRecord(CoreModel):
             "torsion_supplement_sha256",
             "rmsd_heavy_atom_only",
             "sigma_provisional_reason",
+            "pool_size",
+            "pre_dedup_survivors",
+            "lowest_is_seed_bool",
         ):
             if getattr(self, name) is None:
                 data.pop(name, None)

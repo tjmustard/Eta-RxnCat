@@ -279,6 +279,32 @@ GFN2 transition states to read `missing`; in the release's run both did, and TJ 
 rows as failed, an unwanted hydrogen transfer. The ALPB model of the UMA plan's single points is a
 single-point correction on UMA structures, not a GFN2 optimisation.
 
+## Ensemble (v0.10.4)
+
+`plans/uma.ens.plan.yaml` is the tutorial plan with a CREST conformer ensemble on every transition
+state. It is not run by this tutorial; its rows (`K1e` and the others ending in `e`) copy the
+shipped rows' literature value, selector and gate, and read `missing` here.
+
+- **Sampler.** CREST 3.0.2 with GFN-FF (`sampler: crest`, `crest_method: gfnff`; Pracht, P. et al. *J. Chem. Phys.* **2024**, *160*, 114110, DOI [`10.1063/5.0197592`](https://doi.org/10.1063/5.0197592); Spicher, S.; Grimme, S. *Angew. Chem. Int. Ed.* **2020**, *59*, 15665-15673, DOI [`10.1002/anie.202004239`](https://doi.org/10.1002/anie.202004239)).
+- **Frozen set.** `[0, 1, 2, 94, 95]` (Ru0, C1 and C94/C95 of the metathesis core), eta's own set (no hydrogen is added to it).
+- **Window.** `crest_energy_window_kcal_mol: 8.7`, passed to CREST as `-ewin`: the largest GFN-FF to UMA re-ranking measured (6.72 kcal/mol) plus 2.0, TJ's value. It selects starts; it is never a weight, and the free energies stay UMA's, quasi-RRHO (Grimme, *Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)).
+- **Drift ceiling.** A CREST start whose frozen atoms moved more than 0.50 angstrom is refused as `frozen_drift`, before the bond check.
+- **`max_research`.** 10, as before.
+- **Minima.** `int4atrans` is sampled by openconf (resolve found 8 samples, all with the SI graph's chemistry).
+
+The review page shows, for each transition state, how many conformers CREST gave, how many starts were refused and why, the members kept, the window, each start's drift and CREST energy, and the flags that mark a thin ensemble.
+
+| Row | Shipped (v0.10.3) | v0.10.4 re-run | Ensemble |
+|---|---|---|---|
+| K1 / K1e | | | |
+| K2 / K2e | | | |
+| K5 / K5e | | | |
+| K3 / K3e | | | |
+| K4 / K4e | | | |
+| K6 / K6e | | | |
+
+The blank cells are filled by the release's run.
+
 ## References
 
 - Martínez, J. P.; Trzaskowski, B. *J. Phys. Chem. A* **2022**, *126*, 720-732. DOI

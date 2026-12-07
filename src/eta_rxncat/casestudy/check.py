@@ -53,6 +53,7 @@ CODES: tuple[str, ...] = (
     "quantity_missing",
     "plan_run_missing",
     "plan_bonds_differ",
+    "mirrored_gate_differs",
 )
 """The closed codes; ``unconfirmed_not_gated``, ``quantity_missing`` and ``plan_run_missing`` are
 given by ``case compare`` only."""
@@ -257,7 +258,10 @@ def basis_values(case_dir: Path, comparison: CaseComparison) -> tuple[list[float
         return None, True
     sha_ok = hashlib.sha256(data).hexdigest() == gate.basis.sha256
     try:
-        listed = json.loads(data)["values_kcal_mol"][comparison.id]
+        table = json.loads(data)["values_kcal_mol"]
+        # a mirrored ensemble row (``K1e``, v0.10.4 R20) has the basis of the row it mirrors
+        name = comparison.id if comparison.id in table else comparison.id.removesuffix("e")
+        listed = table[name]
         values = [float(v) for v in listed if isinstance(v, int | float)]
         if not values or len(values) != len(listed) or not all(map(math.isfinite, values)):
             return None, sha_ok
@@ -342,6 +346,33 @@ def _plan_bonds_findings(spec: CaseSpec, plans: dict[str, RunPlan]) -> list[Find
     return found
 
 
+def _mirrored_gate_findings(spec: CaseSpec) -> list[Finding]:
+    """``mirrored_gate_differs:<row>``: an ensemble row's gate against the row it mirrors (R20).
+
+    A comparison of a plan with role ``ensemble`` mirrors the comparison whose id is its own
+    without the ``e`` suffix (``K1e`` mirrors ``K1``). It must copy that row's literature id,
+    selector and gate (kind, window, margin and basis) exactly, so an ensemble verdict is judged
+    by the shipped row's rule. An ensemble row with no such row is a finding too.
+    """
+    ensemble_plans = {p.id for p in spec.plans if p.role == "ensemble"}
+    rows = {c.id: c for c in spec.comparisons}
+    found: list[Finding] = []
+    for comparison in spec.comparisons:
+        if comparison.plan not in ensemble_plans:
+            continue
+        mirrored = (
+            rows.get(comparison.id.removesuffix("e")) if comparison.id.endswith("e") else None
+        )
+        if (
+            mirrored is None
+            or mirrored.plan in ensemble_plans
+            or (mirrored.literature_id, mirrored.selector, mirrored.gate)
+            != (comparison.literature_id, comparison.selector, comparison.gate)
+        ):
+            found.append(Finding("mirrored_gate_differs", comparison.id))
+    return found
+
+
 def default_readme(case_dir: Path) -> Path | None:
     """The nearest README with a ``### References`` section at or above ``case_dir``."""
     for directory in (case_dir.resolve(), *case_dir.resolve().parents):
@@ -391,6 +422,7 @@ def check_case(path: str | Path, *, readme: Path | None = None) -> list[Finding]
     found += _derivation_findings(spec)
     found += _gate_findings(case_dir, spec, plans)
     found += _plan_bonds_findings(spec, plans)
+    found += _mirrored_gate_findings(spec)
     listed = readme_dois(readme or default_readme(case_dir))
     found += [
         Finding("doi_not_in_readme", citation.key)

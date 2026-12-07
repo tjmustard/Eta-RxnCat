@@ -1,0 +1,97 @@
+# cpa-aza-cope-falcone2021, UMA ensemble plan (v0.10.4 slice 05). Provenance and citations: ../SOURCES.md.
+# A copy of uma.plan.yaml, with a CREST conformer ensemble on every TS (TJ Q-I2 A) and the
+# pre-optimisation window of TJ Q-I8 A: crest_energy_window_kcal_mol 8.7 = 6.72 (the largest measured
+# GFN-FF to UMA re-ranking, resolve M-7) + 2.0 margin. Lead rulings 12-06: a start whose frozen-set
+# drift passes 0.50 A is refused as frozen_drift (measured gap 0.429-0.570 A; Ru max 0.294), the
+# frozen set gains no H, max_research stays 10, the other windows and the dedup stay at their
+# defaults (energy window 3.0, rmsd_dedup 0.125, pre_dedup 0.125). The plan is pinned in
+# PLAN_SHA256_V0104; uma.plan.yaml is unchanged.
+# Minima A-1 and B-1 stay seeds-only: resolve M-2 found openconf overlapped the two fragments, so every
+# member was heavy_bonds_differ (RT-04). TSs: CREST (TS-1-major, TS-1-minor). breaking_bonds [0, 1] match case.yaml.
+# cpa-aza-cope-falcone2021, UMA plan (v0.10.1 slice 04). Provenance and citations: ../SOURCES.md.
+# Seeds-only: no conformer search and no embedding; every node starts from its SI geometry.
+# Atom order: TS indices below are SI order, 0-based (xyz/*.xyz); species seeds are the SI XYZ files,
+# reordered by eta into the graph's AddHs(SMILES) order.
+# Pathways major (TS-1-major) and minor (TS-1-minor) start from A-1, selectivity kind ee, one member
+# each. DV-08 holds under seeds-only: a node whose only member is excluded stops the node.
+# forming_window_angstrom is the person's Q-V1 answer, per TS node: [1.55, 2.55] Angstrom for
+# C5-C10 (SI order). No global C-C window changes.
+schema_version: 1
+graph_path: ../graph/cpa.graph.yaml
+levels:
+- id: uma
+  engine_stage:
+    kind: geometry_opt
+    engine: uma_direct
+    method: uma-s-1p2p1
+    basis: null
+    solvation: {model: none, solvent: null, dielectric: null}
+    frozen_atom_indices: []
+    options: {inference_settings: high-precision}
+  engine_runtime: {device: cuda}
+  optimizer: geometric
+  optimizer_options: {}
+- id: gfn2_alpb_toluene
+  engine_stage:
+    kind: geometry_opt
+    engine: xtb_subprocess
+    method: gfn2
+    basis: null
+    solvation: {model: alpb, solvent: toluene, dielectric: null}
+    frozen_atom_indices: []
+    options: {alpb_state: gsolv}
+  engine_runtime: {}
+  optimizer: null
+  optimizer_options: {}
+opt_level_ids: [uma]
+refine_levels:
+- {level_id: gfn2_alpb_toluene, kind: single_point}
+species:
+- node_id: A-1
+  template_id: t1
+  component_index: 0
+  smiles: C=CCC(/N=C/c1cc(Br)cc(Br)c1)(c1ccccc1)c1ccccc1.O=P1(O)Oc2c(-c3ccc4ccccc4c3)cc3c(c2-c2c4c(cc(-c5ccc6ccccc6c5)c2O1)CCCC4)CCCC3
+  conformer_options: {seeds_only_bool: true}
+  seed_xyz: [../xyz/A-1.xyz]
+- node_id: B-1
+  template_id: t1
+  component_index: 0
+  smiles: C=CC[C@@H]([NH+]=C(c1ccccc1)c1ccccc1)c1cc(Br)cc(Br)c1.O=P1([O-])Oc2c(-c3ccc4ccccc4c3)cc3c(c2-c2c4c(cc(-c5ccc6ccccc6c5)c2O1)CCCC4)CCCC3
+  conformer_options: {seeds_only_bool: true}
+  seed_xyz: [../xyz/B-1.xyz]
+ts:
+- node_id: TS-1-major
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - [5, 10]  # C5-C10, SI order 0-based
+    constrained_core: [0, 1, 2, 5, 7, 10, 13, 31]  # SI order 0-based
+    expected_face: null
+    orientation_centers: []
+    forming_window_angstrom: [1.55, 2.55]
+    breaking_bonds:
+    - [0, 1]  # SI order 0-based
+  reactant_node_ids: [A-1]
+- node_id: TS-1-minor
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - [5, 10]  # C5-C10, SI order 0-based
+    constrained_core: [0, 1, 2, 5, 7, 10, 13, 31]  # SI order 0-based
+    expected_face: null
+    orientation_centers: []
+    forming_window_angstrom: [1.55, 2.55]
+    breaking_bonds:
+    - [0, 1]  # SI order 0-based
+  reactant_node_ids: [A-1]
+ensemble_options:
+  sampler: crest
+  crest_method: gfnff
+  crest_energy_window_kcal_mol: 8.7
+  crest_window_basis_kcal_mol: 6.72
+  crest_window_margin_kcal_mol: 2.0
+  frozen_drift_max_angstrom: 0.5
+  max_research: 10
+  seeds_only_bool: false
+cycles: []
+selectivity_kind: ee

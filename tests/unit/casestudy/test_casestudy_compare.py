@@ -183,3 +183,48 @@ def test_a_case_is_read_from_its_own_directory(tmp_path: Path) -> None:
     case = copy_data(tmp_path) / "minimal" / "case.yaml"
     runs = write_summaries(tmp_path / "runs", DATA / "formulas")
     assert rows_of(case, runs)["K1"]["verdict"] == "reported"
+
+
+def ensemble_uma(m: Manifest) -> None:
+    """The case's ``uma`` plan takes the role ``ensemble`` (its K1 row is gated)."""
+    next(p for p in m["plans"] if p["id"] == "uma")["role"] = "ensemble"
+
+
+def test_a_gated_row_of_an_unrun_ensemble_plan_is_missing_not_fail(tmp_path: Path) -> None:
+    """v0.10.4 R20 (outside touch): no run of an ``ensemble`` plan makes its gated row ``missing``.
+
+    Mutation: removing the role check makes this a ``fail``; the next test keeps a non-ensemble
+    gated row without a run failing.
+    """
+    case = mutated(tmp_path, ensemble_uma)
+    runs = write_summaries(tmp_path / "runs", case.parent)
+    report = compare_case(case, [runs[1]])  # the gfn2 run only
+    row_k1 = {r.id: r.record() for r in report.rows}["K1"]
+    assert (row_k1["verdict"], row_k1["code"]) == ("missing", "plan_run_missing")
+    assert not report.failed
+
+
+def test_a_non_ensemble_gated_row_without_a_run_still_fails(tmp_path: Path) -> None:
+    """The rule is narrow: the same row on a ``tutorial``-role plan fails, as before."""
+    case = mutated(tmp_path, lambda m: None)
+    runs = write_summaries(tmp_path / "runs", case.parent)
+    row_k1 = rows_of(case, [runs[1]])["K1"]
+    assert (row_k1["verdict"], row_k1["code"]) == ("fail", "plan_run_missing")
+
+
+def test_an_ensemble_plan_that_ran_is_judged_as_before(tmp_path: Path) -> None:
+    """Mutation: dropping the run check turns this ``fail`` into ``missing``.
+
+    The ensemble plan has a run but its quantity is absent: a gated row still fails.
+    """
+
+    def mutate(m: Manifest) -> None:
+        ensemble_uma(m)
+        comparison(m, "K1")["selector"].update(
+            {"level_id": "uma", "from_node_ids": ["cyclobutene"], "to_node_ids": ["absent"]}
+        )
+
+    case = mutated(tmp_path, mutate)
+    runs = write_summaries(tmp_path / "runs", case.parent)
+    row_k1 = rows_of(case, runs)["K1"]
+    assert (row_k1["verdict"], row_k1["code"]) == ("fail", "quantity_missing")
