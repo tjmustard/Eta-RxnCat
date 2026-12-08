@@ -472,7 +472,10 @@ aminochalcone](docs/tutorials/nhc-michael-wang2020.md)** of Wang, Y.; Qu, L.-B.;
 experimentally by Fu, Z.; Jiang, K.; Zhu, T.; Torres, J.; Chi, Y. R. (*Angew. Chem. Int. Ed.*
 **2014**, *53*, 6506–6510, DOI:
 [`10.1002/anie.201402620`](https://doi.org/10.1002/anie.201402620)). The release record is
-[ACCEPTANCE_RESULT.json](docs/prd/v0.10.2/ACCEPTANCE_RESULT.json). Eta's ΔG‡ and ΔΔG‡ below are
+[ACCEPTANCE_RESULT.json](docs/prd/v0.10.2/ACCEPTANCE_RESULT.json). The paper is closed and its
+supporting information is not redistributed: the case reads its four structures from a directory you
+supply (`ETA_RXNCAT_SI_DIR`; the tutorial's "Obtaining the SI" gives the steps), and its tests skip
+without it. Eta's ΔG‡ and ΔΔG‡ below are
 quasi-RRHO (Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955–9964, DOI:
 [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)).
 

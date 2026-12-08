@@ -32,7 +32,7 @@ import numpy as np
 from five_tier import ts_review
 
 from eta_rxncat.casestudy import CaseSpec, load_case
-from eta_rxncat.casestudy.models import CaseStructure, read_xyz
+from eta_rxncat.casestudy.models import CaseStructure, read_case_xyz
 from eta_rxncat.core import MolecularState, RunPlan, SchedulerRun
 from eta_rxncat.mapping import perceive_bonds
 from eta_rxncat.orchestrator.run_plan import load_run_plan
@@ -46,8 +46,9 @@ Pair = tuple[int, int]
 
 def printed_state(case_dir: Path, structure: CaseStructure) -> MolecularState:
     """The case's printed geometry of ``structure``."""
-    lines = (case_dir / structure.file).read_text(encoding="utf-8").splitlines()
-    symbols = read_xyz(case_dir / structure.file).symbols
+    xyz = read_case_xyz(case_dir / structure.file)
+    lines = xyz.data.decode("utf-8").splitlines()
+    symbols = xyz.symbols
     return MolecularState(
         symbols=list(symbols),
         coordinates=[[float(v) for v in line.split()[1:4]] for line in lines[2:]],

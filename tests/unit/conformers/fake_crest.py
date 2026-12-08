@@ -2,7 +2,8 @@
 
 ``--version`` prints ``FAKE_CREST_VERSION`` (3.0.2). A search appends one line to
 ``<script>.calls``, writes ``<script>.seen.json`` (argv, two environment variables, the stack
-limit, the working directory and the two input files), then acts by ``FAKE_CREST_MODE``:
+limit, its own resident set in KiB, the working directory and the two input files), then acts by
+``FAKE_CREST_MODE``:
 ``ok`` (default) writes ``crest_conformers.xyz``: the file ``FAKE_CREST_OUTPUT``, else the seed
 twice; ``exit`` returns 3; ``sleep`` sleeps; ``fork`` starts a sleeping child (pid in
 ``<script>.child``) and sleeps; ``silent`` writes nothing; ``order`` writes the seed's atoms
@@ -33,6 +34,13 @@ Path(f"{script}.seen.json").write_text(
             "OMP_NUM_THREADS": os.environ.get("OMP_NUM_THREADS"),
             "OMP_STACKSIZE": os.environ.get("OMP_STACKSIZE"),
             "stack": resource.getrlimit(resource.RLIMIT_STACK),
+            "rss_kib": int(
+                next(
+                    line.split()[1]
+                    for line in Path("/proc/self/status").read_text().splitlines()
+                    if line.startswith("VmRSS:")
+                )
+            ),
             "cwd": os.getcwd(),
             "seed": Path("seed.xyz").read_text(),
             "cinp": Path("constr.inp").read_text(),

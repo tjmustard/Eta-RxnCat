@@ -10,6 +10,7 @@ import json
 import re
 import shlex
 import subprocess
+import sys
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -40,6 +41,37 @@ class BlockResult:
     stdout: str
     stderr: str
     wall_s: float
+
+
+def probe_engines(levels: Sequence[Any]) -> None:
+    """Refuse a plan whose engines are unavailable, without building or loading any (v0.10.4).
+
+    ``Engine.keying`` runs the same availability checks as the constructor (the binary, the
+    extra, the weight files and their hashes) and never loads a model, so the pytest process keeps
+    none: a UMA model built here would stay resident beside the run's own and count twice in the
+    line's tree peak.
+
+    Raises:
+        EngineUnavailableError: The first engine of ``levels`` that cannot be provided.
+    """
+    from eta_rxncat.engines import EngineUnavailableError
+    from eta_rxncat.orchestrator import ENGINE_CLASSES
+
+    for level in levels:
+        runtime = dict(level.engine_runtime)
+        ENGINE_CLASSES[level.engine_stage.engine].keying(level.engine_stage, **runtime)
+        # ``keying`` checks the device's spelling only; the constructor used to refuse a cuda
+        # request without CUDA, so ask a short-lived child (it holds no model and exits)
+        if runtime.get("device") == "cuda" and not _cuda_available():
+            raise EngineUnavailableError(
+                f"{level.engine_stage.engine}: device 'cuda' requested but CUDA is not available"
+            )
+
+
+def _cuda_available() -> bool:
+    """Whether ``torch`` sees CUDA, asked of a child so this process imports no ``torch``."""
+    probe = "import sys, torch; sys.exit(0 if torch.cuda.is_available() else 1)"
+    return subprocess.run([sys.executable, "-c", probe], capture_output=True).returncode == 0
 
 
 def extract_blocks(markdown: str) -> list[str]:

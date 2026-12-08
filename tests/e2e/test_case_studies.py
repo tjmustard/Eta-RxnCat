@@ -18,11 +18,12 @@ from pathlib import Path
 
 import pytest
 import tutorial_runner
+import yaml
+from si_data import case_param, skip_reason
 
 from eta_rxncat.casestudy import CaseSpec, load_case
 from eta_rxncat.casestudy.check import load_plan
 from eta_rxncat.engines import EngineUnavailableError
-from eta_rxncat.orchestrator import build_engine
 
 pytestmark = [pytest.mark.e2e, pytest.mark.slow]
 
@@ -37,6 +38,8 @@ def _tutorial_plan(case_dir: Path, spec: CaseSpec):  # type: ignore[no-untyped-d
 
 
 def _case(path: Path):  # type: ignore[no-untyped-def]
+    if skip_reason(path.parent):  # external SI not supplied: decide without loading the case
+        return case_param(path)
     spec = load_case(path)
     engines = {level.engine_stage.engine for level in _tutorial_plan(path.parent, spec).levels}
     marks = [getattr(pytest.mark, ENGINE_MARKERS[engine]) for engine in sorted(engines)]
@@ -48,8 +51,7 @@ def test_the_case_tutorial(case_path: Path, tmp_path: Path) -> None:
     """The tutorial's blocks exit 0 and its comparison holds every row, each gated one passing."""
     spec = load_case(case_path)
     try:
-        for level in _tutorial_plan(case_path.parent, spec).levels:
-            build_engine(level.engine_stage, dict(level.engine_runtime))
+        tutorial_runner.probe_engines(_tutorial_plan(case_path.parent, spec).levels)
     except EngineUnavailableError as exc:
         pytest.skip(f"an engine of the tutorial plan is unavailable: {exc}")
     tutorial = (case_path.parent / spec.tutorial).resolve()
@@ -76,6 +78,15 @@ def test_the_case_tutorial(case_path: Path, tmp_path: Path) -> None:
 
 
 def _ensemble_case(path: Path):  # type: ignore[no-untyped-def]
+    if skip_reason(path.parent):
+        # the plan id comes from the manifest text alone: no structure file is read
+        plans = yaml.safe_load(path.read_text(encoding="utf-8"))["plans"]
+        (plan_id,) = [p["id"] for p in plans if p["role"] == "ensemble"]
+        return pytest.param(
+            path,
+            id=f"{path.parent.name}.{plan_id}",
+            marks=pytest.mark.skip(reason=skip_reason(path.parent)),
+        )
     spec = load_case(path)
     (plan,) = [p for p in spec.plans if p.role == "ensemble"]
     engines = {level.engine_stage.engine for level in load_plan(path.parent, plan).levels}
@@ -96,8 +107,7 @@ def test_the_case_ensemble_plan(case_path: Path, tmp_path: Path) -> None:
     (plan_entry,) = [p for p in spec.plans if p.role == "ensemble"]
     plan = load_plan(case_path.parent, plan_entry)
     try:
-        for level in plan.levels:
-            build_engine(level.engine_stage, dict(level.engine_runtime))
+        tutorial_runner.probe_engines(plan.levels)
     except EngineUnavailableError as exc:
         pytest.skip(f"an engine of the ensemble plan is unavailable: {exc}")
     environment = {

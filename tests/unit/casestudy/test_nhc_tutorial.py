@@ -28,9 +28,11 @@ sys.path.insert(0, str(TESTS / "unit" / "mapping"))
 
 import case_ts_review  # noqa: E402
 import tutorial_runner  # noqa: E402
+from si_data import requires_nhc  # noqa: E402
 from test_scheduler import SEED_STATE, level, template, toy_plan, ts_start  # noqa: E402
 from test_tutorial_runner import environment  # noqa: E402
 
+from eta_rxncat.casestudy.si import read_manifest, resolve_case_file  # noqa: E402
 from eta_rxncat.core import MolecularState, RunPlan  # noqa: E402
 
 CASES = TESTS / "e2e" / "data" / "cases"
@@ -113,6 +115,11 @@ def case_copy(root: Path) -> Path:
     cases = root / "tests" / "e2e" / "data" / "cases"
     case_dir = cases / CASE_ID
     shutil.copytree(CASES / CASE_ID, case_dir)
+    # the copy is in-tree: the test rewrites structures, so it holds the SI files itself
+    for rel in read_manifest(case_dir):
+        (case_dir / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(resolve_case_file(CASES / CASE_ID / rel), case_dir / rel)
+    (case_dir / "si.sha256").unlink()
     pm = root / "docs" / "prd" / "v0.10.2" / "measurements" / "PM.json"
     pm.parent.mkdir(parents=True)
     shutil.copy(PM_JSON, pm)
@@ -221,6 +228,7 @@ def test_the_setup_block_points_at_the_cases_from_the_repository_root() -> None:
     assert Path(shown) == CASES
 
 
+@requires_nhc
 def test_the_real_case_check_block_passes_once_l2_is_confirmed(tmp_path: Path) -> None:
     """The first block, on the committed files; L2's confirmation is the test's copy only."""
     (result,) = run_in(tmp_path, tutorial_blocks()[:1], case_copy(tmp_path / "repo"))
@@ -228,6 +236,7 @@ def test_the_real_case_check_block_passes_once_l2_is_confirmed(tmp_path: Path) -
     assert result.stdout.startswith("OK ")
 
 
+@requires_nhc
 def test_every_block_runs_and_the_ts_review_reads_the_run(tmp_path: Path) -> None:
     """Blocks 2 to 5, verbatim, then ``case_ts_review`` on the run's record and store."""
     cases = toy_case(tmp_path / "repo")
@@ -275,6 +284,7 @@ def test_every_block_runs_and_the_ts_review_reads_the_run(tmp_path: Path) -> Non
         assert "end" not in row["distances_angstrom"]
 
 
+@requires_nhc
 def test_a_failed_ts_unit_has_a_row_with_its_reason(tmp_path: Path) -> None:
     """L-4: a TS that did not make it is listed, never left out."""
     cases = toy_case(tmp_path / "repo", ss_tag="fail")
@@ -288,6 +298,7 @@ def test_a_failed_ts_unit_has_a_row_with_its_reason(tmp_path: Path) -> None:
     assert reviewed[("TS5RR", "uma")]["status"] == "ok"
 
 
+@requires_nhc
 def test_watched_pairs_are_the_bonds_and_each_hetero_proton_pair() -> None:
     """The NHC pairs come from ``case.yaml``: C3-C71, O69-H86 and N85-H86 (SI order, 0-based)."""
     case_dir = CASES / CASE_ID

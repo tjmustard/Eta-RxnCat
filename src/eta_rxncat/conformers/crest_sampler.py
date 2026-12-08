@@ -8,6 +8,7 @@ The binary's version and sha256 are read once per process and path. A binary rep
 process runs is not detected; its rows stay keyed under the sha256 read first.
 """
 
+import errno
 import functools
 import math
 import os
@@ -371,16 +372,51 @@ def build_argv(
     ]
 
 
-def _raise_stack_limit() -> None:
-    """In the child: an unlimited stack, else 64 MiB or the hard limit (as the probe ran)."""
-    try:
-        resource.setrlimit(resource.RLIMIT_STACK, (resource.RLIM_INFINITY, resource.RLIM_INFINITY))
-    except (ValueError, OSError):
-        soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
-        if soft == resource.RLIM_INFINITY:
-            return
-        wanted = _PROBE_STACK_BYTES if hard == resource.RLIM_INFINITY else hard
-        resource.setrlimit(resource.RLIMIT_STACK, (max(soft, wanted), hard))
+def _stack_limit_fallback_kib() -> int | None:
+    """The soft stack limit (KiB) to take when an unlimited one is refused, or ``None``.
+
+    Read from this process without changing anything: the hard limit, else 64 MiB when the hard
+    limit is unlimited, and never below the current soft limit. ``None`` when the soft limit is
+    already unlimited (nothing to raise).
+    """
+    soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
+    if soft == resource.RLIM_INFINITY:
+        return None
+    wanted = _PROBE_STACK_BYTES if hard == resource.RLIM_INFINITY else hard
+    return max(soft, wanted) // 1024
+
+
+def stack_limited_argv(argv: list[str]) -> list[str]:
+    """``argv`` behind a ``sh`` that sets the child's stack limit, then ``exec``s it.
+
+    The child gets the stack limit it always had: unlimited, else 64 MiB or the hard limit,
+    whichever the system allows. It is set by ``ulimit`` in a small shell that replaces itself
+    with CREST, not by a ``preexec_fn``: a ``preexec_fn`` forces a full ``fork()`` of this
+    process, and until the child's ``exec`` its resident pages count a second time in a
+    process-tree total (v0.10.4, slice 13; the NHC line peak read 15,091 MB against a 7,936 MB
+    declaration).
+
+    ``argv`` is not recorded in this form: callers record the unwrapped list.
+    """
+    fallback = _stack_limit_fallback_kib()
+    script = "ulimit -s unlimited 2>/dev/null"
+    script += f" || ulimit -S -s {fallback} 2>/dev/null" if fallback is not None else " || :"
+    return ["/bin/sh", "-c", f'{script}; exec "$@"', "sh", *argv]
+
+
+def _refuse_unstartable(argv0: str) -> None:
+    """Raise the ``OSError`` a direct launch of ``argv0`` would have raised.
+
+    The shell would turn a missing or non-executable binary into exit 126 or 127, which CREST can
+    also return; the launch error stays exact by checking first.
+    """
+    if os.sep in argv0:
+        if not os.path.exists(argv0):
+            raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), argv0)
+        if not os.access(argv0, os.X_OK) or os.path.isdir(argv0):
+            raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), argv0)
+    elif shutil.which(argv0) is None:
+        raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), argv0)
 
 
 def _kill_group(process: "subprocess.Popen[bytes]") -> None:
@@ -435,15 +471,15 @@ def run_crest(
         start = time.perf_counter()
         with (work / "crest.out").open("wb") as out, (work / "crest.err").open("wb") as err:
             try:
+                _refuse_unstartable(argv[0])
                 process = subprocess.Popen(
-                    argv,
+                    stack_limited_argv(argv),
                     cwd=work,
                     env=env,
                     stdin=subprocess.DEVNULL,
                     stdout=out,
                     stderr=err,
                     start_new_session=True,
-                    preexec_fn=_raise_stack_limit,
                 )
             except OSError as exc:
                 raise CrestUnavailableError(

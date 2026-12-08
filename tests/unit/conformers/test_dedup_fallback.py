@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from si_data import requires_nhc
 from test_ts_openconf import (
     PROLINE,
     PROLINE_BONDS,
@@ -20,6 +21,7 @@ from test_ts_openconf import (
     PROLINE_FROZEN,
 )
 
+from eta_rxncat.casestudy.si import resolve_case_file
 from eta_rxncat.conformers import DedupCappedError
 from eta_rxncat.conformers._rmsd import (
     molecule_permutations,
@@ -79,9 +81,10 @@ def test_a_heavy_only_table_past_the_cap_still_raises() -> None:
 
 
 @pytest.mark.parametrize("name", ["TS5RR", "TS5SS"])
+@requires_nhc
 def test_nhc_ts_is_past_the_table_cap_and_no_table_dedups_it(name: str) -> None:
     """The SI geometry has 1,990,656 automorphisms: past the cap, and no fallback."""
-    state = read_state(CASES / "nhc-michael-wang2020" / "xyz" / f"{name}.xyz")
+    state = read_state(resolve_case_file(CASES / "nhc-michael-wang2020" / "xyz" / f"{name}.xyz"))
     bonds = perceive_bonds(state)
     with pytest.raises(DedupCappedError, match="cap"):
         permutations_atoms_basis(state.symbols, bonds, CAP)

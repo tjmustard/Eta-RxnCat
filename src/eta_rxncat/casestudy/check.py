@@ -16,6 +16,7 @@ from eta_rxncat.casestudy.models import (
     CaseComparison,
     CaseError,
     CasePlan,
+    CaseSIError,
     CaseSpec,
     CycleColumn,
     LiteratureValue,
@@ -24,8 +25,9 @@ from eta_rxncat.casestudy.models import (
     XyzFile,
     load_case,
     parse_formula,
-    read_xyz,
+    read_case_xyz,
 )
+from eta_rxncat.casestudy.si import SIDataError
 from eta_rxncat.core import MolecularState, RunPlan
 from eta_rxncat.core.elements import ATOMIC_NUMBERS
 
@@ -83,6 +85,8 @@ def load_plan(case_dir: Path, plan: CasePlan) -> RunPlan:
 
     try:
         return load_run_plan(case_dir / plan.path)
+    except SIDataError as exc:
+        raise CaseSIError(f"plan '{plan.id}': {exc}", exc.code) from exc
     except (OSError, ValueError, ValidationError, PlanBindingError) as exc:
         raise CaseError(f"plan '{plan.id}': {exc}") from exc
 
@@ -131,7 +135,7 @@ def _structure_findings(case_dir: Path, spec: CaseSpec) -> list[Finding]:
     """
     found: list[Finding] = []
     for structure in spec.structures:
-        xyz = read_xyz(case_dir / structure.file)
+        xyz = read_case_xyz(case_dir / structure.file)
         if hashlib.sha256(xyz.data).hexdigest() != structure.sha256:
             found.append(Finding("sha256_mismatch", structure.id))
         if Counter(xyz.symbols) != parse_formula(structure.formula):

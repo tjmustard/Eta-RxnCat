@@ -8,6 +8,7 @@ the one the SPEC names.
 from pathlib import Path
 
 import pytest
+from si_data import named
 
 from eta_rxncat.casestudy import check_case, load_case
 from eta_rxncat.casestudy.check import load_plan
@@ -29,7 +30,7 @@ def ensemble_plan(case: str):  # type: ignore[no-untyped-def]
     return spec, entry, load_plan(CASES / case, entry)
 
 
-@pytest.mark.parametrize("case", sorted(FROZEN))
+@pytest.mark.parametrize("case", named(sorted(FROZEN)))
 def test_the_plan_freezes_the_f1_set_and_breaks_the_cases_bonds(case: str) -> None:
     """Every TS template binds the case's frozen set; its breaking bonds are case.yaml's."""
     spec, entry, plan = ensemble_plan(case)
@@ -45,7 +46,7 @@ def test_the_plan_freezes_the_f1_set_and_breaks_the_cases_bonds(case: str) -> No
     assert check_case(CASES / case / "case.yaml") == []
 
 
-@pytest.mark.parametrize("case", sorted(FROZEN))
+@pytest.mark.parametrize("case", named(sorted(FROZEN)))
 def test_the_plan_sets_the_ensemble_options_of_the_spec(case: str) -> None:
     """CREST, the 0.50 A drift ceiling, TJ's 8.7 kcal/mol window with its 6.72 + 2.0 basis."""
     options = ensemble_plan(case)[2].ensemble_options
@@ -60,15 +61,15 @@ def test_the_plan_sets_the_ensemble_options_of_the_spec(case: str) -> None:
     )
 
 
-def test_the_cpa_minima_are_seeds_only_and_the_others_are_not() -> None:
+@pytest.mark.parametrize("case", named(sorted(FROZEN)))
+def test_the_cpa_minima_are_seeds_only_and_the_others_are_not(case: str) -> None:
     """R19: CPA's conformer search stays seeds-only; Ru and NHC sample their minima."""
-    for case in FROZEN:
-        plan = ensemble_plan(case)[2]
-        flags = {bool(s.conformer_options.get("seeds_only_bool", False)) for s in plan.species}
-        assert flags == ({True} if case.startswith("cpa") else {False}), case
+    plan = ensemble_plan(case)[2]
+    flags = {bool(s.conformer_options.get("seeds_only_bool", False)) for s in plan.species}
+    assert flags == ({True} if case.startswith("cpa") else {False}), case
 
 
-@pytest.mark.parametrize("case", sorted(FROZEN))
+@pytest.mark.parametrize("case", named(sorted(FROZEN)))
 def test_every_ensemble_row_mirrors_a_shipped_row(case: str) -> None:
     """Each ``K..e`` row sits on ``uma-ens`` and copies its ``K..`` row's id, selector and gate."""
     spec = load_case(CASES / case / "case.yaml")

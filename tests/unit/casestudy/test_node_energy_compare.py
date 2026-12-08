@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 from casestudy_helpers import DATA, Manifest, comparison, fake_run, mutated
+from si_data import named
 
 from eta_rxncat.casestudy import compare_case, load_case, write_comparison
 from eta_rxncat.orchestrator.reporting import RunPair, summarize, summary_text
@@ -80,7 +81,7 @@ def test_the_default_energy_is_left_out_of_a_dump(tmp_path: Path) -> None:
     assert selector(energy_case(tmp_path))["energy"] == "e"
 
 
-@pytest.mark.parametrize("name", ["cpa-aza-cope-falcone2021", "nhc-michael-wang2020"])
+@pytest.mark.parametrize("name", named(["cpa-aza-cope-falcone2021", "nhc-michael-wang2020"]))
 def test_a_released_case_dumps_no_energy_key(name: str) -> None:
     """CPA and NHC ``case.yaml`` keep their dumps."""
     body = load_case(CASES / name / "case.yaml").model_dump(mode="json")

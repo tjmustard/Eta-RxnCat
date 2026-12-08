@@ -27,6 +27,7 @@ from pydantic import (
 )
 
 from eta_rxncat.casestudy import derive
+from eta_rxncat.casestudy.si import SIDataError, resolve_case_file
 from eta_rxncat.core.elements import ATOMIC_NUMBERS
 from eta_rxncat.core.io import GraphValidationError, _parse_yaml
 from eta_rxncat.core.models import CoreModel
@@ -69,6 +70,20 @@ class CaseError(ValueError):
     """
 
     code = "manifest_invalid"
+
+
+class CaseSIError(CaseError):
+    """A case's external SI file that is not supplied, missing or not the pinned bytes (v0.10.4).
+
+    Attributes:
+        code: ``si_not_supplied``, ``si_file_missing``, ``si_sha256_mismatch`` or
+            ``si_manifest_invalid``.
+    """
+
+    def __init__(self, message: str, code: str = "si_not_supplied") -> None:
+        """Keep the message and the closed ``code``."""
+        super().__init__(message)
+        self.code = code
 
 
 class Citation(CoreModel):
@@ -550,6 +565,20 @@ def read_xyz(path: Path) -> XyzFile:
     return XyzFile(data, tuple(row[0] for row in rows))
 
 
+def read_case_xyz(path: Path) -> XyzFile:
+    """``read_xyz`` for a file named relative to a case, through the one SI resolver.
+
+    Raises:
+        CaseSIError: The case lists the file in ``si.sha256`` and it is not supplied or not pinned.
+        CaseError: A file that cannot be read or is not an XYZ file.
+    """
+    try:
+        resolved = resolve_case_file(path)
+    except SIDataError as exc:
+        raise CaseSIError(str(exc), exc.code) from exc
+    return read_xyz(resolved)
+
+
 def load_case(path: str | Path) -> CaseSpec:
     """Read and validate one case manifest; the files it names are resolved beside it.
 
@@ -575,7 +604,7 @@ def load_case(path: str | Path) -> CaseSpec:
     except (OSError, ValueError, yaml.YAMLError, GraphValidationError, RecursionError) as exc:
         raise CaseError(f"{path}: {exc}") from exc
     for structure in spec.structures:
-        read_xyz(path.parent / structure.file)
+        read_case_xyz(path.parent / structure.file)
     return spec
 
 
@@ -583,6 +612,7 @@ __all__ = [
     "CaseComparison",
     "CaseError",
     "CasePlan",
+    "CaseSIError",
     "CaseSpec",
     "CaseStructure",
     "Citation",
@@ -602,5 +632,6 @@ __all__ = [
     "XyzFile",
     "load_case",
     "parse_formula",
+    "read_case_xyz",
     "read_xyz",
 ]

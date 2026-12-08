@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: SI absent 5575 passed 49 skipped exit 0; SI present 5623 passed 1 skipped exit 0; resolver 15 passed; skeleton rebuild byte-identical; memory probe inconclusive at peak (dwell 0.62 vs 0.32 ms)
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

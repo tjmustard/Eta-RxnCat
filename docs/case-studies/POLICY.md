@@ -63,6 +63,19 @@ the cited printed values. Each family's `SOURCES.md` records its licence facts (
 where it is printed, and the SI's, or that none is stated). Never commit a PDF, SI text or a PDF file
 name.
 
+A source whose licence does not allow redistribution is an **external-SI case** (v0.10.4: NHC).
+Neither its coordinates nor any geometry derived from them are committed: not the structure files,
+not a graph that holds them, not a fixture, a candidate or a review bundle that holds a geometry
+optimised from them. The case directory holds `si.sha256` instead, a `sha256sum` manifest of the
+files that live outside (`<sha256>  <path relative to the case directory>`), and the files sit in
+`$ETA_RXNCAT_SI_DIR/<case directory name>/<same relative path>`, so `case.yaml` and the plans keep
+their relative paths. One resolver (`eta_rxncat.casestudy.si`) reads every such file and refuses a
+missing or altered one by name. A graph that holds coordinates is rebuilt from a committed
+coordinate-free skeleton and the supplied files (`tests/e2e/build_case_graph.py`). Every test that
+reads the case skips with a named reason when the SI is not supplied (`tests/si_data.py`), and
+`tools/publish_scrub.py` refuses a tracked file that a `si.sha256` lists, or a copy of one under
+another name.
+
 ## A printed value that does not reproduce
 
 A printed value that its own printed inputs do not reproduce stays `reported`. It gets a derived check
