@@ -5,7 +5,7 @@ Every structure is constructed here from stated geometry or embedded by RDKit wi
 route B, a published benchmark set, was not usable). Nothing here is read from a third party.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -246,6 +246,45 @@ def hydride_in_frame(degrees: int) -> FrameCase:
 def agostic_in_frame() -> FrameCase:
     """The agostic H (index 2) opened to a terminal site, in the frame (99 atoms)."""
     return in_frame("agostic H opened", agostic_methyl(), 2, AGOSTIC_OPENED, "different")
+
+
+def methyl_turned_in_frame(degrees: float = 60.0) -> FrameCase:
+    """The Ir-CH3 of ``metal_hydride()``, its methyl turned about Ir-C, in the frame (100 atoms).
+
+    OPR.0.10.4.11 (ADR-0098 decision 8): the same conformer once the free-rotor H leave the
+    comparison, and a different one (RMSD 0.176 A, displacement 1.020 A) while they count.
+    """
+    mol = metal_hydride()
+    case = in_frame(f"Ir-CH3 turned {degrees:g} deg", mol, 0, mol.xyz[0][0], "same")
+    other = case.other.copy()
+    other[: len(mol.symbols)] = turn_group(mol.xyz[0], [3, 4, 5], 0, 2, degrees)
+    return replace(case, other=other)
+
+
+def rotor_model(centre: str, anchor: str, terminal: str, degrees: float = 0.0) -> Mol:
+    """A three-bladed top: ``anchor``-``centre`` bonded to three ``terminal`` atoms, turned.
+
+    Atoms: 0 anchor, 1 centre, 2-4 the terminals (tetrahedral, bond lengths typical of the centre).
+    Used for the rotor candidate tests (CH3, NH3, SiH3, CF3, and CH4 by giving a fourth H).
+    """
+    length = {"C": 1.50, "N": 2.05, "Si": 1.88}[centre]
+    stub = {("C", "H"): 1.09, ("N", "H"): 1.02, ("Si", "H"): 1.48, ("C", "F"): 1.35}[
+        (centre, terminal)
+    ]
+    xyz = np.zeros((5, 3))
+    xyz[0] = [0.0, 0.0, -length]
+    for k in range(3):
+        a = np.radians(120 * k + degrees)
+        xyz[2 + k] = [
+            stub * np.sin(np.radians(70.5)) * np.cos(a),
+            stub * np.sin(np.radians(70.5)) * np.sin(a),
+            stub / 3.0,
+        ]
+    return Mol(
+        [anchor, centre, terminal, terminal, terminal],
+        [(0, 1), (1, 2), (1, 3), (1, 4)],
+        [xyz],
+    )
 
 
 def frame_cases() -> list[FrameCase]:
