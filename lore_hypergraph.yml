@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 98
+  ADR: 99
   STORY: 0
   CANON: 0
 nodes:
@@ -5147,3 +5147,53 @@ nodes:
     by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
     warrant: Approved ADR-0098 for RMSD rotamer solution
     ref: approve nonce 4a913510878162d1d829fc2c2104a593
+- id: ADR-0099
+  type: decision
+  title: A case whose source forbids redistribution reads its SI from ETA_RXNCAT_SI_DIR
+    outside the repo, sha-pinned; only numeric derived outputs are committed
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0099-a-case-whose-source-forbids-redistribution-reads-its-si-from.md
+  content_sha256: 1923c5603358a90689267c105fae5cfeb8203622d7f8b9f0c31c05364719d89f
+  anchors:
+    components:
+    - eta_rxncat_casestudy
+    - eta_rxncat_scheduler
+    files:
+    - src/eta_rxncat/casestudy/models.py
+    - src/eta_rxncat/orchestrator/run_plan.py
+    - tools/publish_scrub.py
+    - docs/case-studies/POLICY.md
+    - tests/e2e/data/cases/nhc-michael-wang2020/SOURCES.md
+    symbols: []
+  planned:
+    components: []
+    files:
+    - tests/e2e/data/cases/nhc-michael-wang2020/si.sha256
+    - tests/e2e/data/cases/nhc-michael-wang2020/graph/nhc.graph.skeleton.yaml
+    - tests/e2e/build_case_graph.py
+    - tests/e2e/si_to_xyz.py
+  relates_to:
+  - ADR-0090
+  - ADR-0087
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-08T15:57:01+00:00'
+    source: OPR.0.10.4.13
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-08T15:57:01+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.4.13

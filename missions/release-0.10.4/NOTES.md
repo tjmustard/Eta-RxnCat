@@ -184,6 +184,24 @@ Context and observations that help the mission but do not change its `SPEC.md` c
     - the ensemble E2E asserts the blocks before it reads the comparison;
     - slice 09's join test is scoped to site 2 (its audit, U2).
   - **Licence log:** no third-party code was read.
+- 2026-12-08 [resolve] (agent:hyper-resolve) **Replan: slice 13, NHC's SI outside the repo (b′); slice 06 amended for NHC (i), Q-I3-R B and TJ's memory ruling** (TJ 12-08: Q-L1 "c: purge history" with Plan B, "I agree with all the recommendations on the open questions", Q-I3-R 15:06Z, memory 15:50Z).
+  - **The NHC case now requires an SI supplied by the user.**
+    - `ETA_RXNCAT_SI_DIR/<case>/` mirrors the case directory and is pinned by a committed `si.sha256` (T9).
+    - The graph is rebuilt from a committed coordinate-free skeleton (T11).
+    - Without the SI, every NHC test skips with a named reason.
+    - CI and clean checkouts lose NHC coverage, by design.
+  - **Slice 13 is built after cutover** (T10). Slice 06 depends on it and stays `blocked` until it is audited.
+  - **NHC-reading tests, derived from the code at `9cb76da`:**
+    - `tests/e2e/test_case_studies.py` (collection-time `load_case`: without the SI it also takes down the Ru and CPA E2E);
+    - `test_nhc_case.py`, `test_nhc_tutorial.py`, `test_case_dump_pins.py`, `test_node_energy_compare.py`, `test_plan_bonds.py`, `test_ensemble_plans_v0104.py`;
+    - `test_dump_stability.py` (four NHC plan digests inline the graph; `COUNTS["run_data.json"]` 27 → 26, pre-ruled);
+    - `test_dedup_fallback.py`, `test_identity_check.py`.
+    
+    The purged v0.10.2 `ts_review` geometry is read from `local-fixtures/` in the SI directory, sha-pinned.
+  - **Memory (T15).** The line's tree peak sums per-process RSS. CREST's `preexec_fn` launch forks the whole run process, and resolve's probe shows the child counting the parent's pages before exec. The E2E's availability probe also keeps a UMA model in pytest. Slice 13 removes both, and `--ram-mb` stays 7936. Over budget is now stop-and-report, and `memory.peak` is recorded. The measured 15,091 MB could not be declared on this host.
+  - **Push gate:** still three identity records, all numeric. NHC's local copy for its record comes from the backup bundle, and the 12-08 record is kept if its blobs re-verify.
+  - **Lore:** ADR-0099, PROPOSED (TJ approves it with `/hyper-lore-approve`): a closed-licence SI is read from outside the repo. It amends ADR-0090's "committed third-party data" sentence and POLICY.md's default.
+  - **Licence log:** no third-party code was read. Slice 13 must read `pdftotext`'s licence before its extractor.
 
 ## Lore capture
 

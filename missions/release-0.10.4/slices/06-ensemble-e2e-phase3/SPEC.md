@@ -7,10 +7,10 @@ stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
 intent: "Run the Ru, NHC and CPA CREST ensemble plans through the host line one job per case, write each member's start-to-end record before any junit, re-check every kept member's identity offline, apply ADR-0094's stop rule to every searched Ru member (Q-I3 B), measure each case's GFN-FF-to-UMA re-ranking against the 6.72 basis, commit the candidates alone, and write TJ's one Phase 3 body."
-depends_on: [OPR.0.10.4.9, OPR.0.10.4.12]
+depends_on: [OPR.0.10.4.9, OPR.0.10.4.12, OPR.0.10.4.13]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: blocked
 node_id: eta_rxncat_integration
 parent: null
 hacf_touches: ["tests/candidate_outputs/v0.10.4/**", "docs/prd/v0.10.4/**"]
@@ -30,6 +30,8 @@ Run the three CREST ensemble plans (Ru, CPA, NHC) through the host line, one job
 - measure each case's GFN-FF→UMA re-ranking against the 6.72 basis (TJ Q-I8 A, T7).
 
 Commit the candidates alone, and write the version's one Phase 3 body for TJ: structures first, three values side by side, member lists to confirm or reject, the window and coverage records. Mission R23–R26; G3; RT-09 and RT-10; ADR-0027. Heavy.
+
+**Read "Resuming after the NHC history purge" at the end first** (replan 12-08, TJ's Q-L1 and NHC (i)). It amends the NHC job, the NHC before job, the NHC identity record, the candidates, the bundles, the Phase 3 body and Q-I3, and it says how to translate every commit sha in this SPEC.
 
 **Context the builder needs:**
 
@@ -59,7 +61,13 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
   3. Only then read the junit, the summary and the comparison.
 - **Offline checks (each an independent scratch script, recorded with its sha256, command and exit):**
   1. **Identity re-check (mission §3.7 of the draft; R24).** Apply `identity_check` (and, independently, `same_chemistry` with the mission R1 pair filtering re-implemented in the script) to every kept member's final geometry from the store and from the bundle. Expect **0 failures**; a failure is stop-and-report (it means the in-run check was bypassed).
-  2. **Q-I3 B (T5).** For Ru TS_cis and TS_trans, every **searched** member (kept or not, at every gated level): reaction overlap ≥ 0.40 and highest non-reaction overlap ≤ 0.32 (threshold 0.35; ADR-0094 item 2, CANON). A break withholds the Ru rows and is stop-and-report, with every number. CPA and NHC use the global 0.50 and set no per-TS threshold, so the rule does not apply to them (TJ's reading, recorded at Phase A).
+  2. **Q-I3 B (T5).** For Ru TS_cis and TS_trans, every **searched** member (kept or not, at every gated level): reaction overlap ≥ 0.40 and highest non-reaction overlap ≤ 0.32 (threshold 0.35; ADR-0094 item 2, CANON). A break is stop-and-report, with every number. CPA and NHC use the global 0.50 and set no per-TS threshold, so the rule does not apply to them (TJ's reading, recorded at Phase A).
+     - **The measured Ru break is ruled: TJ Q-I3-R, 12-08 15:06Z, "B: report with a note"** (T14). It supersedes the lead's 14:12Z withhold ruling.
+       - The break: 6 excluded TS_cis UMA members, highest non-reaction overlap 0.334–0.338 > 0.32.
+       - **The Ru ensemble rows are reported** in the acceptance records and the verdict, with the 6-row Q-I3 table beside them and this note: "the old rule's positive-mode margin flagged 6 excluded TS_cis members on one wrong-face saddle at ν ≈ −495 cm⁻¹, which the face check had already excluded; TJ replaces the rule in v0.11.0."
+       - For v0.10.4 only, this relaxes ADR-0094 item 2's "kept or not" wording on TJ's word. Record it in the proof, the ledger description and the Phase 3 body. **Do not edit the ADR.**
+       - Ru candidates may be committed (CC BY).
+       - A break in any other member or TS is still stop-and-report.
   3. **Window basis (T7, Q-I8).** For each case's TS nodes, by resolve's M-7 method:
      - xtb 6.8.0 `--gfnff --opt` with `$fix` on the node's frozen set, run on the seed and on every searched start;
      - each start's relative energy vs the seed, against its member's UMA G vs the seed;
@@ -256,7 +264,80 @@ N/A (non-visual slice; the page is the advisor's, from this body).
   - The proof states this in one sentence beside Ru's job row. The candidates carry the job's junit as written (red), with that sentence.
 - **Order.** Ru's start → end records were already written (11:46:42Z) before any junit read, so the order rule holds. Next come the Ru reads, the Ru replay, and then NHC and CPA as planned. NHC and CPA run on slice 12's code; they hit the same path, so their jobs need the fix.
 
+## Resuming after the NHC history purge (replan 12-08; TJ Q-L1 "c: purge history" + Plan B, NHC (i), Q-I3-R B, memory 15:50Z)
+
+This section governs wherever it differs from the text above.
+
+- **Precondition.** The lead has cut the working repo over to the rewritten history (`<home>/.cache/eta-rxncat-tmp/nhc-purge/REPORT.md` §5), and slice 13 (`13-nhc-si-outside-repo`) is audited. Slice 06 resumes on the rewritten branch.
+- **Every commit sha in this SPEC predates the cutover** (`3499742`, `0b472df`, `b8880ad`, `9cb76da`, `6688523` and others). Translate each one through `docs/history-rewrite-2026-12-08.md` (slice 13) before using it in a git command, and record both forms in the proof.
+  - Examples from the dry run: `0b472df` → `a8513add8c1c4ec75de292a0a4c946238e4e9a30`; `b8880ad` → `2317c42f36ec523f04bc8d2c73b35cf6dc60c022`.
+  - If the doc's value differs from these, the doc wins.
+  - File sha256s (`c2b62e83…`, `e27c70a8…`) are not commits and do not change.
+  - The Ru re-export condition becomes `git diff --name-only <new 3499742> <new slice 12 commit> -- src/`.
+- **The NHC SI is outside the repo** (T9). Every NHC job and offline step sets `ETA_RXNCAT_SI_DIR` to the user's SI directory.
+  - The host-check chain also runs `sha256sum -c` of `tests/e2e/data/cases/nhc-michael-wang2020/si.sha256` inside `$ETA_RXNCAT_SI_DIR/nhc-michael-wang2020/` and blocks the command on failure.
+  - **A skipped NHC E2E is a failed job, not a pass:** the job's junit must show `test_the_case_ensemble_plan[nhc-michael-wang2020.uma-ens]` run, not skipped. A skip is stop-and-report (the same silent-skip trap as an unset `ETA_RXNCAT_XTB`).
+- **NHC before job** (`v0104-s06-nhc-ens-before`). Its worktree is at the translated slice-09 Start sha (`a8513add…` in the dry run), not `0b472df`.
+  - That code predates slice 13's resolver, and the rewritten tree has no NHC SI files. Copy the four SI xyz files and the built graph from `$ETA_RXNCAT_SI_DIR/nhc-michael-wang2020/` into the throwaway worktree's case directory, sha-checked against `si.sha256`. **The worktree is never committed from.** Remove it by its literal path afterwards, as before.
+  - The memory patch (below) is applied to the worktree too.
+  - The worktree the lead re-points at cutover (`<home>/.cache/eta-rxncat-tmp/s06/wt-0b472df`) is used only if its HEAD is the translated sha.
+- **NHC is (i): numeric only** (TJ 12-08, T16).
+  - **Committed NHC files:** only numeric files under `tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/`. These are `summary/*` (CSV and `summary.json`), `case_comparison.json`, `comparison.csv`, `ts_review.json`, `scheduler_run.json`, `tutorial_blocks.json` and the junit with `hostname` replaced.
+    - **Before staging, every NHC file is scanned in scratch** with a coordinate-fingerprint scan (`nhc-purge/scan_coords.py` copied to scratch, sha256 recorded). The fingerprint is built from the SI xyz files and every geometry in the NHC after and before stores (member, seed, start and final frames).
+    - A file with ≥ 3 shared triples is not committed. It is listed in the proof by name and hit count, never by content.
+    - If a listed numeric file hits (for example, `scheduler_run.json` carries geometry), stop and report to the lead.
+  - **Never committed for NHC:** any `ts_review/*.xyz`, `*.mode.json`, `review/` bundle, ensemble member xyz, or store.
+  - **The NHC review bundle** is built in scratch, with the case page, identity panel and coverage/window panel, and its manifest verified. It is handed to the advisor by its scratch path for TJ's private page. It is never staged.
+  - **NHC's ensemble acceptance record** (`docs/prd/v0.10.4/ensemble/ACCEPTANCE_RESULT.nhc-michael-wang2020.json`) is written by the recorder from the **scratch** candidate root that holds the local bundle (`--bundle-plan uma-ens`). The committed record is numeric. It must pass the same fingerprint scan before it is staged.
+  - Ru and CPA are unchanged (CC BY): candidates with `ts_review/` and bundles, as above.
+- **The NHC identity record (amends "The deferred identity records", step 1).**
+  - The recorder needs the bundle files. With `--bundle-plan uma-gate` it refuses without `index.html`, `run_data.json` and the manifest (`acceptance_record_case.py` ~258–290). The purge removes those, and the `ts_review` geometry, from slice 03's committed `nhc-michael-wang2020.uma-gate/`.
+  - So the local copy is read from the **backup bundle** (`<home>/Backups/eta-rxncat/eta-rxncat-full-20261208.bundle`, sha256 `5e962479…`): a scratch `git clone --mirror` of it with `origin` removed, from the blobs of the pre-purge `b8880ad`. This copy is used locally only.
+  - The record was already written on 12-08, before the pause, from those same blobs (the 60-file copy `identity_copy.py`, exit 0, every blob id verified), and it is numeric (the purge scan: 0 hits).
+    - **Keep it.** Re-verify the scratch copy's blob ids against the backup bundle's `b8880ad` tree, and the record's sha256 against the proof.
+    - Re-record only if a check fails, by the same route.
+    - Its sha fields cite pre-purge commits: leave them, because the history-rewrite doc maps them.
+  - CPA's record is unaffected.
+  - **The push gate is unchanged:** all three identity records (Ru, CPA, NHC) exist, all numeric.
+- **Q-I3-R B** (T14) is in offline check 2 above. The Ru rows are reported with the 6-row table and TJ's note, and the Ru candidates are committed. Phase 3 body section 2 carries the note beside the Ru rows. Section 3 carries the 6-row table under Ru TS_cis.
+- **Phase 3 body.** `docs/prd/v0.10.4/PHASE3_BODY.md` is committed and holds no NHC coordinates: it has tables and numbers only, and the fingerprint scan gives 0 hits before it is staged. NHC structures (members, the non-equivalent-H merges, the TS5RR `h_move`) are shown only on the advisor's private page, from the local NHC bundle.
+- **Memory (TJ 15:50Z, T15; overrides the lead's 11:50Z tree-peak ruling).** "Fix the over-budget memory declaration (v0104-s06-nhc-ens peaked at 15.1 GB against 7.9 GB declared) before rerunning that job."
+  - **What the line's tree peak measures.** `hacf-host.py` (`_tree_rss_mb`, `_rss_mb`; 1 s samples) sums each process's resident pages (`/proc/<pid>/statm`) over the job's whole tree. A page mapped by two processes is counted twice. `/usr/bin/time -v`'s maximum RSS is the largest **single** process.
+  - **What the tree holds** (from the code):
+    - the `eta-rxncat run` process (time -v: Ru 5,290 MiB, NHC 5,258 MiB);
+    - **the pytest process with its own UMA model:** the E2E builds every plan engine as an availability probe (`test_case_studies.py` ~52 and ~96–98), and `UMADirectEngine` loads its predict unit in `__init__` (`_fairchem_bridge.py` ~151);
+    - the geomeTRIC worker child (light: it imports no engine);
+    - CREST, in its own `systemd-run` scope with `MemoryMax=256M` (`crest_sampler.py` ~360–368). CREST's threads are not the cause, and capping them would not move the peak.
+  - **The double count.** CREST is launched with `preexec_fn=_raise_stack_limit` (`crest_sampler.py` ~446), which forces a full `fork()` of the 5 GB run process. Until `exec`, the child's `statm` shows the parent's whole image.
+    - Resolve's probe (`<scratch>/resolve-0104-nhc/fork_rss_probe.py`, sha256 `efcd2d6f…`, exit 0, no engine): a 541 MB parent's child showed 529 MB during `preexec_fn`, and 8 MB without it.
+  - **Fit to the logs.** The logs have no per-process samples, so this split is inference: consistent, not proven.
+    - Ru: tree 11,586 MB at 09:51Z, in the CREST phase ≈ 2 × 5,547 MB + ~0.5 GB.
+    - Ru attempt 1: 4,062 MB in 9.7 s, failing at the CREST launch.
+    - NHC: tree 15,091 MB, in its first hour (CREST phase) ≈ 2 × 5,513 MB + ~4.1 GB (the probe's UMA, the worker and CREST).
+  - **Host.** MemTotal 31.7 GB. MemAvailable is 10–12 GB (14.1 GB at resolve's read, 12-08 ~16Z). Admission needs MemAvailable ≥ max(6144, N + 2048).
+    - Declaring the measured 15,091 MB (`--ram-mb` ≥ 16,384, so MemAvailable ≥ 18,432) **cannot fit this host**.
+    - Neither can 11,586 (`--ram-mb` 12,288, so ≥ 14,336, rarely).
+  - **Decision: remove both inflations in code (slice 13 Mini-requirement 8) and keep `--ram-mb 7936`** (admission at MemAvailable ≥ 9,984: fits).
+    - Projected tree after the fix: the run process (≤ 5,547 MB measured) + the worker + CREST (≤ 256 MB) + pytest without a model ≈ 6.0–6.8 GB.
+    - Each job also records the physical peak: the inner command runs in `systemd-run --user --scope -p MemoryAccounting=yes` and prints its own cgroup's `memory.peak` before it exits. CREST's nested scope is outside it, and is capped at 256 MB.
+  - **New stop rule:** a line tree peak above the declared `--ram-mb` (the line's `over-budget`) is **stop-and-report**, not a disclosure. Report both peaks and `memory.peak` for every job.
+    - If the first job after the fix (the NHC rerun) is over budget, nothing else runs until the lead rules.
+    - Never raise a reservation without the lead.
+  - **The before jobs** run old code, which still has the `preexec_fn` launch and the in-pytest probe. Apply slice 13's memory patch (only its `crest_sampler.py` launch hunk and the E2E probe hunk) to the throwaway worktree, and record the patch's sha256. It touches no dedup code.
+    - If it does not apply cleanly, stop and report.
+  - The GFN-FF gap jobs (xtb, no `preexec_fn`) are unchanged at `--ram-mb 4096`.
+- **Mini-requirements 1, 4 and 4a and the proof contract, amended.**
+  - Each job row adds `memory.peak` and the over-budget check.
+  - The candidates row adds the NHC fingerprint-scan table: file, hits, committed yes/no.
+  - The identity row adds the backup-bundle blob re-verification.
+  - The proof states that the NHC bundle and geometry are local only, by TJ's (i).
+- **Negative space, added.**
+  - **DO NOT** commit any NHC geometry, review bundle, `mode.json` or member xyz, or any file that hits the fingerprint scan.
+  - **DO NOT** print NHC coordinates in the proof, a log excerpt or a hand-back.
+  - **DO NOT** run any heavy job before the lead confirms the cutover and slice 13 is audited.
+
 ## Dependencies
 
 - OPR.0.10.4.9 (amended 12-07).
-- OPR.0.10.4.12 (replan 12-08): the refined CREST ensemble export fix. Ru resumes by re-export (above); NHC and CPA run after it. The pairing is wired at every dedup site with ADR-0098 CANON; slice 09 itself depends on 08, which depends on 05 (the ensemble plans, records and tooling).
+- OPR.0.10.4.12 (replan 12-08): the refined CREST ensemble export fix. Ru resumes by re-export (above); NHC and CPA run after it.
+- OPR.0.10.4.13 (replan 12-08, after cutover): `ETA_RXNCAT_SI_DIR`, the NHC graph rebuild, clean NHC skips, the memory fix (T15) and the history-rewrite map. Slice 06 resumes only after it is audited. The pairing is wired at every dedup site with ADR-0098 CANON; slice 09 itself depends on 08, which depends on 05 (the ensemble plans, records and tooling).
