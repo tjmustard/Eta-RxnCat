@@ -146,6 +146,23 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   - **DOI:** slice 08's SPEC now cites `10.26434/chemrxiv.10002011/v8`, as ADR-0098 does. The slice 08 proof (`proof/01-guard.md`) still names the unversioned DOI. It is the auditor's record, so it was not edited, and this note stands in for a correction.
   - **Slice 09** gains a task to correct the `MAX_TREE_NODES` docstring ("52-55 nodes on the shipped blocks") from measured values. Slice 08's audit found 17–109 nodes, and 34–242 for `MAX_ASSIGN_OPTIONS`. No bound value changes.
 - 2026-12-07 [field-note] (agent:hyper-execute, slice OPR.0.10.4.10) Slice 10: body.py carries section 7 (oracles) over byte for byte unless --rerun-oracles; re-measured D = 0.7808 A (ends 0.536 / 1.026); the DEDUP_BODY_08.md sha in the SPEC (0e1f0a9f) is the a02f733 page, the fix-round page was 341949ea. anchors: none
+- 2026-12-08 [resolve] (agent:hyper-resolve) **TJ b′: the free-rotor rule** (TJ, verbatim, 12-08 ~00:45Z: "Methyl decision and page reviewed. Looks good." and "b′: contact test, D 0.781 (Rec)"). ADR-0098 is CANON at `b60ec0a`, with decision 8.
+  - **The finding** (the advisor's page): 74 of NHC TS5RR's 86 new splits moved atom 101, 102 or 103 (0-based), the H of C100, a tolyl CH3 on C97.
+  - **Resolve's measurement** (`<scratch>/v0104-qd7/`; `rotor_measure.py` `0c19cd06…`, `rotor_summary.json` `08535a46…`, host line, all exit 0). With contact-free CH3/NH3/SiH3 H left out of the comparison:
+    - NHC keeps 51 (76 before; 45 for today's code), CPA 17, Ru 24 and 13.
+    - 58 of the 86 pairs merge again; the other 28 are split by RMSD alone.
+  - **Hazard found and closed:** the perceiver gives each H one bond, so an agostic CH3 looks free. The contact test refuses it (Ti–H 1.85 Å < 2.36 Å).
+  - **The ends under the rule:** 0.507 Å (CPA pair 41/53; CPA has no rotor) and 1.026 Å. D stays 0.781 Å by TJ's word.
+    - **Correction:** resolve's first reply gave 0.426 Å, which is NHC's own end, not the end over the four blocks. The canon has 0.507.
+  - **Slice 11** (`11-dedup-rotor-rule`, OPR.0.10.4.11, depends on .10): the rule in `pairing.py` (unwired), its tests and the re-measured page, as audited evidence for the CANON rule.
+  - **Slice 09** depends on .11:
+    - `DISPLACEMENT_SAME_END_ANGSTROM` = 0.507;
+    - the records list the rotor H left out and the refusals;
+    - a methyl/agostic site test;
+    - item 5(d): the stored blocks through the wired path reproduce NHC 51.
+  - **Slice 06:** `in_gap` means above 0.507 Å; the per-TS header lists the rotors; NHC's figure is 45 → 51.
+  - **Slice 07:** the CHANGELOG names the rule; the v0.10.5 hard cases add CF3 rotors.
+  - **For the next lore touch (lead, 12-08 00:47Z), not done now:** ADR-0098's title and its `lore/MAP.md` line still say "all atoms". Decision 8 makes free-rotor H the one exception. `hyper_lore.py show` also lists the node `stale: true` (`impact`); MAP line 60 says "stale; still binding".
 
 ## Lore capture
 

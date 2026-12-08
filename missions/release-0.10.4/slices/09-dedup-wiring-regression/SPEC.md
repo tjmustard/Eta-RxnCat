@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-07 against scaffold (hyper_scope slice create)"
 created: "2026-12-07"
 intent: "Once ADR-0098 is CANON, wire the pairing into all five dedup sites (sampler pre-dedup, TS ensemble, refine, species dedup, generate pool pre-dedup) on one named reference graph with count-first and the fail-safe guard, record each merge's basis, delete ADR-0096's fallback code with the pre-ruled slice 04 test moves, and inventory every committed dedup result offline with no re-run."
-depends_on: [OPR.0.10.4.8, OPR.0.10.4.10]
+depends_on: [OPR.0.10.4.8, OPR.0.10.4.10, OPR.0.10.4.11]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -22,9 +22,9 @@ hacf_legacy_order: null
 
 # MiniPRD: Every dedup site uses the pairing, ADR-0096's code is removed, and every shipped result is accounted for (starts only when ADR-0098 is CANON)
 
-**Depends on:** [OPR.0.10.4.8, OPR.0.10.4.10].
+**Depends on:** [OPR.0.10.4.8, OPR.0.10.4.10, OPR.0.10.4.11].
 
-**Start condition (lead ruling F5, 12-07 12:51Z):** **ADR-0098 (the new dedup ADR) is CANON**. TJ's approval row opens at slice 10's PASS (amended 12-07 after Q-D6 A); slice 10 records D on audited evidence. The builder checks `lore_hypergraph.yml` before setting `executing`.
+**Start condition (lead ruling F5, 12-07 12:51Z):** **ADR-0098 (the new dedup ADR) is CANON**. That condition is **met**: TJ approved ADR-0098 as CANON at `b60ec0a` (12-08), with decision 8, the rotor rule. Slice 09 starts at slice 11's PASS, its last dependency. Slice 10 records D on audited evidence, and slice 11 adds the rotor rule to `pairing.py` and the re-measured page. The builder checks `lore_hypergraph.yml` before setting `executing`.
 
 **Node:** `eta_rxncat_conformers` (others: selectivity, scheduler, species_runner, core, review). CPU only.
 
@@ -104,14 +104,16 @@ Checked against the v0.10.3 tag (red team F17). NHC's `uma.gate.plan.yaml` is v0
      - checks the count first, and does nothing more below two structures;
      - builds the slice 08 `PairingGraph` once from the reference graph;
      - applies the guard (uncertain atoms become singleton parts, Q-RT1 B, each event recorded);
+     - **builds the free-rotor set once (amended 12-08, TJ b′; ADR-0098 decision 8)** with slice 11's function, from the reference graph, the reference and every member, and the guard's uncertain set. It leaves those H out of the comparison, recording each refusal;
      - compares with `same_structure(pair_rmsd(...), threshold, D, <its current operator>)`.
    - The TS ensemble keeps ADR-0044's face equality.
-   - **D is one named constant (amended 12-07, TJ Q-D6 A: "A: 0.781 Å (Rec)").** `pairing.py` gains `DISPLACEMENT_MAX_ANGSTROM = 0.781`, the D of ADR-0098 decision 3, and `DISPLACEMENT_SAME_END_ANGSTROM = 0.536`, the lower end and the `in_gap` threshold. Each comes with a docstring line that cites ADR-0098 and slice 10's page.
+   - **D is one named constant (amended 12-07, TJ Q-D6 A: "A: 0.781 Å (Rec)").** `pairing.py` gains `DISPLACEMENT_MAX_ANGSTROM = 0.781`, the D of ADR-0098 decision 3, and `DISPLACEMENT_SAME_END_ANGSTROM = 0.507`, the lower end under the rotor rule and the `in_gap` threshold. That end is CPA TS-1-major's: under the rule NHC's own end falls to 0.426 Å, and the end over all four blocks is CPA's 0.507 Å (amended 12-08, TJ b′; it was 0.536 Å, an NHC rotor H). Each constant comes with a docstring line that cites ADR-0098 and slice 11's page.
      - All five sites pass `DISPLACEMENT_MAX_ANGSTROM`; no site has its own literal.
      - `in_gap` is a merge whose displacement exceeds `DISPLACEMENT_SAME_END_ANGSTROM`. `displacement_margin` is `DISPLACEMENT_MAX_ANGSTROM` minus the displacement.
      - A test pins both values. Slice 10's tests switch to the constant.
 2. **Records** (additive, omitted when absent; regenerate the run data schema if it carries them):
    - per ensemble, species or sampler run: `dedup_atoms: pairing`, D, B, B_H, the class count and largest class, the uncertain atoms, `include_h_in_rmsd` when false;
+   - the free-rotor H left out (decision 8), and each refused candidate rotor with its reason (contact, with the atom and distance; or uncertain);
    - per merge: RMSD, largest displacement, moved atom, `displacement_margin` and `in_gap`, beside ADR-0044's ΔG and its flag;
    - per sampler run: the pre-dedup merges, and the CREST block key.
 3. **Cache.**
@@ -129,10 +131,13 @@ Checked against the v0.10.3 tag (red team F17). NHC's `uma.gate.plan.yaml` is v0
    - (b) If yes, re-derive the dedup decisions offline with the pairing on the members the record holds (and on the pool or `pre_dedup_survivors` where stored). Report every merge that changes, with ΔG and the resulting node G.
    - (c) If the record does not hold what (b) needs, say so, and name the re-run it would take with its projected wall time.
 
+   - (d) **The stored blocks through the wired path** (amended 12-08): slice 08's four stored blocks, run offline through the host line with the guard and the rotor rule, reproduce slice 11's page: **NHC 51**, CPA 17, Ru 24 and 13. Any difference is stop-and-report.
+
    **Nothing is re-run here.** The lead and TJ decide on any re-run.
 6. **Tests:**
    - each of the five sites uses pairing (spy or behaviour);
    - an OH rotamer pair at a sampled TS site is kept apart;
+   - a methyl rotamer pair (CH3 turned 60°) at a sampled TS site merges, and an agostic pair there stays apart (decision 8);
    - **a one-state metal species with a near-cutoff contact (int4atrans's seed) passes unchanged**;
    - a seeds-only ensemble builds nothing;
    - the sampler and the ensemble get the same graph;
@@ -187,7 +192,7 @@ Checked against the v0.10.3 tag (red team F17). NHC's `uma.gate.plan.yaml` is v0
 
 - ADR-0098, which must be CANON before this slice starts.
 - ADR-0044, ADR-0096 (CANON); ADR-0083, ADR-0092 (PROPOSED).
-- Slice 08's proof (B, B_H and the `pairing.py` API); slice 10's proof (D = 0.781 Å, its two ends and the frame cases).
+- Slice 08's proof (B, B_H and the `pairing.py` API); slice 10's proof (D = 0.781 Å, its two ends and the frame cases); slice 11's proof (the rotor function and its API, the ends and counts under the rule).
 - The mission NOTES "Dedup redesign (12-07)".
 - The five site files above.
 
@@ -201,4 +206,4 @@ N/A (non-visual slice).
 
 ## Dependencies
 
-- OPR.0.10.4.8 and OPR.0.10.4.10 (D recorded on audited evidence). Start condition: ADR-0098 is CANON (lead ruling F5, 12-07 12:51Z).
+- OPR.0.10.4.8, OPR.0.10.4.10 (D recorded on audited evidence) and OPR.0.10.4.11 (the rotor rule, ADR-0098 decision 8). Start condition: ADR-0098 is CANON (lead ruling F5, 12-07 12:51Z).

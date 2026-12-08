@@ -78,7 +78,7 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
   - a sampler failure on a metal (int4atrans openconf);
   - a timeout, cap kill or OOM;
   - **(dedup, amended 12-07):**
-    - any `in_gap` merge, meaning a displacement above the lower end of 0.536 Å (TJ Q-RT3; D = 0.781 Å, Q-D6 A);
+    - any `in_gap` merge, meaning a displacement above the lower end of 0.507 Å (TJ Q-RT3; D = 0.781 Å, Q-D6 A; amended 12-08, TJ b′: the lower end under the rotor rule, ADR-0098 decision 8);
     - an after pathway G more than RT ln 2 above the before's;
     - a before job that fails where the after passes, or the reverse, for a reason other than dedup;
     - CPA's replayed old and new dedups keeping different starts.
@@ -116,7 +116,7 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
   - Ru's record stays as slice 03 committed it (written before slice 05 changed the manifest). It is **not rewritten**. If it ever must be, the same route applies.
   - **The mission's push gate is unchanged:** all three identity records (Ru, CPA, NHC) exist before release.
 - **Dedup before/after (amended 12-07; ADR-0098, slices 08–09).** The **after** is this slice's own ensemble jobs, run on slice 09's code with the ADR CANON. The **before** is the code at slice 09's Start sha (ADR-0096 heavy-only for NHC, ADR-0083 heavy-only for Ru). TJ already approved the ADR on slice 08's offline before/after; these are the real runs.
-  - **NHC: a real before job** (`v0104-s06-nhc-ens-before`). Slice 08 showed that the searched starts change (76 kept vs 45 heavy-only; the first ten differ).
+  - **NHC: a real before job** (`v0104-s06-nhc-ens-before`). Slice 08 showed that the searched starts change. Under the rotor rule (slice 11, TJ b′) NHC TS5RR keeps 51 on the stored block, against 45 heavy-only; it was 76 without the rule.
     - Run it in a throwaway worktree at slice 09's Start sha, with `<main>/.venv/bin/python -m pytest` and `PYTHONPATH=<worktree>/src`. **Never run `uv` in a worktree.**
     - Use the same plan, env, `--ram-mb` and timeout as NHC's after job.
     - Point it at a **fresh store root** and record that root's path. A shared store can serve entries keyed before slice 09's `dedup.rule: 2`.
@@ -125,7 +125,7 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
     - If the replay keeps the same starts the after searched, the before's starts are those. Record the replay as Ru's before.
     - Otherwise run a real Ru before job (`v0104-s06-ru-ens-before`, ≈ 7,800 s) the same way as NHC's.
   - **CPA: no before job.** Today's all-H automorphism dedup is under the cap. Replay it offline on CPA's stored block and show that the two dedups keep the same distinct starts (17 = 17 on resolve's block). A difference is stop-and-report.
-  - **Per TS (NHC TS5RR/TS5SS; Ru TS_cis/TS_trans), before vs after,** from the records and an offline script on store copies (sha256 recorded). The header shows the D each run recorded: 0.781 Å (TJ Q-D6 A). Any other recorded value is stop-and-report.
+  - **Per TS (NHC TS5RR/TS5SS; Ru TS_cis/TS_trans), before vs after,** from the records and an offline script on store copies (sha256 recorded). The header shows the D each run recorded: 0.781 Å (TJ Q-D6 A). Any other recorded value is stop-and-report. The header also lists the free-rotor H left out and any refused rotor with its reason, as recorded (ADR-0098 decision 8, amended 12-08).
     - CREST conformers, distinct starts, starts searched, members kept;
     - every pre-dedup and ensemble merge, with RMSD, largest displacement, the moved atom, `displacement_margin`, `in_gap` and (ensemble) ΔG;
     - the merges that differ only in a non-equivalent H;
@@ -155,10 +155,10 @@ Commit the candidates alone, and write the version's one Phase 3 body for TJ: st
   5. Promotion options A/B/C as v0.10.3's.
   6. **Dedup before/after (amended 12-07):**
      - the per-TS table above;
-     - NHC TS5RR's kept starts against 45 under ADR-0096, shown prominently (TJ);
+     - NHC TS5RR's kept starts against 45 under ADR-0096, shown prominently (TJ). Slice 11's stored-block figure is 45 → 51, not 76;
      - the merges that differ only in a non-equivalent H, with structures;
      - the singleton-class events;
-     - D = 0.781 Å (TJ, Q-D6 A) with both ends (0.536 and 1.026 Å) and the frame construction (slice 10); slice 08's B and B_H;
+     - D = 0.781 Å (TJ, Q-D6 A, kept by b′) with both ends under the rotor rule (0.507 and 1.026 Å) and the frame construction (slices 10 and 11); the rotor rule in one sentence; slice 08's B and B_H;
      - the oracle agreement/disagreement table on the real runs, beside slice 08's;
      - slice 09's regression inventory summary;
      - one plain sentence on released numbers.
