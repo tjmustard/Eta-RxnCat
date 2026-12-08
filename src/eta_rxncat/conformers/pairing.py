@@ -38,6 +38,10 @@ How the pseudocode is realised here:
   directions with the cheap ``forced_rms`` bound and takes its 3 best distinct mappings through
   the full alternation. The identity mapping is always a candidate too.
 
+The one exception to "every atom, hydrogens included" is the free rotor (ADR-0098, decision 8; TJ
+b', 12-08): the H of a contact-free CH3, NH3 or SiH3 leave the comparison (``free_rotor_hydrogens``,
+``RotorFreeGraph``), because a methyl at a different angle is the same conformer.
+
 There is no parity restriction (ADR-0098, Q-RT2 A): swapping the two hydrogens of a diastereotopic
 CH2 gives the same point set, so it is the same structure.
 
@@ -778,3 +782,160 @@ def ensemble_guard(
     for xyz in structures:
         merged = merged.union(guard(symbols, xyz, bonds, B, B_H))
     return merged
+
+
+# ---------------------------------------------------------------------------------------------
+# Free-rotor hydrogens (ADR-0098, decision 8; TJ b', 12-08)
+
+ROTOR_CENTRES = frozenset({"C", "N", "Si"})
+"""The elements that can centre a free rotor: CH3, NH3 and SiH3 (CF3 and kin are out of scope)."""
+
+
+@dataclass(frozen=True)
+class RotorRefusal:
+    """One candidate rotor that stays in the comparison, with its reason.
+
+    ``reason`` is ``contact`` (``atoms`` = the H and the second atom, ``value`` its distance,
+    ``cutoff`` the perceiver cutoff it fell under) or ``uncertain`` (``atoms`` = the centre and H
+    that are in the guard's uncertain set; ``value`` and ``cutoff`` are zero).
+    """
+
+    centre: int
+    reason: Literal["contact", "uncertain"]
+    atoms: tuple[int, ...]
+    value: float = 0.0
+    cutoff: float = 0.0
+
+
+@dataclass(frozen=True)
+class FreeRotors:
+    """The free rotors of an ensemble: the H that leave the comparison and what was refused."""
+
+    hydrogens: frozenset[int] = frozenset()
+    centres: tuple[int, ...] = ()
+    refused: tuple[RotorRefusal, ...] = ()
+
+
+def free_rotor_hydrogens(
+    symbols: Sequence[str],
+    bonds: Sequence[tuple[int, int]],
+    structures: Sequence[FloatArray],
+    uncertain: Iterable[int] = (),
+) -> FreeRotors:
+    """Return the free-rotor H of an ensemble, built once from the reference graph and every member.
+
+    ADR-0098, decision 8 (TJ b', 12-08: "b': contact test, D 0.781 (Rec)"). A methyl at a
+    different angle is the same conformer, so the H of a free CH3, NH3 or SiH3 take no part in the
+    comparison; every other H stays in (OH, CH2, a hydride, an agostic or bridging H).
+
+    * **Candidate:** a C, N or Si atom with exactly four neighbours in ``bonds``: three H that bond
+      only to it, and one non-H atom. CH4 (four H), CH2 and CF3 (heavy substituents) are not.
+    * **Contact test:** the candidate is refused if any of its H has a second atom (any element,
+      other than its centre) closer than the perceiver cutoff (covalent-radius sum +
+      ``PERCEIVER_MARGIN``) in any structure of ``structures``. The perceiver gives each H one
+      bond, so an agostic CH3 would otherwise pass as a free methyl.
+    * **Fail-safe (decision 5):** the candidate is refused if its centre or any of its H is in
+      ``uncertain``.
+    * **Count first:** below two structures nothing is evaluated and the result is empty.
+
+    ``structures`` holds the reference and every member (the guard's own convention).
+    """
+    if len(structures) < 2:
+        return FreeRotors()
+    n = len(symbols)
+    neighbours: list[set[int]] = [set() for _ in range(n)]
+    for i, j in bonds:
+        if i != j:
+            neighbours[i].add(j)
+            neighbours[j].add(i)
+    unsure = frozenset(uncertain)
+    radii = np.asarray([_covalent_radius(s) for s in symbols], dtype=np.float64)
+    positions = [np.asarray(x, dtype=np.float64) for x in structures]
+    hydrogens: set[int] = set()
+    centres: list[int] = []
+    refused: list[RotorRefusal] = []
+    for centre in range(n):
+        if symbols[centre] not in ROTOR_CENTRES or len(neighbours[centre]) != 4:
+            continue
+        h_atoms = sorted(a for a in neighbours[centre] if symbols[a] == "H")
+        others = [a for a in neighbours[centre] if symbols[a] != "H"]
+        if len(h_atoms) != 3 or len(others) != 1:
+            continue
+        if any(neighbours[h] != {centre} for h in h_atoms):
+            continue
+        worst: RotorRefusal | None = None
+        worst_margin = 0.0
+        for xyz in positions:
+            for h in h_atoms:
+                dists = np.linalg.norm(xyz - xyz[h], axis=1)
+                cutoffs = radii[h] + radii + PERCEIVER_MARGIN
+                for near in np.nonzero(dists < cutoffs)[0].tolist():
+                    if near in (h, centre):
+                        continue
+                    margin = float(dists[near] - cutoffs[near])
+                    if worst is None or margin < worst_margin:
+                        worst_margin = margin
+                        worst = RotorRefusal(
+                            centre, "contact", (h, near), float(dists[near]), float(cutoffs[near])
+                        )
+        if worst is not None:
+            refused.append(worst)
+            continue
+        flagged = tuple(a for a in (centre, *h_atoms) if a in unsure)
+        if flagged:
+            refused.append(RotorRefusal(centre, "uncertain", flagged))
+            continue
+        centres.append(centre)
+        hydrogens.update(h_atoms)
+    return FreeRotors(frozenset(hydrogens), tuple(centres), tuple(refused))
+
+
+class RotorFreeGraph:
+    """A pairing graph built on the structure with the free-rotor H removed (ADR-0098, decision 8).
+
+    The rotor H take no part in the partition, the assignment, the fit, the RMSD or the
+    displacement: pairing a structure is exactly pairing the structure with those atoms deleted.
+    Results are reported in the original atom numbering: ``moved_atom`` is an original index, and
+    ``mapping`` is full length with every removed H mapped to itself (it took no part).
+    With no rotor H, ``pair`` equals ``pair_rmsd`` on a plain ``PairingGraph``.
+    """
+
+    def __init__(
+        self,
+        symbols: Sequence[str],
+        bonds: Sequence[tuple[int, int]],
+        rotors: FreeRotors | Iterable[int] = (),
+        singletons: Iterable[int] = (),
+    ) -> None:
+        """Build the graph of the atoms that are left, with ``singletons`` renumbered."""
+        dropped = rotors.hydrogens if isinstance(rotors, FreeRotors) else frozenset(rotors)
+        self.n_atoms = len(symbols)
+        self.dropped = frozenset(dropped)
+        self.keep = tuple(i for i in range(self.n_atoms) if i not in self.dropped)
+        new = {old: k for k, old in enumerate(self.keep)}
+        self.graph = PairingGraph.build(
+            [symbols[i] for i in self.keep],
+            [(new[i], new[j]) for i, j in bonds if i in new and j in new],
+            singletons=[new[i] for i in singletons if i in new],
+        )
+
+    def pair(self, reference_xyz: FloatArray, other_xyz: FloatArray) -> PairResult:
+        """Pair ``other_xyz`` onto ``reference_xyz`` over the atoms that are left."""
+        ref = np.asarray(reference_xyz, dtype=np.float64)
+        other = np.asarray(other_xyz, dtype=np.float64)
+        if ref.shape != (self.n_atoms, 3) or other.shape != ref.shape:
+            raise PairingError(f"coordinates must be {self.n_atoms} x 3")
+        keep = list(self.keep)
+        result = pair_rmsd(self.graph, ref[keep], other[keep])
+        mapping = list(range(self.n_atoms))
+        for k, image in enumerate(result.mapping):
+            mapping[keep[k]] = keep[image]
+        return PairResult(
+            rmsd=result.rmsd,
+            max_displacement=result.max_displacement,
+            moved_atom=keep[result.moved_atom],
+            mapping=tuple(mapping),
+            start=result.start,
+            iterations=result.iterations,
+            capped=result.capped,
+        )

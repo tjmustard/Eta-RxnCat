@@ -163,6 +163,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   - **Slice 06:** `in_gap` means above 0.507 Å; the per-TS header lists the rotors; NHC's figure is 45 → 51.
   - **Slice 07:** the CHANGELOG names the rule; the v0.10.5 hard cases add CF3 rotors.
   - **For the next lore touch (lead, 12-08 00:47Z), not done now:** ADR-0098's title and its `lore/MAP.md` line still say "all atoms". Decision 8 makes free-rotor H the one exception. `hyper_lore.py show` also lists the node `stale: true` (`impact`); MAP line 60 says "stale; still binding".
+- 2026-12-08 [field-note] (agent:hyper-execute, slice OPR.0.10.4.11) Ru TS_cis has 7 free rotors, not 8: centre 41 (C) is in the guard set (Ru0-C41 within B of the perceiver cutoff), so the fail-safe refuses it; count stays 24. No contact refusal on the four blocks. anchors: none
 
 ## Lore capture
 

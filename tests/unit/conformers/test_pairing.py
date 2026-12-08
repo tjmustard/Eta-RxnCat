@@ -20,10 +20,12 @@ from pairing_cases import (
     frame_cases,
     hydride_in_frame,
     metal_hydride,
+    methyl_turned_in_frame,
     neighbours,
     oh_rotamer_pair,
     random_rigid,
     read_xyz,
+    rotor_model,
     turn_group,
 )
 
@@ -575,3 +577,275 @@ def test_agostic_h_opened_in_a_frame_stays_separate_by_displacement() -> None:
     assert result.max_displacement == pytest.approx(1.026, abs=0.002)
     assert result.max_displacement > D
     assert not P.same_structure(result, RMSD_MAX, D)
+
+
+# --- the free-rotor rule (OPR.0.10.4.11, ADR-0098 decision 8, TJ b': contact test, D 0.781) ------
+#
+# The H of a contact-free CH3, NH3 or SiH3 leave the comparison; every other H stays in. Table
+# values are (RMSD, largest displacement) in A, to +-0.002, from resolve's 12-08 measurement.
+
+
+def rotor_pair(case: FrameCase) -> tuple[P.FreeRotors, P.PairResult, P.PairResult]:
+    """Return a case's rotors, its pairing without the rule, and its pairing with the rule."""
+    rotors = P.free_rotor_hydrogens(case.symbols, case.bonds, [case.reference, case.other])
+    plain = P.pair_rmsd(
+        P.PairingGraph.build(case.symbols, case.bonds, singletons=case.frame),
+        case.reference,
+        case.other,
+    )
+    ruled = P.RotorFreeGraph(case.symbols, case.bonds, rotors, singletons=case.frame).pair(
+        case.reference, case.other
+    )
+    return rotors, plain, ruled
+
+
+def test_methyl_turned_60_degrees_in_the_frame_flips_from_different_to_same_with_the_rule() -> None:
+    """Ir-CH3 turned 60 deg in 100 atoms: RMSD 0.176 A and 1.020 A without; identical with."""
+    case = methyl_turned_in_frame(60.0)
+    rotors, plain, ruled = rotor_pair(case)
+    assert len(case.symbols) == 100
+    assert plain.rmsd == pytest.approx(0.1762, abs=0.002)
+    assert plain.max_displacement == pytest.approx(1.020, abs=0.002)
+    assert not P.same_structure(plain, RMSD_MAX, D)  # without the rule: different
+    assert rotors.centres == (2,) and rotors.hydrogens == {3, 4, 5} and rotors.refused == ()
+    assert ruled.rmsd == pytest.approx(0.0, abs=0.002)
+    assert ruled.max_displacement == pytest.approx(0.0, abs=0.002)
+    assert P.same_structure(ruled, RMSD_MAX, D)  # with the rule: same
+
+
+@pytest.mark.parametrize(
+    ("degrees", "rmsd", "disp", "expected"),
+    [(30, 0.0809, 0.766, "same"), (45, 0.1196, 1.132, "different")],
+)
+def test_the_hydride_verdicts_are_unchanged_by_the_rule(
+    degrees: int, rmsd: float, disp: float, expected: str
+) -> None:
+    """The hydride is not a rotor H, so 30 deg still merges and 45 deg still splits (D = 0.781)."""
+    _, _, ruled = rotor_pair(hydride_in_frame(degrees))
+    assert ruled.rmsd == pytest.approx(rmsd, abs=0.002)
+    assert ruled.max_displacement == pytest.approx(disp, abs=0.002)
+    assert ruled.moved_atom == 1
+    assert verdict(ruled) == expected
+
+
+def test_agostic_methyl_is_refused_by_the_contact_test_and_stays_different() -> None:
+    """The agostic H has one bond (to C), so the CH3 is a candidate; its Ti-H 1.85 A refuses it."""
+    mol = agostic_methyl()
+    opened = mol.xyz[0].copy()
+    opened[2] = [2.55, 0.85, 0.0]
+    rotors = P.free_rotor_hydrogens(mol.symbols, mol.bonds, [mol.xyz[0], opened])
+    assert rotors.hydrogens == frozenset() and rotors.centres == ()
+    (refusal,) = rotors.refused
+    assert (refusal.centre, refusal.reason, refusal.atoms) == (1, "contact", (2, 0))
+    assert refusal.value == pytest.approx(1.85, abs=0.005)
+    assert refusal.cutoff == pytest.approx(2.36, abs=0.01) and refusal.value < refusal.cutoff
+    # the same, in the frame: the opened agostic H is 1.026 A away, so it stays different at D
+    case = agostic_in_frame()
+    rotors, plain, ruled = rotor_pair(case)
+    assert rotors.hydrogens == frozenset() and [r.reason for r in rotors.refused] == ["contact"]
+    assert ruled == plain  # nothing left out: the result is the plain pairing, field for field
+    assert ruled.max_displacement == pytest.approx(1.026, abs=0.002) and ruled.moved_atom == 2
+    assert verdict(ruled) == "different"
+    # a contact in the reference alone refuses it; the opened member alone has no contact
+    assert P.free_rotor_hydrogens(mol.symbols, mol.bonds, [mol.xyz[0], opened]).refused
+    far = P.free_rotor_hydrogens(mol.symbols, mol.bonds, [opened, opened.copy()])
+    assert far.centres == (1,) and far.refused == ()
+    # an H bonded to the metal as well is no longer one of three H bonded only to the carbon
+    with_bond = P.free_rotor_hydrogens(mol.symbols, [*mol.bonds, (0, 2)], [mol.xyz[0], opened])
+    assert with_bond == P.FreeRotors()
+
+
+def test_oh_rotamer_stays_different_with_the_rule() -> None:
+    """O-H (two neighbours) is never a rotor; only the far CH3 is, and it does not move."""
+    mol, xyz, rotamer, h = oh_rotamer_pair()
+    rotors = P.free_rotor_hydrogens(mol.symbols, mol.bonds, [xyz, rotamer])
+    o = mol.symbols.index("O")
+    assert rotors.centres == (70,) and o not in rotors.centres and h not in rotors.hydrogens
+    ruled = P.RotorFreeGraph(mol.symbols, mol.bonds, rotors).pair(xyz, rotamer)
+    assert ruled.rmsd == pytest.approx(0.1127, abs=0.002)
+    assert ruled.max_displacement == pytest.approx(1.625, abs=0.002)
+    assert ruled.moved_atom == h
+    assert verdict(ruled) == "different"
+
+
+def test_each_methyl_of_a_tbutyl_is_a_rotor_and_one_turned_60_degrees_merges() -> None:
+    """t-BuOH: three methyl rotors (the OH is not); one turned 60 deg merges only with the rule."""
+    mol = embedded("CC(C)(C)O", n=3)
+    quaternary = next(
+        i
+        for i, s in enumerate(mol.symbols)
+        if s == "C" and sum(mol.symbols[j] == "C" for j in neighbours(mol.bonds, i)) == 3
+    )
+    methyls = [j for j in neighbours(mol.bonds, quaternary) if mol.symbols[j] == "C"]
+    ref = mol.xyz[0]
+    turned = turn_group(
+        ref,
+        [j for j in neighbours(mol.bonds, methyls[0]) if mol.symbols[j] == "H"],
+        quaternary,
+        methyls[0],
+        60.0,
+    )
+    rotors = P.free_rotor_hydrogens(mol.symbols, mol.bonds, [ref, turned])
+    assert rotors.centres == tuple(sorted(methyls)) and len(rotors.hydrogens) == 9
+    assert rotors.refused == ()
+    plain = P.pair_rmsd(graph_of(mol), ref, turned)
+    assert plain.rmsd > 0.1 and plain.max_displacement > 0.9  # without the rule it is a new one
+    ruled = P.RotorFreeGraph(mol.symbols, mol.bonds, rotors).pair(ref, turned)
+    assert ruled.rmsd == pytest.approx(0.0, abs=1e-6)
+    assert ruled.max_displacement == pytest.approx(0.0, abs=1e-6)
+    assert P.same_structure(ruled, RMSD_MAX, D)
+
+
+def with_third_atom(mol: Mol, near_h: int, distance: float) -> tuple[Mol, np.ndarray]:
+    """Return ``mol`` plus one bondless O atom ``distance`` A from ``near_h``, and the xyz."""
+    xyz = mol.xyz[0]
+    direction = xyz[near_h] - xyz[neighbours(mol.bonds, near_h)[0]]
+    position = xyz[near_h] + distance * direction / np.linalg.norm(direction)
+    return Mol([*mol.symbols, "O"], list(mol.bonds), []), np.vstack([xyz, position])
+
+
+def test_contact_test_refuses_only_the_rotor_whose_h_has_a_contact_in_one_member() -> None:
+    """A third atom 1.2 A from one methyl H (cutoff 1.42 A) in one member refuses that methyl."""
+    mol = embedded("CC(C)(C)O", n=2)
+    quaternary = next(
+        i
+        for i, s in enumerate(mol.symbols)
+        if s == "C" and sum(mol.symbols[j] == "C" for j in neighbours(mol.bonds, i)) == 3
+    )
+    methyls = sorted(j for j in neighbours(mol.bonds, quaternary) if mol.symbols[j] == "C")
+    target = next(j for j in neighbours(mol.bonds, methyls[1]) if mol.symbols[j] == "H")
+    # the third atom: far in the reference, 1.2 A from the H in the member
+    ref_mol, ref_xyz = with_third_atom(mol, target, 6.0)
+    _, member_xyz = with_third_atom(Mol(mol.symbols, mol.bonds, [mol.xyz[0]]), target, 1.2)
+    assert float(np.linalg.norm(member_xyz[-1] - member_xyz[target])) == pytest.approx(1.2)
+    both = P.free_rotor_hydrogens(ref_mol.symbols, ref_mol.bonds, [ref_xyz, member_xyz])
+    assert both.centres == (methyls[0], methyls[2])
+    (refusal,) = both.refused
+    assert (refusal.centre, refusal.reason) == (methyls[1], "contact")
+    assert refusal.atoms == (target, len(mol.symbols)) and refusal.value == pytest.approx(1.2)
+    assert (
+        refusal.cutoff == pytest.approx(0.31 + 0.66 + 0.45, abs=0.05)
+        and refusal.value < refusal.cutoff
+    )
+    far_only = P.free_rotor_hydrogens(ref_mol.symbols, ref_mol.bonds, [ref_xyz, ref_xyz.copy()])
+    assert (
+        len(far_only.centres) == 3 and far_only.refused == ()
+    )  # no member, no contact, no refusal
+
+
+def test_a_rotor_whose_centre_or_h_is_uncertain_is_refused_whatever_the_geometry() -> None:
+    """The fail-safe (decision 5): an uncertain centre or H keeps the whole rotor in."""
+    mol = rotor_model("C", "C", "H")
+    pair = [mol.xyz[0], mol.xyz[0].copy()]
+    assert P.free_rotor_hydrogens(mol.symbols, mol.bonds, pair).centres == (1,)
+    for atom in (1, 3):  # the centre, then one H
+        rotors = P.free_rotor_hydrogens(mol.symbols, mol.bonds, pair, uncertain={atom})
+        assert rotors.hydrogens == frozenset() and rotors.centres == ()
+        (refusal,) = rotors.refused
+        assert (refusal.centre, refusal.reason, refusal.atoms) == (1, "uncertain", (atom,))
+    assert P.free_rotor_hydrogens(mol.symbols, mol.bonds, pair, uncertain={0}).centres == (1,)
+
+
+@pytest.mark.parametrize(
+    ("centre", "anchor", "terminal", "is_rotor"),
+    [
+        ("C", "C", "H", True),  # CH3
+        ("N", "Ti", "H", True),  # NH3 on a metal
+        ("Si", "C", "H", True),  # SiH3
+        ("C", "C", "F", False),  # CF3: heavy substituents stay in (out of scope, v0.10.5)
+    ],
+)
+def test_rotor_candidates(centre: str, anchor: str, terminal: str, is_rotor: bool) -> None:
+    """CH3, NH3 and SiH3 are rotors; CF3 is not."""
+    mol = rotor_model(centre, anchor, terminal)
+    rotors = P.free_rotor_hydrogens(mol.symbols, mol.bonds, [mol.xyz[0], mol.xyz[0].copy()])
+    assert rotors.refused == ()
+    assert rotors.centres == ((1,) if is_rotor else ())
+    assert rotors.hydrogens == (frozenset({2, 3, 4}) if is_rotor else frozenset())
+
+
+def test_methane_methylene_and_hydroxyl_are_not_rotor_candidates() -> None:
+    """CH4 (four H, no heavy neighbour), CH2 (two H) and OH (two neighbours) are no candidates."""
+    methane = rotor_model("C", "H", "H")  # the "anchor" is a fourth H: C(H)4
+    assert (
+        P.free_rotor_hydrogens(
+            methane.symbols, methane.bonds, [methane.xyz[0], methane.xyz[0].copy()]
+        )
+        == P.FreeRotors()
+    )
+    propane = embedded("CCC", n=1)
+    rotors = P.free_rotor_hydrogens(
+        propane.symbols, propane.bonds, [propane.xyz[0], propane.xyz[0].copy()]
+    )
+    middle = next(
+        i
+        for i, s in enumerate(propane.symbols)
+        if s == "C" and sum(propane.symbols[j] == "C" for j in neighbours(propane.bonds, i)) == 2
+    )
+    assert middle not in rotors.centres and len(rotors.centres) == 2  # only the two CH3
+    water_like = embedded("CO", n=1)  # CH3-OH: the methyl is a rotor, the O-H is not
+    found = P.free_rotor_hydrogens(
+        water_like.symbols, water_like.bonds, [water_like.xyz[0], water_like.xyz[0].copy()]
+    )
+    assert [water_like.symbols[c] for c in found.centres] == ["C"]
+    assert water_like.symbols.index("O") not in found.centres
+
+
+def test_the_rotor_set_is_empty_below_two_structures_and_nothing_is_evaluated() -> None:
+    """Count first: with one structure (or none) the result is empty and no coordinate is read."""
+    mol = rotor_model("C", "C", "H")
+    assert P.free_rotor_hydrogens(mol.symbols, mol.bonds, []) == P.FreeRotors()
+    assert P.free_rotor_hydrogens(mol.symbols, mol.bonds, [object()]) == P.FreeRotors()  # type: ignore[list-item]
+    assert P.free_rotor_hydrogens(mol.symbols, mol.bonds, mol.xyz).centres == ()
+    assert P.free_rotor_hydrogens(mol.symbols, mol.bonds, mol.xyz * 2).centres == (1,)
+
+
+def test_with_the_rule_equals_the_explicitly_reduced_structure_and_maps_back() -> None:
+    """On a 100-atom case: RMSD, displacement and moved atom equal pairing the reduced structure.
+
+    The methyl is turned and a frame atom (index 50, past the removed H 3-5) is displaced, so the
+    moved atom is only right when it is mapped back to the original numbering.
+    """
+    case = methyl_turned_in_frame(60.0)
+    other = case.other.copy()
+    other[50] += [0.9, 0.0, 0.0]
+    rotors = P.free_rotor_hydrogens(case.symbols, case.bonds, [case.reference, other])
+    assert rotors.hydrogens == {3, 4, 5}
+    ruled = P.RotorFreeGraph(case.symbols, case.bonds, rotors, singletons=case.frame).pair(
+        case.reference, other
+    )
+    keep = [i for i in range(len(case.symbols)) if i not in rotors.hydrogens]
+    new = {old: k for k, old in enumerate(keep)}
+    reduced = P.pair_rmsd(
+        P.PairingGraph.build(
+            [case.symbols[i] for i in keep],
+            [(new[i], new[j]) for i, j in case.bonds if i in new and j in new],
+            singletons=[new[i] for i in case.frame],
+        ),
+        case.reference[keep],
+        other[keep],
+    )
+    assert ruled.rmsd == pytest.approx(reduced.rmsd, abs=1e-12)
+    assert ruled.max_displacement == pytest.approx(reduced.max_displacement, abs=1e-12)
+    assert reduced.moved_atom == new[50] and new[50] != 50  # the reduced index is not the original
+    assert ruled.moved_atom == 50  # mapped back
+    assert ruled.max_displacement > 0.8
+    expected = list(range(len(case.symbols)))
+    for k, image in enumerate(reduced.mapping):
+        expected[keep[k]] = keep[image]
+    assert list(ruled.mapping) == expected
+    assert all(ruled.mapping[i] == i for i in rotors.hydrogens)  # removed H map to themselves
+    assert P.PairingGraph.build(case.symbols, case.bonds).is_automorphism(ruled.mapping)
+
+
+def test_no_rotor_set_leaves_the_pairing_byte_identical() -> None:
+    """With nothing removed, the rule's graph gives the plain pairing, field for field."""
+    mol = embedded("CC(C)(C)O", n=3)
+    plain = P.pair_rmsd(graph_of(mol), mol.xyz[0], mol.xyz[2])
+    assert P.RotorFreeGraph(mol.symbols, mol.bonds).pair(mol.xyz[0], mol.xyz[2]) == plain
+    assert (
+        P.RotorFreeGraph(mol.symbols, mol.bonds, P.FreeRotors()).pair(mol.xyz[0], mol.xyz[2])
+        == plain
+    )
+    with pytest.raises(P.PairingError):
+        P.RotorFreeGraph(mol.symbols, mol.bonds).pair(mol.xyz[0][:-1], mol.xyz[2][:-1])

@@ -6,10 +6,12 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+Every Proof contract item except the auditor's mutations is evidenced in proof/01-guard.md: the rule against decision 8 clause by clause, the tests and the table, the four blocks' counts/rotors/refusals/ends with sha256s, the page's old and new sha256 with changed sections, and the oracle commands with exits. The mutations are the auditor's.
 
 ## Artifacts
 
+- proof/01-guard.md - guard CLEAR: counts 51/17/24/13, lower end 0.5073, agostic refused by contact; 52 targeted + 5557 full pytest passed
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+Ru TS_cis has 7 rotors, not the SPEC table's 8: centre 41 is refused by the fail-safe (guard set; Ru0-C41 within B of the cutoff). Count unchanged at 24; recorded as a deviation. iRMSD and the other oracles are not re-run (section 7 carried over).

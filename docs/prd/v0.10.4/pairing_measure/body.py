@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 from common import BLOCKS, SCRATCH, load
-from measure import D_CHOSEN, ends, guard_for
+from measure import D_CHOSEN, LOWER_EXPECTED, LOWER_TOLERANCE, ends, greedy, guard_for, rules
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[3] / "tests" / "unit" / "conformers"))
@@ -33,6 +33,9 @@ from pairing_cases import (  # noqa: E402
     embedded,
     eta2_alkene_metal,
     frame_cases,
+    hydride_in_frame,
+    agostic_in_frame,
+    methyl_turned_in_frame,
     metal_hydride,
     oh_rotamer_pair,
     read_xyz,
@@ -47,6 +50,10 @@ IRMSD = binary_path("ETA_RXNCAT_IRMSD")
 THRESHOLD = 0.125
 RT = 0.0019872 * 298.15  # kcal/mol at 298.15 K
 ADR_0096_NHC = 45
+PROVENANCE = (
+    "**Provenance (slice 11):** every oracle run in this section is slice 08's, unchanged since, and "
+    "was not re-run in slices 10 or 11; the rest of this section is carried over unchanged."
+)
 
 
 def jload(name: str) -> dict:
@@ -57,19 +64,31 @@ def slug(name: str) -> str:
     return name.replace(" ", "_")
 
 
-def greedy(rows: list, n: int, merged) -> tuple[list[int], dict[int, int]]:
-    """Greedy first-kept dedup over members 0..n-1 from the pair table."""
-    table = {(r[0], r[1]): r for r in rows}
-    kept: list[int] = []
-    into: dict[int, int] = {}
-    for m in range(n):
-        for k in kept:
-            if merged(table[(k, m)]):
-                into[m] = k
-                break
-        else:
-            kept.append(m)
-    return kept, into
+def rotor_cases() -> list[dict]:
+    """The hard cases with and without the free-rotor rule (ADR-0098 decision 8; slice 11)."""
+    out = []
+
+    def add(name: str, symbols, bonds, ref, other, frame=frozenset()) -> None:
+        rotors = P.free_rotor_hydrogens(symbols, bonds, [ref, other])
+        plain = P.pair_rmsd(P.PairingGraph.build(symbols, bonds, singletons=frame), ref, other)
+        ruled = P.RotorFreeGraph(symbols, bonds, rotors, singletons=frame).pair(ref, other)
+        out.append(
+            {
+                "case": name, "atoms": len(symbols), "plain": plain, "ruled": ruled,
+                "centres": list(rotors.centres), "refused": list(rotors.refused),
+            }
+        )
+
+    case = methyl_turned_in_frame(60.0)
+    add("Ir-CH3 methyl turned 60 deg, in the frame", case.symbols, case.bonds, case.reference, case.other, case.frame)
+    for degrees in (30, 45):
+        case = hydride_in_frame(degrees)
+        add(f"hydride {degrees} deg, in the frame", case.symbols, case.bonds, case.reference, case.other, case.frame)
+    case = agostic_in_frame()
+    add("agostic H opened, in the frame", case.symbols, case.bonds, case.reference, case.other, case.frame)
+    mol, xyz, rotamer, _ = oh_rotamer_pair()
+    add("OH rotamer, 70 C", mol.symbols, mol.bonds, xyz, rotamer)
+    return out
 
 
 def hard_cases(g_unused=None) -> list[dict]:
@@ -238,38 +257,67 @@ def main() -> None:
         close = [r for r in after_u["rows"] if r[2] < THRESHOLD]
         d_block = max((r[3] for r in close), default=0.0)
         per_block[name] = (after_u, after_g, before, proto, close, d_block, n)
-    # D is TJ's value (Q-D6 A); the ends are recomputed here by measure.ends(), which stops the
-    # page when the midpoint leaves 0.781 +- 0.005 A (the frame is never tuned to hit it)
+    # D is TJ's value (Q-D6 A, kept by b'); the ends are recomputed here by measure.ends(), which
+    # stops the page when the lower end leaves 0.507 +- 0.002 A or D leaves the gap, and
+    # measure.rules() stops it on a count, a contact refusal or the agostic case (never tuned)
     e = ends()
+    stop = rules()
     d = D_CHOSEN
     lo, hi = float(e["lower"]["value"]), float(e["upper"]["disp"])  # type: ignore[index]
+    rot_rows = {name: jload(f"after_{slug(name)}_r") for name in BLOCKS}
     methyl_worst = 2 * 1.03 * math.sin(math.radians(30))
     hydride_small = next(h for h in hard if h["case"].startswith("metal hydride moved 90"))
     frame_rows = {h["case"]: h for h in hard if "in a frame" in h["case"]}
     g_rows = {name: [r for r in vals[1]["rows"] if r[2] < THRESHOLD] for name, vals in per_block.items()}
     g_lower = {name: max((r[3] for r in rows), default=0.0) for name, rows in g_rows.items()}
-    w("# DEDUP_BODY_08: the exact graph-consistent pairing, measured offline (OPR.0.10.4.8, frame evidence OPR.0.10.4.10)\n")
+    r_lower = {
+        name: max((r[3] for r in data["rows"] if r[2] < THRESHOLD), default=0.0) for name, data in rot_rows.items()
+    }
+    no_rule = max(
+        (
+            (r[3], name, r[0], r[1], r[4])
+            for name, vals in per_block.items()
+            for r in vals[1]["rows"]
+            if r[2] < THRESHOLD
+        )
+    )
+    w("# DEDUP_BODY_08: the exact graph-consistent pairing, measured offline (OPR.0.10.4.8, frame evidence OPR.0.10.4.10, rotor rule OPR.0.10.4.11)\n")
     w("For TJ's approval of ADR-0098. Facts and sources only; every number below is from a file named beside it.\n")
     w("## 1. The one plain sentence\n")
     w("No released number moves: all nine released case plans are seeds-only, so the pairing is never built for them (count first).\n")
     w("## 2. D, B and B_H, measured (never picked)\n")
     w(
-        f"- **D = {d:.3f} A** (TJ, Q-D6 A, 12-07: \"A: 0.781 A (Rec)\"; Q-D1 A: the data midpoint). "
-        f"It is the midpoint of the real gap [{lo:.3f}, {hi:.3f}] A; `measure.py ends` recomputes it as "
-        f"{e['d']:.4f} A and stops the run when that leaves 0.781 +- 0.005 A. "
+        "- **The rotor rule (ADR-0098 decision 8; TJ b', 12-08: \"b': contact test, D 0.781 (Rec)\").** The H of a "
+        "contact-free CH3, NH3 or SiH3 leave the comparison (the partition, the assignment, the fit, the RMSD and the "
+        "displacement); every other H stays in (OH, CH2, a hydride, an agostic or bridging H). A candidate is a C, N "
+        "or Si atom with exactly four neighbours: three H bonded only to it and one non-H atom. It is refused, and its "
+        "H stay in, if any of its H has a second atom (any element, other than its centre) within the perceiver cutoff "
+        "(covalent-radius sum + 0.45 A) in the reference or any member, or if its centre or any of its H is an "
+        "uncertain atom (decision 5). A methyl at a different angle is the same conformer. "
+        "Source: `free_rotor_hydrogens` and `RotorFreeGraph` in `conformers/pairing.py`; rows by "
+        "`measure.py rotor <block>`."
+    )
+    w(
+        f"- **D = {d:.3f} A** (TJ, Q-D6 A, 12-07: \"A: 0.781 A (Rec)\"; kept by b'). "
+        f"It lies inside the real gap ({lo:.3f}, {hi:.3f}) A under the rule; the formula's midpoint is "
+        f"{e['formula_midpoint']:.3f} A, and D is not re-derived. "  # type: ignore[index]
+        f"`measure.py ends` recomputes the ends and stops the run when the lower end leaves {LOWER_EXPECTED} +- "
+        f"{LOWER_TOLERANCE} A or D leaves the gap. "
         f"D sits {d - lo:.3f} A above the lower end and {hi - d:.3f} A below the upper."
     )
     w(
-        "  - **The gap exists.** The earlier draft of this page reported no gap (0.536 A against 0.321 A). "
-        "That upper end, 0.321 A, came from the 6-atom hydride model and is an artefact of the model's size, "
-        "explained below; with the frame, every distinct pair under 0.125 A RMSD moves an atom by at least "
-        f"{hi:.3f} A while every same-structure pair moves its largest atom by at most {lo:.3f} A."
+        "  - **The gap exists.** With the frame, every distinct pair under 0.125 A RMSD moves an atom by at least "
+        f"{hi:.3f} A while every same-structure pair on the four blocks moves its largest atom by at most {lo:.3f} A "
+        f"(with the rotor rule). Without the rule the lower end was {no_rule[0]:.3f} A ({no_rule[1]}, pair "
+        f"({no_rule[2]}, {no_rule[3]}), moved atom {no_rule[4]}, an H of a methyl); the rule removes those H."
     )
     w(
-        f"  - **Lower end, {lo:.3f} A.** The largest displacement of any pair with all-atom RMSD < 0.125 A on "
-        f"the four blocks, guarded pairing, from the stored rows ({', '.join(f'`{k}` `{v[:12]}…`' for k, v in e['input_rows_sha256'].items())}): "  # type: ignore[attr-defined]
-        + ", ".join(f"{k} {v:.3f}" for k, v in g_lower.items())
-        + f". The maximum is {e['lower']['block']} (pair {tuple(e['lower']['pair'])}, RMSD {e['lower']['rmsd']:.4f} A, moved atom {e['lower']['moved']})."  # type: ignore[index]
+        f"  - **Lower end under the rule, {lo:.3f} A.** The largest displacement of any pair with RMSD < 0.125 A on "
+        f"the four blocks, guarded pairing with the rotor H left out, from the stored rows ({', '.join(f'`{k}` `{v[:12]}…`' for k, v in e['input_rows_sha256'].items())}): "  # type: ignore[attr-defined]
+        + ", ".join(f"{k} {v:.3f}" for k, v in r_lower.items())
+        + f". The maximum is {e['lower']['block']} (pair {tuple(e['lower']['pair'])}, RMSD {e['lower']['rmsd']:.4f} A, moved atom {e['lower']['moved']}); "  # type: ignore[index]
+        "CPA has no rotor, so its end is unchanged. NHC's own end is "
+        f"{r_lower['NHC TS5RR']:.3f} A. The `in_gap` threshold is the four-block end."
     )
     w(
         f"  - **Upper end, {hi:.3f} A.** The smallest displacement of a distinct pair under 0.125 A RMSD: "
@@ -294,21 +342,22 @@ def main() -> None:
         f"in the 6-atom model the Kabsch fit rotates the whole model to absorb the moved atom, giving RMSD "
         f"{hydride_small['rmsd']:.3f} A (RMSD alone splits it) and displacement {hydride_small['disp']:.3f} A; "
         f"in the frame the RMSD is {frame_rows['hydride 90 deg in a frame (100 atoms)']['rmsd']:.3f} A and the displacement "
-        f"{frame_rows['hydride 90 deg in a frame (100 atoms)']['disp']:.3f} A. Taking the 6-atom 0.321 A as an end was the "
-        "mistake of the earlier draft."
+        f"{frame_rows['hydride 90 deg in a frame (100 atoms)']['disp']:.3f} A. The 6-atom model's "
+        f"{hydride_small['disp']:.3f} A is not used as an end: RMSD alone already separates that pair."
     )
+    cand = {c["case"]: c for c in e["candidates"]}  # type: ignore[attr-defined]
     w(
-        f"  - **A 30 degree hydride shift merges, as TJ chose.** In the frame it moves the hydride "
-        f"{frame_rows['hydride 30 deg in a frame (100 atoms)']['disp']:.3f} A (< D) at RMSD "
-        f"{frame_rows['hydride 30 deg in a frame (100 atoms)']['rmsd']:.3f} A. The OH rotamer, the agostic H opened and a "
-        f"45 degree hydride shift ({frame_rows['hydride 45 deg in a frame (100 atoms)']['disp']:.3f} A) stay separate."
+        f"  - **A 30 degree hydride shift merges, as TJ chose.** In the frame, with the rule, it moves the hydride "
+        f"{cand['hydride 30 deg']['disp']:.3f} A (< D) at RMSD {cand['hydride 30 deg']['rmsd']:.3f} A. The OH rotamer "
+        f"({cand['OH rotamer']['disp']:.3f} A), the agostic H opened ({cand['agostic H opened']['disp']:.3f} A) and a "
+        f"45 degree hydride shift ({cand['hydride 45 deg']['disp']:.3f} A) stay separate."
     )
-    w(f"  - A methyl at the worst cyclic mismatch moves 2 r sin 30 = {methyl_worst:.2f} A (r = 1.03 A), for context: D sits {'below' if d < methyl_worst else 'above'} it.")
-    w(f"  - `in_gap` is displacement above {lo:.3f} A (the lower end): a merge whose displacement exceeds every displacement the measured same-structure pairs reach.")
+    w(f"  - A methyl at the worst cyclic mismatch moves 2 r sin 30 = {methyl_worst:.2f} A (r = 1.03 A), for context: D sits {'below' if d < methyl_worst else 'above'} it; the rotor rule is what merges a turned methyl.")
+    w(f"  - `in_gap` is displacement above {lo:.3f} A (the lower end under the rule): a merge whose displacement exceeds every displacement the measured same-structure pairs reach.")
     counts = {}
     for name, rows in per_block.items():
         n = rows[6]
-        gr = rows[1]["rows"]
+        gr = rot_rows[name]["rows"]
         counts[name] = (
             len(greedy(gr, n, lambda r: r[2] < THRESHOLD)[0]),
             len(greedy(gr, n, lambda r: r[2] < THRESHOLD and r[3] < lo + 0.001)[0]),
@@ -325,20 +374,40 @@ def main() -> None:
     w("  - Without the forming pairs: " + "; ".join(f"{s['block']} B {s['B']['value_without_forming_pairs']:.4f}, B_H {s['B_H']['value_without_forming_pairs']:.4f}" for s in spreads) + ".")
     w("  - Rule: the largest |d_member - d_reference| over every pair bonded (perceiver cutoff, H one bond) in the reference or any member; source `measure.py spread`, blocks by sha256 in section 3.\n")
     w("## 3. Before and after, per block\n")
-    w("Before = today's code replayed (`permutations_atoms_basis` + `min_rmsds`, greedy first-kept at 0.125 A). After = `pair_rmsd`, greedy first-kept at 0.125 A and displacement < D (ADR-0098), on the guarded graph (B, B_H above) and unguarded.\n")
-    w("| Block | sha256 | Atoms | Members | Before basis | Before kept | After kept (unguarded) | After kept (guarded) |")
-    w("|---|---|---|---|---|---|---|---|")
+    w("Before = today's code replayed (`permutations_atoms_basis` + `min_rmsds`, greedy first-kept at 0.125 A). After = `pair_rmsd`, greedy first-kept at 0.125 A and displacement < D (ADR-0098), on the unguarded graph, the guarded graph (B, B_H above) with every H counted (no rule), and the guarded graph with the free-rotor H left out (the rotor rule, decision 8).\n")
+    w("| Block | sha256 | Atoms | Members | Before basis | Before kept (today's code) | After kept (unguarded) | After kept (guarded, no rule) | After kept (rotor rule) |")
+    w("|---|---|---|---|---|---|---|---|---|")
+    kept_rule: dict[str, list[int]] = {}
     for name, (au, ag, bf, pr, close, db, n) in per_block.items():
         ku, _ = greedy(au["rows"], n, lambda r: r[2] < THRESHOLD and r[3] < d)
         kg, _ = greedy(ag["rows"], n, lambda r: r[2] < THRESHOLD and r[3] < d)
+        kept_rule[name], _ = greedy(rot_rows[name]["rows"], n, lambda r: r[2] < THRESHOLD and r[3] < d)
         sha = next(v[2] for k, v in BLOCKS.items() if k == name)
-        w(f"| {name} | `{sha}…` | {au['atoms']} | {n} | {bf['basis']} ({bf['automorphisms']:,} automorphisms) | {len(bf['kept'])} | {len(ku)} | {len(kg)} |")
+        w(f"| {name} | `{sha}…` | {au['atoms']} | {n} | {bf['basis']} ({bf['automorphisms']:,} automorphisms) | {len(bf['kept'])} | {len(ku)} | {len(kg)} | **{len(kept_rule[name])}** |")
         per_block[name] = (au, ag, bf, pr, close, db, n, ku, kg)
     nhc = per_block["NHC TS5RR"]
-    w(f"\n**NHC TS5RR: {len(nhc[7])} kept after (unguarded), {len(nhc[8])} guarded, against {ADR_0096_NHC} under ADR-0096's heavy-only fallback and {len(nhc[2]['kept'])} measured for today's code in this replay.**\n")
+    w(f"\n**NHC TS5RR: {len(kept_rule['NHC TS5RR'])} kept under the rotor rule, {len(nhc[8])} without it (guarded; {len(nhc[7])} unguarded), against {ADR_0096_NHC} under ADR-0096's heavy-only fallback and {len(nhc[2]['kept'])} measured for today's code in this replay.** CPA {len(kept_rule['CPA TS-1-major'])}, Ru TS_cis {len(kept_rule['Ru TS_cis'])} and Ru TS_trans {len(kept_rule['Ru TS_trans'])} are the same with and without the rule (`measure.py rules` stops the page otherwise).\n")
+    appendix_total = appendix_rule = 0
+    split_rmsd: list[float] = []
+    split_move: list[float] = []
     for name, (au, ag, bf, pr, close, db, n, ku, kg) in per_block.items():
         w(f"### {name}\n")
-        w(f"- First ten kept: before {bf['kept'][:10]}; after (unguarded) {ku[:10]}; after (guarded) {kg[:10]}.")
+        rot = rot_rows[name]
+        rtab = {(r[0], r[1]): r for r in rot["rows"]}
+        refusals = "; ".join(
+            f"centre {x['centre']}: {x['reason']} {x['atoms']}"
+            + (
+                f" {x['value']:.3f} A < cutoff {x['cutoff']:.3f} A"
+                if x["reason"] == "contact"
+                else " (fail-safe, decision 5: the atom is in this block's guard set, section 5 lists its events, e.g. a heavy pair within B of the perceiver cutoff; the rotor stays in the comparison; not a contact refusal)"
+            )
+            for x in rot["refused"]
+        ) or "none"
+        w(f"- First ten kept: before {bf['kept'][:10]}; after (unguarded) {ku[:10]}; after (guarded, no rule) {kg[:10]}; after (rotor rule) {kept_rule[name][:10]}.")
+        w(
+            f"- Free rotors: {len(rot['rotor_centres'])} accepted (centres {rot['rotor_centres']}; {len(rot['rotor_hydrogens'])} H left out of {rot['atoms']} atoms, "
+            f"{rot['kept_atoms']} compared); refused: {refusals}. Lower end under the rule {r_lower[name]:.3f} A."
+        )
         before_into = {}
         for m, vec in bf["pairs"].items():
             first = next((k for k, v in vec if v < THRESHOLD), None)
@@ -361,11 +430,18 @@ def main() -> None:
         if len(diff) > 15:
             w(f"  - … {len(diff) - 15} more: all {len(diff)} are in Appendix A ({slug(name)}).")
         appendix.append(f"### {name}: all {len(diff)} before-merges the pairing does not merge\n")
-        appendix.append("| Member | Into | Before RMSD (A) | After RMSD (A) | Largest displacement (A) | Moved atom | Moved element |")
-        appendix.append("|---|---|---|---|---|---|---|")
+        appendix.append("| Member | Into | Before RMSD (A) | After RMSD (A) | Largest displacement (A) | Moved atom | Moved element | Merges under the rotor rule |")
+        appendix.append("|---|---|---|---|---|---|---|---|")
         for m, k, r in diff:
             before_rmsd = next((v for kk, v in bf["pairs"][str(m)] if kk == k), float("nan"))
-            appendix.append(f"| {m} | {k} | {before_rmsd:.4f} | {r[2]:.4f} | {r[3]:.3f} | {r[4]} | {symbols[r[4]]} |")
+            rr = rtab[(k, m)]
+            merges = rr[2] < THRESHOLD and rr[3] < d
+            appendix_total += 1
+            appendix_rule += int(merges)
+            if not merges:
+                split_rmsd.append(rr[2])
+                split_move.append(rr[3])
+            appendix.append(f"| {m} | {k} | {before_rmsd:.4f} | {r[2]:.4f} | {r[3]:.3f} | {r[4]} | {symbols[r[4]]} | {'yes' if merges else 'no'} |")
         appendix.append("")
         singles = au["classes"], au["largest_class"]
         w(f"- Classes {singles[0]}, largest class {singles[1]}; guarded run: {len(ag['singletons'])} singleton atoms, {ag['classes']} classes.")
@@ -407,6 +483,20 @@ def main() -> None:
         w(f"| {h['case']} | {h['atoms']} | {h['classes']} | {h['rmsd']:.4f} | {h['disp']:.3f} | {h['moved']} | {verdict} | {h['expected']} |")
     oh = next(h for h in hard if h["case"].startswith("OH"))
     w(f"\nThe OH pair has all-atom RMSD {oh['rmsd']:.4f} A (< 0.125 A: RMSD alone merges it) and displacement {oh['disp']:.3f} A (>= D: the displacement check keeps it apart). Routes and licence evidence: `tests/unit/conformers/data/pairing/SOURCES.md`.\n")
+    w("### 6.1 The rotor hard cases (slice 11): without the rule and with it\n")
+    w("Each case is paired twice on the same graph and frame: with every H counted (no rule) and with the free-rotor H left out (rotor rule, `free_rotor_hydrogens` over the pair). Verdict at RMSD < 0.125 A and D = 0.781 A.\n")
+    w("| Case | Atoms | Rotors (centre) | Refused | Without the rule: RMSD / displacement / verdict | With the rule: RMSD / displacement / verdict | Moved atom (with) |")
+    w("|---|---|---|---|---|---|---|")
+    for c in rotor_cases():
+        pv, rv = c["plain"], c["ruled"]
+        refused = "; ".join(f"centre {x.centre}: {x.reason} {x.atoms} {x.value:.2f} A < {x.cutoff:.2f} A" for x in c["refused"]) or "none"
+
+        def cell(res) -> str:
+            same = res.rmsd < THRESHOLD and res.max_displacement < d
+            return f"{res.rmsd:.4f} / {res.max_displacement:.3f} / {'same' if same else 'different'}"
+
+        w(f"| {c['case']} | {c['atoms']} | {c['centres'] or 'none'} | {refused} | {cell(pv)} | {cell(rv)} | {rv.moved_atom} |")
+    w("\nThe agostic H has one bond (to C) in the perceiver's graph, so its CH3 is a candidate; its Ti-H contact (1.85 A, inside the 2.36 A cutoff) refuses the rotor, so every H stays in and the case is unchanged. The hydride is not a rotor H; the OH is not a candidate (two neighbours); the far CH3 of the OH pair is a rotor and does not move.\n")
     target = HERE.parent / "DEDUP_BODY_08.md"
     if "--rerun-oracles" in sys.argv:
         w(oracle_section())
@@ -414,15 +504,28 @@ def main() -> None:
         # slice 10 does not re-run the oracles: section 7 is carried over byte for byte from the
         # page as committed by slice 08 (the proof shows the section's sha256 before and after)
         old = target.read_text(encoding="utf-8")
-        w(old[old.index("## 7. Oracles") : old.index("## 8. Reproducing")].rstrip("\n") + "\n")
+        section = old[old.index("## 7. Oracles") : old.index("## 8. Reproducing")].rstrip("\n")
+        if PROVENANCE not in section:  # slice 11: the oracle runs are slice 08's (the advisor's ask)
+            head, _, rest = section.partition("\n")
+            section = f"{head}\n\n{PROVENANCE}\n{rest}"
+        w(section + "\n")
     w("## 8. Reproducing\n")
-    w("`docs/prd/v0.10.4/pairing_measure/` holds the scripts (sha256 in the proof); `measure.py` writes the JSONs this page reads and `body.py` writes this page.\n")
+    w("`docs/prd/v0.10.4/pairing_measure/` holds the scripts (sha256 in the proof); `measure.py` writes the JSONs this page reads (`measure.py rotor <block>`, then `ends` and `rules`, for the rotor rule) and `body.py` writes this page.\n")
     w("\n## Appendix A. Every before-merge the pairing does not merge (all blocks)\n")
     w(
         "Before = today's code (`permutations_atoms_basis` + `min_rmsds`) merged the member into the "
         "kept one at < 0.125 A. After = `pair_rmsd` (unguarded graph) with the same threshold and "
         "displacement < D. The before RMSD is on the same atoms with the best automorphism of "
-        "today's basis; the after columns are the pairing's own. Nothing here points at scratch.\n"
+        "today's basis; the after columns are the pairing's own. The last column gives the verdict of "
+        "the same pair under the rotor rule (guarded graph, free-rotor H left out). "
+        "Nothing here points at scratch.\n"
+    )
+    split_by_rmsd = sum(1 for x in split_rmsd if x >= THRESHOLD)
+    w(
+        f"Of these {appendix_total} pairs, {appendix_rule} merge under the rotor rule. The other "
+        f"{appendix_total - appendix_rule} stay split ({split_by_rmsd} of them by RMSD alone, "
+        f"{min(split_rmsd, default=0.0):.3f}-{max(split_rmsd, default=0.0):.3f} A; the largest displacement "
+        f"of any of them is {max(split_move, default=0.0):.3f} A).\n"
     )
     rows_out.extend(appendix)
     target.write_text("\n".join(rows_out) + "\n", encoding="utf-8")

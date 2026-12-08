@@ -21,7 +21,7 @@
 | OPR.0.10.4.6 | 06-ensemble-e2e-phase3 | compiled | OPR.0.10.4.9 | 2026-12-06T20:45:54+00:00 compiled |
 | OPR.0.10.4.7 | 07-verdict | compiled | OPR.0.10.4.6 | 2026-12-06T20:46:33+00:00 compiled |
 | OPR.0.10.4.8 | 08-dedup-pairing | audited | OPR.0.10.4.5 | 2026-12-07T22:34:55+00:00 audited |
-| OPR.0.10.4.9 | 09-dedup-wiring-regression | compiled | OPR.0.10.4.8, OPR.0.10.4.10 | 2026-12-07T12:58:19+00:00 compiled |
+| OPR.0.10.4.9 | 09-dedup-wiring-regression | compiled | OPR.0.10.4.8, OPR.0.10.4.10, OPR.0.10.4.11 | 2026-12-07T12:58:19+00:00 compiled |
 | OPR.0.10.4.10 | 10-dedup-frame-evidence | audited | OPR.0.10.4.8 | 2026-12-07T23:30:40+00:00 audited |
-| OPR.0.10.4.11 | 11-dedup-rotor-rule | compiled | OPR.0.10.4.10 | 2026-12-08T00:46:16+00:00 compiled |
+| OPR.0.10.4.11 | 11-dedup-rotor-rule | executed | OPR.0.10.4.10 | 2026-12-08T01:33:57+00:00 executed |
 <!-- END HACF GENERATED: slice-table -->

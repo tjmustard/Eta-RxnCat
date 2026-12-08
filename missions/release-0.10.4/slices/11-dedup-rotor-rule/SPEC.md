@@ -10,7 +10,7 @@ intent: "Add ADR-0098 decision 8 (TJ b', 12-08): contact-free CH3/NH3/SiH3 rotor
 depends_on: [OPR.0.10.4.10]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/pairing.py, "tests/unit/conformers/**", "docs/prd/v0.10.4/**"]
@@ -124,12 +124,12 @@ Then re-measure the page, so that it shows the rule and its counts: NHC 51, CPA 
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index. Set progress to `executing`.
-- [ ] `pairing.py`: the rotor set and the exclusion (item 1).
-- [ ] Tests (item 2).
-- [ ] Re-measure through the host line (item 3); the input rows are named by sha256.
-- [ ] `body.py` → `DEDUP_BODY_08.md`.
-- [ ] Scrub; suites through the line; commit; updater once.
+- [x] Index. Set progress to `executing`.
+- [x] `pairing.py`: the rotor set and the exclusion (item 1).
+- [x] Tests (item 2).
+- [x] Re-measure through the host line (item 3); the input rows are named by sha256.
+- [x] `body.py` → `DEDUP_BODY_08.md`.
+- [x] Scrub; suites through the line; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 

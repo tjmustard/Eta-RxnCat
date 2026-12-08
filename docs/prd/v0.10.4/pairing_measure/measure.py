@@ -6,6 +6,10 @@
     measure.py before <block>       today's code (permutations_atoms_basis + min_rmsds), greedy
     measure.py proto  <block>       the unconstrained per-class Hungarian prototype (bias table)
     measure.py cpa-prededup         the 95-start greedy pre-dedup of CPA (cost against M-6c)
+    measure.py rotor  <block>       every pair with the free-rotor H left out (ADR-0098 decision 8,
+                                    slice 11), guarded graph; writes after_<block>_r.json
+    measure.py ends                 (slice 11) the ends under the rotor rule; stops outside 0.507 +- 0.002
+    measure.py rules                (slice 11) the stop rules: counts 51/17/24/13, no contact refusal
 
 Results go to ``<scratch>/v0104-s08/<what>.json``; the body script reads them. Nothing here is
 third-party code: the pairing is eta's own ``conformers/pairing.py``.
@@ -130,6 +134,66 @@ def after(name: str, mode: str) -> None:
     print(f"after {name} {mode}: {len(rows)} pairs, {wall:.1f}s, rss {rss_mib()} MiB")
 
 
+def greedy(rows: list, n: int, merged) -> tuple[list[int], dict[int, int]]:  # type: ignore[no-untyped-def,type-arg]
+    """Greedy first-kept dedup over members 0..n-1 from the pair table."""
+    table = {(r[0], r[1]): r for r in rows}
+    kept: list[int] = []
+    into: dict[int, int] = {}
+    for m in range(n):
+        for k in kept:
+            if merged(table[(k, m)]):
+                into[m] = k
+                break
+        else:
+            kept.append(m)
+    return kept, into
+
+
+def rotor(name: str) -> None:
+    """Every pair through the guarded graph with the free-rotor H left out (ADR-0098, decision 8).
+
+    The rotor set is built once from the reference graph, the saddle and every member, with the
+    guard's atoms as the fail-safe set; the rotor H leave the partition, the assignment, the fit,
+    the RMSD and the displacement. Rows are in the original atom numbering.
+    """
+    block = load(name)
+    spreads = json.loads((OUT / "spread.json").read_text())
+    b = max(s["B"]["value"] for s in spreads)
+    b_h = max(s["B_H"]["value"] for s in spreads)
+    guard = guard_for(block, b, b_h)
+    rotors = P.free_rotor_hydrogens(
+        block.symbols, block.bonds, [block.saddle, *block.coords], guard.atoms
+    )
+    graph = P.RotorFreeGraph(block.symbols, block.bonds, rotors, singletons=guard.atoms)
+    n = len(block.coords)
+    rows = []
+    t0 = time.time()
+    for i in range(n):
+        for j in range(i + 1, n):
+            r = graph.pair(block.coords[i], block.coords[j])
+            rows.append([i, j, r.rmsd, r.max_displacement, r.moved_atom, r.start, r.iterations, r.capped])
+    wall = time.time() - t0
+    save(
+        f"after_{slug(name)}_r",
+        {
+            "block": name, "mode": "r", "B": b, "B_H": b_h, "singletons": sorted(guard.atoms),
+            "rotor_centres": list(rotors.centres), "rotor_hydrogens": sorted(rotors.hydrogens),
+            "refused": [
+                {"centre": x.centre, "reason": x.reason, "atoms": list(x.atoms), "value": x.value, "cutoff": x.cutoff}
+                for x in rotors.refused
+            ],
+            "classes": graph.graph.class_count, "largest_class": graph.graph.largest_class,
+            "atoms": len(block.symbols), "kept_atoms": len(graph.keep), "members": n,
+            "pairs": len(rows), "wall_s": wall, "ms_per_pair": 1000 * wall / max(len(rows), 1),
+            "tree_nodes": graph.graph.tree_size, "peak_rss_mib": rss_mib(), "rows": rows,
+        },
+    )
+    print(
+        f"rotor {name}: {len(rotors.centres)} rotors, {len(rotors.refused)} refused, "
+        f"{len(rows)} pairs, {wall:.1f}s, rss {rss_mib()} MiB"
+    )
+
+
 def before(name: str) -> None:
     block = load(name)
     perms, atoms, basis = permutations_atoms_basis(block.symbols, block.bonds, 100_000)
@@ -214,8 +278,10 @@ def cpa_prededup() -> None:
     print(f"cpa prededup: kept {len(kept)}, {pairs} pairs, {wall:.1f}s, rss {rss_mib()} MiB")
 
 
-D_CHOSEN = 0.781  # TJ Q-D6 A, 12-07: "A: 0.781 A (Rec)"; the stop rule below guards the re-measure
-D_TOLERANCE = 0.005
+D_CHOSEN = 0.781  # TJ Q-D6 A, 12-07: "A: 0.781 A (Rec)"; kept by b' (12-08): "b': contact test, D 0.781 (Rec)"
+LOWER_EXPECTED = 0.507  # ADR-0098 decision 3 under the rotor rule: CPA TS-1-major, pair 41/53, atom 82
+LOWER_TOLERANCE = 0.002
+EXPECTED_KEPT = {"NHC TS5RR": 51, "CPA TS-1-major": 17, "Ru TS_cis": 24, "Ru TS_trans": 13}
 
 
 def sha256_of(path: Path) -> str:
@@ -223,19 +289,20 @@ def sha256_of(path: Path) -> str:
 
 
 def ends() -> dict[str, object]:
-    """The two ends of the displacement gap and D, computed (never typed) from committed inputs.
+    """The two ends of the displacement gap under the rotor rule, computed from committed inputs.
 
-    Lower end: the largest displacement of any pair under 0.125 A RMSD in the stored guarded rows
-    of the four blocks (``after_<block>_g.json``, by sha256). Upper end: the smallest displacement
-    among the distinct (different) cases under 0.125 A RMSD: the frame cases of
-    ``pairing_cases.frame_cases`` and the OH rotamer pair. D is their midpoint. Pairs at or over
-    0.125 A are out of both ends: RMSD alone already splits them, so they say nothing about D.
-    Stops (exit) when D is not within 0.005 A of 0.781: TJ chose that value, the frame is not tuned.
+    Lower end: the largest displacement of any pair under 0.125 A RMSD in the rotor-rule rows of
+    the four blocks (``after_<block>_r.json``, by sha256; guarded graph, free-rotor H left out).
+    Upper end: the smallest displacement among the distinct (different) cases under 0.125 A RMSD,
+    each paired with its own free-rotor set: the frame cases of ``pairing_cases.frame_cases`` and
+    the OH rotamer pair. Pairs at or over 0.125 A are out of both ends: RMSD alone already splits
+    them. D = 0.781 A is TJ's word (Q-D6 A, kept by b'); the formula's midpoint is reported beside
+    it. Stops (exit) when the lower end is not 0.507 +- 0.002 A, or when D leaves the gap.
     """
     lower: dict[str, object] = {"value": 0.0}
     rows_sha: dict[str, str] = {}
     for name in BLOCKS:
-        path = OUT / f"after_{slug(name)}_g.json"
+        path = OUT / f"after_{slug(name)}_r.json"
         rows_sha[path.name] = sha256_of(path)
         data = json.loads(path.read_text(encoding="utf-8"))
         for i, j, rmsd, disp, moved, *_ in data["rows"]:
@@ -243,40 +310,86 @@ def ends() -> dict[str, object]:
                 lower = {"value": disp, "block": name, "pair": [i, j], "rmsd": rmsd, "moved": moved}
     candidates: list[dict[str, object]] = []
     for case in frame_cases():
-        graph = P.PairingGraph.build(case.symbols, case.bonds, singletons=case.frame)
-        r = P.pair_rmsd(graph, case.reference, case.other)
+        rotors = P.free_rotor_hydrogens(case.symbols, case.bonds, [case.reference, case.other])
+        r = P.RotorFreeGraph(case.symbols, case.bonds, rotors, singletons=case.frame).pair(
+            case.reference, case.other
+        )
         candidates.append(
-            {"case": case.name, "atoms": len(case.symbols), "rmsd": r.rmsd, "disp": r.max_displacement, "expected": case.expected}
+            {
+                "case": case.name, "atoms": len(case.symbols), "rmsd": r.rmsd, "disp": r.max_displacement,
+                "expected": case.expected, "rotor_centres": list(rotors.centres),
+                "refused": [x.reason for x in rotors.refused],
+            }
         )
     mol, xyz, rotamer, _ = oh_rotamer_pair()
-    r = P.pair_rmsd(P.PairingGraph.build(mol.symbols, mol.bonds), xyz, rotamer)
+    rotors = P.free_rotor_hydrogens(mol.symbols, mol.bonds, [xyz, rotamer])
+    r = P.RotorFreeGraph(mol.symbols, mol.bonds, rotors).pair(xyz, rotamer)
     candidates.append(
-        {"case": "OH rotamer", "atoms": len(mol.symbols), "rmsd": r.rmsd, "disp": r.max_displacement, "expected": "different"}
+        {
+            "case": "OH rotamer", "atoms": len(mol.symbols), "rmsd": r.rmsd, "disp": r.max_displacement,
+            "expected": "different", "rotor_centres": list(rotors.centres),
+            "refused": [x.reason for x in rotors.refused],
+        }
     )
     upper_pool = [c for c in candidates if c["expected"] == "different" and c["rmsd"] < THRESHOLD]  # type: ignore[operator]
     upper = min(upper_pool, key=lambda c: c["disp"])  # type: ignore[arg-type,return-value]
-    d = 0.5 * (float(lower["value"]) + float(upper["disp"]))  # type: ignore[arg-type]
+    midpoint = 0.5 * (float(lower["value"]) + float(upper["disp"]))  # type: ignore[arg-type]
     out: dict[str, object] = {
         "lower": lower,
         "upper": upper,
-        "d": d,
+        "d": D_CHOSEN,
+        "formula_midpoint": midpoint,
         "candidates": candidates,
         "input_rows_sha256": rows_sha,
         "script_sha256": sha256_of(Path(__file__)),
     }
-    if abs(d - D_CHOSEN) > D_TOLERANCE:
+    if abs(float(lower["value"]) - LOWER_EXPECTED) > LOWER_TOLERANCE:  # type: ignore[arg-type]
         raise SystemExit(
-            f"STOP: re-measured D = {d:.4f} A is outside {D_CHOSEN} +- {D_TOLERANCE} A "
-            f"(lower {lower['value']}, upper {upper['disp']}); report to the lead, never tune the frame"
+            f"STOP: the lower end is {float(lower['value']):.4f} A, not {LOWER_EXPECTED} +- {LOWER_TOLERANCE} A "  # type: ignore[arg-type]
+            f"({lower}); report to the lead with these numbers, never tune"
+        )
+    if not float(lower["value"]) < D_CHOSEN < float(upper["disp"]):  # type: ignore[arg-type]
+        raise SystemExit(
+            f"STOP: D = {D_CHOSEN} A is outside the gap ({lower['value']}, {upper['disp']}); report to the lead"
         )
     return out
+
+
+def rules() -> dict[str, object]:
+    """The slice 11 stop rules, checked on the rotor-rule rows; exits with the numbers on a miss.
+
+    * kept counts 51 / 17 / 24 / 13 (greedy first-kept, RMSD < 0.125 A and displacement < D);
+    * no contact refusal on any of the four blocks (a fail-safe refusal is allowed and reported);
+    * the agostic frame case stays different under the rule.
+    """
+    kept: dict[str, int] = {}
+    refused: dict[str, list[dict[str, object]]] = {}
+    for name in BLOCKS:
+        data = json.loads((OUT / f"after_{slug(name)}_r.json").read_text(encoding="utf-8"))
+        kept[name] = len(
+            greedy(data["rows"], data["members"], lambda r: r[2] < THRESHOLD and r[3] < D_CHOSEN)[0]
+        )
+        refused[name] = data["refused"]
+    problems = [f"{k}: kept {v}, expected {EXPECTED_KEPT[k]}" for k, v in kept.items() if v != EXPECTED_KEPT[k]]
+    problems += [
+        f"{k}: contact refusal {x}" for k, rows in refused.items() for x in rows if x["reason"] == "contact"
+    ]
+    case = next(c for c in frame_cases() if c.name == "agostic H opened")
+    rotors = P.free_rotor_hydrogens(case.symbols, case.bonds, [case.reference, case.other])
+    r = P.RotorFreeGraph(case.symbols, case.bonds, rotors, singletons=case.frame).pair(case.reference, case.other)
+    agostic_same = r.rmsd < THRESHOLD and r.max_displacement < D_CHOSEN
+    if agostic_same:
+        problems.append(f"the agostic case merged (RMSD {r.rmsd:.4f}, displacement {r.max_displacement:.3f})")
+    if problems:
+        raise SystemExit("STOP: " + "; ".join(problems) + "; report to the lead with these numbers, never tune")
+    return {"kept": kept, "refused": refused, "agostic": {"rmsd": r.rmsd, "disp": r.max_displacement, "refused": [x.reason for x in rotors.refused]}}
 
 
 def main() -> None:
     what = sys.argv[1]
     if what == "ends":
         out = ends()
-        save("ends", out)
+        save("ends_rotor", out)  # slice 10's ends.json (no rule) stays as it was
         print(json.dumps(out, indent=1))
     elif what == "spread":
         out = [spread(n) for n in BLOCKS]
@@ -285,6 +398,12 @@ def main() -> None:
             print(s["block"], "B", round(s["B"]["value"], 4), "B_H", round(s["B_H"]["value"], 4))  # type: ignore[index]
     elif what == "after":
         after(sys.argv[2], sys.argv[3])
+    elif what == "rotor":
+        rotor(sys.argv[2])
+    elif what == "rules":
+        out = rules()
+        save("rules", out)
+        print(json.dumps(out, indent=1))
     elif what == "before":
         before(sys.argv[2])
     elif what == "proto":
