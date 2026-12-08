@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-08T07:54:31+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-08T08:40:54+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -19,3 +19,4 @@
 - 2026-12-08T05:43:06+00:00 audit_failed
 - 2026-12-08T05:45:23+00:00 executing - slice 09 fix round 1 (audit FAIL 1/5: U1 U2 U3); escape_tracking: v1; Start 434bc9e987928fcc1db14c9ce289f72976e94426
 - 2026-12-08T07:54:31+00:00 executed - slice 09 fix round 1 built (audit FAIL 1/5 U1 U2 U3); Start 434bc9e; suite 5588 passed 1 skipped
+- 2026-12-08T08:40:54+00:00 audited
