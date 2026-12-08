@@ -315,3 +315,22 @@ def test_a_gated_fail_fails(tmp_path: Path) -> None:
     assert tutorial_runner.comparison_problems(report, {"K1": True}) == [
         "K1: gated and fail [None]"
     ]
+
+
+def block(code: int) -> tutorial_runner.BlockResult:
+    """A fake block result that exited ``code``."""
+    return tutorial_runner.BlockResult(f"cmd{code}\n", code, "out\n", f"err{code}\n", 0.0)
+
+
+def test_the_ensemble_blocks_are_judged_by_their_own_exit() -> None:
+    """Slice 12: a failed block is reported with its own text; ``compare`` at 1 is a verdict."""
+    ok, bad = block(0), block(2)
+    assert tutorial_runner.ensemble_problems([ok, ok, ok]) == ""
+    assert tutorial_runner.ensemble_problems([ok, ok, block(1)]) == ""
+    failed_run = tutorial_runner.ensemble_problems([block(1)])
+    assert "exit 1 from block" in failed_run and "err1" in failed_run
+    failed_summary = tutorial_runner.ensemble_problems([ok, bad])
+    assert "exit 2 from block" in failed_summary and "err2" in failed_summary
+    failed_compare = tutorial_runner.ensemble_problems([ok, ok, bad])
+    assert "exit 2 from block" in failed_compare and "err2" in failed_compare
+    assert "blocks ran" in tutorial_runner.ensemble_problems([ok, ok])

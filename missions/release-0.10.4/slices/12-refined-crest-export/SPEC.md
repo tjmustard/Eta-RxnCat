@@ -10,7 +10,7 @@ intent: "Let the review export accept a refined (single-point) CREST ensemble th
 depends_on: [OPR.0.10.4.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_review
 parent: null
 hacf_touches: [src/eta_rxncat/review/export.py, "tests/unit/orchestrator/**", tests/unit/test_tutorial_runner.py, tests/e2e/test_case_studies.py, tests/e2e/tutorial_runner.py]
@@ -112,13 +112,13 @@ Residual: the probe patched the export at run time. The built fix also has to th
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index. Set progress to `executing`. Re-derive the cause from the code at the Start sha; if it differs from the context above, stop and report.
-- [ ] Item 2's test first, red against the old export (worktree).
-- [ ] Item 1 in `export.py`; item 2's tests green, plus the fail-closed pair.
-- [ ] Item 3: the helper, its unit test, the E2E change.
-- [ ] Item 4: the scoped verdict, M1d/M1f in a worktree (or the deletion with its reason).
-- [ ] Item 5 on a copy of Ru's kept record.
-- [ ] Scrub; suites through the line; commit; updater once.
+- [x] Index. Set progress to `executing`. Re-derive the cause from the code at the Start sha; if it differs from the context above, stop and report.
+- [x] Item 2's test first, red against the old export (worktree).
+- [x] Item 1 in `export.py`; item 2's tests green, plus the fail-closed pair.
+- [x] Item 3: the helper, its unit test, the E2E change.
+- [x] Item 4: the scoped verdict, M1d/M1f in a worktree (or the deletion with its reason).
+- [x] Item 5 on a copy of Ru's kept record.
+- [x] Scrub; suites through the line; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -131,13 +131,13 @@ Residual: the probe patched the export at run time. The built fix also has to th
 
 ## Proof contract
 
-- [ ] The root cause as re-derived at the Start sha: file and line for `_summed`/`_failed_ensemble`/`_sampler_record`, the CREST block's write site, and `_crest_sampling`.
-- [ ] Item 2's test red before the fix (worktree, old `export.py`, command, exit, the `ValidationError` line) and green after. The fail-closed pair is green.
-- [ ] Item 3's unit test, with commands and exits.
-- [ ] Item 4: the test's new assertions; M1d and M1f, each with its diff, command and exit, CAUGHT (or the deletion and its reason).
-- [ ] Item 5: the script's sha256; each command and exit; `scheduler_run.json` sha256 before and after; the `src/` diff name list; `K..e` rows all valued (yes/no only).
-- [ ] Pins: none moved (`test_dump_stability` and the snapshot tests in the full run).
-- [ ] ruff check, the ruff format oracle, mypy, full pytest (CPU, through the line) and `python3 tools/publish_scrub.py check`: each with its command and exit.
+- [x] The root cause as re-derived at the Start sha: file and line for `_summed`/`_failed_ensemble`/`_sampler_record`, the CREST block's write site, and `_crest_sampling`.
+- [x] Item 2's test red before the fix (worktree, old `export.py`, command, exit, the `ValidationError` line) and green after. The fail-closed pair is green.
+- [x] Item 3's unit test, with commands and exits.
+- [x] Item 4: the test's new assertions; M1d and M1f, each with its diff, command and exit, CAUGHT (or the deletion and its reason).
+- [x] Item 5: the script's sha256; each command and exit; `scheduler_run.json` sha256 before and after; the `src/` diff name list; `K..e` rows all valued (yes/no only).
+- [x] Pins: none moved (`test_dump_stability` and the snapshot tests in the full run).
+- [x] ruff check, the ruff format oracle, mypy, full pytest (CPU, through the line) and `python3 tools/publish_scrub.py check`: each with its command and exit.
 
 ## Source material
 

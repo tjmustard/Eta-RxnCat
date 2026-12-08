@@ -564,11 +564,14 @@ class _Export:
         ddg: float | None,
         entry_id: str,
         stalls: Mapping[tuple[str, int], str],
+        *,
+        refined: bool = False,
     ) -> Candidate:
         """Resolve one run's rows and return its candidate entry ``entry_id``.
 
         ``stalls`` gives the stall code of a (template, sample index) whose pre-relaxation was
-        stopped; the record's own exclusions and attempts add to it.
+        stopped; the record's own exclusions and attempts add to it. ``refined`` says the run is
+        a plan refine level's (it may have no CREST block, see ``_crest_sampling``).
         """
         state = self.spec(run.species_id).state
         samples: dict[tuple[str, int], tuple[str | None, list[str]]] = {}
@@ -710,7 +713,7 @@ class _Export:
                 None if run.ensemble is None else run.ensemble.sampler_fallback_reason
             ),
             frozen_atoms=run.frozen_atoms,
-            crest=_crest_sampling(run.ensemble),
+            crest=_crest_sampling(run.ensemble, refined=refined),
             last_frame_identity=_last_frame(
                 run.ensemble, state.symbols, run.failed_last_frame_identity
             ),
@@ -774,13 +777,21 @@ def _last_frame(
     )
 
 
-def _crest_sampling(ensemble: TSEnsemble | None) -> CrestSampling | None:
-    """The CREST block of a ``crest`` ensemble's candidate (v0.10.0, R29)."""
+def _crest_sampling(ensemble: TSEnsemble | None, *, refined: bool = False) -> CrestSampling | None:
+    """The CREST block of a ``crest`` ensemble's candidate (v0.10.0, R29).
+
+    ``refined`` marks an ensemble of a plan refine level. That level re-sums the opt level's
+    members and ran no CREST itself (``orchestrator/refine.py`` copies ``sampler_used`` but not
+    the ``crest_*`` block), so a ``crest`` ensemble with no block at all is the record's truth and
+    its candidate has none: the block is on the opt level's candidate. Anything else without a
+    whole block (an opt-level ensemble, or a partial block) is a bad record and raises.
+    """
     if ensemble is None or ensemble.sampler_used != "crest":
         return None
-    return CrestSampling.model_validate(
-        {name: getattr(ensemble, name) for name in CrestSampling.model_fields}
-    )
+    block = {name: getattr(ensemble, name) for name in CrestSampling.model_fields}
+    if refined and all(value is None for value in block.values()):
+        return None
+    return CrestSampling.model_validate(block)
 
 
 def _stall_code(run: RecordRun, sample: RecordSample) -> str | None:
@@ -955,6 +966,7 @@ def _resolve(
     stalls: Sequence[Mapping[tuple[str, int], str]],
     sections: Mapping[str, Any],
     gap_unit_ids: Collection[str] | None = None,
+    refined_unit_ids: Collection[str] = (),
     extra_frequencies: Sequence[tuple[str, str, Sequence[tuple[str, str]]]] = (),
 ) -> RunData:
     """Resolve ``record``'s rows; ``unit_ids`` and ``stalls`` are aligned with its runs.
@@ -963,6 +975,7 @@ def _resolve(
     units carry the selectivity gap (R65). ``extra_frequencies`` are frequency rows to hold beside
     the record's own: ``(species id, stage key, geometry rows)``, read at the default analysis
     options (T15: the lowest conformer of a species the record's runs do not list as an endpoint).
+    ``refined_unit_ids`` are the units of the plan's refine levels (``_crest_sampling``).
     """
     export = _Export(record, store)
     for species_id, key, geometry_rows in extra_frequencies:
@@ -985,7 +998,12 @@ def _resolve(
         if gap_unit_ids is not None and unit not in gap_unit_ids:
             ddg = None
         candidates[unit] = export.candidate(
-            run, candidates_by_id[run.candidate_id], ddg, unit, stalled
+            run,
+            candidates_by_id[run.candidate_id],
+            ddg,
+            unit,
+            stalled,
+            refined=unit in refined_unit_ids,
         )
 
     def unit_of(ref: RecordUnitRef | None) -> str | None:
@@ -1727,6 +1745,11 @@ def export_scheduler_run(
             unit_id
             for (_, level_id), unit_id in zip(records, unit_ids, strict=True)
             if level_id == energy
+        },
+        refined_unit_ids={
+            unit_id
+            for (_, level_id), unit_id in zip(records, unit_ids, strict=True)
+            if level_id in {r.level_id for r in plan.refine_levels}
         },
         extra_frequencies=conformer_rows,
     )

@@ -113,10 +113,15 @@ def test_the_case_ensemble_plan(case_path: Path, tmp_path: Path) -> None:
         f'eta-rxncat case compare "{case_yaml}" summary-ens/summary.json --out comparison'
     )
     results = tutorial_runner.run_blocks(script.split("\n"), tmp_path, environment)
-    problems = tutorial_runner.failure_text(results)
-    report = json.loads((tmp_path / "comparison" / "case_comparison.json").read_bytes())
+    problems = tutorial_runner.ensemble_problems(results)
+    assert problems == "", f"the ensemble blocks failed:\n{problems}"
+    comparison = tmp_path / "comparison" / "case_comparison.json"
+    assert comparison.is_file(), (
+        f"case compare wrote no comparison; {tutorial_runner.failure_text(results)}"
+    )
+    report = json.loads(comparison.read_bytes())
     # ``case compare`` exits 1 when a gated row fails: that is a recorded verdict here, not red
     rows = {row["id"]: row for row in report["rows"]}
     ensemble_ids = {c.id for c in spec.comparisons if c.plan == plan_entry.id}
     missing = sorted(i for i in ensemble_ids if rows.get(i, {}).get("verdict") in (None, "missing"))
-    assert missing == [], f"ensemble rows without a value: {missing}; {problems}"
+    assert missing == [], f"ensemble rows without a value: {missing}"

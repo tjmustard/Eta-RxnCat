@@ -12,6 +12,7 @@ from typing import Any
 import numpy as np
 import pytest
 from numpy.typing import NDArray
+from pydantic import ValidationError
 from test_scheduler import run, stubs, toy_plan  # noqa: F401  (stubs is an autouse fixture)
 from test_ts_ensemble import (
     CORE,
@@ -32,6 +33,7 @@ from eta_rxncat.orchestrator.reporting import RunPair, plan_digest, summarize
 from eta_rxncat.orchestrator.scheduler import canonical_json
 from eta_rxncat.orchestrator.ts_fallback import falls_through
 from eta_rxncat.review import export_scheduler_run, write_review_bundle
+from eta_rxncat.review.run_data import CrestSampling
 from eta_rxncat.store import ArtifactStore
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "e2e"))
@@ -294,6 +296,76 @@ def test_the_records_the_bundle_and_the_summary_carry_crest(
     rows = report.runs[0].samplers
     used = {(r["node_id"], r["sampler_used"]) for r in rows if r["kind"] == "ts"}
     assert ("TSn", "crest") in used
+
+
+OPT_LEVEL = "low"
+REFINE = [{"level_id": "high", "kind": "single_point"}]
+CREST_FIELDS = sorted(CrestSampling.model_fields)
+
+
+def refined_crest_run(tmp_path: Path) -> tuple[RunPlan, SchedulerRun, Path]:
+    """The toy CREST plan with a ``single_point`` refine level, run by the scheduler."""
+    plan, path = crest_plan(refine_levels=REFINE), tmp_path / "s.sqlite"
+    return plan, run(plan, path), path
+
+
+def test_a_refined_crest_ensemble_exports_without_a_crest_block(
+    tmp_path: Path, crest: Path, only_crest: None
+) -> None:
+    """Slice 12: the refine level re-sums the opt level's members and ran no CREST itself.
+
+    The record says ``sampler_used: crest`` and carries no ``crest_*`` field (it is truthful), so
+    the export gives the refine level's candidate no CREST block; the opt level's candidate keeps
+    its own.
+    """
+    plan, record, path = refined_crest_run(tmp_path)
+    by_level = {(u.node_id, u.level_id): u for u in record.ts_units}
+    opt, refined = by_level["TSn", OPT_LEVEL], by_level["TSn", "high"]
+    assert opt.ensemble is not None and refined.ensemble is not None
+    assert refined.ensemble.sampler_used == "crest"
+    assert all(getattr(refined.ensemble, name) is None for name in CREST_FIELDS)
+    assert opt.ensemble.crest_block_key is not None
+    with ArtifactStore(path) as store:
+        data = export_scheduler_run(record, plan, store)
+    candidates = {(c.node_id, c.candidate_entry_id.rsplit("|", 1)[-1]): c for c in data.candidates}
+    assert candidates["TSn", OPT_LEVEL].crest is not None
+    assert candidates["TSn", "high"].sampler_used == "crest"
+    assert candidates["TSn", "high"].crest is None
+    assert write_review_bundle(data, tmp_path / "bundle") is not None
+    report = summarize([RunPair(record, plan, plan_digest(plan))])
+    assert report.runs[0].samplers
+
+
+def with_block(record: SchedulerRun, level: str, **fields: Any) -> SchedulerRun:
+    """``record`` with every ``level`` ensemble's CREST block cleared, then ``fields`` set."""
+    update = {name: None for name in CREST_FIELDS} | fields
+    units = [
+        u.model_copy(update={"ensemble": u.ensemble.model_copy(update=update)})
+        if u.level_id == level and u.ensemble is not None
+        else u
+        for u in record.ts_units
+    ]
+    return record.model_copy(update={"ts_units": units})
+
+
+def test_an_opt_level_crest_ensemble_without_its_block_still_fails_closed(
+    tmp_path: Path, crest: Path, only_crest: None
+) -> None:
+    """Only a refine level may lack the block: the opt level's missing one is a bad record."""
+    plan, record, path = refined_crest_run(tmp_path)
+    assert {u.level_id for u in record.ts_units} == {OPT_LEVEL, "high"}
+    with ArtifactStore(path) as store, pytest.raises(ValidationError, match="CrestSampling"):
+        export_scheduler_run(with_block(record, OPT_LEVEL), plan, store)
+
+
+def test_a_refined_ensemble_with_a_partial_block_still_fails_closed(
+    tmp_path: Path, crest: Path, only_crest: None
+) -> None:
+    """A refine level with one required field set is neither no block nor a whole one."""
+    plan, record, path = refined_crest_run(tmp_path)
+    partial = with_block(record, "high", crest_version="3.0.2")
+    with ArtifactStore(path) as store, pytest.raises(ValidationError, match="CrestSampling"):
+        export_scheduler_run(partial, plan, store)
 
 
 def test_every_committed_scheduler_record_still_loads_unchanged() -> None:
