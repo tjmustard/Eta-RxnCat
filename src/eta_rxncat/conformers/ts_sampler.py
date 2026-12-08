@@ -31,7 +31,6 @@ from rdkit import Chem, rdBase
 from rdkit.Chem import rdDetermineBonds, rdDistGeom
 from rdkit.Geometry import Point3D
 
-from eta_rxncat.conformers._rmsd import min_rmsds, permutations_atoms_basis
 from eta_rxncat.conformers.errors import (
     ConformerInputError,
     EmbeddingFailedError,
@@ -46,6 +45,7 @@ from eta_rxncat.conformers.openconf_sampler import (
     is_fallback_code,
     search_from_pose,
 )
+from eta_rxncat.conformers.pairing import EnsemblePairing
 from eta_rxncat.core import (
     FrozenAtoms,
     FrozenReason,
@@ -53,7 +53,7 @@ from eta_rxncat.core import (
     SamplerUsedName,
     TSEnsembleOptions,
 )
-from eta_rxncat.core.selectivity_models import CrestMethod, DedupAtomsName
+from eta_rxncat.core.selectivity_models import CrestMethod, DedupAtomsName, DedupRunRecord
 from eta_rxncat.engines.units import HARTREE_KCAL_MOL
 from eta_rxncat.store.keys import geometry_payload
 
@@ -115,9 +115,12 @@ class TSSampling:
         torsion_supplement_sha256: The sha256 of the supplement's rule; ``None`` for ``none``.
         generated_before_truncation: Conformers openconf's pool held before the ``max_out`` cut.
         truncated_by_ff_energy: Whether that cut dropped any.
-        rmsd_heavy_atom_only: ``True`` for a metal-containing seed.
-        dedup_atoms: ``heavy_only_fallback`` when the seed graph with its hydrogens passed the
-            automorphism cap and the pre-dedup ran on heavy atoms (v0.10.4, R12); else ``None``.
+        rmsd_heavy_atom_only: ``True`` for a metal-containing seed on a record of v0.10.3 or
+            earlier; the pairing compares every atom, so a sampler never sets it now.
+        dedup_atoms: ``heavy_only_fallback`` on a record of the automorphism-table fallback
+            (v0.10.4, R12, superseded by ADR-0098); a sampler never sets it now.
+        dedup: The pairing's record of the pre-dedup and each merge it made (ADR-0098); ``None``
+            when fewer than two structures were compared (seeds-only, or no start).
         crest_excluded_bond_changed: ``crest`` only: placed starts whose chemistry changed.
         crest_excluded_clash: ``crest`` only: placed starts with a clash.
         crest_excluded_identity_changed: ``crest`` only: placed starts that are not the SI's
@@ -152,6 +155,7 @@ class TSSampling:
     crest_start_drifts_angstrom: tuple[float, ...] | None = None
     crest_start_energies_rel_kcal_mol: tuple[float, ...] | None = None
     pre_dedup_input: int | None = None
+    dedup: DedupRunRecord | None = None
 
 
 CrestStartRefusal = Literal["bond_changed", "identity_changed", "clash", "frozen_drift"]
@@ -592,6 +596,18 @@ def _etkdg_candidates(
     return candidates
 
 
+def reference_graph(
+    bonds: Sequence[tuple[int, int]], forming_bonds: Sequence[tuple[int, int]]
+) -> list[tuple[int, int]]:
+    """Return the reference graph of a TS's dedup: perceived bonds united with the forming pairs.
+
+    ADR-0098, decision 1. Each pair is ``(low, high)`` and the list is sorted, so the sampler and
+    the ensemble that build it from the same inputs hold the same graph.
+    """
+    pairs = {(min(i, j), max(i, j)) for i, j in (*bonds, *forming_bonds) if i != j}
+    return sorted(pairs)
+
+
 def search_ts_samples(
     seed: MolecularState,
     frozen_indices: Sequence[int],
@@ -602,6 +618,7 @@ def search_ts_samples(
     crest_block: Sequence[Sequence[Sequence[float]]] | None = None,
     crest_check: CrestStartCheck | None = None,
     crest_energies_hartree: Sequence[float] | None = None,
+    reference_bonds: Sequence[tuple[int, int]] | None = None,
 ) -> TSSampling:
     """Sample start geometries around a verified TS, frozen atoms fixed, and say how.
 
@@ -623,10 +640,12 @@ def search_ts_samples(
     honest. With ``crest_energies_hartree`` each kept sample carries its energy relative to the
     block's lowest, in kcal/mol (R16), as provenance only.
 
-    In every sample the frozen coordinates are then the seed's, exactly. Samples within
-    ``pre_dedup_rmsd_angstrom`` of the seed or of a kept sample (proper-rotation RMSD over the
-    seed graph's automorphisms; heavy atoms only for a metal-containing seed) are dropped. The
-    seed is not returned. Forming bonds are not bonds.
+    In every sample the frozen coordinates are then the seed's, exactly. A sample that is the
+    same structure (``<`` ``pre_dedup_rmsd_angstrom`` and a displacement below D, under the
+    pairing of ADR-0098 on the reference graph) as the seed or a kept sample is dropped, and each
+    such merge is recorded. The pairing is built once, over the seed and every candidate; below
+    two structures nothing is built. The seed is not returned. Forming bonds are not bonds for
+    sampling, but they are in the reference graph.
 
     With ``options.seeds_only_bool`` (v0.10.1) no sampler runs, whatever ``sampler`` says: the one
     sample is the seed itself, source ``seed``, and ``sampler_used`` is ``seeds_only``.
@@ -643,11 +662,14 @@ def search_ts_samples(
         crest_check: The post-reset check; required under ``sampler: crest``.
         crest_energies_hartree: CREST's energy per conformer of ``crest_block`` (same length), used
             only as provenance.
+        reference_bonds: The one reference graph of the TS's dedup (ADR-0098, decision 1): the
+            perceived bonds united with the forming pairs. The ensemble builds it once and
+            passes the same graph to its own dedup. By default it is ``bonds`` united with
+            ``forming_bonds``.
 
     Raises:
         ConformerInputError: A fragment has no usable anchor (ETKDG path), or ``sampler: crest``
             without its block or check.
-        DedupCappedError: The automorphism cap is reached.
         OpenconfFailedError: openconf failed on a metal-containing seed.
         OpenconfError: ``openconf_version_mismatch``, ``openconf_torsion_supplement_mismatch``,
             ``openconf_seed_not_positive`` or ``openconf_max_out_exceeds_pool``.
@@ -660,6 +682,11 @@ def search_ts_samples(
     # a forming pair is not a bond, even when the perceiver's cutoff sees it at the TS (C-N and
     # C-O forming bonds sit at 1.7-1.8 A): drop it so the reactants stay separate fragments
     forming = set(_sorted_forming_bonds(forming_bonds))
+    reference = (
+        reference_graph(bonds, forming_bonds)
+        if reference_bonds is None
+        else [(min(i, j), max(i, j)) for i, j in reference_bonds]
+    )
     bonds = [b for b in bonds if (min(b), max(b)) not in forming]
     face = forming_bond_configuration(seed, forming_bonds, bonds)  # the seed must be judgeable
     if options.seeds_only_bool:
@@ -743,15 +770,28 @@ def search_ts_samples(
         case _:
             assert_never(options.sampler)
 
-    perms, atoms, basis = permutations_atoms_basis(symbols, bonds, options.max_automorphisms)
+    for _, coords, _, _ in candidates:
+        coords[frozen_sorted] = xyz[frozen_sorted]
+    # count first: with no candidate there is nothing to compare, and nothing is built
+    pairing = EnsemblePairing.build(symbols, reference, [xyz, *(c[1] for c in candidates)])
     kept: list[FloatArray] = [xyz]
+    kept_sources = ["seed"]
+    merges = []
     samples: list[TSSample] = []
     pre_dedup_input = len(candidates) if used == "crest" else None
     for source, coords, bond_orders, energy in candidates:
-        coords[frozen_sorted] = xyz[frozen_sorted]
-        if float(min_rmsds(coords, kept, perms, atoms).min()) < options.pre_dedup_rmsd_angstrom:
-            continue
+        if pairing is not None:
+            hit = None
+            for name, other in zip(kept_sources, kept, strict=True):
+                verdict = pairing.compare(other, coords, options.pre_dedup_rmsd_angstrom, "lt")
+                if verdict.same:
+                    hit = verdict.merge_record(name, source)
+                    break
+            if hit is not None:
+                merges.append(hit)
+                continue
         kept.append(coords)
+        kept_sources.append(source)
         state = seed.model_copy(update={"coordinates": coords.tolist()})
         samples.append(
             TSSample(
@@ -777,8 +817,6 @@ def search_ts_samples(
         torsion_supplement_sha256=DIENE_V1_SHA256 if supplemented else None,
         generated_before_truncation=generated,
         truncated_by_ff_energy=truncated,
-        rmsd_heavy_atom_only=True if metal else None,
-        dedup_atoms="heavy_only_fallback" if basis == "heavy_only_fallback" else None,
         crest_excluded_bond_changed=excluded_bond_changed,
         crest_excluded_clash=excluded_clash,
         crest_excluded_identity_changed=excluded_identity_changed or None,
@@ -788,6 +826,7 @@ def search_ts_samples(
         crest_start_drifts_angstrom=start_drifts,
         crest_start_energies_rel_kcal_mol=start_energies,
         pre_dedup_input=pre_dedup_input,
+        dedup=None if pairing is None else DedupRunRecord(pairing=pairing.record(), merges=merges),
     )
 
 

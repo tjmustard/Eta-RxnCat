@@ -100,7 +100,8 @@ def test_without_push_records_are_unchanged(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, baseline: SpeciesResult
 ) -> None:
     """No push -> records and ensemble byte-identical to running without the re-dedup step."""
-    monkeypatch.setattr(species, "_dedup_after_push", lambda records, spec, dropped: records)
+    skip = lambda records, spec, dropped: (records, None)  # noqa: E731
+    monkeypatch.setattr(species, "_dedup_after_push", skip)
     with ArtifactStore(tmp_path / "old.sqlite") as store:
         before = run_species(butane(), uff_recipe(), store)
 

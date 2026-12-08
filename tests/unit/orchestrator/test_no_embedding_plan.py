@@ -209,13 +209,13 @@ WALL_KEYS = ("phase_a_wall_time_s", "wall_time_s")
 PINS = {
     "default": (
         {},
-        "28cb7e4e87dbab790f603d402f4d91ff5547fdb906ab417501db732275e282d1",
-        "6c7fbb9567a8ab10b8b93c1be16275d5118715235ca9554a43e806e8c004fb91",
+        "39470eb5b3603add3a73e6055384a605bd50e16d991402a98e2d6251ac08ea25",
+        "498fd67a4b9afac94ace9a8fe2146e197cbf531c71bf83a3030499c3ceb06951",
     ),
     "fallback": (
         {"endo": ("two_imag", "seed")},
-        "da9dbfa94a1a4cfa566a767cd4142c4a67715aa383cceb817f3f5a3ad6e43eea",
-        "933de7f4272a180e0960ba8505d575f0e606db63a66232ae1905c813d39df55e",
+        "61fc1ae92eaf0d9beea276a3322a7d1e87d532e5e7bb0c6e0376bd41fac9c879",
+        "d65b06ef83a39aded1f17d3c45b35190602ed22f098afc76673045af6ddde3c6",
     ),
 }
 """``(plan arguments, scheduler_run.json sha256 with wall times zeroed, projection sha256)``, each

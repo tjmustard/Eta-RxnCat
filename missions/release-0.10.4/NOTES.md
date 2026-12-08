@@ -164,6 +164,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   - **Slice 07:** the CHANGELOG names the rule; the v0.10.5 hard cases add CF3 rotors.
   - **For the next lore touch (lead, 12-08 00:47Z), not done now:** ADR-0098's title and its `lore/MAP.md` line still say "all atoms". Decision 8 makes free-rotor H the one exception. `hyper_lore.py show` also lists the node `stale: true` (`impact`); MAP line 60 says "stale; still binding".
 - 2026-12-08 [field-note] (agent:hyper-execute, slice OPR.0.10.4.11) Ru TS_cis has 7 free rotors, not 8: centre 41 (C) is in the guard set (Ru0-C41 within B of the perceiver cutoff), so the fail-safe refuses it; count stays 24. No contact refusal on the four blocks. anchors: none
+- 2026-12-08 [field-note] (agent:hyper-execute, slice OPR.0.10.4.9) Scripts that replay a toy-plan pin (pin_diff.py, probe_pairs.py) must apply test_scheduler's autouse stubs fixture (TagTS, HybridMinimizer, DE_KCAL costly=4); without it they run another plan and report moves that are not there (retracted to orch-lead 12-08). anchors: none
+- 2026-12-08 [field-note] (agent:hyper-execute, slice OPR.0.10.4.9) run_data.json lists a frequency for every optimised sample (merged ones too) and gives one TS at two levels the same species_id; the kept members of an ensemble come from scheduler_run.json (ts_units samples[index].frequency_key, species_conformers members) or the candidates' members, grouped per node and level. anchors: none
 
 ## Lore capture
 

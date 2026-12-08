@@ -38,13 +38,14 @@ from eta_rxncat.conformers import (
     SamplerUsed,
     assign_degeneracy,
     build_ensemble,
-    dedup,
+    dedup_with_record,
     drop_mirror_partners,
     energy_window,
     generate,
     generate_graph,
 )
 from eta_rxncat.conformers.openconf_sampler import contains_metal
+from eta_rxncat.conformers.pairing import DEDUP_RULE
 from eta_rxncat.core import (
     ConformerEnsemble,
     ConformerRecord,
@@ -60,6 +61,7 @@ from eta_rxncat.core import (
     TopologyAudit,
 )
 from eta_rxncat.core.models import ScalarValue
+from eta_rxncat.core.selectivity_models import DedupRunRecord
 from eta_rxncat.engines import (
     Engine,
     ESENOMol25Engine,
@@ -490,6 +492,10 @@ class SpeciesResult:
         pool_size: Conformers in the pool: the seeds and every sampled member (v0.10.4, R17).
         pre_dedup_survivors: How many of them the pre-dedup kept (v0.10.4, R17).
         lowest_is_seed_bool: Whether the lowest-G kept member came from a seed (v0.10.4, R17).
+        pool_dedup: The pairing's record of the pool pre-dedup and its merges (ADR-0098);
+            ``None`` when the pool held fewer than two members (nothing was compared).
+        dedup_run: The same for the dedup after the optimizations.
+        dedup_after_push_run: The same for the dedup after the imaginary-mode pushes (R53).
     """
 
     ensemble: ConformerEnsemble
@@ -508,6 +514,9 @@ class SpeciesResult:
     pool_size: int | None = None
     pre_dedup_survivors: int | None = None
     lowest_is_seed_bool: bool | None = None
+    pool_dedup: DedupRunRecord | None = None
+    dedup_run: DedupRunRecord | None = None
+    dedup_after_push_run: DedupRunRecord | None = None
 
 
 @dataclass(frozen=True)
@@ -721,6 +730,10 @@ class _Runner:
                     "seed_geometries_sha256": pool.seed_geometries_sha256,
                 }
             )
+            if len(pool.members) >= 2:
+                # the stored survivors depend on the dedup rule only when there is something to
+                # compare; a one-member pool keeps its key (ADR-0098, slice 09)
+                options["dedup.rule"] = DEDUP_RULE
             stage = _with_kind(self.engine.stage, "conformer_search", options)
             origin = "openconf" if pool.sampler_used == "openconf" else "etkdg"
             first = next((m for m in pool.members if m.origin == origin), pool.members[0])
@@ -862,6 +875,7 @@ def _pool_payload(pool: ConformerPool) -> dict[str, Any]:
         "canonical_smiles": pool.canonical_smiles,
         "seed_geometries_sha256": pool.seed_geometries_sha256,
         **_sampler_fields(pool),
+        **({} if pool.pre_dedup is None else {"pre_dedup": pool.pre_dedup.model_dump(mode="json")}),
     }
 
 
@@ -1001,10 +1015,12 @@ def _run_species(
     # dedup and window
     states = [r.final_state for _, r in optimized]
     energies = [r.final_energy_hartree for _, r in optimized]
-    kept = (
-        dedup(states, energies, spec.conformer_options, smiles=spec.smiles, bonds=spec.bonds)
+    kept, dedup_run = (
+        dedup_with_record(
+            states, energies, spec.conformer_options, smiles=spec.smiles, bonds=spec.bonds
+        )
         if optimized
-        else []
+        else ([], None)
     )
     inside, outside = energy_window(kept, energies, spec.conformer_options)
     for k in outside:
@@ -1023,7 +1039,7 @@ def _run_species(
             freq_key[tuple(done[0].source_ids)] = done[2]
             records.append(done[0])
 
-    records = _dedup_after_push(records, spec, dropped)
+    records, after_push_run = _dedup_after_push(records, spec, dropped)
     # a graph species has g = 1 and no mirror enumeration, so both mirror images stay (R11)
     kept_records, mirrored = (
         drop_mirror_partners(records, spec.smiles, spec.conformer_options)
@@ -1091,24 +1107,27 @@ def _run_species(
             pool.member(i).origin == "seed"
             for i in ensemble.records[ensemble.lowest_index].source_ids
         ),
+        pool_dedup=pool.pre_dedup,
+        dedup_run=dedup_run,
+        dedup_after_push_run=after_push_run,
     )
 
 
 def _dedup_after_push(
     records: list[ConformerRecord], spec: SpeciesSpec, dropped: list[tuple[int, str]]
-) -> list[ConformerRecord]:
+) -> tuple[list[ConformerRecord], DedupRunRecord | None]:
     """Drop a record whose final geometry duplicates an earlier kept record (R53).
 
     The imaginary-mode push re-optimizes a conformer after the first dedup, so it can land on
-    another kept conformer. The existing ``dedup`` rule (R3: proper-rotation RMSD over graph
-    automorphisms at ``rmsd_dedup_angstrom``) runs again over the final geometries, visited by
+    another kept conformer. The existing ``dedup`` rule (R3, ADR-0098: the graph-consistent pairing
+    at ``rmsd_dedup_angstrom``) runs again over the final geometries, visited by
     record G (ties to the lower index). A match is dropped as ``duplicate_after_push`` under its
     first source id; the survivor is unchanged and keeps its own source ids. Without a push no pair
     can match (the geometries were deduplicated already), so the record set is then unchanged.
     """
     if len(records) < 2:
-        return records
-    kept = dedup(
+        return records, None
+    kept, run = dedup_with_record(
         [r.state for r in records],
         [r.thermo.gibbs_free_energy_hartree for r in records],
         spec.conformer_options,
@@ -1120,7 +1139,7 @@ def _dedup_after_push(
         for i in k.source_ids:
             if i != k.index:
                 dropped.append((records[i].source_ids[0], "duplicate_after_push"))
-    return [records[i] for i in survivors]
+    return [records[i] for i in survivors], run
 
 
 def _thermo(

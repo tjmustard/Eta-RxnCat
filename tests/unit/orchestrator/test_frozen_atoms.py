@@ -23,7 +23,7 @@ from test_ts_ensemble_guards import run as run_ensemble
 from test_ts_ensemble_guards import tag_engine  # noqa: F401  (an autouse fixture)
 
 import eta_rxncat.orchestrator.ts_ensemble as ensemble_module
-from eta_rxncat.conformers import DedupCappedError, OpenconfFailedError
+from eta_rxncat.conformers import OpenconfFailedError
 from eta_rxncat.core import FrozenAtoms, RunPlan
 from eta_rxncat.orchestrator.reporting import RunPair, csv_text, summarize
 from eta_rxncat.orchestrator.run_plan import PlanBindingError, bind_plan
@@ -96,9 +96,9 @@ def test_the_record_and_every_view_state_the_frozen_atoms(
     handed: list[tuple[int, ...]] = []
     real = ensemble_module.search_ts_samples
 
-    def spy(seed: Any, frozen: Any, *args: Any) -> Any:
+    def spy(seed: Any, frozen: Any, *args: Any, **kw: Any) -> Any:
         handed.append(tuple(frozen))
-        return real(seed, frozen, *args)
+        return real(seed, frozen, *args, **kw)
 
     monkeypatch.setattr(ensemble_module, "search_ts_samples", spy)
     plan = toy_plan()
@@ -140,32 +140,18 @@ def test_pre_relaxation_holds_the_frozen_atoms(tmp_path: Path) -> None:
         assert keys <= set(rows)
 
 
-def test_a_capped_ts_seed_fails_dedup_capped(tmp_path: Path) -> None:
-    """R10: the cap is the ensemble's recorded outcome, not an error."""
+def test_a_cap_no_longer_stops_a_ts_seed(tmp_path: Path) -> None:
+    """ADR-0098 (was R10, ``dedup_capped``): the TS dedup has no table, so no cap can stop it."""
     options = OPTIONS.model_copy(update={"max_automorphisms": 1})
     result, _ = ensemble(tmp_path / "s.sqlite", options=options)
-    assert result.ensemble.failed_reason == "dedup_capped"
-    assert result.ensemble.members == [] and result.ensemble.sampler_used is None
+    assert result.ensemble.failed_reason is None and result.ensemble.members
     assert not falls_through("dedup_capped")
 
 
-def test_a_capped_node_is_recorded_and_the_plan_continues(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """One TS node stops ``dedup_capped``; the reactant and the other pathway still compute."""
-    real = ensemble_module.permutations_atoms_basis
-    calls: list[int] = []
-
-    def capped_once(*args: Any) -> Any:
-        calls.append(1)
-        if len(calls) == 1:
-            raise DedupCappedError("automorphism cap reached")
-        return real(*args)
-
-    monkeypatch.setattr(ensemble_module, "permutations_atoms_basis", capped_once)
+def test_a_ts_node_is_no_longer_stopped_by_a_cap(tmp_path: Path) -> None:
+    """ADR-0098: ``dedup_capped`` is the species' mirror table's alone; every TS node computes."""
     record = run(toy_plan(), tmp_path / "s.sqlite")
-    assert record.nodes["TSn"].status == "stopped"
-    assert record.nodes["TSn"].reason_code == "stopped:dedup_capped"
+    assert record.nodes["TSn"].status == "computed"
     assert record.nodes["TSx"].status == "computed"
     assert record.nodes["R"].status == "computed"
 

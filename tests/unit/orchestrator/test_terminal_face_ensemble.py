@@ -199,9 +199,9 @@ def test_the_ensemble_hands_the_sampler_no_forming_pair(
     handed: list[list[tuple[int, int]]] = []
     real_sample = module.search_ts_samples
 
-    def spy(seed: Any, core: Any, pairs: Any, bonds: Any, options: Any) -> Any:
+    def spy(seed: Any, core: Any, pairs: Any, bonds: Any, options: Any, **kw: Any) -> Any:
         handed.append([tuple(b) for b in bonds])
-        return real_sample(seed, core, pairs, bonds, options)
+        return real_sample(seed, core, pairs, bonds, options, **kw)
 
     monkeypatch.setattr(module, "search_ts_samples", spy)
     run, _ = ensemble(tmp_path / "s.sqlite", ["B"])

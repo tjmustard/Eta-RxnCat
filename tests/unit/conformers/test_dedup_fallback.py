@@ -1,8 +1,12 @@
-"""The heavy-only dedup fallback for an over-cap non-metal graph (v0.10.4, slice 04, R12, Q-I2 A).
+"""ADR-0096's heavy-only fallback is gone; the tables that remain keep their cap (slice 09).
 
-A non-metal graph whose H-included automorphisms pass ``max_automorphisms`` deduplicates on its
-heavy atoms, as a metal graph does, and the basis is recorded as ``heavy_only_fallback``. A graph
-under the cap, a metal graph and the species path (``molecule_permutations``) are unchanged.
+Slice 04 tested the fallback (a non-metal graph past ``max_automorphisms`` deduplicated on its heavy
+atoms, recorded ``heavy_only_fallback``). ADR-0098 supersedes it: the conformer dedup has no table,
+so no cap and no fallback. This file keeps what is still true, rewritten to the pairing basis:
+
+* ``permutations_atoms_basis`` is the table of the mirror/degeneracy check and of thermo, with its
+  two bases and its cap (the species path keeps ``dedup_capped`` there);
+* the TS sampler samples a graph past the cap and compares it with the pairing.
 """
 
 from pathlib import Path
@@ -49,62 +53,50 @@ NEOPENTANE = ["C"] * 5 + ["H"] * 12
 NEOPENTANE_BONDS = [(0, k) for k in (1, 2, 3, 4)] + [(1 + k // 3, 5 + k) for k in range(12)]
 
 
-def test_a_toy_graph_over_the_cap_dedups_on_its_heavy_atoms() -> None:
-    """Neopentane past the cap (31,103 < 31,104) takes its 24 heavy-atom automorphisms."""
-    perms, atoms, basis = permutations_atoms_basis(NEOPENTANE, NEOPENTANE_BONDS, 31_103)
-    assert basis == "heavy_only_fallback"
-    assert perms.shape == (24, 17) and atoms.tolist() == [0, 1, 2, 3, 4]
-    # each permutation leaves the hydrogens where they are
-    assert (perms[:, 5:] == np.arange(5, 17)).all()
+def test_a_toy_graph_past_the_cap_raises_and_has_no_heavy_only_fallback() -> None:
+    """Neopentane past the cap (31,103 < 31,104) raises; no fallback to its 24 heavy ones."""
+    with pytest.raises(DedupCappedError, match="cap"):
+        permutations_atoms_basis(NEOPENTANE, NEOPENTANE_BONDS, 31_103)
+    with pytest.raises(DedupCappedError, match="cap"):
+        permutations_and_atoms(NEOPENTANE, NEOPENTANE_BONDS, 31_103)
 
 
-def test_a_toy_graph_at_the_cap_is_unchanged() -> None:
-    """At the cap the table is the one with hydrogens, equal to the pre-fallback result."""
+def test_a_toy_graph_at_the_cap_keeps_its_hydrogens() -> None:
+    """At the cap the table is the one with hydrogens."""
     perms, atoms, basis = permutations_atoms_basis(NEOPENTANE, NEOPENTANE_BONDS, 31_104)
     assert basis == "all_atoms" and perms.shape == (31_104, 17) and len(atoms) == 17
-    kept, kept_atoms = permutations_and_atoms(
-        NEOPENTANE, NEOPENTANE_BONDS, 31_104, heavy_fallback=False
-    )
+    kept, kept_atoms = permutations_and_atoms(NEOPENTANE, NEOPENTANE_BONDS, 31_104)
     assert np.array_equal(perms, kept) and np.array_equal(atoms, kept_atoms)
 
 
-def test_the_fallback_can_be_declined() -> None:
-    """``heavy_fallback=False`` keeps the typed refusal."""
-    with pytest.raises(DedupCappedError, match="cap"):
-        permutations_and_atoms(NEOPENTANE, NEOPENTANE_BONDS, 31_103, heavy_fallback=False)
+NEOPENTANE_BONDS_SHIFTED = [(i + 1, j + 1) for i, j in NEOPENTANE_BONDS]
 
 
 def test_a_heavy_only_table_past_the_cap_still_raises() -> None:
-    """The fallback is not a way past the cap: a capped heavy-only table raises."""
+    """A metal graph's heavy-only table is capped too (Ru on neopentane: 5 equivalent arms)."""
     with pytest.raises(DedupCappedError, match="cap"):
-        permutations_atoms_basis(NEOPENTANE, NEOPENTANE_BONDS, 23)
+        permutations_atoms_basis(["Ru", *NEOPENTANE], [(0, 1), *NEOPENTANE_BONDS_SHIFTED], 23)
 
 
 @pytest.mark.parametrize("name", ["TS5RR", "TS5SS"])
-def test_nhc_ts_goes_from_a_capped_graph_to_192(name: str) -> None:
-    """The real path, on the SI geometry: > 100,000 with hydrogens (1,990,656), 192 without."""
+def test_nhc_ts_is_past_the_table_cap_and_no_table_dedups_it(name: str) -> None:
+    """The SI geometry has 1,990,656 automorphisms: past the cap, and no fallback."""
     state = read_state(CASES / "nhc-michael-wang2020" / "xyz" / f"{name}.xyz")
     bonds = perceive_bonds(state)
     with pytest.raises(DedupCappedError, match="cap"):
-        permutations_and_atoms(state.symbols, bonds, CAP, heavy_fallback=False)
-    perms, atoms, basis = permutations_atoms_basis(state.symbols, bonds, CAP)
-    assert basis == "heavy_only_fallback"
-    assert perms.shape == (192, 104)
-    assert atoms.tolist() == [i for i, s in enumerate(state.symbols) if s != "H"]
+        permutations_atoms_basis(state.symbols, bonds, CAP)
 
 
 def test_a_graph_under_the_cap_keeps_its_hydrogens() -> None:
-    """CPA's TS (65,536 automorphisms) is under the cap: all atoms, the same table as before."""
+    """CPA's TS (65,536 automorphisms) is under the cap: all atoms, as the mirror check reads."""
     state = read_state(CASES / "cpa-aza-cope-falcone2021" / "xyz" / "TS-1-major.xyz")
     bonds = perceive_bonds(state)
     perms, atoms, basis = permutations_atoms_basis(state.symbols, bonds, CAP)
     assert basis == "all_atoms" and perms.shape == (65_536, 123) and len(atoms) == 123
-    kept, kept_atoms = permutations_and_atoms(state.symbols, bonds, CAP, heavy_fallback=False)
-    assert np.array_equal(perms, kept) and np.array_equal(atoms, kept_atoms)
 
 
-def test_a_metal_graph_is_heavy_only_and_never_falls_back() -> None:
-    """A metal graph is heavy-only by T10 and its own cap still raises."""
+def test_a_metal_graph_is_heavy_only_and_its_cap_still_raises() -> None:
+    """A metal graph is heavy-only by T10 (the table of thermo and the mirror check)."""
     state = read_state(CASES / "ru-metathesis-martinez2022" / "xyz" / "TS_cis.xyz")
     bonds = perceive_bonds(state)
     perms, atoms, basis = permutations_atoms_basis(state.symbols, bonds, CAP)
@@ -113,50 +105,28 @@ def test_a_metal_graph_is_heavy_only_and_never_falls_back() -> None:
         permutations_atoms_basis(state.symbols, bonds, 31)
 
 
-def test_the_species_path_keeps_its_recorded_cap() -> None:
-    """R10: a perceived-graph species past the cap is ``dedup_capped``, not a heavy-only table."""
-    cap = 95  # proline's TS graph has 96 automorphisms with hydrogens and 4 without
-    permutations_and_atoms(PROLINE.symbols, PROLINE_BONDS, cap)  # the fallback applies here...
+def test_the_species_table_keeps_its_recorded_cap() -> None:
+    """R10: the table the mirror/degeneracy check reads is still capped (``dedup_capped``)."""
+    cap = 95  # proline's TS graph has 96 automorphisms with hydrogens
     with pytest.raises(DedupCappedError, match="cap"):
-        molecule_permutations(PROLINE, "", PROLINE_BONDS, True, cap)  # ...and not on the species
+        molecule_permutations(PROLINE, "", PROLINE_BONDS, True, cap)
 
 
-def test_the_sampler_table_uses_the_fallback() -> None:
-    """ADR-0092's uncaught raise is gone: the sampler samples a capped graph and says how."""
-    options = TSEnsembleOptions(max_automorphisms=95)
-    found = search_ts_samples(
-        PROLINE, PROLINE_FROZEN.indices, PROLINE_FORMING, perceive_bonds(PROLINE), options
-    )
-    assert found.dedup_atoms == "heavy_only_fallback"
-    assert found.rmsd_heavy_atom_only is None  # a heavy-only RMSD may merge every sample
-
-
-def test_the_sampler_under_the_cap_records_nothing() -> None:
-    """At the cap the sampler records no basis."""
+def test_the_sampler_samples_a_graph_past_the_cap_with_the_pairing() -> None:
+    """The sampler has no table: a cap of 1 changes nothing, and the pairing's record is made."""
     found = search_ts_samples(
         PROLINE,
         PROLINE_FROZEN.indices,
         PROLINE_FORMING,
         perceive_bonds(PROLINE),
-        TSEnsembleOptions(max_automorphisms=96),
+        TSEnsembleOptions(max_automorphisms=1),
     )
-    assert found.dedup_atoms is None and found.samples
+    assert found.dedup_atoms is None and found.rmsd_heavy_atom_only is None
+    assert found.dedup is not None and found.dedup.pairing.pairs_compared > 0
 
 
-def test_the_sampler_still_raises_when_the_heavy_graph_is_capped_too() -> None:
-    """A heavy-only table past the cap is still ``DedupCappedError``."""
-    with pytest.raises(DedupCappedError, match="cap"):
-        search_ts_samples(
-            PROLINE,
-            PROLINE_FROZEN.indices,
-            PROLINE_FORMING,
-            perceive_bonds(PROLINE),
-            TSEnsembleOptions(max_automorphisms=3),
-        )
-
-
-def test_dedup_atoms_is_left_out_of_a_dump_at_the_default() -> None:
-    """No shipped dump moves: the field is omitted while ``None``."""
+def test_dedup_atoms_names_are_left_out_of_a_dump_at_the_default() -> None:
+    """No shipped dump moves: the field is omitted while ``None``; old names load."""
     base = {
         "pathway": "P",
         "temperature_k": 298.15,
@@ -166,8 +136,9 @@ def test_dedup_atoms_is_left_out_of_a_dump_at_the_default() -> None:
     plain = TSEnsemble.model_validate(base)
     assert "dedup_atoms" not in plain.model_dump()
     assert "dedup_atoms" not in plain.model_dump(mode="json")
-    marked = TSEnsemble.model_validate({**base, "dedup_atoms": "heavy_only_fallback"})
-    assert marked.model_dump()["dedup_atoms"] == "heavy_only_fallback"
-    assert TSEnsemble.model_validate_json(marked.model_dump_json()) == marked
+    for name in ("heavy_only_fallback", "heavy_only_metal", "pairing"):
+        marked = TSEnsemble.model_validate({**base, "dedup_atoms": name})
+        assert marked.model_dump()["dedup_atoms"] == name
+        assert TSEnsemble.model_validate_json(marked.model_dump_json()) == marked
     with pytest.raises(ValueError, match="dedup_atoms"):
         TSEnsemble.model_validate({**base, "dedup_atoms": "heavy"})

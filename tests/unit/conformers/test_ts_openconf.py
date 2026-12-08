@@ -19,13 +19,13 @@ from eta_rxncat.conformers import (
     OpenconfFailedError,
     OpenconfSettings,
     build_openconf_mol,
-    forming_bond_configuration,
     frozen_atoms,
     search_from_pose,
     search_ts_samples,
     ts_openconf_settings,
 )
-from eta_rxncat.conformers._rmsd import graph_permutations, min_rmsds, permutations_and_atoms
+from eta_rxncat.conformers import pairing as P
+from eta_rxncat.conformers._rmsd import graph_permutations
 from eta_rxncat.core import (
     TS_OPENCONF_PRESET,
     FrozenAtoms,
@@ -156,30 +156,34 @@ def test_the_proline_search_keeps_the_frozen_atoms_before_any_reset() -> None:
         assert conformer.coordinates[PROLINE_FROZEN.indices].tobytes() == start.tobytes()
 
 
-def test_proline_gives_a_distinct_openconf_sample() -> None:
-    """Requirement 5: at least one ``openconf:`` sample survives the pre-dedup against the seed."""
+def test_proline_openconf_starts_that_differ_by_a_free_rotor_merge_into_the_seed() -> None:
+    """Requirement 5, rewritten for ADR-0098 (was: one ``openconf:`` sample survives the table).
+
+    Proline's two openconf starts differ from the seed by RMSD 0.071 and 0.098 A once the free
+    methyl hydrogens (33, 34, 35) leave the comparison (slice 11, decision 8); under the table they
+    were 0.125 A or more. Each is under D, so each merges, and the sampler records both.
+    """
     options = TSEnsembleOptions()
     found = search_ts_samples(
         PROLINE, PROLINE_FROZEN.indices, PROLINE_FORMING, perceive_bonds(PROLINE), options
     )
-    print([(s.source, s.face, s.ff_energy_kcal_mol) for s in found.samples])
-    assert found.samples
     assert found.sampler_used == "openconf" and found.sampler_fallback_reason is None
     assert found.torsion_supplement == "diene_v1" and found.torsion_supplement_sha256
     assert found.truncated_by_ff_energy is False
-    assert found.generated_before_truncation is not None
-    assert found.generated_before_truncation >= len(found.samples)
-    assert found.rmsd_heavy_atom_only is None
-    face = forming_bond_configuration(PROLINE, PROLINE_FORMING, PROLINE_BONDS)
-    seed = np.asarray(PROLINE.coordinates)
-    perms, atoms = permutations_and_atoms(PROLINE.symbols, PROLINE_BONDS, options.max_automorphisms)
-    for sample in found.samples:
-        assert sample.source.startswith("openconf:")
-        assert sample.face == face
-        assert sample.ff_energy_kcal_mol is not None
-        xyz = np.asarray(sample.state.coordinates)
-        assert xyz[PROLINE_FROZEN.indices].tobytes() == seed[PROLINE_FROZEN.indices].tobytes()
-        assert min_rmsds(xyz, [seed], perms, atoms)[0] >= options.pre_dedup_rmsd_angstrom
+    assert found.generated_before_truncation == 2 and found.samples == ()
+    assert found.rmsd_heavy_atom_only is None and found.dedup is not None
+    record = found.dedup
+    assert (
+        record.pairing.free_rotor_hydrogens == [33, 34, 35] and record.pairing.refused_rotors == []
+    )
+    assert [(m.kept, m.merged) for m in record.merges] == [
+        ("seed", "openconf:0"),
+        ("seed", "openconf:1"),
+    ]
+    for merge in record.merges:
+        assert merge.rmsd_angstrom < options.pre_dedup_rmsd_angstrom
+        assert merge.max_displacement_angstrom < P.DISPLACEMENT_MAX_ANGSTROM
+        assert merge.in_gap_bool is False
 
 
 #: A Diels-Alder TS ETKDG can embed (it embeds nothing for proline_N's fragment, as in v0.9.0).
@@ -254,9 +258,10 @@ def cu_options(**change: object) -> TSEnsembleOptions:
 
 
 def test_a_metal_ensemble_is_heavy_atom_and_records_the_truncation() -> None:
-    """T10, R8: heavy-atom RMSD recorded; an explicit ``max_out`` records what it cut."""
+    """R8: an explicit ``max_out`` records what it cut (T10's heavy-atom flag is gone)."""
     full = search_ts_samples(CU, CU_FROZEN, CU_FORMING, CU_BONDS, cu_options())
-    assert full.samples and full.rmsd_heavy_atom_only is True
+    # ADR-0098: no heavy-only table; the pairing's own record says how it compared
+    assert full.samples and full.rmsd_heavy_atom_only is None and full.dedup is not None
     assert full.truncated_by_ff_energy is False
     cut = search_ts_samples(CU, CU_FROZEN, CU_FORMING, CU_BONDS, cu_options(openconf_max_out=2))
     assert cut.truncated_by_ff_energy is True

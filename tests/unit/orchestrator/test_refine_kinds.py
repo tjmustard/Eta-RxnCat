@@ -153,14 +153,15 @@ def test_ts_refine_never_sums_two_members_of_one_shape(tmp_path: Path) -> None:
         member = outcome.ensemble.members[0]
         copy = member.model_copy(update={"index": 9, "G_hartree": member.G_hartree + 1e-6})
         run = outcome_run(store, previous)
-        merged, merges, flagged = _merge_shapes(
+        merged, merges, flagged, pairing = _merge_shapes(
             previous.ensemble,
             [(member, run, "a"), (copy, run, "b")],
             perceive_bonds(SEED_STATE),
+            (),
         )
     assert [m.index for m in merged] == [member.index]
     assert [(m.kept_index, m.merged_index) for m in merges] == [(member.index, 9)]
-    assert flagged == []
+    assert flagged == [] and pairing is not None
 
 
 def test_ts_refine_merges_on_the_seed_graph_automorphisms(

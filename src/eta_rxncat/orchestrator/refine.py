@@ -33,11 +33,12 @@ from typing import Any, Final, cast
 import numpy as np
 
 from eta_rxncat.conformers import EmbeddingFailedError, EnsembleEmptyError
-from eta_rxncat.conformers._rmsd import min_rmsds, permutations_and_atoms
+from eta_rxncat.conformers.pairing import EnsemblePairing
 from eta_rxncat.conformers.ts_sampler import (
     FaceDescriptorError,
     _digest,
     forming_bond_configuration,
+    reference_graph,
 )
 from eta_rxncat.core import (
     ConformerEnsemble,
@@ -53,6 +54,7 @@ from eta_rxncat.core import (
     TSSearchResult,
 )
 from eta_rxncat.core.models import ScalarValue
+from eta_rxncat.core.selectivity_models import DedupPairingRecord
 from eta_rxncat.engines import HARTREE_KCAL_MOL, Engine, RawResult, ScfConvergenceError
 from eta_rxncat.mapping import perceive_bonds
 from eta_rxncat.optimize import OptimizerWorkerDiedError, TransitionStateOptimizer
@@ -406,8 +408,13 @@ def _summed(
     *,
     merges: Sequence[TSEnsembleMerge] = (),
     flagged: Sequence[TSEnsembleMerge] = (),
+    dedup_pairing: DedupPairingRecord | None = None,
 ) -> TSEnsemble:
-    """The v0.6.0 sum (ADR-0044): the energy window, then log-sum-exp with degeneracy."""
+    """The v0.6.0 sum (ADR-0044): the energy window, then log-sum-exp with degeneracy.
+
+    ``dedup_pairing`` is what the pairing did in this level's merge (ADR-0098); it also sets
+    ``dedup_atoms`` to ``pairing``.
+    """
     options = source.options
     lowest = min(m.G_hartree for m in members)
     inside: list[TSEnsembleMember] = []
@@ -441,7 +448,11 @@ def _summed(
         sigma_provisional_reason=next(
             (m.sigma_provisional_reason for m in inside if m.sigma_provisional_reason), None
         ),
-        **_sampler_record(source),
+        dedup_pairing=dedup_pairing,
+        **{
+            **_sampler_record(source),
+            **({} if dedup_pairing is None else {"dedup_atoms": "pairing"}),
+        },
     )
 
 
@@ -460,6 +471,7 @@ def _sampler_record(source: TSEnsemble) -> dict[str, Any]:
             "seed_identity_rule",
             "seed_h_relabel",
             "dedup_atoms",
+            "sampler_dedup",
         )
     }
 
@@ -765,8 +777,17 @@ def refine_ts_ensemble(
         )
         results.append((refined, run, sample.source))
     assert bonds is not None  # an ensemble that was not failed has a member to refine
-    members, merges, flagged = _merge_shapes(source, results, bonds)
-    ensemble = _summed(source, job, members, merges=merges, flagged=flagged)
+    members, merges, flagged, pairing = _merge_shapes(
+        source, results, bonds, job.template.forming_bonds
+    )
+    ensemble = _summed(
+        source,
+        job,
+        members,
+        merges=merges,
+        flagged=flagged,
+        dedup_pairing=None if pairing is None else pairing.record(),
+    )
     return RefinementOutcome(
         g_hartree=ensemble.G_pathway_hartree,
         ensemble=ensemble,
@@ -785,35 +806,53 @@ def _merge_shapes(
     source: TSEnsemble,
     results: Sequence[tuple[TSEnsembleMember, TSRunResult, str]],
     bonds: Sequence[tuple[int, int]],
-) -> tuple[list[TSEnsembleMember], list[TSEnsembleMerge], list[TSEnsembleMerge]]:
+    forming_bonds: Sequence[tuple[int, int]] = (),
+) -> tuple[
+    list[TSEnsembleMember],
+    list[TSEnsembleMerge],
+    list[TSEnsembleMerge],
+    EnsemblePairing | None,
+]:
     """ADR-0044: never sum two members that share a shape; keep the lower G and record it.
 
-    Atoms are matched under the automorphisms of ``bonds``, the seed's perceived graph, after
-    each member's relabelled hydrogens are put back (``h_relabel``).
+    ADR-0098: two members are one shape under the graph-consistent pairing (``<`` the RMSD
+    threshold, a displacement below D, equal face) on the reference graph, the seed's perceived
+    bonds united with the forming pairs, after each member's relabelled hydrogens are put back
+    (``h_relabel``). The pairing is built once; below two members nothing is built (count first)
+    and the fourth value is ``None``.
     """
     if len(results) < 2:
-        return [m for m, _, _ in results], [], []
+        return [m for m, _, _ in results], [], [], None
     options = source.options
     assert results[0][1].record is not None
     first = results[0][1].record.state
-    perms, atoms = permutations_and_atoms(first.symbols, bonds, options.max_automorphisms)
+    placed: dict[int, np.ndarray] = {}
+    for member, run, _ in results:
+        assert run.record is not None
+        labels = relabel_permutation(len(first.symbols), member.h_relabel)
+        placed[member.index] = np.asarray(
+            relabelled(run.record.state, labels).coordinates, dtype=np.float64
+        )
+    pairing = EnsemblePairing.build(
+        first.symbols, reference_graph(bonds, forming_bonds), list(placed.values())
+    )
+    assert pairing is not None
     kept: list[tuple[TSEnsembleMember, np.ndarray]] = []
     merges: list[TSEnsembleMerge] = []
     flagged: list[TSEnsembleMerge] = []
-    for member, run, _ in sorted(results, key=lambda r: (r[0].G_hartree, r[0].index)):
-        assert run.record is not None
-        labels = relabel_permutation(len(first.symbols), member.h_relabel)
-        xyz = np.asarray(relabelled(run.record.state, labels).coordinates, dtype=np.float64)
+    for member, _, _ in sorted(results, key=lambda r: (r[0].G_hartree, r[0].index)):
+        xyz = placed[member.index]
         for other, other_xyz in kept:
-            distance = float(min_rmsds(other_xyz, [xyz], perms, atoms)[0])
-            if distance < options.rmsd_dedup_angstrom and other.face == member.face:
+            found = pairing.compare(other_xyz, xyz, options.rmsd_dedup_angstrom, "lt")
+            if found.same and other.face == member.face:
                 merge = TSEnsembleMerge(
                     kept_index=other.index,
                     merged_index=member.index,
                     dG_kcal_mol=(member.G_hartree - other.G_hartree) * HARTREE_KCAL_MOL,
-                    rmsd_angstrom=distance,
+                    rmsd_angstrom=found.pair.rmsd,
                     identity_rule=member.identity_rule,
                     h_relabel=member.h_relabel,
+                    **found.merge_fields(),
                 )
                 merges.append(merge)
                 if math.fabs(merge.dG_kcal_mol) > options.flag_dG_kcal_mol:
@@ -821,7 +860,7 @@ def _merge_shapes(
                 break
         else:
             kept.append((member, xyz))
-    return [m for m, _ in kept], merges, flagged
+    return [m for m, _ in kept], merges, flagged, pairing
 
 
 __all__ = [

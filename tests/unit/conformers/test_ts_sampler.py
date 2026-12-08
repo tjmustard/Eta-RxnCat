@@ -8,12 +8,13 @@ import numpy as np
 import pytest
 from numpy.typing import NDArray
 
-from eta_rxncat.conformers._rmsd import min_rmsds, permutations_and_atoms
 from eta_rxncat.conformers.errors import ConformerInputError
+from eta_rxncat.conformers.pairing import EnsemblePairing
 from eta_rxncat.conformers.ts_sampler import (
     FaceDescriptorError,
     TSSample,
     forming_bond_configuration,
+    reference_graph,
     sample_ts_conformers,
 )
 from eta_rxncat.core import MolecularState, TSEnsembleOptions
@@ -246,12 +247,15 @@ def test_order_and_pre_dedup(name: str) -> None:
     for kind in ("fragment_embed", "perturb"):
         indices = [int(s.source.split(":")[1]) for s in samples if s.source.startswith(kind)]
         assert indices == sorted(indices)
-    bonds = perceive_bonds(seed)
-    perms, everything = permutations_and_atoms(seed.symbols, bonds, OPTIONS.max_automorphisms)
+    # ADR-0098: no kept sample is the same structure as an earlier one under the pairing
+    graph = reference_graph(perceive_bonds(seed), FORMING)
     arrays = [np.asarray(seed.coordinates)] + [np.asarray(s.state.coordinates) for s in samples]
-    for k, coords in enumerate(arrays[1:], start=1):
-        distances = min_rmsds(coords, arrays[:k], perms, everything)
-        assert float(distances.min()) >= OPTIONS.pre_dedup_rmsd_angstrom
+    pairing = EnsemblePairing.build(seed.symbols, graph, arrays)
+    assert pairing is not None
+    for k in range(1, len(arrays)):
+        for j in range(k):
+            found = pairing.compare(arrays[j], arrays[k], OPTIONS.pre_dedup_rmsd_angstrom, "lt")
+            assert not found.same
 
 
 @pytest.mark.parametrize("name", sorted(SEEDS))
@@ -278,13 +282,18 @@ def test_digests_identify_geometries() -> None:
 
 
 def test_options_drive_the_count_and_the_dedup() -> None:
-    """``n_perturb=0`` leaves only embeddings; a huge dedup radius drops every sample."""
+    """``n_perturb=0`` leaves only embeddings; a huge dedup radius no longer drops them all.
+
+    ADR-0098: a sample merges only when its displacement is also under D (0.781 A), so the
+    radius alone cannot empty the set.
+    """
     _, embeds = sample("TS1a_n", OPTIONS.model_copy(update={"n_perturb": 1}))
     only = OPTIONS.model_copy(update={"n_perturb": 1, "n_embed": 1})
     _, one = sample("TS1a_n", only)
     assert len(one) <= 2 and len(one) <= len(embeds)
-    _, none = sample("TS1a_n", OPTIONS.model_copy(update={"pre_dedup_rmsd_angstrom": 50.0}))
-    assert none == []
+    _, base = sample("TS1a_n")
+    _, wide = sample("TS1a_n", OPTIONS.model_copy(update={"pre_dedup_rmsd_angstrom": 50.0}))
+    assert 0 < len(wide) < len(base)
 
 
 def test_perturbations_move_only_non_core_atoms() -> None:
