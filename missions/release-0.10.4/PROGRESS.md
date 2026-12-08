@@ -23,5 +23,5 @@
 | OPR.0.10.4.8 | 08-dedup-pairing | audited | OPR.0.10.4.5 | 2026-12-07T22:34:55+00:00 audited |
 | OPR.0.10.4.9 | 09-dedup-wiring-regression | compiled | OPR.0.10.4.8, OPR.0.10.4.10, OPR.0.10.4.11 | 2026-12-07T12:58:19+00:00 compiled |
 | OPR.0.10.4.10 | 10-dedup-frame-evidence | audited | OPR.0.10.4.8 | 2026-12-07T23:30:40+00:00 audited |
-| OPR.0.10.4.11 | 11-dedup-rotor-rule | executed | OPR.0.10.4.10 | 2026-12-08T01:33:57+00:00 executed |
+| OPR.0.10.4.11 | 11-dedup-rotor-rule | audited | OPR.0.10.4.10 | 2026-12-08T02:35:47+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->

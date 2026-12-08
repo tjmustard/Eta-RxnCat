@@ -2,7 +2,7 @@
 id: OPR.0.10.4.11
 slice: 11-dedup-rotor-rule
 mission: release-0.10.4
-status: active
+status: done
 stage: wip
 verified: "2026-12-08 against scaffold (hyper_scope slice create)"
 created: "2026-12-08"
@@ -10,7 +10,7 @@ intent: "Add ADR-0098 decision 8 (TJ b', 12-08): contact-free CH3/NH3/SiH3 rotor
 depends_on: [OPR.0.10.4.10]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/pairing.py, "tests/unit/conformers/**", "docs/prd/v0.10.4/**"]

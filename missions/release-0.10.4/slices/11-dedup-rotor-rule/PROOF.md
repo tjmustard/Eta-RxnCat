@@ -11,6 +11,7 @@ Every Proof contract item except the auditor's mutations is evidenced in proof/0
 ## Artifacts
 
 - proof/01-guard.md - guard CLEAR: counts 51/17/24/13, lower end 0.5073, agostic refused by contact; 52 targeted + 5557 full pytest passed
+- proof/02-qa.md - qa PASS: auditor re-run: 51/17/24/13, lower end 0.5073, page 383ccb0b byte-identical from stored rows, 6/6 mutations caught, 5557 pytest passed
 
 ## Residue / caveats
 
