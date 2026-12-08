@@ -15,13 +15,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
-import numpy as np
 from pydantic import ValidationError
 from rdkit import Chem
 from rdkit.Chem import rdDetermineBonds, rdDistGeom
 from rdkit.Geometry import Point3D
 
-from eta_rxncat.conformers._rmsd import coords, min_rmsds, molecule_permutations
+from eta_rxncat.conformers._rmsd import coords
 from eta_rxncat.conformers.errors import (
     ConformerInputError,
     EmbeddingFailedError,
@@ -36,7 +35,9 @@ from eta_rxncat.conformers.openconf_sampler import (
     search_minimum,
 )
 from eta_rxncat.conformers.options import ConformerOptions
+from eta_rxncat.conformers.pairing import EnsemblePairing
 from eta_rxncat.core import MolecularState
+from eta_rxncat.core.selectivity_models import DedupRunRecord
 
 Origin = Literal["etkdg", "etkdg_free", "openconf", "seed"]
 
@@ -76,6 +77,8 @@ class ConformerPool:
         sampler_fallback_reason: openconf's code behind an ``etkdg_fallback``, else ``None``.
         torsion_supplement: The openconf torsion supplement, set when openconf made the pool.
         torsion_supplement_sha256: The sha256 of the supplement's rule; ``None`` for ``none``.
+        pre_dedup: The pairing's record of the pre-dedup and each merge it made (ADR-0098);
+            ``None`` below two members, where nothing is compared.
     """
 
     smiles: str
@@ -89,6 +92,7 @@ class ConformerPool:
     sampler_fallback_reason: str | None = None
     torsion_supplement: str | None = None
     torsion_supplement_sha256: str | None = None
+    pre_dedup: DedupRunRecord | None = None
 
     def member(self, source_id: int) -> PoolMember:
         """Return the member with ``source_id``."""
@@ -239,9 +243,10 @@ def generate(
     instead and records why.
 
     Pre-dedup visits seeds first, then the other members by id, and keeps a member unless it is
-    within ``pre_dedup_rmsd_angstrom`` (with H, min over automorphisms, proper rotation) of a
-    kept one. A seed is never removed. With ``options.seeds_only_bool`` neither sampler runs, the
-    pool is exactly the seeds, ``failure_counts`` is empty and ``sampler_used`` is ``seeds_only``.
+    within ``pre_dedup_rmsd_angstrom`` of a kept one under the pairing (ADR-0098: every atom but the
+    free-rotor H, best graph automorphism, proper rotation, and a displacement below D). A seed
+    is never removed. With ``options.seeds_only_bool`` neither sampler runs, the pool is
+    exactly the seeds, ``failure_counts`` is empty and ``sampler_used`` is ``seeds_only``.
 
     Raises:
         ConformerInputError: Unparsable SMILES, an isotope label, a formal charge other than
@@ -301,15 +306,15 @@ def generate(
     members = [PoolMember(first_seed_id + i, "seed", s) for i, s in enumerate(seeds)]
     members += sampled
 
-    perms, atoms = molecule_permutations(
-        members[0].state, smiles, None, True, options.max_automorphisms
-    )
+    bonds = [(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in mol_h.GetBonds()]
+    survivors, pre_dedup = _pre_dedup(members, bonds, options)
     return ConformerPool(
         smiles=smiles,
         canonical_smiles=canonical,
         members=tuple(members),
         failure_counts=counts,
-        pre_dedup_survivors=_pre_dedup(members, perms, atoms, options),
+        pre_dedup_survivors=survivors,
+        pre_dedup=pre_dedup,
         seed_geometries_sha256=seed_geometries_sha256(seeds),
         options=options,
         sampler_used=used,
@@ -326,20 +331,37 @@ def _supplement_sha256(used: SamplerUsed | None, options: ConformerOptions) -> s
 
 
 def _pre_dedup(
-    members: Sequence[PoolMember], perms: Any, atoms: Any, options: ConformerOptions
-) -> tuple[int, ...]:
-    """Return the ids of the members pre-dedup keeps, in visit order; a seed is never removed."""
-    kept: list[PoolMember] = []
-    kept_xyz: list[np.ndarray] = []
-    for member in members:
-        xyz = coords(member.state)
-        if member.origin != "seed" and kept_xyz:
-            nearest = float(min_rmsds(xyz, kept_xyz, perms, atoms).min())
-            if nearest <= options.pre_dedup_rmsd_angstrom:
-                continue
-        kept.append(member)
-        kept_xyz.append(xyz)
-    return tuple(m.source_id for m in kept)
+    members: Sequence[PoolMember], bonds: Sequence[tuple[int, int]], options: ConformerOptions
+) -> tuple[tuple[int, ...], DedupRunRecord | None]:
+    """Return the ids of the members pre-dedup keeps, in visit order, and its record.
+
+    A seed is never removed. A member is dropped when it is the same structure (``<=`` the
+    pre-dedup RMSD, below D) as a kept one. The pairing is built once from ``bonds`` and every
+    member; below two members nothing is built (count first, ADR-0098).
+    """
+    xyz = [coords(m.state) for m in members]
+    pairing = EnsemblePairing.build(
+        members[0].state.symbols, bonds, xyz, include_h_in_rmsd=options.include_h_in_rmsd
+    )
+    if pairing is None:
+        return tuple(m.source_id for m in members), None
+    kept: list[int] = []
+    merges = []
+    for k, member in enumerate(members):
+        if member.origin != "seed":
+            for j in kept:
+                found = pairing.compare(xyz[j], xyz[k], options.pre_dedup_rmsd_angstrom, "le")
+                if found.same:
+                    merges.append(
+                        found.merge_record(str(members[j].source_id), str(member.source_id))
+                    )
+                    break
+            else:
+                kept.append(k)
+            continue
+        kept.append(k)
+    record = DedupRunRecord(pairing=pairing.record(), merges=merges)
+    return tuple(members[k].source_id for k in kept), record
 
 
 def generate_graph(
@@ -405,13 +427,14 @@ def generate_graph(
             for i, c in enumerate(found.conformers)
         ]
     members = [PoolMember(len(sampled) + i, "seed", s) for i, s in enumerate(seeds)] + sampled
-    perms, atoms = molecule_permutations(first, key, bonds, True, options.max_automorphisms)
+    survivors, pre_dedup = _pre_dedup(members, bonds, options)
     return ConformerPool(
         smiles=key,
         canonical_smiles=key,
         members=tuple(members),
         failure_counts={},
-        pre_dedup_survivors=_pre_dedup(members, perms, atoms, options),
+        pre_dedup_survivors=survivors,
+        pre_dedup=pre_dedup,
         seed_geometries_sha256=seed_geometries_sha256(seeds),
         options=options,
         sampler_used=used,

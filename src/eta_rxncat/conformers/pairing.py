@@ -71,6 +71,12 @@ from typing import Literal
 import numpy as np
 from numpy.typing import NDArray
 
+from eta_rxncat.core.selectivity_models import (
+    DedupMergeRecord,
+    DedupPairingRecord,
+    RotorRefusalRecord,
+)
+
 FloatArray = NDArray[np.float64]
 IntArray = NDArray[np.intp]
 
@@ -80,12 +86,42 @@ MAX_ITERATIONS = 50
 MAX_TREE_NODES = 10_000
 """The assignment tree stops growing here and raises ``PairingError``.
 
-A well-refined partition keeps the tree small (52-55 nodes on the shipped blocks); a tree this big
-means the partition was not refined, so it fails fast and clearly instead of enumerating.
+A well-refined partition keeps the tree small (17 to 109 nodes on the four stored blocks, guarded
+and unguarded; slice 09's proof gives the measuring command); a tree this big means the partition
+was not refined, so it fails fast and clearly instead of enumerating.
 """
 
 MAX_ASSIGN_OPTIONS = 200_000
-"""One ``assign`` call evaluates at most this many tree options, then raises ``PairingError``."""
+"""One ``assign`` call evaluates at most this many tree options, then raises ``PairingError``.
+
+The same blocks need 34 to 242 options per ``assign``.
+"""
+
+DEDUP_RULE = 2
+"""The dedup rule a stored stage's key carries as ``dedup.rule`` (ADR-0098): 1 was the
+automorphism table (ADR-0044, ADR-0096), 2 is this pairing. A stage whose stored content
+depends on a dedup carries it only when a dedup could compare two structures."""
+
+DISPLACEMENT_MAX_ANGSTROM = 0.781
+"""D, the largest single-atom displacement two structures may have and still be one (ADR-0098,
+decision 3). TJ's word (Q-D6 A, "A: 0.781 Å (Rec)", kept by b', 12-08): the midpoint of the gap
+between the two measured ends. Slice 10's page records the ends and the frame cases; slice 11's
+page re-measured them under the rotor rule. Every dedup site passes this constant."""
+
+DISPLACEMENT_SAME_END_ANGSTROM = 0.507
+"""The lower end of that gap under the rotor rule (ADR-0098, decision 3): CPA TS-1-major, pair
+41/53, atom 82 (slice 11's page). NHC's own end falls to 0.426 Å under the rule, and 0.507 Å is the
+end over all four blocks. A merge whose displacement passes it is ``in_gap``: it lies between the
+duplicates measured and the first real difference, and slice 06 stops on it."""
+
+GUARD_HEAVY_SPREAD_ANGSTROM = 0.3063
+"""B (ADR-0098, decision 5): the largest change of any heavy-heavy contact over the four stored
+blocks (Ru TS_cis, pair 1/3). Measured by slice 08; its page (DEDUP_BODY_08.md, section 2) gives
+every block's value."""
+
+GUARD_H_SPREAD_ANGSTROM = 0.2487
+"""B_H (ADR-0098, decision 5): the largest change of any H-heavy contact over the same blocks (Ru
+TS_trans, pair 94/97). Measured by slice 08, in the same section."""
 
 NEAR_DEGENERATE = 0.01
 """Two principal moments within this relative gap add the 90 degree starts."""
@@ -938,4 +974,131 @@ class RotorFreeGraph:
             start=result.start,
             iterations=result.iterations,
             capped=result.capped,
+        )
+
+
+# ---------------------------------------------------------------------------------------------
+# One pairing per ensemble, species or sampler run (ADR-0098, decisions 1, 4, 5, 7, 8)
+
+
+@dataclass(frozen=True)
+class Comparison:
+    """One pair decided by the pairing: the fit, the verdict, and where it sits against D.
+
+    ``displacement_margin`` is ``D`` minus the largest displacement. ``in_gap`` is true for a pair
+    judged the same structure whose displacement passes ``DISPLACEMENT_SAME_END_ANGSTROM``.
+    """
+
+    pair: PairResult
+    same: bool
+    displacement_margin: float
+    in_gap: bool
+
+    def merge_fields(self) -> dict[str, float | int | bool]:
+        """Return the pairing fields of a ``TSEnsembleMerge`` for this pair."""
+        return {
+            "max_displacement_angstrom": self.pair.max_displacement,
+            "moved_atom": self.pair.moved_atom,
+            "displacement_margin_angstrom": self.displacement_margin,
+            "in_gap_bool": self.in_gap,
+        }
+
+    def merge_record(self, kept: str, merged: str) -> "DedupMergeRecord":
+        """Return the record of this pair merged: ``merged`` folded into ``kept``."""
+        return DedupMergeRecord(
+            kept=kept,
+            merged=merged,
+            rmsd_angstrom=self.pair.rmsd,
+            max_displacement_angstrom=self.pair.max_displacement,
+            moved_atom=self.pair.moved_atom,
+            displacement_margin_angstrom=self.displacement_margin,
+            in_gap_bool=self.in_gap,
+        )
+
+
+class EnsemblePairing:
+    """The pairing of one ensemble, species or sampler run, built once from its reference graph.
+
+    Every dedup site builds this the same way: the reference graph's bonds, the guard over the
+    reference and every member (B and B_H), the free-rotor set over the same, and a pairing graph
+    with the rotor H left out and the uncertain atoms as singletons. ``compare`` then decides one
+    pair with ``same_structure`` and D. Build it with ``build``: it returns ``None`` below two
+    structures (count first, ADR-0098 item 4), so a seeds-only or one-state run constructs nothing.
+    """
+
+    def __init__(
+        self,
+        symbols: Sequence[str],
+        bonds: Sequence[tuple[int, int]],
+        structures: Sequence[FloatArray],
+        *,
+        include_h_in_rmsd: bool = True,
+    ) -> None:
+        """Build the guard, the rotor set and the pairing graph for ``structures``."""
+        self.include_h_in_rmsd = include_h_in_rmsd
+        self.uncertain = ensemble_guard(
+            symbols, structures, bonds, GUARD_HEAVY_SPREAD_ANGSTROM, GUARD_H_SPREAD_ANGSTROM
+        )
+        self.rotors = free_rotor_hydrogens(symbols, bonds, structures, self.uncertain.atoms)
+        self.graph = RotorFreeGraph(symbols, bonds, self.rotors, self.uncertain.atoms)
+        self.pairs_compared = 0
+        self.pairs_capped = 0
+
+    @classmethod
+    def build(
+        cls,
+        symbols: Sequence[str],
+        bonds: Sequence[tuple[int, int]],
+        structures: Sequence[FloatArray],
+        *,
+        include_h_in_rmsd: bool = True,
+    ) -> "EnsemblePairing | None":
+        """Return the pairing of ``structures``, or ``None`` when there is nothing to compare."""
+        if len(structures) < 2:
+            return None
+        return cls(symbols, bonds, structures, include_h_in_rmsd=include_h_in_rmsd)
+
+    def compare(
+        self,
+        reference_xyz: FloatArray,
+        other_xyz: FloatArray,
+        rmsd_max: float,
+        operator: Literal["lt", "le"],
+    ) -> Comparison:
+        """Pair ``other_xyz`` onto ``reference_xyz`` and decide it with the site's operator."""
+        pair = self.graph.pair(reference_xyz, other_xyz)
+        self.pairs_compared += 1
+        self.pairs_capped += int(pair.capped)
+        same = same_structure(pair, rmsd_max, DISPLACEMENT_MAX_ANGSTROM, operator)
+        return Comparison(
+            pair=pair,
+            same=same,
+            displacement_margin=DISPLACEMENT_MAX_ANGSTROM - pair.max_displacement,
+            in_gap=same and pair.max_displacement > DISPLACEMENT_SAME_END_ANGSTROM,
+        )
+
+    def record(self) -> "DedupPairingRecord":
+        """Return what this pairing did, for the run's record (ADR-0098, decision 7)."""
+        graph = self.graph.graph
+        return DedupPairingRecord(
+            displacement_max_angstrom=DISPLACEMENT_MAX_ANGSTROM,
+            guard_B_angstrom=GUARD_HEAVY_SPREAD_ANGSTROM,
+            guard_B_H_angstrom=GUARD_H_SPREAD_ANGSTROM,
+            n_classes=graph.class_count,
+            largest_class=graph.largest_class,
+            uncertain_atoms=sorted(self.uncertain.atoms),
+            free_rotor_hydrogens=sorted(self.rotors.hydrogens),
+            refused_rotors=[
+                RotorRefusalRecord(
+                    centre=r.centre,
+                    reason=r.reason,
+                    atoms=list(r.atoms),
+                    distance_angstrom=r.value,
+                    cutoff_angstrom=r.cutoff,
+                )
+                for r in self.rotors.refused
+            ],
+            pairs_compared=self.pairs_compared,
+            pairs_capped=self.pairs_capped,
+            include_h_in_rmsd_false_bool=None if self.include_h_in_rmsd else True,
         )

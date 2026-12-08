@@ -86,6 +86,24 @@ All notable changes to this project are documented here. The format follows [Kee
   against the SI graph. The seed-checks path keeps its old `bond_changed:*` codes.
 - The CREST start check no longer refuses a start that only lost a metal-heavy contact.
 - The release waits on TJ's approval of the identity ADR (PROPOSED).
+- Conformer deduplication decides with the exact graph-consistent pairing at all five sites (v0.10.4
+  slice 09, ADR-0098): the TS sampler's pre-dedup, the TS ensemble, the refinement merge, the
+  species dedup and the generate pool's pre-dedup. Each site builds one pairing from its reference
+  graph (the perceived bonds with the forming pairs for a TS), counts first (nothing is built below
+  two structures), makes uncertain atoms singleton parts, leaves free methyl, amine and silyl
+  hydrogens out of the comparison, and merges two structures only when the RMSD is under the site's
+  threshold and no atom moved 0.781 A or more (`DISPLACEMENT_MAX_ANGSTROM`; `in_gap` is a merge
+  over 0.507 A, `DISPLACEMENT_SAME_END_ANGSTROM`). A start the old table merged because its best
+  permutation swapped a guard-uncertain atom is now kept; an OH rotamer is kept apart, a methyl
+  turned 60 degrees merges. ADR-0096's heavy-atom fallback is gone: the conformer dedup builds no
+  automorphism table, so `dedup_capped` no longer stops a TS ensemble and `rmsd_heavy_atom_only`,
+  `dedup_basis` and `automorphism_count` are no longer written there (the mirror and degeneracy
+  check and thermo keep the table and the cap). A species pool of two or more members keys its
+  `conformer_search` stage with `dedup.rule: 2`; one-member and seeds-only keys are unchanged.
+  Records gain, omitted while absent: `dedup_atoms: pairing`, `dedup_pairing` and `sampler_dedup`
+  on a TS ensemble, per-merge displacement, moved atom, margin and `in_gap_bool`, and the CREST
+  `crest_block_key`. The toy-plan byte-equality snapshots move by exactly the keys and fields this
+  names (`docs/prd/v0.10.4/dedup_regression/pin_diff.tsv`).
 
 ## [0.10.3] - 2026-12-05
 

@@ -10,7 +10,7 @@ intent: "Once ADR-0098 is CANON, wire the pairing into all five dedup sites (sam
 depends_on: [OPR.0.10.4.8, OPR.0.10.4.10, OPR.0.10.4.11]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: ["src/eta_rxncat/**", "tests/unit/**", "docs/prd/v0.10.4/**", CHANGELOG.md]
@@ -157,12 +157,12 @@ Checked against the v0.10.3 tag (red team F17). NHC's `uma.gate.plan.yaml` is v0
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Confirm the ADR is CANON. Index. Set progress to `executing`. Run the pins at the base.
-- [ ] Wire the five sites, plus the records and the cache keys. Do the removal. Write the tests.
-- [ ] Write the regression inventory.
-- [ ] Correct the `MAX_TREE_NODES` docstring in `pairing.py` (it says "52-55 nodes on the shipped blocks"; slice 08's audit, 12-07, found 17–109 nodes, and 34–242 for `MAX_ASSIGN_OPTIONS`) to the range measured on the stored blocks for both bounds, and give the measuring command in the proof. No bound value changes.
-- [ ] CHANGELOG `### Changed`: name every moved result, or say "none moved" with the inventory's path.
-- [ ] Scrub; suites through the line; commit; updater once.
+- [x] Confirm the ADR is CANON. Index. Set progress to `executing`. Run the pins at the base.
+- [x] Wire the five sites, plus the records and the cache keys. Do the removal. Write the tests.
+- [x] Write the regression inventory.
+- [x] Correct the `MAX_TREE_NODES` docstring in `pairing.py` (it says "52-55 nodes on the shipped blocks"; slice 08's audit, 12-07, found 17–109 nodes, and 34–242 for `MAX_ASSIGN_OPTIONS`) to the range measured on the stored blocks for both bounds, and give the measuring command in the proof. No bound value changes.
+- [x] CHANGELOG `### Changed`: name every moved result, or say "none moved" with the inventory's path.
+- [x] Scrub; suites through the line; commit; updater once.
 
 ## 4. The Negative Space (Constraints)
 
@@ -178,15 +178,15 @@ Checked against the v0.10.3 tag (red team F17). NHC's `uma.gate.plan.yaml` is v0
 
 ## Proof contract
 
-- [ ] The licence log (or "no third-party code or data read").
-- [ ] The pins at the base; the pre-ruled moves; every other moved test with old value, new value and why.
+- [x] The licence log (or "no third-party code or data read").
+- [x] The pins at the base; the pre-ruled moves; every other moved test with old value, new value and why.
 - [ ] Mutations (auditor, in a worktree), each of which must fail its own test:
   - a site left on the automorphism table;
   - the guard before the count check (the one-state test);
   - the sampler and the ensemble given different graphs;
   - the displacement check dropped at a site (the OH test).
-- [ ] The regression inventory, with every result's verdict: cannot move / unchanged / moves by X / needs a re-run.
-- [ ] ruff, the format oracle, mypy, full pytest (through the line) and the scrub, each with its command and exit.
+- [x] The regression inventory, with every result's verdict: cannot move / unchanged / moves by X / needs a re-run.
+- [x] ruff, the format oracle, mypy, full pytest (through the line) and the scrub, each with its command and exit.
 
 ## Source material
 

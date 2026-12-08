@@ -48,8 +48,10 @@ def test_the_coverage_and_window_are_recorded_when_a_plan_asks(
     assert cover.max_research_reached_bool is False
     assert (cover.members_kept, cover.members_in_window) == (2, 2)
     assert cover.excluded_by_reason == {}
-    assert cover.automorphism_count is not None and cover.automorphism_count >= 1
-    assert cover.dedup_basis == "all_atoms"
+    # ADR-0098: the conformer dedup builds no automorphism table, so the coverage no longer
+    # states one; the pairing record is on the ensemble instead
+    assert cover.automorphism_count is None and cover.dedup_basis is None
+    assert result.dedup_atoms == "pairing" and result.dedup_pairing is not None
     assert cover.lowest_is_seed_bool == (
         min(run.ensemble.members, key=lambda m: m.G_hartree).index == 0
     )

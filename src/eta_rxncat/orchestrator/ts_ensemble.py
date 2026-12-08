@@ -22,7 +22,6 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from eta_rxncat.conformers._rmsd import min_rmsds, permutations_atoms_basis
 from eta_rxncat.conformers.crest_sampler import (
     CREST_IMPL,
     CrestRunError,
@@ -32,17 +31,18 @@ from eta_rxncat.conformers.crest_sampler import (
     write_cinp,
 )
 from eta_rxncat.conformers.errors import (
-    DedupCappedError,
     EmbeddingFailedError,
     OpenconfFailedError,
 )
 from eta_rxncat.conformers.openconf_sampler import contains_metal
+from eta_rxncat.conformers.pairing import EnsemblePairing
 from eta_rxncat.conformers.ts_sampler import (
     CrestStartCheck,
     CrestStartRefusal,
     FaceDescriptorError,
     _digest,
     forming_bond_configuration,
+    reference_graph,
     search_ts_samples,
     ts_crest_settings,
 )
@@ -62,7 +62,6 @@ from eta_rxncat.core.models import ScalarValue
 from eta_rxncat.core.selectivity_models import (
     CrestMethod,
     CrestRuntimeRecord,
-    DedupBasisName,
     TSCoverage,
     TSWindowRecord,
 )
@@ -860,25 +859,10 @@ def run_ts_ensemble_detailed(
 
     seed_xyz = np.asarray(seed_final.coordinates, dtype=np.float64)
     seed_orientation = _orientation_signs(seed_xyz, orientation_centers, seed_bonds)
-    # only a sampled candidate is compared with the seed: a seeds-only ensemble builds no table.
-    # Not deferred to the first rmsd(): a capped graph must stop here, before any sampling.
-    table = None
-    table_fell_back = False
-    table_basis: DedupBasisName | None = None
-    if not options.seeds_only_bool:
-        try:
-            perms, atoms, basis = permutations_atoms_basis(
-                seed_final.symbols, seed_bonds, options.max_automorphisms
-            )
-        except DedupCappedError:
-            return fail("dedup_capped", seed_result)
-        table = (perms, atoms)
-        table_basis = basis
-        table_fell_back = basis == "heavy_only_fallback"  # v0.10.4, R12: recorded on the ensemble
-
-    def rmsd(a: FloatArray, b: FloatArray) -> float:
-        assert table is not None, "a seeds-only ensemble has nothing to compare with the seed"
-        return float(min_rmsds(a, [b], *table)[0])
+    # ADR-0098, decision 1: the one reference graph of this TS's dedup, built once and handed to
+    # the sampler's pre-dedup and to this ensemble's own. Nothing is compared yet, so nothing
+    # more is built: the pairing waits for the members (count first).
+    reference_bonds = reference_graph(seed_bonds, pairs)
 
     seed_gibbs = seed_result.record.thermo.gibbs_free_energy_hartree
     candidates = [
@@ -944,6 +928,7 @@ def run_ts_ensemble_detailed(
             ),
         }
         crest_record = {
+            "crest_block_key": block.key,
             "crest_version": searcher.binary.version,
             "crest_binary_sha256": searcher.binary.sha256,
             "crest_method": searcher.method,
@@ -959,7 +944,13 @@ def run_ts_ensemble_detailed(
 
     try:
         sampling = search_ts_samples(
-            seed_final, core_indices, pairs, seed_bonds, options, **crest_inputs
+            seed_final,
+            core_indices,
+            pairs,
+            seed_bonds,
+            options,
+            reference_bonds=reference_bonds,
+            **crest_inputs,
         )
     except EmbeddingFailedError:
         # a fragment of the seed embedded no conformer: an outcome of this template, never a crash
@@ -1149,7 +1140,7 @@ def run_ts_ensemble_detailed(
                 start_sha256=sample.start_sha256,
                 g_hartree=result.record.thermo.gibbs_free_energy_hartree,
                 degeneracy=result.record.degeneracy,
-                rmsd_to_seed=rmsd(seed_xyz, coords),
+                rmsd_to_seed=0.0,  # set below, once the pairing exists
                 face=face,
                 validation_passed=result.record.validation.passed_bool,
                 wall_time=wall,
@@ -1162,27 +1153,51 @@ def run_ts_ensemble_detailed(
         )
     _add(metrics[PRE_RELAX_KIND], pre_relax.metrics)
 
+    # ADR-0098: the pairing, once, over the seed and every member that passed the checks. Below
+    # two structures (a seeds-only run, or no sample survived) nothing is built or compared.
+    pairing = EnsemblePairing.build(
+        seed_final.symbols, reference_bonds, [c.coords for c in candidates]
+    )
+    if pairing is not None:
+        candidates = [
+            replace(
+                c,
+                rmsd_to_seed=(
+                    0.0
+                    if c.index == 0
+                    else pairing.compare(
+                        seed_xyz, c.coords, options.rmsd_dedup_angstrom, "lt"
+                    ).pair.rmsd
+                ),
+            )
+            for c in candidates
+        ]
+
     # R2: merge on shape and face, lowest G first; record every merge, flag a large |dG|.
     kept: list[_Candidate] = []
     merges: list[TSEnsembleMerge] = []
     flagged: list[TSEnsembleMerge] = []
     for candidate in sorted(candidates, key=lambda c: (c.g_hartree, c.index)):
         target = None
-        for member in kept:
-            distance = rmsd(member.coords, candidate.coords)
-            if distance < options.rmsd_dedup_angstrom and member.face == candidate.face:
-                target = (member, distance)
-                break
+        if pairing is not None:
+            for member in kept:
+                compared = pairing.compare(
+                    member.coords, candidate.coords, options.rmsd_dedup_angstrom, "lt"
+                )
+                if compared.same and member.face == candidate.face:
+                    target = (member, compared)
+                    break
         if target is None:
             kept.append(candidate)
             continue
-        member, distance = target
+        member, compared = target
         merge = TSEnsembleMerge(
             kept_index=member.index,
             merged_index=candidate.index,
             dG_kcal_mol=(candidate.g_hartree - member.g_hartree) * HARTREE_KCAL_MOL,
-            rmsd_angstrom=distance,
+            rmsd_angstrom=compared.pair.rmsd,
             **_identity_fields(candidate.h_relabel),
+            **compared.merge_fields(),
         )
         merges.append(merge)
         if abs(merge.dG_kcal_mol) > options.flag_dG_kcal_mol:
@@ -1222,8 +1237,6 @@ def run_ts_ensemble_detailed(
             members_kept=len(kept),
             members_in_window=len(summed),
             lowest_is_seed_bool=min(kept, key=lambda c: (c.g_hartree, c.index)).index == 0,
-            automorphism_count=None if table is None else len(table[0]),
-            dedup_basis=table_basis,
         )
     if options.crest_energy_window_kcal_mol is not None:
         v0104["window"] = TSWindowRecord(
@@ -1273,7 +1286,9 @@ def run_ts_ensemble_detailed(
         generated_before_truncation=sampling.generated_before_truncation,
         truncated_by_ff_energy=sampling.truncated_by_ff_energy,
         rmsd_heavy_atom_only=sampling.rmsd_heavy_atom_only,
-        dedup_atoms=("heavy_only_fallback" if table_fell_back else None) or sampling.dedup_atoms,
+        dedup_atoms="pairing" if pairing is not None or sampling.dedup is not None else None,
+        dedup_pairing=None if pairing is None else pairing.record(),
+        sampler_dedup=sampling.dedup,
         sigma_provisional_reason=next((c.provisional for c in summed if c.provisional), None),
         **seed_identity,
         **crest_record,
@@ -1373,8 +1388,8 @@ def run_ts_ensemble(
         eta_rxncat.engines.EngineInputError: A bad engine input; never cached.
         eta_rxncat.mapping.MappingError: An empty, duplicated or out-of-range core.
         eta_rxncat.conformers.ConformerInputError: A fragment without an anchor (ETKDG path). The
-            automorphism cap is not raised: the ensemble fails ``dedup_capped`` (a seeds-only
-            ensemble builds no relabelling table, so the cap does not apply to it).
+            dedup has no automorphism cap and no ``dedup_capped`` outcome (ADR-0098): it pairs
+            atoms by the graph and compares nothing below two structures.
         eta_rxncat.conformers.OpenconfError: A host or option problem of openconf
             (``openconf_version_mismatch``, ``openconf_torsion_supplement_mismatch``, a bad seed
             or ``max_out``). A metal seed's search failure fails the ensemble

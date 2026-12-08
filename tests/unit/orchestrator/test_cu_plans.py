@@ -129,7 +129,7 @@ def test_a_ts_only_plan_runs_end_to_end(tmp_path: Path, monkeypatch: pytest.Monk
     assert unit.ensemble is not None and unit.ensemble.failed_reason is None
     assert unit.ensemble.members
     assert unit.ensemble.sampler_used == "openconf"
-    assert unit.ensemble.rmsd_heavy_atom_only is True
+    assert unit.ensemble.rmsd_heavy_atom_only is None  # ADR-0098: no heavy-only table
     assert unit.frozen_atoms is not None
     assert record.selectivity is None
     assert SchedulerRun.model_validate_json(record.model_dump_json()) == record

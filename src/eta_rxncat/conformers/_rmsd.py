@@ -23,7 +23,7 @@ from eta_rxncat.thermo._geometry import (
 )
 
 FloatArray = NDArray[np.float64]
-DedupBasis = Literal["all_atoms", "heavy_only_metal", "heavy_only_fallback"]
+DedupBasis = Literal["all_atoms", "heavy_only_metal"]
 
 
 def _checked_automorphisms(mol: Chem.Mol, max_automorphisms: int) -> list[tuple[int, ...]]:
@@ -61,42 +61,29 @@ def permutations_atoms_basis(
     symbols: Sequence[str],
     bonds: Sequence[tuple[int, int]],
     max_automorphisms: int,
-    *,
-    heavy_fallback: bool = True,
 ) -> tuple[NDArray[np.intp], NDArray[np.intp], DedupBasis]:
-    """Return ``(permutations, atoms, basis)`` of a bond graph (v0.10.4, R12; ADR-0044 amended).
+    """Return ``(permutations, atoms, basis)`` of a bond graph.
 
-    ``basis`` says which table it is: ``all_atoms`` (the graph with its hydrogens),
-    ``heavy_only_metal`` (a metal-containing graph, T10) or ``heavy_only_fallback``: a non-metal
-    graph whose H-included automorphisms pass the cap, deduplicated on its heavy atoms as a metal
-    graph is. The caller records that basis, because the 0.125 A threshold was calibrated with
-    hydrogens and a heavy-only RMSD is smaller, so the fallback merges more.
+    ``basis`` says which table it is: ``all_atoms`` (the graph with its hydrogens) or
+    ``heavy_only_metal`` (a metal-containing graph, T10). The conformer dedup no longer reads this
+    table (ADR-0098); the mirror/degeneracy check and thermo do, and keep the cap.
 
     Raises:
-        DedupCappedError: More than ``max_automorphisms`` automorphisms on the basis last tried
-            (a metal graph, ``heavy_fallback=False`` or a heavy-only table past the cap).
+        DedupCappedError: More than ``max_automorphisms`` automorphisms.
     """
     if contains_metal(symbols):
         return (*_table(symbols, bonds, max_automorphisms, True), "heavy_only_metal")
-    try:
-        return (*_table(symbols, bonds, max_automorphisms, False), "all_atoms")
-    except DedupCappedError:
-        if not heavy_fallback:
-            raise
-    return (*_table(symbols, bonds, max_automorphisms, True), "heavy_only_fallback")
+    return (*_table(symbols, bonds, max_automorphisms, False), "all_atoms")
 
 
 def permutations_and_atoms(
     symbols: Sequence[str],
     bonds: Sequence[tuple[int, int]],
     max_automorphisms: int,
-    *,
-    heavy_fallback: bool = True,
 ) -> tuple[NDArray[np.intp], NDArray[np.intp]]:
     """Return the automorphisms of a bond graph and the atoms its RMSD uses (v0.10.0, T10).
 
-    Without a metal: every automorphism of the graph with hydrogens, over all atoms; past the cap
-    the heavy-only table of a metal graph instead (v0.10.4, R12, ``heavy_fallback``). With a metal:
+    Without a metal: every automorphism of the graph with hydrogens, over all atoms. With a metal:
     the automorphisms of the H-suppressed graph, over heavy atoms only (each permutation leaves
     the hydrogens in place; no RMSD reads them), so methyl rotors make no duplicate and the count
     stays under the cap for large ligands. Bond orders are not used.
@@ -107,9 +94,7 @@ def permutations_and_atoms(
     Raises:
         DedupCappedError: More than ``max_automorphisms`` automorphisms.
     """
-    perms, atoms, _ = permutations_atoms_basis(
-        symbols, bonds, max_automorphisms, heavy_fallback=heavy_fallback
-    )
+    perms, atoms, _ = permutations_atoms_basis(symbols, bonds, max_automorphisms)
     return perms, atoms
 
 
@@ -147,10 +132,7 @@ def molecule_permutations(
             graph_permutations(smiles, max_automorphisms),
             atom_subset(smiles, include_h, max_automorphisms),
         )
-    # the species path records no dedup basis, so the heavy-only fallback is not used here
-    perms, atoms = permutations_and_atoms(
-        state.symbols, bonds, max_automorphisms, heavy_fallback=False
-    )
+    perms, atoms = permutations_and_atoms(state.symbols, bonds, max_automorphisms)
     if not include_h:
         atoms = np.asarray([i for i in atoms if state.symbols[i] != "H"], dtype=np.intp)
     return perms, atoms
@@ -171,6 +153,34 @@ def atom_subset(smiles: str, include_h: bool, max_automorphisms: int) -> NDArray
     return np.asarray(
         [i for i, s in enumerate(symbols) if not (heavy_only and s == "H")], dtype=np.intp
     )
+
+
+@lru_cache(maxsize=64)
+def smiles_graph(smiles: str) -> tuple[tuple[str, ...], tuple[tuple[int, int], ...]]:
+    """Return the ``AddHs`` element order and bond list of ``smiles`` (no automorphism search).
+
+    The reference graph of a SMILES species' dedup (ADR-0098, decision 1): the molecule's own graph,
+    in the atom order its states are written in.
+    """
+    parsed = Chem.MolFromSmiles(smiles)
+    if parsed is None:
+        raise ConformerInputError(f"SMILES does not parse: {smiles!r}")
+    mol = Chem.AddHs(parsed)
+    symbols = tuple(atom.GetSymbol() for atom in mol.GetAtoms())
+    bonds = tuple(
+        (min(b.GetBeginAtomIdx(), b.GetEndAtomIdx()), max(b.GetBeginAtomIdx(), b.GetEndAtomIdx()))
+        for b in mol.GetBonds()
+    )
+    return symbols, bonds
+
+
+def check_symbols_order(state: MolecularState, smiles: str) -> None:
+    """Raise ``ConformerInputError`` unless the state's atoms are in ``AddHs(smiles)`` order."""
+    symbols = smiles_graph(smiles)[0]
+    if tuple(state.symbols) != symbols:
+        raise ConformerInputError(
+            f"state atoms {list(state.symbols)} are not in the AddHs order of {smiles!r}"
+        )
 
 
 def check_order(state: MolecularState, smiles: str, max_automorphisms: int) -> None:

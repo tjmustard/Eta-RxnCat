@@ -28,9 +28,9 @@ from eta_rxncat.review import export_scheduler_run
 from eta_rxncat.store import ArtifactStore
 
 PROJECTION_SHA256 = {
-    "default": "9e4e9bf4bd3dd0b7cafa37cbf42cec569d413cbefbdc2bfb4e4f95c5f2c830d8",
-    "fall_through": "5c939bca39758ea1869e4c39a959cb4a33523bdcc2df264397f2ee7dc865a682",
-    "two_levels": "af516f799cf0ba72bd7b67a96eaba450a43e1e4c571782edc09a2e199807c636",
+    "default": "fc147e9dfd217e4eaf9e613f57136ae466eb76fb8c0b0497eb9bca71bdf599bb",
+    "fall_through": "a4ea645174f02082473d0a187a85ae302aa62e1fdf86ad725b2346668138492a",
+    "two_levels": "c3bf89c30f4c7203dc42296d7b02d5d6f9e4d87aa2d5b74b377321c489bea7f0",
 }
 """The pins' bytes are the snapshots ``data/plan_compat_v090_<name>.json``, taken in the no-extras
 numpy fork (2.5.5), where these digests hold. The extras fork (numpy 2.4.6) differs in the last bits

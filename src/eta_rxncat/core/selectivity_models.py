@@ -141,9 +141,11 @@ OpenconfPreset = Literal[
 SamplerUsedName = Literal["etkdg", "openconf", "etkdg_fallback", "crest", "seeds_only"]
 """Which sampler made an ensemble's samples; ``seeds_only``: none ran (v0.10.1)."""
 
-DedupAtomsName = Literal["heavy_only_metal", "heavy_only_fallback"]
-"""The heavy-atom basis an ensemble's RMSDs were taken on (v0.10.4, R12). ``heavy_only_fallback``:
-a non-metal graph whose H-included automorphisms passed the cap (ADR-0044 amended)."""
+DedupAtomsName = Literal["heavy_only_metal", "heavy_only_fallback", "pairing"]
+"""The basis an ensemble's RMSDs were taken on. ``heavy_only_metal`` and ``heavy_only_fallback``
+(v0.10.4, R12; ADR-0044 amended) are read from older records and never written again. ``pairing``
+(v0.10.4, ADR-0098): the exact graph-consistent pairing over every atom, with the free-rotor H left
+out; ``DedupPairingRecord`` says what it did."""
 
 TS_OPENCONF_PRESET: OpenconfPreset = "rapid"
 """The TS default preset, chosen by PM1 on proline_N's ``N_Anti_12`` (v0.10.0, slice 03)."""
@@ -483,6 +485,15 @@ class TSEnsembleExclusion(CoreModel):
         return value
 
 
+_PAIRING_MERGE_FIELDS = (
+    "max_displacement_angstrom",
+    "moved_atom",
+    "displacement_margin_angstrom",
+    "in_gap_bool",
+)
+"""The ``TSEnsembleMerge`` fields only a merge decided by the pairing carries (ADR-0098)."""
+
+
 class TSEnsembleMerge(CoreModel):
     """Two members merged by the RMSD deduplication.
 
@@ -493,8 +504,15 @@ class TSEnsembleMerge(CoreModel):
         rmsd_angstrom: Their RMSD (Angstrom).
         identity_rule: Which rule accepted the merged sample (v0.10.0).
         h_relabel: The merged sample's moved ``(label, found index)`` pairs, ascending.
+        max_displacement_angstrom: The largest single-atom displacement of the pairing the merge
+            was decided on (ADR-0098); ``None`` on a merge an older record holds.
+        moved_atom: The atom that moved that far.
+        displacement_margin_angstrom: ``D`` minus that displacement.
+        in_gap_bool: Whether the displacement passes the lower end of the measured gap
+            (``DISPLACEMENT_SAME_END_ANGSTROM``).
 
-    ``identity_rule`` and ``h_relabel`` are omitted from a dump at ``exact``.
+    ``identity_rule`` and ``h_relabel`` are omitted from a dump at ``exact``, and the four pairing
+    fields while ``None``.
     """
 
     kept_index: NonNegativeInt
@@ -503,6 +521,10 @@ class TSEnsembleMerge(CoreModel):
     rmsd_angstrom: NonNegativeFiniteFloat
     identity_rule: IdentityRule = "exact"
     h_relabel: list[tuple[NonNegativeInt, NonNegativeInt]] = Field(default_factory=list)
+    max_displacement_angstrom: NonNegativeFiniteFloat | None = None
+    moved_atom: NonNegativeInt | None = None
+    displacement_margin_angstrom: FiniteFloat | None = None
+    in_gap_bool: bool | None = None
 
     @model_validator(mode="after")
     def _distinct(self) -> Self:
@@ -513,7 +535,103 @@ class TSEnsembleMerge(CoreModel):
 
     @model_serializer(mode="wrap")
     def _omit_exact_identity(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        return _omit_exact(handler(self), "identity_rule", "h_relabel")
+        data = handler(self)
+        for name in _PAIRING_MERGE_FIELDS:  # ADR-0098: only a pairing merge carries them
+            if getattr(self, name) is None:
+                data.pop(name, None)
+        return _omit_exact(data, "identity_rule", "h_relabel")
+
+
+class RotorRefusalRecord(CoreModel):
+    """One candidate free rotor that stayed in the comparison, with its reason (ADR-0098, 8).
+
+    Attributes:
+        centre: The CH3, NH3 or SiH3 centre atom.
+        reason: ``contact`` (a second atom within the perceiver's cutoff of one of its H) or
+            ``uncertain`` (the centre or an H is in the guard's uncertain set).
+        atoms: ``contact``: the H and the second atom; ``uncertain``: the flagged atoms.
+        distance_angstrom: ``contact``: their distance; zero otherwise.
+        cutoff_angstrom: ``contact``: the perceiver cutoff it fell under; zero otherwise.
+    """
+
+    centre: NonNegativeInt
+    reason: Literal["contact", "uncertain"]
+    atoms: list[NonNegativeInt]
+    distance_angstrom: NonNegativeFiniteFloat = 0.0
+    cutoff_angstrom: NonNegativeFiniteFloat = 0.0
+
+
+class DedupPairingRecord(CoreModel):
+    """What the pairing did in one ensemble, species or sampler run (ADR-0098, decision 7).
+
+    Attributes:
+        displacement_max_angstrom: D, the displacement limit the run used.
+        guard_B_angstrom: B, the heavy-contact spread the guard used.
+        guard_B_H_angstrom: B_H, the H-contact spread the guard used.
+        n_classes: Atom classes of the refined partition (the free-rotor H are not atoms of it).
+        largest_class: Atoms in the largest class.
+        uncertain_atoms: The atoms the fail-safe guard made singleton parts, ascending.
+        free_rotor_hydrogens: The H left out of the comparison (decision 8), ascending.
+        refused_rotors: Each candidate rotor kept in, with its reason.
+        pairs_compared: Pairings the run computed.
+        pairs_capped: Pairings whose alternation stopped at the iteration cap.
+        include_h_in_rmsd_false_bool: ``True`` when the options set ``include_h_in_rmsd`` false,
+            which the pairing ignores; omitted otherwise.
+    """
+
+    displacement_max_angstrom: PositiveFiniteFloat
+    guard_B_angstrom: PositiveFiniteFloat
+    guard_B_H_angstrom: PositiveFiniteFloat
+    n_classes: PositiveInt
+    largest_class: PositiveInt
+    uncertain_atoms: list[NonNegativeInt] = Field(default_factory=list)
+    free_rotor_hydrogens: list[NonNegativeInt] = Field(default_factory=list)
+    refused_rotors: list[RotorRefusalRecord] = Field(default_factory=list)
+    pairs_compared: NonNegativeInt = 0
+    pairs_capped: NonNegativeInt = 0
+    include_h_in_rmsd_false_bool: bool | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unset(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.include_h_in_rmsd_false_bool is None:
+            data.pop("include_h_in_rmsd_false_bool", None)
+        return data
+
+
+class DedupMergeRecord(CoreModel):
+    """One merge of a sampler's or a species' dedup, decided by the pairing (ADR-0098, 7).
+
+    Attributes:
+        kept: The sample or conformer that stays (a source label such as ``openconf:3`` or ``seed``,
+            or a source id).
+        merged: The one folded into it.
+        rmsd_angstrom: Their RMSD over the atoms compared.
+        max_displacement_angstrom: The largest single-atom displacement after the fit.
+        moved_atom: The atom that moved that far.
+        displacement_margin_angstrom: ``D`` minus that displacement.
+        in_gap_bool: Whether it passes the lower end of the measured gap.
+    """
+
+    kept: str = Field(min_length=1)
+    merged: str = Field(min_length=1)
+    rmsd_angstrom: NonNegativeFiniteFloat
+    max_displacement_angstrom: NonNegativeFiniteFloat
+    moved_atom: NonNegativeInt
+    displacement_margin_angstrom: FiniteFloat
+    in_gap_bool: bool
+
+
+class DedupRunRecord(CoreModel):
+    """One dedup run's pairing record and its merges (a sampler's pre-dedup, a species' dedup).
+
+    Attributes:
+        pairing: What the pairing did.
+        merges: Every merge it decided, in visit order.
+    """
+
+    pairing: DedupPairingRecord
+    merges: list[DedupMergeRecord] = Field(default_factory=list)
 
 
 class CrestRuntimeRecord(CoreModel):
@@ -616,6 +734,7 @@ CREST_ENSEMBLE_FIELDS = (
     "n_crest_conformers",
     "crest_wall_s",
     "crest_cache_hit",
+    "crest_block_key",
     "crest_frozen_drift_max_angstrom",
     "crest_translation_only_fit",
     "crest_excluded_bond_changed",
@@ -673,6 +792,8 @@ class TSEnsemble(CoreModel):
         n_crest_conformers: Conformers CREST returned.
         crest_wall_s: Wall time of the run that made the block, also on a cache hit.
         crest_cache_hit: Whether the block came from the store.
+        crest_block_key: The store key of the CREST block (ADR-0098, slice 06's replay reads the
+            block by it).
         crest_frozen_drift_max_angstrom: Largest frozen-atom RMSD to the seed over the block's
             conformers, after the fit and before the reset.
         crest_translation_only_fit: ``True`` when the frozen set (fewer than three atoms, or
@@ -693,6 +814,9 @@ class TSEnsemble(CoreModel):
             (omitted while the option is off).
         crest_start_energies_rel_kcal_mol: Every CREST start's energy at CREST's level relative to
             the block's lowest, in CREST's order (v0.10.4, R16); provenance only.
+        dedup_pairing: What the pairing did in the ensemble's dedup (ADR-0098); ``None`` while
+            the dedup compared nothing (a seeds-only ensemble, or the seed alone).
+        sampler_dedup: The same for the sampler's pre-dedup, with each merge it made.
         coverage: What the search covered (v0.10.4, R17); ``None`` unless the plan asked.
         window: The pre-optimisation window record (v0.10.4, R18); ``None`` unless set.
         crest_runtime: Threads, timeout and memory cap of the run that made the block.
@@ -736,6 +860,7 @@ class TSEnsemble(CoreModel):
     n_crest_conformers: NonNegativeInt | None = None
     crest_wall_s: NonNegativeFiniteFloat | None = None
     crest_cache_hit: bool | None = None
+    crest_block_key: str | None = Field(default=None, pattern=_SHA256)
     crest_frozen_drift_max_angstrom: NonNegativeFiniteFloat | None = None
     crest_translation_only_fit: bool | None = None
     crest_excluded_bond_changed: NonNegativeInt | None = None
@@ -747,6 +872,8 @@ class TSEnsemble(CoreModel):
     coverage: TSCoverage | None = None
     window: TSWindowRecord | None = None
     crest_runtime: CrestRuntimeRecord | None = None
+    dedup_pairing: DedupPairingRecord | None = None
+    sampler_dedup: DedupRunRecord | None = None
 
     @property
     def sampler(self) -> SamplerUsedName:
@@ -774,6 +901,8 @@ class TSEnsemble(CoreModel):
             "crest_start_energies_rel_kcal_mol",
             "coverage",
             "window",
+            "dedup_pairing",
+            "sampler_dedup",
             *CREST_ENSEMBLE_FIELDS,
         ):
             if getattr(self, name) is None:

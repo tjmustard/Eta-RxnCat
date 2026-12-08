@@ -14,7 +14,7 @@ from eta_rxncat.conformers.crest_sampler import (
     run_crest,
     write_cinp,
 )
-from eta_rxncat.conformers.dedup import Kept, dedup, energy_window
+from eta_rxncat.conformers.dedup import Kept, dedup, dedup_with_record, energy_window
 from eta_rxncat.conformers.degeneracy import (
     assign_degeneracy,
     conformer_chiral,
@@ -94,6 +94,7 @@ __all__ = [
     "check_crest",
     "conformer_chiral",
     "dedup",
+    "dedup_with_record",
     "dihedral_deg",
     "drop_mirror_partners",
     "energy_window",

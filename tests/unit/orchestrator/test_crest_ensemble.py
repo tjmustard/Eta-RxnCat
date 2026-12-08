@@ -130,6 +130,7 @@ def test_a_crest_ensemble_records_what_ran_and_reruns_from_the_cache(
     assert result.sampler_used == "crest" and result.sampler_fallback_reason is None
     assert result.crest_version == "3.0.2" and result.crest_method == "gfnff"
     assert result.crest_binary_sha256 is not None
+    assert result.crest_block_key is not None and len(result.crest_block_key) == 64
     assert result.n_crest_conformers == 3
     assert result.crest_cache_hit is False and result.crest_wall_s is not None
     assert result.crest_excluded_identity_changed == 1 and result.crest_excluded_clash == 0
