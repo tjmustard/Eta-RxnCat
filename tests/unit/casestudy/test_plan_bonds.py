@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from casestudy_helpers import DATA
+from si_data import named
 
 from eta_rxncat.casestudy import CaseSpec, check_case, load_case
 from eta_rxncat.casestudy.check import Finding, _plan_bonds_findings, load_plan
@@ -98,7 +99,8 @@ def test_allowed_h_moves_are_never_compared() -> None:
 
 
 @pytest.mark.parametrize(
-    "case", ["cpa-aza-cope-falcone2021", "nhc-michael-wang2020", "ru-metathesis-martinez2022"]
+    "case",
+    named(["cpa-aza-cope-falcone2021", "nhc-michael-wang2020", "ru-metathesis-martinez2022"]),
 )
 def test_case_check_is_clean_on_the_committed_cases(case: str) -> None:
     """The three committed cases: the shipped plans exempt, the NHC gate plan equal to case.yaml."""

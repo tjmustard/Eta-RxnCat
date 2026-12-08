@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from si_data import CASES, si_mark
 
 from eta_rxncat.core import (
     EngineIdentity,
@@ -40,7 +41,7 @@ WRITERS: dict[str, tuple[Any, Callable[[Any], bytes]]] = {
     "run_data.json": (RunData, canonical_run_data_json),
     "summary.json": (SummaryReport, lambda m: summary_text(m).encode("utf-8")),
 }
-COUNTS = {"plan.json": 74, "run_data.json": 27, "scheduler_run.json": 82, "summary.json": 24}
+COUNTS = {"plan.json": 74, "run_data.json": 26, "scheduler_run.json": 82, "summary.json": 24}
 """Committed files of each kind; a new one is covered by name and counted here."""
 
 PLAN_SHA256 = {
@@ -140,7 +141,16 @@ LATER_PLAN_SHA256 = (
 )
 
 
-@pytest.mark.parametrize("name", sorted(LATER_PLAN_SHA256))
+def _plan_params(pins: dict[str, str]) -> list[Any]:
+    """A pinned plan per name; a plan of an external-SI case skips when its SI is not supplied.
+
+    The NHC plans inline the graph (``load_run_plan``), so their digests need the SI copy: the
+    four NHC digests must hold with it, and are not checked without it.
+    """
+    return [pytest.param(name, marks=si_mark(CASES / name.split("/")[1])) for name in sorted(pins)]
+
+
+@pytest.mark.parametrize("name", _plan_params(LATER_PLAN_SHA256))
 def test_a_later_yaml_plan_keeps_its_sha256(name: str) -> None:
     """The digest of a plan added in v0.10.0 or later is pinned too."""
     plan = load_run_plan(TESTS / "e2e" / "data" / name)
@@ -148,7 +158,7 @@ def test_a_later_yaml_plan_keeps_its_sha256(name: str) -> None:
     assert hashlib.sha256(dump).hexdigest()[:16] == LATER_PLAN_SHA256[name]
 
 
-@pytest.mark.parametrize("name", sorted(PLAN_SHA256))
+@pytest.mark.parametrize("name", _plan_params(PLAN_SHA256))
 def test_a_committed_yaml_plan_keeps_its_sha256(name: str) -> None:
     """The digest ``run_plan`` records is unchanged, and the dump names no v0.10.0 key."""
     plan = load_run_plan(TESTS / "e2e" / "data" / name)

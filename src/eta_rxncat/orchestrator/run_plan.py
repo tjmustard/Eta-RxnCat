@@ -671,10 +671,22 @@ def _dicts(value: Any) -> list[dict[str, Any]] | None:
     return None
 
 
+def _case_file(path: Path) -> Path:
+    """The file to read for a path a plan names: itself, or the user's external SI copy.
+
+    A case with ``si.sha256`` keeps listed files outside the repository (v0.10.4, slice 13); the
+    resolver checks each one's sha256. The path a record keeps stays the one the plan wrote.
+    """
+    # a function-level import: the casestudy package imports this module
+    from eta_rxncat.casestudy.si import resolve_case_file
+
+    return resolve_case_file(path)
+
+
 def _embed(raw: dict[str, Any], base: Path) -> dict[str, Any]:
     out = dict(raw)
     if "graph" not in out and isinstance(out.get("graph_path"), str):
-        out["graph"] = _read_document(base / out.pop("graph_path"))
+        out["graph"] = _read_document(_case_file(base / out.pop("graph_path")))
     species = out.get("species")
     if isinstance(species, list):
         out["species"] = [_embed_seeds(item, out.get("graph"), base) for item in species]
@@ -692,7 +704,7 @@ def _embed_seeds(binding: Any, graph: Any, base: Path) -> Any:
         return binding
     out = {k: v for k, v in binding.items() if k != "seed_xyz"}
     out["seed_geometries"] = [
-        _read_xyz(base / f, state["charge"], state["spin_multiplicity"]) for f in files
+        _read_xyz(_case_file(base / f), state["charge"], state["spin_multiplicity"]) for f in files
     ]
     return out
 

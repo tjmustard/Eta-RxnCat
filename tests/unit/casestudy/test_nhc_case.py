@@ -17,9 +17,11 @@ from pathlib import Path
 import pytest
 import yaml
 from rdkit import Chem
+from si_data import local_fixture, local_fixture_mark, requires_nhc
 
 from eta_rxncat.casestudy.check import Finding, check_case
 from eta_rxncat.casestudy.models import load_case, read_xyz
+from eta_rxncat.casestudy.si import resolve_case_file
 from eta_rxncat.conformers.generate import generate
 from eta_rxncat.core import MolecularState
 from eta_rxncat.engines.units import HARTREE_KCAL_MOL
@@ -53,8 +55,8 @@ UNCONFIRMED_FINDINGS = [Finding("known_mismatch_unconfirmed", "L2")]
 
 
 def _state(name: str) -> MolecularState:
-    lines = (CASE / "xyz" / f"{name}.xyz").read_text(encoding="utf-8").splitlines()
-    rows = [line.split() for line in lines[2:]]
+    lines = resolve_case_file(CASE / "xyz" / f"{name}.xyz").read_text(encoding="utf-8")
+    rows = [line.split() for line in lines.splitlines()[2:]]
     return MolecularState(
         symbols=[r[0] for r in rows],
         coordinates=[[float(v) for v in r[1:]] for r in rows],
@@ -83,6 +85,7 @@ def _unconfirmed_copy(tmp_path: Path) -> Path:
     return case / "case.yaml"
 
 
+@requires_nhc
 def test_case_check_matches_the_committed_confirmation_state(tmp_path: Path) -> None:
     """R-1, R12: no finding with L2 confirmed; exactly L2 if its confirmation were absent."""
     assert check_case(CASE / "case.yaml") == []
@@ -92,9 +95,10 @@ def test_case_check_matches_the_committed_confirmation_state(tmp_path: Path) -> 
 
 
 @pytest.mark.parametrize("name", sorted(PINNED_XYZ))
+@requires_nhc
 def test_structures_match_the_pins(name: str) -> None:
     """Each XYZ file is byte-equal to its pinned sha256, line 2 the structure id (L-5)."""
-    path = CASE / "xyz" / f"{name}.xyz"
+    path = resolve_case_file(CASE / "xyz" / f"{name}.xyz")
     data = path.read_bytes()
     assert hashlib.sha256(data).hexdigest() == PINNED_XYZ[name]
     assert data.decode("ascii").splitlines()[1] == name
@@ -102,6 +106,7 @@ def test_structures_match_the_pins(name: str) -> None:
     assert len(read_xyz(path).symbols) == ATOMS[name]
 
 
+@requires_nhc
 def test_the_transition_states_are_m4_then_r2() -> None:
     """One element order: M4's 58 atoms, then R2's 46."""
     expected = [*_state("M4").symbols, *_state("R2").symbols]
@@ -109,6 +114,7 @@ def test_the_transition_states_are_m4_then_r2() -> None:
     assert list(_state("TS5SS").symbols) == expected
 
 
+@requires_nhc
 def test_the_manifest_names_si_order_for_every_index_list() -> None:
     """TS indices are SI 0-based."""
     spec = load_case(CASE / "case.yaml")
@@ -123,6 +129,7 @@ def test_the_manifest_names_si_order_for_every_index_list() -> None:
         assert [_state(structure.id).symbols[i] for i in ACTIVE] == ACTIVE_SYMBOLS
 
 
+@requires_nhc
 def test_transcription_hashes_are_of_the_quote_bytes() -> None:
     """Both sha256 are of the quote's NFC UTF-8 bytes, recomputed here."""
     spec = load_case(CASE / "case.yaml")
@@ -135,6 +142,7 @@ def test_transcription_hashes_are_of_the_quote_bytes() -> None:
         assert (transcription.sha256_a, transcription.sha256_b) == (digest, digest)
 
 
+@requires_nhc
 def test_the_literature_rows_follow_the_mission() -> None:
     """Values, classes, levels, standard states and the known mismatch."""
     spec = load_case(CASE / "case.yaml")
@@ -173,6 +181,7 @@ def test_the_literature_rows_follow_the_mission() -> None:
         assert "gas" not in f"{row.level} {row.conformers}".lower()
 
 
+@requires_nhc
 def test_every_literature_row_is_confirmed_by_the_review_item() -> None:
     """R12: the person's early answer, item E1, on every row and nothing else."""
     spec = load_case(CASE / "case.yaml")
@@ -187,6 +196,7 @@ def test_every_literature_row_is_confirmed_by_the_review_item() -> None:
 
 
 @pytest.mark.parametrize("name", ["uma", "uma.gate", "gfn2"])
+@requires_nhc
 def test_plan_binds_offline_with_seeds_only_and_two_reactants(name: str) -> None:
     """The three plans load and bind; each TS is measured against M4 and R2 once each."""
     plan = load_run_plan(CASE / "plans" / f"{name}.plan.yaml")
@@ -225,6 +235,7 @@ def test_plan_binds_offline_with_seeds_only_and_two_reactants(name: str) -> None
 
 @pytest.mark.parametrize("name", ["uma", "gfn2"])
 @pytest.mark.parametrize("node_id", ["M4", "R2"])
+@requires_nhc
 def test_a_seeds_only_pool_is_exactly_the_seed(name: str, node_id: str) -> None:
     """No embedding runs for either reactant."""
     bound = bind_plan(load_run_plan(CASE / "plans" / f"{name}.plan.yaml"))
@@ -241,6 +252,7 @@ def test_a_seeds_only_pool_is_exactly_the_seed(name: str, node_id: str) -> None:
 
 
 @pytest.mark.parametrize("node_id", ["M4", "R2"])
+@requires_nhc
 def test_m1_smiles_and_minimum_templates(node_id: str) -> None:
     """M1: a neutral one-component SMILES; the template is the SI geometry in AddHs order."""
     plan = load_run_plan(CASE / "plans" / "uma.plan.yaml")
@@ -268,6 +280,7 @@ def test_m1_smiles_and_minimum_templates(node_id: str) -> None:
 
 
 @pytest.mark.parametrize(("name", "on", "off"), [("TS5RR", 69, 85), ("TS5SS", 85, 69)])
+@requires_nhc
 def test_m1_the_proton_of_each_printed_transition_state(name: str, on: int, off: int) -> None:
     """H86 is on O69 in TS5RR and on N85 in TS5SS."""
     bonds = perceive_bonds(_state(name))
@@ -275,11 +288,18 @@ def test_m1_the_proton_of_each_printed_transition_state(name: str, on: int, off:
     assert tuple(sorted((86, off))) not in bonds
 
 
-UMA_TS_REVIEW = ROOT / "tests" / "fixtures" / "v0.10.2" / "nhc-michael-wang2020.uma" / "ts_review"
+UMA_TS5RR = "v0.10.2/nhc-michael-wang2020.uma/ts_review/TS5RR.t1.uma.m0.xyz"
+UMA_TS5RR_SHA256 = "69cb487037a2c7e21719b3f33846b08be59b065da1d78d98721054c1e0b30d7c"
+"""The UMA TS5RR geometry of v0.10.2 is derived from the SI, so it is not in the repository: it is
+read from ``$ETA_RXNCAT_SI_DIR/<case>/local-fixtures/<path under tests/fixtures/>``."""
+needs_uma_ts5rr = local_fixture_mark(CASE, UMA_TS5RR, UMA_TS5RR_SHA256)
 
 
 def _fixture_state(name: str) -> MolecularState:
-    rows = [line.split() for line in (UMA_TS_REVIEW / name).read_text().splitlines()[2:]]
+    assert name == "TS5RR.t1.uma.m0.xyz"
+    path = local_fixture(CASE, UMA_TS5RR, UMA_TS5RR_SHA256)
+    assert path is not None
+    rows = [line.split() for line in path.read_text().splitlines()[2:]]
     return MolecularState(
         symbols=[r[0] for r in rows],
         coordinates=[[float(v) for v in r[1:]] for r in rows],
@@ -311,6 +331,8 @@ def TSRecipe_options():  # type: ignore[no-untyped-def]  # noqa: N802
     return TSValidationOptions()
 
 
+@requires_nhc
+@needs_uma_ts5rr
 def test_the_gate_plan_passes_the_ts5rr_uma_geometry_with_the_allowed_h_move() -> None:
     """T1: UMA's TS5RR holds H86 on N85 where the SI has it on O69, and the declared move passes."""
     found = _fixture_state("TS5RR.t1.uma.m0.xyz")
@@ -322,6 +344,8 @@ def test_the_gate_plan_passes_the_ts5rr_uma_geometry_with_the_allowed_h_move() -
     assert verdict.h_move == ((86, 69, 85),)
 
 
+@requires_nhc
+@needs_uma_ts5rr
 def test_the_shipped_plan_without_the_declaration_fails_the_same_geometry() -> None:
     """The shipped plan declares no move, so it refuses the same structure."""
     found = _fixture_state("TS5RR.t1.uma.m0.xyz")
@@ -329,6 +353,7 @@ def test_the_shipped_plan_without_the_declaration_fails_the_same_geometry() -> N
     assert not verdict.passed
 
 
+@requires_nhc
 def test_k1_is_the_sign_gate_of_the_pm_record_and_has_no_window() -> None:
     """The one gate: sign, on the PM record's two values, both with L4's sign."""
     spec = load_case(CASE / "case.yaml")
@@ -355,6 +380,7 @@ def test_k1_is_the_sign_gate_of_the_pm_record_and_has_no_window() -> None:
     ]
 
 
+@requires_nhc
 def test_the_pm_record_names_its_runner_and_measures_the_committed_geometries() -> None:
     """PM2 is the standalone P-RFO; PM1 distances are the pins'; the record has no home path."""
     record = json.loads(PM_JSON.read_bytes())
@@ -376,6 +402,7 @@ def test_the_pm_record_names_its_runner_and_measures_the_committed_geometries() 
     assert projection["ddE_ss_vs_rr_kcal_mol"] == pytest.approx(-1.061, abs=1e-3)
 
 
+@requires_nhc
 def test_the_derived_values_are_the_printed_energies() -> None:
     """L4 and L6 recomputed here, independently of ``case check``."""
     spec = load_case(CASE / "case.yaml")
@@ -386,6 +413,7 @@ def test_the_derived_values_are_the_printed_energies() -> None:
     assert f"{l6:.4f}" == spec.literature_row("L6").value
 
 
+@requires_nhc
 def test_the_tutorial_and_sources_numbers_come_from_the_records() -> None:
     """SR-4: every measured number the two documents state is the record's."""
     record = json.loads(PM_JSON.read_bytes())
@@ -432,6 +460,7 @@ def test_no_document_claims_agreement_in_sign_or_with_experiment(path: Path) -> 
         assert phrase not in text, phrase
 
 
+@requires_nhc
 def test_the_tutorial_cites_every_paper() -> None:
     """SR-6: the case's DOIs, the method papers and Grimme 2012."""
     text = TUTORIAL.read_text(encoding="utf-8")

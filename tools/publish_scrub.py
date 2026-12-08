@@ -520,6 +520,56 @@ def unrecorded_raises(
     ]
 
 
+_SI_MANIFEST = "si.sha256"
+_SI_LINE = re.compile(r"^([0-9a-f]{64}) [ *](\S.*)$")
+
+
+def external_pins(manifests: Sequence[tuple[str, bytes]]) -> tuple[frozenset[str], frozenset[str]]:
+    """Return ``(listed paths, listed sha256s)`` of the ``si.sha256`` manifests given.
+
+    A manifest names files of a case that keep their bytes outside the repository
+    (``ETA_RXNCAT_SI_DIR``, v0.10.4), relative to the manifest's own directory. A malformed line
+    is skipped here: ``eta_rxncat.casestudy.si`` refuses it where the manifest is read.
+    """
+    paths: set[str] = set()
+    shas: set[str] = set()
+    for manifest, data in manifests:
+        base = os.path.dirname(manifest)
+        for line in data.decode("utf-8", errors="replace").splitlines():
+            match = _SI_LINE.match(line)
+            if match is not None:
+                paths.add(os.path.normpath(os.path.join(base, match.group(2))))
+                shas.add(match.group(1))
+    return frozenset(paths), frozenset(shas)
+
+
+def external_violations(
+    files: Sequence[tuple[str, bytes]],
+    pins: tuple[frozenset[str], frozenset[str]],
+    commit: str = "",
+) -> list[Violation]:
+    """Return the files that are listed in a ``si.sha256``, or are a renamed copy of one.
+
+    ``external_si_path``: the path is listed. ``external_si_content``: the file's sha256 equals a
+    listed pin (a copy under another name). Neither category is ever baselined.
+    """
+    paths, shas = pins
+    found = []
+    for path, data in files:
+        if os.path.normpath(path) in paths:
+            found.append(Violation(path, "external_si_path", 1, 0, commit))
+        elif hashlib.sha256(data).hexdigest() in shas:
+            found.append(Violation(path, "external_si_content", 1, 0, commit))
+    return found
+
+
+def commit_manifests(root: Path, commit: str) -> list[tuple[str, bytes]]:
+    """Return ``(path, content)`` of every ``si.sha256`` in the tree of ``commit``."""
+    names = git(root, "ls-tree", "-r", "-z", "--name-only", commit).split(b"\0")
+    paths = [os.fsdecode(n) for n in names if os.path.basename(n) == _SI_MANIFEST.encode()]
+    return [(p, git(root, "cat-file", "blob", f"{commit}:{p}")) for p in paths]
+
+
 def check_commits(root: Path, tip: str, excluded: Sequence[str]) -> list[Violation]:
     """Judge every commit reachable from ``tip`` and from none of ``excluded``."""
     listing = git(root, "rev-list", "--reverse", "--parents", tip, "--not", *excluded, "--")
@@ -531,10 +581,12 @@ def check_commits(root: Path, tip: str, excluded: Sequence[str]) -> list[Violati
         commit, *parents = row.split()
         own = commit_baseline(root, commit)
         baseline = fallback if own is None else higher(parse_baseline(own)[0], fallback)
-        for path, data in changed_files(root, commit, parents):
+        changed = changed_files(root, commit, parents)
+        for path, data in changed:
             found += judge(path, data, baseline, author, commit)
             if path == BASELINE:
                 found += unrecorded_raises(root, data, parents, commit)
+        found += external_violations(changed, external_pins(commit_manifests(root, commit)), commit)
     return found
 
 
@@ -565,6 +617,8 @@ def run_check(root: Path) -> int:
     files = tree_files(root)
     author = configured_email(root)
     found = [v for path, data in files for v in judge(path, data, baseline, author)]
+    manifests = [(p, d) for p, d in files if os.path.basename(p) == _SI_MANIFEST]
+    found += external_violations(files, external_pins(manifests))
     target = root / BASELINE
     if target.is_file() and (head := resolve(root, "HEAD")) is not None:
         found += unrecorded_raises(root, target.read_bytes(), [head])

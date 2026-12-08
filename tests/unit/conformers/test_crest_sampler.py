@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import resource
+import subprocess
 import sys
 import time
 from collections.abc import Iterator
@@ -373,6 +374,107 @@ def test_the_childs_stack_limit_is_raised(tmp_path: Path) -> None:
         resource.setrlimit(resource.RLIMIT_STACK, (soft, hard))
     child_soft = seen(binary)["stack"][0]  # type: ignore[index]
     assert child_soft == resource.RLIM_INFINITY or child_soft > low
+
+
+# -- the launch holds no second copy of the parent (v0.10.4, slice 13) -------------------------
+
+_INF = resource.RLIM_INFINITY
+_MIB = 1024 * 1024
+_LIMITS_SCRIPT = """
+import json, resource, subprocess, sys
+soft, hard = (resource.RLIM_INFINITY if int(v) < 0 else int(v) for v in sys.argv[1:3])
+resource.setrlimit(resource.RLIMIT_STACK, (soft, hard))
+from eta_rxncat.conformers.crest_sampler import stack_limited_argv
+shown = ["/bin/sh", "-c", "ulimit -S -s; ulimit -H -s"]
+done = subprocess.run(stack_limited_argv(shown), capture_output=True, text=True, check=True)
+print(json.dumps(done.stdout.split()))
+"""
+
+
+def _removed_preexec_rule(soft: int, hard: int) -> tuple[int, int]:
+    """The stack limit the removed ``preexec_fn`` gave the child, for an unprivileged parent.
+
+    It tried ``(unlimited, unlimited)``, which only a hard limit of unlimited allows; else it took
+    the hard limit (or 64 MiB under an unlimited one) as the soft limit, at least the current one.
+    """
+    if hard == _INF:
+        return _INF, _INF
+    return max(soft, hard), hard
+
+
+@pytest.mark.parametrize(
+    "soft, hard",
+    [(4 * _MIB, _INF), (_INF, _INF), (4 * _MIB, 16 * _MIB), (16 * _MIB, 16 * _MIB)],
+    ids=["low-soft-open-hard", "unlimited", "low-soft-capped-hard", "equal-capped"],
+)
+def test_the_wrapper_gives_the_child_the_stack_limit_the_preexec_fn_gave(
+    soft: int, hard: int
+) -> None:
+    """The child's soft and hard stack limits equal the removed rule's, in each parent state."""
+    arguments = [str(-1 if soft == _INF else soft), str(-1 if hard == _INF else hard)]
+    done = subprocess.run(
+        [sys.executable, "-I", "-c", _LIMITS_SCRIPT, *arguments],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    want_soft, want_hard = _removed_preexec_rule(soft, hard)
+
+    def shown(value: int) -> str:
+        return "unlimited" if value == _INF else str(value // 1024)
+
+    assert json.loads(done.stdout) == [shown(want_soft), shown(want_hard)]
+
+
+def test_the_launch_passes_no_preexec_fn_and_records_the_unwrapped_argv(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``preexec_fn`` forces a full ``fork()`` of the parent; the record keeps the plain argv."""
+    launched: list[dict[str, object]] = []
+    real = subprocess.Popen
+
+    def spy(*args: object, **kwargs: object) -> "subprocess.Popen[bytes]":
+        launched.append({"args": args, **kwargs})
+        return real(*args, **kwargs)  # type: ignore[call-overload,no-any-return]
+
+    monkeypatch.setattr(subprocess, "Popen", spy)
+    binary = make_fake(tmp_path)
+    found = run(binary)
+    assert launched and all(call.get("preexec_fn") is None for call in launched)
+    (call,) = [c for c in launched if c.get("start_new_session")]  # the search, not the probe
+    assert call["args"][0][:2] == ["/bin/sh", "-c"]  # type: ignore[index]
+    assert found.argv[0] == "crest" and "sh" not in found.argv[:2]
+
+
+def test_the_child_does_not_carry_the_parents_resident_pages(tmp_path: Path) -> None:
+    """With the parent holding 256 MiB, the stand-in CREST starts at a small resident set.
+
+    This is the probe of resolve (slice 06, "Memory"), read inside the child after its launch: a
+    ``fork()`` child counts the parent's pages again until its ``exec``. The stand-in is a Python
+    interpreter (about 20 MiB); the bound is a quarter of what the parent holds.
+    """
+    held = bytearray(256 * _MIB)
+    for offset in range(0, len(held), 4096):  # touch every page so it is resident
+        held[offset] = 1
+    binary = make_fake(tmp_path)
+    run(binary)
+    child_kib = int(seen(binary)["rss_kib"])  # type: ignore[call-overload]
+    assert child_kib < 64 * 1024 < len(held) // 1024, child_kib
+
+
+@pytest.mark.parametrize("mode", ["missing", "not_executable"])
+def test_an_unstartable_binary_is_still_crest_binary_unavailable(tmp_path: Path, mode: str) -> None:
+    """A direct launch's ``OSError`` stays the error, not the shell's exit 126 or 127."""
+    path = tmp_path / "crest"
+    if mode == "not_executable":
+        path.write_text("#!/bin/sh\n")
+        path.chmod(0o644)
+    binary = crest_sampler.CrestBinary(path=path, version="3.0.2", sha256="0" * 64)
+    with pytest.raises(CrestUnavailableError) as caught:
+        run_crest(binary, SEED, write_cinp([0, 1], 4), "gfnff", FAST)
+    assert caught.value.code == "crest_binary_unavailable"
+    reason = "No such file or directory" if mode == "missing" else "Permission denied"
+    assert reason in str(caught.value)
 
 
 @pytest.mark.parametrize(

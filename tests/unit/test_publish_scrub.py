@@ -4,6 +4,7 @@ Every planted value is assembled from pieces, so this file holds no literal matc
 and needs no exclusion from the gate.
 """
 
+import hashlib
 import json
 import os
 import shutil
@@ -433,6 +434,46 @@ def test_allowed_paths(repo: Path) -> None:
         },
     )
     passes(repo)
+
+
+EXTERNAL_BYTES = b"external supporting information, not published\n"
+EXTERNAL_SHA = hashlib.sha256(EXTERNAL_BYTES).hexdigest()
+MANIFEST = f"{EXTERNAL_SHA}  xyz/A.xyz\n"
+
+
+def test_a_tracked_file_listed_in_a_si_manifest_is_refused_by_path(repo: Path) -> None:
+    """v0.10.4 slice 13: a path a ``si.sha256`` lists must stay outside the repository."""
+    commit(repo, {"cases/toy/si.sha256": MANIFEST})
+    passes(repo)  # the manifest alone is published
+    commit(repo, {"cases/toy/xyz/A.xyz": "different bytes, same path\n"})
+    assert "FAIL cases/toy/xyz/A.xyz external_si_path 1 (baseline 0)" in fails(repo)
+
+
+def test_a_renamed_copy_of_a_listed_file_is_refused_by_content(repo: Path) -> None:
+    """The same bytes under any other name are caught by the pinned sha256."""
+    commit(repo, {"cases/toy/si.sha256": MANIFEST, "docs/notes.txt": EXTERNAL_BYTES})
+    assert "FAIL docs/notes.txt external_si_content 1 (baseline 0)" in fails(repo)
+
+
+def test_the_si_guard_is_not_baselined_and_clears_when_the_file_goes(repo: Path) -> None:
+    """``--allow-raise`` cannot excuse it, and removing the file clears the finding."""
+    commit(repo, {"cases/toy/si.sha256": MANIFEST, "cases/toy/xyz/A.xyz": "x\n"})
+    fails(repo)
+    git(repo, "rm", "-q", "--", "cases/toy/xyz/A.xyz")
+    git(repo, "commit", "-q", "-m", "remove")
+    passes(repo)
+
+
+def test_the_si_guard_checks_each_commit_of_a_range(repo: Path) -> None:
+    """A range or push check judges the commits, not only the final tree."""
+    base = git(repo, "rev-parse", "HEAD")
+    commit(repo, {"cases/toy/si.sha256": MANIFEST})
+    commit(repo, {"cases/toy/xyz/A.xyz": "x\n"}, "adds the external file")
+    git(repo, "rm", "-q", "--", "cases/toy/xyz/A.xyz")
+    git(repo, "commit", "-q", "-m", "removes it again")
+    passes(repo)  # the tip's tree is clean
+    out = fails(repo, "--range", f"{base}..HEAD")
+    assert "external_si_path 1 (baseline 0) in " in out
 
 
 def test_binary_content_is_skipped(repo: Path) -> None:

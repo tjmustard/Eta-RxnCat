@@ -10,7 +10,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from si_data import local_fixture, local_fixture_mark, requires_nhc
 
+from eta_rxncat.casestudy.si import resolve_case_file
 from eta_rxncat.core import MolecularState
 from eta_rxncat.mapping import perceive_bonds
 from eta_rxncat.orchestrator.topology_audit import IdentityVerdict, identity_check
@@ -235,12 +237,27 @@ def test_a_metal_h_pair_is_never_exempt() -> None:
 # the three shipped patterns --------------------------------------------------------------------
 
 
+NHC_CASE = CASES / "nhc-michael-wang2020"
+NHC_UMA_FIXTURES = {
+    "TS5RR": (
+        "v0.10.2/nhc-michael-wang2020.uma/ts_review/TS5RR.t1.uma.m0.xyz",
+        "69cb487037a2c7e21719b3f33846b08be59b065da1d78d98721054c1e0b30d7c",
+    ),
+    "TS5SS": (
+        "v0.10.2/nhc-michael-wang2020.uma/ts_review/TS5SS.t1.uma.m0.xyz",
+        "516cecf62b0d7771d3398a1917d2f164dbee55d2ea8ef77cf2d6a69bb717c9a6",
+    ),
+}
+"""The UMA geometries of v0.10.2 are derived from the SI, so they are not in the repository: they
+are read from ``$ETA_RXNCAT_SI_DIR/<case>/local-fixtures/<path under tests/fixtures/>``."""
+
+
 def nhc(name: str, moves: tuple[tuple[int, int, int], ...]) -> IdentityVerdict:
     """Nhc."""
-    out = read_xyz(
-        FIXTURES / "v0.10.2" / "nhc-michael-wang2020.uma" / "ts_review" / f"{name}.t1.uma.m0.xyz"
-    )
-    ref = read_xyz(CASES / "nhc-michael-wang2020" / "xyz" / f"{name}.xyz")
+    found = local_fixture(NHC_CASE, *NHC_UMA_FIXTURES[name])
+    assert found is not None
+    out = read_xyz(found)
+    ref = read_xyz(resolve_case_file(NHC_CASE / "xyz" / f"{name}.xyz"))
     return identity_check(
         ref.symbols,
         perceive_bonds(ref),
@@ -253,6 +270,8 @@ def nhc(name: str, moves: tuple[tuple[int, int, int], ...]) -> IdentityVerdict:
     )
 
 
+@requires_nhc
+@local_fixture_mark(NHC_CASE, *NHC_UMA_FIXTURES["TS5RR"])
 def test_nhc_ts5rr_fails_without_the_declared_move_and_passes_with_it() -> None:
     """Nhc ts5rr fails without the declared move and passes with it."""
     plain = nhc("TS5RR", ())
@@ -262,6 +281,8 @@ def test_nhc_ts5rr_fails_without_the_declared_move_and_passes_with_it() -> None:
     assert declared.passed and declared.h_move == ((86, 69, 85),)
 
 
+@requires_nhc
+@local_fixture_mark(NHC_CASE, *NHC_UMA_FIXTURES["TS5SS"])
 def test_nhc_ts5ss_passes_either_way_and_records_no_move() -> None:
     """Nhc ts5ss passes either way and records no move."""
     for moves in ((), ((86, 69, 85),)):

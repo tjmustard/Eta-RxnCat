@@ -15,9 +15,29 @@ Jiang, K.; Zhu, T.; Torres, J.; Chi, Y. R. *Angew. Chem. Int. Ed.* **2014**, *53
 - Article: "© XXXX American Chemical Society" (article p. A).
 - Supporting information: no licence of its own is stated.
 
-Committed from the paper: the four structures' coordinates and the cited printed values with the one
-printed line holding each. No PDF, no prose, table or figure of the paper or its supporting
-information is committed.
+Committed from the paper: the cited printed values with the one printed line holding each. No PDF,
+no prose, table or figure of the paper or its supporting information is committed.
+
+**The four structures and the graph are not in the repository** (v0.10.4). The article is closed and
+the SI is available from the publisher for research use, so the four `xyz/*.xyz` files and
+`graph/nhc.graph.yaml` (which holds all four geometries) are read from a directory you supply:
+`$ETA_RXNCAT_SI_DIR/nhc-michael-wang2020/<path in this directory>`. `si.sha256` (in `sha256sum`
+format) pins each of the five files. What is committed instead is `graph/nhc.graph.skeleton.yaml`,
+the graph without coordinates: each template names its SI file and the order of its rows, and
+`tests/e2e/build_case_graph.py` writes the graph from it and your four files. The tutorial's
+"Obtaining the SI" gives the steps.
+
+| File | sha256 (`si.sha256`) |
+|---|---|
+| `xyz/M4.xyz` | `22024f202ab58752116375f78123cb5176f3857fb1539a791cb911ab98ccfeef` |
+| `xyz/R2.xyz` | `ba4f37a479525238a9432e00a4af392cdb18f51a4c843cbb679df2911fc3cb45` |
+| `xyz/TS5RR.xyz` | `6d7e96a39d8362ee7b2053a429d7d9fd7a492fbd17876052d320cb48a1929577` |
+| `xyz/TS5SS.xyz` | `e4add27b0feae32164eca41ebd1688f1dd561524f6405d5e71712c501b72a720` |
+| `graph/nhc.graph.yaml` | `dbea2fd68d914fb36bf21ac9bbe40d61d57cef692096882f33d8ec516157d1b4` |
+
+The v0.10.2 review bundle's `index.html` and `run_data.json` are derived from these structures and
+are not in the repository either. Its `MANIFEST.sha256` still lists them (it is not edited), so two
+of its entries name files that are absent; no test reads that bundle.
 
 ## Where each item is printed
 

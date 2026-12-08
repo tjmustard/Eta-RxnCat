@@ -32,6 +32,41 @@ printed geometry. The two other stereoisomeric transition states of the paper ar
 case. The case's files and where each is printed are listed in
 `tests/e2e/data/cases/nhc-michael-wang2020/SOURCES.md`.
 
+## Obtaining the SI
+
+The four structures are printed in the paper's supporting information (SI). The SI is available
+from the publisher for research use and is not redistributed here: neither the four structures nor
+the graph that is built from them are in this repository. They live in a directory of your own,
+named by `ETA_RXNCAT_SI_DIR`, laid out as the case directory is (`nhc-michael-wang2020/xyz/M4.xyz`,
+`nhc-michael-wang2020/graph/nhc.graph.yaml`). Every file there is checked against the sha256 that
+`tests/e2e/data/cases/nhc-michael-wang2020/si.sha256` pins, so a wrong or edited file is refused by
+name.
+
+1. Download the SI of Wang, Qu, Wei and Lan, *J. Org. Chem.* **2020**, *85*, 8437-8446, DOI
+   [`10.1021/acs.joc.0c00769`](https://doi.org/10.1021/acs.joc.0c00769), from the publisher.
+2. Write the four structures as `xyz/M4.xyz`, `xyz/R2.xyz`, `xyz/TS5RR.xyz` and `xyz/TS5SS.xyz`
+   under `$ETA_RXNCAT_SI_DIR/nhc-michael-wang2020/`. The SI pages that print each one are in
+   `SOURCES.md`, and the transcription procedure (the file format, two independent extractions)
+   is "Transcription" in `docs/case-studies/POLICY.md`. Each file's sha256 is in `si.sha256`.
+3. Check the four files against the pins (the graph is listed too, and does not exist until step 4):
+
+   ```sh
+   export ETA_RXNCAT_SI_DIR=~/eta-si
+   (cd "$ETA_RXNCAT_SI_DIR/nhc-michael-wang2020" &&
+     sha256sum -c --ignore-missing "$OLDPWD/tests/e2e/data/cases/nhc-michael-wang2020/si.sha256")
+   ```
+
+4. Build the graph once. It is filled from a committed skeleton (the graph without coordinates)
+   and your four files, and it is written only if its sha256 equals the pin:
+
+   ```sh
+   uv run --no-sync python tests/e2e/build_case_graph.py tests/e2e/data/cases/nhc-michael-wang2020
+   ```
+
+5. Keep `ETA_RXNCAT_SI_DIR` exported in the shell that runs the blocks below. Without it, `case
+   check` and every run stop with an error that names the variable, the missing file and this case's
+   `SOURCES.md`, and the case's tests skip with the same reason.
+
 ## Before you start
 
 You need to run **from a source checkout**: the case data is not installed with the package. The
