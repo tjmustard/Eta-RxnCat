@@ -2,7 +2,7 @@
 id: OPR.0.10.4.13
 slice: 13-nhc-si-outside-repo
 mission: release-0.10.4
-status: active
+status: done
 stage: wip
 verified: "2026-12-08 against scaffold (hyper_scope slice create)"
 created: "2026-12-08"
@@ -10,7 +10,7 @@ intent: "After cutover, make the NHC case run from a user-supplied SI directory 
 depends_on: [OPR.0.10.4.12]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_casestudy
 parent: null
 hacf_touches: ["src/eta_rxncat/casestudy/**", src/eta_rxncat/orchestrator/run_plan.py, src/eta_rxncat/conformers/crest_sampler.py, tests/e2e/build_case_graph.py, tests/e2e/si_to_xyz.py, tests/e2e/test_case_studies.py, "tests/e2e/data/cases/nhc-michael-wang2020/**", tests/si_data.py, "tests/unit/**", tools/publish_scrub.py, docs/tutorials/nhc-michael-wang2020.md, docs/case-studies/POLICY.md, docs/licence-inventory.md, docs/history-rewrite-2026-12-08.md, README.md]

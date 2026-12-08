@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: SI absent 5575 passed 49 skipped exit 0; SI present 5623 passed 1 skipped exit 0; resolver 15 passed; skeleton rebuild byte-identical; memory probe inconclusive at peak (dwell 0.62 vs 0.32 ms)
+- proof/02-qa.md - qa PASS: SI absent 5574p/49s (48 NHC named) exit 0, SI present 5622p/1s exit 0 (worktree, -1 offset); 35 pre-purge fails pass/skip; graph rebuild = dbea2fd6; scan_coords 15128 triples 0 hits; R1-R5/C1-C3/P1/S1-S2 caught; probe no torch, RSS 103 MiB
 
 ## Residue / caveats
 
