@@ -140,6 +140,29 @@ def failure_text(results: Sequence[BlockResult]) -> str:
     )
 
 
+def ensemble_problems(results: Sequence[BlockResult]) -> str:
+    """Return what went wrong in the ensemble E2E's three blocks (run, summary, case compare).
+
+    ``run`` and ``summary`` must exit 0. ``case compare`` exits 0 or 1: 1 is a recorded verdict
+    (Q-I6 A), and 2 is an error. ``run_blocks`` stops at the first failure, so a failed ``run``
+    leaves no ``summary`` and no comparison.
+
+    Args:
+        results: What ``run_blocks`` returned for the three blocks.
+
+    Returns:
+        An empty string when all three ran as allowed, else the failed block's own text (or a line
+        naming the blocks that never ran).
+    """
+    allowed = ({0}, {0}, {0, 1})
+    failed = [r for r, ok in zip(results, allowed, strict=False) if r.returncode not in ok]
+    if failed:
+        return failure_text(failed)
+    if len(results) < len(allowed):
+        return f"only {len(results)} of {len(allowed)} blocks ran"
+    return ""
+
+
 def comparison_problems(report: Mapping[str, Any], comparisons: Mapping[str, bool]) -> list[str]:
     """Return what is wrong with a ``case_comparison.json`` document.
 

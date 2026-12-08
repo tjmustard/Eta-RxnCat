@@ -24,5 +24,5 @@
 | OPR.0.10.4.9 | 09-dedup-wiring-regression | audited | OPR.0.10.4.8, OPR.0.10.4.10, OPR.0.10.4.11 | 2026-12-08T08:40:54+00:00 audited |
 | OPR.0.10.4.10 | 10-dedup-frame-evidence | audited | OPR.0.10.4.8 | 2026-12-07T23:30:40+00:00 audited |
 | OPR.0.10.4.11 | 11-dedup-rotor-rule | audited | OPR.0.10.4.10 | 2026-12-08T02:35:47+00:00 audited |
-| OPR.0.10.4.12 | 12-refined-crest-export | compiled | OPR.0.10.4.9 | 2026-12-08T11:54:04+00:00 compiled |
+| OPR.0.10.4.12 | 12-refined-crest-export | executed | OPR.0.10.4.9 | 2026-12-08T12:49:42+00:00 executed |
 <!-- END HACF GENERATED: slice-table -->

@@ -101,6 +101,23 @@ def force_verdict(monkeypatch: pytest.MonkeyPatch, same: bool) -> None:
     monkeypatch.setattr(P.EnsemblePairing, "compare", compare)
 
 
+def join_at_site_two(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make the TS ensemble's own pairing (site 2) say ``same`` for every pair.
+
+    ``ts_ensemble`` builds its pairing through the name it imported; the sampler (site 1) builds
+    its own through ``conformers``, so only the ensemble's merge loop sees the forced verdict.
+    """
+
+    class Joining(P.EnsemblePairing):
+        def compare(self, *args: Any, **kw: Any) -> P.Comparison:
+            c = super().compare(*args, **kw)
+            return P.Comparison(
+                pair=c.pair, same=True, displacement_margin=c.displacement_margin, in_gap=False
+            )
+
+    monkeypatch.setattr("eta_rxncat.orchestrator.ts_ensemble.EnsemblePairing", Joining)
+
+
 def test_the_ensemble_keeps_what_the_pairing_splits(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -127,11 +144,18 @@ def test_the_ensemble_merges_what_the_pairing_joins(
     """The other way: a pairing that joins every pair (faces all equal) leaves the seed alone.
 
     Under the table the two saddles stay two members; only a decision taken by the pairing folds
-    the second saddle into the first.
+    the second saddle into the first. The verdict is forced at site 2 ONLY (the ensemble's own
+    pairing): at site 1 (the sampler's pre-dedup) a "same" for every pair would drop every start
+    before it is optimised, and the test would read ``0 == 0`` under any site-2 rule. So the
+    starts must have been searched (``relax.calls > 0``) for the assertions below to bind.
+
+    Mutation: the merge loop left on the automorphism table (M1d), or site 2 decided fully on the
+    table (M1f). Neither joins the second saddle, and ``members`` stays ``[0, 4]``.
     """
-    force_verdict(monkeypatch, same=True)
+    join_at_site_two(monkeypatch)
     run, relax = surface.ensemble(tmp_path / "s.sqlite", surface.SCRIPT_TWO_SADDLES)
     result = run.ensemble
+    assert relax.calls > 0
     assert [m.index for m in result.members] == [0]
     assert len(result.merges) == relax.calls
 
