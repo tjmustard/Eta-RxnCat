@@ -4968,7 +4968,7 @@ nodes:
   type: decision
   title: An over-cap non-metal TS graph dedups on heavy atoms only (recorded), and
     min_rmsds is chunked with identical results
-  status: CANON
+  status: SUPERSEDED
   origin: agent
   context: null
   pointer:
@@ -4988,9 +4988,9 @@ nodes:
   - ADR-0044
   - ADR-0092
   supersedes: []
-  superseded_by: null
-  stale: true
-  stale_reason: impact
+  superseded_by: ADR-0098
+  stale: false
+  stale_reason: null
   legacy: null
   provenance:
     created_by: agent
@@ -5019,6 +5019,12 @@ nodes:
     by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
     warrant: 2026-12-07 - heavy atom only dedup approved
     ref: approve nonce f2907713a9b281e095c00be0cc413e67
+  - at: '2026-12-08T00:45:55+00:00'
+    from: CANON
+    to: SUPERSEDED
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: null
+    ref: ADR-0098
 - id: ADR-0097
   type: decision
   title: The CREST pre-optimisation window is 8.7 kcal/mol (measured GFN-FF to UMA
@@ -5082,12 +5088,12 @@ nodes:
   title: Conformer dedup pairs graph-equivalent atoms by exact hierarchical assignment
     (proper rotations, all atoms) with a measured max-displacement check and a fail-safe
     uncertain-graph guard, everywhere
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
     path: lore/ADRs/ADR-0098-conformer-dedup-pairs-graph-equivalent-atoms-by-exact-hierar.md
-  content_sha256: 6136bb09938bd9a5be1c35667c3ff670fc6c630827e95ebe4f55011c1f3d0f8e
+  content_sha256: ccccebe74a829ebda660b2b089a9c1bd759271f54755edbc306d4a426aac7004
   anchors:
     components:
     - eta_rxncat_conformers
@@ -5120,7 +5126,14 @@ nodes:
     source: OPR.0.10.4
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-08T00:45:55+00:00'
+    warrant: Approved ADR-0098 for RMSD rotamer solution
+    warrant_sha256: 108e24aa278f8c87027e693305a37ea21eb8cc5d0734b2ad5f3d6184e7913824
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: ccccebe74a829ebda660b2b089a9c1bd759271f54755edbc306d4a426aac7004
+    nonce: 4a913510878162d1d829fc2c2104a593
   history:
   - at: '2026-12-07T12:57:43+00:00'
     from: null
@@ -5128,3 +5141,9 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.4
+  - at: '2026-12-08T00:45:55+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Approved ADR-0098 for RMSD rotamer solution
+    ref: approve nonce 4a913510878162d1d829fc2c2104a593
