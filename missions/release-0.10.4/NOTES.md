@@ -166,6 +166,24 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-08 [field-note] (agent:hyper-execute, slice OPR.0.10.4.11) Ru TS_cis has 7 free rotors, not 8: centre 41 (C) is in the guard set (Ru0-C41 within B of the perceiver cutoff), so the fail-safe refuses it; count stays 24. No contact refusal on the four blocks. anchors: none
 - 2026-12-08 [field-note] (agent:hyper-execute, slice OPR.0.10.4.9) Scripts that replay a toy-plan pin (pin_diff.py, probe_pairs.py) must apply test_scheduler's autouse stubs fixture (TagTS, HybridMinimizer, DE_KCAL costly=4); without it they run another plan and report moves that are not there (retracted to orch-lead 12-08). anchors: none
 - 2026-12-08 [field-note] (agent:hyper-execute, slice OPR.0.10.4.9) run_data.json lists a frequency for every optimised sample (merged ones too) and gives one TS at two levels the same species_id; the kept members of an ensemble come from scheduler_run.json (ts_units samples[index].frequency_key, species_conformers members) or the candidates' members, grouped per node and level. anchors: none
+- 2026-12-08 [resolve] (agent:hyper-resolve) **Replan: slice 12 for the review export of refined CREST ensembles** (the lead's ruling, 12-08 11:48Z; slice 06 blocked at 11:47Z).
+  - **Cause.**
+    - `refine.py` `_summed` and `_failed_ensemble` copy `_sampler_record`, which includes `sampler_used: crest` and no `crest_*` block.
+    - `export.py` `_crest_sampling` requires a full block on every `crest` ensemble.
+    - Latent since v0.10.0 (`6688523`). Slice 05's `uma.ens` plans are the first CREST plans with a refine level. Not slice 09.
+  - **Decision (T8):**
+    - the export changes, not the record;
+    - a block-less `crest` ensemble is accepted only at a plan refine level, and stays fail-closed everywhere else.
+  - **Resolve's probe** (`<scratch>/s12-resolve/probe_export.py`, on a copy of Ru's kept record `c2b62e83…`): with only that function patched, export, bundle and summary exit 0. Compare runs to its verdicts, and every `K..e` row has a value.
+  - **NHC and CPA:** their plans have the same shape (CREST at `uma`, GFN2 single-point refine), so they hit the same path. Checked from the plans offline.
+  - **Slice 06:**
+    - depends on .9 and .12;
+    - Ru is re-exported from the job's kept record with slice 12's code, not re-run, on the condition that slice 12's `src/` diff stays in `review/`;
+    - NHC and CPA run after slice 12.
+  - **Folded in:**
+    - the ensemble E2E asserts the blocks before it reads the comparison;
+    - slice 09's join test is scoped to site 2 (its audit, U2).
+  - **Licence log:** no third-party code was read.
 
 ## Lore capture
 

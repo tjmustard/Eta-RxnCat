@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
 intent: "Run the Ru, NHC and CPA CREST ensemble plans through the host line one job per case, write each member's start-to-end record before any junit, re-check every kept member's identity offline, apply ADR-0094's stop rule to every searched Ru member (Q-I3 B), measure each case's GFN-FF-to-UMA re-ranking against the 6.72 basis, commit the candidates alone, and write TJ's one Phase 3 body."
-depends_on: [OPR.0.10.4.9]
+depends_on: [OPR.0.10.4.9, OPR.0.10.4.12]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: compiled
@@ -237,6 +237,26 @@ N/A (non-visual slice; the page is the advisor's, from this body).
 
 - compiled
 
+## Resuming Ru after slice 12 (replan, 12-08)
+
+- **What stopped.** Ru's job `v0104-s06-ru-ens` ran 7,799 s and wrote its record. The `--out` export then raised, so the job exited 1. The cause is a product defect, fixed by slice 12: the gate-level (refined) CREST ensembles carry no CREST block of their own, and the export required one. The record itself is truthful and does not change.
+- **Ru is re-exported, not re-run.** No full re-run (~7,800 s) is needed.
+  - **Source:** the job's kept `scheduler_run.json` (sha256 `c2b62e83…`) and store (`e27c70a8…`), in `<home>/.cache/eta-rxncat-tmp/s06/ru-after-copy/`. Work on a copy.
+  - **With slice 12's code, run its item 5 chain:**
+    - export → `run_data.json`;
+    - the bundle;
+    - `eta-rxncat summary`;
+    - `eta-rxncat case compare`.
+
+    Record each command, its exit, and the script's sha256.
+  - **Condition.** This route holds only if `git diff --name-only 3499742 <slice 12 commit> -- src/` lists nothing outside `src/eta_rxncat/review/`. If it lists anything else, Ru re-runs in full at the R23 line.
+- **What Ru's acceptance record and proof attest.**
+  - The computation is job `v0104-s06-ru-ens`'s (code at `3499742`): its line, wall and peak RSS as recorded (exit 1, export defect). Its `scheduler_run.json` is byte-identical.
+  - Only the export, bundle, summary and compare ran at slice 12's commit.
+  - The proof states this in one sentence beside Ru's job row. The candidates carry the job's junit as written (red), with that sentence.
+- **Order.** Ru's start → end records were already written (11:46:42Z) before any junit read, so the order rule holds. Next come the Ru reads, the Ru replay, and then NHC and CPA as planned. NHC and CPA run on slice 12's code; they hit the same path, so their jobs need the fix.
+
 ## Dependencies
 
-- OPR.0.10.4.9 (amended 12-07). The pairing is wired at every dedup site with ADR-0098 CANON; slice 09 itself depends on 08, which depends on 05 (the ensemble plans, records and tooling).
+- OPR.0.10.4.9 (amended 12-07).
+- OPR.0.10.4.12 (replan 12-08): the refined CREST ensemble export fix. Ru resumes by re-export (above); NHC and CPA run after it. The pairing is wired at every dedup site with ADR-0098 CANON; slice 09 itself depends on 08, which depends on 05 (the ensemble plans, records and tooling).
