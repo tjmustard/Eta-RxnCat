@@ -39,7 +39,7 @@ Mission R27–R31; G4. CPU only.
 
 - **Gate before starting.** TJ's Phase 3 answer for slice 06's batch, which includes slice 03's candidates, exists. Any promotion has been copied by the operator and committed by the lead (SR-3). The push also waits on TJ's approval of:
   - the identity ADR;
-  - the dedup ADR (amended 12-07: ADR-0098, which supersedes ADR-0096; slice 09 already required it CANON);
+  - the dedup ADR (amended 12-07: ADR-0098, which supersedes ADR-0096; slice 09 already required it CANON). TJ approved it at `b60ec0a` on 12-08, with decision 8;
   - the pre-optimisation-window ADR.
 
   If any is still PROPOSED when this slice is done, say so in the hand-back. The slice does not wait on them.
@@ -48,7 +48,7 @@ Mission R27–R31; G4. CPU only.
   - the identity gate and its codes;
   - the plan fields and NHC's tutorial plan change (T1);
   - slice 03's per-node outcomes;
-  - the dedup fallback and the chunked RMSD (same results, memory measured), superseded within the version by the pairing (slices 08–09: D, B, B_H, the regression inventory, the NHC before/after);
+  - the dedup fallback and the chunked RMSD (same results, memory measured), superseded within the version by the pairing (slices 08–11: D, B, B_H, the free-rotor rule (ADR-0098 decision 8, TJ b′), the regression inventory, the NHC before/after, 45 → 51 on the stored block);
   - ROADMAP: the mirror/degeneracy check moving onto the pairing next version, under its own ADR (TJ Q-D3 B);
   - the ensemble options and records;
   - slice 06's values;
@@ -63,7 +63,7 @@ Mission R27–R31; G4. CPU only.
     - **"Revisit the pre-optimisation conformer window"**, a research item (TJ 12-06 ~03:30Z). Input: the per-case re-ranking, gap and window that v0.10.4 onward records. Output: a review page for TJ. The 8.7 kcal/mol window stands until then, and changes only on TJ's word.
   - **Add under v0.10.5 (amended 12-07; the advisor accepted resolve's Eta-SymRMSD triage, 19:31Z), with no new citation.** Each line carries any citation its subject already has in README References, and only DOIs already verified there:
     - the mirror/degeneracy check moving onto the pairing, under its own ADR (TJ Q-D3 B);
-    - **pairing hard cases II:** an ML6 near-spherical-cage exactness test, a BINOL-scale M/P pair, η5→η3 slippage and μ-H bridging, as unit tests that use slice 10's rigid frame where a move must not be absorbed by the fit;
+    - **pairing hard cases II:** an ML6 near-spherical-cage exactness test, a BINOL-scale M/P pair, η5→η3 slippage, μ-H bridging and CF3 rotors (whether ADR-0098 decision 8's free-rotor rule should cover heavy terminal rotors; amended 12-08, TJ b′), as unit tests that use slice 10's rigid frame where a move must not be absorbed by the fit;
     - **energy and rotational-constant pre-filter:** a TJ question with numbers, decided on slice 06's ADR-0044 flag data (the merges a 0.05 kcal/mol energy gate would have refused). This version does not change the dedup;
     - **import ban:** `irmsd` and `molalignlib` in `FORBIDDEN_IMPORTS`, and a test that `src/` never imports spyrmsd, rustworkx or networkx (all dev-only);
     - **runtime scaling of the dedup:** only if slice 06 shows dedup above about 10 % of a run's wall time. Otherwise write "not needed: slice 06 measured X %".
