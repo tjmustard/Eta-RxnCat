@@ -88,6 +88,54 @@ def test_the_ensemble_decides_with_the_pairing(tmp_path: Path, compares: list[in
     )
 
 
+def force_verdict(monkeypatch: pytest.MonkeyPatch, same: bool) -> None:
+    """Make the pairing's verdict on every pair ``same``, leaving its fit and fields real."""
+    real = P.EnsemblePairing.compare
+
+    def compare(self: P.EnsemblePairing, *args: Any, **kw: Any) -> P.Comparison:
+        c = real(self, *args, **kw)
+        return P.Comparison(
+            pair=c.pair, same=same, displacement_margin=c.displacement_margin, in_gap=False
+        )
+
+    monkeypatch.setattr(P.EnsemblePairing, "compare", compare)
+
+
+def test_the_ensemble_keeps_what_the_pairing_splits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Site 2 DECIDES with the pairing: a pairing that splits every pair leaves every member.
+
+    The surface's re-converged copies merge under the table and under the pairing alike, so a
+    test of the merges alone cannot tell the two rules apart. This one fixes the pairing's verdict
+    (a stand-in for an OH rotamer or any pair over D, which the table would merge and the pairing
+    splits) and reads the outcome: the merge loop's decision must follow it.
+
+    Mutation: the merge loop decides on the automorphism table, leaving ``rmsd_to_seed`` on the
+    pairing. Every re-converged copy then still merges, and this test fails.
+    """
+    force_verdict(monkeypatch, same=False)
+    run, relax = surface.ensemble(tmp_path / "s.sqlite", surface.SCRIPT_TWO_SADDLES)
+    result = run.ensemble
+    assert result.merges == []
+    assert [m.index for m in result.members] == list(range(relax.calls + 1))
+
+
+def test_the_ensemble_merges_what_the_pairing_joins(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The other way: a pairing that joins every pair (faces all equal) leaves the seed alone.
+
+    Under the table the two saddles stay two members; only a decision taken by the pairing folds
+    the second saddle into the first.
+    """
+    force_verdict(monkeypatch, same=True)
+    run, relax = surface.ensemble(tmp_path / "s.sqlite", surface.SCRIPT_TWO_SADDLES)
+    result = run.ensemble
+    assert [m.index for m in result.members] == [0]
+    assert len(result.merges) == relax.calls
+
+
 def test_the_sampler_and_the_ensemble_get_the_same_graph(
     tmp_path: Path, builds: list[tuple[tuple[tuple[int, int], ...], int]]
 ) -> None:

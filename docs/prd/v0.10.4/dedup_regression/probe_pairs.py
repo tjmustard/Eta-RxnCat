@@ -7,7 +7,7 @@ Runs the plan ``test_no_embedding_plan`` pins (default variant) and, for every
 best permutation (``permutations_and_atoms`` on the same reference graph: an automorphism of it by
 construction), that permutation's RMSD, the atoms it moves, and the guard's uncertain atoms. The
 last line counts the pairs where the pairing's RMSD exceeds the table's and whether every such
-permutation moves a guard-uncertain atom. On 12-08 it printed 73 pairs, 24 worse, 0 unexplained
+permutation moves a guard-uncertain atom. On 12-08 it printed 70 pairs, 24 worse, 0 unexplained
 (orch-lead ruled that intended ADR-0098 behaviour: the guard pins an uncertain atom as a singleton).
 Nothing here is third-party code.
 """

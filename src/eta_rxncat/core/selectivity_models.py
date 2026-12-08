@@ -575,6 +575,9 @@ class DedupPairingRecord(CoreModel):
         refused_rotors: Each candidate rotor kept in, with its reason.
         pairs_compared: Pairings the run computed.
         pairs_capped: Pairings whose alternation stopped at the iteration cap.
+        starts: Alternations the pairings began, summed over the pairs (ADR-0098, decision 7).
+        iterations_total: Their steps, summed.
+        iterations_max: The longest single alternation, in steps (the cap is 50).
         include_h_in_rmsd_false_bool: ``True`` when the options set ``include_h_in_rmsd`` false,
             which the pairing ignores; omitted otherwise.
     """
@@ -589,6 +592,9 @@ class DedupPairingRecord(CoreModel):
     refused_rotors: list[RotorRefusalRecord] = Field(default_factory=list)
     pairs_compared: NonNegativeInt = 0
     pairs_capped: NonNegativeInt = 0
+    starts: NonNegativeInt = 0
+    iterations_total: NonNegativeInt = 0
+    iterations_max: NonNegativeInt = 0
     include_h_in_rmsd_false_bool: bool | None = None
 
     @model_serializer(mode="wrap")

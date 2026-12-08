@@ -500,6 +500,11 @@ def _conformer_record(
     energy are the runner's; ``g_rel_kcal_mol`` is each member's G minus the lowest member's, in
     kcal/mol, and the drop codes are the runner's verbatim.
 
+    ``rmsd_heavy_atom_only`` is written ``True`` for a metal species as it was in v0.10.0 (a
+    released record keeps its bytes). It no longer says how a multi-conformer species was
+    deduplicated: since v0.10.4 (ADR-0098) that is the graph-consistent pairing over every atom,
+    recorded in ``dedup_run``.
+
     ``coverage_bool`` (v0.10.4, R17) adds the pool size, the pre-dedup survivors and
     ``lowest_is_seed_bool``. The caller sets it from ``plan.ensemble_options.ensemble_records_bool``
     (``frozen_drift_max_angstrom`` or ``crest_energy_window_kcal_mol`` set), so a plan that asks
@@ -542,6 +547,9 @@ def _conformer_record(
         pool_size=result.pool_size if coverage_bool else None,
         pre_dedup_survivors=result.pre_dedup_survivors if coverage_bool else None,
         lowest_is_seed_bool=result.lowest_is_seed_bool if coverage_bool else None,
+        pool_dedup=result.pool_dedup,
+        dedup_run=result.dedup_run,
+        dedup_after_push_run=result.dedup_after_push_run,
         sigma_provisional_reason=next(
             (
                 r.thermo.sigma_provisional_reason

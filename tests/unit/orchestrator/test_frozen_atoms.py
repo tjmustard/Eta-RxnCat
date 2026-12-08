@@ -192,6 +192,9 @@ def test_a_metal_species_record_states_heavy_atom_rmsd(symbol: str, flag: bool |
         sampler_fallback_reason=None,
         torsion_supplement=None,
         torsion_supplement_sha256=None,
+        pool_dedup=None,
+        dedup_run=None,
+        dedup_after_push_run=None,
     )
     work = SimpleNamespace(node_id="R", level_id="low")
     record = _conformer_record(work, "t1", 0, result)  # type: ignore[arg-type]

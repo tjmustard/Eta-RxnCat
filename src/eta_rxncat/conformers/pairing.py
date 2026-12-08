@@ -141,6 +141,10 @@ class PairResult:
     ``mapping[i]`` is the atom of ``other_xyz`` placed at atom ``i`` of the reference; it is a
     graph automorphism. ``rmsd`` and ``max_displacement`` are after the best proper rotation of
     that mapping, over every atom; ``max_displacement`` belongs to atom ``moved_atom``.
+    ``iterations`` is the alternation count of the best start; ``starts`` counts every alternation
+    the search began (the deterministic starts and the refined grid candidates), ``steps_total``
+    their steps summed and ``steps_max`` the longest one (the cap is ``MAX_ITERATIONS``), which
+    ADR-0098 decision 7 records per run.
     """
 
     rmsd: float
@@ -150,6 +154,9 @@ class PairResult:
     start: str
     iterations: int
     capped: bool
+    starts: int = 0
+    steps_total: int = 0
+    steps_max: int = 0
 
 
 @dataclass(frozen=True)
@@ -687,9 +694,13 @@ def pair_rmsd(graph: PairingGraph, reference_xyz: FloatArray, other_xyz: FloatAr
     best_perm = identity
     best_rmsd, _ = _fit(ref, other, identity)
     best_start, best_steps, any_capped = "identity-mapping", 0, False
+    starts_run, steps_total, steps_max = 0, 0, 0
     heavy = np.asarray([s != "H" for s in graph.symbols], dtype=bool)
     for name, rotation in _starts(ref, other, heavy):
         perm, rmsd, steps, capped = _best_for_start(graph, ref, other, rotation)
+        starts_run += 1
+        steps_total += steps
+        steps_max = max(steps_max, steps)
         any_capped = any_capped or capped
         if rmsd < best_rmsd - 1e-12:
             best_perm, best_rmsd, best_start, best_steps = perm, rmsd, name, steps
@@ -705,6 +716,9 @@ def pair_rmsd(graph: PairingGraph, reference_xyz: FloatArray, other_xyz: FloatAr
         if rmsd0 > best_rmsd * 4.0 + 1e-9:
             break
         perm, rmsd, steps, capped = _best_for_start(graph, ref, other, _kabsch(ref, other[perm0]))
+        starts_run += 1
+        steps_total += steps
+        steps_max = max(steps_max, steps)
         any_capped = any_capped or capped
         if rmsd < best_rmsd - 1e-12:
             best_perm, best_rmsd, best_start, best_steps = perm, rmsd, "grid", steps
@@ -721,6 +735,9 @@ def pair_rmsd(graph: PairingGraph, reference_xyz: FloatArray, other_xyz: FloatAr
         start=best_start,
         iterations=best_steps,
         capped=any_capped,
+        starts=starts_run,
+        steps_total=steps_total,
+        steps_max=steps_max,
     )
 
 
@@ -974,6 +991,9 @@ class RotorFreeGraph:
             start=result.start,
             iterations=result.iterations,
             capped=result.capped,
+            starts=result.starts,
+            steps_total=result.steps_total,
+            steps_max=result.steps_max,
         )
 
 
@@ -1043,6 +1063,9 @@ class EnsemblePairing:
         self.graph = RotorFreeGraph(symbols, bonds, self.rotors, self.uncertain.atoms)
         self.pairs_compared = 0
         self.pairs_capped = 0
+        self.starts = 0
+        self.iterations_total = 0
+        self.iterations_max = 0
 
     @classmethod
     def build(
@@ -1069,6 +1092,9 @@ class EnsemblePairing:
         pair = self.graph.pair(reference_xyz, other_xyz)
         self.pairs_compared += 1
         self.pairs_capped += int(pair.capped)
+        self.starts += pair.starts
+        self.iterations_total += pair.steps_total
+        self.iterations_max = max(self.iterations_max, pair.steps_max)
         same = same_structure(pair, rmsd_max, DISPLACEMENT_MAX_ANGSTROM, operator)
         return Comparison(
             pair=pair,
@@ -1100,5 +1126,8 @@ class EnsemblePairing:
             ],
             pairs_compared=self.pairs_compared,
             pairs_capped=self.pairs_capped,
+            starts=self.starts,
+            iterations_total=self.iterations_total,
+            iterations_max=self.iterations_max,
             include_h_in_rmsd_false_bool=None if self.include_h_in_rmsd else True,
         )

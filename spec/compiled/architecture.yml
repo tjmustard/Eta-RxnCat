@@ -766,7 +766,7 @@ nodes:
     last_slice: OPR.0.10.4.9
 - id: eta_rxncat_selectivity
   dimension: Module
-  status: dirty
+  status: needs_review
   associated_file: src/eta_rxncat/orchestrator/selectivity.py
   files:
   - src/eta_rxncat/orchestrator/__init__.py

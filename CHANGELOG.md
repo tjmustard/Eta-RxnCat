@@ -102,8 +102,19 @@ All notable changes to this project are documented here. The format follows [Kee
   `conformer_search` stage with `dedup.rule: 2`; one-member and seeds-only keys are unchanged.
   Records gain, omitted while absent: `dedup_atoms: pairing`, `dedup_pairing` and `sampler_dedup`
   on a TS ensemble, per-merge displacement, moved atom, margin and `in_gap_bool`, and the CREST
-  `crest_block_key`. The toy-plan byte-equality snapshots move by exactly the keys and fields this
-  names (`docs/prd/v0.10.4/dedup_regression/pin_diff.tsv`).
+  `crest_block_key`. A species record also carries `pool_dedup`, `dedup_run` and
+  `dedup_after_push_run` when a dedup compared two or more structures, and every `dedup_pairing`
+  gains `starts`, `iterations_total` and `iterations_max` (ADR-0098, decision 7). The toy-plan
+  byte-equality snapshots move by exactly the keys and fields this names
+  (`docs/prd/v0.10.4/dedup_regression/pin_diff.tsv`, `pin_diff_fix1.tsv`).
+- No committed result moves (`docs/prd/v0.10.4/dedup_regression.md`, nothing re-run). Of the 82
+  committed run records, 22 compared nothing and cannot move. The 269 merges recorded in 29 TS
+  units were taken again with the pairing from the stored geometries: all 269 still merge. On the
+  27 `run_data.json` the kept members make 0 new merges. What no record stores (the sampler's and
+  the species dedup's dropped starts, and the recorded merges of the v0.9.0 and v0.10.0 t3 to t5
+  records, which have no `run_data.json`) needs a re-run: 37 distinct plans, 6,898 s of recorded
+  wall time, listed with their plans in the inventory. The four stored CREST blocks keep NHC 51,
+  CPA 17, Ru 24 and 13.
 
 ## [0.10.3] - 2026-12-05
 
