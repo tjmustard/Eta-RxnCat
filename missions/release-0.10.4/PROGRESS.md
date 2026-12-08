@@ -25,5 +25,5 @@
 | OPR.0.10.4.10 | 10-dedup-frame-evidence | audited | OPR.0.10.4.8 | 2026-12-07T23:30:40+00:00 audited |
 | OPR.0.10.4.11 | 11-dedup-rotor-rule | audited | OPR.0.10.4.10 | 2026-12-08T02:35:47+00:00 audited |
 | OPR.0.10.4.12 | 12-refined-crest-export | audited | OPR.0.10.4.9 | 2026-12-08T13:38:51+00:00 audited |
-| OPR.0.10.4.13 | 13-nhc-si-outside-repo | executed | OPR.0.10.4.12 | 2026-12-08T17:29:55+00:00 executed |
+| OPR.0.10.4.13 | 13-nhc-si-outside-repo | audited | OPR.0.10.4.12 | 2026-12-08T18:21:48+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->
