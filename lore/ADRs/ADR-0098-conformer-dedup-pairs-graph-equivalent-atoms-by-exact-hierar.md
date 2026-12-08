@@ -27,6 +27,9 @@ TJ's later answers on 12-07:
 - **Q-RT4:** keep B-then-A, plus int4atrans.
 - **Q-D6 A** (after slice 08 found the 6-atom ends crossing): "A: 0.781 Å (Rec)", the midpoint of the gap measured over pairs RMSD would merge.
 
+TJ's answer on 12-08:
+- **The rotor rule, b′ (12-08 ~00:45Z).** The advisor's page found that 74 of NHC's 86 new splits were the three H of one tolyl methyl (C100) at different angles. TJ, verbatim: "Methyl decision and page reviewed. Looks good." and **"b′: contact test, D 0.781 (Rec)"**. The option he chose read: "Free-rotor CH3/NH3/SiH3 H atoms (no second contact) leave the comparison. D stays 0.781, so a 30° hydride turn still counts as the same structure, as you chose. New slice 11, about half a day."
+
 Licence hard rule: 12-07 12:39Z.
 
 **Today:**
@@ -91,8 +94,8 @@ The figures below are the prototype's, unconstrained variant: evidence only. TJ 
      - Enantiomers are excluded by proper rotation.
      - Designated stereocentres are excluded upstream (`orientation_centers`).
 3. **Same structure only if all of these hold:**
-   - RMSD over every atom, H included, < 0.125 Å (ADR-0044);
-   - the largest single-atom displacement after the fit < **D**;
+   - RMSD over every atom, H included, < 0.125 Å (ADR-0044). The one exception is the free-rotor H of decision 8, which leave the comparison;
+   - the largest single-atom displacement after the fit < **D**, over the same atoms;
    - for TS members, ADR-0044's face equality.
 
    Each site keeps its current comparison operator.
@@ -102,11 +105,12 @@ The figures below are the prototype's, unconstrained variant: evidence only. TJ 
    - the smallest displacement of a real distinct hard-case pair, with each hard case set in a rigid frame of about 100 atoms so that the fit cannot absorb the move.
 
    Both ends, D and the frame construction are recorded.
-   - **The values (TJ, Q-D6 A: "A: 0.781 Å (Rec)"):** **D = 0.781 Å**, the midpoint of the ends 0.536 Å (NHC TS5RR) and 1.026 Å (the agostic H opened, in a 99-atom frame).
+   - **D = 0.781 Å, by TJ's word (Q-D6 A: "A: 0.781 Å (Rec)"; kept by b′: "b′: contact test, D 0.781 (Rec)").** It was set as the midpoint of 0.536 Å (NHC TS5RR) and 1.026 Å (the agostic H opened, in a 99-atom frame).
+   - **The ends under the rotor rule (decision 8),** measured by resolve on 12-08: the lower end is **0.507 Å** (CPA TS-1-major, pair 41/53, atom 82, RMSD 0.124 Å; CPA has no rotor, so its end is unchanged). The old 0.536 Å end was an NHC C100 rotor H; NHC's own end is now 0.426 Å. The upper end stays **1.026 Å**. D = 0.781 Å lies inside that gap, and no block count depends on D anywhere from 0.508 to 1.026 Å. The formula would now give 0.767 Å, but D is not re-derived: TJ kept 0.781.
    - **What this decides:** a hydride turned 30° in the frame (0.774 Å) merges. The OH rotamer (1.625 Å), the agostic case and a 45° hydride (1.145 Å) stay separate.
    - **Why the ends are taken this way:** in a 6-atom model the fit rotates the whole model to absorb a hydride's move (0.321 Å). RMSD already separates that pair, at 0.211 Å in the model and 0.219 Å in the frame.
 
-   Each merge records `displacement_margin`. A merge whose displacement exceeds the lower end (0.536 Å) is flagged `in_gap`; slice 06 stops and reports it.
+   Each merge records `displacement_margin`. A merge whose displacement exceeds the lower end (**0.507 Å** under the rotor rule) is flagged `in_gap`; slice 06 stops and reports it.
 4. **Everywhere.** One function serves five sites:
    - the TS sampler's pre-dedup;
    - TS ensemble dedup;
@@ -133,14 +137,24 @@ The figures below are the prototype's, unconstrained variant: evidence only. TJ 
    - class count and largest class;
    - uncertain atoms;
    - starts, iterations, `capped`;
-   - per merge: RMSD, largest displacement, moved atom, `displacement_margin` and `in_gap`, beside ADR-0044's ΔG and its flag.
+   - per merge: RMSD, largest displacement, moved atom, `displacement_margin` and `in_gap`, beside ADR-0044's ΔG and its flag;
+   - the free-rotor H left out of the comparison (decision 8), and each candidate rotor refused with its reason.
 
    Old records' `dedup_atoms` values stay valid.
+8. **Free-rotor H leave the comparison (TJ, b′, 12-08).** This is the one exception to "every atom, H included" (Q-RT2 A and the DO).
+   - **A free rotor** is a C, N or Si atom with exactly four neighbours in the reference graph: three H that bond only to it, and one non-H atom. That covers CH3 (including each methyl of a t-Bu), NH3 and SiH3.
+   - **Contact test.** The rotor is refused, and its H stay in, if any of its H has a second atom, other than its centre, within the perceiver's cutoff (covalent-radius sum + 0.45 Å) in the reference or in any member. Because the perceiver gives each H one bond, an agostic CH3 otherwise looks like a free methyl.
+   - **Fail-safe, as in decision 5.** The rotor is also refused if its centre or any of its H is an uncertain atom.
+   - **Effect.** The rotor's H take no part in the assignment, the fit, the RMSD or the displacement; every other H stays in (OH, CH2, a hydride, an agostic or bridging H). The rotor set is built once per ensemble, species or sampler run, from the reference graph and every member. Count first: nothing is built below two structures.
+   - **Why.** A methyl turned 60° moves each H about 1.02 Å, almost exactly as far as the agostic opening (1.026 Å), so no D can separate them. With H counted, RMSD also splits a turned methyl on a catalyst-sized structure (Ir–CH3 turned 60° in the frame: RMSD 0.176 Å). Yet a methyl at a different angle is the same conformer.
+   - **Measured (resolve, 12-08, guarded rows, D = 0.781 Å).** NHC TS5RR keeps **51** (76 without the rule; 45 for today's heavy-only code). CPA keeps 17, Ru TS_cis 24 and Ru TS_trans 13, all unchanged. On the four blocks, no rotor H has a second contact. Ru TS_cis has one rotor (centre 41) that the guard refuses, and its count is unchanged.
+   - **Out of scope.** CF3 and other heavy-atom rotors stay in the comparison. They are unmeasured, because none of the four blocks has one, and they are a v0.10.5 hard case.
 
 ## Consequences
 
 - **Released results do not move.** All nine released case plans (v0.10.3 CPA, NHC and Ru, `gfn2`/`uma`) are seeds-only, and count-first builds nothing for them. Every other committed result that ran a dedup is inventoried in slice 09, with any move named.
-- **CPA's pre-dedup** drops from 1,987 s and 10.3 GB to seconds (prototype; slice 08 measures). **NHC** keeps 76 distinct starts, against 45 heavy-only.
-- **Slice 08** gives TJ an offline before/after on the stored blocks with this ADR. **Slice 10** adds the frame hard cases to that page and records D = 0.781 Å on audited evidence. **Slice 09** (wiring, and deleting ADR-0096's code) starts only when this ADR is CANON. **Slice 06** runs the real before/after on the approved code.
+- **CPA's pre-dedup** drops from 1,987 s and 10.3 GB to seconds (prototype; slice 08 measures). **NHC** keeps 51 distinct starts under the rotor rule (76 without it), against 45 heavy-only.
+- **Slice 08** gives TJ an offline before/after on the stored blocks with this ADR. **Slice 10** adds the frame hard cases to that page and records D = 0.781 Å on audited evidence. **Slice 11** adds the rotor rule (decision 8) to `pairing.py`, with its tests, and re-measures the page. **Slice 09** (wiring, and deleting ADR-0096's code) starts only when this ADR is CANON. **Slice 06** runs the real before/after on the approved code.
 - **The mirror/degeneracy check** keeps its automorphism RMSD in v0.10.4. Moving it onto this pairing is next version's roadmap item, under its own ADR for TJ (Q-D3 B).
 - **Risk: a wrong reference graph gives wrong classes.** The controls are the fail-safe guard, the single named graph, and the hard cases (η5-Cp, η2-alkene, hydride, agostic C–H, and the shipped int4atrans). A wide guard costs only recorded extra splits.
+- **Risk: the rotor rule merges a real difference.** An H that interacts with something (agostic, bridging, H-bonded within the cutoff) fails the contact test and stays in. A rotor H that interacts only beyond the cutoff is treated as free. The controls are the agostic, OH and contact-test unit tests (slice 11).
