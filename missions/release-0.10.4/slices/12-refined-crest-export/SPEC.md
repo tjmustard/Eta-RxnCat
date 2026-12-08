@@ -2,7 +2,7 @@
 id: OPR.0.10.4.12
 slice: 12-refined-crest-export
 mission: release-0.10.4
-status: active
+status: done
 stage: wip
 verified: "2026-12-08 against scaffold (hyper_scope slice create)"
 created: "2026-12-08"
@@ -10,7 +10,7 @@ intent: "Let the review export accept a refined (single-point) CREST ensemble th
 depends_on: [OPR.0.10.4.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_review
 parent: null
 hacf_touches: [src/eta_rxncat/review/export.py, "tests/unit/orchestrator/**", tests/unit/test_tutorial_runner.py, tests/e2e/test_case_studies.py, tests/e2e/tutorial_runner.py]

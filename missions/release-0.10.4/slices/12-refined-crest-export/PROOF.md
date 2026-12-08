@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-guard.md - guard CLEAR: refined CREST ensemble exports (red on old export, green fixed, G1-G3 caught); joins test CAUGHT under M1d/M1f; Ru copy export exit 0, scheduler_run sha unchanged; full pytest 5591 passed, 2 skipped, exit 0
+- proof/02-qa.md - qa PASS: refined CREST export red on old export.py, green fixed, G1-G3/E1-E2 caught; joins test CAUGHT under M1d/M1f; Ru copy export 0, summary 0, compare 1, 6/6 rows valued, scheduler_run unchanged; src diff export.py only; pytest 5591 passed 1 skipped (xtb keying ran)
 
 ## Residue / caveats
 
