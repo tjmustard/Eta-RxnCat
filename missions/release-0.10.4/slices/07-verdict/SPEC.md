@@ -49,6 +49,14 @@ Mission R27–R31; G4. CPU only.
   - the plan fields and NHC's tutorial plan change (T1);
   - slice 03's per-node outcomes;
   - the dedup fallback and the chunked RMSD (same results, memory measured), superseded within the version by the pairing (slices 08–11: D, B, B_H, the free-rotor rule (ADR-0098 decision 8, TJ b′), the regression inventory, the NHC before/after, 45 → 51 on the stored block);
+  - **(replan 12-08) slice 13, stated as a user-facing change:**
+    - the NHC case now needs a user-supplied SI (`ETA_RXNCAT_SI_DIR`; the tutorial's "Obtaining the SI"), and its tests skip without it;
+    - the history rewrite of 12-08 and its map (`docs/history-rewrite-2026-12-08.md`);
+    - CREST's launch and the E2E probe no longer inflate a job's memory (T15);
+    - NHC's v0.10.4 results ship as numbers only (T16);
+    - Q-I3-R's note on the Ru rows (T14).
+
+    The tutorials' NHC three-column table is numeric only.
   - ROADMAP: the mirror/degeneracy check moving onto the pairing next version, under its own ADR (TJ Q-D3 B);
   - the ensemble options and records;
   - slice 06's values;
@@ -131,4 +139,4 @@ N/A (non-visual slice).
 
 ## Dependencies
 
-- OPR.0.10.4.6 (the Phase 3 batch and TJ's answer).
+- OPR.0.10.4.6 (the Phase 3 batch and TJ's answer). Through it, OPR.0.10.4.13 (replan 12-08).
