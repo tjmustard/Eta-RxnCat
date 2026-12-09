@@ -5214,7 +5214,7 @@ nodes:
   type: decision
   title: Ensemble ee is the uniform Boltzmann sum, allowed only when every scored
     pathway's members passed a declared absolute orientation check
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -5246,7 +5246,15 @@ nodes:
     source: OPR.0.10.4.14
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-09T16:41:27+00:00'
+    warrant: Approve for 2026-12-09 push
+    warrant_sha256: 7f33f6efb1dee93ae5e85d7993ead8f5e8ea7dde4831b76cff1dc3d79a074ee3
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 3e56ac73cb66e70edce4223379706e705f63bec1750202aed6bda62b7bcb0449
+    nonce: dbe2ba6d5ce85cb6af6d8de39139c73a
+    warrant_source: own
   history:
   - at: '2026-12-09T02:06:58+00:00'
     from: null
@@ -5254,16 +5262,23 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.4.14
+  - at: '2026-12-09T16:41:27+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Approve for 2026-12-09 push
+    ref: approve nonce dbe2ba6d5ce85cb6af6d8de39139c73a
+    warrant_source: own
 - id: ADR-0101
   type: decision
   title: An ensemble TS re-search follows the start's single negative mode when exactly
     one exists (opt-in, interim until v0.11.0)
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
     path: lore/ADRs/ADR-0101-an-ensemble-ts-re-search-follows-the-start-s-single-negative.md
-  content_sha256: 293b44817994ff4f14307bd7a671d8b347ff025bb41c8fea9f1df1b4cb407909
+  content_sha256: 5c8082749c6fc01aee97b983e505c67621ee05a62974ca757f3dc6d40b53f00a
   anchors:
     components:
     - eta_rxncat_optimize
@@ -5294,7 +5309,15 @@ nodes:
     source: OPR.0.10.4.15
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-09T16:39:58+00:00'
+    warrant: Approve for 2026-12-09 push
+    warrant_sha256: 7f33f6efb1dee93ae5e85d7993ead8f5e8ea7dde4831b76cff1dc3d79a074ee3
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 5c8082749c6fc01aee97b983e505c67621ee05a62974ca757f3dc6d40b53f00a
+    nonce: 49f19e8d5bf201ef0a4cf9f51aae27eb
+    warrant_source: own
   history:
   - at: '2026-12-09T04:54:04+00:00'
     from: null
@@ -5302,3 +5325,10 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.4.15
+  - at: '2026-12-09T16:39:58+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Approve for 2026-12-09 push
+    ref: approve nonce 49f19e8d5bf201ef0a4cf9f51aae27eb
+    warrant_source: own
