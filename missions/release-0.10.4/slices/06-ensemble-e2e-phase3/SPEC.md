@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
 intent: "Run the Ru, NHC and CPA CREST ensemble plans through the host line one job per case, write each member's start-to-end record before any junit, re-check every kept member's identity offline, apply ADR-0094's stop rule to every searched Ru member (Q-I3 B), measure each case's GFN-FF-to-UMA re-ranking against the 6.72 basis, commit the candidates alone, and write TJ's one Phase 3 body."
-depends_on: [OPR.0.10.4.9, OPR.0.10.4.12, OPR.0.10.4.13]
+depends_on: [OPR.0.10.4.9, OPR.0.10.4.12, OPR.0.10.4.13, OPR.0.10.4.14]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: blocked
@@ -31,7 +31,7 @@ Run the three CREST ensemble plans (Ru, CPA, NHC) through the host line, one job
 
 Commit the candidates alone, and write the version's one Phase 3 body for TJ: structures first, three values side by side, member lists to confirm or reject, the window and coverage records. Mission R23–R26; G3; RT-09 and RT-10; ADR-0027. Heavy.
 
-**Read "Resuming after the NHC history purge" at the end first** (replan 12-08, TJ's Q-L1 and NHC (i)). It amends the NHC job, the NHC before job, the NHC identity record, the candidates, the bundles, the Phase 3 body and Q-I3, and it says how to translate every commit sha in this SPEC.
+**Read "Resuming after the NHC history purge" at the end first** (replan 12-08, TJ's Q-L1 and NHC (i)). It amends the NHC job, the NHC before job, the NHC identity record, the candidates, the bundles, the Phase 3 body and Q-I3, and it says how to translate every commit sha in this SPEC. Then read "Resuming CPA and NHC after slice 14" (replan 12-09; TJ b and A), which governs CPA and NHC from there.
 
 **Context the builder needs:**
 
@@ -336,8 +336,57 @@ This section governs wherever it differs from the text above.
   - **DO NOT** print NHC coordinates in the proof, a log excerpt or a hand-back.
   - **DO NOT** run any heavy job before the lead confirms the cutover and slice 13 is audited.
 
+## Resuming CPA and NHC after slice 14 (replan 12-09; TJ "(b) allow ee over ensembles" and "A: turn the existing check on")
+
+This section governs wherever it differs from the text above.
+
+- **What stopped.**
+  - CPA's job (at `591cfb1`, `uma.ens.plan.yaml`) ran about 57 min of compute. `eta-rxncat run` then exited with `SelectivityInputError` before writing `scheduler_run.json`.
+  - The cause is a product gap: `selectivity.py` ~93-97 refuses `kind="ee"` over a multi-member pathway (DV-08).
+  - Behind that refusal sits F8: the face check can't tell enantiomeric pathways apart (`ts_ensemble.py` ~1124-1131; CPA's two SI seeds share face `(-1,)`), and the absolute check was off.
+  - Slice 14 turns that check on (`orientation_centers`: CPA `[5, 10]`, NHC `[3, 71]`) and lets ee run over ensembles only under it.
+  - The builder kept the store copy and the original run dir.
+- **Precondition.** Slice 14 is audited, or audited without its near-flat item on the lead's ruling. This slice resumes on slice 14's commit. Translate nothing: every sha from `591cfb1` on is post-cutover.
+- **CPA resumes from the cached compute, not a full re-run.**
+  - Run the same job command against the **same store** (the kept copy; work on a copy of it) with a **new run dir**, at slice 14's code and plan.
+  - Line: `--ram-mb 9216` (lead 12-09; replaces this SPEC's 7936 for this rerun). No `--gpu`. Host check first, as before.
+  - **Why it should be all cache hits.** Slice 14 changes the plan digest but no stage key (its stage-key equality test). Every compute stage (CREST blocks, pre-relaxations, `ts_opt`, Hessians, the refine single points, the minima) is keyed as it was. CPA's graph has no pruning rule, so the scorer ran last (`scheduler.py` `selectivity()`): every compute stage had already been stored when the first job stopped.
+  - **The rerun reports** per stage kind: engine calls and cache hits from the run record's metrics. The proof states whether the 57 min stayed cached.
+  - **An engine call on any compute stage is stop-and-report.** No silent recompute.
+  - **What the proof attests.** The computation is the first job's (line, exit 1, wall, peak RSS, as recorded). The member verdicts (now with `orientation_mismatch`, and `orientation_ambiguous` if slice 14 built it) and the scoring are the rerun's, at slice 14's commit. One sentence beside CPA's job row says so, as for Ru's re-export.
+- **NHC is rerun from its cache the same way** (its after-job store, new run dir, `--ram-mb 9216`, the SI check as above).
+  - **NHC's earlier single-member result is superseded by the rerun.**
+  - **Will slice 14 change NHC's numbers?**
+    - With one member per pathway, the scorer is byte-identical (slice 14's test 2).
+    - NHC's numbers change only if the orientation check excludes a member. If it excludes a pathway's only member, the node stops. That is stop-and-report under RT-10, with the member's centre signs.
+  - The rerun's `scheduler_run.json`, summary and comparison replace the earlier ones in scratch, so only the rerun's numeric files are candidates (T16).
+- **The start → end records** (item "The order" above) add, per member and per declared centre: the seed's sign, the member's sign, and |V| in Å³. They also add the counts excluded as `orientation_mismatch` and as `orientation_ambiguous`.
+  - **Per pathway**, CPA (TS-1-major, TS-1-minor) and NHC (TS5RR, TS5SS): members searched, kept, excluded by `orientation_mismatch`, and excluded by `orientation_ambiguous`.
+  - For NHC: numbers only, never coordinates.
+  - Write these before any junit read, as before.
+- **The comparisons.**
+  - **NHC K1e** (`selector: selectivity`, `signed_ddG_dagger_kcal_mol`, `ss_vs_rr`, sign gate) reads the summary's selectivity row, which the scorer writes. It is the same function for one member or many, so the row compares the ensemble ΔΔG‡ the same way the single-member row does.
+  - **CPA K1e and K2e** are `node_difference` rows. A TS node's G is its pathway's Boltzmann G (`scheduler.py` ~1300-1305, `G_pathway_hartree`), so they are ensemble values already. Slice 14 changes them only through members it excludes, under the existing 1.5 kcal/mol margin stop rule.
+  - **CPA's ee:** K3 (`selectivity`, `minor_vs_major`) is on the seeds-only `uma` plan and has no `K3e` mirror. CPA's ensemble ee is therefore reported in the summary and on the page, not gated. Say so in the Phase 3 body.
+- **TJ's structure review gates this slice's PASS and the v0.10.4 push** (TJ 12-09 ~02:00Z: "Show me the structures when they're ready so I can look at their vibrational modes and the faces that they are reacting on to determine if there's any scrambling of an antiomeric excess").
+  - **Export:** every CPA and NHC TS member, kept and excluded, with its mode and its centre signs and |V|.
+    - CPA goes into the candidates and the bundle (CC BY).
+    - NHC is local only, in the scratch bundle (T16, ADR-0099).
+  - **For the advisor's page:** resolve's F8 analysis goes beside the structures (slice 14's Intent and ADR-0100; file:line, the atoms that define each face, and that the check runs on every member of these plans).
+  - If TJ finds scrambling the check missed, slice 14 is reworked before any push.
+- **Phase 3 body, added:**
+  - section 3 gains each member's centre signs and |V|, and the exclusions by `orientation_mismatch` and `orientation_ambiguous`;
+  - section 2 states which ee values are ensemble values and that CPA's ee is ungated;
+  - a short section gives the F8 cover in plain words, citing ADR-0100 (PROPOSED until TJ approves it).
+- **Stop-and-report, added:**
+  - an engine call on a compute stage in either rerun;
+  - a pathway left with no kept member by the orientation check;
+  - a member's |V| at or below slice 14's ε. That is not a stop: it is recorded and shown as `orientation_ambiguous`.
+- **Negative space, added.** **DO NOT** recompute CPA or NHC from scratch, or raise `--ram-mb` above 9216 without the lead.
+
 ## Dependencies
 
+- OPR.0.10.4.14 (replan 12-09): the absolute orientation check on CPA and NHC, and ee over ensembles under it. CPA and NHC resume from the cache after it is audited.
 - OPR.0.10.4.9 (amended 12-07).
 - OPR.0.10.4.12 (replan 12-08): the refined CREST ensemble export fix. Ru resumes by re-export (above); NHC and CPA run after it.
 - OPR.0.10.4.13 (replan 12-08, after cutover): `ETA_RXNCAT_SI_DIR`, the NHC graph rebuild, clean NHC skips, the memory fix (T15) and the history-rewrite map. Slice 06 resumes only after it is audited. The pairing is wired at every dedup site with ADR-0098 CANON; slice 09 itself depends on 08, which depends on 05 (the ensemble plans, records and tooling).
