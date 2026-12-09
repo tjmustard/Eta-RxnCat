@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3434.337" timestamp="2026-12-08T16:52:10.632971-08:00" hostname="<host>"><testcase classname="tests.e2e.test_case_studies" name="test_the_case_ensemble_plan[cpa-aza-cope-falcone2021.uma-ens]" time="3433.858"><failure message="AssertionError: the ensemble blocks failed:&#10;  exit 1 from block:&#10;  eta-rxncat run &quot;$ETA_CASES/cpa-aza-cope-falcone2021/plans/uma.ens.plan.yaml&quot; --store ens.sqlite --out run-ensstdout:&#10;  stderr:&#10;  WARNING:root:Model is being compiled. This might take a while the first time.&#10;  WARNING:root:Running (v0.10.3-56-g591cfb1) with inference settings: high-precision&#10;[+12 more lines; full report in element text]">case_path = PosixPath('<repo>/tests/e2e/data/cases/cpa-aza-cope-falcone2021/case.yaml')
+tmp_path = PosixPath('<scratch>/s06/v0104-s06-cpa-ens-basetemp/test_the_case_ensemble_plan_cp0')
+
+    @pytest.mark.parametrize(
+        "case_path", [_ensemble_case(path) for path in sorted(CASES.glob("*/case.yaml"))]
+    )
+    def test_the_case_ensemble_plan(case_path: Path, tmp_path: Path) -&gt; None:
+        """The ensemble plan runs, and every ensemble row has a value (v0.10.4, R20, Q-I6 A).
+    
+        A ``fail`` verdict is recorded by the acceptance recorder and never red here; a ``missing``
+        row is red, because a missing value means the ensemble run did not produce its number.
+        """
+        spec = load_case(case_path)
+        (plan_entry,) = [p for p in spec.plans if p.role == "ensemble"]
+        plan = load_plan(case_path.parent, plan_entry)
+        try:
+            tutorial_runner.probe_engines(plan.levels)
+        except EngineUnavailableError as exc:
+            pytest.skip(f"an engine of the ensemble plan is unavailable: {exc}")
+        environment = {
+            **os.environ,
+            "ETA_CASES": str(CASES),
+            "PATH": f"{Path(sys.executable).parent}{os.pathsep}{os.environ['PATH']}",
+        }
+        plan_path = f"$ETA_CASES/{case_path.parent.name}/{plan_entry.path}"
+        case_yaml = f"$ETA_CASES/{case_path.parent.name}/case.yaml"
+        script = (
+            f'eta-rxncat run "{plan_path}" --store ens.sqlite --out run-ens\n'
+            f'eta-rxncat summary run-ens/scheduler_run.json --plan "{plan_path}" --out summary-ens\n'
+            f'eta-rxncat case compare "{case_yaml}" summary-ens/summary.json --out comparison'
+        )
+        results = tutorial_runner.run_blocks(script.split("\n"), tmp_path, environment)
+        problems = tutorial_runner.ensemble_problems(results)
+&gt;       assert problems == "", f"the ensemble blocks failed:\n{problems}"
+E       AssertionError: the ensemble blocks failed:
+E         exit 1 from block:
+E         eta-rxncat run "$ETA_CASES/cpa-aza-cope-falcone2021/plans/uma.ens.plan.yaml" --store ens.sqlite --out run-ensstdout:
+E         stderr:
+E         WARNING:root:Model is being compiled. This might take a while the first time.
+E         WARNING:root:Running (v0.10.3-56-g591cfb1) with inference settings: high-precision
+E         W1208 16:52:24.958000 1670868 torch/_logging/_internal.py:1345] [0/0] Profiler record function &lt;class 'torch.autograd.profiler.record_function'&gt; will be ignored
+E         error: SelectivityInputError
+E         
+E       assert 'exit 1 from ...yInputError\n' == ''
+E         
+E         + exit 1 from block:
+E         + eta-rxncat run "$ETA_CASES/cpa-aza-cope-falcone2021/plans/uma.ens.plan.yaml" --store ens.sqlite --out run-ensstdout:
+E         + stderr:
+E         + WARNING:root:Model is being compiled. This might take a while the first time.
+E         + WARNING:root:Running (v0.10.3-56-g591cfb1) with inference settings: high-precision
+E         + W1208 16:52:24.958000 1670868 torch/_logging/_internal.py:1345] [0/0] Profiler record function &lt;class 'torch.autograd.profiler.record_function'&gt; will be ignored
+E         + error: SelectivityInputError
+
+tests/e2e/test_case_studies.py:127: AssertionError</failure></testcase></testsuite></testsuites>

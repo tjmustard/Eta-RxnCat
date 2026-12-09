@@ -1,0 +1,10 @@
+plan_sha256,node_id,level_id,member_index,role,verdict,reason,h_moved,metal_contacts
+bb95113298853d06a9dcf41b475c348e0cf9d9d8f5fa225639b4f843bc8ce1a1,TS_cis,uma,3,ts_sample,pass,,,formed:0-25:2.821>2.593;formed:0-33:2.912>2.162;formed:0-40:3.448>2.326
+bb95113298853d06a9dcf41b475c348e0cf9d9d8f5fa225639b4f843bc8ce1a1,TS_cis,uma,5,ts_sample,pass,,,formed:0-25:2.821>2.593;formed:0-33:2.912>2.162;formed:0-40:3.448>2.326
+bb95113298853d06a9dcf41b475c348e0cf9d9d8f5fa225639b4f843bc8ce1a1,int4atrans,uma,0,species_member,pass,,,formed:0-3:3.243>2.356;formed:0-8:4.048>2.534;lost:0-94:2.288>5.842;lost:0-95:2.168>5.489
+bb95113298853d06a9dcf41b475c348e0cf9d9d8f5fa225639b4f843bc8ce1a1,int4atrans,uma,1,species_member,pass,,,lost:0-94:2.338>4.789;lost:0-95:2.252>4.318
+bb95113298853d06a9dcf41b475c348e0cf9d9d8f5fa225639b4f843bc8ce1a1,int4atrans,uma,3,species_member,pass,,,formed:0-3:3.059>2.324;formed:0-8:3.510>2.462;lost:0-94:2.288>4.010;lost:0-95:2.202>3.904
+bb95113298853d06a9dcf41b475c348e0cf9d9d8f5fa225639b4f843bc8ce1a1,int4atrans,uma,4,species_member,pass,,,formed:0-3:3.167>2.261;formed:0-8:3.784>2.395;lost:0-94:2.288>5.856;lost:0-95:2.162>5.512
+bb95113298853d06a9dcf41b475c348e0cf9d9d8f5fa225639b4f843bc8ce1a1,int4atrans,uma,5,species_member,pass,,,lost:0-94:2.288>4.877;lost:0-95:2.202>4.234
+bb95113298853d06a9dcf41b475c348e0cf9d9d8f5fa225639b4f843bc8ce1a1,int4atrans,uma,6,species_member,pass,,,formed:0-3:3.122>2.272;formed:0-8:3.663>2.393;lost:0-94:2.288>4.040;lost:0-95:2.152>3.917
+bb95113298853d06a9dcf41b475c348e0cf9d9d8f5fa225639b4f843bc8ce1a1,int4atrans,uma,7,species_member,pass,,,lost:0-94:2.288>4.905;lost:0-95:2.202>4.266

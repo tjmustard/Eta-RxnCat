@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="6338.049" timestamp="2026-12-08T10:30:51.527182-08:00" hostname="<host>"><testcase classname="tests.e2e.test_case_studies" name="test_the_case_ensemble_plan[nhc-michael-wang2020.uma-ens]" time="6337.732" /></testsuite></testsuites>

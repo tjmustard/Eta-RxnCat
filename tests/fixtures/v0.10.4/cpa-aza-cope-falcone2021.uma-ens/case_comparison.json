@@ -1,0 +1,228 @@
+{
+  "case_id": "cpa-aza-cope-falcone2021",
+  "case_sha256": "df7f533db78aa6db868f87a27d80586d428db214c14f14f01c979ad21feadc11",
+  "eta_version": "0.10.3",
+  "references": [
+    {
+      "citation": "Falcone, B. N.; Grayson, M. N. Understanding the mechanism of the chiral phosphoric acid-catalyzed aza-Cope rearrangement. Org. Biomol. Chem. 2021, 19, 3656-3664.",
+      "doi": "10.1039/d0ob02458a"
+    },
+    {
+      "citation": "Grimme, S. Supramolecular binding thermodynamics by dispersion-corrected density functional theory. Chem. Eur. J. 2012, 18, 9955-9964.",
+      "doi": "10.1002/chem.201200497"
+    }
+  ],
+  "rows": [
+    {
+      "class": "derived",
+      "code": "plan_run_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": null,
+      "gate_kind": "window",
+      "id": "K1",
+      "literature_unit": "kcal_mol",
+      "literature_value": "22.011",
+      "locator": "SI S74-S76, S206-S208",
+      "quantity": "dG_dagger",
+      "verdict": "fail",
+      "window_kcal_mol": [
+        21.9,
+        28.4
+      ]
+    },
+    {
+      "class": "derived",
+      "code": null,
+      "delta_kcal_mol": 4.499610479873493,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": 26.510610479873492,
+      "gate_kind": "window",
+      "id": "K1e",
+      "literature_unit": "kcal_mol",
+      "literature_value": "22.011",
+      "locator": "SI S74-S76, S206-S208",
+      "quantity": "dG_dagger",
+      "verdict": "pass",
+      "window_kcal_mol": [
+        21.9,
+        28.4
+      ]
+    },
+    {
+      "class": "derived",
+      "code": "plan_run_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "gfn2",
+      "eta_value_kcal_mol": null,
+      "gate_kind": null,
+      "id": "K1g",
+      "literature_unit": "kcal_mol",
+      "literature_value": "22.011",
+      "locator": "SI S74-S76, S206-S208",
+      "quantity": "dG_dagger",
+      "verdict": "missing",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": "plan_run_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": null,
+      "gate_kind": "window",
+      "id": "K2",
+      "literature_unit": "kcal_mol",
+      "literature_value": "-11.029",
+      "locator": "SI S206-S208, S335-S337",
+      "quantity": "dG_r",
+      "verdict": "fail",
+      "window_kcal_mol": [
+        -10.7,
+        -5.2
+      ]
+    },
+    {
+      "class": "derived",
+      "code": null,
+      "delta_kcal_mol": 4.642886779139687,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": -6.386113220860313,
+      "gate_kind": "window",
+      "id": "K2e",
+      "literature_unit": "kcal_mol",
+      "literature_value": "-11.029",
+      "locator": "SI S206-S208, S335-S337",
+      "quantity": "dG_r",
+      "verdict": "pass",
+      "window_kcal_mol": [
+        -10.7,
+        -5.2
+      ]
+    },
+    {
+      "class": "derived",
+      "code": "plan_run_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "gfn2",
+      "eta_value_kcal_mol": null,
+      "gate_kind": null,
+      "id": "K2g",
+      "literature_unit": "kcal_mol",
+      "literature_value": "-11.029",
+      "locator": "SI S206-S208, S335-S337",
+      "quantity": "dG_r",
+      "verdict": "missing",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "reported",
+      "code": "plan_run_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": null,
+      "gate_kind": null,
+      "id": "K3",
+      "literature_unit": "kcal_mol",
+      "literature_value": "1.26",
+      "locator": "article p. 3658",
+      "quantity": "ddG_dagger",
+      "verdict": "missing",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": "plan_run_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "gfn2",
+      "eta_value_kcal_mol": null,
+      "gate_kind": null,
+      "id": "K3g",
+      "literature_unit": "kcal_mol",
+      "literature_value": "-0.198",
+      "locator": "SI S74-S76, S138-S141",
+      "quantity": "ddG_dagger",
+      "verdict": "missing",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": "plan_run_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": null,
+      "gate_kind": null,
+      "id": "K4",
+      "literature_unit": "kcal_mol",
+      "literature_value": "21.318",
+      "locator": "SI S74-S76, S206-S208",
+      "quantity": "dG_dagger",
+      "verdict": "missing",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": "plan_run_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "gfn2",
+      "eta_value_kcal_mol": null,
+      "gate_kind": null,
+      "id": "K4g",
+      "literature_unit": "kcal_mol",
+      "literature_value": "21.318",
+      "locator": "SI S74-S76, S206-S208",
+      "quantity": "dG_dagger",
+      "verdict": "missing",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": "plan_run_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": null,
+      "gate_kind": null,
+      "id": "K5",
+      "literature_unit": "kcal_mol",
+      "literature_value": "-11.660",
+      "locator": "SI S206-S208, S335-S337",
+      "quantity": "dG_r",
+      "verdict": "missing",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "derived",
+      "code": "plan_run_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "gfn2",
+      "eta_value_kcal_mol": null,
+      "gate_kind": null,
+      "id": "K5g",
+      "literature_unit": "kcal_mol",
+      "literature_value": "-11.660",
+      "locator": "SI S206-S208, S335-S337",
+      "quantity": "dG_r",
+      "verdict": "missing",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "reported",
+      "code": "plan_run_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": null,
+      "gate_kind": null,
+      "id": "K6",
+      "literature_unit": "kcal_mol",
+      "literature_value": "1.21",
+      "locator": "article p. 3658",
+      "quantity": "ddG_dagger",
+      "verdict": "missing",
+      "window_kcal_mol": null
+    }
+  ],
+  "schema_version": 1,
+  "summary_sha256s": [
+    "f3202b7b61d4ddb9e93703a8f09bf1b5d708344cc060d9b86d779514550855c0"
+  ]
+}
