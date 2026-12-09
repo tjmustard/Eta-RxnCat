@@ -1,0 +1,350 @@
+{
+  "version": "0.10.4",
+  "derived_by": "tests/e2e/acceptance_record_case.py",
+  "case_id": "cpa-aza-cope-falcone2021",
+  "case_sha256": "df7f533db78aa6db868f87a27d80586d428db214c14f14f01c979ad21feadc11",
+  "citations": {
+    "falcone2021": "Falcone, B. N.; Grayson, M. N. Understanding the mechanism of the chiral phosphoric acid-catalyzed aza-Cope rearrangement. Org. Biomol. Chem. 2021, 19, 3656-3664. DOI 10.1039/d0ob02458a",
+    "free_energies_quasi_rrho": "Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497",
+    "uma": "Wood et al., Adv. Neural Inf. Process. Syst. 2025, 38, 143528, DOI 10.52202/085713-4310",
+    "omol25": "Levine et al., The Open Molecules 2025 (OMol25) Dataset, arXiv:2505.08762 (preprint)",
+    "gfn2_xtb": "Bannwarth, Ehlert, Grimme, J. Chem. Theory Comput. 2019, 15, 1652, DOI 10.1021/acs.jctc.8b01176",
+    "alpb": "Ehlert, Stahn, Spicher, Grimme, J. Chem. Theory Comput. 2021, 17, 4250, DOI 10.1021/acs.jctc.1c00471"
+  },
+  "gates": {
+    "K1": {
+      "kind": "window",
+      "window_kcal_mol": [
+        21.9,
+        28.4
+      ],
+      "margin_kcal_mol": 1.5,
+      "basis": {
+        "path": "../../../../../docs/prd/v0.10.1/measurements/PM.json",
+        "sha256": "c700da16ccf045c579f138a059aa849b8ff4f0bd3fdd266ba3c4b4410e5e8c79"
+      }
+    },
+    "K2": {
+      "kind": "window",
+      "window_kcal_mol": [
+        -10.7,
+        -5.2
+      ],
+      "margin_kcal_mol": 1.5,
+      "basis": {
+        "path": "../../../../../docs/prd/v0.10.1/measurements/PM.json",
+        "sha256": "c700da16ccf045c579f138a059aa849b8ff4f0bd3fdd266ba3c4b4410e5e8c79"
+      }
+    },
+    "K1e": {
+      "kind": "window",
+      "window_kcal_mol": [
+        21.9,
+        28.4
+      ],
+      "margin_kcal_mol": 1.5,
+      "basis": {
+        "path": "../../../../../docs/prd/v0.10.1/measurements/PM.json",
+        "sha256": "c700da16ccf045c579f138a059aa849b8ff4f0bd3fdd266ba3c4b4410e5e8c79"
+      }
+    },
+    "K2e": {
+      "kind": "window",
+      "window_kcal_mol": [
+        -10.7,
+        -5.2
+      ],
+      "margin_kcal_mol": 1.5,
+      "basis": {
+        "path": "../../../../../docs/prd/v0.10.1/measurements/PM.json",
+        "sha256": "c700da16ccf045c579f138a059aa849b8ff4f0bd3fdd266ba3c4b4410e5e8c79"
+      }
+    }
+  },
+  "unconfirmed_literature_ids": [],
+  "engines": {
+    "uma": {
+      "plan_sha256": "71572a881a03935a6aeba44425c14d6706479a8405fab4258b19e6058ccd000c",
+      "eta_version": "0.10.3",
+      "nodes": {
+        "A-1": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "B-1": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "TS-1-major": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "TS-1-minor": {
+          "status": "computed",
+          "reason_code": null
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/scheduler_run.json",
+      "rows_by_verdict": {
+        "pass": 2,
+        "fail": 0,
+        "reported": 4,
+        "missing": 5
+      },
+      "rows": {
+        "K1": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": 5.260262930927567,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 27.271262930927566,
+          "gate_kind": "window",
+          "id": "K1",
+          "literature_unit": "kcal_mol",
+          "literature_value": "22.011",
+          "locator": "SI S74-S76, S206-S208",
+          "quantity": "dG_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": [
+            21.9,
+            28.4
+          ]
+        },
+        "K1g": {
+          "class": "derived",
+          "code": "plan_run_missing",
+          "delta_kcal_mol": null,
+          "engine_scope": "gfn2",
+          "eta_value_kcal_mol": null,
+          "gate_kind": null,
+          "id": "K1g",
+          "literature_unit": "kcal_mol",
+          "literature_value": "22.011",
+          "locator": "SI S74-S76, S206-S208",
+          "quantity": "dG_dagger",
+          "verdict": "missing",
+          "window_kcal_mol": null
+        },
+        "K2": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": 4.644559910017063,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": -6.384440089982937,
+          "gate_kind": "window",
+          "id": "K2",
+          "literature_unit": "kcal_mol",
+          "literature_value": "-11.029",
+          "locator": "SI S206-S208, S335-S337",
+          "quantity": "dG_r",
+          "verdict": "pass",
+          "window_kcal_mol": [
+            -10.7,
+            -5.2
+          ]
+        },
+        "K2g": {
+          "class": "derived",
+          "code": "plan_run_missing",
+          "delta_kcal_mol": null,
+          "engine_scope": "gfn2",
+          "eta_value_kcal_mol": null,
+          "gate_kind": null,
+          "id": "K2g",
+          "literature_unit": "kcal_mol",
+          "literature_value": "-11.029",
+          "locator": "SI S206-S208, S335-S337",
+          "quantity": "dG_r",
+          "verdict": "missing",
+          "window_kcal_mol": null
+        },
+        "K3": {
+          "class": "reported",
+          "code": null,
+          "delta_kcal_mol": 0.8211206188743392,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 2.081120618874339,
+          "gate_kind": null,
+          "id": "K3",
+          "literature_unit": "kcal_mol",
+          "literature_value": "1.26",
+          "locator": "article p. 3658",
+          "quantity": "ddG_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        },
+        "K3g": {
+          "class": "derived",
+          "code": "plan_run_missing",
+          "delta_kcal_mol": null,
+          "engine_scope": "gfn2",
+          "eta_value_kcal_mol": null,
+          "gate_kind": null,
+          "id": "K3g",
+          "literature_unit": "kcal_mol",
+          "literature_value": "-0.198",
+          "locator": "SI S74-S76, S138-S141",
+          "quantity": "ddG_dagger",
+          "verdict": "missing",
+          "window_kcal_mol": null
+        },
+        "K4": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": 5.953262930927565,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 27.271262930927566,
+          "gate_kind": null,
+          "id": "K4",
+          "literature_unit": "kcal_mol",
+          "literature_value": "21.318",
+          "locator": "SI S74-S76, S206-S208",
+          "quantity": "dG_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        },
+        "K4g": {
+          "class": "derived",
+          "code": "plan_run_missing",
+          "delta_kcal_mol": null,
+          "engine_scope": "gfn2",
+          "eta_value_kcal_mol": null,
+          "gate_kind": null,
+          "id": "K4g",
+          "literature_unit": "kcal_mol",
+          "literature_value": "21.318",
+          "locator": "SI S74-S76, S206-S208",
+          "quantity": "dG_dagger",
+          "verdict": "missing",
+          "window_kcal_mol": null
+        },
+        "K5": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": 5.275559910017063,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": -6.384440089982937,
+          "gate_kind": null,
+          "id": "K5",
+          "literature_unit": "kcal_mol",
+          "literature_value": "-11.660",
+          "locator": "SI S206-S208, S335-S337",
+          "quantity": "dG_r",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        },
+        "K5g": {
+          "class": "derived",
+          "code": "plan_run_missing",
+          "delta_kcal_mol": null,
+          "engine_scope": "gfn2",
+          "eta_value_kcal_mol": null,
+          "gate_kind": null,
+          "id": "K5g",
+          "literature_unit": "kcal_mol",
+          "literature_value": "-11.660",
+          "locator": "SI S206-S208, S335-S337",
+          "quantity": "dG_r",
+          "verdict": "missing",
+          "window_kcal_mol": null
+        },
+        "K6": {
+          "class": "reported",
+          "code": null,
+          "delta_kcal_mol": 3.039489398390833,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 4.249489398390833,
+          "gate_kind": null,
+          "id": "K6",
+          "literature_unit": "kcal_mol",
+          "literature_value": "1.21",
+          "locator": "article p. 3658",
+          "quantity": "ddG_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "block_1",
+            "wall_time_s": 0.5
+          },
+          {
+            "label": "block_2",
+            "wall_time_s": 463.2
+          },
+          {
+            "label": "block_3",
+            "wall_time_s": 0.3
+          },
+          {
+            "label": "block_4",
+            "wall_time_s": 0.3
+          },
+          {
+            "label": "block_5",
+            "wall_time_s": 1.5
+          }
+        ],
+        "total_wall_s": 465.8
+      },
+      "junit": {
+        "tests": 1,
+        "skips": 0,
+        "source": "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/junit.xml"
+      }
+    }
+  },
+  "stalls": {
+    "stall_count": 0,
+    "by_code": {
+      "pre_relax_failed:PreRelaxTimeout": 0,
+      "graft_pre_relax_timeout": 0,
+      "pre_relax_failed:OptimizerStallError": 0,
+      "graft_pre_relax_stall": 0,
+      "optimizer_worker_died": 0,
+      "optimizer_stall": 0
+    },
+    "by_run": {},
+    "n_runs_counted": 1
+  },
+  "bundle": {
+    "path": "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/review/",
+    "root_manifest_sha256": "2a0a46b149b3a02ab431b8c435cdc2628c73b262049438df06353330460bc853",
+    "files_listed": 7,
+    "source": "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/review/MANIFEST.sha256"
+  },
+  "comparison_rederived": {
+    "cpa-aza-cope-falcone2021.uma": {
+      "committed_case_comparison_sha256": "d5b8cf3efbcbb6f56fb3f4327a36efa65f2be8bae71a47a27afd7d978f97f577",
+      "committed_case_sha256": "6a475a4866efb8a86af0aad2c55d6e7289b4515f095f5ba742274c2f37b986e4",
+      "summary_sha256s": [
+        "4c6cdd8f44572267532f302d67fbb4748b042dec5f06f75259ae1e20c894ce0d"
+      ],
+      "case_sha256": "df7f533db78aa6db868f87a27d80586d428db214c14f14f01c979ad21feadc11",
+      "reason": "the case manifest changed after the committed comparison; the comparison was derived again from the same summary.json"
+    }
+  },
+  "plans_not_run": [
+    "gfn2",
+    "uma-ens"
+  ],
+  "inputs": {
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/case_comparison.json": "1e264053d45c6fd0a075e71f3e059335d71b97bb1c1c10888882c592d0a588eb",
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/comparison.csv": "e4fcbf1a6b1c5894b5defc6177546fd3e57089afdc9683755d2ca8759c297792",
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/junit.xml": "2ce538f4c046c9fbb720ad6f6342cb4ba4be01966430b1e7c7d369f059222cd5",
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/review/MANIFEST.sha256": "2a0a46b149b3a02ab431b8c435cdc2628c73b262049438df06353330460bc853",
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/review/run_data.json": "59273c1dd342fbe946cbf399d1a81e379ddf23e75b04f999a7dfc0d814af2e16",
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/scheduler_run.json": "9725dbf7bcf1740f6cb3c6feae4f48f84fc26cc5b4985056b9bbe51c35b271d5",
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/summary/candidates.csv": "7e4c8ebd92c794fdc124415a81612a8571e5ed8c11f339f85230ac87dc7b15c5",
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/summary/cycles.csv": "9e05f457ab54671b801f318774ac7f3c1fc91f0bae4d8e5a85f04f115536b23b",
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/summary/node_energies.csv": "0b0119339330accf9baa0bf1f1b40640ec5fc06ab6e8d4263e8244ffa6d3dc1c",
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/summary/nodes.csv": "781ce131333d3a3082b3b07041e4702b2a795464810ce9cd4f53a8b44554e3f1",
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/summary/samplers.csv": "c9a752c588f7e79594eb28cd0257114ffcebcf79d4d47fec5ddaa261ae3b714d",
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/summary/selectivity.csv": "e9d8d1fca76f633ef341136134aa77c572622f53607340333d7a070adcf457a0",
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/summary/summary.json": "4c6cdd8f44572267532f302d67fbb4748b042dec5f06f75259ae1e20c894ce0d",
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/summary/topology.csv": "e9fff18eea481aad3374ac282012498efa443c2b583236a1250f212b59a47db1",
+    "tests/candidate_outputs/v0.10.4/cpa-aza-cope-falcone2021.uma/tutorial_blocks.json": "ccd2995c8a17658c38a4c49bffa2cfc041ec123700e68dc56f4f3c36fa32e6b3"
+  }
+}

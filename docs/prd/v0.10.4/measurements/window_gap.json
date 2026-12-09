@@ -1,0 +1,48 @@
+{
+ "basis_kcal_mol": 6.72,
+ "margin_kcal_mol": 2.0,
+ "limit_kcal_mol": 6.72,
+ "script": "window_gap.py (scratch; sha256 5e5df5e282b78e16758a111f95fc987d5eef5a70cc01a5ad57c13c7f3bb837ae)",
+ "method": "xtb 6.8.0 GFN-FF single points with $fix on the stored UMA-relaxed kept members vs their GFN-FF-ranked starts; largest |re-ranking| per case",
+ "cases": {
+  "ru-metathesis-martinez2022": {
+   "case_max_abs_reranking_kcal": 2.9931541678847973,
+   "units": {
+    "TS_cis@uma": {
+     "max_abs_reranking_kcal": 2.9931541678847973,
+     "kept_compared": 1
+    },
+    "TS_trans@uma": {
+     "max_abs_reranking_kcal": 1.7463948129123041,
+     "kept_compared": 2
+    }
+   }
+  },
+  "cpa-aza-cope-falcone2021": {
+   "case_max_abs_reranking_kcal": 3.3435536516793203,
+   "units": {
+    "TS-1-major@uma": {
+     "max_abs_reranking_kcal": 0.22786660412918386,
+     "kept_compared": 4
+    },
+    "TS-1-minor@uma": {
+     "max_abs_reranking_kcal": 3.3435536516793203,
+     "kept_compared": 5
+    }
+   }
+  },
+  "nhc-michael-wang2020": {
+   "case_max_abs_reranking_kcal": 4.768870397337812,
+   "units": {
+    "TS5RR@uma": {
+     "max_abs_reranking_kcal": 4.768870397337812,
+     "kept_compared": 1
+    },
+    "TS5SS@uma": {
+     "max_abs_reranking_kcal": 4.6225114821586715,
+     "kept_compared": 1
+    }
+   }
+  }
+ }
+}

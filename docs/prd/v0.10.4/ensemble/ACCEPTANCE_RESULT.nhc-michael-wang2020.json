@@ -1,0 +1,126 @@
+{
+  "version": "0.10.4",
+  "derived_by": "tests/e2e/acceptance_record_case.py",
+  "case_id": "nhc-michael-wang2020",
+  "case_sha256": "42c60b3168ff1796217e003387fef508e506ae3d81b58a3f9596d0eb93203729",
+  "citations": {
+    "wang2020": "Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. Unveiling the Chemo- and Stereoselectivities of NHC-Catalyzed Reactions of an Aliphatic Ester with Aminochalcone. J. Org. Chem. 2020, 85, 8437-8446. DOI 10.1021/acs.joc.0c00769",
+    "fu2014": "Fu, Z.; Jiang, K.; Zhu, T.; Torres, J.; Chi, Y. R. Angew. Chem. Int. Ed. 2014, 53, 6506-6510. The experiment. DOI 10.1002/anie.201402620",
+    "free_energies_quasi_rrho": "Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497",
+    "uma": "Wood et al., Adv. Neural Inf. Process. Syst. 2025, 38, 143528, DOI 10.52202/085713-4310",
+    "omol25": "Levine et al., The Open Molecules 2025 (OMol25) Dataset, arXiv:2505.08762 (preprint)",
+    "gfn2_xtb": "Bannwarth, Ehlert, Grimme, J. Chem. Theory Comput. 2019, 15, 1652, DOI 10.1021/acs.jctc.8b01176",
+    "alpb": "Ehlert, Stahn, Spicher, Grimme, J. Chem. Theory Comput. 2021, 17, 4250, DOI 10.1021/acs.jctc.1c00471"
+  },
+  "gates": {
+    "K1": {
+      "kind": "sign",
+      "window_kcal_mol": null,
+      "margin_kcal_mol": null,
+      "basis": {
+        "path": "../../../../../docs/prd/v0.10.2/measurements/PM.json",
+        "sha256": "cd0fe09836f1de9c859babad28fc914c61cf8a9977330d7a38c6ad379b7f1098"
+      }
+    },
+    "K1e": {
+      "kind": "sign",
+      "window_kcal_mol": null,
+      "margin_kcal_mol": null,
+      "basis": {
+        "path": "../../../../../docs/prd/v0.10.2/measurements/PM.json",
+        "sha256": "cd0fe09836f1de9c859babad28fc914c61cf8a9977330d7a38c6ad379b7f1098"
+      }
+    }
+  },
+  "unconfirmed_literature_ids": [],
+  "engines": {},
+  "stalls": {
+    "stall_count": 0,
+    "by_code": {
+      "pre_relax_failed:PreRelaxTimeout": 0,
+      "graft_pre_relax_timeout": 0,
+      "pre_relax_failed:OptimizerStallError": 0,
+      "graft_pre_relax_stall": 0,
+      "optimizer_worker_died": 0,
+      "optimizer_stall": 0
+    },
+    "by_run": {},
+    "n_runs_counted": 1
+  },
+  "bundle": {
+    "path": "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/review/",
+    "root_manifest_sha256": "9875fd2a42c6ea2c26300d696354555fc3dac14749a86206bb6d5ccb18fcc549",
+    "files_listed": 7,
+    "source": "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/review/MANIFEST.sha256"
+  },
+  "ensemble": {
+    "uma-ens": {
+      "plan_sha256": "7869fabf724349f39786be0d9173f259b48e1bb68e36557067a5e59083bc5d9f",
+      "eta_version": "0.10.3",
+      "nodes": {
+        "M4": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "R2": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "TS5RR": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "TS5SS": {
+          "status": "computed",
+          "reason_code": null
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/scheduler_run.json",
+      "rows_by_verdict": {
+        "pass": 1,
+        "fail": 0,
+        "reported": 0,
+        "missing": 0
+      },
+      "rows": {
+        "K1e": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -1.7530468846035467,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 3.5864531153964534,
+          "gate_kind": "sign",
+          "id": "K1e",
+          "literature_unit": "kcal_mol",
+          "literature_value": "5.3395",
+          "locator": "SI pp. S35, S39",
+          "quantity": "ddG_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": null
+        }
+      }
+    }
+  },
+  "plans_not_run": [
+    "uma-gate",
+    "uma",
+    "gfn2"
+  ],
+  "inputs": {
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/case_comparison.json": "c433334702f255f9eb292f3fa1b8b09a0e6e2aaf0bdada84260be80d29b0f2d6",
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/comparison.csv": "b60c758291e985e9e151ee8ffa8d6eec8f7d055cff052b13253b56cbc6594d93",
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/review/MANIFEST.sha256": "9875fd2a42c6ea2c26300d696354555fc3dac14749a86206bb6d5ccb18fcc549",
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/review/run_data.json": "2116e82f948210610eccfdd6fe76af4f51719029b49e30eb8a5973ca6f674967",
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/scheduler_run.json": "ec2a93480801829124a7ac2575774d69744a7ea2a3052f269e70ae550b99fccf",
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/summary/candidates.csv": "7e4c8ebd92c794fdc124415a81612a8571e5ed8c11f339f85230ac87dc7b15c5",
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/summary/cycles.csv": "9e05f457ab54671b801f318774ac7f3c1fc91f0bae4d8e5a85f04f115536b23b",
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/summary/ensemble.csv": "b803ad1d4283fbf05a2a9d0e869376fbfa3898e1786e883ee1c21a805fbba59a",
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/summary/identity.csv": "5ebb7d1841f005a7502baa3c175cf76b31065b8d7aefe87827e82b19388dd66a",
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/summary/node_energies.csv": "d0fcc26a695c61f04d331c74c652fffa02a4150b84233f253abdc4ec95fea7e8",
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/summary/nodes.csv": "5cc9ae4b8f51edc2a6fecde09580fae13fc3fe65c4dc0d9a332d7da77a175199",
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/summary/samplers.csv": "6e672cb8b19f180a990f0ae4d8d75662e307f56f2b1ef63444ffe2b070fd427b",
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/summary/selectivity.csv": "ad0f3a490ffda93617a31cb56ede24e1d5c92824d78ac65460226a2b78587b7a",
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/summary/summary.json": "02cfd8371ea7bb57e402480cc1b0208bb117ecda145e39fafe8df73e6f4397e8",
+    "tests/candidate_outputs/v0.10.4/nhc-michael-wang2020.uma-ens/summary/topology.csv": "79d5a4b446f40c336fb380c5991a8c7d7aada6111c422acf67bd4e9af787b496"
+  }
+}
