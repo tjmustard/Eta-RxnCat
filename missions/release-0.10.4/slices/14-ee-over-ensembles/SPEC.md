@@ -2,7 +2,7 @@
 id: OPR.0.10.4.14
 slice: 14-ee-over-ensembles
 mission: release-0.10.4
-status: active
+status: done
 stage: wip
 verified: "2026-12-09 against scaffold (hyper_scope slice create)"
 created: "2026-12-09"
@@ -10,7 +10,7 @@ intent: "Turn on the existing absolute orientation check in the CPA and NHC ense
 depends_on: [OPR.0.10.4.13]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_selectivity
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/selectivity.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/core/selectivity_models.py, tests/e2e/data/cases/cpa-aza-cope-falcone2021/plans/uma.ens.plan.yaml, tests/e2e/data/cases/nhc-michael-wang2020/plans/uma.ens.plan.yaml, tests/e2e/data/cases/cpa-aza-cope-falcone2021/SOURCES.md, tests/e2e/data/cases/nhc-michael-wang2020/SOURCES.md, tests/unit/test_dump_stability.py, "tests/unit/orchestrator/**"]
