@@ -1,0 +1,14 @@
+id,quantity,engine_scope,eta_value_kcal_mol,literature_value,literature_unit,delta_kcal_mol,class,locator,gate_kind,verdict,code
+K1,ddG_dagger,uma,,12.594,kcal_mol,,derived,"SI p. S10, Table S3",sign,fail,plan_run_missing
+K1e,ddG_dagger,uma,5.6332636234895865,12.594,kcal_mol,-6.960736376510413,derived,"SI p. S10, Table S3",sign,pass,
+K1g,ddG_dagger,gfn2,,12.594,kcal_mol,,derived,"SI p. S10, Table S3",,missing,plan_run_missing
+K2,dG_dagger,uma,,18.936,kcal_mol,,derived,"SI p. S10, Table S3",window,fail,plan_run_missing
+K2e,dG_dagger,uma,15.57406765031257,18.936,kcal_mol,-3.3619323496874305,derived,"SI p. S10, Table S3",window,pass,
+K3,dG_dagger,uma,,31.530,kcal_mol,,derived,"SI p. S10, Table S3",,missing,plan_run_missing
+K3e,dG_dagger,uma,21.207331273802158,31.530,kcal_mol,-10.322668726197843,derived,"SI p. S10, Table S3",,reported,
+K4,ddG_dagger,uma,,12.594,kcal_mol,,derived,"SI p. S10, Table S3",,missing,plan_run_missing
+K4e,ddG_dagger,uma,4.831596993191212,12.594,kcal_mol,-7.762403006808787,derived,"SI p. S10, Table S3",,reported,
+K5,ddE_dagger,uma,,10.777,kcal_mol,,derived,"SI p. S10, Table S3",sign,fail,plan_run_missing
+K5e,ddE_dagger,uma,2.424362662282859,10.777,kcal_mol,-8.352637337717141,derived,"SI p. S10, Table S3",sign,pass,
+K6,dE_dagger,uma,,19.942,kcal_mol,,derived,"SI p. S10, Table S3",,missing,plan_run_missing
+K6e,dE_dagger,uma,17.119026706781327,19.942,kcal_mol,-2.8229732932186735,derived,"SI p. S10, Table S3",,reported,
