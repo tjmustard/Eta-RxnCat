@@ -2,7 +2,7 @@
 id: OPR.0.10.4.6
 slice: 06-ensemble-e2e-phase3
 mission: release-0.10.4
-status: active
+status: done
 stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
@@ -10,7 +10,7 @@ intent: "Run the Ru, NHC and CPA CREST ensemble plans through the host line one 
 depends_on: [OPR.0.10.4.9, OPR.0.10.4.12, OPR.0.10.4.13, OPR.0.10.4.14, OPR.0.10.4.15]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_integration
 parent: null
 hacf_touches: ["tests/candidate_outputs/v0.10.4/**", "docs/prd/v0.10.4/**"]
@@ -200,12 +200,12 @@ Residual: NHC member searches have never run sampled (wall unknown, ~6 min estim
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index. Set progress to `executing`. Sweep the host. Compute the three projections and timeouts from slice 04/05 numbers.
-- [ ] Ru job → records → reads → Ru replay (and a Ru before job only if the replay calls for one); NHC job → records → reads → NHC before job (worktree, fresh store); CPA job → records → reads → CPA replay check.
-- [ ] The three offline checks (GFN-FF jobs through the line).
-- [ ] The deferred CPA and NHC identity records (from slice 03's committed candidates; comparison re-derived in scratch against the current manifest; no engine, CPU only).
-- [ ] Candidates (alone), bundles, acceptance records, the Phase 3 body, the proof.
-- [ ] Commit the records/body/proof; run the updater once. Hand back to the lead for TJ's batch.
+- [x] Index. Set progress to `executing`. Sweep the host. Compute the three projections and timeouts from slice 04/05 numbers.
+- [x] Ru job → records → reads → Ru replay (and a Ru before job only if the replay calls for one); NHC job → records → reads → NHC before job (worktree, fresh store); CPA job → records → reads → CPA replay check.
+- [x] The three offline checks (GFN-FF jobs through the line).
+- [x] The deferred CPA and NHC identity records (from slice 03's committed candidates; comparison re-derived in scratch against the current manifest; no engine, CPU only).
+- [x] Candidates (alone), bundles, acceptance records, the Phase 3 body, the proof.
+- [x] Commit the records/body/proof; run the updater once. Hand back to the lead for TJ's batch.
 
 ## 4. The Negative Space (Constraints)
 
@@ -217,11 +217,11 @@ Residual: NHC member searches have never run sampled (wall unknown, ~6 min estim
 
 ## Proof contract
 
-- [ ] Each job's `job run` line, exit, wall, peak RSS, projection and timeout; the host-check evidence.
-- [ ] The start → end records' paths, timestamps and sha256s, written before the junit read times.
-- [ ] Offline checks: scripts' sha256, commands, exits; identity 0/N; the Q-I3 table for every searched Ru member; the window gap per case vs 6.72.
-- [ ] The three-column table for every gated row; candidate shas; bundle manifests; acceptance exits (ensemble and the two identity records, each with its command line); the Phase 3 body path.
-- [ ] Dedup before/after (amended 12-07):
+- [x] Each job's `job run` line, exit, wall, peak RSS, projection and timeout; the host-check evidence.
+- [x] The start → end records' paths, timestamps and sha256s, written before the junit read times.
+- [x] Offline checks: scripts' sha256, commands, exits; identity 0/N; the Q-I3 table for every searched Ru member; the window gap per case vs 6.72.
+- [x] The three-column table for every gated row; candidate shas; bundle manifests; acceptance exits (ensemble and the two identity records, each with its command line); the Phase 3 body path.
+- [x] Dedup before/after (amended 12-07):
   - the before job's worktree sha, store root and `job run` line;
   - the Ru and CPA replay scripts' sha256, commands and exits;
   - the per-TS table;
@@ -230,7 +230,7 @@ Residual: NHC member searches have never run sampled (wall unknown, ~6 min estim
   - the oracle run's commands, exits and binary sha256s;
   - the agreement table;
   - any crash recorded and skipped.
-- [ ] ruff check, the ruff format oracle, mypy, full pytest (CPU, through the line) and the scrub, each with its command and exit.
+- [x] ruff check, the ruff format oracle, mypy, full pytest (CPU, through the line) and the scrub, each with its command and exit.
 
 ## Source material
 

@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-09T13:28:47+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-09T13:35:02+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -27,3 +27,4 @@
 - 2026-12-09T13:12:26+00:00 audit_failed - audit iteration 1 FAIL (473e4c5..ccf7eb8): proof contract evidence missing (per-job table incl. NHC memory.peak, records/scripts sha256s, candidate shas and recorder commands, dedup/oracle provenance, per-stage cache table, per-member initial_mode); body 6.3 row 4 reversed. Numbers verified; suites green.
 - 2026-12-09T13:28:47+00:00 executing - fix round 1: proof addendum 02 and body 6.3 committed c83c94a; no recompute
 - 2026-12-09T13:28:47+00:00 executed - fix round 1: proof addendum 02 and body 6.3 committed c83c94a; no recompute
+- 2026-12-09T13:35:02+00:00 audited
