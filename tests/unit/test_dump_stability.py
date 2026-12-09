@@ -96,8 +96,8 @@ PLAN_SHA256_V0103 = {
 PLAN_SHA256_V0104 = {
     "cases/nhc-michael-wang2020/plans/uma.gate.plan.yaml": "c081aa8664374fc0",
     "cases/ru-metathesis-martinez2022/plans/uma.ens.plan.yaml": "bb95113298853d06",
-    "cases/cpa-aza-cope-falcone2021/plans/uma.ens.plan.yaml": "5c8e6bfd3800286f",
-    "cases/nhc-michael-wang2020/plans/uma.ens.plan.yaml": "a23605e6eeba2555",
+    "cases/cpa-aza-cope-falcone2021/plans/uma.ens.plan.yaml": "f6c327b37279b19e",
+    "cases/nhc-michael-wang2020/plans/uma.ens.plan.yaml": "7869fabf724349f3",
 }
 """The NHC gate plan (v0.10.4 slice 02): the shipped plan plus ``allowed_h_moves``.
 

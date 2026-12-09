@@ -60,7 +60,12 @@ def _pathway_free_energy_hartree(ensemble: TSEnsemble, rt: float) -> float:
     return lowest - rt * math.log(total)
 
 
-def _check_inputs(pathways: Mapping[str, TSEnsemble], kind: str, temperature_k: float) -> list[str]:
+def _check_inputs(
+    pathways: Mapping[str, TSEnsemble],
+    kind: str,
+    temperature_k: float,
+    orientation_checked: bool = False,
+) -> list[str]:
     """Raise ``SelectivityInputError`` unless the pathways are comparable; return sorted names."""
     if kind not in _KINDS:
         raise SelectivityInputError(f"kind must be one of {_KINDS}, got {kind!r}")
@@ -91,10 +96,11 @@ def _check_inputs(pathways: Mapping[str, TSEnsemble], kind: str, temperature_k: 
                 f"recipe_identity: pathway {name!r} differs from {names[0]!r} "
                 "(engine name, model or version)"
             )
-        if kind == "ee" and len(ensemble.members) > 1:
+        if kind == "ee" and len(ensemble.members) > 1 and not orientation_checked:
             raise SelectivityInputError(
-                f"kind='ee' is refused over multi-member ensembles: pathway {name!r} has "
-                f"{len(ensemble.members)} members (DV-08)"
+                "kind='ee' over multi-member ensembles needs every pathway's members checked "
+                "for absolute orientation (orientation_centers; F8, DV-08): "
+                f"pathway {name!r} has {len(ensemble.members)} members"
             )
     return names
 
@@ -108,14 +114,24 @@ def _softmax_fractions(free_energies: Sequence[float], rt: float) -> list[float]
 
 
 def score_selectivity(
-    pathways: Mapping[str, TSEnsemble], *, kind: SelectivityKind, temperature_k: float
+    pathways: Mapping[str, TSEnsemble],
+    *,
+    kind: SelectivityKind,
+    temperature_k: float,
+    orientation_checked: bool = False,
 ) -> SelectivityResult:
     """Score competing pathways from their TS ensembles.
 
     Args:
         pathways: Pathway label -> its TS ensemble; at least two, each with a summed member.
-        kind: ``ee``, ``de`` or ``regio`` (a label; ``ee`` needs single-member pathways, DV-08).
+        kind: ``ee``, ``de`` or ``regio`` (a label; ``ee`` over a multi-member pathway needs
+            ``orientation_checked``: DV-08, F8).
         temperature_k: Temperature (K); every ensemble must have been summed at it.
+        orientation_checked: ``True`` when the absolute orientation check ran on every member of
+            every scored pathway (each pathway's template declared ``orientation_centers``). The
+            face tuple cannot tell a mirror-image member from the pathway's own (v0.6.0 F8), so
+            ``ee`` over several members is refused without it. The weighting is the same for
+            every kind (v0.10.4, slice 14, TJ).
 
     Returns:
         ddG-dagger (minor minus major, or second minus major for more than two pathways), the
@@ -128,9 +144,9 @@ def score_selectivity(
     Raises:
         SelectivityInputError: Fewer than two pathways, a pathway with no summed member, mixed
             temperature, reactants or recipe identity, or ``kind="ee"`` over a multi-member
-            ensemble.
+            ensemble without ``orientation_checked``.
     """
-    names = _check_inputs(pathways, kind, temperature_k)
+    names = _check_inputs(pathways, kind, temperature_k, orientation_checked)
     rt = _rt_hartree(temperature_k)
     free_energy = {n: _pathway_free_energy_hartree(pathways[n], rt) for n in names}
     ranked = sorted(names, key=lambda n: (free_energy[n], n))

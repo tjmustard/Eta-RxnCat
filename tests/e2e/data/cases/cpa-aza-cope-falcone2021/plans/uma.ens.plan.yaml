@@ -12,6 +12,8 @@
 # Seeds-only: no conformer search and no embedding; every node starts from its SI geometry.
 # Atom order: TS indices below are SI order, 0-based (xyz/*.xyz); species seeds are the SI XYZ files,
 # reordered by eta into the graph's AddHs(SMILES) order.
+# Slice 14 (TJ b + A, 12-09): orientation_centers [5, 10] on both TS blocks turn on the absolute orientation
+# check (the face tuple is reflection-blind, F8), so kind ee scores the multi-member pathways (DV-08).
 # Pathways major (TS-1-major) and minor (TS-1-minor) start from A-1, selectivity kind ee, one member
 # each. DV-08 holds under seeds-only: a node whose only member is excluded stops the node.
 # forming_window_angstrom is the person's Q-V1 answer, per TS node: [1.55, 2.55] Angstrom for
@@ -67,7 +69,7 @@ ts:
     - [5, 10]  # C5-C10, SI order 0-based
     constrained_core: [0, 1, 2, 5, 7, 10, 13, 31]  # SI order 0-based
     expected_face: null
-    orientation_centers: []
+    orientation_centers: [5, 10]  # the forming-bond ends (v0.10.4 slice 14, TJ A)
     forming_window_angstrom: [1.55, 2.55]
     breaking_bonds:
     - [0, 1]  # SI order 0-based
@@ -79,7 +81,7 @@ ts:
     - [5, 10]  # C5-C10, SI order 0-based
     constrained_core: [0, 1, 2, 5, 7, 10, 13, 31]  # SI order 0-based
     expected_face: null
-    orientation_centers: []
+    orientation_centers: [5, 10]  # the forming-bond ends (v0.10.4 slice 14, TJ A)
     forming_window_angstrom: [1.55, 2.55]
     breaking_bonds:
     - [0, 1]  # SI order 0-based
