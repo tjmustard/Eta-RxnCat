@@ -247,9 +247,36 @@ Above about 10 % v0.10.5's scaling line applies (SPEC): NHC and CPA are above it
 | Ru TS_trans | crest:393 ← crest:82 | 0.517 | H (96) | 0.264 | 0.1234 | 2.985 | 30 | 10 (crest:145) | yes (rank 8) |
 | CPA minor | crest:23 ← crest:17 | 0.526 | H (88) | 0.255 | 0.1209 | 0.167 | 17 | 10 (crest:11) | no (rank 14) |
 | CPA minor | crest:27 ← crest:19 | 0.522 | H (72) | 0.259 | 0.1201 | 0.190 | 17 | 10 (crest:11) | no (rank 15) |
-| CPA minor | crest:11 ← crest:197 | 0.549 | Br (82) | 0.232 | 0.1206 | 2.842 | 63 | 10 (crest:11) | yes (rank 10) |
+| CPA minor | crest:197 ← crest:11 | 0.549 | Br (82) | 0.232 | 0.1206 | 2.842 | 63 | 10 (crest:11) | yes (rank 10) |
+
+Source of the ranks: the stored CREST block of each run (the run record keeps only the refusal count and the merge list, not the start order); a rank is the position among the distinct starts in CREST-index order, counting the merged-away start as if it had survived. The Ru rank 30 (crest:393) comes from the Ru TS_trans CREST block in the store (`crest_block_key` in the run record).
 
 A merged-away start matters only if it would have been among the ten searched, in the sampler's order (CREST index). All four would rank beyond the tenth, so the merges did not change what was searched, and the lead's ruling (12-09 08:44Z) accepts them: no recompute. TJ's rule (Q-RT3) is that an `in_gap` merge is stop-and-report; this is the report.
+
+**Per-member `initial_mode` of all 20 CPA re-searches** (slice 15's rule; read from the stored `ts_opt` payloads of the rerun; each re-search found exactly one negative Hessian mode, followed it and converged):
+
+| pathway | start | source | steps | converged | rule | n_negative | forming_overlap_followed | forming_overlap_best | followed eigenvalue (Eh/Bohr²) | disposition |
+|---|---|---|---|---|---|---|---|---|---|---|
+| major | 1 | crest:0 | 4 | True | single_negative | 1 | 0.569 | 0.569 | -0.01851 | merged |
+| major | 2 | crest:10 | 6 | True | single_negative | 1 | 0.569 | 0.569 | -0.01850 | kept |
+| major | 3 | crest:11 | 2 | True | single_negative | 1 | 0.568 | 0.568 | -0.01848 | kept |
+| major | 4 | crest:12 | 2 | True | single_negative | 1 | 0.568 | 0.568 | -0.01851 | merged |
+| major | 5 | crest:19 | 2 | True | single_negative | 1 | 0.569 | 0.569 | -0.01857 | merged |
+| major | 6 | crest:24 | 8 | True | single_negative | 1 | 0.569 | 0.569 | -0.01856 | merged |
+| major | 7 | crest:31 | 15 | True | single_negative | 1 | 0.567 | 0.567 | -0.01841 | merged |
+| major | 8 | crest:34 | 15 | True | single_negative | 1 | 0.567 | 0.567 | -0.01839 | kept |
+| major | 9 | crest:38 | 5 | True | single_negative | 1 | 0.569 | 0.569 | -0.01851 | merged |
+| major | 10 | crest:47 | 18 | True | single_negative | 1 | 0.566 | 0.566 | -0.01838 | kept |
+| minor | 1 | crest:0 | 3 | True | single_negative | 1 | 0.743 | 0.743 | -0.01745 | kept |
+| minor | 2 | crest:1 | 3 | True | single_negative | 1 | 0.742 | 0.742 | -0.01753 | kept |
+| minor | 3 | crest:3 | 5 | True | single_negative | 1 | 0.743 | 0.743 | -0.01757 | kept |
+| minor | 4 | crest:4 | 3 | True | single_negative | 1 | 0.743 | 0.743 | -0.01758 | merged |
+| minor | 5 | crest:5 | 4 | True | single_negative | 1 | 0.744 | 0.744 | -0.01750 | merged |
+| minor | 6 | crest:6 | 2 | True | single_negative | 1 | 0.742 | 0.742 | -0.01756 | merged |
+| minor | 7 | crest:7 | 40 | True | single_negative | 1 | 0.747 | 0.747 | -0.01983 | kept |
+| minor | 8 | crest:9 | 3 | True | single_negative | 1 | 0.743 | 0.743 | -0.01748 | kept |
+| minor | 9 | crest:10 | 2 | True | single_negative | 1 | 0.742 | 0.742 | -0.01756 | merged |
+| minor | 10 | crest:11 | 2 | True | single_negative | 1 | 0.742 | 0.742 | -0.01754 | merged |
 
 ### 6.4 Merges that differ only in a hydrogen
 
