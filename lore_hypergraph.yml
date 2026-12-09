@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 100
+  ADR: 101
   STORY: 0
   CANON: 0
 nodes:
@@ -5254,3 +5254,51 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.4.14
+- id: ADR-0101
+  type: decision
+  title: An ensemble TS re-search follows the start's single negative mode when exactly
+    one exists (opt-in, interim until v0.11.0)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0101-an-ensemble-ts-re-search-follows-the-start-s-single-negative.md
+  content_sha256: 293b44817994ff4f14307bd7a671d8b347ff025bb41c8fea9f1df1b4cb407909
+  anchors:
+    components:
+    - eta_rxncat_optimize
+    - eta_rxncat_selectivity
+    - eta_rxncat_species_runner
+    - eta_rxncat_core
+    files:
+    - src/eta_rxncat/optimize/ts_base.py
+    - src/eta_rxncat/orchestrator/ts.py
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    - src/eta_rxncat/core/ts_models.py
+    - src/eta_rxncat/core/selectivity_models.py
+    - tests/e2e/data/cases/cpa-aza-cope-falcone2021/plans/uma.ens.plan.yaml
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_rxncat/optimize/prfo_single_negative.py
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-09T04:54:04+00:00'
+    source: OPR.0.10.4.15
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-09T04:54:04+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.4.15
