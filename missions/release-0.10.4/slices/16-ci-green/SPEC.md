@@ -10,7 +10,7 @@ intent: "Make GitHub CI green on main without changing src, plans, digests or st
 depends_on: [OPR.0.10.4.7]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [".github/workflows/ci.yml", tests/json_close.py, tests/unit/utils/test_json_close.py, tests/unit/review/test_case_section.py, tests/e2e/test_plans_e2e8.py, tests/e2e/test_v080_tier4_hf13.py, tests/unit/test_five_tier_harness.py]
@@ -150,12 +150,12 @@ Residuals:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha (`61b4a7e` expected).
-- [ ] Re-derive the six asset digests at `61b4a7e`, then Mini-requirement 2.
-- [ ] Mini-requirement 1 (two lines).
-- [ ] The helpers and their tests (Mini-requirement 3), then the 13 test edits (Mini-requirement 4).
-- [ ] The mutation runs (Mini-requirement 5) in a throwaway worktree.
-- [ ] The gates (Proof contract), CPU suites through the host line.
+- [x] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha (`61b4a7e` expected).
+- [x] Re-derive the six asset digests at `61b4a7e`, then Mini-requirement 2.
+- [x] Mini-requirement 1 (two lines).
+- [x] The helpers and their tests (Mini-requirement 3), then the 13 test edits (Mini-requirement 4).
+- [x] The mutation runs (Mini-requirement 5) in a throwaway worktree.
+- [x] The gates (Proof contract), CPU suites through the host line.
 - [ ] Commit the named files only. Run the updater once. Write the proof. Hand back to the lead with the commit sha. **The lead pushes; the builder does not.**
 
 ## 4. The Negative Space (Constraints)

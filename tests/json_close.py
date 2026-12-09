@@ -10,6 +10,7 @@ output and a comparison never moves the baseline.
 
 import hashlib
 import math
+import re
 from pathlib import Path
 from typing import Any
 
@@ -46,6 +47,61 @@ def assert_json_close(
         AssertionError: the trees differ; the message names the first differing JSON path.
     """
     _compare(actual, expected, "$", rel_tol, abs_tol)
+
+
+COORD_ABS_TOL = 1e-9
+"""Å, absolute: the tolerance on a coordinate float (v0.10.4 slice 16, TJ option A, 12-09).
+
+The TS1b_x pure-graft start places atoms 15 and 16 through ``np.linalg.eigh`` and matmuls, and the
+last bit of the result depends on the CPU's vector width (CI differs from the dev host by 1-2 ULP).
+No other float, and no relative slack, rides on this tolerance.
+"""
+
+_NUMBER = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
+_COORD_ROW = re.compile(rf"^(\s*)- \[({_NUMBER}), ({_NUMBER}), ({_NUMBER})\]$")
+_COORD_KEY = re.compile(r"^\s*coordinates:\s*$")
+
+
+def assert_json_close_coords(actual: Any, expected: Any) -> None:
+    """Assert two JSON trees are equal, except a coordinate float may differ by ``COORD_ABS_TOL``.
+
+    A coordinate float is a float inside an array under a key named ``coordinates``; it matches
+    within ``COORD_ABS_TOL`` absolute (relative tolerance 0). Structure, keys, list lengths and
+    every other value, floats included (``conv_tol: 1e-10`` never equals ``0.0``), are exact.
+
+    Raises:
+        AssertionError: the trees differ; the message names the first differing JSON path.
+    """
+    _compare_coords(actual, expected, "$", False)
+
+
+def assert_plan_text_close(actual: str, expected: str) -> None:
+    """Assert two regenerated plan texts are equal, except the numbers of a coordinate row.
+
+    The line count is equal and each line is byte-equal, unless both lines are coordinate rows
+    (a YAML flow row of exactly three numbers, ``<indent>- [x, y, z]``, in the block under a
+    ``coordinates:`` key). Such rows need the same indent, and each number within
+    ``COORD_ABS_TOL``.
+
+    Raises:
+        AssertionError: the texts differ; the message names the first differing line number.
+    """
+    a_lines, e_lines = actual.splitlines(), expected.splitlines()
+    if len(a_lines) != len(e_lines):
+        raise AssertionError(f"line count {len(a_lines)} differs from {len(e_lines)}")
+    a_in = e_in = False
+    for number, (a, e) in enumerate(zip(a_lines, e_lines, strict=True), start=1):
+        a_row, e_row = _COORD_ROW.match(a), _COORD_ROW.match(e)
+        if a_in and e_in and a_row and e_row:
+            if a_row.group(1) != e_row.group(1):
+                raise AssertionError(f"line {number}: indent differs: {a!r} against {e!r}")
+            for got, want in zip(a_row.groups()[1:], e_row.groups()[1:], strict=True):
+                if abs(float(got) - float(want)) > COORD_ABS_TOL:
+                    raise AssertionError(f"line {number}: {a!r} differs from {e!r} beyond 1e-9")
+        elif a != e:
+            raise AssertionError(f"line {number}: {a!r} differs from {e!r}")
+        a_in = bool(_COORD_KEY.match(a)) or (a_in and a_row is not None)
+        e_in = bool(_COORD_KEY.match(e)) or (e_in and e_row is not None)
 
 
 def scale_first_float(tree: Any, factor: float) -> Any:
@@ -92,6 +148,31 @@ def first_string_key(tree: Any) -> tuple[Any, str]:
     out = walk(tree, "$")
     assert done, "no string value to change"
     return out, done
+
+
+def _compare_coords(actual: Any, expected: Any, path: str, in_coords: bool) -> None:
+    kinds = (_kind(actual), _kind(expected))
+    if kinds[0] != kinds[1]:
+        raise AssertionError(
+            f"{path}: kind {kinds[0]} ({actual!r}) differs from {kinds[1]} ({expected!r})"
+        )
+    if isinstance(actual, dict):
+        missing = sorted(set(expected) - set(actual))
+        extra = sorted(set(actual) - set(expected))
+        if missing or extra:
+            raise AssertionError(f"{path}: keys differ (missing {missing}, extra {extra})")
+        for key in expected:
+            _compare_coords(actual[key], expected[key], f"{path}.{key}", key == "coordinates")
+    elif isinstance(actual, list):
+        if len(actual) != len(expected):
+            raise AssertionError(f"{path}: length {len(actual)} differs from {len(expected)}")
+        for index, (a, e) in enumerate(zip(actual, expected, strict=True)):
+            _compare_coords(a, e, f"{path}[{index}]", in_coords)
+    elif isinstance(actual, float) and in_coords:
+        if abs(actual - expected) > COORD_ABS_TOL:
+            raise AssertionError(f"{path}: {actual!r} differs from {expected!r} beyond 1e-9 Å")
+    elif actual != expected:
+        raise AssertionError(f"{path}: {actual!r} differs from {expected!r}")
 
 
 def _kind(value: Any) -> str:

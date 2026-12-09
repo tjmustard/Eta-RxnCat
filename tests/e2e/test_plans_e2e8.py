@@ -15,6 +15,7 @@ import t4 as harness
 import yaml
 from e2e_env import recipe_for
 from fixtures import load_t4_fixture, load_ts_fixture
+from json_close import COORD_ABS_TOL, assert_json_close_coords, assert_plan_text_close
 from t3 import ts_recipe, ts_spec
 from test_plans import (
     Harness,
@@ -69,15 +70,22 @@ def test_the_directory_holds_exactly_the_six_plans() -> None:
 
 @pytest.mark.parametrize("stem", STEMS)
 def test_regeneration_gives_the_committed_bytes(stem: str) -> None:
-    """The builder renders exactly the committed file."""
-    assert plans.plan_text(stem).encode("utf-8") == _path(stem).read_bytes()
+    """The builder renders the committed file: byte for byte, but for the graft's last bits.
+
+    The TS1b_x pure graft differs by 1-2 ULP across CPUs (v0.10.4 slice 16), so a coordinate row
+    matches within 1e-9 Å; every other line is exact.
+    """
+    assert_plan_text_close(plans.plan_text(stem), _path(stem).read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("stem", STEMS)
 def test_plan_loads_binds_and_round_trips(stem: str) -> None:
     """The file loads to the builder's plan, binds, passes pre-run checks and round-trips."""
     plan = _load(stem)
-    assert plan == plans.COMMITTED[stem][0]()
+    # the graft's last bits differ across CPUs (slice 16): coordinates within 1e-9 Å, all else exact
+    assert_json_close_coords(
+        plan.model_dump(mode="json"), plans.COMMITTED[stem][0]().model_dump(mode="json")
+    )
     bound = bind_plan(plan)
     _check_plan(bound)  # what run_plan refuses before the lock and any engine call
     assert sorted([*bound.species, *bound.ts]) == sorted(n.id for n in plan.graph.nodes)
@@ -157,7 +165,12 @@ def test_the_pruned_plans_use_the_r58_inputs() -> None:
             if n.kind == "transition_state"
         }
         assert states["TS1b_n"] == fixture.pathway("endo").start_state(recipe)
-        assert states["TS1b_x"].coordinates == graft.coordinates
+        # the graft's last bits differ across CPUs (slice 16): shape exact, elements within 1e-9 Å
+        got, want = states["TS1b_x"].coordinates, graft.coordinates
+        assert len(got) == len(want)
+        for row_got, row_want in zip(got, want, strict=True):
+            assert len(row_got) == len(row_want) == 3
+            assert all(abs(g - w) <= COORD_ABS_TOL for g, w in zip(row_got, row_want, strict=True))
         assert states["TS1b_x"].symbols == graft.symbols
 
 
@@ -192,12 +205,21 @@ def test_unmapped_plan_first_stage_keys_equal_the_harness(
     _check_ts(bound, expected, engine, tmp_path, {})
 
 
-def _mapped_starts(name: str) -> dict[str, MolecularState]:
+def _mapped_starts(plan: RunPlan, name: str) -> dict[str, MolecularState]:
+    """The harness's starts: endo from the fixture, exo read from the committed plan under test.
+
+    A stage key hashes the exact start coordinates (ADR-0016), so a start one ULP away has another
+    key. The graft's last bits differ across CPUs (slice 16), so the exo start is the committed
+    plan's own, after a check that it is the pure graft within 1e-9 Å. The harness and the plan
+    then get bit-identical inputs and every key assert stays exact.
+    """
     fixture = load_t4_fixture(plans.MAPPED_YAML)
-    return {
-        "endo": fixture.pathway("endo").start_state(name),
-        "exo": plans.pure_graft_start(),
-    }
+    node = next(n for n in plan.graph.nodes if n.id == "TS1b_x")
+    exo = node.templates[0].components[0].state
+    assert_json_close_coords(
+        exo.model_dump(mode="json"), plans.pure_graft_start().model_dump(mode="json")
+    )
+    return {"endo": fixture.pathway("endo").start_state(name), "exo": exo}
 
 
 @pytest.mark.parametrize("engine", sorted(plans.ENGINE_NAMES))
@@ -207,8 +229,9 @@ def test_mapped_plan_first_stage_keys_equal_the_harness(
     """The committed pruned plan equals the harness given the same supplied starts."""
     name = plans.ENGINE_NAMES[engine]
     fixture = load_t4_fixture(plans.MAPPED_YAML)
-    expected = _harness_mapped(fixture, name, _mapped_starts(name), monkeypatch, tmp_path)
-    bound = bind_plan(_load(f"t4_mapped_selectivity_pruned.{engine}"))
+    plan = _load(f"t4_mapped_selectivity_pruned.{engine}")
+    expected = _harness_mapped(fixture, name, _mapped_starts(plan, name), monkeypatch, tmp_path)
+    bound = bind_plan(plan)
     assert bound.plan.ensemble_options == expected.options
     _check_species(bound, expected, engine, tmp_path)
     marks = {"exo": "PURE GRAFT (unrelaxed), not a real run's start"}
@@ -220,12 +243,13 @@ def test_hf13_plan_first_stage_keys_equal_the_harness(
 ) -> None:
     """The unit's reactants and TS1b_x, against the harness given the pure graft."""
     fixture = load_t4_fixture(plans.MAPPED_YAML)
-    full = _harness_mapped(fixture, "uma", _mapped_starts("uma"), monkeypatch, tmp_path)
+    plan = _load("hf13_ts1b_x_graft.uma")
+    full = _harness_mapped(fixture, "uma", _mapped_starts(plan, "uma"), monkeypatch, tmp_path)
     unit = Harness(
         {k: v for k, v in full.species.items() if k != "P1b_x"},
         {"exo": full.ts["exo"]},
     )
-    bound = bind_plan(_load("hf13_ts1b_x_graft.uma"))
+    bound = bind_plan(plan)
     assert bound.plan.ensemble_options == full.options
     _check_species(bound, unit, "uma", tmp_path)
     _check_ts(bound, unit, "uma", tmp_path, {"exo": "PURE GRAFT (unrelaxed)"})

@@ -4,8 +4,14 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
-from json_close import assert_json_close, snapshot_bytes
+from json_close import (
+    assert_json_close,
+    assert_json_close_coords,
+    assert_plan_text_close,
+    snapshot_bytes,
+)
 
 TREE: dict[str, Any] = {
     "name": "x",
@@ -81,3 +87,147 @@ def test_a_snapshot_must_equal_its_pin(tmp_path: Path) -> None:
     assert snapshot_bytes(path, pin) == b'{"a":1}'
     with pytest.raises(AssertionError, match="is not the pin"):
         snapshot_bytes(path, "0" * 64)
+
+
+# --- The coordinate-only tolerance (v0.10.4 slice 16) --------------------------------------------
+
+X = 1.3681904430750516
+PLAN: dict[str, Any] = {
+    "name": "p",
+    "n": 2,
+    "conv_tol": 1e-10,
+    "state": {"symbols": ["C", "H"], "coordinates": [[X, -0.5, 0.25], [0.0, 1.0, 2.0]]},
+}
+
+
+def plan_copy() -> dict[str, Any]:
+    """A deep copy of ``PLAN`` that a test may change."""
+    return {
+        **PLAN,
+        "state": {**PLAN["state"], "coordinates": [list(r) for r in PLAN["state"]["coordinates"]]},
+    }
+
+
+def ulps(value: float, count: int) -> float:
+    """``value`` moved ``count`` ULP up."""
+    for _ in range(count):
+        value = float(np.nextafter(value, np.inf))
+    return value
+
+
+def test_coords_a_2_ulp_change_on_a_coordinate_passes() -> None:
+    """The CI-class difference (2 ULP) on one coordinate is within 1e-9 Å."""
+    moved = plan_copy()
+    moved["state"]["coordinates"][0][0] = ulps(X, 2)
+    assert moved["state"]["coordinates"][0][0] != X
+    assert_json_close_coords(moved, PLAN)
+    assert_json_close_coords(PLAN, moved)
+
+
+def test_coords_a_2e9_change_on_a_coordinate_fails_and_names_the_path() -> None:
+    """2e-9 Å is past the tolerance; the message names the JSON path."""
+    moved = plan_copy()
+    moved["state"]["coordinates"][1][2] += 2e-9
+    with pytest.raises(AssertionError, match=r"\$\.state\.coordinates\[1\]\[2\]"):
+        assert_json_close_coords(moved, PLAN)
+
+
+def test_coords_a_non_coordinate_float_stays_exact() -> None:
+    """``conv_tol`` 1e-10 against 0.0 fails, and so does a 1-ULP change of a non-coordinate."""
+    zero = plan_copy()
+    zero["conv_tol"] = 0.0
+    with pytest.raises(AssertionError, match=r"\$\.conv_tol"):
+        assert_json_close_coords(zero, PLAN)
+    ulp = plan_copy()
+    ulp["conv_tol"] = ulps(1e-10, 1)
+    with pytest.raises(AssertionError, match=r"\$\.conv_tol"):
+        assert_json_close_coords(ulp, PLAN)
+
+
+@pytest.mark.parametrize("key,value", [("name", "q"), ("n", 3)])
+def test_coords_a_changed_string_or_int_fails(key: str, value: Any) -> None:
+    """Strings and ints are exact."""
+    moved = plan_copy()
+    moved[key] = value
+    with pytest.raises(AssertionError, match=key):
+        assert_json_close_coords(moved, PLAN)
+
+
+def test_coords_a_changed_key_or_length_fails() -> None:
+    """A missing key, an extra key, a shorter row list and a shorter row all fail."""
+    missing = plan_copy()
+    del missing["n"]
+    with pytest.raises(AssertionError, match="missing"):
+        assert_json_close_coords(missing, PLAN)
+    extra = plan_copy()
+    extra["more"] = 1
+    with pytest.raises(AssertionError, match="extra"):
+        assert_json_close_coords(extra, PLAN)
+    fewer = plan_copy()
+    fewer["state"]["coordinates"] = fewer["state"]["coordinates"][:1]
+    with pytest.raises(AssertionError, match="length"):
+        assert_json_close_coords(fewer, PLAN)
+    short = plan_copy()
+    short["state"]["coordinates"][0] = short["state"]["coordinates"][0][:2]
+    with pytest.raises(AssertionError, match="length"):
+        assert_json_close_coords(short, PLAN)
+
+
+def test_coords_a_float_outside_a_coordinates_array_is_not_loosened() -> None:
+    """A 2-ULP change under any other key fails, even in a list of three numbers."""
+    other = {"state": {"vector": [X, 0.0, 0.0]}}
+    moved = {"state": {"vector": [ulps(X, 2), 0.0, 0.0]}}
+    with pytest.raises(AssertionError, match=r"vector"):
+        assert_json_close_coords(moved, other)
+
+
+PLAN_TEXT = (
+    "levels:\n"
+    "  conv_tol: 1.0e-10\n"
+    "      - state:\n"
+    "          coordinates:\n"
+    f"          - [{X!r}, -0.5, 0.25]\n"
+    "          - [0.0, 1.0, 2.0]\n"
+    "          symbols: [C, H]\n"
+)
+
+
+def test_text_a_2_ulp_change_in_a_coordinate_row_passes() -> None:
+    """The same CI-class difference, in the regenerated text."""
+    moved = PLAN_TEXT.replace(repr(X), repr(ulps(X, 2)))
+    assert moved != PLAN_TEXT
+    assert_plan_text_close(moved, PLAN_TEXT)
+
+
+def test_text_a_2e9_change_fails_and_names_the_line() -> None:
+    """2e-9 Å in a coordinate row fails, naming line 5."""
+    moved = PLAN_TEXT.replace(repr(X), repr(X + 2e-9))
+    with pytest.raises(AssertionError, match="line 5"):
+        assert_plan_text_close(moved, PLAN_TEXT)
+
+
+def test_text_a_non_coordinate_line_is_byte_exact() -> None:
+    """A changed ``conv_tol`` line fails, naming line 2; so does a changed symbol line."""
+    with pytest.raises(AssertionError, match="line 2"):
+        assert_plan_text_close(PLAN_TEXT.replace("1.0e-10", "1.0e-11"), PLAN_TEXT)
+    with pytest.raises(AssertionError, match="line 7"):
+        assert_plan_text_close(PLAN_TEXT.replace("[C, H]", "[C, N]"), PLAN_TEXT)
+
+
+def test_text_a_row_outside_a_coordinates_block_is_byte_exact() -> None:
+    """A three-number row that is not under ``coordinates:`` gets no tolerance."""
+    text = "vector:\n- [1.0, 2.0, 3.0]\n"
+    with pytest.raises(AssertionError, match="line 2"):
+        assert_plan_text_close(text.replace("1.0,", repr(ulps(1.0, 2)) + ","), text)
+
+
+def test_text_a_different_indent_row_count_or_line_count_fails() -> None:
+    """A coordinate row with another indent or another number count fails; so does a line count."""
+    with pytest.raises(AssertionError, match="line 5"):
+        assert_plan_text_close(
+            PLAN_TEXT.replace("          - [1.36", "            - [1.36"), PLAN_TEXT
+        )
+    with pytest.raises(AssertionError, match="line 5"):
+        assert_plan_text_close(PLAN_TEXT.replace(", 0.25]", "]"), PLAN_TEXT)
+    with pytest.raises(AssertionError, match="line count"):
+        assert_plan_text_close(PLAN_TEXT + "x: 1\n", PLAN_TEXT)

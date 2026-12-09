@@ -41,8 +41,16 @@ CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
     "img-src 'self' data:; connect-src 'none'"
 )
-START = "7b55c8d"
-"""The slice's start commit: no other asset has changed since."""
+# v0.10.4 slice 16 (TJ option A, 12-09): every bundled asset is pinned by its sha256, not by a git
+# commit. CI has no history to ``git show`` from, and the old start commit 7b55c8d was rewritten
+# away by the 12-08 purge. A new or changed asset needs a lead ruling, as eta-view.js did.
+ASSET_SHA256 = {
+    "3Dmol-min.js": "f7cc78921ae72e7623e89cdd111434f58c2efddd2ffda1cd212644b406fb8016",
+    "LICENSE-3Dmol.txt": "4c6eaaed856f3f28a3b1a98e74f4a8a71618de7d51ea4155c29f6f793bcef861",
+    "LICENSE-cytoscape.txt": "b69b668107f802d2aca9aed41676c73d964d72d1cc4c9ed8bc41f6cfeff237ce",
+    "SOURCES.md": "6cd9636544e3f994b36156d4e2ed7784fd1946060de42bcbfb288d61e4886b45",
+    "cytoscape.min.js": "71fa9ebec21a7ca2c40cff6aacc30d1f6464e363662ad4b2c197e1adc770cd94",
+}
 # v0.10.4 slice 01 (lead ruling A): eta-view.js changed once, so it is pinned by its sha256 (see
 # test_views_v090); a future change to the file needs a lead ruling.
 ETA_VIEW_JS_SHA256 = "a8764796444934998efe21be5a477170fa4e955cffb0e8cb0588c55a212626c3"
@@ -277,17 +285,9 @@ def test_the_csp_scripts_and_assets_are_byte_equal(
         assert (tmp_path / "with" / "assets" / name).read_bytes() == (
             tmp_path / "without" / "assets" / name
         ).read_bytes()
-        if name == "eta-view.js":  # v0.10.4 slice 01 (lead ruling A): pinned by its own sha256
-            assert hashlib.sha256((ASSETS / name).read_bytes()).hexdigest() == ETA_VIEW_JS_SHA256
-            continue
-        shown = subprocess.run(
-            ["git", "show", f"{START}:src/eta_rxncat/review/assets/{name}"],
-            cwd=ROOT,
-            capture_output=True,
-            check=True,
-        ).stdout
-        assert hashlib.sha256((ASSETS / name).read_bytes()).digest() == (
-            hashlib.sha256(shown).digest()
-        )
+        # eta-view.js: v0.10.4 slice 01 (lead ruling A); the rest: slice 16. No pin fails.
+        pin = ETA_VIEW_JS_SHA256 if name == "eta-view.js" else ASSET_SHA256.get(name)
+        assert pin is not None, f"{name}: asset has no sha256 pin (a new asset needs a lead ruling)"
+        assert hashlib.sha256((ASSETS / name).read_bytes()).hexdigest() == pin, name
     for absent in ('id="case"', 'id="view-topology"', 'id="view-modes-', "Case study"):
         assert absent not in without
