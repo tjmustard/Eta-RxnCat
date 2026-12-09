@@ -19,7 +19,7 @@
 | OPR.0.10.4.4 | 04-dedup-fallback-chunked-rmsd | audited | OPR.0.10.4.3 | 2026-12-07T10:30:30+00:00 audited |
 | OPR.0.10.4.5 | 05-ensemble-plans-records | audited | OPR.0.10.4.4 | 2026-12-07T13:51:52+00:00 audited |
 | OPR.0.10.4.6 | 06-ensemble-e2e-phase3 | audited | OPR.0.10.4.9, OPR.0.10.4.12, OPR.0.10.4.13, OPR.0.10.4.14, OPR.0.10.4.15 | 2026-12-09T13:35:02+00:00 audited |
-| OPR.0.10.4.7 | 07-verdict | executed | OPR.0.10.4.6 | 2026-12-09T17:28:35+00:00 executed |
+| OPR.0.10.4.7 | 07-verdict | audited | OPR.0.10.4.6 | 2026-12-09T18:27:10+00:00 audited |
 | OPR.0.10.4.8 | 08-dedup-pairing | audited | OPR.0.10.4.5 | 2026-12-07T22:34:55+00:00 audited |
 | OPR.0.10.4.9 | 09-dedup-wiring-regression | audited | OPR.0.10.4.8, OPR.0.10.4.10, OPR.0.10.4.11 | 2026-12-08T08:40:54+00:00 audited |
 | OPR.0.10.4.10 | 10-dedup-frame-evidence | audited | OPR.0.10.4.8 | 2026-12-07T23:30:40+00:00 audited |
