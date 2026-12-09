@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executing
+- hacf_status: executed
 - status: active
-- last event: 2026-12-09T07:23:11+00:00 executing
+- last event: 2026-12-09T12:29:06+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -23,3 +23,4 @@
 - 2026-12-09T04:11:49+00:00 executing - resumed after slice 14 PASS (Start 36b0345); escape_tracking: v1
 - 2026-12-09T05:06:46+00:00 blocked - waiting on slice 15, TJ C (single negative mode re-search); CPA and NHC cached reruns done (v0104-s06-cpa-rerun2, v0104-s06-nhc-rerun); resume = rerun CPA after slice 15 PASS
 - 2026-12-09T07:23:11+00:00 executing - resumed after slice 15 PASS (Start 473e4c5); escape_tracking: v1
+- 2026-12-09T12:29:06+00:00 executed - executed: candidates (not promoted), Phase 3 body, proof, gates green after the scrub fix; CPA minor old replay bounded; commit b1674e7 + ledger. Hand-back to lead before audit.
