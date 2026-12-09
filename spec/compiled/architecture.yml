@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: eta_rxncat_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -47,30 +47,29 @@ nodes:
   - docs/tutorials/nhc-michael-wang2020.md
   - docs/tutorials/ru-metathesis-martinez2022.md
   description: >-
-    uv MIT pkg eta-rxncat 0.10.3 (hatchling, src, Py>=3.12,<3.14, uv.lock). Deps openconf==0.0.21,
+    uv MIT pkg eta-rxncat 0.10.3 (hatchling, src, Py 3.12-3.13, uv.lock). Deps openconf==0.0.21,
     numpy, scipy, pydantic, pyyaml, rdkit, pyscf. Extras gpu, mlip-mace, mlip-uma,
-    opt-geometric; dev spyrmsd==0.9.0 + rustworkx==0.18.1 (S08 oracle only); MLIP
-    extras uv-exclusive; torch cu129 index only. eta-rxncat = cli:main; __init__ imports
-    no backend. Gates ruff, strict mypy (openconf.* ignore_missing_imports), pytest.
-    Markers gpu, xtb, crest, oracle (S08), mlip_mace/uma, slow, acceptance, e2e off,
-    integration on; conftest: HF_HUB/TRANSFORMERS offline, ETA_RXNCAT_ACCEPTANCE=1
-    fails skips/xfails; AST bans module-level skips (engine/acceptance/integration);
-    .venv-accept-* ignored. tools/licence_gate.py --profile base|<extra>: dists vs
-    [tool.eta-rxncat.licence-gate], pinned exemptions (stale ones, bad dist-infos
-    fail). test_package.py bans copyleft, crest (LGPL) imports/files/ELF/deps, heavy
-    engine/optimize imports, geometric outside optimize/geometric_impl.py + _geometric_worker.py.
-    Wheel ships review assets+schema. CI: checks, licence-extras matrix. README, CHANGELOG,
-    media, LICENSE; test_identity.py pins the author; test_references.py: every tracked
-    DOI in README References. licence-inventory.md: tools, data (Falcone 2021 CPA
-    CC-BY 3.0; Wang 2020 NHC (c) ACS; Martinez 2022 Ru CC BY 4.0). docs/prd/v<ver>/:
-    starters, DISCREPANCIES (v0.10.4 DV-01 CPA plan-bonds exempt, DV-02 refine), ACCEPTANCE_RESULT
-    (.1-.4), measurements/PM.json (.1-.3), E2E docs, design/, v0.10.4 dedup_regression.md
-    (+ scripts, pin_diff tsvs); PLAN_DISCREPANCIES.md. tutorials (E2E runs sh): openconf-conformers
-    (v0.10.0), cpa-aza-cope (.1), nhc-michael-wang2020 (.2; .4 runs plans/uma.gate.plan.yaml),
-    ru-metathesis-martinez2022 (.3); case-studies/POLICY.md. S05: CHANGELOG; tutorials'
-    Ensemble (v0.10.4) (uma.ens.plan.yaml: CREST -ewin 8.7, 0.50 A drift cap; unrun).
-    S13: publish_scrub external_si_path/_content (never baselined); POLICY external-SI;
-    NHC tutorial SI steps; history-rewrite-2026-12-08.md.
+    opt-geometric; dev spyrmsd+rustworkx (S08 oracle); MLIP extras uv-exclusive; torch
+    cu129 index only. eta-rxncat = cli:main; __init__ no backend. Gates ruff, strict
+    mypy (openconf.* ignore_missing_imports), pytest. Markers gpu, xtb, crest, oracle
+    (S08), mlip_mace/uma, slow, acceptance, e2e off, integration on; conftest: HF
+    offline, ETA_RXNCAT_ACCEPTANCE=1 fails skips/xfails; AST bans module-level skips;
+    .venv-accept-* ignored. tools/licence_gate.py --profile: dists vs [tool.eta-rxncat.licence-gate],
+    pinned exemptions (stale/bad fail). test_package.py bans copyleft, crest (LGPL)
+    imports/files/ELF/deps, heavy engine/optimize imports, geometric outside its two
+    modules. Wheel ships review assets+schema. CI: checks, licence matrix. README/CHANGELOG/media/LICENSE;
+    test_references.py: every tracked DOI in README References. licence-inventory.md:
+    tools, data (Falcone 2021 CPA CC-BY 3.0; Wang 2020 NHC (c) ACS; Martinez 2022
+    Ru CC BY 4.0). docs/prd/v<ver>/: starters, DISCREPANCIES (v0.10.4 DV-01 CPA plan-bonds
+    exempt, DV-02 refine), ACCEPTANCE_RESULT (.1-.4), measurements/PM.json (.1-.3),
+    E2E docs, design/, v0.10.4 dedup_regression.md (+scripts, tsvs); S06 identity/+ensemble/
+    ACCEPTANCE_RESULT.<case>.json (CPA/NHC identity re-derived; NHC numeric), measurements/window_gap.json,
+    PHASE3_BODY.md (TJ batch; Q-I3-R B: ADR-0094 item 2 relaxed, v0.10.4 Ru); PLAN_DISCREPANCIES.md.
+    tutorials (E2E runs sh): openconf-conformers (v0.10.0), cpa-aza-cope (.1), nhc-michael-wang2020
+    (.2; .4 runs plans/uma.gate.plan.yaml), ru-metathesis-martinez2022 (.3); case-studies/POLICY.md.
+    S05: CHANGELOG; tutorials' Ensemble (v0.10.4) (uma.ens.plan.yaml: CREST -ewin
+    8.7, 0.50 A drift cap; unrun). S13: publish_scrub external_si_path/_content (never
+    baselined); POLICY external-SI; NHC tutorial SI steps; history-rewrite-2026-12-08.md.
   inputs: []
   outputs:
   - data_type: python_package_eta_rxncat_version
@@ -84,9 +83,9 @@ nodes:
   provenance:
     last_slice: OPR.0.10.4.6
   review:
-    reviewed_at: '2026-12-09T07:19:34+00:00'
-    reviewed_by: audit:OPR.0.10.4.15
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-09T13:34:20+00:00'
+    reviewed_by: audit:OPR.0.10.4.6
+    summary: patched description
   spec_refs:
   - OPR.0.2.0.11
   - OPR.0.3.0.1
