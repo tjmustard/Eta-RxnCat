@@ -1,5 +1,7 @@
 On a TS re-search that starts from a converged seed's core (the TS ensemble path), when the start's own rigid-projected Cartesian Hessian has **exactly one** eigenvalue below −1.0e-3 Eh/Bohr², P-RFO's first step follows that mode instead of the forming-only overlap pick. It is opt-in per plan (`TSEnsembleOptions.research_initial_mode: single_negative`), and in v0.10.4 only CPA's `uma.ens.plan.yaml` declares it. **This is interim:** v0.11.0's TS rule replaces it.
 
+**Exception to ADR-0034 (CANON).** ADR-0034 makes the initial TS mode the maximum overlap with the forming-bond stretch, refused below 0.60. This decision is a narrow exception to it: only on the first step of an ensemble re-search whose plan declares `research_initial_mode: single_negative`, and only when the start has exactly one negative mode, that mode is followed with no overlap floor. Everywhere else ADR-0034 holds unchanged, and this exception ends when v0.11.0's TS rule supersedes this decision.
+
 **The rule.**
 - **Scope:** the first step of each re-search only. Every later step, the Bofill refresh and every P-RFO option are unchanged.
   - The seed search, refine re-optimisation and every plan that does not declare the setting keep the forming-only pick.

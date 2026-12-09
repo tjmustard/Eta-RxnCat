@@ -810,3 +810,87 @@ This amends ADR-0090's sentence "Committed third-party data is the coordinates a
 
 Basis: the NHC SI licence audit (12-08: the Wang 2020 article is closed, and its SI is "for research use" only); TJ Q-L1 (purge history, Plan B) and the open choices (12-08: the graph removed and rebuilt; NHC (i), numeric only). The variable's name follows ADR-0087's user-supplied `ETA_RXNCAT_CREST`.
 <!-- /lore:ADR-0099 -->
+<!-- lore:ADR-0100 -->
+The selectivity scorer may compute kind `ee` over multi-member TS ensembles. It does so only when every scored pathway's members were each checked for their absolute face by a declared `orientation_centers` set. Without that check, ee over a multi-member pathway stays refused, and the refusal names F8 and DV-08. Single-member ee is unchanged, byte for byte.
+
+**What ensemble ee is.** It uses the same Boltzmann sum that de and regio already use, with no new weighting:
+- per pathway, `G_p = -RT ln sum_i g_i exp(-G_i/RT)` over the kept members (`selectivity.py` `_pathway_free_energy_hartree`, ~52-59);
+- then `ddG = G_minor - G_major`, `r = exp(ddG/RT)` and ee `= 100 (r - 1)/(r + 1)`.
+
+Before this decision, the only ee-specific code was the guard (~93-97). It refused ee when any pathway had more than one member.
+
+**Why the guard existed, and what now covers it.**
+- **The risk (v0.6.0 RedTeam F8, `docs/prd/v0.6.0/design/RedTeam_Report.md:44`):** with ensembles and `kind="ee"`, a mirror-image TS conformer belongs to the other enantiomeric pathway, and nothing assigned members to the right pathway.
+- **Resolve's code reading (12-09, at `591cfb1`):** this was still true for every v0.10.4 plan.
+  - The face check (`ts_ensemble.py` ~1124-1131, through `forming_bond_configuration` in `conformers/ts_sampler.py` ~193-269) runs on every member. When both forming-bond ends are defined, it compares `sign V_i * sign V_j`, which a reflection leaves unchanged.
+  - Measured on CPA's SI seeds: TS-1-major and TS-1-minor both give face `(-1,)`, while their absolute end signs are opposite.
+  - The identity gates (ADR-0035, ADR-0094, ADR-0095) compare bond graphs only.
+  - The dedup (ADR-0098) uses proper rotations, so it never merges a mirror image. It does not assign one to a pathway either.
+- **The cover:** the existing absolute check, `orientation_centers` (`ts_ensemble.py` ~1133, `_orientation_signs` ~504-524). It takes the signed volume at each declared centre over its three lowest-index seed neighbours, and a member whose signs differ from the seed's is excluded as `orientation_mismatch`.
+  - It runs on every sampled member at every level the ensemble searches.
+  - v0.10.4 declares it for CPA (`[5, 10]`) and NHC (`[3, 71]`) in their ensemble plans.
+  - On CPA's SI seeds, the volumes are -2.35/-2.78 Å³ (major) and +2.29/+2.75 Å³ (minor).
+- **The near-flat rule (added 12-09): ε = 0.5 Å³, absolute, at every declared orientation centre.**
+  - **The problem.** Before this rule, `_orientation_signs` took `np.sign` of the volume with no threshold (`ts_ensemble.py` ~522-523). A centre flattened at the TS could give a sign that is float noise, and `sign(0) = 0` excluded the member as `orientation_mismatch`, with no label saying why.
+  - **For a member.** If `|V| < ε` (strict) at any centre, the member is excluded as `orientation_ambiguous`, with each such centre and its |V| recorded. This test runs before the sign comparison. An ambiguous member is excluded and labelled, never kept silently and never dropped silently.
+  - **For the seed.** If `|V| < ε` at any centre, the ensemble fails `seed:orientation_ambiguous`.
+  - **At exactly ε,** the member is not ambiguous.
+  - **Basis.** CPA's SI seeds have |V| 2.29–2.78 Å³ over the check's own frames, so ε is about 20 % of the smallest. It is one value, not a plan field.
+  - **Many members inside ε** is reported to the lead as a finding, with counts per pathway. It is not tuned away; ε changes only on TJ's word. Slice 06's reruns measure every CPA and NHC member's |V| at each centre.
+  - TJ, 12-09 ~02:15Z, verbatim, via the advisor: "A: absolute 0.5 Å³ (Rec)".
+
+**Scope.**
+- The plans keep `selectivity_kind: ee`.
+- The scorer is told whether the absolute check covered every scored pathway, i.e. whether the chosen template of each pathway's node declares non-empty `orientation_centers`.
+- No record field changes.
+- `run_selectivity` (the v0.6.0 slice 07 composer) declares no centres, so it keeps the refusal.
+
+**Basis:**
+- TJ, 12-09 ~02:00Z: "(b) allow ee over ensembles". CPA is a chiral phosphoric acid, so a de or regio label would be false. Boltzmann-weighting each diastereomeric TS's conformers before the ee is standard (TJ). Each member's G is quasi-RRHO: Grimme, S. *Chem. Eur. J.* 2012, 18, 9955–9964, DOI 10.1002/chem.201200497.
+- TJ, 12-09 ~02:05Z, on resolve's F8 options: "A: turn the existing check on".
+- DV-08 (v0.6.0): the single-member restriction it replaces.
+- TJ, 12-09 ~02:00Z: "Show me the structures when they're ready so I can look at their vibrational modes and the faces that they are reacting on to determine if there's any scrambling of an antiomeric excess". His review of the CPA and NHC members gates the v0.10.4 push. If he finds scrambling that the check missed, this decision is reworked first.
+
+**Not covered.** No check verifies the catalyst's own stereo elements (CPA's axis, NHC's stereocentres). Inverting them needs a bond-breaking-scale barrier, which conformer sampling does not cross; the graph gates would not see it either. This is recorded, not gated.
+<!-- /lore:ADR-0100 -->
+<!-- lore:ADR-0101 -->
+On a TS re-search that starts from a converged seed's core (the TS ensemble path), when the start's own rigid-projected Cartesian Hessian has **exactly one** eigenvalue below −1.0e-3 Eh/Bohr², P-RFO's first step follows that mode instead of the forming-only overlap pick. It is opt-in per plan (`TSEnsembleOptions.research_initial_mode: single_negative`), and in v0.10.4 only CPA's `uma.ens.plan.yaml` declares it. **This is interim:** v0.11.0's TS rule replaces it.
+
+**Exception to ADR-0034 (CANON).** ADR-0034 makes the initial TS mode the maximum overlap with the forming-bond stretch, refused below 0.60. This decision is a narrow exception to it: only on the first step of an ensemble re-search whose plan declares `research_initial_mode: single_negative`, and only when the start has exactly one negative mode, that mode is followed with no overlap floor. Everywhere else ADR-0034 holds unchanged, and this exception ends when v0.11.0's TS rule supersedes this decision.
+
+**The rule.**
+- **Scope:** the first step of each re-search only. Every later step, the Bofill refresh and every P-RFO option are unchanged.
+  - The seed search, refine re-optimisation and every plan that does not declare the setting keep the forming-only pick.
+- **The Hessian:** the start's own, the first exact Hessian P-RFO evaluates there, so no engine call is added.
+- **"Negative":** a projected eigenvalue below −1.0e-3 Eh/Bohr² (strict). This is one constant, not a plan field.
+  - Basis: the reaction eigenvalue is −0.0185 (major seed TS), −0.0175 (minor seed TS) and −0.0169 (a minor member), and the next is +2.6e-5 to +3.4e-5 (the architect's `diag.json`).
+  - It changes only through a new ADR.
+- **Zero, or more than one,** below the bar: the forming-only pick as before, including its `no_reaction_mode` failure. The message also names the count.
+- **There is no overlap floor** on the followed mode. The structure identity gate (A2) and the absolute orientation check (ADR-0100, ε 0.5 Å³) still judge every result.
+- **The record:** each search records the rule used, the negative count, the followed mode and its forming overlap, and the overlap the forming-only pick would have had (`InitialModePick`, on the search result and on each ensemble member or exclusion; omitted when unset, so every existing record keeps its bytes).
+
+**Keys.**
+- The rule lives in its own module. `prfo.py`, whose bytes are the optimizer identity and key every cached `ts_opt` row of every case, is not edited.
+- The setting enters only the re-search `ts_opt` key (`opt.initial_mode`, plus the new module's source sha), and only when declared.
+- The seed, pre-relaxation, CREST and every other case's keys are unchanged. CPA's ensemble rerun recomputes only its re-searches (both pathways) and what follows from them.
+
+**Why (the diagnosis, spec-architect, 12-09; `<home>/.cache/eta-rxncat-tmp/arch-cpadiag/handback.md`).**
+- All 10 of CPA's TS-1-major re-searches failed `no_reaction_mode` before step 0. One deterministic failure was repeated 10 times: every start carries the converged UMA seed's frozen core.
+- That TS is nearly synchronous: C5–C10 1.725 Å, C0–C1 1.728 Å, mode components +0.72/−0.71. The forming-only stretch captures 0.568 of its single negative mode, which is under the 0.60 bar; the runner-up is 0.392.
+- Minor's TS is asynchronous (pick 0.74), so minor kept 5 members. Its crest:7 (86 % weight) is synchronous, and 2.41 kcal/mol below the minor seed, so it flips the ensemble ee.
+- So the sign of CPA's ensemble ee hinged on major members the pick could not search.
+
+**TJ's decision, 12-09, via the advisor, verbatim:**
+- ~04:40Z: "CPA TSs are all good." (His review of every CPA start, mode and face sign found no scrambling.)
+- ~04:41Z: "C: fix now (~1 day)".
+
+The lead and the advisor recommended D. TJ chose C knowing the push slips about a day and that v0.11.0 replaces the code.
+
+**Alternatives not taken:**
+- **(A)** forming-minus-breaking stretch in the pick (major 0.799): edits `prfo.py`, so every cached `ts_opt` key in every case invalidates.
+- **(B)** a lower `min_initial_overlap` for CPA: per level, so it also widens the bar for the seed and for minor.
+
+**Replaced by:** v0.11.0's TS rule (TJ: imaginary mode only, exactly one, score all bonds; `<home>/.hacf/eta-rxncat-hacf/drafts/ts-validation-option-c/V0110-INPUTS.md` ~123-128 and ~147). When it lands, this decision is superseded and the opt-in setting is retired.
+
+Slice: OPR.0.10.4.15. Gates the v0.10.4 push alongside ADR-0100.
+<!-- /lore:ADR-0101 -->
