@@ -10,7 +10,7 @@ intent: "Run the Ru, NHC and CPA CREST ensemble plans through the host line one 
 depends_on: [OPR.0.10.4.9, OPR.0.10.4.12, OPR.0.10.4.13, OPR.0.10.4.14, OPR.0.10.4.15]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audit_failed
 node_id: eta_rxncat_integration
 parent: null
 hacf_touches: ["tests/candidate_outputs/v0.10.4/**", "docs/prd/v0.10.4/**"]

@@ -11,6 +11,8 @@
 ## Artifacts
 
 - proof/01-execute.md - guard CLEAR: SI set 5685 passed 1 failed (scrub, fixed, 144 passed rerun); no-SI 5634 passed exit 0; CPA ee 28.48% major; oracle 60 pairs 0 failures; CPA minor old replay bounded
+- proof/02-execute.md - guard CLEAR: proof addendum for the audit's contract: job table (18 jobs, nhc-ens over its 7936 declaration disclosed), 14 records, offline checks, candidate manifests, NHC scan table, dedup/oracle provenance, cache table and 20-row initial_mode table; no recompute
+- proof/02-execute.md - guard CLEAR: proof addendum for the audit's contract: job table, records, offline checks, candidate manifests, NHC scan table, provenance, cache and initial_mode tables; gates exit 0; no recompute
 
 ## Residue / caveats
 
