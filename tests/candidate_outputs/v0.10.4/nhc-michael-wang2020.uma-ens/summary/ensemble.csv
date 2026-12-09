@@ -1,0 +1,3 @@
+plan_sha256,node_id,level_id,crest_conformers,distinct_starts,starts_searched,max_research_reached_bool,refused_starts,excluded_samples,members_kept,members_in_window,lowest_is_seed_bool,automorphism_count,dedup_basis,pre_opt_window_kcal_mol,pre_opt_window_basis_kcal_mol,pre_opt_window_margin_kcal_mol,sampling_level,gated_level
+7869fabf724349f39786be0d9173f259b48e1bb68e36557067a5e59083bc5d9f,TS5RR,uma,524,136,10,true,frozen_drift=45,,1,1,false,,,8.7,6.72,2.0,gfnff,uma_direct
+7869fabf724349f39786be0d9173f259b48e1bb68e36557067a5e59083bc5d9f,TS5SS,uma,361,56,10,true,frozen_drift=130,,1,1,false,,,8.7,6.72,2.0,gfnff,uma_direct

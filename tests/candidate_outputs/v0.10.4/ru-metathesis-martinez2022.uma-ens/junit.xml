@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="7798.606" timestamp="2026-12-08T01:35:56.807411-08:00" hostname="<host>"><testcase classname="tests.e2e.test_case_studies" name="test_the_case_ensemble_plan[ru-metathesis-martinez2022.uma-ens]" time="7798.184"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '<scratch>/s06/v0104-s06-ru-ens-basetemp/test_the_case_ensemble_plan_ru0/comparison/case_comparison.json'">case_path = PosixPath('<repo>/tests/e2e/data/cases/ru-metathesis-martinez2022/case.yaml')
+tmp_path = PosixPath('<scratch>/s06/v0104-s06-ru-ens-basetemp/test_the_case_ensemble_plan_ru0')
+
+    @pytest.mark.parametrize(
+        "case_path", [_ensemble_case(path) for path in sorted(CASES.glob("*/case.yaml"))]
+    )
+    def test_the_case_ensemble_plan(case_path: Path, tmp_path: Path) -&gt; None:
+        """The ensemble plan runs, and every ensemble row has a value (v0.10.4, R20, Q-I6 A).
+    
+        A ``fail`` verdict is recorded by the acceptance recorder and never red here; a ``missing``
+        row is red, because a missing value means the ensemble run did not produce its number.
+        """
+        spec = load_case(case_path)
+        (plan_entry,) = [p for p in spec.plans if p.role == "ensemble"]
+        plan = load_plan(case_path.parent, plan_entry)
+        try:
+            for level in plan.levels:
+                build_engine(level.engine_stage, dict(level.engine_runtime))
+        except EngineUnavailableError as exc:
+            pytest.skip(f"an engine of the ensemble plan is unavailable: {exc}")
+        environment = {
+            **os.environ,
+            "ETA_CASES": str(CASES),
+            "PATH": f"{Path(sys.executable).parent}{os.pathsep}{os.environ['PATH']}",
+        }
+        plan_path = f"$ETA_CASES/{case_path.parent.name}/{plan_entry.path}"
+        case_yaml = f"$ETA_CASES/{case_path.parent.name}/case.yaml"
+        script = (
+            f'eta-rxncat run "{plan_path}" --store ens.sqlite --out run-ens\n'
+            f'eta-rxncat summary run-ens/scheduler_run.json --plan "{plan_path}" --out summary-ens\n'
+            f'eta-rxncat case compare "{case_yaml}" summary-ens/summary.json --out comparison'
+        )
+        results = tutorial_runner.run_blocks(script.split("\n"), tmp_path, environment)
+        problems = tutorial_runner.failure_text(results)
+&gt;       report = json.loads((tmp_path / "comparison" / "case_comparison.json").read_bytes())
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/test_case_studies.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/pathlib.py:1019: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('<scratch>/s06/v0104-s06-ru-ens-basetemp/test_the_case_ensemble_plan_ru0/comparison/case_comparison.json')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<scratch>/s06/v0104-s06-ru-ens-basetemp/test_the_case_ensemble_plan_ru0/comparison/case_comparison.json'
+
+../../.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/pathlib.py:1013: FileNotFoundError</failure></testcase></testsuite></testsuites>

@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-execute.md - guard CLEAR: SI set 5685 passed 1 failed (scrub, fixed, 144 passed rerun); no-SI 5634 passed exit 0; CPA ee 28.48% major; oracle 60 pairs 0 failures; CPA minor old replay bounded
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
