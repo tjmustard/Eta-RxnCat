@@ -31,6 +31,7 @@ import five_tier as ft  # noqa: E402
 import plans  # noqa: E402
 import t4 as t4_module  # noqa: E402
 import yaml  # noqa: E402
+from json_close import assert_json_close_coords  # noqa: E402
 
 from eta_rxncat.core import (  # noqa: E402
     EnergeticSpanResult,
@@ -1419,8 +1420,12 @@ def test_with_the_pure_graft_the_plans_are_the_committed_yaml(engine: str) -> No
     """Requirement 3: the relaxed start is the only difference from the committed plans."""
     commands = dict(ft.tier_commands("t4", engine, exo_start=plans.pure_graft_start()))
     paths = ft.committed_plan_paths("t4", engine)
-    assert commands["pruned"] == load_run_plan(paths["pruned"])
-    assert commands["unmapped"] == load_run_plan(paths["unmapped"])
+    # the graft's last bits differ across CPUs (slice 16): coordinates within 1e-9 Å, all else exact
+    for label in ("pruned", "unmapped"):
+        assert_json_close_coords(
+            commands[label].model_dump(mode="json"),
+            load_run_plan(paths[label]).model_dump(mode="json"),
+        )
 
 
 @pytest.mark.parametrize("engine", ft.ENGINES)

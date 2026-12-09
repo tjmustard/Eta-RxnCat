@@ -15,6 +15,7 @@ import json
 import plans
 import pytest
 import v080
+from json_close import assert_json_close_coords
 from test_v080_tier4 import exo_start_rmsd
 
 from eta_rxncat.core import MolecularState
@@ -32,9 +33,11 @@ def _ts_start(plan, node_id: str = "TS1b_x") -> MolecularState:  # type: ignore[
 def test_hf13_plan_without_starts_is_the_committed_plan() -> None:
     """No argument, and an empty one, give the committed pure-graft plan (R67)."""
     committed = load_run_plan(plans.E2E8 / "hf13_ts1b_x_graft.uma.plan.yaml")
-    assert plans.hf13_plan() == committed
-    assert plans.hf13_plan(starts={}) == committed
-    assert plans.hf13_plan(starts=None) == committed
+    want = committed.model_dump(mode="json")
+    # the graft's last bits differ across CPUs (slice 16): coordinates within 1e-9 Å, all else exact
+    assert_json_close_coords(plans.hf13_plan().model_dump(mode="json"), want)
+    assert_json_close_coords(plans.hf13_plan(starts={}).model_dump(mode="json"), want)
+    assert_json_close_coords(plans.hf13_plan(starts=None).model_dump(mode="json"), want)
 
 
 def test_hf13_plan_supplied_exo_start_reaches_ts1b_x() -> None:
