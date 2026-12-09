@@ -8,6 +8,8 @@
 # PLAN_SHA256_V0104; uma.gate.plan.yaml is unchanged.
 # Minima M4 and R2 by openconf (resolve M-2: 24 and 12 sampled, all identity-exact). TSs: CREST (TS5RR, TS5SS)
 # with allowed_h_moves [[86, 69, 85]].
+# Slice 14 (TJ b + A, 12-09): orientation_centers [3, 71] on both TS blocks turn on the absolute orientation
+# check (the face tuple is reflection-blind, F8), so kind ee scores the multi-member pathways (DV-08).
 # nhc-michael-wang2020, UMA gate plan (v0.10.4 slice 02): the shipped uma.plan.yaml plus one
 # declared allowed H move, H86 between O69 and N85 on TS5RR and TS5SS (allowed_h_moves [H, X, Y]).
 # Why: TJ Q-S3 (12-05 ~21:25Z): "This is a acidic proton transfer. It's kind of being stabilized by
@@ -72,7 +74,7 @@ ts:
     - [3, 71]  # C3-C71, SI order 0-based
     constrained_core: [3, 69, 71, 85, 86]  # SI order 0-based
     expected_face: null
-    orientation_centers: []
+    orientation_centers: [3, 71]  # the forming-bond ends (v0.10.4 slice 14, TJ A)
     allowed_h_moves:
     - [86, 69, 85]  # H86 between O69 and N85, SI order 0-based
   reactant_node_ids: [M4, R2]
@@ -83,7 +85,7 @@ ts:
     - [3, 71]  # C3-C71, SI order 0-based
     constrained_core: [3, 69, 71, 85, 86]  # SI order 0-based
     expected_face: null
-    orientation_centers: []
+    orientation_centers: [3, 71]  # the forming-bond ends (v0.10.4 slice 14, TJ A)
     allowed_h_moves:
     - [86, 69, 85]  # H86 between O69 and N85, SI order 0-based
   reactant_node_ids: [M4, R2]

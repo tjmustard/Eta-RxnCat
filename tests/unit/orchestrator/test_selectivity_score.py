@@ -302,12 +302,62 @@ def test_mixed_recipe_identities(identity: dict[str, str]) -> None:
         score_selectivity({"a": ensemble("a", [G0]), "b": other}, kind="de", temperature_k=T)
 
 
-def test_ee_refused_over_multi_member_ensembles() -> None:
-    """DV-08: kind='ee' with any pathway of more than one member."""
+def test_ee_refused_over_multi_member_ensembles_without_the_orientation_check() -> None:
+    """DV-08, F8: kind='ee' with any pathway of more than one member needs the orientation check."""
     pathways = {"a": ensemble("a", [G0, gap(0.1)]), "b": ensemble("b", [gap(1.0)])}
-    with pytest.raises(SelectivityInputError, match="ee.*pathway 'a'.*DV-08"):
+    with pytest.raises(SelectivityInputError, match=r"ee.*F8.*DV-08.*pathway 'a' has 2 members"):
         score_selectivity(pathways, kind="ee", temperature_k=T)
+    with pytest.raises(SelectivityInputError, match="F8"):
+        score_selectivity(pathways, kind="ee", temperature_k=T, orientation_checked=False)
     assert score_selectivity(pathways, kind="de", temperature_k=T).kind == "de"
+    assert score_selectivity(pathways, kind="regio", temperature_k=T).kind == "regio"
+
+
+def test_ee_over_ensembles_is_the_shared_boltzmann_sum() -> None:
+    """The weighted ensemble ee, by hand (v0.10.4 slice 14, TJ b).
+
+    T = 298.15 K, RT = 0.5924849497 kcal/mol. Members as G relative to a common base (kcal/mol),
+    degeneracy g: pathway A (0.0, g=1), (0.5, g=1); pathway B (1.0, g=1), (1.2, g=2).
+
+    G_A = -RT ln(1 + e^(-0.5/RT)) = -RT ln(1.4300) = -0.2119286225
+    G_B = 1.0 - RT ln(1 + 2 e^(-0.2/RT)) = 1.0 - RT ln(2.4276) = +0.4746656930
+    ddG = G_B - G_A = 0.6865943154; ratio r = e^(ddG/RT);
+    ee = 100 (r - 1)/(r + 1) = 52.2243166627 %.
+    The lowest members alone would give ddG 1.0 and ee 68.787 %, so the members matter.
+    """
+    pathways = {
+        "a": ensemble("a", [G0, gap(0.5)]),
+        "b": ensemble("b", [gap(1.0), gap(1.2)], degeneracies=[1, 2]),
+    }
+    result = score_selectivity(pathways, kind="ee", temperature_k=T, orientation_checked=True)
+    assert result.kind == "ee" and result.major_pathway == "a"
+    assert result.ddG_dagger_kcal_mol == pytest.approx(0.6865943154, abs=1e-6)
+    assert result.selectivity_percent == pytest.approx(52.2243166627, abs=1e-6)
+    g_a = (result.per_pathway["a"].G_pathway_hartree - G0) * HARTREE_KCAL_MOL
+    g_b = (result.per_pathway["b"].G_pathway_hartree - G0) * HARTREE_KCAL_MOL
+    assert g_a == pytest.approx(-0.2119286225, abs=1e-6)
+    assert g_b == pytest.approx(0.4746656930, abs=1e-6)
+    assert result.ddG_dagger_kcal_mol != pytest.approx(1.0, abs=0.1)
+
+
+SINGLE_MEMBER_EE_JSON = (
+    '{"ddG_dagger_kcal_mol":1.0000000000000122,"signed_ddG_dagger_kcal_mol":'
+    '{"b_vs_a":1.0000000000000122},"ratio":5.407606565365297,"selectivity_percent":'
+    '68.78709734129906,"kind":"ee","major_pathway":"a","temperature_k":298.15,"per_pathway":'
+    '{"a":{"G_pathway_hartree":-1.234567891,"n_members":1,"n_excluded":0,"fraction":'
+    '0.8439354867064953},"b":{"G_pathway_hartree":-1.2329742895623594,"n_members":1,'
+    '"n_excluded":0,"fraction":0.15606451329350463}},"pruning":null}'
+)
+"""The JSON of ``two(G0, gap(1.0))`` as ee, pinned from the code at slice 14's start (1fc9d74)."""
+
+
+@pytest.mark.parametrize("checked", [False, True])
+def test_single_member_ee_is_byte_identical(checked: bool) -> None:
+    """Single-member ee does not depend on the orientation flag and keeps its bytes."""
+    result = score_selectivity(
+        two(G0, gap(1.0)), kind="ee", temperature_k=T, orientation_checked=checked
+    )
+    assert result.model_dump_json() == SINGLE_MEMBER_EE_JSON
 
 
 def test_unknown_kind() -> None:

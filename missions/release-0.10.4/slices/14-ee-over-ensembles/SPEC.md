@@ -10,7 +10,7 @@ intent: "Turn on the existing absolute orientation check in the CPA and NHC ense
 depends_on: [OPR.0.10.4.13]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_selectivity
 parent: null
 hacf_touches: [src/eta_rxncat/orchestrator/selectivity.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/core/selectivity_models.py, tests/e2e/data/cases/cpa-aza-cope-falcone2021/plans/uma.ens.plan.yaml, tests/e2e/data/cases/nhc-michael-wang2020/plans/uma.ens.plan.yaml, tests/e2e/data/cases/cpa-aza-cope-falcone2021/SOURCES.md, tests/e2e/data/cases/nhc-michael-wang2020/SOURCES.md, tests/unit/test_dump_stability.py, "tests/unit/orchestrator/**"]
@@ -165,14 +165,14 @@ Residuals:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha.
-- [ ] The precondition (CPA from the tree; NHC through `ETA_RXNCAT_SI_DIR`; counts, frames and volume magnitudes only). Stop on a failure.
-- [ ] The plan edits, SOURCES.md, the two plan pins, the stage-key test.
-- [ ] The reflected-member test.
-- [ ] `orientation_checked` in the scorer and the scheduler; the tests and mutations.
-- [ ] Mini-requirement 3 at ε = 0.5 Å³; its tests and mutations.
-- [ ] Gates through the line (CPU suites, `--ram-mb 4096`): the full suite with `ETA_RXNCAT_SI_DIR` set (the NHC plan pin runs) and with it unset.
-- [ ] Commit the named files only. Run the updater once. Write the proof. Hand back to the lead.
+- [x] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha.
+- [x] The precondition (CPA from the tree; NHC through `ETA_RXNCAT_SI_DIR`; counts, frames and volume magnitudes only). Stop on a failure.
+- [x] The plan edits, SOURCES.md, the two plan pins, the stage-key test.
+- [x] The reflected-member test.
+- [x] `orientation_checked` in the scorer and the scheduler; the tests and mutations.
+- [x] Mini-requirement 3 at ε = 0.5 Å³; its tests and mutations.
+- [x] Gates through the line (CPU suites, `--ram-mb 4096`): the full suite with `ETA_RXNCAT_SI_DIR` set (the NHC plan pin runs) and with it unset.
+- [x] Commit the named files only. Run the updater once. Write the proof. Hand back to the lead.
 
 ## 4. The Negative Space (Constraints)
 

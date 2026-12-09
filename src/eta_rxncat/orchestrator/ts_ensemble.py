@@ -501,15 +501,23 @@ def _first_failed_gate(gates: Mapping[str, bool]) -> str | None:
     return None
 
 
-def _orientation_signs(
-    coords: FloatArray, centers: Sequence[int], bonds: Sequence[tuple[int, int]]
-) -> list[int]:
-    """Return, per centre, the sign of the signed volume over its three lowest-index neighbours.
+ORIENTATION_EPSILON_ANGSTROM3: float = 0.5
+"""A signed volume with ``|V|`` below this is ambiguous, not a sign (TJ 12-09, absolute; slice 14).
 
-    The neighbours come from ``bonds`` (the seed's). The sign is that of
+One absolute value at every declared orientation centre of every plan: not a plan field, not per
+case, and in no stage key. It changes only on TJ's word.
+"""
+
+
+def _orientation_volumes(
+    coords: FloatArray, centers: Sequence[int], bonds: Sequence[tuple[int, int]]
+) -> list[float]:
+    """Return, per centre, the signed volume over its three lowest-index neighbours (A^3).
+
+    The neighbours come from ``bonds`` (the seed's). The volume is
     ``det([x_a - x_c, x_b - x_c, x_d - x_c])`` (mission R24).
     """
-    signs: list[int] = []
+    volumes: list[float] = []
     for center in centers:
         neighbours = sorted(
             {j for i, j in bonds if i == center} | {i for i, j in bonds if j == center}
@@ -519,9 +527,29 @@ def _orientation_signs(
                 f"orientation centre {center} has {len(neighbours)} neighbours in the seed's "
                 "bonds, needs 3"
             )
-        volume = np.linalg.det(coords[neighbours[:3]] - coords[center])
-        signs.append(int(np.sign(volume)))
-    return signs
+        volumes.append(float(np.linalg.det(coords[neighbours[:3]] - coords[center])))
+    return volumes
+
+
+def _orientation_signs(
+    coords: FloatArray, centers: Sequence[int], bonds: Sequence[tuple[int, int]]
+) -> list[int]:
+    """Return, per centre, the sign of the signed volume over its three lowest-index neighbours."""
+    return [int(np.sign(v)) for v in _orientation_volumes(coords, centers, bonds)]
+
+
+def _ambiguous_centres(centers: Sequence[int], volumes: Sequence[float]) -> list[tuple[int, float]]:
+    """Return ``(centre, |V|)`` of every centre inside the near-flat band (strict ``<``)."""
+    return [
+        (c, abs(v))
+        for c, v in zip(centers, volumes, strict=True)
+        if abs(v) < ORIENTATION_EPSILON_ANGSTROM3
+    ]
+
+
+def _ambiguous_reason(flat: Sequence[tuple[int, float]]) -> str:
+    """The exclusion reason ``orientation_ambiguous:<centre>=<|V|>[,...]`` (A^3, 4 decimals)."""
+    return "orientation_ambiguous:" + ",".join(f"{c}={v:.4f}" for c, v in flat)
 
 
 def _add(total: StageMetrics, part: StageMetrics) -> None:
@@ -858,7 +886,10 @@ def run_ts_ensemble_detailed(
         return fail("seed:face_mismatch_pathway", seed_result)
 
     seed_xyz = np.asarray(seed_final.coordinates, dtype=np.float64)
-    seed_orientation = _orientation_signs(seed_xyz, orientation_centers, seed_bonds)
+    seed_volumes = _orientation_volumes(seed_xyz, orientation_centers, seed_bonds)
+    if _ambiguous_centres(orientation_centers, seed_volumes):
+        return fail("seed:orientation_ambiguous", seed_result)
+    seed_orientation = [int(np.sign(v)) for v in seed_volumes]
     # ADR-0098, decision 1: the one reference graph of this TS's dedup, built once and handed to
     # the sampler's pre-dedup and to this ensemble's own. Nothing is compared yet, so nothing
     # more is built: the pairing waits for the members (count first).
@@ -1130,7 +1161,12 @@ def run_ts_ensemble_detailed(
             exclude(index, sample.source, "face_mismatch", wall)
             continue
         coords = np.asarray(final.coordinates, dtype=np.float64)
-        if _orientation_signs(coords, orientation_centers, seed_bonds) != seed_orientation:
+        volumes = _orientation_volumes(coords, orientation_centers, seed_bonds)
+        flat = _ambiguous_centres(orientation_centers, volumes)
+        if flat:  # before the sign comparison: a flat centre is never an orientation_mismatch
+            exclude(index, sample.source, _ambiguous_reason(flat), wall)
+            continue
+        if [int(np.sign(v)) for v in volumes] != seed_orientation:
             exclude(index, sample.source, "orientation_mismatch", wall)
             continue
         candidates.append(
@@ -1358,7 +1394,11 @@ def run_ts_ensemble(
             ``PreRelaxTimeout`` rows and new stalls together), keeping the members
             (``stall_cap_reached_bool``). ``None`` samples them all (v0.7.0, R6).
         orientation_centers: Atoms whose signed volume over their three lowest-index seed
-            neighbours must keep the seed's sign, else ``orientation_mismatch`` (v0.7.0, R24).
+            neighbours must keep the seed's sign, else ``orientation_mismatch`` (v0.7.0, R24). A
+            centre with ``|V|`` below ``ORIENTATION_EPSILON_ANGSTROM3`` (0.5 A^3, strict) is
+            ambiguous: the member is excluded ``orientation_ambiguous:<centre>=<|V|>`` before
+            any sign comparison, and a seed inside the band fails ``seed:orientation_ambiguous``
+            (v0.10.4, slice 14).
         seed_checks: Check geometries against the template's bonds (v0.7.0, R35): a sample whose
             start clashes is excluded ``seed_clash`` before any engine call, and a bond made or
             broken outside the forming bonds excludes a sample ``bond_changed:pre_relax`` or

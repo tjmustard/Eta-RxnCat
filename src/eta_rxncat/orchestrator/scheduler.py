@@ -1323,8 +1323,32 @@ class _Scheduler:
         if kind is None or len(ensembles) < 2:
             return None
         return score_selectivity(
-            ensembles, kind=kind, temperature_k=self.plan.graph.thermo.temperature_k
+            ensembles,
+            kind=kind,
+            temperature_k=self.plan.graph.thermo.temperature_k,
+            orientation_checked=self.orientation_checked(ensembles),
         )
+
+    def orientation_checked(self, ensembles: Mapping[str, TSEnsemble]) -> bool:
+        """``True`` when every scored pathway's chosen gate-level template declares centres.
+
+        The absolute orientation check then ran on every member of every scored pathway
+        (``ts_ensemble``: a member whose signed volumes differ from the seed's is excluded), which
+        is what lets ``ee`` score a pathway of several members (v0.10.4 slice 14, F8).
+        """
+        for label in ensembles:
+            node = self.pathways[label]
+            chosen = self.nodes[node.id].template
+            if chosen is None:
+                return False
+            declared = [
+                t.orientation_centers
+                for t in self.bound.ts[node.id].templates
+                if t.template_id == chosen.id
+            ]
+            if not declared or not declared[0]:
+                return False
+        return True
 
     def eligible(self, rule: PathwayPruningRule, priority: int, last: bool) -> bool:
         if any(d.rule_id == rule.id for d in self.decisions):

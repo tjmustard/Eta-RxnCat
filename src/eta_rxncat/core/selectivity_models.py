@@ -40,6 +40,7 @@ _EXCLUSION_REASON = re.compile(
     r"^(ts_search_failed:\S.*|scf_convergence|engine_error|ts_validation_failed"
     r"|gate_failed:\S.*|face_mismatch|pre_relax_failed:\S.*|outside_window"
     r"|face_undetermined|connectivity_changed|orientation_mismatch"
+    r"|orientation_ambiguous:[0-9]+=[0-9]+\.[0-9]+(,[0-9]+=[0-9]+\.[0-9]+)*"
     r"|seed_clash|frozen_drift|bond_changed:(pre_relax|ts)"
     r"|identity_changed:(h_count_differs|h_not_single_parent|protected_h_moved"
     r"|heavy_bonds_differ))$"
@@ -453,7 +454,9 @@ class TSEnsembleExclusion(CoreModel):
         reason: ``ts_search_failed:<reason>``, ``scf_convergence``, ``engine_error``,
             ``ts_validation_failed``, ``gate_failed:<check>``, ``face_mismatch``,
             ``pre_relax_failed:<error>``, ``outside_window``, ``face_undetermined``,
-            ``connectivity_changed``, ``orientation_mismatch``, ``seed_clash`` or
+            ``connectivity_changed``, ``orientation_mismatch``,
+            ``orientation_ambiguous:<centre>=<|V|>[,...]`` (the near-flat centres and their
+            volumes in A^3, v0.10.4 slice 14), ``seed_clash`` or
             ``bond_changed:<stage>`` (``pre_relax`` or ``ts``).
         pre_relax_wall_time_s: Wall time of the pre-relaxation, if one ran (mission R25).
         detail: What a seed check found; left out of the serialised form when ``None``.

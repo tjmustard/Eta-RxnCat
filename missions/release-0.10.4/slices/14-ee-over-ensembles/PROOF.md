@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: SI set 5638 passed 1 skipped exit 0; SI absent 5590 passed 49 skipped exit 0; 8 mutations caught; two plan pins moved
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
