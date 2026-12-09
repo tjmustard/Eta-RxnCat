@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-guard.md - guard CLEAR: ruff/format/mypy/scrub exit 0; pytest SI-set 5693p/1f, SI-absent 5641p/1f, the one failure (DOI check on two extra design exports) fixed and its tests rerun green
+- proof/02-qa.md - qa PASS: audit PASS iter 1 at 5a1f4a0: ruff/format/mypy/scrub exit 0; pytest SI-set 5693p/1s, SI-absent 5641p/53s exit 0; values re-read from records
 
 ## Residue / caveats
 
