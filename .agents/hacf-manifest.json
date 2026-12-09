@@ -4,7 +4,7 @@
       "gitignore": "6c820ccc0429896bbb79d2eca27a8300c3bbde10e5bcc49c7855fb708026927b"
     },
     "AGENTS.md": {
-      "hacf": "896e0ca09a39e50ba5f300bf5806181412d8418987c105664e0d7c858ebf4f6d"
+      "hacf": "c039c0b34bba26dd8c5866681073ae9c637667c9d821bcdc49d2424be6c8ed69"
     },
     "CLAUDE.md": {
       "hacf": "0781ab9675dcef77960707a138bae36ae47514e5f069668fb6bb77cc71900b8a"
@@ -45,7 +45,7 @@
     },
     ".agents/install-templates/AGENTS.md": {
       "owner": "hacf",
-      "sha256": "896e0ca09a39e50ba5f300bf5806181412d8418987c105664e0d7c858ebf4f6d"
+      "sha256": "c039c0b34bba26dd8c5866681073ae9c637667c9d821bcdc49d2424be6c8ed69"
     },
     ".agents/install-templates/CLAUDE.md": {
       "owner": "hacf",
@@ -53,7 +53,7 @@
     },
     ".agents/install-templates/GEMINI.md": {
       "owner": "hacf",
-      "sha256": "9e6733d98ab971442ffa30577322d1243287f19a60558540332ed8ed909904c6"
+      "sha256": "d297e5fa542ffe5759287e0948397388b3c63889fa47a70f7a1ec837ce89c240"
     },
     ".agents/install-templates/claude-settings.fragment.json": {
       "owner": "hacf",
@@ -225,7 +225,7 @@
     },
     ".agents/scripts/hyper_gate_hook.py": {
       "owner": "hacf",
-      "sha256": "d02efef51ca5b249334df413f03738b52e70f6aba457d347b8ff237c41ca1c75"
+      "sha256": "6a37d58b5e746b9f136f9d9f3dc28b3471396559da1f01839f8bed3ff151d7a1"
     },
     ".agents/scripts/hyper_gates.py": {
       "owner": "hacf",
@@ -237,7 +237,7 @@
     },
     ".agents/scripts/hyper_lore.py": {
       "owner": "hacf",
-      "sha256": "29f2fb173388a434db626f9cd742525b924ad441aeb1fddd6164bb14957c3943"
+      "sha256": "416427558cbda4927081dec77236913863b9d2437ee1454475686babbc0c112c"
     },
     ".agents/scripts/hyper_media.py": {
       "owner": "hacf",
@@ -257,7 +257,7 @@
     },
     ".agents/scripts/hyper_readme.py": {
       "owner": "hacf",
-      "sha256": "be28fe06cb3d9f704e52172a12f3776b659dacc5171afac13d4eca2c341bd501"
+      "sha256": "73ccbd8baede7f87a260f1157b45cc868de76358af5b2a4fcc478566aad0de1a"
     },
     ".agents/scripts/hyper_resolve_conflict.py": {
       "owner": "hacf",
@@ -429,7 +429,7 @@
     },
     ".agents/skills/hyper-init/SKILL.md": {
       "owner": "hacf",
-      "sha256": "4259ee35fe17f3b633a0a39d9ed7872d5f301d8f344fb6f82adf557ac91cc46a"
+      "sha256": "a2b696eae740e22b264aa1730ddb3b074ff29f8d2521e73401feccd76f486524"
     },
     ".agents/skills/hyper-learning-opportunity/SKILL.md": {
       "owner": "hacf",
@@ -441,7 +441,11 @@
     },
     ".agents/skills/hyper-lore-approve/SKILL.md": {
       "owner": "hacf",
-      "sha256": "9f27967f85c25678c92e36c94303e25131b0225a6c59568dee4d02161312a22a"
+      "sha256": "0fcfa78ba694ee408e09f5369a38f39f9f0d4ada6a7aab09f0ff90f77ab49c3c"
+    },
+    ".agents/skills/hyper-lore-consolidate/SKILL.md": {
+      "owner": "hacf",
+      "sha256": "097f5d4d84365eec1d6df203794a632238b16090d8901baef2bcff6d3e31bd53"
     },
     ".agents/skills/hyper-new-workflow/SKILL.md": {
       "owner": "hacf",
@@ -639,6 +643,10 @@
       "owner": "hacf",
       "sha256": "06e06b6db413cb54569e14fd5179b121c9c4f04a726a3528100a64ecdde051c5"
     },
+    ".claude/commands/hyper-lore-consolidate.md": {
+      "owner": "hacf",
+      "sha256": "b131ca78d272e3c20851b114b1bd1d6bb09661b12829e861e319e9f0c22adbad"
+    },
     ".claude/commands/hyper-new-workflow.md": {
       "owner": "hacf",
       "sha256": "89df2de5adcbd2a1f102e2c5e412d31abade67db59aa74d066ba948eef6e276f"
@@ -721,7 +729,7 @@
     },
     "HACF-uninstall.sh": {
       "owner": "hacf",
-      "sha256": "e732c6dc6582b5af8800e842bd1dcb389b36a694f10e0fea6a6320b3f0fadb56"
+      "sha256": "60931e664404719bb54ca13b5cf85fce32ce77568d608278b5e307eb42f52611"
     }
   },
   "hooks": {
@@ -750,9 +758,9 @@
     "claude",
     "universal"
   ],
-  "installed_at": "2026-12-06T08:46:07+00:00",
-  "installed_commit": "07fe11184bb7fb97bd2c795897fd9bc65afcf839",
-  "installer_sha256": "f5dbb5aaca364fc38dcb2332646c782d7a79fc5b71d76e5dabb77ec6aecc2ff2",
+  "installed_at": "2026-12-09T13:38:56+00:00",
+  "installed_commit": "69fed42dde69ca4f19fb55965a00578003a72e73",
+  "installer_sha256": "4be9e02e41137c1e3d4db1118d26350a34c97b4061383273a5abde4d579d9c9c",
   "language": "python",
   "mcp_entries": {
     ".mcp.json": {
@@ -800,8 +808,8 @@
     ]
   },
   "source": {
-    "commit": "07fe11184bb7fb97bd2c795897fd9bc65afcf839",
+    "commit": "69fed42dde69ca4f19fb55965a00578003a72e73",
     "kind": "local"
   },
-  "version": "0.6.11"
+  "version": "0.6.12"
 }
