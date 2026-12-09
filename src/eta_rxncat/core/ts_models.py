@@ -116,6 +116,33 @@ class TSStep(CoreModel):
         return data
 
 
+class InitialModePick(CoreModel):
+    """Which mode a search's first step followed, and why (v0.10.4, slice 15; ADR-0101).
+
+    Only ``SingleNegativePRFOOptimizer`` records one. It rides in the ``ts_opt`` payload, so a cache
+    hit reports it too.
+
+    Attributes:
+        rule: ``single_negative`` (the start had exactly one projected eigenvalue below the bar and
+            it was followed) or ``forming_overlap`` (the base pick was used).
+        n_negative: How many projected eigenvalues of the start lay below the bar.
+        followed_index: Index of the followed mode among the ascending eigenvalues.
+        followed_eigenvalue_hartree_per_bohr2: Its eigenvalue (Eh/Bohr^2).
+        forming_overlap_followed: Its |overlap| with the projected forming stretch.
+        forming_overlap_best: The largest |overlap| of any mode with that stretch, the one the
+            base pick would have used; below ``min_initial_overlap`` when the base would refuse.
+        forming_overlap_best_index: The mode that has it.
+    """
+
+    rule: Literal["single_negative", "forming_overlap"]
+    n_negative: NonNegativeInt
+    followed_index: NonNegativeInt
+    followed_eigenvalue_hartree_per_bohr2: FiniteFloat
+    forming_overlap_followed: NonNegativeFiniteFloat
+    forming_overlap_best: NonNegativeFiniteFloat
+    forming_overlap_best_index: NonNegativeInt
+
+
 class TSSearchResult(CoreModel):
     """A converged transition-state search; a failed search raises instead of returning.
 
@@ -142,6 +169,9 @@ class TSSearchResult(CoreModel):
         optimizer: The optimizer name and version.
         options: The resolved optimizer options.
         history: Every step in order; ``history[k].step == k``. Never compared.
+        initial_mode: The first step's pick, set only by ``SingleNegativePRFOOptimizer`` (v0.10.4);
+            left out of the serialised form while ``None``, so every existing record keeps its
+            bytes.
     """
 
     final_state: MolecularState
@@ -161,6 +191,14 @@ class TSSearchResult(CoreModel):
     optimizer: OptimizerIdentity
     options: dict[str, ScalarValue]
     history: list[TSStep]
+    initial_mode: InitialModePick | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_initial_mode(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if self.initial_mode is None:
+            data.pop("initial_mode", None)
+        return data
 
     @field_validator("converged", mode="before")
     @classmethod
