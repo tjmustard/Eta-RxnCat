@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: SI set 5706 passed 1 skipped exit 0; SI unset 5654 passed 53 skipped exit 0; CI-like clone 5650 passed exit 0; mutation 2 ULP passes new/fails old, 2e-9 fails all 13
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
