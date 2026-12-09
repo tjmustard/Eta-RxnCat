@@ -203,6 +203,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   - **Lore:** ADR-0099, PROPOSED (TJ approves it with `/hyper-lore-approve`): a closed-licence SI is read from outside the repo. It amends ADR-0090's "committed third-party data" sentence and POLICY.md's default.
   - **Licence log:** no third-party code was read. Slice 13 must read `pdftotext`'s licence before its extractor.
 - 2026-12-09 [field-note] (agent:hyper-execute, slice OPR.0.10.4.7) Slice 07: tutorial and CHANGELOG numbers come from comparison.csv (ensemble), v0.10.4 identity records (re-run) and the v0.10.1-.3 ACCEPTANCE_RESULT files (shipped); design exports must pass test_every_cited_doi_is_in_the_readme_references, so the dedup design drafts (DOIs not in README References) stay out; per-member electronic energies are not in any committed file. anchors: none
+- 2026-12-09 [field-note] (agent:hyper-execute, slice OPR.0.10.4.16) CI fix C cannot be reproduced on this host (no AVX-512); proof is a worktree mutation of exo_graft atoms 15/16 (2 ULP passes the new tests and fails the old; 2e-9 A fails all 13). ensure-node skips test paths owned by other nodes (hw_probe, review, species_runner), so the updater marks all four nodes via the files globs. anchors: none
 
 ## Lore capture
 

@@ -10,7 +10,7 @@ intent: "Make GitHub CI green on main without changing src, plans, digests or st
 depends_on: [OPR.0.10.4.7]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [".github/workflows/ci.yml", tests/json_close.py, tests/unit/utils/test_json_close.py, tests/unit/review/test_case_section.py, tests/e2e/test_plans_e2e8.py, tests/e2e/test_v080_tier4_hf13.py, tests/unit/test_five_tier_harness.py]
