@@ -5219,7 +5219,7 @@ nodes:
   context: null
   pointer:
     path: lore/ADRs/ADR-0100-ensemble-ee-is-the-uniform-boltzmann-sum-allowed-only-when-e.md
-  content_sha256: 581bc3793f6eabdfc954798a7df43fb2f77fdbc3a3296bd4ec3ed2cba7a9a2b3
+  content_sha256: 3e56ac73cb66e70edce4223379706e705f63bec1750202aed6bda62b7bcb0449
   anchors:
     components:
     - eta_rxncat_selectivity
