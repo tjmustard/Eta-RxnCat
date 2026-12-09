@@ -17,7 +17,14 @@ Before this decision, the only ee-specific code was the guard (~93-97). It refus
   - It runs on every sampled member at every level the ensemble searches.
   - v0.10.4 declares it for CPA (`[5, 10]`) and NHC (`[3, 71]`) in their ensemble plans.
   - On CPA's SI seeds, the volumes are -2.35/-2.78 Å³ (major) and +2.29/+2.75 Å³ (minor).
-- **The near-flat rule.** `_orientation_signs` has no threshold today: it takes `np.sign` of the volume. A centre flattened at the TS can therefore give a sign that is float noise, and `sign(0) = 0` excludes the member as `orientation_mismatch`, with no label saying why. The threshold and its labelled "ambiguous" outcome are open, for TJ (via the advisor). This ADR is not approved until that rule is written into it.
+- **The near-flat rule (added 12-09): ε = 0.5 Å³, absolute, at every declared orientation centre.**
+  - **The problem.** Before this rule, `_orientation_signs` took `np.sign` of the volume with no threshold (`ts_ensemble.py` ~522-523). A centre flattened at the TS could give a sign that is float noise, and `sign(0) = 0` excluded the member as `orientation_mismatch`, with no label saying why.
+  - **For a member.** If `|V| < ε` (strict) at any centre, the member is excluded as `orientation_ambiguous`, with each such centre and its |V| recorded. This test runs before the sign comparison. An ambiguous member is excluded and labelled, never kept silently and never dropped silently.
+  - **For the seed.** If `|V| < ε` at any centre, the ensemble fails `seed:orientation_ambiguous`.
+  - **At exactly ε,** the member is not ambiguous.
+  - **Basis.** CPA's SI seeds have |V| 2.29–2.78 Å³ over the check's own frames, so ε is about 20 % of the smallest. It is one value, not a plan field.
+  - **Many members inside ε** is reported to the lead as a finding, with counts per pathway. It is not tuned away; ε changes only on TJ's word. Slice 06's reruns measure every CPA and NHC member's |V| at each centre.
+  - TJ, 12-09 ~02:15Z, verbatim, via the advisor: "A: absolute 0.5 Å³ (Rec)".
 
 **Scope.**
 - The plans keep `selectivity_kind: ee`.

@@ -353,7 +353,7 @@ This section governs wherever it differs from the text above.
   - **Why it should be all cache hits.** Slice 14 changes the plan digest but no stage key (its stage-key equality test). Every compute stage (CREST blocks, pre-relaxations, `ts_opt`, Hessians, the refine single points, the minima) is keyed as it was. CPA's graph has no pruning rule, so the scorer ran last (`scheduler.py` `selectivity()`): every compute stage had already been stored when the first job stopped.
   - **The rerun reports** per stage kind: engine calls and cache hits from the run record's metrics. The proof states whether the 57 min stayed cached.
   - **An engine call on any compute stage is stop-and-report.** No silent recompute.
-  - **What the proof attests.** The computation is the first job's (line, exit 1, wall, peak RSS, as recorded). The member verdicts (now with `orientation_mismatch`, and `orientation_ambiguous` if slice 14 built it) and the scoring are the rerun's, at slice 14's commit. One sentence beside CPA's job row says so, as for Ru's re-export.
+  - **What the proof attests.** The computation is the first job's (line, exit 1, wall, peak RSS, as recorded). The member verdicts (now with `orientation_mismatch` and `orientation_ambiguous`) and the scoring are the rerun's, at slice 14's commit. One sentence beside CPA's job row says so, as for Ru's re-export.
 - **NHC is rerun from its cache the same way** (its after-job store, new run dir, `--ram-mb 9216`, the SI check as above).
   - **NHC's earlier single-member result is superseded by the rerun.**
   - **Will slice 14 change NHC's numbers?**
@@ -364,6 +364,13 @@ This section governs wherever it differs from the text above.
   - **Per pathway**, CPA (TS-1-major, TS-1-minor) and NHC (TS5RR, TS5SS): members searched, kept, excluded by `orientation_mismatch`, and excluded by `orientation_ambiguous`.
   - For NHC: numbers only, never coordinates.
   - Write these before any junit read, as before.
+- **The |V| table (amended 12-09; ε = 0.5 Å³, TJ "A: absolute 0.5 Å³ (Rec)").**
+  - Record |V| in Å³ for **every** searched member at every declared centre, kept or excluded, in both the CPA and the NHC rerun. Record the seeds' |V| too.
+  - Send the full |V| table to the lead with this slice's report:
+    - CPA's as a file in scratch;
+    - NHC's local only, numbers with no coordinates, and never committed.
+  - **The proof gives, per pathway:** the count of members with |V| < 0.5 Å³ at any centre, i.e. the `orientation_ambiguous` count, and the smallest |V| seen. For NHC that is counts and the minimum only.
+  - Many members inside ε is reported to the lead as a finding. It is never tuned away: ε changes only on TJ's word.
 - **The comparisons.**
   - **NHC K1e** (`selector: selectivity`, `signed_ddG_dagger_kcal_mol`, `ss_vs_rr`, sign gate) reads the summary's selectivity row, which the scorer writes. It is the same function for one member or many, so the row compares the ensemble ΔΔG‡ the same way the single-member row does.
   - **CPA K1e and K2e** are `node_difference` rows. A TS node's G is its pathway's Boltzmann G (`scheduler.py` ~1300-1305, `G_pathway_hartree`), so they are ensemble values already. Slice 14 changes them only through members it excludes, under the existing 1.5 kcal/mol margin stop rule.
@@ -381,7 +388,7 @@ This section governs wherever it differs from the text above.
 - **Stop-and-report, added:**
   - an engine call on a compute stage in either rerun;
   - a pathway left with no kept member by the orientation check;
-  - a member's |V| at or below slice 14's ε. That is not a stop: it is recorded and shown as `orientation_ambiguous`.
+  - a member's |V| below slice 14's ε (0.5 Å³). That is not a stop: it is recorded and shown as `orientation_ambiguous`, and counted in the proof.
 - **Negative space, added.** **DO NOT** recompute CPA or NHC from scratch, or raise `--ram-mb` above 9216 without the lead.
 
 ## Dependencies

@@ -41,7 +41,7 @@ This slice:
 1. turns the existing absolute check on in the two ensemble plans;
 2. tests that it excludes a reflected member;
 3. lets ee run over multi-member pathways only when that check covered every scored pathway;
-4. specifies the near-flat rule, once TJ sets its threshold (see the HOLD on item 3 below).
+4. adds the near-flat rule at TJ's threshold, ε = 0.5 Å³ absolute (amended 12-09; item 3 below).
 
 ADR-0100 (PROPOSED 12-09 by resolve) records the decision. Seats never approve it.
 
@@ -58,7 +58,7 @@ ADR-0100 (PROPOSED 12-09 by resolve) records the decision. Seats never approve i
       - C10: C5, N7, C11, H12 (frame `[5, 7, 11]`).
     - That is valid for the check. The lead's 02:03Z wording "exactly 3" is replaced by "≥ 3, with the frame recorded" (resolve, 12-09; flagged in the hand-back).
   - **Precondition (the builder checks it before editing; counts and frames only).**
-    - For every pathway's seed, each declared centre has ≥ 3 neighbours in `perceive_bonds` of the seed, and the volume over its frame is nonzero.
+    - For every pathway's seed, each declared centre has ≥ 3 neighbours in `perceive_bonds` of the seed, and the |V| over its frame is at least ε = 0.5 Å³ (amended 12-09).
     - Run it on the SI seed, and also on the run's located seed if the kept slice 06 store copy has one (the check uses the located seed's bonds; `ts_ensemble.py` ~852 and ~861).
     - NHC is checked through `ETA_RXNCAT_SI_DIR`. Print counts, frame indices and volume magnitudes only, **never coordinates** (ADR-0099).
     - **If a centre fails, stop and hand back to the lead.**
@@ -83,24 +83,27 @@ ADR-0100 (PROPOSED 12-09 by resolve) records the decision. Seats never approve i
   - With centres declared, it is excluded as `orientation_mismatch`. With centres empty, it is kept, which pins the gap F8 described.
   - **Also show that the face check misses it:** on a toy whose forming-bond ends are both defined, the mirror has the same `forming_bond_configuration`.
   - Don't mock `_orientation_signs` or the sign.
-- **The near-flat question (Mini-requirement 3): HOLD for TJ's threshold.**
+- **The near-flat rule (Mini-requirement 3), amended 12-09: ε = 0.5 Å³, absolute.** TJ, 12-09 ~02:15Z, verbatim, via the advisor: "A: absolute 0.5 Å³ (Rec)". The HOLD is lifted.
   - **Today's behaviour.** `_orientation_signs` (`ts_ensemble.py` ~522-523) is `int(np.sign(np.linalg.det(...)))`. There is no threshold and no dead-band.
     - A volume of exactly 0 gives sign 0. It doesn't equal the seed's ±1, so the member is excluded as `orientation_mismatch`, with nothing saying it was flat.
     - A volume within float noise of 0 gets an arbitrary sign. The member is kept or excluded silently.
     - A seed at 0 makes every member that is not flat mismatch.
-  - By the lead's 02:03Z rule, resolve does not invent a threshold. TJ sets it through the advisor.
-  - **The contract, whatever the threshold `ε` (Å³):**
-    - if `|V| < ε` at any centre of a member, the member is excluded with its own reason `orientation_ambiguous` (one more exclusion reason; the record lists the centre and `|V|`), and it shows on TJ's page;
-    - if `|V| < ε` at the seed, the ensemble fails `seed:orientation_ambiguous`;
-    - never kept silently and never dropped silently.
-  - Tests:
-    - a member at `|V| = ε/2` → `orientation_ambiguous`;
-    - at exactly 0 → `orientation_ambiguous`, not `orientation_mismatch`;
-    - at `2ε` with the seed's sign → kept;
-    - a seed below `ε` → the seed failure.
-  - The new reason extends `selectivity_models.py`'s exclusion pattern (~42). Check whether that adds a model or record pin, and list it in the proof.
-  - **Until the lead amends this SPEC with TJ's `ε`, Mini-requirement 3 is not built.** The rest of the slice can be built and committed. The slice cannot be audited PASS without Mini-requirement 3 unless the lead rules otherwise.
-  - For TJ's decision: the CPA SI seed volumes are 2.29–2.78 Å³ in magnitude (table above). Slice 06's rerun records every member's volume at each centre (slice 06 amendment), so the distribution can be checked.
+  - **Basis for ε.** CPA's SI seed |V| over the check's own frames is 2.29–2.78 Å³ (table above), so ε = 0.5 Å³ is about 20 % of the smallest. It is one absolute value, applied at every declared orientation centre of every plan. It is not a plan field and not per case.
+  - **The contract, ε = 0.5 Å³:**
+    - **A member.** If `|V| < ε` (strict) at any declared centre, the member is excluded with its own reason, `orientation_ambiguous`. The record lists each such centre and its `|V|`, and the member shows on TJ's page. This test runs **before** the sign comparison, so a flat centre is never reported as `orientation_mismatch`.
+    - **The seed.** If `|V| < ε` at any centre of the seed, the ensemble fails `seed:orientation_ambiguous` and the node stops.
+    - **At exactly `|V| = ε`**, the member is not ambiguous; its sign is compared as usual. Resolve sees no reason to treat the boundary otherwise: the boundary is a measure-zero case, and strict `<` matches the wording "inside ε".
+    - Nothing is kept silently and nothing is dropped silently. `sign(0)` and float noise both fall inside ε.
+    - Many members inside ε is a **finding**, reported to the lead with the counts. It is never tuned away; ε changes only on TJ's word.
+  - **Tests (ε = 0.5 Å³):**
+    - a member with `|V| = 0.25` at one centre → `orientation_ambiguous`, recording the centre and |V|;
+    - a member at exactly 0 → `orientation_ambiguous`, not `orientation_mismatch`;
+    - a member at `|V| = 1.0` with the seed's sign → kept; at 1.0 with the opposite sign → `orientation_mismatch`;
+    - a seed with `|V| < 0.5` at a centre → `seed:orientation_ambiguous`.
+    - Build each geometry by moving one atom of a real frame toward the plane of the other three; don't mock `_orientation_signs`.
+    - Mutate the rule (`<` → `<=`, ε → 0, the ambiguity test moved after the sign comparison): the tests catch each mutation.
+  - **Pre-ruled pin.** The new reason extends `selectivity_models.py`'s exclusion pattern (~42, which already lists `orientation_mismatch`). Any pin that moves because of that literal is pre-ruled, and the proof lists it. No committed record changes, since no committed record has an ambiguous member. Any other moved pin is stop-and-report.
+  - Slice 06's reruns record every member's |V| at each centre and count the members inside ε per pathway (slice 06 amendment).
 - **ee over ensembles (Mini-requirement 4).**
   - **The rule.**
     - `score_selectivity` gains a keyword-only `orientation_checked: bool = False`.
@@ -129,7 +132,7 @@ ADR-0100 (PROPOSED 12-09 by resolve) records the decision. Seats never approve i
     3. **No centres:** multi-member ee with `orientation_checked=False` raises, and the message names F8.
     4. **Scheduler:** a toy plan with two multi-member ee pathways is scored when its templates declare centres, and refused when they don't.
     5. Mutate the guard (drop the `orientation_checked` condition; drop the multi-member condition): each of tests 2-4 catches it.
-- **The ADR.** ADR-0100 is PROPOSED and is not edited in this slice. When the lead amends this SPEC with TJ's `ε`, resolve adds the near-flat rule to the ADR body before TJ's approval.
+- **The ADR.** ADR-0100 is PROPOSED, and the builder does not edit it. Resolve added the near-flat rule (ε = 0.5 Å³) to its body on 12-09, in the same commit as this amendment.
 
 ## 1. The Confidence Mandate
 
@@ -146,13 +149,13 @@ Measured or read by resolve before compile, at `591cfb1`:
 
 Residuals:
 - **NHC's centre counts** are not measured (its SI is outside the repo). The precondition has a stop rule.
-- **Mini-requirement 3's threshold** is open, for TJ.
+- **Mini-requirement 3's ε** (0.5 Å³, TJ 12-09) is set from CPA's SI seeds only. The members' |V| distribution is first measured in slice 06's reruns.
 
 ## Mini-requirements
 
 1. **Centres declared:** CPA `[5, 10]` and NHC `[3, 71]` on every TS block of the two ensemble plans, after the precondition passes. Only the two pre-ruled plan pins move. The stage-key equality test.
 2. **The reflected-member test:** excluded with centres, kept without them, and the face check blind to it.
-3. **(HOLD for TJ's ε)** The near-flat rule: `orientation_ambiguous` for a member, `seed:orientation_ambiguous` for the seed, and the four tests.
+3. **The near-flat rule at ε = 0.5 Å³, absolute and strict `<`:** `orientation_ambiguous` for a member (checked before the sign comparison), `seed:orientation_ambiguous` for the seed, the four tests and the mutations.
 4. **ee over ensembles:**
    - `orientation_checked`, with the refusal message naming F8 and DV-08;
    - the scheduler's derivation;
@@ -167,7 +170,7 @@ Residuals:
 - [ ] The plan edits, SOURCES.md, the two plan pins, the stage-key test.
 - [ ] The reflected-member test.
 - [ ] `orientation_checked` in the scorer and the scheduler; the tests and mutations.
-- [ ] Mini-requirement 3, only once the lead's amendment carries TJ's `ε`.
+- [ ] Mini-requirement 3 at ε = 0.5 Å³; its tests and mutations.
 - [ ] Gates through the line (CPU suites, `--ram-mb 4096`): the full suite with `ETA_RXNCAT_SI_DIR` set (the NHC plan pin runs) and with it unset.
 - [ ] Commit the named files only. Run the updater once. Write the proof. Hand back to the lead.
 
@@ -175,7 +178,7 @@ Residuals:
 
 - **DO NOT** change the weighting, de or regio, `SelectivityResult`'s fields, any record writer, the frozen set, `expected_face`, or any stage key.
 - **DO NOT** move any pin other than the two named plan pins (and, under Mini-requirement 3, the pins it names in the proof).
-- **DO NOT** invent the near-flat threshold.
+- **DO NOT** change ε (0.5 Å³) or make it per plan. It changes only on TJ's word.
 - **DO NOT** edit ADR-0100, approve lore, or edit the Ru plan.
 - **DO NOT** print or commit NHC coordinates (ADR-0099). **DO NOT** run an engine or any job other than CPU suites. No `--gpu`.
 - **DO NOT** read `tests/candidate_outputs/` or `spec/archive/`.
@@ -187,7 +190,7 @@ Residuals:
 - [ ] The stage-key equality test. The reflected-member test. The face-blind test.
 - [ ] The hand-calculated test's numbers against the expected literals. The byte-identity, no-centres and scheduler tests. Each mutation, with which test caught it.
 - [ ] Whether a refine gate level reuses the checked members (file:line).
-- [ ] Mini-requirement 3's tests, or "HOLD: not built, awaiting TJ's ε".
+- [ ] Mini-requirement 3's tests and mutations, and which test caught each. Any pin moved by the `orientation_ambiguous` literal.
 - [ ] ruff check, the ruff format oracle, mypy, both full suites (through the line) and the scrub, each with its command and exit.
 
 ## Source material
