@@ -311,11 +311,41 @@ The ensemble probes the rotors outside the frozen core. It does not probe the pr
 
 The review page shows, for each transition state, how many conformers CREST gave, how many starts were refused and why, the members kept, the window, each start's drift and CREST energy, and the flags that mark a thin ensemble.
 
-| Row | Shipped (v0.10.3) | v0.10.4 re-run | Ensemble |
+| Row | Shipped (v0.10.2) | v0.10.4 re-run | Ensemble |
 |---|---|---|---|
-| K1 / K1e | | | |
+| K1 / K1e (ΔΔG‡, TS5SS minus TS5RR) | 3.4759 | 3.5538 | 3.5865 |
 
-The blank cells are filled by the release's run.
+Values are in kcal/mol, and only numbers are given: this case's coordinates stay out of the
+repository. "Shipped" is the v0.10.2 release record, "re-run" is v0.10.4's run of the tutorial plan
+`plans/uma.gate.plan.yaml` (identity record `docs/prd/v0.10.4/identity/ACCEPTANCE_RESULT.nhc-michael-wang2020.json`,
+`engines.uma.rows.K1.eta_value_kcal_mol`) and "ensemble" is the `eta_value_kcal_mol` of row `K1e` in
+`tests/fixtures/v0.10.4/nhc-michael-wang2020.uma-ens/comparison.csv`. K1e gates the sign, as K1 does,
+and passes. Every ΔG is quasi-RRHO (Grimme, *Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI
+[`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)).
+
+What moved: K1e is 0.11 above the shipped value and 0.03 above the re-run. The ensemble gave no
+transition-state benefit here: both pathways kept **one** member at the gate level (`crest:10` for
+TS5RR, `crest:40` for TS5SS; `lowest_is_seed_bool` is false for both), so K1e carries the seed's own
+value. The ten searched starts of each pathway all relaxed onto the seed's basin and were merged
+(merge RMSDs about 0.0016 and 7 x 10⁻⁶ angstrom). Whether that is a finding about this case or about the
+search cap is open (RT-10, TJ's open item).
+
+Coverage, from the run record (`scheduler_run.json`, `ts_units[*].ensemble`):
+
+| TS | CREST conformers | distinct starts | searched (`max_research`) | refused starts | members kept | saturated |
+|---|---|---|---|---|---|---|
+| TS5RR | 524 | 136 | 10 | `frozen_drift` 45 | 1 | yes: 10 of 136 starts searched |
+| TS5SS | 361 | 56 | 10 | `frozen_drift` 130 | 1 | yes: 10 of 56 starts searched |
+
+The minima are sampled by openconf: `M4` from a pool of 25 to 5 members and `R2` from 13 to 3 (one
+dropped). `max_research` defaults to 10 (`TSEnsembleOptions`, `src/eta_rxncat/mapping/enumerator.py`)
+and a plan can set it.
+
+**Window and gap.** The pre-optimisation window is 8.7 kcal/mol = 6.72 (the largest GFN-FF to UMA
+re-ranking measured) + 2.0. The re-ranking of the kept members is 4.77 kcal/mol for TS5RR and 4.62 for
+TS5SS (`docs/prd/v0.10.4/measurements/window_gap.json`), inside the window.
+
+TJ confirmed both members (TS5RR, TS5SS) on the Phase 3 page of 2026-12-09.
 
 ## References
 

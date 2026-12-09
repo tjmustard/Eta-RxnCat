@@ -22,10 +22,11 @@
 - openconf as the default conformer search, frozen atoms, metal-complex species and an opt-in CREST transition-state sampler (v0.10.0);
 - a case-study harness with a literature-value policy, and its first case, a chiral phosphoric acid-catalysed 2-aza-Cope rearrangement (v0.10.1);
 - a second case study, an N-heterocyclic-carbene-catalysed Michael addition (v0.10.2);
-- a first metal case study, the [2+2] step of a ruthenium-catalysed olefin metathesis, with one conformer per structure (v0.10.3).
+- a first metal case study, the [2+2] step of a ruthenium-catalysed olefin metathesis, with one conformer per structure (v0.10.3);
+- a structure-identity gate, CREST conformer ensembles with their provenance, and an exact graph-consistent conformer-equivalence test, with the three cases measured again beside their one-conformer values (v0.10.4).
 
 <p align="center">
-    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.10.3-blue" alt="Latest Release"/></a>
+    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.10.4-blue" alt="Latest Release"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml"><img src="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/stargazers"><img src="https://img.shields.io/github/stars/tjmustard/Eta-RxnCat?style=social" alt="GitHub stars"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/tjmustard/Eta-RxnCat" alt="License"/></a>
@@ -514,6 +515,39 @@ the paper's own method.
 - **A [tutorial](docs/tutorials/ru-metathesis-martinez2022.md)** that the case's end-to-end test runs
   block by block.
 
+### Structure identity, conformer ensembles and equivalence (v0.10.4)
+
+No new case study: the structure-identity gate, the conformer ensembles and the equivalence test, with
+the Ru, CPA and NHC cases measured again. The release records are
+[`docs/prd/v0.10.4/ensemble/`](docs/prd/v0.10.4/ensemble/) and the committed runs
+`tests/fixtures/v0.10.4/*.uma-ens/`. Eta's ΔG, ΔG‡ and ΔΔG‡ are quasi-RRHO (Grimme, S. *Chem. Eur. J.*
+**2012**, *18*, 9955–9964, DOI: [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)).
+
+- **A structure-identity gate.** An output's bond graph must match its supporting-information input's
+  apart from declared reactive bonds (`breaking_bonds`, `allowed_h_moves`), and any undeclared change
+  of a bond to hydrogen fails, for minima and transition states, metal minima included.
+  Metal-to-heavy-atom contacts are recorded, never gated.
+- **CREST ensembles with provenance.** A CREST sampler window of 8.7 kcal/mol (the largest GFN-FF to
+  UMA re-ranking measured, 6.72, plus 2.0), a drift ceiling, and per-run records of the coverage, the
+  members kept and whether the lowest member is the seed. CREST: Pracht, P. et al. *J. Chem. Phys.*
+  **2024**, *160*, 114110, DOI: [`10.1063/5.0197592`](https://doi.org/10.1063/5.0197592); GFN-FF:
+  Spicher, S.; Grimme, S. *Angew. Chem. Int. Ed.* **2020**, *59*, 15665–15673, DOI:
+  [`10.1002/anie.202004239`](https://doi.org/10.1002/anie.202004239).
+- **An exact conformer-equivalence test.** Two conformers are the same structure when the RMSD under
+  the best graph automorphism and proper rotation is under the threshold and no atom moves 0.781 Å or
+  more, after the exact hierarchical assignment of Vásquez-Pérez, J. M. *J. Chem. Theory Comput.*
+  **2026**, *22*, 6118–6127, DOI: [`10.1021/acs.jctc.6c00545`](https://doi.org/10.1021/acs.jctc.6c00545),
+  and the Kabsch fit (*Acta Cryst. A* **1976**, *32*, 922–923, DOI:
+  [`10.1107/S0567739476001873`](https://doi.org/10.1107/S0567739476001873)).
+- **The results.** The ensemble values sit beside the shipped ones: Ru ΔΔG‡ 5.63 (shipped 5.35), CPA
+  ΔG‡ 26.51 (27.27) and NHC ΔΔG‡ 3.59 (3.48), kcal/mol, all inside their gates. CPA's enantiomeric
+  excess is 28.5 % favouring the major pathway against 94.2 % seeds-only. NHC's two pathways kept one
+  member each, so its ensemble value is the seed's own. TJ confirmed all 16 members.
+- **An NHC case with a closed SI.** The article is closed, so its SI is read from `ETA_RXNCAT_SI_DIR`
+  and its results ship as numbers only.
+
+See the [CHANGELOG](CHANGELOG.md) for expected against actual.
+
 ## ⚡ Installation
 
 Eta-RxnCat uses [`uv`](https://docs.astral.sh/uv/). It declares Python 3.12–3.13
@@ -760,20 +794,27 @@ higher total (a count moved between files is written, then fails the checks unti
   [`10.1002/anie.201402620`](https://doi.org/10.1002/anie.201402620). With it, one small
   product-code fix: a seeds-only transition-state ensemble builds no relabelling table.
 - **v0.10.3**: the third catalyst-family case and the first metal one, the ethene [2+2] cycloaddition step of a ruthenium olefin-metathesis catalyst, from one conformer per structure: Martínez, J. P.; Trzaskowski, B. *J. Phys. Chem. A* **2022**, *126*, 720–732, DOI: [`10.1021/acs.jpca.1c09336`](https://doi.org/10.1021/acs.jpca.1c09336).
+- **v0.10.4**: structure identity and conformer ensembles, with no new case study: a structure-identity gate (an output's bond graph must match its supporting-information input's apart from declared reactive bonds; an undeclared change of a bond to hydrogen fails; metal-to-heavy-atom contacts are recorded), CREST ensembles with provenance (CREST: Pracht, P. et al. *J. Chem. Phys.* **2024**, *160*, 114110, DOI: [`10.1063/5.0197592`](https://doi.org/10.1063/5.0197592); GFN-FF: Spicher, S.; Grimme, S. *Angew. Chem. Int. Ed.* **2020**, *59*, 15665–15673, DOI: [`10.1002/anie.202004239`](https://doi.org/10.1002/anie.202004239)) and an exact graph-consistent conformer-equivalence test (Vásquez-Pérez, J. M. *J. Chem. Theory Comput.* **2026**, *22*, 6118–6127, DOI: [`10.1021/acs.jctc.6c00545`](https://doi.org/10.1021/acs.jctc.6c00545)), with the Ru, CPA and NHC cases measured again side by side.
 
 ### Planned, not yet built
 
 The full plan is `PRDs/Eta-RxnCat_Living_Master_Plan.md`.
 
-- **v0.10.x**: more catalyst-family case studies, one point release per family, each with a tutorial, an E2E that runs the tutorial, and a review page. Each family's case is chosen at planning from these published studies. v0.10.4 and v0.10.5 are releases of their own, for structure identity with conformer ensembles and for charged-species support:
-  - **v0.10.4**: structure identity and conformer ensembles, with no new case study. First a structure-identity gate: an output's bond graph must match its supporting-information input's apart from declared reactive bonds, and any undeclared change of a bond to hydrogen fails, for minima and transition states, metal minima included; metal-to-heavy-atom contacts are recorded. Then sampled conformer ensembles (openconf and CREST on), with the Ru, CPA and NHC cases measured again side by side;
-  - **v0.10.5**: charged-species support, a release of its own with no case study;
+- **v0.10.x**: more catalyst-family case studies, one point release per family, each with a tutorial, an E2E that runs the tutorial, and a review page. Each family's case is chosen at planning from these published studies. v0.10.5 is a release of its own, for charged-species support:
+  - **v0.10.5**: charged-species support, a release of its own with no case study. It also carries the follow-ups of v0.10.4's dedup:
+    - the mirror and degeneracy check moving onto the pairing, under its own ADR (TJ Q-D3 B; Vásquez-Pérez, J. M. *J. Chem. Theory Comput.* **2026**, *22*, 6118–6127, DOI: [`10.1021/acs.jctc.6c00545`](https://doi.org/10.1021/acs.jctc.6c00545));
+    - pairing hard cases II: an ML6 near-spherical-cage exactness test, a BINOL-scale M/P pair, η5→η3 slippage, μ-H bridging and CF3 rotors (whether the free-rotor rule should cover heavy terminal rotors), as unit tests that use the rigid frame where a move must not be absorbed by the fit;
+    - an energy and rotational-constant pre-filter: a question for TJ with numbers, decided on the energy flags of the v0.10.4 ensemble runs (the merges a 0.05 kcal/mol energy gate would have refused). v0.10.4 does not change the dedup;
+    - an import ban: `irmsd` and `molalignlib` in `FORBIDDEN_IMPORTS`, and a test that `src/` never imports spyrmsd, rustworkx or networkx (all dev-only);
+    - runtime scaling of the dedup: the replay of the sampler pre-dedup measured 14.9 % of the NHC job's wall time and 29.7 % of CPA's first job, against 6.5 % for Ru, so the 10 % line is crossed and a pre-filter before the pairing is wanted;
   - **v0.10.6**: Ir: Faiges, J. et al. *Organometallics* **2021**, *40*, 3424–3435, DOI: [`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450); Borràs, C. et al. *Organometallics* **2015**, *34*, 5321–5334, DOI: [`10.1021/acs.organomet.5b00790`](https://doi.org/10.1021/acs.organomet.5b00790);
   - **v0.10.7**: Pd: Melvin, P. R. et al. *Organometallics* **2017**, *36*, 3664–3675, DOI: [`10.1021/acs.organomet.7b00642`](https://doi.org/10.1021/acs.organomet.7b00642); and, as a reference only, with no data taken from it, Kim, S.-T.; Kim, S.; Baik, M.-H. *Chem. Sci.* **2020**, *11*, 1017–1025, DOI: [`10.1039/c9sc03095f`](https://doi.org/10.1039/c9sc03095f);
   - **v0.10.8**: NHC, a possible second case (an ion-cluster transition state with charged follow-on steps), after v0.10.5 lands charged species: Yu, Y. et al. *J. Phys. Chem. A* **2025**, *129*, 10507–10515, DOI: [`10.1021/acs.jpca.5c06433`](https://doi.org/10.1021/acs.jpca.5c06433);
   - **v0.10.9**: Ni (stretch): Singh, S.; Sunoj, R. B. *J. Phys. Chem. A* **2019**, *123*, 6701–6710, DOI: [`10.1021/acs.jpca.9b04284`](https://doi.org/10.1021/acs.jpca.9b04284); Zhang, C.-S. et al. *Chem. Sci.* **2022**, *13*, 3728–3739, DOI: [`10.1039/d1sc05605k`](https://doi.org/10.1039/d1sc05605k);
   - **v0.10.10**: Rh: Mustard, T. J. L.; Wender, P. A.; Cheong, P. H.-Y. *ACS Catal.* **2015**, *5*, 1758–1763, DOI: [`10.1021/cs501828e`](https://doi.org/10.1021/cs501828e).
 - **v0.11.0**: TS validation with human verdicts (option C; TJ Q-P4, Q-C1…Q-C8). An automatic first pass checks each TS's geometry, its one imaginary mode and what that mode moves, and its bond-distance changes. TJ confirms or rejects on a review page or by the CLI, and TJ's verdict wins, with both recorded. One reaction step per case. Confirmed TSs set that case's rules (an envelope from verdicts), which are advisory until 3 are confirmed and then gate, with a human override. The global gate stays. Screening TSs are reviewed when flagged, plus a 5% sample. v0.10.0's Phase 3 page already carries a confirm/reject line per gated TS (Q-C8).
+  - derive the pre-optimisation conformer window per chemistry and level of theory from the re-rankings every run records;
+  - **revisit the pre-optimisation conformer window**, a research item. Input: the per-case re-ranking, gap and window that v0.10.4 onward records. Output: a review page for TJ. The 8.7 kcal/mol window stands until then, and changes only on TJ's word.
 - TS-finding tools from the sister project Eta-TSOpt; eta imports them when ready.
 - **CREST**: CREST opt-in TS sampler in v0.10.0; CREST as a general fallback for all molecules (TJ Q-R2) in a later release.
 - **v1.0.0**: the production command line (`run`, `validate`, `enumerate`, `hardware-check`, `cache-status`), a unified engine registry and API documentation.

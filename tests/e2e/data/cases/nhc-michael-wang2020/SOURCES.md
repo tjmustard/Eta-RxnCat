@@ -153,3 +153,9 @@ All of them are in README `### References`.
 - F-3: openconf's own transition-state sampler was found unusable on these cases, so every ensemble transition state uses CREST.
 - The `K..e` rows copy their shipped row's literature id, selector and gate; `case check` refuses a copy that differs (`mirrored_gate_differs`).
 - Citations, all in README `### References`: CREST (`10.1063/5.0197592`), GFN-FF (`10.1002/anie.202004239`), openconf (Wagen, C. *openconf* (Rowan), version 0.0.21, <https://github.com/rowansci/openconf>, commit `fdc1af5`, MIT; software, no paper), and Grimme 2012 (`10.1002/chem.201200497`) for every free energy.
+
+## Ensemble run (v0.10.4)
+
+- The ensemble run of this case is committed under `tests/fixtures/v0.10.4/nhc-michael-wang2020.uma-ens/` (promoted by TJ's Phase 3 answer of 2026-12-09, commit `6830230`; each file equals the candidate the run wrote); numeric files only, no coordinates (the SI is closed and stays outside the repository).
+- TJ confirmed both kept members (TS5RR, TS5SS), numbers only.
+- The values, their coverage and the window are in the tutorial's "Ensemble (v0.10.4)" table; the identity re-run of the tutorial plan (`docs/prd/v0.10.4/identity/`) was not promoted.

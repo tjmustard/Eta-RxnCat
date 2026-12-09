@@ -2,12 +2,166 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.10.4] - 2026-12-09
+
+v0.10.4 adds no case study. It adds a structure-identity gate, sampled conformer ensembles with their
+provenance, and an exact graph-consistent equivalence test for conformer deduplication, and it
+measures the Ru, CPA and NHC cases again with ensembles beside their shipped single-conformer values.
+Every ΔG, ΔG‡ and ΔΔG‡ below is quasi-RRHO: Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI
+`10.1002/chem.201200497`. CREST and openconf energies are sampling-level provenance and are never a
+chemistry result. The ensemble records are `tests/fixtures/v0.10.4/*.uma-ens/` and
+`docs/prd/v0.10.4/ensemble/ACCEPTANCE_RESULT.*.json`. **No released number moves**: the released Ru
+(v0.10.3), CPA (v0.10.1) and NHC (v0.10.2) values are seeds-only, and the ensemble values are new
+numbers beside them.
+
+ADR-0095 (structure identity), ADR-0097 (the CREST pre-optimisation window), ADR-0098 (the dedup
+pairing; it supersedes ADR-0096), ADR-0099 (a closed-licence SI is read from outside the repository),
+ADR-0100 (the ensemble ee, with the absolute orientation check) and ADR-0101 (an ensemble re-search
+follows the start's single negative mode) are CANON. ADR-0100 and ADR-0101 were approved by TJ on
+2026-12-09; the lore commit `d3ced80` is the lead's.
+
+### Results (`engines.uma.rows`, kcal/mol)
+
+The re-run column is slice 03's seeds-only run of the same plan at v0.10.4 (identity record: judged
+rows identical to the shipped ones). The ensemble rows `K1e`, `K2e` and `K5e` carry the ensemble
+values; the seeds-only `K1`, `K2` and `K5` read `plan_run_missing` in the ensemble runs, because the
+seeds-only plan is not in those runs, and this is not a failure of the case.
+
+| Row | Quantity | Shipped | v0.10.4 re-run | Ensemble | Gate | Verdict (ensemble) |
+|---|---|---|---|---|---|---|
+| Ru K1 | ΔΔG‡, TS_cis minus TS_trans | 5.3468 | 5.3829 | 5.6333 | sign | pass |
+| Ru K2 | ΔG‡, `int4atrans` to TS_trans | 15.9168 | 15.8800 | 15.5741 | [14.4, 20.0] | pass |
+| Ru K5 | ΔΔE‡, TS_cis minus TS_trans | 2.4242 | 2.4243 | 2.4244 | sign | pass |
+| CPA K1 | ΔG‡, A-1 to TS-1-major | 27.2681 | 27.2713 | 26.5106 | [21.9, 28.4] | pass |
+| CPA K2 | ΔG_r, B-1 minus A-1 | -6.3846 | -6.3844 | -6.3861 | [-10.7, -5.2] | pass |
+| NHC K1 | ΔΔG‡, TS5SS minus TS5RR | 3.4759 | 3.5538 | 3.5865 | sign | pass |
+
+**No gated ensemble row fails.** CPA's enantiomeric excess has no row and no gate: the ensemble gives
+**28.5 % favouring the major pathway** (ΔΔG‡ +0.347), against 94.2 % seeds-only (the v0.10.1 fixture,
++2.082). Major has four near-degenerate kept members (within 0.36 kcal/mol, about RT ln 4), and minor
+is dominated by one member, `crest:7`, 2.40 kcal/mol below minor's seed (weight 0.857). The ensemble
+value is released as interim until v0.11.0 (ADR-0101). **One earlier value is withdrawn:** 33.7 %
+favouring minor, when major had one member because its ten re-searches all failed `no_reaction_mode`.
+
+Members kept, `lowest_is_seed_bool`, and coverage (CREST conformers, distinct starts, 10 searched,
+every ensemble reached `max_research`):
+
+| TS | CREST conformers | distinct starts | kept | `lowest_is_seed_bool` |
+|---|---|---|---|---|
+| Ru TS_cis | 579 | 65 | 2 | true |
+| Ru TS_trans | 758 | 59 | 3 | true |
+| CPA TS-1-major | 68 | 16 | 4 | false |
+| CPA TS-1-minor | 414 | 119 | 5 | false |
+| NHC TS5RR | 524 | 136 | 1 | false |
+| NHC TS5SS | 361 | 56 | 1 | false |
+
+The window is 8.7 kcal/mol = 6.72 (the largest GFN-FF to UMA re-ranking measured, TJ Q-I8) + 2.0
+(ADR-0097); the measured re-ranking over each case's kept members is 2.99 (Ru), 3.34 (CPA) and 4.77
+(NHC) kcal/mol (`docs/prd/v0.10.4/measurements/window_gap.json`). The 8.7 stands until TJ says
+otherwise.
+
+### TJ's Phase 3 (2026-12-09)
+
+TJ answered the review page (relayed verbatim):
+
+> 1. Confirm all
+> 2. Accept
+> 3. NHC accepted; search cap is fine, is it hard coded?; proline accepted; dedup accepted
+> 4. B
+> 5. Agreed let me know what I need to do here.
+
+- All 16 gated ensemble members are confirmed (CPA major 4, including the four slice 15 recovered; CPA
+  minor 5; Ru TS_cis 2; Ru TS_trans 3; NHC 2). No member is scrambled.
+- Q-RT3 (four `in_gap` sampler merges, below) is accepted as a rule.
+- The open items are accepted as listed (Known issues). **Is the search cap hard coded? No:**
+  `max_research` defaults to 10 through `TSEnsembleOptions` (`src/eta_rxncat/mapping/enumerator.py`)
+  and a plan can set it.
+- Promotion B, all confirmed: the three ensemble runs are promoted to `tests/fixtures/v0.10.4/`
+  (commit `6830230`, 104 files, each equal to its candidate). **Slice 03's identity re-run candidates
+  were not promoted**: TJ's A, B and C covered the ensemble candidates only. The identity records
+  under `docs/prd/v0.10.4/identity/` are numbers.
+- ADR-0100 and ADR-0101 are approved (CANON).
+
+### Expected against actual
+
+- **Identity gate (slice 01 and 03).** Expected: the shipped cases' structures pass. Actual: Ru, CPA
+  and NHC all pass; CPA's TS members have ν -229.1 and -226.7 cm⁻¹ and no chemistry reason; Ru's
+  `int4atrans` is kept and TS_cis's relaxed member forms three ruthenium contacts, recorded not gated
+  (Ru0-N25 2.607, Ru0-C33 2.177, Ru0-C40 2.346 Å); NHC's TS5RR carries the declared H move
+  [H86, O69, N85]. Ru's GFN2 `int4atrans` is excluded `identity_changed:h_count_differs` (H79 moved
+  from N75 to the ruthenium), as v0.10.3 found by eye.
+- **Dedup fallback and chunked RMSD (slice 04), superseded within the version.** The heavy-atom
+  fallback and the chunked RMSD gave the same results as the unchunked computation with memory
+  measured. The pairing (slices 08-11, ADR-0098) replaced the fallback: the exact pairing's threshold
+  pair is D = 0.781 Å, the midpoint of 0.536 Å (the largest displacement of a pair that is the same
+  structure on NHC) and 1.026 Å (an agostic hydrogen in a rigid frame of about 100 atoms), kept by TJ
+  after his free-rotor ruling, and the same-structure end after that rule is 0.507 Å. Slice 08's
+  measured B was 0.3063 Å and B_H 0.2487 Å. The rule leaves out the hydrogens of a free methyl, amine
+  or silyl rotor with no contact, records every refusal, and makes an agostic methyl a refusal. On the
+  stored NHC TS5RR block the count went from 45 (the old rule) to 51 distinct starts.
+- **Regression (slice 09).** Expected: no committed result moves. Actual: of the 82 committed run
+  records, 22 compared nothing; the 269 recorded merges in 29 TS units still merge; no new merge on
+  the 27 `run_data.json` then committed.
+- **Dedup before and after on real runs (slice 06).** On the same-pool replay the current code keeps
+  more distinct starts than the heavy-only dedup (NHC TS5RR 136 against 113, TS5SS 56 against 50,
+  Ru TS_cis 65 against 58, TS_trans 59 against 47). The dedup is a larger share of wall time:
+  the replay of the sampler pre-dedup is 6.5 % of the Ru job, 14.9 % of the NHC job and 29.7 % of
+  CPA's first job (an upper bound for the in-run share). The scaling line (10 %) is therefore needed
+  and is a v0.10.5 item.
+- **CPA's pick defect (slice 15, ADR-0101).** Expected: major gains members. Actual: the first
+  re-searches all failed `no_reaction_mode`, because the forming-stretch pick scored the near-synchronous
+  TS at 0.568 against a 0.60 floor. The re-search now follows the start's single negative mode when
+  there is exactly one, on CPA only (`research_initial_mode: single_negative`); all 20 re-searches
+  converged with one negative mode. Interim until v0.11.0.
+- **The scrambling check (slice 14, ADR-0100).** The face check compares a sign product, so a
+  mirror image passes; CPA's two SI seeds share a face. The absolute check at declared centres (CPA
+  atoms 5 and 10, NHC atoms 3 and 71) refused no member: every searched start of every pathway has the
+  seed's signs, and the smallest |V| is 0.856 Å³ (limit 0.5).
+- **Q-RT3, the four `in_gap` sampler merges** (a merge between 0.507 Å and D = 0.781 Å: Ru TS_trans
+  once, CPA minor three times, displacements 0.517-0.549 Å, a hydrogen or a bromine). All four
+  merged-away starts rank beyond the tenth, so none changed what was searched; TJ accepted it as a rule.
+  None of the 40 ensemble merges or 18 minimum merges is in the gap.
+- **The old Q-I3 rule on Ru (Q-I3-R).** Its positive-mode margin flagged six excluded TS_cis members,
+  one wrong-face saddle at about -495 cm⁻¹ that the face check had already excluded. TJ ruled "B:
+  report with a note" (2026-12-08) and replaces the rule in v0.11.0; every other searched Ru member
+  (21 of 27) passes 0.40 / 0.32.
+- **F-4, the Ru ensemble may be seed-dominated.** Expected: every CREST saddle +4.6-7.2 kcal/mol above
+  the seed. Actual: the kept members are +0.09, +1.07 and +1.74 above their seeds and none is below:
+  the seed stays the lowest member (`lowest_is_seed_bool` is true), and K1e still moves by 0.29
+  because a near-degenerate TS_trans member carries 0.45 of the weight.
+- **F-3, openconf's TS sampler.** Expected: usable. Actual: Ru gets one start per TS, NHC fails
+  `DedupCappedError`, CPA fails with `ConformerInputError`; CREST is the TS sampler of every ensemble
+  plan, and openconf samples the minima (Ru's `int4atrans` 9 to 1, NHC's M4 25 to 5 and R2 13 to 3,
+  CPA's minima stay seeds-only).
+- **CREST and the memory of a job (T15).** The NHC ensemble job, declared at 7,936 MiB, peaked at
+  8,515 MiB (cgroup `memory.peak`): a stop-and-report; the lead ruled UMA jobs run at 9,216 MiB. The CREST
+  launch and the E2E availability probe no longer inflate the line's tree peak.
+- **Oracle comparison (evidence, not a gate; TJ Q-O1 B).** iRMSD 0.2.0 against eta's pair RMSD on 60
+  real pairs: no exit other than 0, and the two agree to within 0.13 Å in every group but one. **Ru
+  TS_cis's one kept-kept pair reads 2.80 Å by eta and 2.32 Å by iRMSD (0.48 Å apart). That gap is not
+  explained;** both are far above the 0.125 Å threshold, so the verdict (two structures) is the same.
+- **CPA major `crest:10` and `crest:34`.** Their electronic energies differ by about 7 x 10⁻⁷ Eh while
+  their geometries and ν differ (C0-C1 1.728 and 1.706 Å; -229.3 and -212.3 cm⁻¹). It is not a
+  reused stage: the start hashes, `ts_opt` keys and frequency keys all differ
+  (`scheduler_run.json`, `ts_units`). The G gap (0.055 kcal/mol) is a thermal-correction difference.
+  The electronic energies are not in a committed file.
+
+### User-facing changes of slice 13
+
+- **The NHC case needs a user-supplied SI.** Its article is closed: the SI is read from
+  `ETA_RXNCAT_SI_DIR/<case>/` (the tutorial's "Obtaining the SI"), pinned by a committed
+  `si.sha256`, and the NHC tests skip without it (ADR-0099). CI and a clean checkout lose NHC's
+  coverage by design.
+- **The history rewrite of 2026-12-08** removed that SI from the repository's history; the map from
+  old to new commits is `docs/history-rewrite-2026-12-08.md`.
+- **NHC's v0.10.4 results ship as numbers only**, and the tutorial's NHC table is numeric.
+- The roadmap moves the mirror and degeneracy check onto the pairing to v0.10.5, under its own ADR
+  (TJ Q-D3 B).
 
 ### Added
 
 - An exact graph-consistent pairing of two conformers, `conformers/pairing.py` (v0.10.4 slice 08,
-  ADR-0098 PROPOSED; not wired into any dedup site yet). `PairingGraph.build` refines the atoms of
+  ADR-0098; wired into every dedup site by the Changed entry below). `PairingGraph.build` refines the atoms of
   a bond graph into parts (element, then neighbour parts) and builds an assignment tree once;
   `pair_rmsd` finds, over deterministic starts, the proper rotation and the graph automorphism that
   give the lowest all-atom RMSD, so no hydrogen of a t-butyl group crosses to another methyl and a
@@ -72,10 +226,11 @@ All notable changes to this project are documented here. The format follows [Kee
   hydrogens, so a heavy-only RMSD merges more; each merge loses at most RT ln 2 (0.41 kcal/mol) of
   Boltzmann weight, and the 0.05 kcal/mol merge flag is unchanged. A graph under the cap, a metal
   graph and a perceived-graph species (still `dedup_capped`) are unchanged. The ADR amending
-  ADR-0044 is PROPOSED.
+  ADR-0044 is ADR-0096, superseded within the version by ADR-0098.
 
 ### Changed
 
+- **Version 0.10.4** in `pyproject.toml`, `src/eta_rxncat/__init__.py` and `uv.lock`.
 - `min_rmsds` fits its (structure, automorphism) pairs in chunks of at most 256 MiB, keeping the
   running least RMSD, so CPA's 65,536-automorphism pre-dedup no longer needs 10 GiB. The results
   are byte-identical to the unchunked computation (tested on CPA's and Ru's committed geometries);
@@ -85,7 +240,7 @@ All notable changes to this project are documented here. The format follows [Kee
   TS seed, the TS samples, the CREST start check and a re-optimising `ts_refine` level judge
   against the SI graph. The seed-checks path keeps its old `bond_changed:*` codes.
 - The CREST start check no longer refuses a start that only lost a metal-heavy contact.
-- The release waits on TJ's approval of the identity ADR (PROPOSED).
+- The identity ADR (ADR-0095) is CANON.
 - Conformer deduplication decides with the exact graph-consistent pairing at all five sites (v0.10.4
   slice 09, ADR-0098): the TS sampler's pre-dedup, the TS ensemble, the refinement merge, the
   species dedup and the generate pool's pre-dedup. Each site builds one pairing from its reference
@@ -115,6 +270,42 @@ All notable changes to this project are documented here. The format follows [Kee
   records, which have no `run_data.json`) needs a re-run: 37 distinct plans, 6,898 s of recorded
   wall time, listed with their plans in the inventory. The four stored CREST blocks keep NHC 51,
   CPA 17, Ru 24 and 13.
+
+### Documentation
+
+- README: the status names v0.10.4; the Roadmap moves v0.10.4 to Built and adds the two items on the
+  pre-optimisation conformer window under v0.11.0 and the v0.10.5 lines (the mirror and degeneracy check
+  on the pairing, pairing hard cases II, the energy and rotational-constant pre-filter, an import ban
+  and the dedup's runtime scaling).
+- The three tutorials' ensemble tables carry the shipped, re-run and ensemble values, a sentence on what
+  moved, the coverage, the window and the measured gap; Ru states F-4 plainly. The cases' `SOURCES.md`
+  record the promoted ensemble runs.
+- `docs/prd/v0.10.4/`: the design documents (`design/`), the register of discrepancies, the Phase 3
+  body, the dedup bodies and the measurements.
+
+### Known issues
+
+- **RT-10 for NHC (open).** Both NHC pathways kept one member at the gate level: ten starts searched
+  per pathway, all relaxed onto the seed's basin and merged, so K1e is the seed's own value. Whether
+  that is a finding about NHC or about the search cap is open.
+- **Search-cap coverage.** Every pathway reached `max_research` (10): the starts after the tenth in
+  CREST's order were never searched (up to 135 of 136 for NHC TS5RR, 109 of 119 for CPA minor). The cap is
+  a default of `TSEnsembleOptions` that a plan can set, not a constant.
+- **`proline_N`** is carried as an open item and was not examined in v0.10.4 (TJ accepted it as listed).
+- **Dedup wall time.** NHC 14.9 % and CPA 29.7 % of job wall time, above the 10 % line; a pre-filter
+  before the pairing is a v0.10.5 question (no change in this version).
+- **CPA's ensemble ee is interim** until v0.11.0: ADR-0101's pick follows the single negative mode on
+  CPA only; NHC and Ru keep the old pick.
+- **The Ru TS_cis kept-kept RMSD** of 2.80 Å (eta) against 2.32 Å (iRMSD) is unexplained; the verdict
+  is the same.
+- **The CPA openconf TS sampler** raises `ConformerInputError` (`ts_sampler._anchor`); it is backlog,
+  not fixed, and no ensemble plan uses it.
+- **Slice 03's identity re-run candidates were not promoted;** only the numbers under
+  `docs/prd/v0.10.4/identity/` exist.
+
+### Notes
+
+- Ru's candidate bundle was re-exported with slice 12's code, not re-run.
 
 ## [0.10.3] - 2026-12-05
 

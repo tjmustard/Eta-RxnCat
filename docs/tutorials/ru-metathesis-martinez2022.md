@@ -297,14 +297,57 @@ The review page shows, for each transition state, how many conformers CREST gave
 
 | Row | Shipped (v0.10.3) | v0.10.4 re-run | Ensemble |
 |---|---|---|---|
-| K1 / K1e | | | |
-| K2 / K2e | | | |
-| K5 / K5e | | | |
-| K3 / K3e | | | |
-| K4 / K4e | | | |
-| K6 / K6e | | | |
+| K1 / K1e (ΔΔG‡, TS_cis minus TS_trans) | 5.3468 | 5.3829 | 5.6333 |
+| K2 / K2e (ΔG‡ to TS_trans) | 15.9168 | 15.8800 | 15.5741 |
+| K5 / K5e (ΔΔE‡, TS_cis minus TS_trans) | 2.4242 | 2.4243 | 2.4244 |
+| K3 / K3e (ΔG‡ to TS_cis) | 21.2635 | 21.2629 | 21.2073 |
+| K4 / K4e (ΔΔG‡, GFN2-xTB ALPB(toluene) single points) | 4.7952 | 4.8316 | 4.8316 |
+| K6 / K6e (ΔE‡ to TS_trans) | 17.1186 | 17.1187 | 17.1190 |
 
-The blank cells are filled by the release's run.
+Values are in kcal/mol. "Shipped" is the v0.10.3 release record, "re-run" is v0.10.4's seeds-only run
+of the same plan (`docs/prd/v0.10.4/identity/ACCEPTANCE_RESULT.ru-metathesis-martinez2022.json`,
+`engines.uma.rows.<id>.eta_value_kcal_mol`) and "ensemble" is the `eta_value_kcal_mol` of the `..e`
+row in `tests/fixtures/v0.10.4/ru-metathesis-martinez2022.uma-ens/comparison.csv`. K1e, K2e and K5e
+gate as K1, K2 and K5 do (sign, window [14.4, 20.0], sign) and all three pass; K3e, K4e and K6e are
+reported. Every ΔG is quasi-RRHO (Grimme, *Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI
+[`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)).
+
+What moved:
+
+- **K1e** rose by 0.29 over the shipped value (5.35 to 5.63): `TS_trans` gained a member 0.09
+  kcal/mol above its seed that carries 0.45 of its weight, which lowers its free energy, and `TS_cis`
+  gained one 1.07 above its seed with 0.14 of its weight. The gap to the paper's 12.59 stays large.
+- **K2e** fell by 0.34 (15.92 to 15.57), inside its window: the same near-degenerate `TS_trans` member.
+- **K5e** did not move (2.4242 to 2.4244): the electronic energies are those of the lowest member of
+  each node, which is the seed.
+- **K3e** fell by 0.06, **K4e** is the re-run's value to four figures, **K6e** rose by 0.0004.
+
+Coverage, from the run records (`scheduler_run.json`, `ts_units[*].ensemble`):
+
+| TS | CREST conformers | distinct starts | searched (`max_research`) | members kept | `lowest_is_seed_bool` | saturated |
+|---|---|---|---|---|---|---|
+| TS_cis | 579 | 65 | 10 | 2 (seed, crest:95) | true | yes: 10 of 65 starts searched |
+| TS_trans | 758 | 59 | 10 | 3 (seed, crest:16, crest:35) | true | yes: 10 of 59 starts searched |
+
+Every ensemble reached `max_research`, so the starts after the tenth in CREST's order were not
+searched. `max_research` defaults to 10 (`TSEnsembleOptions`, `src/eta_rxncat/mapping/enumerator.py`)
+and a plan can set it.
+
+**Window and gap.** The pre-optimisation window is 8.7 kcal/mol = 6.72 (the largest GFN-FF to UMA
+re-ranking measured) + 2.0. The largest re-ranking over this case's kept members is 2.99 kcal/mol
+(`TS_cis` 2.99, `TS_trans` 1.75; `docs/prd/v0.10.4/measurements/window_gap.json`), well inside the
+window.
+
+**F-4 (a prediction that held in part).** Before the build, every CREST-started Ru saddle was
+expected 4.6-7.2 kcal/mol above the seed at UMA, so the ensemble could equal the seed. The kept
+members lie 0.09, 1.07 and 1.74 kcal/mol above their seeds, so CREST's saddles are not that far
+above; but none lies below the seed (`lowest_is_seed_bool` is true for both), so the ensemble does
+not find a lower barrier than the supporting information's geometry. The ensemble value moves only
+through the weights of near-degenerate members. The six `TS_cis` starts the old Q-I3 positive-mode
+rule flagged are one wrong-face saddle at about -495 cm⁻¹, which the face check had already
+excluded; TJ ruled it a note, not a gate (Q-I3-R B, 12-08).
+
+TJ confirmed all five Ru members (`TS_cis` 2, `TS_trans` 3) on the Phase 3 page of 2026-12-09.
 
 ## References
 

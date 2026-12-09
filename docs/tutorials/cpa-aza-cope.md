@@ -220,12 +220,48 @@ shipped rows' literature value, selector and gate, and read `missing` here.
 
 The review page shows, for each transition state, how many conformers CREST gave, how many starts were refused and why, the members kept, the window, each start's drift and CREST energy, and the flags that mark a thin ensemble.
 
-| Row | Shipped (v0.10.3) | v0.10.4 re-run | Ensemble |
+| Row | Shipped (v0.10.1) | v0.10.4 re-run | Ensemble |
 |---|---|---|---|
-| K1 / K1e | | | |
-| K2 / K2e | | | |
+| K1 / K1e (ΔG‡, A-1 to TS-1-major) | 27.2681 | 27.2713 | 26.5106 |
+| K2 / K2e (ΔG_r, B-1 minus A-1) | -6.3846 | -6.3844 | -6.3861 |
 
-The blank cells are filled by the release's run.
+Values are in kcal/mol. "Shipped" is the v0.10.1 release record, "re-run" is v0.10.4's seeds-only
+run of the same plan (`docs/prd/v0.10.4/identity/ACCEPTANCE_RESULT.cpa-aza-cope-falcone2021.json`,
+`engines.uma.rows.<id>.eta_value_kcal_mol`) and "ensemble" is the `eta_value_kcal_mol` of the `..e`
+row in `tests/fixtures/v0.10.4/cpa-aza-cope-falcone2021.uma-ens/comparison.csv`. Both ensemble rows
+gate a window ([21.9, 28.4] and [-10.7, -5.2]) and pass. Every ΔG is quasi-RRHO (Grimme, *Chem. Eur.
+J.* **2012**, *18*, 9955-9964, DOI [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)).
+
+What moved:
+
+- **K1e** fell by 0.76 against the shipped value (27.27 to 26.51): `TS-1-major` kept four members
+  within 0.36 kcal/mol of one another, which lowers its free energy by about RT ln 4.
+- **K2e** did not move (-6.3846 to -6.3861): `A-1` and `B-1` stay one member each, since openconf
+  placed the two fragments of each minimum on top of each other.
+- **The enantiomeric excess**, which no row gates, is reported in the summary: **28.5 % favouring
+  the major pathway** from the ensemble (ΔΔG‡ +0.347 kcal/mol), against 94.2 % seeds-only (the
+  v0.10.1 fixture, +2.082). The ensemble value is far below the seeds-only value because major has
+  four near-degenerate members and minor is dominated by one member, `crest:7`, 2.40 kcal/mol below
+  minor's seed (weight 0.857). An earlier ensemble run gave 33.7 % favouring *minor*; it is
+  withdrawn, because major then had a single member: all ten of its re-searches failed
+  (`no_reaction_mode`) until ADR-0101's rule let a re-search follow the start's single negative
+  Hessian mode (CPA only; interim until v0.11.0).
+
+Coverage, from the run records (`scheduler_run.json`, `ts_units[*].ensemble`):
+
+| TS | CREST conformers | distinct starts | searched (`max_research`) | members kept | `lowest_is_seed_bool` | saturated |
+|---|---|---|---|---|---|---|
+| TS-1-major | 68 | 16 | 10 | 4 | false | yes: 10 of 16 starts searched |
+| TS-1-minor | 414 | 119 | 10 | 5 | false | yes: 10 of 119 starts searched |
+
+`max_research` defaults to 10 (`TSEnsembleOptions`, `src/eta_rxncat/mapping/enumerator.py`) and a
+plan can set it; the starts after the tenth in CREST's order were not searched.
+
+**Window and gap.** The pre-optimisation window is 8.7 kcal/mol = 6.72 (the largest GFN-FF to UMA
+re-ranking measured) + 2.0. The largest re-ranking over this case's kept members is 3.34 kcal/mol
+(`TS-1-minor` 3.34, `TS-1-major` 0.23; `docs/prd/v0.10.4/measurements/window_gap.json`).
+
+TJ confirmed all nine members (`TS-1-major` 4, `TS-1-minor` 5) on the Phase 3 page of 2026-12-09.
 
 ## References
 
