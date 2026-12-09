@@ -10,7 +10,7 @@ intent: "After TJ's Phase 3 answer, set version 0.10.4, write the CHANGELOG with
 depends_on: [OPR.0.10.4.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, README.md, CHANGELOG.md, "docs/prd/v0.10.4/**", docs/tutorials/cpa-aza-cope.md, docs/tutorials/nhc-michael-wang2020.md, docs/tutorials/ru-metathesis-martinez2022.md, tests/e2e/data/cases/cpa-aza-cope-falcone2021/SOURCES.md, tests/e2e/data/cases/nhc-michael-wang2020/SOURCES.md, tests/e2e/data/cases/ru-metathesis-martinez2022/SOURCES.md, tests/unit/test_dump_stability.py, tests/unit/test_package.py]
@@ -108,9 +108,9 @@ Residual: TJ's Phase 3 answer can change what is promoted, and so the counts. Th
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Index. Set progress to `executing`. Confirm TJ's Phase 3 answer and the promotion commit (by sha).
-- [ ] Version files; CHANGELOG; README; tutorials; DISCREPANCIES; COUNTS.
-- [ ] Design export; scrub; suites through the line; commit; updater once. Hand back with the ADR approval states.
+- [x] Index. Set progress to `executing`. Confirm TJ's Phase 3 answer and the promotion commit (by sha).
+- [x] Version files; CHANGELOG; README; tutorials; DISCREPANCIES; COUNTS.
+- [x] Design export; scrub; suites through the line; commit; updater once. Hand back with the ADR approval states.
 
 ## 4. The Negative Space (Constraints)
 
@@ -120,10 +120,10 @@ Residual: TJ's Phase 3 answer can change what is promoted, and so the counts. Th
 
 ## Proof contract
 
-- [ ] The version diff; the CHANGELOG section; the README roadmap diff showing the citations moved, the two new items and the v0.10.5 lines, with the scaling line's verdict and the percentage slice 06 measured.
-- [ ] Tutorial tables with their record sources (file + field).
-- [ ] DISCREPANCIES marks; the COUNTS change, if any, with each new file named.
-- [ ] ruff check, the ruff format oracle, mypy, full pytest and the scrub, each with its command and exit; the three ADR approval states at hand-back.
+- [x] The version diff; the CHANGELOG section; the README roadmap diff showing the citations moved, the two new items and the v0.10.5 lines, with the scaling line's verdict and the percentage slice 06 measured.
+- [x] Tutorial tables with their record sources (file + field).
+- [x] DISCREPANCIES marks; the COUNTS change, if any, with each new file named.
+- [x] ruff check, the ruff format oracle, mypy, full pytest and the scrub, each with its command and exit; the three ADR approval states at hand-back.
 
 ## Source material
 

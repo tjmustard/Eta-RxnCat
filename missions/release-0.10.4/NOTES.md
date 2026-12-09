@@ -202,6 +202,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   - **Push gate:** still three identity records, all numeric. NHC's local copy for its record comes from the backup bundle, and the 12-08 record is kept if its blobs re-verify.
   - **Lore:** ADR-0099, PROPOSED (TJ approves it with `/hyper-lore-approve`): a closed-licence SI is read from outside the repo. It amends ADR-0090's "committed third-party data" sentence and POLICY.md's default.
   - **Licence log:** no third-party code was read. Slice 13 must read `pdftotext`'s licence before its extractor.
+- 2026-12-09 [field-note] (agent:hyper-execute, slice OPR.0.10.4.7) Slice 07: tutorial and CHANGELOG numbers come from comparison.csv (ensemble), v0.10.4 identity records (re-run) and the v0.10.1-.3 ACCEPTANCE_RESULT files (shipped); design exports must pass test_every_cited_doi_is_in_the_readme_references, so the dedup design drafts (DOIs not in README References) stay out; per-member electronic energies are not in any committed file. anchors: none
 
 ## Lore capture
 

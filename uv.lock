@@ -586,7 +586,7 @@ wheels = [
 
 [[package]]
 name = "eta-rxncat"
-version = "0.10.3"
+version = "0.10.4"
 source = { editable = "." }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-10-eta-rxncat-mlip-uma'" },

@@ -41,8 +41,14 @@ WRITERS: dict[str, tuple[Any, Callable[[Any], bytes]]] = {
     "run_data.json": (RunData, canonical_run_data_json),
     "summary.json": (SummaryReport, lambda m: summary_text(m).encode("utf-8")),
 }
-COUNTS = {"plan.json": 74, "run_data.json": 26, "scheduler_run.json": 82, "summary.json": 24}
-"""Committed files of each kind; a new one is covered by name and counted here."""
+COUNTS = {"plan.json": 74, "run_data.json": 28, "scheduler_run.json": 85, "summary.json": 27}
+"""Committed files of each kind; a new one is covered by name and counted here.
+
+v0.10.4's promotion (commit 6830230, TJ's Phase 3) adds, under ``tests/fixtures/v0.10.4/``:
+``run_data.json`` +2 (the CPA and Ru ``*.uma-ens/review/`` files; NHC ships numbers only and has
+none), ``scheduler_run.json`` +3 (CPA, NHC, Ru ``*.uma-ens/``) and ``summary.json`` +3 (CPA, NHC,
+Ru ``*.uma-ens/summary/``); ``plan.json`` is unchanged (74). Counted from the tree, not from the
+slice text."""
 
 PLAN_SHA256 = {
     "e2e8/hf13_ts1b_x_graft.uma.plan.yaml": "ac534e5893f5c53d",
