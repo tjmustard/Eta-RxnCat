@@ -7,7 +7,7 @@ stage: wip
 verified: "2026-12-06 against scaffold (hyper_scope slice create)"
 created: "2026-12-06"
 intent: "Run the Ru, NHC and CPA CREST ensemble plans through the host line one job per case, write each member's start-to-end record before any junit, re-check every kept member's identity offline, apply ADR-0094's stop rule to every searched Ru member (Q-I3 B), measure each case's GFN-FF-to-UMA re-ranking against the 6.72 basis, commit the candidates alone, and write TJ's one Phase 3 body."
-depends_on: [OPR.0.10.4.9, OPR.0.10.4.12, OPR.0.10.4.13, OPR.0.10.4.14]
+depends_on: [OPR.0.10.4.9, OPR.0.10.4.12, OPR.0.10.4.13, OPR.0.10.4.14, OPR.0.10.4.15]
 hacf_schema: 1
 hacf_type: MiniPRD
 hacf_status: blocked
@@ -31,7 +31,7 @@ Run the three CREST ensemble plans (Ru, CPA, NHC) through the host line, one job
 
 Commit the candidates alone, and write the version's one Phase 3 body for TJ: structures first, three values side by side, member lists to confirm or reject, the window and coverage records. Mission R23–R26; G3; RT-09 and RT-10; ADR-0027. Heavy.
 
-**Read "Resuming after the NHC history purge" at the end first** (replan 12-08, TJ's Q-L1 and NHC (i)). It amends the NHC job, the NHC before job, the NHC identity record, the candidates, the bundles, the Phase 3 body and Q-I3, and it says how to translate every commit sha in this SPEC. Then read "Resuming CPA and NHC after slice 14" (replan 12-09; TJ b and A), which governs CPA and NHC from there.
+**Read "Resuming after the NHC history purge" at the end first** (replan 12-08, TJ's Q-L1 and NHC (i)). It amends the NHC job, the NHC before job, the NHC identity record, the candidates, the bundles, the Phase 3 body and Q-I3, and it says how to translate every commit sha in this SPEC. Then read "Resuming CPA and NHC after slice 14" (replan 12-09; TJ b and A), which governs CPA and NHC from there, and "Rerunning CPA after slice 15" (replan 12-09; TJ C), which governs CPA after that.
 
 **Context the builder needs:**
 
@@ -391,7 +391,44 @@ This section governs wherever it differs from the text above.
   - a member's |V| below slice 14's ε (0.5 Å³). That is not a stop: it is recorded and shown as `orientation_ambiguous`, and counted in the proof.
 - **Negative space, added.** **DO NOT** recompute CPA or NHC from scratch, or raise `--ram-mb` above 9216 without the lead.
 
+## Rerunning CPA after slice 15 (replan 12-09; TJ "C: fix now (~1 day)" and "CPA TSs are all good.")
+
+This section governs CPA wherever it differs from the text above. NHC is unaffected: its plan declares no `research_initial_mode`, so its rerun stands.
+
+- **Why.** All 10 of CPA's TS-1-major re-searches failed `ts_search_failed:no_reaction_mode` before step 0. P-RFO's forming-only first-step pick scores 0.568 on the synchronous UMA seed core, against a 0.60 bar (the architect's diagnosis, 12-09). Slice 15 makes a re-search follow the start's single negative mode when exactly one exists, declared only in CPA's `uma.ens.plan.yaml` (T20, ADR-0101).
+- **Precondition.** Slice 15 is audited. This rerun runs at slice 15's commit and plan.
+- **What recomputes, and only this.** Run the same job command against a copy of the store left by the slice 14 CPA rerun, with a new run dir.
+  - **Recomputed:** CPA's re-search `ts_opt` stages, both pathways (10 + 10, the `max_research` cap); each converged search's `frequency`; and the GFN2 refine single points of kept members whose geometry is new.
+  - **Cache hits:** the seeds' `ts_opt` and `frequency`, the CREST blocks, the pre-relaxations, the minima, and every refine single point of an unchanged geometry.
+  - **The proof gives per-stage engine calls and cache hits** (the run record's metrics). An engine call on a seed, CREST, pre-relax or minimum stage is stop-and-report.
+- **Wall-time estimate,** from the CPA store's row timestamps (spec-architect's private, read-only copy of the slice 06 CPA store, `<home>/.cache/eta-rxncat-tmp/arch-cpadiag/store/ens.sqlite`):
+  - a UMA Hessian takes about 16 s (each failed major `ts_opt` row = 1 Hessian = 16 s; each `frequency` 16 s);
+  - minor's 10 re-searches took 16–150 s each (sum 329 s, mean 33 s; 2–5 steps for 9 of them, 40 steps for one);
+  - the seeds took 118 s (major, 32 steps) and 179 s (minor, 48 steps).
+  - **Projection:** if major's re-searches look like minor's, 20 × (33 + 16) s ≈ 17 min, plus start-up, cache reads, the refine single points, dedup and scoring: **about 25 min**.
+  - **Upper bound:** every re-search as long as the slowest seed, 20 × (179 + 16) s ≈ 65 min, **about 75 min** in all.
+  - **`timeout` 9000 s** (2 × the upper bound).
+- **The line and the memory rule stand:** `--ram-mb 9216` (Pss), no `--gpu`, the host check first in the slot, and the stop rules above.
+- **Report** (in the proof, the summary and the Phase 3 body):
+  - CPA's new ensemble ee, beside the seeds-only value and beside the slice 14 rerun's value;
+  - **per pathway:** members searched, kept, merged, and excluded with each reason. Each kept member's weight and G relative to the pathway's lowest. Each member's `initial_mode` (rule, `n_negative`, `forming_overlap_followed`, `forming_overlap_best`).
+    - **A major start that still falls back** (K ≠ 1) is counted with its K. Most major starts falling back is a finding for the lead. Slice 15's bar is never tuned.
+  - **major's recovered members against minor's crest:7:** C5–C10 and C0–C1 (Å), the imaginary mode's per-bond components, the imaginary frequency, and G relative to each pathway's seed;
+  - **whether minor's set moved, and how.** Where minor's start had one negative mode and the old pick chose that same mode (`forming_overlap_best_index == followed_index`), the search should follow the same path: name any member whose final geometry or G changed. Give the kept-set difference, and the weight change for crest:7;
+  - the |V| table and the inside-ε counts for every new member, as above.
+- **TJ's structure review.** TJ cleared CPA's hold at 12-09 ~04:40Z: "CPA TSs are all good." The members slice 15 recovers are new structures, so the advisor adds them to TJ's page (geometry, mode, centre signs and |V|, `initial_mode`) before the push. The rule "if TJ finds scrambling the check missed, slice 14 is reworked first" applies to them too.
+- **Stop-and-report, added:**
+  - an engine call on a seed, CREST, pre-relax or minimum stage;
+  - a timeout, cap kill or OOM;
+  - a pathway left with no kept member.
+- **Negative space, added:**
+  - **DO NOT** rerun NHC or Ru for this.
+  - **DO NOT** change `research_initial_mode`, the bar or any plan field.
+  - **DO NOT** raise `--ram-mb` above 9216 without the lead.
+
 ## Dependencies
+
+- OPR.0.10.4.15 (replan 12-09, TJ C): an ensemble re-search follows the start's single negative mode, on CPA only. CPA reruns its re-search stages after it is audited.
 
 - OPR.0.10.4.14 (replan 12-09): the absolute orientation check on CPA and NHC, and ee over ensembles under it. CPA and NHC resume from the cache after it is audited.
 - OPR.0.10.4.9 (amended 12-07).
