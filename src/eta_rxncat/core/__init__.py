@@ -106,6 +106,7 @@ from eta_rxncat.core.thermo_models import ThermoAnalysisOptions, ThermoResult
 from eta_rxncat.core.ts_models import (
     TS_VALIDATION_REASONS,
     FormingBond,
+    InitialModePick,
     TransitionStateRecord,
     TSSearchResult,
     TSStep,
@@ -141,6 +142,7 @@ __all__ = [
     "FallbackAttempt",
     "FallbackRecord",
     "FormingBond",
+    "InitialModePick",
     "FreeSpecies",
     "FrequencyDispositionRecord",
     "FrozenAtoms",

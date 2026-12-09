@@ -10,7 +10,7 @@ intent: "On an ensemble TS re-search started from a converged seed's core, follo
 depends_on: [OPR.0.10.4.14]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_optimize
 parent: null
 hacf_touches: [src/eta_rxncat/optimize/prfo_single_negative.py, src/eta_rxncat/optimize/ts_base.py, src/eta_rxncat/orchestrator/ts.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/core/ts_models.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/core/__init__.py, tests/e2e/data/cases/cpa-aza-cope-falcone2021/plans/uma.ens.plan.yaml, tests/e2e/data/cases/cpa-aza-cope-falcone2021/SOURCES.md, tests/unit/test_dump_stability.py, "tests/unit/optimize/**", "tests/unit/orchestrator/**", "tests/unit/core/**"]
@@ -135,13 +135,13 @@ Residuals:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha.
-- [ ] The new module, the base `stage_key_options`, and `ts_stage` reading it.
-- [ ] `InitialModePick` and the three model fields with their omit rules.
-- [ ] `research_initial_mode` on `TSEnsembleOptions`; the re-search recipe swap in `ts_ensemble.py`; the member and exclusion copy.
-- [ ] Tests 1-4, then the CPA plan edit, `SOURCES.md` and the pin (test 5), then the mutations (test 6).
-- [ ] Gates through the line (CPU suites, `--ram-mb 4096`): the full suite with `ETA_RXNCAT_SI_DIR` set and with it unset.
-- [ ] Commit the named files only. Run the updater once. Write the proof. Hand back to the lead.
+- [x] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha.
+- [x] The new module, the base `stage_key_options`, and `ts_stage` reading it.
+- [x] `InitialModePick` and the three model fields with their omit rules.
+- [x] `research_initial_mode` on `TSEnsembleOptions`; the re-search recipe swap in `ts_ensemble.py`; the member and exclusion copy.
+- [x] Tests 1-4, then the CPA plan edit, `SOURCES.md` and the pin (test 5), then the mutations (test 6).
+- [x] Gates through the line (CPU suites, `--ram-mb 4096`): the full suite with `ETA_RXNCAT_SI_DIR` set and with it unset.
+- [x] Commit the named files only. Run the updater once. Write the proof. Hand back to the lead.
 
 ## 4. The Negative Space (Constraints)
 
@@ -155,11 +155,11 @@ Residuals:
 
 ## Proof contract
 
-- [ ] `git diff --exit-code <start> -- src/eta_rxncat/optimize/prfo.py` exit 0, and `test_stage_keys_v060` green and unedited.
-- [ ] The key scoping, file:line: where the seed and the re-search get their recipes; `stage_key_options` in `ts_stage`; the pre-relax and CREST keys untouched.
-- [ ] Tests 1-4, each with its name and result. The plan pin, old → new, and the list of pins checked unchanged.
-- [ ] Each mutation, with the test that caught it.
-- [ ] ruff check, the ruff format oracle, mypy, both full suites (through the line) and the scrub, each with its command and exit.
+- [x] `git diff --exit-code <start> -- src/eta_rxncat/optimize/prfo.py` exit 0, and `test_stage_keys_v060` green and unedited.
+- [x] The key scoping, file:line: where the seed and the re-search get their recipes; `stage_key_options` in `ts_stage`; the pre-relax and CREST keys untouched.
+- [x] Tests 1-4, each with its name and result. The plan pin, old → new, and the list of pins checked unchanged.
+- [x] Each mutation, with the test that caught it.
+- [x] ruff check, the ruff format oracle, mypy, both full suites (through the line) and the scrub, each with its command and exit.
 
 ## Source material
 

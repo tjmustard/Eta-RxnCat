@@ -26,6 +26,15 @@ class TransitionStateOptimizer(abc.ABC):
     def identity(self) -> OptimizerIdentity:
         """The optimizer name and version."""
 
+    @property
+    def stage_key_options(self) -> Mapping[str, ScalarValue]:
+        """Extra ``ts_opt`` stage-key options this optimizer adds (v0.10.4, slice 15).
+
+        Empty for every optimizer that ships before it, so no cached ``ts_opt`` key moves. An
+        optimizer that keeps another's ``identity`` but searches differently names itself here.
+        """
+        return {}
+
     def resolved_options(self, options: Mapping[str, ScalarValue] | None) -> dict[str, ScalarValue]:
         """Return every option of ``OPTIONS`` (given or default), sorted by key.
 

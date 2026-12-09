@@ -48,6 +48,7 @@ from eta_rxncat.conformers.ts_sampler import (
 )
 from eta_rxncat.core import (
     EngineIdentity,
+    InitialModePick,
     MolecularState,
     SeedCheckDetail,
     StageConfig,
@@ -81,6 +82,7 @@ from eta_rxncat.optimize import (
     capture_frames,
 )
 from eta_rxncat.optimize.errors import StallBudgetKind
+from eta_rxncat.optimize.prfo_single_negative import SingleNegativePRFOOptimizer
 from eta_rxncat.orchestrator._deadline import PreRelaxTimeout, validate_budget
 from eta_rxncat.orchestrator.counting import CountingEngine
 from eta_rxncat.orchestrator.species import (
@@ -262,6 +264,8 @@ class _Candidate:
     """The member record's overlap fields (ADR-0094); empty under the default threshold."""
     sampling_energy_rel_kcal_mol: float | None = None
     """A ``crest`` member's start energy relative to its block's lowest (v0.10.4, R16)."""
+    initial_mode: InitialModePick | None = None
+    """Which mode its re-search followed first; only under ``research_initial_mode`` (slice 15)."""
 
 
 def _identity_fields(moved: list[tuple[int, int]], prefix: str = "") -> dict[str, Any]:
@@ -913,6 +917,7 @@ def run_ts_ensemble_detailed(
         )
     ]
     excluded: list[TSEnsembleExclusion] = []
+    picks: dict[int, InitialModePick | None] = {}  # a converged re-search's first-mode pick
 
     def exclude(
         index: int,
@@ -928,6 +933,7 @@ def run_ts_ensemble_detailed(
                 reason=reason,
                 pre_relax_wall_time_s=wall,
                 detail=detail,
+                initial_mode=picks.get(index),
             )
         )
 
@@ -1010,6 +1016,9 @@ def run_ts_ensemble_detailed(
             ),
         )
     pre_relax = _PreRelax(recipe, store, optimizer, core_indices)
+    research_recipe = recipe  # the seed searched with ``recipe``; a re-search may follow a rule
+    if options.research_initial_mode == "single_negative":  # P-RFO is the only shipped TS search
+        research_recipe = replace(recipe, ts_optimizer=SingleNegativePRFOOptimizer())
     wall_times: list[float] = []
     stalls: list[PreRelaxStall] = []
     audits: list[TSSampleAudit] = []
@@ -1080,9 +1089,10 @@ def run_ts_ensemble_detailed(
                 breaking_bonds=seed.breaking_bonds,
                 allowed_h_moves=seed.allowed_h_moves,
             ),
-            recipe,
+            research_recipe,
             store,
         )
+        picks[index] = None if result.search is None else result.search.initial_mode
         for kind in ("ts_opt", "frequency"):
             _add(metrics[kind], result.metrics[kind])
         sample_keys[-1] = replace(
@@ -1185,6 +1195,7 @@ def run_ts_ensemble_detailed(
                 provisional=result.record.thermo.sigma_provisional_reason,
                 overlaps=overlap_record(result.record.validation),
                 sampling_energy_rel_kcal_mol=sample.sampling_energy_rel_kcal_mol,
+                initial_mode=picks[index],
             )
         )
     _add(metrics[PRE_RELAX_KIND], pre_relax.metrics)
@@ -1299,6 +1310,7 @@ def run_ts_ensemble_detailed(
             pre_relax_wall_time_s=c.wall_time,
             sigma_provisional_reason=c.provisional,
             sampling_energy_rel_kcal_mol=c.sampling_energy_rel_kcal_mol,
+            initial_mode=c.initial_mode,
             **c.overlaps,
             **_identity_fields(c.h_relabel),
         )

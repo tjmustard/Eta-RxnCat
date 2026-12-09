@@ -6,6 +6,9 @@
 # frozen set gains no H, max_research stays 10, the other windows and the dedup stay at their
 # defaults (energy window 3.0, rmsd_dedup 0.125, pre_dedup 0.125). The plan is pinned in
 # PLAN_SHA256_V0104; uma.plan.yaml is unchanged.
+# Slice 15 (TJ C, 12-09; ADR-0101, interim until v0.11.0): research_initial_mode single_negative makes every
+# re-search follow its start's one projected Hessian eigenvalue below -1e-3 Eh/Bohr^2, because TS-1-major's
+# synchronous TS scores 0.568 on the forming-stretch pick (below 0.60) and all ten re-searches failed.
 # Minima A-1 and B-1 stay seeds-only: resolve M-2 found openconf overlapped the two fragments, so every
 # member was heavy_bonds_differ (RT-04). TSs: CREST (TS-1-major, TS-1-minor). breaking_bonds [0, 1] match case.yaml.
 # cpa-aza-cope-falcone2021, UMA plan (v0.10.1 slice 04). Provenance and citations: ../SOURCES.md.
@@ -95,5 +98,6 @@ ensemble_options:
   frozen_drift_max_angstrom: 0.5
   max_research: 10
   seeds_only_bool: false
+  research_initial_mode: single_negative
 cycles: []
 selectivity_kind: ee

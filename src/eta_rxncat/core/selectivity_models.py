@@ -29,7 +29,7 @@ from eta_rxncat.core.models import (
     omit_unset_provisional,
 )
 from eta_rxncat.core.results import NonNegativeFiniteFloat
-from eta_rxncat.core.ts_models import UnitInterval
+from eta_rxncat.core.ts_models import InitialModePick, UnitInterval
 
 _WEIGHT_SUM_TOL = 1e-12
 _SHA256 = r"^[0-9a-f]{64}$"
@@ -164,6 +164,7 @@ _TS_ADDED_KEYS = (
     "crest_energy_window_kcal_mol",
     "crest_window_basis_kcal_mol",
     "crest_window_margin_kcal_mol",
+    "research_initial_mode",
 )
 """The option keys added since v0.10.0, each omitted from a dump at its default."""
 
@@ -277,6 +278,11 @@ class TSEnsembleOptions(CoreModel):
         crest_window_basis_kcal_mol: The measured re-ranking the window rests on (6.72). Recorded
             on the ensemble, never keyed: it changes no computation.
         crest_window_margin_kcal_mol: The margin over that basis (2.0). Recorded, never keyed.
+        research_initial_mode: How an ensemble re-search picks its first mode (v0.10.4, slice 15,
+            ADR-0101): ``forming_overlap`` (the default, P-RFO's forming-stretch overlap pick) or
+            ``single_negative`` (follow the start's one projected eigenvalue below -1e-3
+            Eh/Bohr^2, else the default pick). It reaches the re-search ``ts_opt`` key only; the
+            seed's search is unchanged. Omitted from a dump at its default.
 
     Raises:
         pydantic.ValidationError: Naming ``openconf_option_with_etkdg``,
@@ -308,6 +314,7 @@ class TSEnsembleOptions(CoreModel):
     crest_energy_window_kcal_mol: PositiveFiniteFloat | None = None
     crest_window_basis_kcal_mol: PositiveFiniteFloat | None = None
     crest_window_margin_kcal_mol: PositiveFiniteFloat | None = None
+    research_initial_mode: Literal["forming_overlap", "single_negative"] = "forming_overlap"
 
     @property
     def ensemble_records_bool(self) -> bool:
@@ -391,9 +398,11 @@ class TSEnsembleMember(CoreModel):
         sampling_energy_rel_kcal_mol: A ``crest`` member's start energy at CREST's level,
             relative to the lowest of its block, in kcal/mol (v0.10.4, R16). Provenance only: it
             is never weighted, windowed by eta or thermo-used (ADR-0087).
+        initial_mode: Which mode the member's re-search followed first (v0.10.4, slice 15);
+            ``None`` unless the plan set ``research_initial_mode: single_negative``.
 
     ``identity_rule`` and ``h_relabel`` are omitted from a dump at ``exact``, and the three
-    overlap fields and the sampling energy while ``None``.
+    overlap fields, the sampling energy and ``initial_mode`` while ``None``.
     """
 
     index: NonNegativeInt
@@ -413,6 +422,7 @@ class TSEnsembleMember(CoreModel):
     forming_stretch_overlap: NonNegativeFiniteFloat | None = None
     max_non_reaction_overlap: NonNegativeFiniteFloat | None = None
     sampling_energy_rel_kcal_mol: NonNegativeFiniteFloat | None = None
+    initial_mode: InitialModePick | None = None
 
     @model_validator(mode="after")
     def _check_member_identity(self) -> Self:
@@ -427,6 +437,7 @@ class TSEnsembleMember(CoreModel):
             "forming_stretch_overlap",
             "max_non_reaction_overlap",
             "sampling_energy_rel_kcal_mol",
+            "initial_mode",
         ):
             if getattr(self, name) is None:
                 data.pop(name, None)
@@ -460,6 +471,8 @@ class TSEnsembleExclusion(CoreModel):
             ``bond_changed:<stage>`` (``pre_relax`` or ``ts``).
         pre_relax_wall_time_s: Wall time of the pre-relaxation, if one ran (mission R25).
         detail: What a seed check found; left out of the serialised form when ``None``.
+        initial_mode: Which mode a converged re-search followed first, for a sample excluded
+            after it converged (v0.10.4, slice 15); ``None`` otherwise, and then left out.
     """
 
     index: NonNegativeInt
@@ -467,12 +480,15 @@ class TSEnsembleExclusion(CoreModel):
     reason: str
     pre_relax_wall_time_s: NonNegativeFiniteFloat | None = None
     detail: SeedCheckDetail | None = None
+    initial_mode: InitialModePick | None = None
 
     @model_serializer(mode="wrap")
     def _omit_absent_detail(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
         if self.detail is None:
             data.pop("detail", None)
+        if self.initial_mode is None:
+            data.pop("initial_mode", None)
         return data
 
     @field_validator("source")

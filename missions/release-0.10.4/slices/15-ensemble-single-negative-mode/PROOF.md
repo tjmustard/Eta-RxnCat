@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: SI set 5686 passed 1 skipped exit 0; SI absent 5634 passed 53 skipped exit 0; 10 mutations caught; one pin moved; prfo.py unchanged
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

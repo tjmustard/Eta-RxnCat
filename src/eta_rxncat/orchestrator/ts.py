@@ -366,6 +366,7 @@ class _TSRun:
         options["opt.forming_bonds"] = ";".join(f"{i}-{j}" for i, j in self.pairs)
         if self.breaking:  # keyed only when declared, so every cached shipped key is unchanged
             options["opt.breaking_bonds"] = ";".join(f"{i}-{j}" for i, j in self.breaking)
+        options.update(optimizer.stage_key_options)  # empty for every shipped optimizer (slice 15)
         return _with_kind(self.engine.stage, "ts_opt", options)
 
     def search(self) -> TSSearchResult | str:
