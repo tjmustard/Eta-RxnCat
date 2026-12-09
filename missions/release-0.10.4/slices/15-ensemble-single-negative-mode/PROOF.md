@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: SI set 5686 passed 1 skipped exit 0; SI absent 5634 passed 53 skipped exit 0; 10 mutations caught; one pin moved; prfo.py unchanged
+- proof/02-qa.md - qa PASS: suites 5685p/1s + 5633p/53s exit 0 (worktree); NHC/Ru keys byte-identical at both shas; CPA only 20 re-search ts_opt keys move; real major Hessian: base 0.568 refuse, new follows the one negative mode; 15/15 mutations
 
 ## Residue / caveats
 

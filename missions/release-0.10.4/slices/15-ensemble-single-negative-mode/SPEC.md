@@ -2,7 +2,7 @@
 id: OPR.0.10.4.15
 slice: 15-ensemble-single-negative-mode
 mission: release-0.10.4
-status: active
+status: done
 stage: wip
 verified: "2026-12-09 against scaffold (hyper_scope slice create)"
 created: "2026-12-09"
@@ -10,7 +10,7 @@ intent: "On an ensemble TS re-search started from a converged seed's core, follo
 depends_on: [OPR.0.10.4.14]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_optimize
 parent: null
 hacf_touches: [src/eta_rxncat/optimize/prfo_single_negative.py, src/eta_rxncat/optimize/ts_base.py, src/eta_rxncat/orchestrator/ts.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/core/ts_models.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/core/__init__.py, tests/e2e/data/cases/cpa-aza-cope-falcone2021/plans/uma.ens.plan.yaml, tests/e2e/data/cases/cpa-aza-cope-falcone2021/SOURCES.md, tests/unit/test_dump_stability.py, "tests/unit/optimize/**", "tests/unit/orchestrator/**", "tests/unit/core/**"]
