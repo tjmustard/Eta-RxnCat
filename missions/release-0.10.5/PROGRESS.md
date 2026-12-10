@@ -1,0 +1,21 @@
+# Progress - release-0.10.5
+
+> Durable acceptance state for this mission. `hyper_spec.py progress` regenerates the slice
+> table below; in-process steps belong in the working agent's todo tool.
+
+## Acceptance
+
+- [ ] Scope complete
+- [ ] Implementation in progress
+- [ ] QA / review pass
+- [ ] Merge / ship
+
+<!-- BEGIN HACF GENERATED: slice-table -->
+| id | slice | hacf_status | depends_on | last event |
+|---|---|---|---|---|
+| OPR.0.10.5.1 | 01-charged-closed-shell | compiled |  | 2026-12-10T05:48:50+00:00 compiled |
+| OPR.0.10.5.2 | 02-signed-bond-motion | compiled | OPR.0.10.5.1 | 2026-12-10T05:48:51+00:00 compiled |
+| OPR.0.10.5.3 | 03-sn2-case-run | compiled | OPR.0.10.5.1, OPR.0.10.5.2 | 2026-12-10T05:48:51+00:00 compiled |
+| OPR.0.10.5.4 | 04-mirror-on-pairing | compiled |  | 2026-12-10T05:48:51+00:00 compiled |
+| OPR.0.10.5.5 | 05-pairing-hard-cases-cx3-import-ban | compiled | OPR.0.10.5.4 | 2026-12-10T05:48:52+00:00 compiled |
+<!-- END HACF GENERATED: slice-table -->

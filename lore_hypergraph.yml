@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 101
+  ADR: 106
   STORY: 5
   CANON: 0
 nodes:
@@ -5516,3 +5516,217 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.4.15
+- id: ADR-0102
+  type: decision
+  title: Charged closed-shell runs are supported; what is not charge-safe is refused
+    at bind; seed:no_anchor joins ADR-0050's allow-list
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0102-charged-closed-shell-runs-are-supported-what-is-not-charge-s.md
+  content_sha256: a46db2a426224c3c71b33b75bf95215aa00702fb6a0c8e69b01f163bcf650d2c
+  anchors:
+    components:
+    - eta_rxncat_scheduler
+    - eta_rxncat_core
+    files:
+    - src/eta_rxncat/orchestrator/run_plan.py
+    - src/eta_rxncat/orchestrator/ts_fallback.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0050
+  - ADR-0001
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-10T05:51:12+00:00'
+    source: OPR.0.10.5.1
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-10T05:51:12+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.5.1
+- id: ADR-0103
+  type: decision
+  title: 'G-E: a form/break TS opted in is picked and judged on the signed bond-motion
+    vector and a per-bond score, in its own module'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0103-g-e-a-form-break-ts-opted-in-is-picked-and-judged-on-the-sig.md
+  content_sha256: 17abb969d6308518f37ac492d76baa8a44918292474d6a2fda05c5931c2248df
+  anchors:
+    components:
+    - eta_rxncat_optimize
+    - eta_rxncat_thermo
+    files:
+    - src/eta_rxncat/thermo/ts.py
+    - src/eta_rxncat/optimize/prfo.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_rxncat/optimize/prfo_bond_motion.py
+  relates_to:
+  - ADR-0094
+  - ADR-0034
+  - ADR-0035
+  - ADR-0101
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-10T05:51:17+00:00'
+    source: OPR.0.10.5.2
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-10T05:51:17+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.5.2
+- id: ADR-0104
+  type: decision
+  title: The mirror check runs on the pairing (g without guard singletons, partners
+    with the guard) and PairingError is a recorded fail-safe
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0104-the-mirror-check-runs-on-the-pairing-g-without-guard-singlet.md
+  content_sha256: a96c7cfea3c30b60be0e864071b2d1acb57fc338bee7068094cec50c9fbd56d6
+  anchors:
+    components:
+    - eta_rxncat_conformers
+    files:
+    - src/eta_rxncat/conformers/degeneracy.py
+    - src/eta_rxncat/conformers/pairing.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0098
+  - ADR-0044
+  - ADR-0096
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-10T05:51:21+00:00'
+    source: OPR.0.10.5.4
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-10T05:51:21+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.5.4
+- id: ADR-0105
+  type: decision
+  title: A free CF3 or CCl3 is a rotor whose X leave the comparison unless a strict
+    van der Waals contact test refuses it
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0105-a-free-cf3-or-ccl3-is-a-rotor-whose-x-leave-the-comparison-u.md
+  content_sha256: 63a95ca62ac08bb2aa0989c4660bb85f5ba4dd47f79afae0e2c493bb43d5e580
+  anchors:
+    components:
+    - eta_rxncat_conformers
+    files:
+    - src/eta_rxncat/conformers/pairing.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0098
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-10T05:51:22+00:00'
+    source: OPR.0.10.5.5
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-10T05:51:22+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.5.5
+- id: ADR-0106
+  type: decision
+  title: A principal-moment pre-filter at twice the measured merged-pair spread skips
+    pairings before the exact pairing
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0106-a-principal-moment-pre-filter-at-twice-the-measured-merged-p.md
+  content_sha256: 5d50d537ea1129107151f3fb007f6b59af28c19ce3e1fbb1b1e473a3ca5d7675
+  anchors:
+    components:
+    - eta_rxncat_conformers
+    files:
+    - src/eta_rxncat/conformers/pairing.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0098
+  - ADR-0097
+  - ADR-0044
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-10T05:51:23+00:00'
+    source: OPR.0.10.5
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-10T05:51:23+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.5
