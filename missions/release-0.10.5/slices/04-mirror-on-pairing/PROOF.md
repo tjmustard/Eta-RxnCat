@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: replay at 6d78f69: 0 of 362 decisions changed (252 g + 110 partner), 162/181 entries, 0 refusals; suites extras 5847p/1s, no-extras 5844p/4s exit 0; T1-T7 green; 3/3 mutations caught; only pre-ruled pin move (mirror_method on water)
+- proof/02-qa.md - qa PASS: audit re-ran at 2c2f9cf: replay 0 of 362 changed (162/181, 0 refusals, identical per entry to the builder); extras 5846p/1s, no-extras 5843p/4s; ruff/format/mypy/scrub 0; 10 mutations caught incl. amended tests both ways
 
 ## Residue / caveats
 

@@ -2,7 +2,7 @@
 id: OPR.0.10.5.4
 slice: 04-mirror-on-pairing
 mission: release-0.10.5
-status: active
+status: done
 stage: wip
 verified: "2026-12-10 against scaffold (hyper_scope slice create)"
 created: "2026-12-10"
@@ -10,7 +10,7 @@ intent: "The mirror check (g without guard singletons, partners with the guard) 
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/degeneracy.py, src/eta_rxncat/conformers/pairing.py, src/eta_rxncat/orchestrator/species.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/core/models.py, "tests/unit/**"]
