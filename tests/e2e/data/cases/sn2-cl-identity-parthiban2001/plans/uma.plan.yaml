@@ -1,0 +1,49 @@
+# sn2-cl-identity-parthiban2001, UMA plan (v0.10.5 slice 03). Provenance and citations: ../SOURCES.md.
+# Gas-phase identity S_N2 Cl- + CH3Cl at charge -1, multiplicity 1 (TJ Q-X1 A). Seeds-only: no
+# conformer search and no embedding; both seeds are built by ../seeds.py, no coordinate is the paper's.
+# Atom order: AddHs order of ClC.[Cl-], 0-based: Cl0, C1, Cl2 (the nucleophile), H3, H4, H5.
+# The case gates only cpx and ts (TJ's S_N2 page 3A, 12-10): no separated reactants.
+# G-E (ADR-0103, PROPOSED): the ts template declares its breaking bond and opts in with TJ's marked
+# values (page 1A, 12-10): signed overlap 0.85, per-bond score 0.70; the noise band is the shipped
+# 0.02 (BOND_MOTION_NOISE_BAND). The values were set from the same saddle, so they are a regression
+# guard; the energy window of case.yaml is the independent test.
+schema_version: 1
+graph_path: ../graph/sn2.graph.yaml
+levels:
+- id: uma
+  engine_stage:
+    kind: geometry_opt
+    engine: uma_direct
+    method: uma-s-1p2p1
+    basis: null
+    solvation: {model: none, solvent: null, dielectric: null}
+    frozen_atom_indices: []
+    options: {inference_settings: high-precision}
+  engine_runtime: {device: cuda}
+  optimizer: geometric
+  optimizer_options: {}
+opt_level_ids: [uma]
+refine_levels: []
+species:
+- node_id: cpx
+  template_id: t1
+  component_index: 0
+  smiles: ClC.[Cl-]
+  conformer_options: {seeds_only_bool: true}
+  seed_xyz: [../xyz/cpx.xyz]
+ts:
+- node_id: ts
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - [1, 2]  # C1-Cl2, the nucleophile, 0-based
+    breaking_bonds:
+    - [0, 1]  # Cl0-C1, the leaving group, 0-based
+    constrained_core: [0, 1, 2]
+    expected_face: null
+    orientation_centers: []
+    min_forming_stretch_overlap: 0.85
+    min_bond_motion_score: 0.70
+  reactant_node_ids: [cpx]
+ensemble_options: {seeds_only_bool: true}
+cycles: []

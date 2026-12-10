@@ -1017,6 +1017,12 @@ Basis of the v0.8.0 energetic span analyzer.
   chemistry software program with strengths in life and materials sciences. *Int. J. Quantum Chem.*
   **2013**, *113*, 2110–2142. DOI: [`10.1002/qua.24481`](https://doi.org/10.1002/qua.24481). Used
   for: the program of the v0.10.3 case's literature calculations.
+- Parthiban, S.; de Oliveira, G.; Martin, J. M. L. Benchmark ab Initio Energy Profiles for the
+  Gas-Phase SN2 Reactions Y⁻ + CH₃X → CH₃Y + X⁻ (X,Y = F,Cl,Br). Validation of Hybrid DFT Methods.
+  *J. Phys. Chem. A* **2001**, *105*, 895–904. DOI:
+  [`10.1021/jp0031000`](https://doi.org/10.1021/jp0031000). Used for: the printed central barrier
+  (13.61 kcal/mol, bottom-of-the-well) that the charged S_N2 benchmark E2E (v0.10.5) gates
+  Eta-RxnCat's own UMA barrier against; no coordinate is taken from it.
 - Wang, J. et al. *Nat. Commun.* **2020**, *11*, 5527. DOI:
   [`10.1038/s41467-020-19294-8`](https://doi.org/10.1038/s41467-020-19294-8). Used for: the other
   candidate considered for the v0.10.1 case when it was planned; no data is taken from it.

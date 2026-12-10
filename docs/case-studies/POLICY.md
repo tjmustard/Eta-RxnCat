@@ -119,3 +119,7 @@ for the quasi-RRHO free energy. A paper's methods are named as the paper's metho
 `case.yaml` schema 1 is closed. Boltzmann averages over conformers, any new formula or selector kind,
 and a seventh catalyst family each need a new schema version. The six families are
 `organocatalysis`, `nhc`, `ru`, `pd`, `rh_ir` and `ni`.
+
+Schema 2 (v0.10.5) adds one value, `benchmark`: a label for a benchmark end-to-end case such as the
+charged S_N2, not a catalyst family. Schema 1 is unchanged: it keeps the six families and refuses
+`benchmark`.

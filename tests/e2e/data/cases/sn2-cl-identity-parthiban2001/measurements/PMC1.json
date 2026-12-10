@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "case_id": "sn2-cl-identity-parthiban2001",
+  "label": "PM-C1, v0.10.5 resolve: the S_N2 cpx and ts optimised through eta's own engines, optimizer and P-RFO, from the seeds of ../seeds.py",
+  "eta_git_sha": "ee61631b42949291499e3896a01edb4c21aeeba9",
+  "pmc1_script_sha256": "610c47b3c03ad82f651439a17838889296d07217895dd98fa6a0dc4b5b2e27d8",
+  "energy_records_sha256": {
+    "uma": "0a0c1ab3c66f4da442465d5ba31a38da2b9dc9410a983e4825e02a98070cf4c2",
+    "gfn2": "218d8f36e883be91d6fd8af50e356457c9402aaf985eec1bbfd170091fa429ac"
+  },
+  "electronic_energies_hartree": {
+    "uma": {"cpx": -960.3627104718348, "ts": -960.3400781506652},
+    "gfn2": {"cpx": -13.01149992842, "ts": -12.99460504446}
+  },
+  "quantity": "dE_dagger central, cpx to ts, electronic energy, no zero-point (TJ Q-K3 A, 12-10)",
+  "conversion": "eta_rxncat.engines.units.HARTREE_KCAL_MOL = 627.5094740631",
+  "values_kcal_mol": {"K1": [14.202], "K2": [14.202]},
+  "report_only_kcal_mol": {"K1g": 10.6017},
+  "windows_kcal_mol": {"K2": [10.61, 16.61]},
+  "window_rule": "TJ Q-K3 A (12-10): sign positive and |dE_dagger(UMA) - 13.61| <= 3.0 kcal/mol; GFN2 report-only"
+}

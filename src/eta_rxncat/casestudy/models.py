@@ -412,12 +412,20 @@ class CasePlan(CoreModel):
     role: Literal["tutorial", "harness", "superseded", "gate_rerun", "ensemble"]
 
 
-class CaseSpec(CoreModel):
-    """A whole ``case.yaml``, schema 1."""
+SCHEMA_1_FAMILIES = frozenset({"organocatalysis", "nhc", "ru", "pd", "rh_ir", "ni"})
+"""Schema 1's closed six catalyst families (docs/case-studies/POLICY.md)."""
 
-    schema_version: Literal[1]
+
+class CaseSpec(CoreModel):
+    """A whole ``case.yaml``, schema 1 or 2.
+
+    Schema 2 (v0.10.5) adds the family ``benchmark``, a non-family label for a benchmark E2E case
+    such as the charged S_N2; schema 1 is unchanged and refuses it.
+    """
+
+    schema_version: Literal[1, 2]
     case_id: Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")]
-    family: Literal["organocatalysis", "nhc", "ru", "pd", "rh_ir", "ni"]
+    family: Literal["organocatalysis", "nhc", "ru", "pd", "rh_ir", "ni", "benchmark"]
     title: Text
     citations: list[Citation] = Field(min_length=1)
     licence: LicenceNote
@@ -429,6 +437,8 @@ class CaseSpec(CoreModel):
 
     @model_validator(mode="after")
     def _check_references(self) -> Self:
+        if self.schema_version == 1 and self.family not in SCHEMA_1_FAMILIES:
+            raise ValueError(f"family '{self.family}' needs schema_version 2")
         energies = [energy for s in self.structures for energy in s.si_energies]
         _unique("citation key", [c.key for c in self.citations])
         _unique("structure id", [s.id for s in self.structures])

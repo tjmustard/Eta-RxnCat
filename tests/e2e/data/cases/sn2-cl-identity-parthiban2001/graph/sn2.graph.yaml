@@ -1,0 +1,76 @@
+# sn2-cl-identity-parthiban2001: ReactionGraph schema 1 of the case (v0.10.5 slice 03).
+# Written by ../seeds.py; no coordinate comes from the paper (SOURCES.md).
+# Atom order: AddHs order of ClC.[Cl-], 0-based: Cl0, C1, Cl2, H3, H4, H5.
+# Charge -1, multiplicity 1. The ts template's active atoms are Cl0, C1 and Cl2.
+schema_version: 1
+name: sn2_cl_identity_parthiban2001
+nodes:
+- id: cpx
+  label: cpx
+  kind: reactant
+  priority: 1
+  templates:
+  - id: t1
+    rank: 1
+    components:
+    - state:
+        symbols: [Cl, C, Cl, H, H, H]
+        coordinates:
+        - [0.000000, 0.000000, 1.800000]
+        - [0.000000, 0.000000, 0.000000]
+        - [0.000000, 0.000000, -3.200000]
+        - [1.033673, 0.000000, -0.345862]
+        - [-0.516836, 0.895187, -0.345862]
+        - [-0.516836, -0.895187, -0.345862]
+        charge: -1
+        spin_multiplicity: 1
+        active_atom_indices: []
+        metadata: {}
+      count: 1
+      label: null
+    mapping: null
+  stages: null
+  pruning_rules: []
+  pathway: null
+- id: ts
+  label: ts
+  kind: transition_state
+  priority: 1
+  templates:
+  - id: t1
+    rank: 1
+    components:
+    - state:
+        symbols: [Cl, C, Cl, H, H, H]
+        coordinates:
+        - [0.000000, 0.000000, 2.300000]
+        - [0.000000, 0.000000, 0.000000]
+        - [0.000000, 0.000000, -2.300000]
+        - [1.080000, 0.000000, 0.000000]
+        - [-0.540000, 0.935307, 0.000000]
+        - [-0.540000, -0.935307, 0.000000]
+        charge: -1
+        spin_multiplicity: 1
+        active_atom_indices: [0, 1, 2]
+        metadata: {}
+      count: 1
+      label: null
+    mapping: null
+  stages: null
+  pruning_rules: []
+  pathway: null
+edges:
+- source: cpx
+  target: ts
+  label: null
+default_stages: []
+thermo:
+  entropy_model: grimme_qrrho
+  temperature_k: 298.15
+  pressure_atm: 1.0
+  standard_state_mol_l: 1.0
+  qrrho_cutoff_cm1: 100.0
+  qrrho_alpha: 4.0
+  qrrho_rotor_moment_kg_m2: 1.0e-44
+pruning_rules: []
+pathway_pruning_rules: []
