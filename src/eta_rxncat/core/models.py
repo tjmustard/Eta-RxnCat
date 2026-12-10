@@ -34,6 +34,13 @@ EngineTag = Literal[
 own rather than a UMA variant.
 """
 
+NEUTRAL_ONLY_ENGINES: frozenset[str] = frozenset({"mace", "rdkit_ff"})
+"""Engine tags that represent only neutral closed-shell states (v0.10.5, ADR-0102 PROPOSED).
+
+The binder refuses a level on one of them for a charged node (``level_engine_neutral_only``). It
+is a capability fact, never a computed value: it enters no stage key and no ``plan_sha256``.
+"""
+
 SolvationModel = Literal["none", "ddcosmo", "pcm", "alpb"]
 """Implicit-solvation models."""
 

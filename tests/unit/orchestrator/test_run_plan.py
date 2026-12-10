@@ -52,7 +52,17 @@ CLOSED_CODES = {
     "allowed_h_move_same_partner",
     "allowed_h_move_not_active",
     "allowed_h_move_duplicate",
+    "open_shell_run_not_supported_v0105",  # v0.10.5, ADR-0102 (the six below)
+    "charged_run_not_supported_v070",
+    "level_engine_neutral_only",
+    "charged_ts_sampling_not_supported_v0105",
+    "charged_graph_sampling_not_supported_v0105",
+    "graph_key_charge_conflict",
 }
+
+RETIRED_CODES = {"charged_run_not_supported_v080"}
+"""Closed codes ``bind_plan`` no longer raises (v0.10.5 lifts the charged refusal); they stay in
+the closed set, so a record that carries one still reads."""
 
 H2: dict[str, Any] = {
     "symbols": ["H", "H"],
@@ -197,10 +207,11 @@ def test_bind_valid_plan_constructs_no_engine_and_opens_no_store(
 
 
 def test_codes_are_the_closed_set() -> None:
-    """The module raises exactly the sixteen codes of the missions."""
+    """The module raises exactly the closed codes of the missions, less the retired ones."""
     source = Path(str(module.__file__)).read_text(encoding="utf-8")
     raised = set(re.findall(r'PlanBindingError\(\s*"([a-z0-9_]+)"', source))
-    assert raised == CLOSED_CODES
+    assert RETIRED_CODES <= CLOSED_CODES
+    assert raised == CLOSED_CODES - RETIRED_CODES
 
 
 # --- the five codes of load_run_plan ---------------------------------------------------------
@@ -416,8 +427,8 @@ def test_bind_plan_atom_order_of_the_right_molecule() -> None:
     _expect(change, "binding_atom_order_mismatch:R:a:0")
 
 
-def test_bind_plan_charged_run_not_supported() -> None:
-    """``bind_plan`` refuses a charged component."""
+def test_bind_plan_charged_closed_shell_binds() -> None:
+    """``bind_plan`` accepts a charged closed-shell component (v0.10.5, TJ Q-J1 A, 12-01)."""
 
     def change(data: dict[str, Any]) -> None:
         charged = {**H2, "symbols": ["H"], "coordinates": [[0.0, 0.0, 0.0]], "charge": 1}
@@ -426,11 +437,12 @@ def test_bind_plan_charged_run_not_supported() -> None:
             {"node_id": "X", "template_id": "a", "component_index": 0, "smiles": "[H+]"}
         )
 
-    _expect(change, "charged_run_not_supported_v080:X")
+    bound = bind_plan(plan_of(change))
+    assert [item.spec.charge for item in bound.species["X"]] == [1]
 
 
 def test_bind_plan_open_shell_is_refused() -> None:
-    """``bind_plan`` refuses an open-shell component with the same code."""
+    """``bind_plan`` refuses an open-shell component (v0.10.5 code)."""
 
     def change(data: dict[str, Any]) -> None:
         radical = {**H2, "symbols": ["H"], "coordinates": [[0.0, 0.0, 0.0]], "spin_multiplicity": 2}
@@ -439,7 +451,7 @@ def test_bind_plan_open_shell_is_refused() -> None:
             {"node_id": "X", "template_id": "a", "component_index": 0, "smiles": "[H]"}
         )
 
-    _expect(change, "charged_run_not_supported_v080:X")
+    _expect(change, "open_shell_run_not_supported_v0105:X")
 
 
 @pytest.mark.parametrize(

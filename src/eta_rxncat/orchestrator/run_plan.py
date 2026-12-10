@@ -33,6 +33,7 @@ from eta_rxncat.conformers import (
 from eta_rxncat.conformers.generate import _check_seed, _parse
 from eta_rxncat.conformers.openconf_sampler import contains_metal
 from eta_rxncat.core import (
+    NEUTRAL_ONLY_ENGINES,
     CycleSpec,
     CycleState,
     EnumeratedCandidate,
@@ -205,9 +206,10 @@ def bind_plan(plan: RunPlan) -> BoundPlan:
     """Check a validated plan and resolve every binding, before any engine call.
 
     The checks run in this order and the first failure wins: duplicate level ids, cycle ids and
-    bindings; species identity, atom order and, if seeds-only, a seed; neutral closed-shell
-    templates; cycle compositions; reactant priority; then, per TS template, its
-    ``selectivity_atoms`` and frozen atoms.
+    bindings; species identity, atom order and, if seeds-only, a seed; charge support (closed
+    shell, and a charged node only where every path it takes is charge-safe; v0.10.5); cycle
+    compositions; reactant priority; then, per TS template, its ``selectivity_atoms`` and frozen
+    atoms.
 
     Args:
         plan: The plan.
@@ -222,7 +224,13 @@ def bind_plan(plan: RunPlan) -> BoundPlan:
             ``etkdg_needs_smiles:<node>:<template>:<i>``,
             ``perceived_graph_needs_seed:<node>:<template>:<i>``,
             ``seed_graph_mismatch:<node>:<template>:<i>``,
-            ``charged_run_not_supported_v080:<node>``, ``composition_mismatch:<cycle>:<state>``
+            then (v0.10.5) ``open_shell_run_not_supported_v0105:<node>``,
+            ``charged_run_not_supported_v070:<node>`` (a candidate plan with a charged node),
+            ``level_engine_neutral_only:<level>:<engine>:<node>``,
+            ``charged_ts_sampling_not_supported_v0105:<node>``,
+            ``charged_graph_sampling_not_supported_v0105:<node>``,
+            ``graph_key_charge_conflict:<node>:<node>``, then
+            ``composition_mismatch:<cycle>:<state>``
             (``<state>`` is ``overall`` for the overall reaction),
             ``reactant_priority_after_ts:<ts>:<species>``,
             ``seeds_only_without_seed:<node>``,
@@ -242,7 +250,7 @@ def bind_plan(plan: RunPlan) -> BoundPlan:
     nodes = {node.id: node for node in plan.graph.nodes}
     for binding in plan.species:
         _check_identity(nodes[binding.node_id], binding)
-    _check_neutral_closed_shell(plan.graph)
+    _check_charge_support(plan, nodes)
     for cycle in plan.cycles:
         _check_composition(nodes, cycle)
     for ts in plan.ts:
@@ -395,13 +403,85 @@ def _graph_species(
     return graph_key(first.symbols, bonds), bonds, seeds
 
 
-def _check_neutral_closed_shell(graph: ReactionGraph) -> None:
-    for node in graph.nodes:
-        for template in node.templates:
-            for component in template.components:
-                state = component.state
-                if state.charge != 0 or state.spin_multiplicity != 1:
-                    raise PlanBindingError("charged_run_not_supported_v080", node.id)
+def _states(node: ReactionNode) -> Iterable[MolecularState]:
+    return (component.state for template in node.templates for component in template.components)
+
+
+def _charged(node: ReactionNode) -> bool:
+    return any(state.charge != 0 for state in _states(node))
+
+
+def node_charge_state(node: ReactionNode) -> tuple[int, int]:
+    """A node's ``(charge, spin multiplicity)`` as reports show them (v0.10.5, C-7).
+
+    The charge is the rank-1 template's total (a node's templates all agree, R13). The
+    multiplicity is ``1 + sum(count x (m - 1))`` over its components: 1 for a closed-shell node,
+    the only kind that binds.
+    """
+    template = min(node.templates, key=lambda t: t.rank)
+    unpaired = sum(c.count * (c.state.spin_multiplicity - 1) for c in template.components)
+    return template.total_charge, 1 + unpaired
+
+
+def _node_level_ids(plan: RunPlan, node: ReactionNode) -> list[str]:
+    """Every level ``node`` runs on: the opt levels, then each refinement that applies to it.
+
+    The rule is ``refine.applies`` (``reoptimize`` skips TS nodes, ``ts_refine`` runs only on
+    them); that module imports this one, so it is restated here.
+    """
+    is_ts = node.kind == "transition_state"
+    refined = [
+        r.level_id
+        for r in plan.refine_levels
+        if r.kind == "single_point" or (r.kind == "ts_refine") == is_ts
+    ]
+    return list(dict.fromkeys([*plan.opt_level_ids, *refined]))
+
+
+def _check_charge_support(plan: RunPlan, nodes: Mapping[str, ReactionNode]) -> None:
+    """Accept charged closed-shell nodes; refuse what is not charge-safe (v0.10.5, ADR-0102).
+
+    The checks run in this order and the first failure wins: an open-shell component
+    (C-1); a candidate plan with any charged node, which the enumeration fallback refuses only at
+    run time (C-5); a charged node on a level whose engine is neutral-only (C-2); a charged TS
+    node that would run a TS sampler (C-3); a charged ``perceived_graph`` species that is not
+    seeds-only (C-4); two ``perceived_graph`` species with one ``graph_key`` and different
+    charges (C-6).
+    """
+    graph_nodes = plan.graph.nodes
+    for node in graph_nodes:
+        if any(state.spin_multiplicity != 1 for state in _states(node)):
+            raise PlanBindingError("open_shell_run_not_supported_v0105", node.id)
+    charged = [node for node in graph_nodes if _charged(node)]
+    if not charged:
+        return
+    if plan.candidate is not None:
+        raise PlanBindingError("charged_run_not_supported_v070", charged[0].id)
+    levels = {level.id: level for level in plan.levels}
+    for node in charged:
+        for level_id in _node_level_ids(plan, node):
+            engine = levels[level_id].engine_stage.engine
+            if engine in NEUTRAL_ONLY_ENGINES:
+                raise PlanBindingError("level_engine_neutral_only", level_id, engine, node.id)
+    if not plan.ensemble_options.seeds_only_bool:
+        for node in charged:
+            if node.kind == "transition_state":
+                raise PlanBindingError("charged_ts_sampling_not_supported_v0105", node.id)
+    keys: dict[str, tuple[int, str]] = {}
+    for binding in plan.species:
+        if binding.identity != "perceived_graph":
+            continue
+        node = nodes[binding.node_id]
+        component = _template(node, binding.template_id).components[binding.component_index]
+        charge = component.state.charge
+        options = ConformerOptions.model_validate(binding.conformer_options)
+        if charge != 0 and not options.seeds_only_bool:
+            raise PlanBindingError("charged_graph_sampling_not_supported_v0105", node.id)
+        # graph_key has no charge (its digest never changes), so one key may not hold two charges
+        key = _graph_species(node, binding)[0]
+        seen = keys.setdefault(key, (charge, node.id))
+        if seen[0] != charge:
+            raise PlanBindingError("graph_key_charge_conflict", seen[1], node.id)
 
 
 def _composition(

@@ -40,6 +40,7 @@ from eta_rxncat.conformers.ts_sampler import (
     CrestStartCheck,
     CrestStartRefusal,
     FaceDescriptorError,
+    NoAnchorError,
     _digest,
     forming_bond_configuration,
     reference_graph,
@@ -992,6 +993,9 @@ def run_ts_ensemble_detailed(
     except EmbeddingFailedError:
         # a fragment of the seed embedded no conformer: an outcome of this template, never a crash
         return fail("seed:no_embedding", seed_result)
+    except NoAnchorError:
+        # a fragment of the seed cannot be placed: the same nature as no_embedding (v0.10.5, L-2)
+        return fail("seed:no_anchor", seed_result)
     except OpenconfFailedError as exc:
         # a metal seed never falls back (R10): the reason is openconf's, with no "seed:" prefix
         return fail(exc.reasons[0][1], seed_result)

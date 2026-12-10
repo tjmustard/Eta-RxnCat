@@ -10,7 +10,7 @@ intent: "Charged closed-shell plans bind and run; open shell, neutral-only engin
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: ["src/eta_rxncat/orchestrator/**", "src/eta_rxncat/core/**", src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/conformers/openconf_sampler.py, src/eta_rxncat/conformers/generate.py, src/eta_rxncat/engines/__init__.py, "src/eta_rxncat/review/**", "src/eta_rxncat/reporting/**", "tests/unit/**", "tests/integration/**"]
@@ -126,22 +126,22 @@ Residuals:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the byte pins and
+- [x] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the byte pins and
   snapshot tests (SR-4) before building.
-- [ ] Record, at the Start sha, `plan_sha256` and every stage key of the v0.9.0 digest-pin set and every shipped
+- [x] Record, at the Start sha, `plan_sha256` and every stage key of the v0.9.0 digest-pin set and every shipped
   case plan (a script in scratch; its output sha in the proof).
-- [ ] C-1 and C-5 in `run_plan.py`; the closed-code list test.
-- [ ] C-2: the capability set beside the engine registry; the bind check over every level of every node.
-- [ ] C-3, C-4, C-6 bind checks.
-- [ ] C-7 fields with their omit rule.
-- [ ] C-8: catch `ConformerInputError` from `_anchor` on the TS ensemble / seed path → `seed:no_anchor`; add it to
+- [x] C-1 and C-5 in `run_plan.py`; the closed-code list test.
+- [x] C-2: the capability set beside the engine registry; the bind check over every level of every node.
+- [x] C-3, C-4, C-6 bind checks.
+- [x] C-7 fields with their omit rule.
+- [x] C-8: catch `ConformerInputError` from `_anchor` on the TS ensemble / seed path → `seed:no_anchor`; add it to
   `_FALL_THROUGH_REASONS`.
-- [ ] Tests: a fake-engine bind and run of a charged plan (−1 and +1, species and TS paths, barrier composition);
+- [x] Tests: a fake-engine bind and run of a charged plan (−1 and +1, species and TS paths, barrier composition);
   each refusal with its code; a charged SMILES species through openconf and ETKDG keeping its formal charge; C-6;
   C-8 on a fixture with no anchor (the plan continues, the outcome is recorded, the next template runs).
-- [ ] Recompute the digests and keys at the end; diff against the Start record (expect no difference).
-- [ ] Mutations: remove each refusal and the C-8 catch in turn; each named test fails.
-- [ ] Gates through the line (CPU suites, `--ram-mb 4096`). Commit named files. Run the updater once. Write the
+- [x] Recompute the digests and keys at the end; diff against the Start record (expect no difference).
+- [x] Mutations: remove each refusal and the C-8 catch in turn; each named test fails.
+- [x] Gates through the line (CPU suites, `--ram-mb 4096`). Commit named files. Run the updater once. Write the
   proof. Hand back to the lead.
 
 ## 4. The Negative Space (Constraints)
@@ -157,13 +157,13 @@ Residuals:
 
 ## Proof contract
 
-- [ ] The digest and key record at Start and at the end: every plan's `plan_sha256` and stage keys, byte-equal
+- [x] The digest and key record at Start and at the end: every plan's `plan_sha256` and stage keys, byte-equal
   (command, output sha, exit).
-- [ ] Each refusal with its test name, its code and the file:line of the check.
-- [ ] C-7's field list and the pins checked unchanged.
-- [ ] C-8's test: the outcome recorded, fall-through observed.
-- [ ] Each mutation with the test that caught it.
-- [ ] ruff check, the ruff format oracle, mypy, the full suite (through the line) and the scrub, each with its
+- [x] Each refusal with its test name, its code and the file:line of the check.
+- [x] C-7's field list and the pins checked unchanged.
+- [x] C-8's test: the outcome recorded, fall-through observed.
+- [x] Each mutation with the test that caught it.
+- [x] ruff check, the ruff format oracle, mypy, the full suite (through the line) and the scrub, each with its
   command and exit.
 
 ## Source material

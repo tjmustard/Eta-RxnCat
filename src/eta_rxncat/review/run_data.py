@@ -79,6 +79,7 @@ CHANGES: tuple[tuple[int, str], ...] = (
         "crest_start_energies_rel_kcal_mol on the crest block, sampling_energy_rel_kcal_mol on "
         "members, and flags, shipped_eta_value_kcal_mol and margin_kcal_mol on case rows.",
     ),
+    (1, "v0.10.5: optional charge and spin_multiplicity on network nodes."),
 )
 """``(schema_version, what changed)``, oldest first."""
 
@@ -889,7 +890,8 @@ class NetworkNode(_Strict):
 
     ``tier`` is the node's priority. ``g_hartree_by_level`` is keyed by level id; there is no
     network-wide relative energy, because the nodes differ in stoichiometry. Relative energies are
-    the cycles'.
+    the cycles'. ``charge`` and ``spin_multiplicity`` are the node's (v0.10.5); the exporter sets
+    them only for a charged or open-shell node, and both are omitted while ``None``.
     """
 
     id: Name
@@ -900,10 +902,12 @@ class NetworkNode(_Strict):
     template_id_used: Name | None
     g_hartree_by_level: dict[str, FiniteFloat]
     sigma_provisional_reason: Code | None = None
+    charge: StrictInt | None = None
+    spin_multiplicity: Positive | None = None
 
     @model_serializer(mode="wrap")
     def _omit_firm_sigma(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        return _without(handler(self), ("sigma_provisional_reason",))
+        return _without(handler(self), ("sigma_provisional_reason", "charge", "spin_multiplicity"))
 
 
 class NetworkEdge(_Strict):
