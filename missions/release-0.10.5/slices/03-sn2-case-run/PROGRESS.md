@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-10T17:21:30+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-10T19:26:34+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -20,3 +20,4 @@
 - 2026-12-10T13:52:05+00:00 executed
 - 2026-12-10T17:20:05+00:00 executing - fix round (R-13 count task, lead row 12-10 17:19Z): Start 952321f83cbedc9e304e55c09ec654a15983950c; escape_tracking: v1
 - 2026-12-10T17:21:30+00:00 executed - fix round (R-13): dump_stability COUNTS 74/29/87/29 for the 40ac927 promotion; test exit 1 before, 0 after (both forks); Start 952321f83cbedc9e304e55c09ec654a15983950c
+- 2026-12-10T19:26:34+00:00 audited
