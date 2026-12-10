@@ -438,6 +438,8 @@ The push waits on TJ's approval of all five.
 | OPR.0.10.5.3 | slices/03-sn2-case-run | The charged S_N2 E2E: Cl- + CH3Cl identity reaction (complex and TS), run on UMA and GFN2, gated on UMA central barrier sign and within 3.0 kcal/mol of Parthiban 2001's 13.61, with G-E at TJ's marked values. |
 | OPR.0.10.5.4 | slices/04-mirror-on-pairing | The mirror check (g without guard singletons, partners with the guard) moves onto the pairing, and PairingError is caught once in EnsemblePairing as a recorded fail-safe; zero changed decisions on the 162 replayed entries. |
 | OPR.0.10.5.5 | slices/05-pairing-hard-cases-cx3-import-ban | Pairing hard cases II as unit tests, the CX3 free-rotor rule with a strict vdW contact test and a stored-block replay for TJ, and an AST import ban on copyleft and dev-only RMSD tools in src. |
+| OPR.0.10.5.6 | slices/06-dedup-prefilter | A principal-moment pre-filter at 0.061 (2x PM-D1's largest merged-pair spread) in front of the exact pairing, plus a profiled, bit-identical speedup of the pairing; merge lists byte-identical on the replayed blocks and the dedup shares reported as measured (TJ Q-K2 A + C). |
+| OPR.0.10.5.7 | slices/07-verdict | After TJ's Phase 3 answer, set version 0.10.5, write the CHANGELOG with expected vs actual per slice (the Q-K4 metal-bond move to v0.10.7, the single-atom optimiser backlog, the 162/181 mirror coverage gap, the dedup shares as measured), move v0.10.5 to Built in the README with verified citations, export the design documents, and hand back for the push gated on TJ's approval of ADR-0102..0106. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
