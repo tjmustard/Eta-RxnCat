@@ -10,7 +10,7 @@ intent: "The mirror check (g without guard singletons, partners with the guard) 
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/degeneracy.py, src/eta_rxncat/conformers/pairing.py, src/eta_rxncat/orchestrator/species.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/core/models.py, "tests/unit/**"]
@@ -126,13 +126,13 @@ Residuals:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the byte pins
+- [x] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the byte pins
   (SR-4).
-- [ ] `EnsemblePairing`: the no-guard option; the `PairingError` catch in `build`/`__init__` and `compare`;
+- [x] `EnsemblePairing`: the no-guard option; the `PairingError` catch in `build`/`__init__` and `compare`;
   `pairs_refused` (`core/selectivity_models.py` `DedupPairingRecord`, omitted at 0).
-- [ ] `degeneracy.py`: `conformer_chiral` and `drop_mirror_partners` on the pairing (keep the signatures the call
+- [x] `degeneracy.py`: `conformer_chiral` and `drop_mirror_partners` on the pairing (keep the signatures the call
   sites use, or update `species.py` ~1043 with them); `mirror_pairing_refused`; the mirror-method field.
-- [ ] Tests:
+- [x] Tests:
   - **T1:** a chiral and an achiral conformer of a graph-achiral SMILES give g = 2 and g = 1.
   - **T2:** a mirror-partner pair is dropped at the lower G.
   - **T3:** a guard-singleton geometry (P1a_n-like: two atoms near the guard spread) keeps g = 1 (the page 4A case).
@@ -141,7 +141,7 @@ Residuals:
   - **T5:** the mirror path's refusal → g = 1 + `mirror_pairing_refused`.
   - **T6:** `perceived_graph` stays g = 1.
   - **T7:** the old table is no longer called on the mirror path (a spy).
-- [ ] Mutations: put the guard back into the g build (T3 fails); drop the compare catch (T4 fails); flip the
+- [x] Mutations: put the guard back into the g build (T3 fails); drop the compare catch (T4 fails); flip the
   refusal to `same = True` (T4 fails).
 - [ ] The replay through the host line (worktree at the slice's commit). Write the totals table in PM-D2's format.
 - [ ] Gates through the line. Commit named files. Run the updater once. Write the proof. Hand back.

@@ -12,6 +12,7 @@ from orchestrator_helpers import ImaginaryUFF, butane, uff_recipe
 from test_push_rededup import classify, mirrored, shifted
 
 import eta_rxncat.orchestrator.species as species
+from eta_rxncat.conformers.degeneracy import MirrorPartners
 from eta_rxncat.core import MolecularState
 from eta_rxncat.orchestrator import ENGINE_CLASSES, SpeciesResult, run_species
 from eta_rxncat.orchestrator.species import FrequencyDisposition
@@ -135,7 +136,9 @@ def test_a_mirror_reason_is_the_drop_reason(
 ) -> None:
     """A mirror drop carries its reason."""
     monkeypatch.setattr(
-        species, "drop_mirror_partners", lambda records, *a: (records[:1], [(1, "mirror_partner")])
+        species,
+        "mirror_partners",
+        lambda records, *a: MirrorPartners(list(records[:1]), [(1, "mirror_partner")]),
     )
     with ArtifactStore(tmp_path / "s.sqlite") as store:
         result = run_species(butane(), uff_recipe(), store)

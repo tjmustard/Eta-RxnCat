@@ -149,22 +149,28 @@ def test_a_cap_no_longer_stops_a_ts_seed(tmp_path: Path) -> None:
 
 
 def test_a_ts_node_is_no_longer_stopped_by_a_cap(tmp_path: Path) -> None:
-    """ADR-0098: ``dedup_capped`` is the species' mirror table's alone; every TS node computes."""
+    """ADR-0098: no TS dedup reads a table, so every TS node computes.
+
+    Since ADR-0104 no species mirror check reads one either.
+    """
     record = run(toy_plan(), tmp_path / "s.sqlite")
     assert record.nodes["TSn"].status == "computed"
     assert record.nodes["TSx"].status == "computed"
     assert record.nodes["R"].status == "computed"
 
 
-def test_a_capped_species_is_recorded_and_the_plan_continues(tmp_path: Path) -> None:
-    """A species past the cap fails with the reason ``dedup_capped``; TS nodes still run."""
+def test_a_species_past_the_cap_now_computes(tmp_path: Path) -> None:
+    """ADR-0104 (was R10, ``dedup_capped``): the mirror check left the table, so no cap stops it.
+
+    Water has two automorphisms; a cap of 1 once failed the species ``dedup_capped`` through the
+    mirror table. Every species dedup and the mirror check now run on the pairing.
+    """
     data = toy_plan().model_dump(mode="json")
     for binding in data["species"]:
         if binding["node_id"] == "R":
             binding["conformer_options"]["max_automorphisms"] = 1  # water has two
     record = run(RunPlan.model_validate(data), tmp_path / "s.sqlite")
-    assert record.nodes["R"].reason_code is not None
-    assert "dedup_capped" in record.nodes["R"].reason_code
+    assert record.nodes["R"].status == "computed"
     assert record.nodes["Dn"].status != "failed"
 
 
@@ -195,6 +201,8 @@ def test_a_metal_species_record_states_heavy_atom_rmsd(symbol: str, flag: bool |
         pool_dedup=None,
         dedup_run=None,
         dedup_after_push_run=None,
+        mirror_method=None,
+        mirror_outcome=None,
     )
     work = SimpleNamespace(node_id="R", level_id="low")
     record = _conformer_record(work, "t1", 0, result)  # type: ignore[arg-type]

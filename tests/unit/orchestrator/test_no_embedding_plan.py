@@ -261,6 +261,9 @@ def test_a_run_whose_embedding_succeeds_is_byte_equal_to_the_start_sha(
     dumped["plan_sha256"] = plan_digest(toy_plan(**args))
     for conformers in dumped["species_conformers"]:
         assert conformers.pop("sampler_used") == "etkdg"
+        # v0.10.5 (ADR-0104): a graph-achiral SMILES species (water) names its mirror method;
+        # pre-ruled by slice OPR.0.10.5.4 as the only movement of these pins
+        assert conformers.pop("mirror_method") == "pairing"
     for unit in dumped["ts_units"]:
         assert unit.pop("frozen_atoms")["indices"]
     _pop_ts_sampler(dumped)

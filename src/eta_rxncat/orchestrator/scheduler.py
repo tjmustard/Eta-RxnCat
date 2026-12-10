@@ -560,6 +560,8 @@ def _conformer_record(
         pool_dedup=result.pool_dedup,
         dedup_run=result.dedup_run,
         dedup_after_push_run=result.dedup_after_push_run,
+        mirror_method=result.mirror_method,
+        mirror_outcome=result.mirror_outcome,
         sigma_provisional_reason=next(
             (
                 r.thermo.sigma_provisional_reason
