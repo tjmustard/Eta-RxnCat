@@ -10,7 +10,7 @@ intent: "The mirror check (g without guard singletons, partners with the guard) 
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/degeneracy.py, src/eta_rxncat/conformers/pairing.py, src/eta_rxncat/orchestrator/species.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/core/models.py, "tests/unit/**"]
@@ -143,8 +143,8 @@ Residuals:
   - **T7:** the old table is no longer called on the mirror path (a spy).
 - [x] Mutations: put the guard back into the g build (T3 fails); drop the compare catch (T4 fails); flip the
   refusal to `same = True` (T4 fails).
-- [ ] The replay through the host line (worktree at the slice's commit). Write the totals table in PM-D2's format.
-- [ ] Gates through the line. Commit named files. Run the updater once. Write the proof. Hand back.
+- [x] The replay through the host line (worktree at the slice's commit). Write the totals table in PM-D2's format.
+- [x] Gates through the line. Commit named files. Run the updater once. Write the proof. Hand back.
 
 ## 4. The Negative Space (Constraints)
 
@@ -158,12 +158,12 @@ Residuals:
 
 ## Proof contract
 
-- [ ] Each test T1–T7 with its name and result. Each mutation with the test that caught it.
-- [ ] The replay: command, scripts' sha256, exit, wall; the totals table (entries, decisions compared and changed,
+- [x] Each test T1–T7 with its name and result. Each mutation with the test that caught it.
+- [x] The replay: command, scripts' sha256, exit, wall; the totals table (entries, decisions compared and changed,
   coverage 162/181, `PairingError` count).
-- [ ] The record fields added and their omit rules; the pins checked unchanged (or moved under the pre-ruling,
+- [x] The record fields added and their omit rules; the pins checked unchanged (or moved under the pre-ruling,
   listed).
-- [ ] ruff check, the ruff format oracle, mypy, the full suite and the scrub, each with command and exit.
+- [x] ruff check, the ruff format oracle, mypy, the full suite and the scrub, each with command and exit.
 
 ## Source material
 

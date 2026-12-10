@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: replay at 6d78f69: 0 of 362 decisions changed (252 g + 110 partner), 162/181 entries, 0 refusals; suites extras 5847p/1s, no-extras 5844p/4s exit 0; T1-T7 green; 3/3 mutations caught; only pre-ruled pin move (mirror_method on water)
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
