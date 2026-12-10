@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: replay at ed3718b: 6 blocks, 71821 pairs, 40 merges, 0 CX3 candidates, 0 vdw_contact refusals, 0 changed; suites extras 5884p/1s, no-extras 5881p/4s exit 0; 5 hard cases + 17 CX3 tests green; M1-M5 caught; finding for TJ: CX3 on a C2+ chain refused even staggered
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

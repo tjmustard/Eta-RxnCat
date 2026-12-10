@@ -10,7 +10,7 @@ intent: "Pairing hard cases II as unit tests, the CX3 free-rotor rule with a str
 depends_on: [OPR.0.10.5.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/pairing.py, src/eta_rxncat/core/selectivity_models.py, "tests/unit/**", README.md, "docs/**"]
@@ -130,7 +130,7 @@ Residuals:
 
 - [x] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the byte pins
   (SR-4).
-- [ ] Compute the five hard-case verdicts (a scratch script, sha recorded) and write them in the proof.
+- [x] Compute the five hard-case verdicts (a scratch script, sha recorded) and write them in the proof.
 - [x] The CX₃ rule in `free_rotor_hydrogens` (and `RotorRefusal`'s reason literal, `RotorRefusalRecord`); the vdW
   radius table from RDKit.
 - [x] Tests:
@@ -145,8 +145,8 @@ Residuals:
 - [x] Mutations: drop the contact test (the contact test fails); use the covalent cutoff instead of vdW (the contact
   test fails); drop the three-bond exclusion (the 1,4 test fails); remove `irmsd` from the set (a planted import
   in a tmp file fails the scan).
-- [ ] The replay through the host line; the report.
-- [ ] Gates through the line. Commit named files. Run the updater once. Write the proof. Hand back, with the
+- [x] The replay through the host line; the report.
+- [x] Gates through the line. Commit named files. Run the updater once. Write the proof. Hand back, with the
   replay's changed merges (or none) for the Phase 3 page.
 
 ## 4. The Negative Space (Constraints)
@@ -161,12 +161,12 @@ Residuals:
 
 ## Proof contract
 
-- [ ] The five computed verdicts (RMSD, max displacement, guard verdict), then each test's name and result.
-- [ ] The CX₃ tests and each mutation with the test that caught it.
-- [ ] The replay: command, exit, wall; per block the CX₃ candidates, refusals and changed merges; the list for TJ (or
+- [x] The five computed verdicts (RMSD, max displacement, guard verdict), then each test's name and result.
+- [x] The CX₃ tests and each mutation with the test that caught it.
+- [x] The replay: command, exit, wall; per block the CX₃ candidates, refusals and changed merges; the list for TJ (or
   "none").
-- [ ] The import-ban tests and the negative test.
-- [ ] ruff check, the ruff format oracle, mypy, the full suite and the scrub, each with command and exit.
+- [x] The import-ban tests and the negative test.
+- [x] ruff check, the ruff format oracle, mypy, the full suite and the scrub, each with command and exit.
 
 ## Source material
 
