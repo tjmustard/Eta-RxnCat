@@ -79,6 +79,8 @@ from eta_rxncat.core.selectivity_models import (
     DedupPairingRecord,
     RotorRefusalRecord,
 )
+from eta_rxncat.thermo._geometry import inertia_tensor
+from eta_rxncat.thermo.masses import atomic_masses_amu
 
 FloatArray = NDArray[np.float64]
 IntArray = NDArray[np.intp]
@@ -131,6 +133,24 @@ NEAR_DEGENERATE = 0.01
 
 PERCEIVER_MARGIN = 0.45
 """``mapping.report.perceive_bonds`` bonds a pair closer than the covalent-radius sum + 0.45 A."""
+
+PREFILTER_MOMENT_TOLERANCE_REL = 0.061
+"""The principal-moment pre-filter's tolerance (ADR-0106, decision 2; TJ Q-K2 "A + C", 12-10).
+
+Two structures whose relative principal-moment difference exceeds it are not the same structure,
+and no pairing is computed. The basis is measured, not chosen: resolve's PM-D1 (12-10) took the
+largest difference over every merged pair of the v0.10.4 stored blocks (2,041 sampler merges and 40
+ensemble merges), 0.030616 (NHC sampler), and doubled it: 2 x 0.030616 = 0.061231, written 0.061.
+It changes only through a new ADR with a re-measure; it is not a plan option and enters no key."""
+
+PREFILTER_MOMENT_FLOOR_AMU_ANGSTROM2 = 10.0
+"""A principal moment below this (amu A^2) in both structures does not count toward a skip.
+
+A near-linear structure's smallest moment is near zero, so its relative difference is noise and
+could pass the tolerance for two copies of one structure. That moment is the sum of m d^2 over the
+atoms' distances d from the long axis; copies within the 0.125 A dedup RMSD can differ in it by
+about M x 0.125^2, which is 10 amu A^2 for M = 640 amu. The floor can only make the filter skip
+less, so it never changes a merge (slice 06's proof gives the smallest moment it measured)."""
 
 
 class PairingError(Exception):
@@ -1122,7 +1142,9 @@ class Comparison:
     ``displacement_margin`` is ``D`` minus the largest displacement. ``in_gap`` is true for a pair
     judged the same structure whose displacement passes ``DISPLACEMENT_SAME_END_ANGSTROM``.
     ``refused`` is true when the pairing raised ``PairingError``: ``same`` is then false and
-    ``pair`` is the identity-mapping fit (``start`` ``refused``).
+    ``pair`` is the identity-mapping fit (``start`` ``refused``). ``prefiltered`` is true when the
+    principal-moment pre-filter (ADR-0106) called the pair not the same without pairing: ``pair``
+    is then the identity-mapping fit too (``start`` ``prefiltered``).
     """
 
     pair: PairResult
@@ -1130,6 +1152,7 @@ class Comparison:
     displacement_margin: float
     in_gap: bool
     refused: bool = False
+    prefiltered: bool = False
 
     def merge_fields(self) -> dict[str, float | int | bool]:
         """Return the pairing fields of a ``TSEnsembleMerge`` for this pair."""
@@ -1153,12 +1176,15 @@ class Comparison:
         )
 
 
-def _refused_pair(reference_xyz: FloatArray, other_xyz: FloatArray) -> PairResult:
+def _refused_pair(
+    reference_xyz: FloatArray, other_xyz: FloatArray, start: str = "refused"
+) -> PairResult:
     """The fit reported for a refused pair: the identity mapping after its best proper rotation.
 
     A refused pair is never the same structure; this only gives a caller that records the pair's
     RMSD (the TS ensemble's ``rmsd_to_seed``) a defined, finite upper bound. Coordinates that are
-    not two equal, finite ``n x 3`` arrays report zero.
+    not two equal, finite ``n x 3`` arrays report zero. A pre-filtered pair reports the same fit
+    with ``start`` ``prefiltered``.
     """
     ref = np.asarray(reference_xyz, dtype=np.float64)
     other = np.asarray(other_xyz, dtype=np.float64)
@@ -1174,10 +1200,28 @@ def _refused_pair(reference_xyz: FloatArray, other_xyz: FloatArray) -> PairResul
         max_displacement=float(moves[moved]),
         moved_atom=moved,
         mapping=identity,
-        start="refused",
+        start=start,
         iterations=0,
         capped=False,
     )
+
+
+def principal_moments(xyz: FloatArray, masses: FloatArray) -> FloatArray:
+    """Return the ascending principal moments of inertia (amu A^2) about the centre of mass."""
+    return np.asarray(np.linalg.eigvalsh(inertia_tensor(xyz, masses)), dtype=np.float64)
+
+
+def moment_difference(moments_a: FloatArray, moments_b: FloatArray) -> float:
+    """Return max_k |I_k^a - I_k^b| / max(I_k^a, I_k^b) over the ascending moments (ADR-0106).
+
+    A component whose larger moment is below ``PREFILTER_MOMENT_FLOOR_AMU_ANGSTROM2`` does not
+    count; with none left the difference is 0.0 (the pairing then decides).
+    """
+    larger = np.maximum(moments_a, moments_b)
+    counted = larger >= PREFILTER_MOMENT_FLOOR_AMU_ANGSTROM2
+    if not counted.any():
+        return 0.0
+    return float((np.abs(moments_a - moments_b)[counted] / larger[counted]).max())
 
 
 class EnsemblePairing:
@@ -1196,6 +1240,13 @@ class EnsemblePairing:
     ``PairingError`` is caught here, once, for every site (ADR-0104, red team M-4): a refused build
     compares nothing, and a refused pair is not the same structure, so both are kept (the
     fail-safe direction of ADR-0098 decision 5). Each refused pair is counted in ``pairs_refused``.
+
+    ``prefilter=True`` puts the principal-moment pre-filter (ADR-0106) in front of ``compare``'s
+    pairing: moments over the pairing's own atoms (the free-rotor atoms left out), mass-weighted,
+    about the centre of mass. ``build``, which every merge-deciding site uses, turns it on; the
+    constructor leaves it off, so the mirror checks (which construct directly) are never filtered.
+    ``measure`` pairs without the filter, for a site that records the pair's RMSD (the TS
+    ensemble's ``rmsd_to_seed``). Energy is never read (ADR-0097, ADR-0044).
     """
 
     def __init__(
@@ -1206,6 +1257,7 @@ class EnsemblePairing:
         *,
         include_h_in_rmsd: bool = True,
         guard: bool = True,
+        prefilter: bool = False,
     ) -> None:
         """Build the guard, the rotor set and the pairing graph for ``structures``."""
         self.include_h_in_rmsd = include_h_in_rmsd
@@ -1222,9 +1274,14 @@ class EnsemblePairing:
             self.graph = RotorFreeGraph(symbols, bonds, self.rotors, self.uncertain.atoms)
         except PairingError:
             self.graph = None  # a refused build compares nothing
+        self.prefilter = prefilter
+        self._masses: FloatArray | None = None
+        if prefilter and self.graph is not None:
+            self._masses = atomic_masses_amu([symbols[i] for i in self.graph.keep])
         self.pairs_compared = 0
         self.pairs_capped = 0
         self.pairs_refused = 0
+        self.pairs_prefiltered = 0
         self.starts = 0
         self.iterations_total = 0
         self.iterations_max = 0
@@ -1243,11 +1300,44 @@ class EnsemblePairing:
         *,
         include_h_in_rmsd: bool = True,
         guard: bool = True,
+        prefilter: bool = True,
     ) -> "EnsemblePairing | None":
-        """Return the pairing of ``structures``, or ``None`` when there is nothing to compare."""
+        """Return the pairing of ``structures``, or ``None`` when there is nothing to compare.
+
+        The pre-filter is on unless ``prefilter`` is false (ADR-0106).
+        """
         if len(structures) < 2:
             return None
-        return cls(symbols, bonds, structures, include_h_in_rmsd=include_h_in_rmsd, guard=guard)
+        return cls(
+            symbols,
+            bonds,
+            structures,
+            include_h_in_rmsd=include_h_in_rmsd,
+            guard=guard,
+            prefilter=prefilter,
+        )
+
+    def _skips(self, reference_xyz: FloatArray, other_xyz: FloatArray) -> bool:
+        """Whether the pre-filter calls the pair not the same (moments beyond the tolerance).
+
+        Coordinates that are not two finite arrays of the graph's shape are never skipped: the
+        pairing then refuses them as before.
+        """
+        if self._masses is None or self.graph is None:
+            return False
+        ref = np.asarray(reference_xyz, dtype=np.float64)
+        other = np.asarray(other_xyz, dtype=np.float64)
+        shape = (self.graph.n_atoms, 3)
+        if ref.shape != shape or other.shape != shape:
+            return False
+        if not (np.isfinite(ref).all() and np.isfinite(other).all()):
+            return False
+        keep = list(self.graph.keep)
+        difference = moment_difference(
+            principal_moments(ref[keep], self._masses),
+            principal_moments(other[keep], self._masses),
+        )
+        return difference > PREFILTER_MOMENT_TOLERANCE_REL
 
     def compare(
         self,
@@ -1258,8 +1348,45 @@ class EnsemblePairing:
     ) -> Comparison:
         """Pair ``other_xyz`` onto ``reference_xyz`` and decide it with the site's operator.
 
+        With the pre-filter on, a pair whose principal moments differ beyond
+        ``PREFILTER_MOMENT_TOLERANCE_REL`` is not the same structure and is not paired; it is
+        counted in ``pairs_prefiltered`` and in none of the pairing's counts. Otherwise this is
+        ``measure``. A refused pair (``PairingError``, or a refused build) is not the same.
+        """
+        if self.prefilter and self._skips(reference_xyz, other_xyz):
+            self.pairs_prefiltered += 1
+            skipped = _refused_pair(reference_xyz, other_xyz, start="prefiltered")
+            return Comparison(
+                pair=skipped,
+                same=False,
+                displacement_margin=DISPLACEMENT_MAX_ANGSTROM - skipped.max_displacement,
+                in_gap=False,
+                prefiltered=True,
+            )
+        return self._paired(reference_xyz, other_xyz, rmsd_max, operator)
+
+    def measure(
+        self,
+        reference_xyz: FloatArray,
+        other_xyz: FloatArray,
+        rmsd_max: float,
+        operator: Literal["lt", "le"],
+    ) -> Comparison:
+        """Pair and decide as ``compare`` does, never filtered: every pair is paired and counted.
+
+        For a site that records the pair's RMSD (the TS ensemble's ``rmsd_to_seed``, ADR-0106).
         A refused pair (``PairingError``, or a refused build) is not the same structure.
         """
+        return self._paired(reference_xyz, other_xyz, rmsd_max, operator)
+
+    def _paired(
+        self,
+        reference_xyz: FloatArray,
+        other_xyz: FloatArray,
+        rmsd_max: float,
+        operator: Literal["lt", "le"],
+    ) -> Comparison:
+        """Pair, count and decide one pair (the pairing itself, with no pre-filter)."""
         try:
             if self.graph is None:
                 raise PairingError("the pairing graph was not built")
@@ -1314,6 +1441,10 @@ class EnsemblePairing:
             pairs_compared=self.pairs_compared,
             pairs_capped=self.pairs_capped,
             pairs_refused=self.pairs_refused,
+            pairs_prefiltered=self.pairs_prefiltered,
+            prefilter_moment_tolerance_rel=(
+                PREFILTER_MOMENT_TOLERANCE_REL if self.pairs_prefiltered else None
+            ),
             starts=self.starts,
             iterations_total=self.iterations_total,
             iterations_max=self.iterations_max,

@@ -28,6 +28,7 @@ import eta_rxncat
 import eta_rxncat.orchestrator.species as species_module
 import eta_rxncat.orchestrator.ts_ensemble as ts_module
 from eta_rxncat.conformers import EmbeddingFailedError
+from eta_rxncat.conformers import pairing as P
 from eta_rxncat.core import RunPlan, SchedulerRun
 from eta_rxncat.orchestrator.reporting import plan_digest
 from eta_rxncat.orchestrator.scheduler import SPECIES_REASONS, canonical_json, result_projection
@@ -228,6 +229,54 @@ after checking that each snapshot's sha256 is the unchanged pin."""
 DATA = Path(__file__).parent / "data"
 
 
+def undo_prefilter(monkeypatch: pytest.MonkeyPatch) -> list[tuple[int, int, int]]:
+    """Make each pairing record read as if no pair had been pre-filtered (ADR-0106, slice 06).
+
+    The only movement of these pins that slice OPR.0.10.5.6 pre-rules: a pair the pre-filter skips
+    is counted in ``pairs_prefiltered`` (with the tolerance) and leaves ``pairs_compared``,
+    ``starts`` and ``iterations_total`` by exactly its own amounts. Each skipped pair is also paired
+    here, aside, and its amounts are added back, so the record must then equal the pin with every
+    merge and every other field untouched. Returns, per record that skipped, ``(pairs_prefiltered,
+    pairs_compared, starts)`` as the run recorded them.
+    """
+    real_skips = P.EnsemblePairing._skips
+    real_record = P.EnsemblePairing.record
+    aside: dict[int, list[P.PairResult]] = {}
+    moved: list[tuple[int, int, int]] = []
+
+    def skips(self: P.EnsemblePairing, reference_xyz: Any, other_xyz: Any) -> bool:
+        skipped = real_skips(self, reference_xyz, other_xyz)
+        if skipped:
+            assert self.graph is not None
+            aside.setdefault(id(self), []).append(self.graph.pair(reference_xyz, other_xyz))
+        return skipped
+
+    def record(self: P.EnsemblePairing) -> Any:
+        rec = real_record(self)
+        pairs = aside.get(id(self), [])
+        assert rec.pairs_prefiltered == len(pairs)
+        if not pairs:
+            assert rec.prefilter_moment_tolerance_rel is None
+            return rec
+        assert rec.prefilter_moment_tolerance_rel == P.PREFILTER_MOMENT_TOLERANCE_REL
+        moved.append((rec.pairs_prefiltered, rec.pairs_compared, rec.starts))
+        return rec.model_copy(
+            update={
+                "pairs_prefiltered": 0,
+                "prefilter_moment_tolerance_rel": None,
+                "pairs_compared": rec.pairs_compared + len(pairs),
+                "pairs_capped": rec.pairs_capped + sum(int(p.capped) for p in pairs),
+                "starts": rec.starts + sum(p.starts for p in pairs),
+                "iterations_total": rec.iterations_total + sum(p.steps_total for p in pairs),
+                "iterations_max": max(rec.iterations_max, *(p.steps_max for p in pairs)),
+            }
+        )
+
+    monkeypatch.setattr(P.EnsemblePairing, "_skips", skips)
+    monkeypatch.setattr(P.EnsemblePairing, "record", record)
+    return moved
+
+
 def zero_walls(value: Any) -> Any:
     """``value`` with every wall-time field set to 0.0 (the only fields that differ per run)."""
     if isinstance(value, dict):
@@ -249,6 +298,7 @@ def test_a_run_whose_embedding_succeeds_is_byte_equal_to_the_start_sha(
     electronic energy (ADR-0093), in the record and in the projection.
     """
     freeze_core_only(monkeypatch)
+    moved = undo_prefilter(monkeypatch)
     args, record_sha256, projection_sha256 = PINS[name]
     record_snapshot = snapshot_bytes(DATA / f"no_embedding_{name}_record.json", record_sha256)
     projection_snapshot = snapshot_bytes(
@@ -269,6 +319,7 @@ def test_a_run_whose_embedding_succeeds_is_byte_equal_to_the_start_sha(
     _pop_ts_sampler(dumped)
     pop_node_energies(dumped["nodes"])
     assert_record_matches_start(dumped, json.loads(record_snapshot))
+    assert moved, "the toy TS ensemble skips a pair under the pre-filter (slice 06's pin move)"
     projection = result_projection(record)
     pop_node_energies(projection["nodes"])
     assert_json_close(projection, json.loads(projection_snapshot))
