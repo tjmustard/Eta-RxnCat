@@ -105,7 +105,11 @@ from eta_rxncat.core.selectivity_models import (
 )
 from eta_rxncat.core.thermo_models import ThermoAnalysisOptions, ThermoResult
 from eta_rxncat.core.ts_models import (
+    BOND_MOTION_NOISE_BAND,
+    BOND_MOTION_REASONS,
     TS_VALIDATION_REASONS,
+    BondMotion,
+    BondMotionCheck,
     FormingBond,
     InitialModePick,
     TransitionStateRecord,
@@ -117,6 +121,8 @@ from eta_rxncat.core.ts_models import (
 
 __all__ = [
     "ATOMIC_NUMBERS",
+    "BOND_MOTION_NOISE_BAND",
+    "BOND_MOTION_REASONS",
     "CODE_PATTERN",
     "ELEMENT_SYMBOLS",
     "NEUTRAL_ONLY_ENGINES",
@@ -125,6 +131,8 @@ __all__ = [
     "AtomMappingSpec",
     "BondChange",
     "BondChangeKind",
+    "BondMotion",
+    "BondMotionCheck",
     "CloseContact",
     "CrestMethod",
     "CrestRuntimeRecord",

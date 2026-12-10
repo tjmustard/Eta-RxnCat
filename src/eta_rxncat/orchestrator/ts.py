@@ -35,7 +35,8 @@ from eta_rxncat.core import (
 from eta_rxncat.core.models import ScalarValue
 from eta_rxncat.engines import Engine, EngineRuntimeError, RawResult, ScfConvergenceError
 from eta_rxncat.mapping import perceive_bonds
-from eta_rxncat.optimize import TransitionStateOptimizer, TSSearchFailedError
+from eta_rxncat.optimize import PRFOOptimizer, TransitionStateOptimizer, TSSearchFailedError
+from eta_rxncat.optimize.prfo_bond_motion import BondMotionPRFOOptimizer
 from eta_rxncat.orchestrator.counting import CountingEngine
 from eta_rxncat.orchestrator.species import (
     StageMetrics,
@@ -104,6 +105,9 @@ class TSRecipe:
         analysis: Normal-mode and symmetry tolerances.
         validation_options: The validator's thresholds.
         engine_runtime: Engine runtime arguments (never keyed).
+        min_bond_motion_score: G-E's least per-bond score (v0.10.5, ADR-0103), set only by
+            ``with_bond_motion``; the validator then judges the spec's breaking bonds too. Never
+            keyed.
     """
 
     name: str
@@ -114,6 +118,7 @@ class TSRecipe:
     analysis: ThermoAnalysisOptions = field(default_factory=ThermoAnalysisOptions)
     validation_options: TSValidationOptions = field(default_factory=TSValidationOptions)
     engine_runtime: Mapping[str, Any] = field(default_factory=dict)
+    min_bond_motion_score: float | None = None
 
 
 def with_forming_window(recipe: TSRecipe, window: tuple[float, float] | None) -> TSRecipe:
@@ -149,16 +154,50 @@ def with_min_overlap(recipe: TSRecipe, threshold: float | None) -> TSRecipe:
     return replace(recipe, validation_options=options)
 
 
-def overlap_record(validation: TSValidation) -> dict[str, float | None]:
-    """The overlap fields of a TS member's record; none under the default threshold."""
+def with_bond_motion(
+    recipe: TSRecipe, breaking_bonds: Sequence[tuple[int, int]], min_score: float | None
+) -> TSRecipe:
+    """Return ``recipe`` with G-E on (v0.10.5, ADR-0103), or ``recipe`` itself at ``None``.
+
+    The binder sets ``min_score`` only for a template that declares ``breaking_bonds`` and both
+    per-TS values. G-E swaps the base P-RFO for ``BondMotionPRFOOptimizer`` (same identity; the
+    switch keys ``ts_opt`` through its ``stage_key_options``) and has the validator judge the
+    declared bonds against ``min_score``, which keys nothing.
+
+    Raises:
+        ValueError: ``min_score`` without breaking bonds, or a recipe whose TS search is not the
+            base P-RFO (no other search has a G-E pick).
+    """
+    if min_score is None:
+        return recipe
+    if not breaking_bonds:
+        raise ValueError("G-E needs breaking bonds")
+    if type(recipe.ts_optimizer) is not PRFOOptimizer:
+        raise ValueError(f"G-E needs the base P-RFO, not {type(recipe.ts_optimizer).__name__}")
+    return replace(
+        recipe,
+        ts_optimizer=BondMotionPRFOOptimizer(breaking_bonds),
+        min_bond_motion_score=min_score,
+    )
+
+
+def overlap_record(validation: TSValidation) -> dict[str, Any]:
+    """The overlap fields of a TS member's record; none under the default threshold.
+
+    A G-E validation (v0.10.5) adds its ``bond_motion`` measures.
+    """
     threshold = validation.options.min_forming_stretch_overlap
-    if threshold == TSValidationOptions.model_fields["min_forming_stretch_overlap"].default:
+    default = TSValidationOptions.model_fields["min_forming_stretch_overlap"].default
+    if threshold == default and validation.bond_motion is None:
         return {}
-    return {
+    record: dict[str, Any] = {
         "min_forming_stretch_overlap": threshold,
         "forming_stretch_overlap": validation.forming_stretch_overlap,
         "max_non_reaction_overlap": validation.max_non_reaction_overlap,
     }
+    if validation.bond_motion is not None:
+        record["bond_motion"] = validation.bond_motion
+    return record
 
 
 @dataclass(frozen=True)
@@ -525,6 +564,8 @@ def run_transition_state(spec: TSSpec, recipe: TSRecipe, store: ArtifactStore) -
         forming_bonds=run.pairs,
         options=recipe.validation_options,
         analysis=recipe.analysis,
+        breaking_bonds=run.breaking,
+        min_bond_motion_score=recipe.min_bond_motion_score,
     )
     if not validation.mode_count_passed_bool:
         return run.result(

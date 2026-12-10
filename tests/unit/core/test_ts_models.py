@@ -8,6 +8,7 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from eta_rxncat.core import (
+    BOND_MOTION_REASONS,
     TS_VALIDATION_REASONS,
     FormingBond,
     MolecularState,
@@ -398,9 +399,12 @@ def test_validation_reasons_rejected() -> None:
 
 
 def test_validation_reason_vocabulary() -> None:
-    """The reason vocabulary is the mission's seven reasons."""
+    """The reason vocabulary is the mission's seven reasons and G-E's three (v0.10.5)."""
     assert sorted(TS_VALIDATION_REASONS) == [
         "active_core_fraction_below_threshold",
+        "bond_motion_undetermined",
+        "bond_score_below_threshold",
+        "bond_wrong_direction",
         "forming_bonds_out_of_phase",
         "forming_distance_out_of_window",
         "forming_overlap_below_threshold",
@@ -408,8 +412,15 @@ def test_validation_reason_vocabulary() -> None:
         "multiple_imaginary_modes",
         "no_imaginary_mode",
     ]
-    for reason in sorted(TS_VALIDATION_REASONS):
+    assert sorted(BOND_MOTION_REASONS) == [
+        "bond_motion_undetermined",
+        "bond_score_below_threshold",
+        "bond_wrong_direction",
+    ]
+    for reason in sorted(TS_VALIDATION_REASONS - BOND_MOTION_REASONS):
         assert TSValidation(**failing(reasons=[reason])).reasons == [reason]
+    for reason in sorted(BOND_MOTION_REASONS):  # only with G-E's measures (ADR-0103)
+        rejected(TSValidation, failing(reasons=[reason]), "needs the bond_motion measures")
 
 
 @pytest.mark.parametrize(

@@ -588,6 +588,11 @@ class _MethodOptimizer(TransitionStateOptimizer):
     def identity(self) -> Any:
         return self._optimizer.identity
 
+    @property
+    def stage_key_options(self) -> Mapping[str, ScalarValue]:
+        # the wrapped search's own key entries (G-E, v0.10.5); empty for the base P-RFO
+        return self._optimizer.stage_key_options
+
     def resolved_options(self, options: Mapping[str, ScalarValue] | None) -> dict[str, ScalarValue]:
         return self._optimizer.resolved_options(options)
 

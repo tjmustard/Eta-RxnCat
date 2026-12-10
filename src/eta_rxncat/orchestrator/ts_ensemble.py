@@ -83,6 +83,7 @@ from eta_rxncat.optimize import (
     capture_frames,
 )
 from eta_rxncat.optimize.errors import StallBudgetKind
+from eta_rxncat.optimize.prfo_bond_motion import BondMotionPRFOOptimizer
 from eta_rxncat.optimize.prfo_single_negative import SingleNegativePRFOOptimizer
 from eta_rxncat.orchestrator._deadline import PreRelaxTimeout, validate_budget
 from eta_rxncat.orchestrator.counting import CountingEngine
@@ -261,7 +262,7 @@ class _Candidate:
     h_relabel: list[tuple[int, int]] = field(default_factory=list)
     provisional: str | None = None
     """Why its G rests on a provisional sigma (v0.10.0, R12)."""
-    overlaps: dict[str, float | None] = field(default_factory=dict)
+    overlaps: dict[str, Any] = field(default_factory=dict)
     """The member record's overlap fields (ADR-0094); empty under the default threshold."""
     sampling_energy_rel_kcal_mol: float | None = None
     """A ``crest`` member's start energy relative to its block's lowest (v0.10.4, R16)."""
@@ -769,6 +770,22 @@ class _CrestSearch:
         return CrestBlock(key=key.key, cache_hit=False, **payload)
 
 
+def _research_recipe(recipe: TSRecipe, research_initial_mode: str) -> TSRecipe:
+    """The recipe an ensemble re-search runs: the seed's, or with ADR-0101's rule first.
+
+    Under ``single_negative`` (P-RFO is the only shipped TS search) the base P-RFO becomes
+    ``SingleNegativePRFOOptimizer``; a G-E search (v0.10.5, ADR-0103) keeps G-E and puts ADR-0101's
+    rule first, the signed pick its fallback, never the forming-only one.
+    """
+    if research_initial_mode != "single_negative":
+        return recipe  # the seed searched with ``recipe``; a re-search may follow a rule
+    if isinstance(recipe.ts_optimizer, BondMotionPRFOOptimizer):
+        research_optimizer: Any = recipe.ts_optimizer.with_single_negative_first()
+    else:
+        research_optimizer = SingleNegativePRFOOptimizer()
+    return replace(recipe, ts_optimizer=research_optimizer)
+
+
 def run_ts_ensemble_detailed(
     seed: TSSpec,
     recipe: TSRecipe,
@@ -915,6 +932,8 @@ def run_ts_ensemble_detailed(
             coords=seed_xyz,
             provisional=seed_result.record.thermo.sigma_provisional_reason,
             overlaps=overlap_record(seed_result.record.validation),
+            # only G-E's search records the seed's pick (v0.10.5); the base P-RFO leaves None
+            initial_mode=seed_result.record.search.initial_mode,
         )
     ]
     excluded: list[TSEnsembleExclusion] = []
@@ -1020,9 +1039,7 @@ def run_ts_ensemble_detailed(
             ),
         )
     pre_relax = _PreRelax(recipe, store, optimizer, core_indices)
-    research_recipe = recipe  # the seed searched with ``recipe``; a re-search may follow a rule
-    if options.research_initial_mode == "single_negative":  # P-RFO is the only shipped TS search
-        research_recipe = replace(recipe, ts_optimizer=SingleNegativePRFOOptimizer())
+    research_recipe = _research_recipe(recipe, options.research_initial_mode)
     wall_times: list[float] = []
     stalls: list[PreRelaxStall] = []
     audits: list[TSSampleAudit] = []

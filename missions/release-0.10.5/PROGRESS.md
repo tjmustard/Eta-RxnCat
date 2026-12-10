@@ -14,7 +14,7 @@
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
 | OPR.0.10.5.1 | 01-charged-closed-shell | audited |  | 2026-12-10T08:04:59+00:00 audited |
-| OPR.0.10.5.2 | 02-signed-bond-motion | compiled | OPR.0.10.5.1 | 2026-12-10T05:48:51+00:00 compiled |
+| OPR.0.10.5.2 | 02-signed-bond-motion | executed | OPR.0.10.5.1 | 2026-12-10T09:40:22+00:00 executed |
 | OPR.0.10.5.3 | 03-sn2-case-run | compiled | OPR.0.10.5.1, OPR.0.10.5.2 | 2026-12-10T05:48:51+00:00 compiled |
 | OPR.0.10.5.4 | 04-mirror-on-pairing | compiled |  | 2026-12-10T05:48:51+00:00 compiled |
 | OPR.0.10.5.5 | 05-pairing-hard-cases-cx3-import-ban | compiled | OPR.0.10.5.4 | 2026-12-10T05:48:52+00:00 compiled |

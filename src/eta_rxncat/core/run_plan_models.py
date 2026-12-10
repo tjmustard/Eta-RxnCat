@@ -195,6 +195,13 @@ class TSTemplateBinding(CoreModel):
             or on Y and either counts as the same structure. The binder checks that H is an H, X
             and Y are N, O or S, X differs from Y and all three are declared active atoms. Not
             keyed: it changes a verdict, not a computed value. Omitted from the dump while empty.
+        min_bond_motion_score: Least per-bond score of G-E (v0.10.5, ADR-0103), in (0, 1]: every
+            declared forming and breaking bond must move the declared way by at least this much
+            along the imaginary mode. Set together with ``breaking_bonds`` and
+            ``min_forming_stretch_overlap``, it opts the template into G-E: the signed P-RFO
+            first-step pick and the signed overlap (a partial opt-in is a bind error). The value
+            is verdict-only and never keyed; the switch is keyed through the optimizer. Omitted
+            from the dump at ``None``.
     """
 
     template_id: str
@@ -210,6 +217,7 @@ class TSTemplateBinding(CoreModel):
     )
     breaking_bonds: list[tuple[StrictInt, StrictInt]] = Field(default_factory=list)
     allowed_h_moves: list[tuple[StrictInt, StrictInt, StrictInt]] = Field(default_factory=list)
+    min_bond_motion_score: Annotated[float, Field(gt=0, le=1, allow_inf_nan=False)] | None = None
 
     @model_validator(mode="after")
     def _check_spectator_rings(self) -> Self:
@@ -232,6 +240,8 @@ class TSTemplateBinding(CoreModel):
             data.pop("breaking_bonds", None)
         if not self.allowed_h_moves:
             data.pop("allowed_h_moves", None)
+        if self.min_bond_motion_score is None:
+            data.pop("min_bond_motion_score", None)
         return _without_empty_rings(data, self.spectator_rings)
 
 
@@ -723,6 +733,8 @@ class TSUnitRecord(CoreModel):
             (v0.10.0, R2); omitted from the dump when ``None`` (a record written before).
         min_forming_stretch_overlap: The template's per-TS identity overlap threshold at this
             level (v0.10.3, ADR-0094); omitted from the dump when ``None`` (the default).
+        min_bond_motion_score: The template's G-E least per-bond score (v0.10.5, ADR-0103);
+            omitted from the dump when ``None`` (a template that does not opt in).
     """
 
     node_id: str
@@ -736,6 +748,7 @@ class TSUnitRecord(CoreModel):
     stall_cap_reached_bool: bool = False
     frozen_atoms: FrozenAtoms | None = None
     min_forming_stretch_overlap: PositiveFiniteFloat | None = None
+    min_bond_motion_score: PositiveFiniteFloat | None = None
 
     @model_serializer(mode="wrap")
     def _omit_absent_frozen(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
@@ -744,6 +757,8 @@ class TSUnitRecord(CoreModel):
             data.pop("frozen_atoms", None)
         if self.min_forming_stretch_overlap is None:
             data.pop("min_forming_stretch_overlap", None)
+        if self.min_bond_motion_score is None:
+            data.pop("min_bond_motion_score", None)
         return data
 
 

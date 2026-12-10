@@ -24,6 +24,7 @@ UNIT_SUFFIXES = (
     "_cm1",
     "_hartree",
     "_hartree_per_bohr",
+    "_hartree_per_bohr2",
     "_kcal_mol",
     "_k",
     "_s",
@@ -42,10 +43,21 @@ UNITLESS_FLOATS = {
     "active_core_ke_fraction",
     "x_tof",
     "boltzmann_weight",
+    "signed_overlap",  # v0.10.5, G-E (ADR-0103): overlaps, scores and shares (the ten below)
+    "max_non_reaction_signed_overlap",
+    "prfo_basis_signed_overlap",
+    "mass_weighted_signed_cosine",
+    "min_bond_motion_score",
+    "noise_band",
+    "total_score",
+    "score",
+    "share",
+    "prfo_basis_score",
 }
 """A weight is a fraction by name (a Boltzmann weight too); a gate's value and threshold carry
 ``unit``; a clash ratio, a mode overlap and a kinetic-energy fraction are dimensionless, and so
-is ``x_tof`` (``x_tof_by_state``), the degree of turnover-frequency control."""
+is ``x_tof`` (``x_tof_by_state``), the degree of turnover-frequency control. G-E's per-bond
+score, its noise band and its signed overlaps are projections of a unit mode on unit stretches."""
 
 
 @pytest.fixture(scope="module")

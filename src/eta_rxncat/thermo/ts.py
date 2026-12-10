@@ -14,9 +14,12 @@ from collections.abc import Sequence
 from typing import Any, Literal
 
 import numpy as np
-from numpy.typing import ArrayLike
+from numpy.typing import ArrayLike, NDArray
 
 from eta_rxncat.core import (
+    BOND_MOTION_NOISE_BAND,
+    BondMotion,
+    BondMotionCheck,
     MolecularState,
     ThermoAnalysisOptions,
     ThermoConfig,
@@ -25,9 +28,10 @@ from eta_rxncat.core import (
     TSValidationOptions,
 )
 from eta_rxncat.core.ts_models import forming_window_for
+from eta_rxncat.optimize.prfo_bond_motion import prfo_basis_mode
 from eta_rxncat.thermo.errors import ThermoInputError
 from eta_rxncat.thermo.masses import atomic_masses_amu
-from eta_rxncat.thermo.modes import normal_modes
+from eta_rxncat.thermo.modes import NormalModes, normal_modes
 from eta_rxncat.thermo.rrho import _thermochemistry, capped_sigma
 from eta_rxncat.thermo.symmetry import rotational_symmetry_number_from_bonds
 
@@ -67,6 +71,122 @@ def _checked_bonds(
     return sorted(pairs)
 
 
+def _unit_stretch(coords: NDArray[np.float64], i: int, j: int) -> NDArray[np.float64]:
+    """One pair's unit stretch, flat: -u on i and +u on j (u the unit i->j vector) / sqrt(2)."""
+    u = (coords[j] - coords[i]) / np.linalg.norm(coords[j] - coords[i])
+    stretch = np.zeros_like(coords)
+    stretch[i] -= u
+    stretch[j] += u
+    flat: NDArray[np.float64] = stretch.ravel() / np.sqrt(2.0)
+    return flat
+
+
+def _signed_scores(
+    stretches: Sequence[tuple[tuple[int, int], int, NDArray[np.float64]]],
+    mode: NDArray[np.float64],
+) -> tuple[list[float], float]:
+    """Per declared pair ``s (d_j - d_i).u_ij / sqrt(2)``, the mode's sign fixed so they sum >= 0.
+
+    Returns the scores (in ``stretches`` order) and their sum. The sign fix reads the whole
+    declared set, never the forming pairs alone (red team M-7 iii).
+    """
+    scores = [sign * float(stretch @ mode) for _, sign, stretch in stretches]
+    total = sum(scores)
+    if total < 0.0:
+        scores = [-score for score in scores]
+        total = -total
+    return scores, total
+
+
+def bond_motion_check(
+    state: MolecularState,
+    hessian_hartree_per_bohr2: ArrayLike,
+    modes: NormalModes,
+    *,
+    forming: Sequence[tuple[int, int]],
+    breaking: Sequence[tuple[int, int]],
+    min_overlap: float,
+    min_score: float,
+) -> tuple[BondMotionCheck, list[str]]:
+    """G-E's measures and reasons for one validation (v0.10.5, ADR-0103).
+
+    d is A2's mode 0, the unit Cartesian displacement of ``normal_modes`` (the validator's basis).
+    Per declared pair (i, j), s = -1 forming and +1 breaking, the score is
+    ``s (d_j - d_i).u_ij / sqrt(2)``, d's sign fixed so the scores sum above zero. The signed
+    overlap is ``|<v, d>|`` with v the unit sum of the per-pair unit stretches times s. Recorded
+    beside them, never gating: the max-normalised shares, the mass-weighted cosine, the highest
+    signed overlap of a real mode and the same scores on P-RFO's basis vector.
+
+    Returns:
+        The measures and the G-E reasons, sorted (``forming_overlap_below_threshold`` among them
+        when the signed overlap is below ``min_overlap``).
+    """
+    coords = np.asarray(state.coordinates, dtype=np.float64)
+    declared = sorted(
+        [(pair, -1, "forming") for pair in forming] + [(pair, +1, "breaking") for pair in breaking]
+    )
+    stretches = [(pair, sign, _unit_stretch(coords, *pair)) for pair, sign, _ in declared]
+    signed = np.sum([sign * stretch for _, sign, stretch in stretches], axis=0)
+    signed /= np.linalg.norm(signed)
+    mode = np.asarray(modes.modes_cartesian[:, 0], dtype=np.float64)
+    scores, total = _signed_scores(stretches, mode)
+    band = BOND_MOTION_NOISE_BAND
+    largest = max(abs(score) for score in scores)
+    eigenvalue, basis = prfo_basis_mode(coords, hessian_hartree_per_bohr2)
+    basis_scores, _ = _signed_scores(stretches, basis)
+    bonds = []
+    for (pair, _, kind), score, basis_score in zip(declared, scores, basis_scores, strict=True):
+        direction = (
+            "undetermined" if abs(score) < band else "wrong_direction" if score < 0.0 else "ok"
+        )
+        bonds.append(
+            BondMotion(
+                i=pair[0],
+                j=pair[1],
+                kind=kind,
+                score=score,
+                share=score / largest if largest > 0.0 else 0.0,
+                direction=direction,
+                prfo_basis_score=basis_score,
+            )
+        )
+    reasons: set[str] = set()
+    if total < band or any(b.direction == "undetermined" for b in bonds):
+        reasons.add("bond_motion_undetermined")
+    if any(b.direction == "wrong_direction" for b in bonds):
+        reasons.add("bond_wrong_direction")
+    if any(b.direction == "ok" and b.score < min_score for b in bonds):
+        reasons.add("bond_score_below_threshold")
+    overlap = float(abs(signed @ mode))
+    if overlap < min_overlap:
+        reasons.add("forming_overlap_below_threshold")
+    sqrt_m = np.repeat(np.sqrt(atomic_masses_amu(state.symbols)), 3)
+    weighted_mode = sqrt_m * mode
+    weighted_signed = sqrt_m * signed
+    cosine = float(
+        abs(weighted_signed @ weighted_mode)
+        / (np.linalg.norm(weighted_signed) * np.linalg.norm(weighted_mode))
+    )
+    others = [
+        float(abs(signed @ modes.modes_cartesian[:, k]))
+        for k, frequency in enumerate(modes.frequencies_cm1)
+        if k > 0 and frequency > 0.0
+    ]
+    check = BondMotionCheck(
+        min_bond_motion_score=min_score,
+        noise_band=band,
+        signed_overlap=overlap,
+        total_score=total,
+        bonds=bonds,
+        mass_weighted_signed_cosine=cosine,
+        max_non_reaction_signed_overlap=max(others, default=None),
+        prfo_basis_signed_overlap=float(abs(signed @ basis)),
+        prfo_basis_eigenvalue_hartree_per_bohr2=eigenvalue,
+        passed_bool=not reasons,
+    )
+    return check, sorted(reasons)
+
+
 def validate_transition_state(
     state: MolecularState,
     hessian_hartree_per_bohr2: ArrayLike,
@@ -74,6 +194,8 @@ def validate_transition_state(
     forming_bonds: Sequence[tuple[int, int]],
     options: TSValidationOptions | None = None,
     analysis: ThermoAnalysisOptions | None = None,
+    breaking_bonds: Sequence[tuple[int, int]] = (),
+    min_bond_motion_score: float | None = None,
 ) -> TSValidation:
     """Judge whether ``state`` with its Cartesian Hessian is the intended first-order saddle.
 
@@ -89,10 +211,18 @@ def validate_transition_state(
         forming_bonds: Pairs of atoms whose bond forms or breaks.
         options: The gate's thresholds.
         analysis: Normal-mode tolerances; ``imag_tol_cm1`` must equal ``options.imag_tol_cm1``.
+        breaking_bonds: Pairs whose bond breaks; read only with ``min_bond_motion_score``.
+        min_bond_motion_score: G-E's least per-bond score (v0.10.5, ADR-0103). Set, the template
+            opts in: ``bond_motion_check`` records the signed overlap and every declared bond's
+            score, the overlap check reads the signed overlap against
+            ``options.min_forming_stretch_overlap``, and G-E's reasons join the identity. The
+            distance window and the in-phase check stay forming-only. ``None`` (the default)
+            leaves the validation exactly as before.
 
     Raises:
         TSValidationInputError: An empty active set, no forming bonds, a bad pair, or
-            ``options.imag_tol_cm1 != analysis.imag_tol_cm1``.
+            ``options.imag_tol_cm1 != analysis.imag_tol_cm1``; under G-E, no breaking bond or one
+            that is also forming.
         ThermoInputError: If the Hessian or geometry cannot be analysed.
     """
     options = options if options is not None else TSValidationOptions()
@@ -101,6 +231,15 @@ def validate_transition_state(
     if not active:
         raise TSValidationInputError("state.active_atom_indices is empty")
     pairs = _checked_bonds(state, forming_bonds)
+    breaking: list[tuple[int, int]] = []
+    if min_bond_motion_score is not None:
+        if not breaking_bonds:
+            raise TSValidationInputError("G-E needs breaking bonds")
+        breaking = _checked_bonds(state, breaking_bonds)
+        if set(breaking) & set(pairs):
+            raise TSValidationInputError(
+                f"pairs {sorted(set(breaking) & set(pairs))} form and break"
+            )
     if options.imag_tol_cm1 != analysis.imag_tol_cm1:
         raise TSValidationInputError(
             f"options.imag_tol_cm1 {options.imag_tol_cm1} != analysis.imag_tol_cm1 "
@@ -181,13 +320,28 @@ def validate_transition_state(
         ]
         overlap_fields["max_non_reaction_overlap"] = max(others, default=None)
     in_window = all(windows[key][0] <= value <= windows[key][1] for key, value in distances.items())
-    if overlap < options.min_forming_stretch_overlap:
-        reasons.append("forming_overlap_below_threshold")
+    if min_bond_motion_score is None:
+        overlap_passed = overlap >= options.min_forming_stretch_overlap
+        if not overlap_passed:
+            reasons.append("forming_overlap_below_threshold")
+    else:  # G-E: the signed overlap and every declared bond's score (ADR-0103)
+        check, motion_reasons = bond_motion_check(
+            state,
+            hessian_hartree_per_bohr2,
+            modes,
+            forming=pairs,
+            breaking=breaking,
+            min_overlap=options.min_forming_stretch_overlap,
+            min_score=min_bond_motion_score,
+        )
+        overlap_fields["bond_motion"] = check
+        reasons.extend(motion_reasons)
+        overlap_passed = check.passed_bool
     if not in_phase:
         reasons.append("forming_bonds_out_of_phase")
     if not in_window:
         reasons.append("forming_distance_out_of_window")
-    identity_passed = overlap >= options.min_forming_stretch_overlap and in_phase and in_window
+    identity_passed = overlap_passed and in_phase and in_window
 
     passed = mode_count_passed and active_core_passed and identity_passed
     return TSValidation(

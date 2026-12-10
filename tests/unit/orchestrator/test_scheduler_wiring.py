@@ -487,6 +487,7 @@ def validation(**failing_checks: bool) -> Any:
         "forming_stretch_overlap": 0.99,
         "forming_bonds_in_phase_bool": True,
         "options": TSValidationOptions(),
+        "bond_motion": None,  # no G-E opt-in (v0.10.5); a real TSValidation always has the field
     }
     values.update(failing_checks)
     return SimpleNamespace(**values)

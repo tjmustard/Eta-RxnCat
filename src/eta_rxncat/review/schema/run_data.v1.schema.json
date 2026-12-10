@@ -1,5 +1,136 @@
 {
   "$defs": {
+    "BondMotion": {
+      "additionalProperties": false,
+      "description": "One declared bond's motion along the imaginary mode (v0.10.5, G-E, ADR-0103).\n\nAttributes:\n    i: The lower atom index.\n    j: The higher atom index.\n    kind: ``forming`` (it should contract) or ``breaking`` (it should extend).\n    score: ``s (d_j - d_i).u_ij / sqrt(2)`` on A2's unit Cartesian mode d, s = -1 forming and\n        +1 breaking, u_ij the unit i->j vector, the mode's sign fixed so the declared scores\n        sum above zero. Positive is the declared direction. For one bond alone it equals that\n        bond's signed forming-stretch overlap (ADR-0035's measure, made signed and per bond).\n    share: ``score`` over the largest |score| of the TS; recorded, never gating.\n    direction: ``undetermined`` (|score| below the noise band), ``wrong_direction`` (score\n        below zero) or ``ok``.\n    prfo_basis_score: The same score on P-RFO's basis vector (the lowest eigenvector of the\n        rigid-projected Cartesian Hessian), its sign fixed the same way; recorded only.",
+      "properties": {
+        "direction": {
+          "enum": [
+            "ok",
+            "wrong_direction",
+            "undetermined"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "i": {
+          "minimum": 0,
+          "title": "I",
+          "type": "integer"
+        },
+        "j": {
+          "minimum": 0,
+          "title": "J",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "forming",
+            "breaking"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "prfo_basis_score": {
+          "title": "Prfo Basis Score",
+          "type": "number"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "share": {
+          "title": "Share",
+          "type": "number"
+        }
+      },
+      "required": [
+        "i",
+        "j",
+        "kind",
+        "score",
+        "share",
+        "direction",
+        "prfo_basis_score"
+      ],
+      "title": "BondMotion",
+      "type": "object"
+    },
+    "BondMotionCheck": {
+      "additionalProperties": false,
+      "description": "G-E's measures of one validation: the signed overlap and every declared bond's score.\n\nSet only for a template that opts in (``breaking_bonds`` with both per-TS values); every other\nvalidation leaves it ``None`` and out of the dump, so no shipped record moves.\n\nAttributes:\n    min_bond_motion_score: The template's least per-bond score (TJ's mark; not keyed).\n    noise_band: The band the three-state direction used (``BOND_MOTION_NOISE_BAND``).\n    signed_overlap: ``|<v, d>|`` with v the unit sum of the per-pair unit stretches, forming\n        pairs contracting and breaking pairs extending, and d A2's unit Cartesian mode; read\n        against the validation's ``min_forming_stretch_overlap``.\n    total_score: The summed declared scores (>= 0 by the sign fix); below the band the whole\n        TS is ``undetermined``.\n    bonds: Every declared bond, sorted by ``(i, j)``.\n    mass_weighted_signed_cosine: |cosine| of the mass-weighted mode with the mass-weighted\n        signed vector; recorded, never gating.\n    max_non_reaction_signed_overlap: The highest signed overlap of a real mode (ADR-0094\n        item 5); ``None`` when the Hessian has none.\n    prfo_basis_signed_overlap: The signed overlap of P-RFO's basis vector; recorded only.\n    prfo_basis_eigenvalue_hartree_per_bohr2: That vector's projected eigenvalue (Eh/Bohr^2).\n    passed_bool: No G-E reason: the signed overlap meets its threshold, and every bond and the\n        total are determined, in the declared direction and at least the least score.",
+      "properties": {
+        "bonds": {
+          "items": {
+            "$ref": "#/$defs/BondMotion"
+          },
+          "minItems": 1,
+          "title": "Bonds",
+          "type": "array"
+        },
+        "mass_weighted_signed_cosine": {
+          "minimum": 0,
+          "title": "Mass Weighted Signed Cosine",
+          "type": "number"
+        },
+        "max_non_reaction_signed_overlap": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Non Reaction Signed Overlap"
+        },
+        "min_bond_motion_score": {
+          "title": "Min Bond Motion Score",
+          "type": "number"
+        },
+        "noise_band": {
+          "title": "Noise Band",
+          "type": "number"
+        },
+        "passed_bool": {
+          "title": "Passed Bool",
+          "type": "boolean"
+        },
+        "prfo_basis_eigenvalue_hartree_per_bohr2": {
+          "title": "Prfo Basis Eigenvalue Hartree Per Bohr2",
+          "type": "number"
+        },
+        "prfo_basis_signed_overlap": {
+          "minimum": 0,
+          "title": "Prfo Basis Signed Overlap",
+          "type": "number"
+        },
+        "signed_overlap": {
+          "minimum": 0,
+          "title": "Signed Overlap",
+          "type": "number"
+        },
+        "total_score": {
+          "title": "Total Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "min_bond_motion_score",
+        "noise_band",
+        "signed_overlap",
+        "total_score",
+        "bonds",
+        "mass_weighted_signed_cosine",
+        "max_non_reaction_signed_overlap",
+        "prfo_basis_signed_overlap",
+        "prfo_basis_eigenvalue_hartree_per_bohr2",
+        "passed_bool"
+      ],
+      "title": "BondMotionCheck",
+      "type": "object"
+    },
     "Candidate": {
       "additionalProperties": false,
       "description": "One candidate x pathway x engine unit.\n\n``dG_dagger_kcal_mol`` is the run's activation free energy. ``ddG_dagger_kcal_mol`` is the\ngap of the candidate's selectivity result on this engine (minor minus major pathway), the same\non every pathway it compares. ``graft_rmsd_angstrom`` is the largest alignment RMSD of the\ngrafts behind the chosen template. ``frequency_ids`` and ``trajectory_ids`` are the\ntransition-state samples; the ``endpoint_*`` ids are the minima. The two disposition\nlists say, per sample and per minimum row, whether it fed the result; each is left out of the\nserialised form when empty.",
@@ -2938,7 +3069,7 @@
     },
     "TSIdentity": {
       "additionalProperties": false,
-      "description": "The validator's verdict on one stored Hessian, recomputed with the run's own options.\n\n``imaginary_frequency_cm1``, ``forming_overlap``, ``active_core_ke_fraction`` and\n``in_phase_bool`` are ``None`` without an imaginary mode.\n``min_forming_stretch_overlap`` (the per-TS threshold) and ``max_non_reaction_overlap`` are\nset only under a threshold other than the default, and omitted when ``None`` (v0.10.3).",
+      "description": "The validator's verdict on one stored Hessian, recomputed with the run's own options.\n\n``imaginary_frequency_cm1``, ``forming_overlap``, ``active_core_ke_fraction`` and\n``in_phase_bool`` are ``None`` without an imaginary mode.\n``min_forming_stretch_overlap`` (the per-TS threshold) and ``max_non_reaction_overlap`` are\nset only under a threshold other than the default, and omitted when ``None`` (v0.10.3).\n``bond_motion`` holds G-E's measures for a template that opts in (v0.10.5, ADR-0103); then\n``forming_overlap`` stays the forming-only overlap and the gate reads the signed one. It is\nomitted when ``None``.",
       "properties": {
         "active_core_ke_fraction": {
           "anyOf": [
@@ -2951,6 +3082,17 @@
             }
           ],
           "title": "Active Core Ke Fraction"
+        },
+        "bond_motion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BondMotionCheck"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "forming_distances": {
           "items": {

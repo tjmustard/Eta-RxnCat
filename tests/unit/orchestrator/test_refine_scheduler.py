@@ -450,6 +450,7 @@ def test_the_dft_refinement_gates_are_the_identity_core(
         forming_stretch_overlap=0.9,
         forming_bonds_in_phase_bool=True,
         options=SimpleNamespace(min_forming_stretch_overlap=0.5),
+        bond_motion=None,  # no G-E opt-in (v0.10.5); a real TSValidation always has the field
     )
     result = gates(SimpleNamespace(validation=validation))  # type: ignore[arg-type]
     assert list(result) == names
@@ -476,6 +477,7 @@ def test_ts_job_gates_the_identity_core_only_on_the_dft_engine(
         ts_recipe=lambda level: None,
         groups=SimpleNamespace(identity=lambda level: None),
         min_overlap=lambda node_id, template_id: None,
+        template_recipe=lambda level, node_id, bound: None,  # v0.10.5: one recipe builder
     )
     module._Scheduler.ts_job(
         scheduler,  # type: ignore[arg-type]

@@ -58,6 +58,8 @@ CLOSED_CODES = {
     "charged_ts_sampling_not_supported_v0105",
     "charged_graph_sampling_not_supported_v0105",
     "graph_key_charge_conflict",
+    "bond_motion_without_breaking_bonds",  # v0.10.5, ADR-0103 (G-E bind rules, two)
+    "bond_motion_partial_opt_in",
 }
 
 RETIRED_CODES = {"charged_run_not_supported_v080"}
