@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: full suite 5743 passed 1 skipped exit 0; 11/11 mutations caught; 105 plan digests + 76 stage keys byte-equal Start vs end; no pin edited
+- proof/02-qa.md - qa PASS: auditor: suites 5742p/1s (extras) and 5739p/4s (no-extras) exit 0; 17/20 own mutations caught (A6 gap noted, A19/A20 equivalent); 105 plans + 76 stage keys byte-equal e089ec0 vs 8b0388a
 
 ## Residue / caveats
 
