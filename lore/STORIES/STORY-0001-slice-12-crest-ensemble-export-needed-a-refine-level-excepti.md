@@ -1,0 +1,5 @@
+**Planned.** Slice 06 re-exported the Ru ensemble result from its kept record once the CREST ensemble run finished. The plan assumed the existing export path would accept every crest ensemble.
+
+**Forced the replan.** Slice 06's Ru job ran 7,799 s and wrote its record, then its `--out` export raised a `CrestSampling` ValidationError. `refine.py` (`_summed`, `_failed_ensemble`) copies `_sampler_record` without the `crest_*` block, which only the level that ran CREST writes, while `export.py` (`_crest_sampling`) requires that block on every crest ensemble. The bug has been latent since v0.10.0 (6688523). Slice 05's `uma.ens` plans are the first CREST plans with a refine level.
+
+**What changed.** New slice 12 (OPR.0.10.4.12, depends on 09). The export accepts a block-less crest ensemble only at a plan refine level and stays fail-closed everywhere else. No record, schema or pin change. A scheduler-built toy test is red before the fix. Ru's kept record is re-exported on a copy, not re-run. Slice 06 now depends on 09 and 12. Source: edf26df, lead ruling 12-08 11:48Z.

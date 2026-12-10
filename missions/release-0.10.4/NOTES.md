@@ -207,5 +207,5 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 
 ## Lore capture
 
-- replans: <filled by the lead at mission close>
-- stories: <STORY ids proposed by the scribe, or none>
+- replans: 5 (edf26df, 20c9f53, 1fc9d74, ccbe2a4, 9d77a14; HACF-Replan-Of grep over v0.10.3^{} 9e9d91c..HEAD)
+- stories: STORY-0001 (slice 12), STORY-0002 (slice 13), STORY-0003 (slice 14 ee), STORY-0004 (slice 14 near-flat rule), STORY-0005 (slice 15); all PROPOSED, none approved

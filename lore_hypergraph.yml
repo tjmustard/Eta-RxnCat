@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
   ADR: 101
-  STORY: 0
+  STORY: 5
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -5332,3 +5332,187 @@ nodes:
     warrant: Approve for 2026-12-09 push
     ref: approve nonce 49f19e8d5bf201ef0a4cf9f51aae27eb
     warrant_source: own
+- id: STORY-0001
+  type: story
+  title: 'Slice 12: crest ensemble export needed a refine-level exception (replan
+    of slice 06)'
+  status: PROPOSED
+  origin: agent
+  context: ensemble-export
+  pointer:
+    path: lore/STORIES/STORY-0001-slice-12-crest-ensemble-export-needed-a-refine-level-excepti.md
+  content_sha256: 9be41eed59bad70b21d598be69eb538094f9ccd3064fa634e21543590bc5dabe
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-10T02:28:17+00:00'
+    source: OPR.0.10.4.12
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-10T02:28:17+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.4.12
+- id: STORY-0002
+  type: story
+  title: 'Slice 13: NHC structure information moved outside the repository (replan
+    of slice 06)'
+  status: PROPOSED
+  origin: agent
+  context: nhc-case-data
+  pointer:
+    path: lore/STORIES/STORY-0002-slice-13-nhc-structure-information-moved-outside-the-reposit.md
+  content_sha256: d05eac6935d0997575d7f178fb775878b91b1bd97d3c465d399c0094d750897a
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-10T02:28:19+00:00'
+    source: OPR.0.10.4.13
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-10T02:28:19+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.4.13
+- id: STORY-0003
+  type: story
+  title: 'Slice 14: ensemble ee allowed under the absolute orientation check (replan
+    of slice 06)'
+  status: PROPOSED
+  origin: agent
+  context: ensemble-ee
+  pointer:
+    path: lore/STORIES/STORY-0003-slice-14-ensemble-ee-allowed-under-the-absolute-orientation.md
+  content_sha256: 3cead24d7e321b52d6c30b03c6e9c95ced1d8c009916339298275c956712fd1a
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-10T02:28:22+00:00'
+    source: OPR.0.10.4.14
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-10T02:28:22+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.4.14
+- id: STORY-0004
+  type: story
+  title: 'Slice 14: near-flat orientation rule set at 0.5 A^3 (replan of slice 06)'
+  status: PROPOSED
+  origin: agent
+  context: ensemble-ee
+  pointer:
+    path: lore/STORIES/STORY-0004-slice-14-near-flat-orientation-rule-set-at-0-5-a-3-replan-of.md
+  content_sha256: 1c4b0602b664b877471820e7ea106803b1234d59535ad620e8bc81fd72d2a4a0
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-10T02:28:28+00:00'
+    source: OPR.0.10.4.14
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-10T02:28:28+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.4.14
+- id: STORY-0005
+  type: story
+  title: 'Slice 15: CPA re-search follows the single negative mode (replan of slice
+    06)'
+  status: PROPOSED
+  origin: agent
+  context: ensemble-search
+  pointer:
+    path: lore/STORIES/STORY-0005-slice-15-cpa-re-search-follows-the-single-negative-mode-repl.md
+  content_sha256: 302dd9f8ba1ddaa7fbb1dadf2b305c6daae47395062bd563ae44299d0534a45c
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-10T02:28:31+00:00'
+    source: OPR.0.10.4.15
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-10T02:28:31+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.4.15

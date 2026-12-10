@@ -1,0 +1,5 @@
+**Planned.** Energy-ensemble (ee) results were computed for single-pathway structures. Ensembles were not allowed to contribute to ee until the orientation question was settled.
+
+**Forced the replan.** TJ ruled 12-09 "(b) allow ee over ensembles" and then "A: turn the existing check on". Resolve's F8 reading (591cfb1) showed the per-member face check is reflection-invariant: CPA's two SI seeds share face (-1,). `orientation_centers` was empty in both ensemble plans, so the absolute orientation check never ran.
+
+**What changed.** New slice 14 (OPR.0.10.4.14, depends on 13). `orientation_centers` is set for CPA [5, 10] and NHC [3, 71]. A reflected-member test was added. ee over multi-member pathways is allowed only under the absolute orientation check and is refused otherwise, naming F8 and DV-08. The shared Boltzmann sum is unchanged. The near-flat `orientation_ambiguous` rule was held for TJ's threshold. Slice 06 now depends on 14, and its CPA and NHC reruns read from cached stores at `--ram-mb 9216`. ADR-0100 was proposed. Source: 1fc9d74.

@@ -1,0 +1,5 @@
+**Planned.** Slice 06 ran the NHC case with its Structure Information (SI) read from inside the repository, and the NHC graph carried its coordinates.
+
+**Forced the replan.** TJ's NHC decisions of 12-08: Q-L1 "c: purge history" with Plan B, "I agree with all the recommendations on the open questions", Q-I3-R "B: report with a note", and the memory ruling (15:50Z). The NHC SI cannot live in the repository, so the case had to read it from outside.
+
+**What changed.** New slice 13 (OPR.0.10.4.13), built after cutover. `ETA_RXNCAT_SI_DIR`, pinned by a committed `si.sha256`, goes through one resolver. `case.yaml`, the plans and every pin stay as they were. `nhc.graph.yaml` is rebuilt from a committed coordinate-free skeleton. Every NHC-reading test skips cleanly; the COUNTS run_data change 27 to 26 is pre-ruled. A separable SI-to-xyz extractor, the scrub guard, the tutorial and the history-rewrite map were added. The CREST launch no longer uses `preexec_fn`, and the E2E probe no longer keeps a UMA model in pytest. Slice 06 now depends on 13 and stays blocked until the NHC bundle is local. Source: 20c9f53.
