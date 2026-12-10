@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | OPR.0.10.5.1 | 01-charged-closed-shell | audited |  | 2026-12-10T08:04:59+00:00 audited |
 | OPR.0.10.5.2 | 02-signed-bond-motion | audited | OPR.0.10.5.1 | 2026-12-10T11:18:08+00:00 audited |
-| OPR.0.10.5.3 | 03-sn2-case-run | executed | OPR.0.10.5.1, OPR.0.10.5.2 | 2026-12-10T13:52:05+00:00 executed |
+| OPR.0.10.5.3 | 03-sn2-case-run | executed | OPR.0.10.5.1, OPR.0.10.5.2 | 2026-12-10T17:21:30+00:00 executed |
 | OPR.0.10.5.4 | 04-mirror-on-pairing | audited |  | 2026-12-10T15:29:34+00:00 audited |
 | OPR.0.10.5.5 | 05-pairing-hard-cases-cx3-import-ban | executed | OPR.0.10.5.4 | 2026-12-10T17:14:07+00:00 executed |
 | OPR.0.10.5.6 | 06-dedup-prefilter | compiled | OPR.0.10.5.5 | 2026-12-10T06:00:22+00:00 compiled |
