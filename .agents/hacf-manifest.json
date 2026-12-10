@@ -758,9 +758,9 @@
     "claude",
     "universal"
   ],
-  "installed_at": "2026-12-09T13:38:56+00:00",
-  "installed_commit": "69fed42dde69ca4f19fb55965a00578003a72e73",
-  "installer_sha256": "4be9e02e41137c1e3d4db1118d26350a34c97b4061383273a5abde4d579d9c9c",
+  "installed_at": "2026-12-10T02:25:40+00:00",
+  "installed_commit": "45fcaa2645f96e850ede4ffb891b97525918ccc5",
+  "installer_sha256": "afc6f4569bf32909e170cbcc01cf924ecb368ee6e442426ec083423b4c4ed853",
   "language": "python",
   "mcp_entries": {
     ".mcp.json": {
@@ -808,8 +808,8 @@
     ]
   },
   "source": {
-    "commit": "69fed42dde69ca4f19fb55965a00578003a72e73",
+    "commit": "45fcaa2645f96e850ede4ffb891b97525918ccc5",
     "kind": "local"
   },
-  "version": "0.6.12"
+  "version": "0.6.13"
 }
