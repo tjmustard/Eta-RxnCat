@@ -570,16 +570,20 @@ class RotorRefusalRecord(CoreModel):
     """One candidate free rotor that stayed in the comparison, with its reason (ADR-0098, 8).
 
     Attributes:
-        centre: The CH3, NH3 or SiH3 centre atom.
-        reason: ``contact`` (a second atom within the perceiver's cutoff of one of its H) or
-            ``uncertain`` (the centre or an H is in the guard's uncertain set).
-        atoms: ``contact``: the H and the second atom; ``uncertain``: the flagged atoms.
-        distance_angstrom: ``contact``: their distance; zero otherwise.
-        cutoff_angstrom: ``contact``: the perceiver cutoff it fell under; zero otherwise.
+        centre: The CH3, NH3, SiH3 or CX3 (ADR-0105: CF3, CCl3) centre atom.
+        reason: ``contact`` (a second atom within the perceiver's cutoff of one of its H),
+            ``vdw_contact`` (a CX3: an atom more than three bonds from one of its X, closer than
+            the sum of their van der Waals radii) or ``uncertain`` (the centre or an H or X is in
+            the guard's uncertain set).
+        atoms: ``contact``: the H and the second atom; ``vdw_contact``: the X and the second atom;
+            ``uncertain``: the flagged atoms.
+        distance_angstrom: ``contact`` and ``vdw_contact``: their distance; zero otherwise.
+        cutoff_angstrom: ``contact``: the perceiver cutoff it fell under; ``vdw_contact``: the vdW
+            sum it fell under; zero otherwise.
     """
 
     centre: NonNegativeInt
-    reason: Literal["contact", "uncertain"]
+    reason: Literal["contact", "vdw_contact", "uncertain"]
     atoms: list[NonNegativeInt]
     distance_angstrom: NonNegativeFiniteFloat = 0.0
     cutoff_angstrom: NonNegativeFiniteFloat = 0.0
@@ -596,7 +600,8 @@ class DedupPairingRecord(CoreModel):
             0 when the build was refused (``PairingError``, ADR-0104).
         largest_class: Atoms in the largest class; 0 when the build was refused.
         uncertain_atoms: The atoms the fail-safe guard made singleton parts, ascending.
-        free_rotor_hydrogens: The H left out of the comparison (decision 8), ascending.
+        free_rotor_hydrogens: The rotor atoms left out of the comparison, ascending: the H of
+            each free CH3, NH3 or SiH3 (decision 8) and the X of each free CX3 (ADR-0105).
         refused_rotors: Each candidate rotor kept in, with its reason.
         pairs_compared: Pairings the run computed.
         pairs_capped: Pairings whose alternation stopped at the iteration cap.

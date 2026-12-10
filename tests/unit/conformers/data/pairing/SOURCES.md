@@ -43,3 +43,25 @@ TJ's Ir Cp*/hydride SI was not used: its licence was not verified in this slice.
   program's result line were read. Its stderr is discarded unread; a non-zero exit is recorded as
   the exit code alone. Never imported by `src/` or any test except as a subprocess.
 - molalign/conformsd (GPL-3.0): no binary exists; nothing was installed, opened or read.
+
+## Hard cases II and CX3 rotors (OPR.0.10.5.5)
+
+All route A, constructed by `tests/unit/conformers/pairing_hard_cases.py` from stated numbers or
+embedded by RDKit (BSD) with a fixed seed; nothing is copied from a third party. Each other
+structure gets a fixed proper rigid move (seed 20261210).
+
+| Case | Method and geometry |
+|---|---|
+| ML6 near-spherical | `ml6`: FeF6, Fe at the origin, six F at 2.0 A on the axes; a non-rotational relabelling of the F, and one F moved 0.2 A or 0.9 A sideways |
+| BINOL atropisomers | `binol_pair`: BINOL embedded (seed 7), the C2-C1-C1'-C2' dihedral set to +70 deg, and its mirror image (-70 deg) |
+| eta5 -> eta3 slip | `cp_fe_cl`: CpFeCl (the Cp geometry of `cp_methyl_metal`, Fe-Cl 2.20 A); the metal slipped 0.652 A, under the centroid of three adjacent ring carbons |
+| mu-H bridge vs terminal | `mu_hydride`: (CH3)Ir(mu-H)Ir(CH3), Ir-Ir 2.90 A, the H 1.761 A from each Ir, or terminal on one Ir at 1.60 A |
+| CX3 rotors | `cx3_chain` (1,1,1-trihalopentane, seed 7), `cx3_small` (CX3-CN, CF3-CH3, seed 7) in the 94-atom frame, `cx3_top` (tops for the candidate tests), `with_donor` (a water H 2.0 A from one X) |
+
+The CX3 contact test uses RDKit's van der Waals radii (`GetRvdw`, Bondi-type; Bondi, A. *J. Phys.
+Chem.* 1964, 68, 441-451, DOI 10.1021/j100785a001, checked on Crossref 12-10).
+
+The import ban (red team L-5) is built from module names and licences only:
+- `irmsd` 0.2.0: LGPL-3.0, read from its PyPI JSON licence field (12-10).
+- `molalignlib`: no PyPI release; GPL-3.0, read from the GitHub repository's licence field
+  (12-10). No code of either was opened.
