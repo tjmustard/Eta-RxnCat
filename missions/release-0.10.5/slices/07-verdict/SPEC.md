@@ -105,6 +105,9 @@ from this spec:
     `seed:face_undetermined` although its saddle is right. Give slice 03's recorded numbers and TJ's Phase 3 verdict.
   - The candidate fixes, not built in v0.10.5: exclude a declared breaking-bond partner from the "others", or use
     the template start graph.
+  - **TJ's conditions (Phase 3, 12-10, "G: A"; mission R-13):** the CHANGELOG calls it a **defect** that removed
+    the report-only GFN2 number; the fix is a **committed v0.10.6 item**, with the GFN2 barrier re-run then; the
+    promoted GFN2 fixture records the refusal and is expected to fail once the fix lands (a new Phase 3 review).
   - **For v0.10.6 (Ir) planning:** a form/break TS with a declared bond near a cutoff may hit it.
   - Add it as a backlog line beside the single-atom optimiser skip (README Roadmap), with no citation.
 
@@ -169,7 +172,7 @@ slice reads them from the tree and `lore/MAP.md` at its commit.
 
 1. The version is 0.10.5 in all three files, and `test_package.py` is green.
 2. CHANGELOG `[0.10.5]`: expected vs actual per slice; the Q-K4 move; the known issues (with R-12's face
-   descriptor at the cutoff); the single-atom and face-descriptor backlog lines; the 162/181 coverage gap; the shares as measured; each ADR's state at the commit.
+   descriptor at the cutoff, named a defect with its committed v0.10.6 fix, R-13); the single-atom and face-descriptor backlog lines; the 162/181 coverage gap; the shares as measured; each ADR's state at the commit.
 3. README: status, the Features section, and v0.10.5 moved to Built with verified citations. The Pd bullet gains
    the metal-bond declaration. The backlog line. `test_references.py` green.
 4. The tutorial values and citations. DISCREPANCIES marked. `COUNTS` updated only for promoted files.
