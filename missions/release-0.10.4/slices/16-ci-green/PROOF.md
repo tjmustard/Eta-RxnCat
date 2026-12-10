@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: SI set 5706 passed 1 skipped exit 0; SI unset 5654 passed 53 skipped exit 0; CI-like clone 5650 passed exit 0; mutation 2 ULP passes new/fails old, 2e-9 fails all 13
+- proof/02-qa.md - qa PASS: audit rerun: 2ULP new 19 pass / old 13 fail; 2e-9 new 13 fail; asset pins fail changed/missing/new; worktree SI set 5705p exit 0, unset 5653p exit 0; CI-like clone 5650p exit 0; depth-1 own venv case_section pass
 
 ## Residue / caveats
 
