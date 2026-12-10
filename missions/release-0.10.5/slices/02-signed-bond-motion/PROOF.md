@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: suites: extras 5787p/1s exit 0, no-extras 5773p + 11 setup-only failures re-run green (105p); 102 shipped ts_opt keys byte-equal Start vs end; prfo.py sha unchanged; 6/7 mutations caught (M2c equivalent); noise 10x=0.0159 <= 0.02
+- proof/02-qa.md - qa PASS: audit PASS ddb7628..9a92f1c: both forks full green (extras 5786p/1s, no-extras 5783p/4s), ruff/format/mypy/scrub 0; 102 shipped ts_opt keys byte-equal (re-run); prfo.py sha unchanged; noise re-derived 10x=0.0159<=0.02; 11/13 mutations caught (M2c equivalent, M7 test gap)
 
 ## Residue / caveats
 
