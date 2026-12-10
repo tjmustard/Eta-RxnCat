@@ -31,6 +31,7 @@ from pydantic import (
 
 from eta_rxncat.core import (
     BondChangeKind,
+    BondMotionCheck,
     CrestMethod,
     CrestRuntimeRecord,
     EngineIdentity,
@@ -80,6 +81,11 @@ CHANGES: tuple[tuple[int, str], ...] = (
         "members, and flags, shipped_eta_value_kcal_mol and margin_kcal_mol on case rows.",
     ),
     (1, "v0.10.5: optional charge and spin_multiplicity on network nodes."),
+    (
+        1,
+        "v0.10.5: optional bond_motion (G-E) on TS identities and members, and optional "
+        "bond_motion_by_template on runs.",
+    ),
 )
 """``(schema_version, what changed)``, oldest first."""
 
@@ -219,6 +225,18 @@ class RecordEndpoint(_Record):
         return data
 
 
+class BondMotionOptions(_Record):
+    """G-E's inputs of one template (v0.10.5, ADR-0103), so the export judges as the run did.
+
+    Attributes:
+        breaking_bonds: The template's breaking pairs, each ``(i, j)`` with ``i < j``, sorted.
+        min_bond_motion_score: Its least per-bond score.
+    """
+
+    breaking_bonds: list[tuple[Index, Index]] = Field(min_length=1)
+    min_bond_motion_score: Annotated[float, Field(gt=0.0, le=1.0)]
+
+
 class RecordRun(_Record):
     """One candidate x pathway x engine unit.
 
@@ -245,6 +263,8 @@ class RecordRun(_Record):
         failed_last_frame_identity: When no template was chosen, the first-ranked attempt's
             failed search's last frame against its SI graph (v0.10.4, R20b); left out when
             absent, and always absent when a template was chosen.
+        bond_motion_by_template: G-E's inputs of each template that opts in (v0.10.5); an
+            empty map is left out of the serialised form.
     """
 
     candidate_id: Name
@@ -263,10 +283,13 @@ class RecordRun(_Record):
     frozen_atoms: FrozenAtoms | None = None
     validation_by_template: dict[str, TSValidationOptions] = Field(default_factory=dict)
     failed_last_frame_identity: LastFrameIdentity | None = None
+    bond_motion_by_template: dict[str, BondMotionOptions] = Field(default_factory=dict)
 
     @model_serializer(mode="wrap")
     def _omit_absent(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
+        if not self.bond_motion_by_template:
+            data.pop("bond_motion_by_template", None)
         if self.failed_last_frame_identity is None:
             data.pop("failed_last_frame_identity", None)
         if self.validation is None:
@@ -606,6 +629,9 @@ class TSIdentity(_Strict):
     ``in_phase_bool`` are ``None`` without an imaginary mode.
     ``min_forming_stretch_overlap`` (the per-TS threshold) and ``max_non_reaction_overlap`` are
     set only under a threshold other than the default, and omitted when ``None`` (v0.10.3).
+    ``bond_motion`` holds G-E's measures for a template that opts in (v0.10.5, ADR-0103); then
+    ``forming_overlap`` stays the forming-only overlap and the gate reads the signed one. It is
+    omitted when ``None``.
     """
 
     n_imaginary: Count
@@ -618,11 +644,12 @@ class TSIdentity(_Strict):
     reason_codes: list[Code]
     min_forming_stretch_overlap: NonNegative | None = None
     max_non_reaction_overlap: NonNegative | None = None
+    bond_motion: BondMotionCheck | None = None
 
     @model_serializer(mode="wrap")
     def _omit_default_overlap(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
         data: dict[str, Any] = handler(self)
-        for name in ("min_forming_stretch_overlap", "max_non_reaction_overlap"):
+        for name in ("min_forming_stretch_overlap", "max_non_reaction_overlap", "bond_motion"):
             if getattr(self, name) is None:
                 data.pop(name, None)
         return data

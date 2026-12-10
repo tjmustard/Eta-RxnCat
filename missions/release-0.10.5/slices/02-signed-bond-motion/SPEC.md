@@ -10,7 +10,7 @@ intent: "G-E, the signed bond-motion TS check, in its own opt-in module prfo_bon
 depends_on: [OPR.0.10.5.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_optimize
 parent: null
 hacf_touches: [src/eta_rxncat/optimize/prfo_bond_motion.py, src/eta_rxncat/thermo/ts.py, src/eta_rxncat/orchestrator/ts.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/run_plan.py, src/eta_rxncat/orchestrator/ts_ensemble.py, "src/eta_rxncat/core/**", "src/eta_rxncat/review/**", "tests/unit/**", "tests/data/**"]
@@ -155,16 +155,16 @@ Residuals:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha and `sha256(prfo.py)`.
+- [x] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha and `sha256(prfo.py)`.
   Count the byte pins (SR-4).
-- [ ] **The noise re-measure first** (host line, GFN2). Write the band rule's result into the proof. If 10 × noise
+- [x] **The noise re-measure first** (host line, GFN2). Write the band rule's result into the proof. If 10 × noise
   > 0.02, stop and hand back.
-- [ ] `min_bond_motion_score` and the bind rules (`core/run_plan_models.py`, `run_plan.py`).
-- [ ] `prfo_bond_motion.py`: the signed first-step pick; `stage_key_options`; the composed precedence with
+- [x] `min_bond_motion_score` and the bind rules (`core/run_plan_models.py`, `run_plan.py`).
+- [x] `prfo_bond_motion.py`: the signed first-step pick; `stage_key_options`; the composed precedence with
   ADR-0101.
-- [ ] A2 (`thermo/ts.py`): the signed overlap and per-bond scores when opted in; reasons; record fields (omitted
+- [x] A2 (`thermo/ts.py`): the signed overlap and per-bond scores when opted in; reasons; record fields (omitted
   otherwise). The GFN2 core (`scheduler.py` ~238) and refine pass the options.
-- [ ] Tests:
+- [x] Tests:
   - **T1 (real saddle):** PM-C1's UMA TS, copied as test data:
     - `ts_forming_only.xyz` sha256 `85c83d2bc7de6167d9c8fd8f8efb2c8696d84a8f5e3c776509ae1bf091875fc2`;
     - its Hessian `.npy` sha256 `ca7555bae4760961547a15f2c8e454b60337ed823415fb8556365feb3071ba43`;
@@ -184,10 +184,10 @@ Residuals:
   - **T8 (precedence):** a toy with one negative eigenvalue under `single_negative` follows it. With two negatives it
     falls back to the signed pick, not the forming-only one. The seed search uses the signed pick.
   - **T9 (bind):** the bind rules for partial opt-in.
-- [ ] Mutations: drop the sign fix; swap forming/breaking signs; drop the band; key the value instead of the
+- [x] Mutations: drop the sign fix; swap forming/breaking signs; drop the band; key the value instead of the
   switch. Each is caught.
-- [ ] `git diff --exit-code <start> -- src/eta_rxncat/optimize/prfo.py` exit 0.
-- [ ] Gates through the line. Commit named files. Run the updater once. Write the proof. Hand back.
+- [x] `git diff --exit-code <start> -- src/eta_rxncat/optimize/prfo.py` exit 0.
+- [x] Gates through the line. Commit named files. Run the updater once. Write the proof. Hand back.
 
 ## 4. The Negative Space (Constraints)
 
@@ -203,12 +203,12 @@ Residuals:
 
 ## Proof contract
 
-- [ ] `sha256(prfo.py)` at Start and end, equal. Every shipped case plan's stage keys are equal (command, exit).
-- [ ] The noise re-measure: store, keys, the two Hessians' sha256, the per-bond |Δ| table, the band rule's result.
-- [ ] T1–T9 with names and results. T1/T2 values against PM-C1's.
-- [ ] Each mutation with the test that caught it.
-- [ ] The record fields added (opted-in only) and the pins checked unchanged.
-- [ ] ruff check, the ruff format oracle, mypy, the full suite (through the line) and the scrub, each with command
+- [x] `sha256(prfo.py)` at Start and end, equal. Every shipped case plan's stage keys are equal (command, exit).
+- [x] The noise re-measure: store, keys, the two Hessians' sha256, the per-bond |Δ| table, the band rule's result.
+- [x] T1–T9 with names and results. T1/T2 values against PM-C1's.
+- [x] Each mutation with the test that caught it.
+- [x] The record fields added (opted-in only) and the pins checked unchanged.
+- [x] ruff check, the ruff format oracle, mypy, the full suite (through the line) and the scrub, each with command
   and exit.
 
 ## Source material

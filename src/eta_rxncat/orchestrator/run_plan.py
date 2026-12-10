@@ -241,7 +241,9 @@ def bind_plan(plan: RunPlan) -> BoundPlan:
             ``breaking_bond_is_forming``, ``allowed_h_move_out_of_range``,
             ``allowed_h_move_not_h``, ``allowed_h_move_partner_element``,
             ``allowed_h_move_same_partner``, ``allowed_h_move_not_active`` or
-            ``allowed_h_move_duplicate``, each ``:<node>:<template>:<pair or triple, - joined>``.
+            ``allowed_h_move_duplicate``, each ``:<node>:<template>:<pair or triple, - joined>``,
+            then (v0.10.5, G-E) ``bond_motion_without_breaking_bonds:<node>:<template>`` and
+            ``bond_motion_partial_opt_in:<node>:<template>``.
         ValueError: A species binding on a TS node, a TS binding on another node, a TS template
             that is not a single species, invalid conformer options or atom indices, or TS
             ensemble options openconf refuses (``openconf_max_out_exceeds_pool``).
@@ -635,6 +637,22 @@ _H_MOVE_PARTNERS = frozenset({"N", "O", "S"})
 """The elements an allowed H move may name as its two partners (TJ Q-I1 A: tight limits)."""
 
 
+def _bind_bond_motion(node_id: str, template_id: str, binding: TSTemplateBinding) -> None:
+    """Refuse a partial G-E opt-in (v0.10.5, ADR-0103).
+
+    G-E is on only with ``breaking_bonds``, ``min_forming_stretch_overlap`` and
+    ``min_bond_motion_score`` all set. A score without breaking bonds is
+    ``bond_motion_without_breaking_bonds``; breaking bonds with exactly one of the two values is
+    ``bond_motion_partial_opt_in``. Breaking bonds with neither value stay identity-only (CPA).
+    """
+    score = binding.min_bond_motion_score
+    overlap = binding.min_forming_stretch_overlap
+    if score is not None and not binding.breaking_bonds:
+        raise PlanBindingError("bond_motion_without_breaking_bonds", node_id, template_id)
+    if binding.breaking_bonds and (score is None) != (overlap is None):
+        raise PlanBindingError("bond_motion_partial_opt_in", node_id, template_id)
+
+
 def _bind_ts(
     nodes: Mapping[str, ReactionNode],
     binding: TSBinding,
@@ -658,6 +676,7 @@ def _bind_ts(
         )
         frozen = _bind_frozen(node.id, template.id, start, bound)
         breaking, allowed_h_moves = _bind_identity_fields(node.id, template.id, start, bound)
+        _bind_bond_motion(node.id, template.id, bound)
         templates.append(
             BoundTSTemplate(
                 template_id=template.id,

@@ -39,6 +39,7 @@ from eta_rxncat.core import (
 )
 from eta_rxncat.review.run_data import (
     SCHEMA_VERSION,
+    BondMotionOptions,
     Candidate,
     CaseView,
     Clash,
@@ -459,6 +460,7 @@ class _Export:
         search = _search_result(row)
         hessian = self.rows.get("frequency", entry.stage_key)
         assert hessian is not None  # the entry is completed
+        motion = run.bond_motion_by_template.get(sample.template_id)  # G-E (v0.10.5)
         verdict = validate_transition_state(
             search.final_state.model_copy(update={"coordinates": entry.coordinates_angstrom}),
             hessian["hessian_hartree_per_bohr2"],
@@ -467,6 +469,8 @@ class _Export:
             or run.validation
             or TSValidationOptions(),
             analysis=run.analysis,
+            breaking_bonds=[] if motion is None else motion.breaking_bonds,
+            min_bond_motion_score=None if motion is None else motion.min_bond_motion_score,
         )
         distances = sorted(
             (tuple(int(a) for a in key.split("-")), value)
@@ -489,6 +493,7 @@ class _Export:
             in_phase_bool=verdict.forming_bonds_in_phase_bool,
             passed_bool=verdict.passed_bool,
             reason_codes=list(verdict.reasons),
+            bond_motion=verdict.bond_motion,
         )
 
     def sample_disposition(
@@ -1234,6 +1239,15 @@ def _shared_run(
         if u.node_id == reactant and u.level_id == level_id
     ]
     validation, validation_by_template = _validation(units, windows, overlaps)
+    unit_templates = {u.template_id for u in units}
+    bond_motion_by_template = {
+        t.template_id: BondMotionOptions(
+            breaking_bonds=sorted((min(i, j), max(i, j)) for i, j in t.breaking_bonds),
+            min_bond_motion_score=t.min_bond_motion_score,
+        )
+        for t in binding.templates
+        if t.template_id in unit_templates and t.min_bond_motion_score is not None
+    }
     return RecordRun(
         candidate_id=candidate_id,
         pathway=node.pathway or node.id,
@@ -1245,6 +1259,7 @@ def _shared_run(
         analysis=ThermoAnalysisOptions(),
         validation=validation,
         validation_by_template=validation_by_template,
+        bond_motion_by_template=bond_motion_by_template,
         fallback=fallback,
         ensemble=None if chosen is None else chosen.ensemble,
         failed_last_frame_identity=_failed_last_frame(chosen, ordered, first),

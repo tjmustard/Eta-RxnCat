@@ -29,7 +29,7 @@ from eta_rxncat.core.models import (
     omit_unset_provisional,
 )
 from eta_rxncat.core.results import NonNegativeFiniteFloat
-from eta_rxncat.core.ts_models import InitialModePick, UnitInterval
+from eta_rxncat.core.ts_models import BondMotionCheck, InitialModePick, UnitInterval
 
 _WEIGHT_SUM_TOL = 1e-12
 _SHA256 = r"^[0-9a-f]{64}$"
@@ -399,10 +399,13 @@ class TSEnsembleMember(CoreModel):
             relative to the lowest of its block, in kcal/mol (v0.10.4, R16). Provenance only: it
             is never weighted, windowed by eta or thermo-used (ADR-0087).
         initial_mode: Which mode the member's re-search followed first (v0.10.4, slice 15);
-            ``None`` unless the plan set ``research_initial_mode: single_negative``.
+            ``None`` unless the plan set ``research_initial_mode: single_negative``. A G-E
+            template's seed records its search's pick here too (v0.10.5, ADR-0103).
+        bond_motion: G-E's measures of the member's validation (v0.10.5, ADR-0103); ``None``
+            unless its template opts in.
 
     ``identity_rule`` and ``h_relabel`` are omitted from a dump at ``exact``, and the three
-    overlap fields, the sampling energy and ``initial_mode`` while ``None``.
+    overlap fields, the sampling energy, ``initial_mode`` and ``bond_motion`` while ``None``.
     """
 
     index: NonNegativeInt
@@ -423,6 +426,7 @@ class TSEnsembleMember(CoreModel):
     max_non_reaction_overlap: NonNegativeFiniteFloat | None = None
     sampling_energy_rel_kcal_mol: NonNegativeFiniteFloat | None = None
     initial_mode: InitialModePick | None = None
+    bond_motion: BondMotionCheck | None = None
 
     @model_validator(mode="after")
     def _check_member_identity(self) -> Self:
@@ -438,6 +442,7 @@ class TSEnsembleMember(CoreModel):
             "max_non_reaction_overlap",
             "sampling_energy_rel_kcal_mol",
             "initial_mode",
+            "bond_motion",
         ):
             if getattr(self, name) is None:
                 data.pop(name, None)

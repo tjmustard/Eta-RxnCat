@@ -28,8 +28,24 @@ from eta_rxncat.core.optimization_models import OptimizerIdentity
 from eta_rxncat.core.results import HessianMethod, NonNegativeFiniteFloat
 from eta_rxncat.core.thermo_models import ThermoResult
 
+BOND_MOTION_REASONS: frozenset[str] = frozenset(
+    {"bond_motion_undetermined", "bond_score_below_threshold", "bond_wrong_direction"}
+)
+"""The reasons G-E adds (v0.10.5, ADR-0103); only an opted-in template's validation gives one."""
+
+BOND_MOTION_NOISE_BAND: float = 0.02
+"""G-E's noise band (TJ's mark, S_N2 page 1A, 12-10; ADR-0103), a per-bond score.
+
+A bond whose |score| lies below it is ``undetermined``, and so is a TS whose summed score does. The
+unit is the per-bond score's: ``s (d_j - d_i).u_ij / sqrt(2)`` on A2's unit Cartesian mode. It was
+re-measured on a non-symmetric GFN2 saddle before it was built on (mission R-4: the largest score
+difference between 0.005 and 0.010 Bohr FD Hessians, times 10, is 0.016). It changes only by TJ's
+mark, through a new ADR.
+"""
+
 TS_VALIDATION_REASONS: frozenset[str] = frozenset(
     {
+        *BOND_MOTION_REASONS,
         "active_core_fraction_below_threshold",
         "forming_bonds_out_of_phase",
         "forming_distance_out_of_window",
@@ -119,12 +135,13 @@ class TSStep(CoreModel):
 class InitialModePick(CoreModel):
     """Which mode a search's first step followed, and why (v0.10.4, slice 15; ADR-0101).
 
-    Only ``SingleNegativePRFOOptimizer`` records one. It rides in the ``ts_opt`` payload, so a cache
-    hit reports it too.
+    ``SingleNegativePRFOOptimizer`` and ``BondMotionPRFOOptimizer`` (v0.10.5, ADR-0103) record one.
+    It rides in the ``ts_opt`` payload, so a cache hit reports it too.
 
     Attributes:
         rule: ``single_negative`` (the start had exactly one projected eigenvalue below the bar and
-            it was followed) or ``forming_overlap`` (the base pick was used).
+            it was followed), ``forming_overlap`` (the base pick was used) or
+            ``signed_bond_motion`` (the best overlap with the signed reaction vector, G-E).
         n_negative: How many projected eigenvalues of the start lay below the bar.
         followed_index: Index of the followed mode among the ascending eigenvalues.
         followed_eigenvalue_hartree_per_bohr2: Its eigenvalue (Eh/Bohr^2).
@@ -132,15 +149,44 @@ class InitialModePick(CoreModel):
         forming_overlap_best: The largest |overlap| of any mode with that stretch, the one the
             base pick would have used; below ``min_initial_overlap`` when the base would refuse.
         forming_overlap_best_index: The mode that has it.
+        signed_overlap_followed: The followed mode's |overlap| with the projected signed reaction
+            vector (forming pairs contract, breaking pairs extend); set only by G-E's optimizer
+            and left out of the dump while ``None``, so every v0.10.4 pick keeps its bytes.
+        signed_overlap_best: The largest such overlap; set with the field above.
+        signed_overlap_best_index: The mode that has it; set with the field above.
     """
 
-    rule: Literal["single_negative", "forming_overlap"]
+    rule: Literal["single_negative", "forming_overlap", "signed_bond_motion"]
     n_negative: NonNegativeInt
     followed_index: NonNegativeInt
     followed_eigenvalue_hartree_per_bohr2: FiniteFloat
     forming_overlap_followed: NonNegativeFiniteFloat
     forming_overlap_best: NonNegativeFiniteFloat
     forming_overlap_best_index: NonNegativeInt
+    signed_overlap_followed: NonNegativeFiniteFloat | None = None
+    signed_overlap_best: NonNegativeFiniteFloat | None = None
+    signed_overlap_best_index: NonNegativeInt | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_signed(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for name in ("signed_overlap_followed", "signed_overlap_best", "signed_overlap_best_index"):
+            if getattr(self, name) is None:
+                data.pop(name, None)
+        return data
+
+    @model_validator(mode="after")
+    def _check_signed(self) -> Self:
+        signed = (
+            self.signed_overlap_followed,
+            self.signed_overlap_best,
+            self.signed_overlap_best_index,
+        )
+        if any(value is None for value in signed) and any(value is not None for value in signed):
+            raise ValueError("the three signed_overlap fields are set together or not at all")
+        if self.rule == "signed_bond_motion" and self.signed_overlap_best is None:
+            raise ValueError("a signed_bond_motion pick records its signed overlaps")
+        return self
 
 
 class TSSearchResult(CoreModel):
@@ -328,6 +374,89 @@ def forming_window_for(
     return entry[0], entry[1], "element_pair"
 
 
+BondDirection = Literal["ok", "wrong_direction", "undetermined"]
+"""G-E's three-state direction of one declared bond against the noise band."""
+
+
+class BondMotion(CoreModel):
+    """One declared bond's motion along the imaginary mode (v0.10.5, G-E, ADR-0103).
+
+    Attributes:
+        i: The lower atom index.
+        j: The higher atom index.
+        kind: ``forming`` (it should contract) or ``breaking`` (it should extend).
+        score: ``s (d_j - d_i).u_ij / sqrt(2)`` on A2's unit Cartesian mode d, s = -1 forming and
+            +1 breaking, u_ij the unit i->j vector, the mode's sign fixed so the declared scores
+            sum above zero. Positive is the declared direction. For one bond alone it equals that
+            bond's signed forming-stretch overlap (ADR-0035's measure, made signed and per bond).
+        share: ``score`` over the largest |score| of the TS; recorded, never gating.
+        direction: ``undetermined`` (|score| below the noise band), ``wrong_direction`` (score
+            below zero) or ``ok``.
+        prfo_basis_score: The same score on P-RFO's basis vector (the lowest eigenvector of the
+            rigid-projected Cartesian Hessian), its sign fixed the same way; recorded only.
+    """
+
+    i: NonNegativeInt
+    j: NonNegativeInt
+    kind: Literal["forming", "breaking"]
+    score: FiniteFloat
+    share: FiniteFloat
+    direction: BondDirection
+    prfo_basis_score: FiniteFloat
+
+    @model_validator(mode="after")
+    def _check_order(self) -> Self:
+        if self.i >= self.j:
+            raise ValueError(f"a declared bond needs i < j, got i={self.i}, j={self.j}")
+        return self
+
+
+class BondMotionCheck(CoreModel):
+    """G-E's measures of one validation: the signed overlap and every declared bond's score.
+
+    Set only for a template that opts in (``breaking_bonds`` with both per-TS values); every other
+    validation leaves it ``None`` and out of the dump, so no shipped record moves.
+
+    Attributes:
+        min_bond_motion_score: The template's least per-bond score (TJ's mark; not keyed).
+        noise_band: The band the three-state direction used (``BOND_MOTION_NOISE_BAND``).
+        signed_overlap: ``|<v, d>|`` with v the unit sum of the per-pair unit stretches, forming
+            pairs contracting and breaking pairs extending, and d A2's unit Cartesian mode; read
+            against the validation's ``min_forming_stretch_overlap``.
+        total_score: The summed declared scores (>= 0 by the sign fix); below the band the whole
+            TS is ``undetermined``.
+        bonds: Every declared bond, sorted by ``(i, j)``.
+        mass_weighted_signed_cosine: |cosine| of the mass-weighted mode with the mass-weighted
+            signed vector; recorded, never gating.
+        max_non_reaction_signed_overlap: The highest signed overlap of a real mode (ADR-0094
+            item 5); ``None`` when the Hessian has none.
+        prfo_basis_signed_overlap: The signed overlap of P-RFO's basis vector; recorded only.
+        prfo_basis_eigenvalue_hartree_per_bohr2: That vector's projected eigenvalue (Eh/Bohr^2).
+        passed_bool: No G-E reason: the signed overlap meets its threshold, and every bond and the
+            total are determined, in the declared direction and at least the least score.
+    """
+
+    min_bond_motion_score: FiniteFloat
+    noise_band: FiniteFloat
+    signed_overlap: NonNegativeFiniteFloat
+    total_score: FiniteFloat
+    bonds: list[BondMotion] = Field(min_length=1)
+    mass_weighted_signed_cosine: NonNegativeFiniteFloat
+    max_non_reaction_signed_overlap: NonNegativeFiniteFloat | None
+    prfo_basis_signed_overlap: NonNegativeFiniteFloat
+    prfo_basis_eigenvalue_hartree_per_bohr2: FiniteFloat
+    passed_bool: bool
+
+    @model_validator(mode="after")
+    def _check_bonds(self) -> Self:
+        pairs = [(bond.i, bond.j) for bond in self.bonds]
+        if pairs != sorted(set(pairs)):
+            raise ValueError(f"bonds must be sorted by (i, j) and unique, got {pairs}")
+        if not any(bond.kind == "breaking" for bond in self.bonds):
+            raise ValueError("G-E needs at least one breaking bond")
+        return self
+
+
 class TSValidation(CoreModel):
     """The verdict of the transition-state validator on one final Hessian.
 
@@ -357,6 +486,10 @@ class TSValidation(CoreModel):
             above zero), the second number of the per-TS stop rule (v0.10.3, ADR-0094). Set only
             under an overlap threshold other than the default; left out of the serialised form
             when ``None``.
+        bond_motion: G-E's measures (v0.10.5, ADR-0103), only for a template that opts in. Then
+            ``forming_overlap_below_threshold`` reads its signed overlap, not the forming-only
+            ``forming_stretch_overlap`` (still recorded), and its reasons join ``reasons``. Left
+            out of the serialised form when ``None``.
     """
 
     n_imaginary: NonNegativeInt
@@ -379,6 +512,7 @@ class TSValidation(CoreModel):
         default_factory=dict
     )
     max_non_reaction_overlap: FiniteFloat | None = None
+    bond_motion: BondMotionCheck | None = None
 
     @model_serializer(mode="wrap")
     def _omit_default_windows(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
@@ -389,6 +523,8 @@ class TSValidation(CoreModel):
             data.pop("forming_window_sources", None)
         if self.max_non_reaction_overlap is None:
             data.pop("max_non_reaction_overlap", None)
+        if self.bond_motion is None:
+            data.pop("bond_motion", None)
         return data
 
     @model_validator(mode="after")
@@ -433,11 +569,14 @@ class TSValidation(CoreModel):
                     "active_core_ke_fraction",
                     "forming_stretch_overlap",
                     "max_non_reaction_overlap",
+                    "bond_motion",
                 )
                 if getattr(self, name) is not None
             ]
             if given:
                 raise ValueError(f"no imaginary mode, but {given} are set")
+        if self.bond_motion is None and set(self.reasons) & BOND_MOTION_REASONS:
+            raise ValueError("a G-E reason needs the bond_motion measures")
         return self
 
 

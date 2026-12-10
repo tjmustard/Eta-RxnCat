@@ -45,6 +45,7 @@ from eta_rxncat.conformers import EmbeddingFailedError, EnsembleEmptyError
 from eta_rxncat.conformers.crest_sampler import check_crest
 from eta_rxncat.conformers.openconf_sampler import contains_metal
 from eta_rxncat.core import (
+    BOND_MOTION_REASONS,
     EnergeticSpanResult,
     EngineIdentity,
     FallbackAttempt,
@@ -106,6 +107,7 @@ from eta_rxncat.orchestrator.topology_audit import IdentityVerdict
 from eta_rxncat.orchestrator.ts import (
     TSRecipe,
     TSRunResult,
+    with_bond_motion,
     with_forming_window,
     with_min_overlap,
 )
@@ -210,7 +212,9 @@ def member_gates_for(level: BoundLevel, *, core_only_bool: bool = False) -> Memb
     """The TS member gates of a level's engine (the v0.6.0 Q-TJ4 "A" rule).
 
     ``xtb_subprocess`` (GFN2) gates the mode count, the active core and the identity core (the
-    forming-stretch overlap at the validator's threshold and the forming bonds in phase).
+    forming-stretch overlap at the validator's threshold and the forming bonds in phase). For a
+    G-E template (v0.10.5, ADR-0103) the core reads the same options: the signed overlap at that
+    threshold, and every declared bond determined, in its direction and at its least score.
     ``uma_direct``, and **every other engine**, gate the mode count, the active core and the full
     identity: the stricter branch.
 
@@ -234,10 +238,16 @@ def member_gates_for(level: BoundLevel, *, core_only_bool: bool = False) -> Memb
         if not core_only_bool:
             checks["identity"] = validation.identity_passed_bool
         else:
-            overlap = validation.forming_stretch_overlap
+            motion = validation.bond_motion
+            # G-E (v0.10.5, ADR-0103): an opted-in template's core reads the signed overlap
+            overlap = (
+                validation.forming_stretch_overlap if motion is None else motion.signed_overlap
+            )
             threshold = validation.options.min_forming_stretch_overlap
             checks["forming_overlap"] = overlap is not None and overlap >= threshold
             checks["forming_in_phase"] = validation.forming_bonds_in_phase_bool is True
+            if motion is not None:
+                checks["bond_motion"] = not set(validation.reasons) & BOND_MOTION_REASONS
         return checks
 
     return gates
@@ -978,6 +988,7 @@ class _Scheduler:
                     stall_cap_reached_bool=capped,
                     frozen_atoms=frozen.get(attempt.template_id),
                     min_forming_stretch_overlap=self.min_overlap(work.node_id, attempt.template_id),
+                    min_bond_motion_score=self.bond_motion_score(work.node_id, attempt.template_id),
                 )
             )
 
@@ -1005,6 +1016,32 @@ class _Scheduler:
                 if t.template_id == template_id
             ),
             None,
+        )
+
+    def bond_motion_score(self, node_id: str, template_id: str) -> float | None:
+        """The plan's G-E least per-bond score of one template, or ``None`` (ADR-0103)."""
+        return next(
+            (
+                t.min_bond_motion_score
+                for binding in self.plan.ts
+                if binding.node_id == node_id
+                for t in binding.templates
+                if t.template_id == template_id
+            ),
+            None,
+        )
+
+    def template_recipe(
+        self, level: BoundLevel, node_id: str, template: BoundTSTemplate
+    ) -> TSRecipe:
+        """The level's TS recipe with one template's window, threshold and G-E (v0.10.5)."""
+        return with_bond_motion(
+            with_min_overlap(
+                with_forming_window(self.ts_recipe(level), template.forming_window_angstrom),
+                self.min_overlap(node_id, template.template_id),
+            ),
+            template.spec.breaking_bonds,
+            self.bond_motion_score(node_id, template.template_id),
         )
 
     def ts_recipe(self, level: BoundLevel) -> TSRecipe:
@@ -1163,10 +1200,7 @@ class _Scheduler:
             try:
                 run = run_ts_ensemble_detailed(
                     template.spec,
-                    with_min_overlap(
-                        with_forming_window(recipe, template.forming_window_angstrom),
-                        self.min_overlap(node.id, template.template_id),
-                    ),
+                    self.template_recipe(level, node.id, template),
                     self.store,
                     optimizer=minimizer,
                     core_indices=template.frozen_indices,
@@ -1470,10 +1504,7 @@ class _Scheduler:
         )
         return refine.TSJob(
             template=bound.spec,
-            recipe=with_min_overlap(
-                with_forming_window(self.ts_recipe(level), bound.forming_window_angstrom),
-                self.min_overlap(state.node.id, template.id),
-            ),
+            recipe=self.template_recipe(level, state.node.id, bound),
             gates=member_gates_for(
                 level, core_only_bool=level.engine_stage.engine == "pyscf_gpu_cpu"
             ),
@@ -1597,6 +1628,7 @@ class _Scheduler:
                 ensemble=outcome.ensemble,
                 samples=[SampleKeyRecord.model_validate(asdict(s)) for s in outcome.samples],
                 min_forming_stretch_overlap=self.min_overlap(work.node_id, template.id),
+                min_bond_motion_score=self.bond_motion_score(work.node_id, template.id),
             )
         )
 
