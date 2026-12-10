@@ -1,0 +1,70 @@
+{
+  "case_id": "sn2-cl-identity-parthiban2001",
+  "case_sha256": "112d4f1340af2f171e849f87d42275e3262b8893353cb73ade86cb54fc607ff4",
+  "eta_version": "0.10.4",
+  "references": [
+    {
+      "citation": "Parthiban, S.; de Oliveira, G.; Martin, J. M. L. Benchmark ab initio energy profiles for the gas-phase SN2 reactions Y- + CH3X -> CH3Y + X- (X,Y = F,Cl,Br). Validation of hybrid DFT methods. J. Phys. Chem. A 2001, 105, 895-904.",
+      "doi": "10.1021/jp0031000"
+    },
+    {
+      "citation": "Grimme, S. Supramolecular binding thermodynamics by dispersion-corrected density functional theory. Chem. Eur. J. 2012, 18, 9955-9964.",
+      "doi": "10.1002/chem.201200497"
+    }
+  ],
+  "rows": [
+    {
+      "class": "reported",
+      "code": null,
+      "delta_kcal_mol": 0.5919998737661363,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": 14.201999873766136,
+      "gate_kind": "sign",
+      "id": "K1",
+      "literature_unit": "kcal_mol",
+      "literature_value": "13.61",
+      "locator": "article Table 4, p. 900",
+      "quantity": "dE_dagger",
+      "verdict": "pass",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "reported",
+      "code": "quantity_missing",
+      "delta_kcal_mol": null,
+      "engine_scope": "gfn2",
+      "eta_value_kcal_mol": null,
+      "gate_kind": null,
+      "id": "K1g",
+      "literature_unit": "kcal_mol",
+      "literature_value": "13.61",
+      "locator": "article Table 4, p. 900",
+      "quantity": "dE_dagger",
+      "verdict": "missing",
+      "window_kcal_mol": null
+    },
+    {
+      "class": "reported",
+      "code": null,
+      "delta_kcal_mol": 0.5919998737661363,
+      "engine_scope": "uma",
+      "eta_value_kcal_mol": 14.201999873766136,
+      "gate_kind": "window",
+      "id": "K2",
+      "literature_unit": "kcal_mol",
+      "literature_value": "13.61",
+      "locator": "article Table 4, p. 900",
+      "quantity": "dE_dagger",
+      "verdict": "pass",
+      "window_kcal_mol": [
+        10.61,
+        16.61
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "summary_sha256s": [
+    "2251b40bc53424ee1a157090be40b9702ea8d16ee9161dc6744a33ebbd59c441",
+    "c19ae8a376f8ae797b005e3d8cb3c2c3c8a70f31d9185f0700d32386ebb4ace4"
+  ]
+}

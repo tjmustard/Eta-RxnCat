@@ -1,0 +1,133 @@
+[
+ {
+  "bond_motion": {
+   "bonds": [
+    {
+     "direction": "ok",
+     "i": 0,
+     "j": 1,
+     "kind": "breaking",
+     "prfo_basis_score": 0.8614289271695472,
+     "score": 0.8047196108887676,
+     "share": 1.0
+    },
+    {
+     "direction": "ok",
+     "i": 1,
+     "j": 2,
+     "kind": "forming",
+     "prfo_basis_score": 0.861429853372049,
+     "score": 0.8047187254288776,
+     "share": 0.9999988996665694
+    }
+   ],
+   "mass_weighted_signed_cosine": 0.8851617196009064,
+   "max_non_reaction_signed_overlap": 0.003369906982996322,
+   "min_bond_motion_score": 0.7,
+   "noise_band": 0.02,
+   "passed_bool": true,
+   "prfo_basis_eigenvalue_hartree_per_bohr2": -0.10947461572587995,
+   "prfo_basis_signed_overlap": 0.994692980721402,
+   "signed_overlap": 0.929209656717097,
+   "total_score": 1.6094383363176452
+  },
+  "bundle_id": "plan|ts|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+  "distances_angstrom": {
+   "end": {
+    "C1-Cl2": 2.3204,
+    "Cl0-C1": 2.3204
+   },
+   "start": {
+    "C1-Cl2": 2.3,
+    "Cl0-C1": 2.3
+   }
+  },
+  "forming_stretch_overlap": 0.8047187254288776,
+  "h_relabel": [],
+  "identity_rule": "exact",
+  "imaginary_frequency_cm1": -439.1828659306687,
+  "level_id": "uma",
+  "max_non_reaction_overlap": 0.4999795143090605,
+  "member_index": 0,
+  "min_forming_stretch_overlap": 0.85,
+  "mode_file": "ts.t1.uma.m0.mode.json",
+  "mode_h_kinetic_energy_share": {},
+  "n_imaginary": 1,
+  "node_id": "ts",
+  "pairs": [
+   {
+    "d_minus_angstrom": 2.2617817192996954,
+    "d_plus_angstrom": 2.3790582807006277,
+    "d_ts_angstrom": 2.32042,
+    "elements": [
+     "C",
+     "Cl"
+    ],
+    "i": 1,
+    "j": 2,
+    "role": "forming"
+   },
+   {
+    "d_minus_angstrom": 2.3790583452224574,
+    "d_plus_angstrom": 2.261781654777863,
+    "d_ts_angstrom": 2.32042,
+    "elements": [
+     "Cl",
+     "C"
+    ],
+    "i": 0,
+    "j": 1,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.546236967556225,
+    "d_plus_angstrom": 2.5644161687819444,
+    "d_ts_angstrom": 2.555323130017024,
+    "elements": [
+     "Cl",
+     "H"
+    ],
+    "i": 2,
+    "j": 4,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.564415899157944,
+    "d_plus_angstrom": 2.546237239612502,
+    "d_ts_angstrom": 2.555323130017024,
+    "elements": [
+     "Cl",
+     "H"
+    ],
+    "i": 0,
+    "j": 4,
+    "role": "other"
+   }
+  ],
+  "source": "seed",
+  "start_vs_end": {
+   "allowed_changes": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "changes": [],
+   "fragments_end": 3,
+   "fragments_reference": 3,
+   "intact_bool": true,
+   "n_bonds_end": 3,
+   "n_bonds_reference": 3
+  },
+  "status": "ok",
+  "template_id": "t1",
+  "tj_note": "",
+  "tj_verdict": "",
+  "ts_id": "ts.t1.uma.m0",
+  "xyz": "ts.t1.uma.m0.xyz"
+ }
+]
