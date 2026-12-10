@@ -894,3 +894,249 @@ The lead and the advisor recommended D. TJ chose C knowing the push slips about 
 
 Slice: OPR.0.10.4.15. Gates the v0.10.4 push alongside ADR-0100.
 <!-- /lore:ADR-0101 -->
+<!-- lore:ADR-0102 -->
+## Context
+
+Since v0.7.0 eta has refused every charged or open-shell node. ADR-0050 records the enumeration path's run-time
+refusal (`charged_run_not_supported_v070`). Since v0.8.0 `bind_plan` has refused any charged node
+(`charged_run_not_supported_v080`, `orchestrator/run_plan.py` `_check_neutral_closed_shell`).
+
+At `ee61631` the engines below already carry charge:
+- UMA and eSEN through the fairchem bridge, xtb through `--chrg/--uhf`, PySCF, and CREST;
+- the SMILES seed check compares charge and multiplicity;
+- stage keys carry both (ADR-0001);
+- the barrier composition sums charges.
+
+Resolve's PM-C1 (12-10, worktree `ee61631`) ran a charge −1 S_N2 complex and TS through eta's UMA and GFN2 engines
+with no error.
+
+Some paths are not charge-safe:
+- **The TS sampler** builds bond orders with charge 0.
+- **openconf's perceived-graph builder** never reads the charge (the 12-04 red team built a charge −1 complex
+  into a neutral radical).
+- **`mace` and `rdkit_ff`** are neutral-only.
+- **`graph_key`** has no charge.
+- **`ts_sampler._anchor`'s `ConformerInputError`** is caught nowhere on the TS path.
+
+TJ, Q-J1 (12-01/12-04): "A: Neutral case gates (Rec)". Charged closed-shell support lands in core, and open shell
+stays refused.
+
+## Decision
+
+1. **Charged closed-shell runs are supported:** charge ≠ 0 at multiplicity 1 binds and runs.
+   - `charged_run_not_supported_v080` is no longer raised by `bind_plan`.
+   - It stays a listed, readable closed code.
+2. **What is not charge-safe is refused at bind,** before any engine call, each with a closed code:
+   - **open shell:** `open_shell_run_not_supported_v0105:<node>`;
+   - **a level whose engine is neutral-only:** `level_engine_neutral_only:<level>:<engine>:<node>`.
+     - The set is `{mace, rdkit_ff}`, a frozen set beside the engine registry.
+     - It enters no key and no digest.
+   - **a charged TS that would run any TS sampler:** `charged_ts_sampling_not_supported_v0105:<node>`.
+     - Seeds-only is allowed.
+   - **a charged `perceived_graph` species that is not seeds-only:**
+     `charged_graph_sampling_not_supported_v0105:<node>`.
+     - Charged SMILES species keep their formal charges through openconf and ETKDG.
+   - **a plan with a candidate and any charged node:** `charged_run_not_supported_v070`, now also at bind (red team
+     L-1).
+     - The fallback's run-time check stays.
+   - **two nodes with one `graph_key` and different charges:** `graph_key_charge_conflict:<node>:<node>`.
+     - The key's digest is unchanged.
+3. **Reports and the review export show charge and multiplicity,** omitted at 0 and 1, so no neutral record moves.
+4. **Amendment to ADR-0050's allow-list (red team L-2).** A TS template whose seed fragment has no usable anchor
+   (`ConformerInputError` from `_anchor`) gives the outcome `seed:no_anchor`, which falls through to the next
+   template.
+   - It is the same kind of template fault as `seed:no_embedding`: this template's seed cannot be placed.
+   - Every other rule of ADR-0050 holds: engine faults, SCF failures, timeouts and unknown strings still stop.
+5. **Neutral plans are unchanged:** every neutral plan's `plan_sha256` and stage key, `graph_key`'s digest, the
+   engines and thermochemistry.
+
+## Consequences
+
+- A charged closed-shell reaction runs end to end, seeds-only for TSs and graph species. The proof is v0.10.5's
+  S_N2 E2E (Parthiban 2001).
+- Open shells, charged sampled TSs, charged graph-species sampling and charged enumeration wait for their own
+  releases. Each lifts one refusal.
+- A bad seed fragment on one template no longer crashes the plan.
+
+## Status
+
+PROPOSED by resolve at the v0.10.5 compile (2026-12-10). Slice OPR.0.10.5.1 builds it. Relates to ADR-0050
+(amends its allow-list) and ADR-0001.
+<!-- /lore:ADR-0102 -->
+<!-- lore:ADR-0103 -->
+## Context
+
+ADR-0094 (CANON) item 4 specifies G-E: for a TS that declares breaking bonds, the TS mode pick and the identity
+overlap use the signed reaction vector, and every declared bond must move the declared way.
+- TJ Q-T1: "Each bond must move right (Rec)".
+- TJ Q-T2 C: "Per-TS (Ru rule)".
+
+It was not built: `breaking_bonds` fed only the identity exemption (ADR-0095). Form/break TSs need it: the v0.10.5
+S_N2, then Ir, Pd and Ni.
+
+On 12-08 (~15:00Z) TJ gave the v0.11.0 TS rule: "We should be scoring all bonds and in the correct coordinate
+system."
+
+TJ, Q-K1 (12-10 ~04:20–04:40Z): "A as drafted (Rec)". G-E is built in v0.10.5.
+
+TJ marked the S_N2 page (12-10 ~03:50Z) "1A 2A 3A 4A":
+- 1A: signed overlap 0.85, per-bond score 0.70, noise band 0.02;
+- 2A: the per-bond score in Cartesian coordinates.
+
+`optimize/prfo.py`'s bytes are the optimizer identity of every cached `ts_opt` row (red team H-1).
+
+## Decision
+
+1. **Its own opt-in module.** G-E's mode pick lives in `optimize/prfo_bond_motion.py`, on ADR-0101's pattern.
+   - `prfo.py` is not edited.
+   - The switch enters the `ts_opt` key (`opt.initial_mode` plus the module's source sha) only when a template opts
+     in.
+   - The per-TS values are verdict-only and never keyed.
+2. **Opt-in:** a template declares `breaking_bonds` and sets both `min_forming_stretch_overlap` and
+   `min_bond_motion_score`. Partial opt-in is a bind error.
+3. **The pick:** P-RFO's first step uses the signed vector: forming pairs contract, breaking pairs extend, unit per
+   pair, equal weight.
+   - The seed search and refine use it with the base 0.60 floor.
+   - On an ensemble re-search under `single_negative`, ADR-0101's rule goes first, and the signed pick is its
+     fallback.
+4. **The measures, exact units.** d is A2's imaginary normal mode as a unit Cartesian displacement. For a declared
+   bond (i, j), Δr = (d_j − d_i)·u_ij with u_ij the unit i→j vector, and s = −1 forming, +1 breaking.
+   - The mode's sign is fixed so Σ s·Δr > 0 over the whole declared set.
+   - **Per-bond score** = s·Δr/√2, a rate along the unit mode. For one bond it equals that bond's signed
+     forming-stretch overlap (ADR-0035's measure, made signed and per bond).
+   - **The signed overlap** is |⟨v, d⟩| with v the unit sum of the per-pair unit vectors.
+   - **Three-state:**
+     - a bond whose |score| is under the noise band is `undetermined`;
+     - a negative score is `wrong_direction`;
+     - a TS whose |Σ s·Δr/√2| is under the band is `undetermined`.
+   - The distance window and the in-phase check stay forming-only.
+5. **The per-TS values are TJ's marks.** For the S_N2: 0.85 / 0.70 / 0.02.
+   - They were set from PM-C1's own saddle by ADR-0094's rule: UMA signed 0.929, per-bond 0.805; GFN2 0.905 /
+     0.784; next mode ≤ 0.016.
+   - So they are a **regression guard**, and the independent test is the S_N2's energy check (Q-K3).
+   - The noise band is re-measured on a non-symmetric saddle before it is relied on. A band above 0.02 goes back to
+     TJ, and a measurement never lowers it.
+6. **How it relates to TJ's 12-08 rule.**
+   - The per-bond score is the 12-08 per-bond score in Cartesian coordinates (page 2A).
+   - Two differences remain for v0.11.0: the 12-08 rule uses one global cutoff with per-TS overrides, and it drops
+     the positive-mode side.
+   - v0.10.5 keeps per-TS values and ADR-0094 item 2's two-sided rule.
+   - Recorded beside it, never gating: the forming-only overlap, the max-normalised share, the mass-weighted cosine,
+     and the P-RFO-basis values. The coordinate basis is settled on these at v0.11.0.
+
+## Consequences
+
+- No shipped key or record moves. CPA's `breaking_bonds` stays identity-only.
+- A form/break TS can fail for a bond moving the wrong way or not at all: the H-3 heterolysis case.
+- Ni's three-centre reductive elimination may need another weighting. That is decided at Ni's planning from the
+  recorded forming-only and signed values.
+
+## Status
+
+PROPOSED by resolve at the v0.10.5 compile (2026-12-10). Slice OPR.0.10.5.2 builds it; OPR.0.10.5.3 uses it. Relates
+to ADR-0094 (builds item 4), ADR-0034 (the signed pick is a further exception on opted-in templates), ADR-0035 and
+ADR-0101. Superseded by v0.11.0's TS rule when that lands.
+<!-- /lore:ADR-0103 -->
+<!-- lore:ADR-0104 -->
+## Context
+
+ADR-0098 (CANON) moved every dedup onto one exact, graph-consistent pairing (`EnsemblePairing`). It left the
+mirror/degeneracy check on the old SMILES automorphism table (decision 6, with the 100,000 cap).
+
+TJ, Q-D3 (12-04): "B: move it too".
+
+Resolve's PM-D2 (12-10, worktree `ee61631`) replayed the old and the new check on every stored SMILES-species minima
+ensemble it could find: 162 of 181 entries (13 without a store, 6 `perceived_graph`).
+- The old check reproduced every stored decision.
+- The new check, with the ensemble guard's singletons in the g build, changed 22 g decisions (6 distinct, Tier t2
+  P1a_n and t4 downstream_exo_minor). Every one was caused by guard singletons, and none changed without them.
+- 0 of 110 partner decisions changed, and no `PairingError` was raised.
+
+TJ marked the S_N2 page 4A (12-10 ~03:50Z): the g check drops all guard singletons.
+
+The red team (M-4) found that `PairingError` is raised in eight places and caught nowhere, at six sites.
+
+## Decision
+
+1. **g on the pairing.** `conformer_chiral` pairs a conformer with its own x-inverted image through a pairing built
+   over the two **without guard singletons**.
+   - A structure and its mirror image have identical interatomic distances, so perception cannot differ, and a
+     singleton can only block a true automorphism.
+   - The pairing uses: proper rotations only, every atom, the 0.125 Å RMSD with `le`, D = 0.781 Å, and the
+     free-rotor rule.
+   - `graph_achiral` (SMILES tags) still decides whether g can be 2.
+2. **Partners on the pairing, with the guard.** `drop_mirror_partners` builds one pairing per species over every
+   record and every record's image, with the ensemble guard (ADR-0098 decision 5).
+   - It visits records by (G, index).
+   - A record is dropped if a kept one pairs with its image.
+3. **`PairingError` is caught once, in `EnsemblePairing`.** A refused pair is not the same, so both structures are
+   kept (the fail-safe direction).
+   - A refused build compares nothing.
+   - `pairs_refused` is recorded and omitted at 0.
+   - On the mirror path, a refusal gives g = 1, keeps partners and records `mirror_pairing_refused`.
+4. **The run record names the mirror method.**
+5. **Known limits:** `perceived_graph` species keep g = 1 with no mirror enumeration. The 19 entries PM-D2 could not
+   replay are a stated coverage gap.
+
+## Consequences
+
+- The automorphism table and its cap leave the mirror path. They remain only in thermo (ADR-0098 decision 6, amended
+  here).
+- On the replayed records nothing changes. A future change would move ΔG by at most RT ln 2 = 0.41 kcal/mol.
+- One bad geometry no longer crashes a plan at any dedup site.
+
+## Status
+
+PROPOSED by resolve at the v0.10.5 compile (2026-12-10). Slice OPR.0.10.5.4 builds it. Relates to ADR-0098 (amends
+decision 6's list of remaining tables), ADR-0044 and ADR-0096.
+<!-- /lore:ADR-0104 -->
+<!-- lore:ADR-0105 -->
+## Context
+
+ADR-0098 decision 8 (CANON, TJ b′ 12-08) lets the H of a free CH₃, NH₃ or SiH₃ leave the comparison, because a
+methyl at another angle is the same conformer. A contact test (covalent-radius sum + 0.45 Å) keeps an agostic or
+bridging H compared. CF₃ was out of scope.
+
+TJ, Q-K5 (12-10 ~04:20–04:40Z): "B: yes", against the recommendation. The rule extends to CX₃, with the same kind of
+contact test. A CX₃ in contact keeps its X compared.
+
+The advisor told TJ the risk, and TJ accepted it:
+- merging 60° CF₃ rotamers can hide a distinct, lower conformer;
+- F makes real contacts: an H-bond acceptor, or an ion pair as in CPA.
+
+## Decision
+
+1. **Candidate:** a carbon with exactly four neighbours in the reference graph: three X of one element (X ∈ {F,
+   Cl}), each bonded only to that carbon, and one other non-H atom.
+   - Mixed CX₂Y, CX₂H and CX₄ are not candidates.
+   - CH₃, NH₃ and SiH₃ keep decision 8 unchanged.
+2. **The strict contact test.** The candidate is refused when, in any structure of the ensemble (the reference and
+   every member), some X has an atom closer than the sum of the two atoms' van der Waals radii, and that atom is
+   not within three bonds of the X.
+   - The radii are RDKit's `GetRvdw` (Bondi-type values; Bondi, *J. Phys. Chem.* 1964, 68, 441–451, doi
+     10.1021/j100785a001).
+   - This is stricter than the CH₃ test, by design.
+   - The refusal is recorded with reason `vdw_contact`.
+3. **Fail-safe:** a candidate with its centre or any X in the guard's uncertain set is refused, as for decision 8.
+4. **The replay:** every stored dedup block is replayed through the rule. Every merge it changes goes to TJ on the
+   Phase 3 page before the release.
+
+## Consequences
+
+- An isolated CF₃ or CCl₃ no longer splits an ensemble into rotamers that differ only by its turn.
+- A CX₃ whose X touches anything beyond three bonds stays compared, so a contact-held rotamer survives.
+- **The residual risk is the one TJ accepted:** a distinct, lower rotamer whose distinguishing contact lies outside
+  every structure's vdW sums would be merged.
+- No shipped case's SMILES carries a CX₃ at `ee61631`, so the rule is proven by unit tests and the replay until a
+  case has one.
+- **Limit (measured 2026-12-10, slice 05; TJ chose to approve with this note, 2026-12-10).** With the three-bond
+  exclusion, on a chain of two or more carbons beyond the CX₃ carbon, an H on the second chain carbon is four bonds
+  from an X. It sits inside the X···H vdW sum even when staggered (MMFF all-anti: F···H 2.60–2.63 Å against 2.70 Å;
+  Cl···H 2.85–2.88 Å against 3.00 Å). So the rule merges only tops with nothing beyond three bonds of an X (CX₃–CH₃,
+  CX₃–CN and the like). A CX₃ on a chain stays refused (`vdw_contact`), and its rotamers are kept apart. This is
+  conservative: it merges no distinct structures. Revisit on the first real CF₃-on-chain case.
+
+## Status
+
+PROPOSED by resolve at the v0.10.5 compile (2026-12-10). Slice OPR.0.10.5.5 builds it. Amends ADR-0098 decision 8.
+<!-- /lore:ADR-0105 -->
