@@ -36,13 +36,18 @@ from eta_rxncat.conformers import (
     EnsembleEmptyError,
     PoolMember,
     SamplerUsed,
-    assign_degeneracy,
     build_ensemble,
     dedup_with_record,
-    drop_mirror_partners,
     energy_window,
     generate,
     generate_graph,
+)
+from eta_rxncat.conformers.degeneracy import (
+    MIRROR_METHOD,
+    MIRROR_PAIRING_REFUSED,
+    degeneracy_check,
+    graph_achiral,
+    mirror_partners,
 )
 from eta_rxncat.conformers.openconf_sampler import contains_metal
 from eta_rxncat.conformers.pairing import DEDUP_RULE
@@ -496,6 +501,10 @@ class SpeciesResult:
             ``None`` when the pool held fewer than two members (nothing was compared).
         dedup_run: The same for the dedup after the optimizations.
         dedup_after_push_run: The same for the dedup after the imaginary-mode pushes (R53).
+        mirror_method: ``pairing`` for a graph-achiral SMILES species, whose g the mirror pairing
+            decided (ADR-0104); ``None`` otherwise (g is 1 without a geometric check).
+        mirror_outcome: ``mirror_pairing_refused`` when a mirror pairing (g or partners) was
+            refused (ADR-0104): that g is 1 and those partners were kept; ``None`` otherwise.
     """
 
     ensemble: ConformerEnsemble
@@ -517,6 +526,8 @@ class SpeciesResult:
     pool_dedup: DedupRunRecord | None = None
     dedup_run: DedupRunRecord | None = None
     dedup_after_push_run: DedupRunRecord | None = None
+    mirror_method: Literal["pairing"] | None = None
+    mirror_outcome: Literal["mirror_pairing_refused"] | None = None
 
 
 @dataclass(frozen=True)
@@ -586,6 +597,7 @@ class _Runner:
         self.stalls: list[SpeciesStall] = []
         self.last_stall: OptimizerStallError | None = None
         self.audits: list[SpeciesAudit] = []
+        self.mirror_refused = False  # a mirror pairing was refused (ADR-0104)
         self._declared: list[tuple[int, int]] | None = None
 
     # topology -------------------------------------------------------------------------------
@@ -1041,11 +1053,11 @@ def _run_species(
 
     records, after_push_run = _dedup_after_push(records, spec, dropped)
     # a graph species has g = 1 and no mirror enumeration, so both mirror images stay (R11)
-    kept_records, mirrored = (
-        drop_mirror_partners(records, spec.smiles, spec.conformer_options)
-        if spec.bonds is None
-        else (records, [])
-    )
+    kept_records, mirrored = records, []
+    if spec.bonds is None:
+        partners = mirror_partners(records, spec.smiles, spec.conformer_options)
+        kept_records, mirrored = partners.kept, partners.dropped
+        runner.mirror_refused = runner.mirror_refused or partners.refused
     for index, reason in mirrored:
         dropped.append((records[index].source_ids[0], reason))
     if not kept_records:
@@ -1110,6 +1122,10 @@ def _run_species(
         pool_dedup=pool.pre_dedup,
         dedup_run=dedup_run,
         dedup_after_push_run=after_push_run,
+        mirror_method=(
+            MIRROR_METHOD if spec.bonds is None and graph_achiral(spec.smiles) else None
+        ),
+        mirror_outcome=MIRROR_PAIRING_REFUSED if runner.mirror_refused else None,
     )
 
 
@@ -1207,15 +1223,17 @@ def _frequency_and_thermo(
             dropped.append((source_ids[0], "not_a_minimum"))
             runner.drop_frequency(key, "not_a_minimum")
             return None
+    degeneracy: Literal[1, 2] = 1
+    if spec.bonds is None:
+        degeneracy, refused = degeneracy_check(
+            result.final_state, spec.smiles, spec.conformer_options
+        )
+        runner.mirror_refused = runner.mirror_refused or refused
     record = ConformerRecord(
         state=result.final_state,
         optimization=result,
         thermo=thermo,
-        degeneracy=(
-            assign_degeneracy(result.final_state, spec.smiles, spec.conformer_options)
-            if spec.bonds is None
-            else 1
-        ),
+        degeneracy=degeneracy,
         source_ids=source_ids,
     )
     return record, freq[2], key

@@ -592,13 +592,16 @@ class DedupPairingRecord(CoreModel):
         displacement_max_angstrom: D, the displacement limit the run used.
         guard_B_angstrom: B, the heavy-contact spread the guard used.
         guard_B_H_angstrom: B_H, the H-contact spread the guard used.
-        n_classes: Atom classes of the refined partition (the free-rotor H are not atoms of it).
-        largest_class: Atoms in the largest class.
+        n_classes: Atom classes of the refined partition (the free-rotor H are not atoms of it);
+            0 when the build was refused (``PairingError``, ADR-0104).
+        largest_class: Atoms in the largest class; 0 when the build was refused.
         uncertain_atoms: The atoms the fail-safe guard made singleton parts, ascending.
         free_rotor_hydrogens: The H left out of the comparison (decision 8), ascending.
         refused_rotors: Each candidate rotor kept in, with its reason.
         pairs_compared: Pairings the run computed.
         pairs_capped: Pairings whose alternation stopped at the iteration cap.
+        pairs_refused: Pairs the pairing refused (``PairingError``, ADR-0104): each was judged not
+            the same, so both structures were kept. Omitted at 0.
         starts: Alternations the pairings began, summed over the pairs (ADR-0098, decision 7).
         iterations_total: Their steps, summed.
         iterations_max: The longest single alternation, in steps (the cap is 50).
@@ -609,13 +612,14 @@ class DedupPairingRecord(CoreModel):
     displacement_max_angstrom: PositiveFiniteFloat
     guard_B_angstrom: PositiveFiniteFloat
     guard_B_H_angstrom: PositiveFiniteFloat
-    n_classes: PositiveInt
-    largest_class: PositiveInt
+    n_classes: NonNegativeInt
+    largest_class: NonNegativeInt
     uncertain_atoms: list[NonNegativeInt] = Field(default_factory=list)
     free_rotor_hydrogens: list[NonNegativeInt] = Field(default_factory=list)
     refused_rotors: list[RotorRefusalRecord] = Field(default_factory=list)
     pairs_compared: NonNegativeInt = 0
     pairs_capped: NonNegativeInt = 0
+    pairs_refused: NonNegativeInt = 0
     starts: NonNegativeInt = 0
     iterations_total: NonNegativeInt = 0
     iterations_max: NonNegativeInt = 0
@@ -626,6 +630,8 @@ class DedupPairingRecord(CoreModel):
         data: dict[str, Any] = handler(self)
         if self.include_h_in_rmsd_false_bool is None:
             data.pop("include_h_in_rmsd_false_bool", None)
+        if self.pairs_refused == 0:
+            data.pop("pairs_refused", None)  # ADR-0104: a record with no refusal keeps its bytes
         return data
 
 

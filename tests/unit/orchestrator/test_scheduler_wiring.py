@@ -176,7 +176,7 @@ REASON_FUNCTIONS: Final = (
     species._dedup_after_push,
     species._frequency_and_thermo,
     species._push,
-    degeneracy.drop_mirror_partners,
+    degeneracy.mirror_partners,  # v0.10.5 (ADR-0104): it emits ``mirror_partner`` now
 )
 NOT_REASONS: Final = frozenset(
     {

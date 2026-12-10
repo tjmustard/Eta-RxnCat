@@ -1007,12 +1007,15 @@ class Comparison:
 
     ``displacement_margin`` is ``D`` minus the largest displacement. ``in_gap`` is true for a pair
     judged the same structure whose displacement passes ``DISPLACEMENT_SAME_END_ANGSTROM``.
+    ``refused`` is true when the pairing raised ``PairingError``: ``same`` is then false and
+    ``pair`` is the identity-mapping fit (``start`` ``refused``).
     """
 
     pair: PairResult
     same: bool
     displacement_margin: float
     in_gap: bool
+    refused: bool = False
 
     def merge_fields(self) -> dict[str, float | int | bool]:
         """Return the pairing fields of a ``TSEnsembleMerge`` for this pair."""
@@ -1036,6 +1039,33 @@ class Comparison:
         )
 
 
+def _refused_pair(reference_xyz: FloatArray, other_xyz: FloatArray) -> PairResult:
+    """The fit reported for a refused pair: the identity mapping after its best proper rotation.
+
+    A refused pair is never the same structure; this only gives a caller that records the pair's
+    RMSD (the TS ensemble's ``rmsd_to_seed``) a defined, finite upper bound. Coordinates that are
+    not two equal, finite ``n x 3`` arrays report zero.
+    """
+    ref = np.asarray(reference_xyz, dtype=np.float64)
+    other = np.asarray(other_xyz, dtype=np.float64)
+    identity = tuple(range(len(ref)))
+    rmsd, moves, moved = 0.0, np.zeros(1), 0
+    shaped = ref.ndim == 2 and ref.shape[1:] == (3,) and other.shape == ref.shape and len(ref) > 0
+    if shaped and np.isfinite(ref).all() and np.isfinite(other).all():
+        rmsd, resid = _fit(_centred(ref), _centred(other), np.arange(len(ref), dtype=np.intp))
+        moves = np.linalg.norm(resid, axis=1)
+        moved = int(np.argmax(moves))
+    return PairResult(
+        rmsd=rmsd,
+        max_displacement=float(moves[moved]),
+        moved_atom=moved,
+        mapping=identity,
+        start="refused",
+        iterations=0,
+        capped=False,
+    )
+
+
 class EnsemblePairing:
     """The pairing of one ensemble, species or sampler run, built once from its reference graph.
 
@@ -1044,6 +1074,14 @@ class EnsemblePairing:
     with the rotor H left out and the uncertain atoms as singletons. ``compare`` then decides one
     pair with ``same_structure`` and D. Build it with ``build``: it returns ``None`` below two
     structures (count first, ADR-0098 item 4), so a seeds-only or one-state run constructs nothing.
+
+    ``guard=False`` leaves the guard out (no singletons; the rotor set then sees no uncertain
+    atom). Only the mirror g check uses it (ADR-0104, TJ page 4A, 12-10): a structure and its own
+    mirror image have identical interatomic distances, so perception cannot differ between them.
+
+    ``PairingError`` is caught here, once, for every site (ADR-0104, red team M-4): a refused build
+    compares nothing, and a refused pair is not the same structure, so both are kept (the
+    fail-safe direction of ADR-0098 decision 5). Each refused pair is counted in ``pairs_refused``.
     """
 
     def __init__(
@@ -1053,19 +1091,34 @@ class EnsemblePairing:
         structures: Sequence[FloatArray],
         *,
         include_h_in_rmsd: bool = True,
+        guard: bool = True,
     ) -> None:
         """Build the guard, the rotor set and the pairing graph for ``structures``."""
         self.include_h_in_rmsd = include_h_in_rmsd
-        self.uncertain = ensemble_guard(
-            symbols, structures, bonds, GUARD_HEAVY_SPREAD_ANGSTROM, GUARD_H_SPREAD_ANGSTROM
+        self.uncertain = (
+            ensemble_guard(
+                symbols, structures, bonds, GUARD_HEAVY_SPREAD_ANGSTROM, GUARD_H_SPREAD_ANGSTROM
+            )
+            if guard
+            else UncertainAtoms()
         )
         self.rotors = free_rotor_hydrogens(symbols, bonds, structures, self.uncertain.atoms)
-        self.graph = RotorFreeGraph(symbols, bonds, self.rotors, self.uncertain.atoms)
+        self.graph: RotorFreeGraph | None
+        try:
+            self.graph = RotorFreeGraph(symbols, bonds, self.rotors, self.uncertain.atoms)
+        except PairingError:
+            self.graph = None  # a refused build compares nothing
         self.pairs_compared = 0
         self.pairs_capped = 0
+        self.pairs_refused = 0
         self.starts = 0
         self.iterations_total = 0
         self.iterations_max = 0
+
+    @property
+    def build_refused(self) -> bool:
+        """Whether the pairing graph could not be built (every pair is then refused)."""
+        return self.graph is None
 
     @classmethod
     def build(
@@ -1075,11 +1128,12 @@ class EnsemblePairing:
         structures: Sequence[FloatArray],
         *,
         include_h_in_rmsd: bool = True,
+        guard: bool = True,
     ) -> "EnsemblePairing | None":
         """Return the pairing of ``structures``, or ``None`` when there is nothing to compare."""
         if len(structures) < 2:
             return None
-        return cls(symbols, bonds, structures, include_h_in_rmsd=include_h_in_rmsd)
+        return cls(symbols, bonds, structures, include_h_in_rmsd=include_h_in_rmsd, guard=guard)
 
     def compare(
         self,
@@ -1088,8 +1142,24 @@ class EnsemblePairing:
         rmsd_max: float,
         operator: Literal["lt", "le"],
     ) -> Comparison:
-        """Pair ``other_xyz`` onto ``reference_xyz`` and decide it with the site's operator."""
-        pair = self.graph.pair(reference_xyz, other_xyz)
+        """Pair ``other_xyz`` onto ``reference_xyz`` and decide it with the site's operator.
+
+        A refused pair (``PairingError``, or a refused build) is not the same structure.
+        """
+        try:
+            if self.graph is None:
+                raise PairingError("the pairing graph was not built")
+            pair = self.graph.pair(reference_xyz, other_xyz)
+        except PairingError:
+            self.pairs_refused += 1
+            refused = _refused_pair(reference_xyz, other_xyz)
+            return Comparison(
+                pair=refused,
+                same=False,
+                displacement_margin=DISPLACEMENT_MAX_ANGSTROM - refused.max_displacement,
+                in_gap=False,
+                refused=True,
+            )
         self.pairs_compared += 1
         self.pairs_capped += int(pair.capped)
         self.starts += pair.starts
@@ -1104,14 +1174,17 @@ class EnsemblePairing:
         )
 
     def record(self) -> "DedupPairingRecord":
-        """Return what this pairing did, for the run's record (ADR-0098, decision 7)."""
-        graph = self.graph.graph
+        """Return what this pairing did, for the run's record (ADR-0098, decision 7).
+
+        A refused build has no partition: ``n_classes`` and ``largest_class`` are then 0.
+        """
+        graph = None if self.graph is None else self.graph.graph
         return DedupPairingRecord(
             displacement_max_angstrom=DISPLACEMENT_MAX_ANGSTROM,
             guard_B_angstrom=GUARD_HEAVY_SPREAD_ANGSTROM,
             guard_B_H_angstrom=GUARD_H_SPREAD_ANGSTROM,
-            n_classes=graph.class_count,
-            largest_class=graph.largest_class,
+            n_classes=0 if graph is None else graph.class_count,
+            largest_class=0 if graph is None else graph.largest_class,
             uncertain_atoms=sorted(self.uncertain.atoms),
             free_rotor_hydrogens=sorted(self.rotors.hydrogens),
             refused_rotors=[
@@ -1126,6 +1199,7 @@ class EnsemblePairing:
             ],
             pairs_compared=self.pairs_compared,
             pairs_capped=self.pairs_capped,
+            pairs_refused=self.pairs_refused,
             starts=self.starts,
             iterations_total=self.iterations_total,
             iterations_max=self.iterations_max,

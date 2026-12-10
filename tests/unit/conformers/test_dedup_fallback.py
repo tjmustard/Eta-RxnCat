@@ -109,7 +109,10 @@ def test_a_metal_graph_is_heavy_only_and_its_cap_still_raises() -> None:
 
 
 def test_the_species_table_keeps_its_recorded_cap() -> None:
-    """R10: the table the mirror/degeneracy check reads is still capped (``dedup_capped``)."""
+    """R10: the table is still capped (``dedup_capped``).
+
+    Since v0.10.5 no dedup or mirror check reads it (ADR-0104); thermo keeps its own table.
+    """
     cap = 95  # proline's TS graph has 96 automorphisms with hydrogens
     with pytest.raises(DedupCappedError, match="cap"):
         molecule_permutations(PROLINE, "", PROLINE_BONDS, True, cap)

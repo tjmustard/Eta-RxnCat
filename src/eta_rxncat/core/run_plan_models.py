@@ -874,6 +874,13 @@ class SpeciesConformerRecord(CoreModel):
             (ADR-0098, decision 7); ``None`` when fewer than two structures were compared.
         dedup_run: The same for the dedup after the optimizations.
         dedup_after_push_run: The same for the dedup after the imaginary-mode pushes (R53).
+        mirror_method: ``pairing`` for a graph-achiral SMILES species, whose g the mirror pairing
+            decided (v0.10.5, ADR-0104). ``None`` for any other species (g is 1 with no geometric
+            check) and in a record written before v0.10.5, whose g came from the SMILES
+            automorphism table; omitted from the dump while ``None``.
+        mirror_outcome: ``mirror_pairing_refused`` when a mirror pairing was refused
+            (``PairingError``, ADR-0104): that g is 1 and those partners were kept. Omitted while
+            ``None``.
 
     The sampler fields and ``rmsd_heavy_atom_only`` are omitted from a dump while ``None``, as is
     ``sigma_provisional_reason`` (v0.10.0, R12): set when any member's sigma is a provisional 1,
@@ -901,6 +908,8 @@ class SpeciesConformerRecord(CoreModel):
     pool_dedup: DedupRunRecord | None = None
     dedup_run: DedupRunRecord | None = None
     dedup_after_push_run: DedupRunRecord | None = None
+    mirror_method: Literal["pairing"] | None = None
+    mirror_outcome: Literal["mirror_pairing_refused"] | None = None
 
     @property
     def sampler(self) -> Literal["etkdg", "openconf", "etkdg_fallback", "seeds_only"]:
@@ -923,6 +932,8 @@ class SpeciesConformerRecord(CoreModel):
             "pool_dedup",
             "dedup_run",
             "dedup_after_push_run",
+            "mirror_method",
+            "mirror_outcome",
         ):
             if getattr(self, name) is None:
                 data.pop(name, None)
