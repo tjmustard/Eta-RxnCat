@@ -66,6 +66,15 @@ doi 10.1021/jp0031000. Crossref verified 12-10; © 2001 ACS; Crossref lists no l
   and thermo run). Skipping the optimiser for one atom is backlog (slice 07 notes it).
 - **Topology.** The TS's C–Cl (≈ 2.21–2.32 Å) sit near the C–Cl cutoff (2.23 Å) and may perceive either way. The
   identity gate exempts both declared pairs (ADR-0095); the proof records the perceived graphs.
+- **Replan (mission R-12, lead ruling 12-10 12:05Z, option A): the face descriptor at the cutoff.**
+  - ADR-0095's exemption covers the identity gate, not the face descriptor. `forming_bond_configuration`
+    (`conformers/ts_sampler.py`) reads the TS's own perceived graph.
+  - At GFN2's C–Cl 2.211 Å (under the 2.23 Å cutoff), the breaking partner Cl0 perceives as bonded to C1 and becomes
+    C1's lowest "other". Cl0–C1–Cl2 is collinear, so the volume is 0 and the GFN2 `ts` is refused
+    `seed:face_undetermined` (all templates failed), although the saddle is right (−432.0 cm⁻¹, D₃ₕ). At UMA's
+    2.320 Å the face is defined.
+  - GFN2 is report-only (Q-K3), so this refusal is an **accepted, recorded finding**, not a stop. No `src` fix in
+    this slice: the face descriptor sits on the seed path of every shipped case. The fix is slice 07's known issue.
 
 **Expected structure (PM-C1, for the builder's check, not a gate):**
 - `ts`: one imaginary mode (UMA −439 cm⁻¹, GFN2 −432 cm⁻¹); C–Cl 2.320 Å (UMA) / 2.211 Å (GFN2); G-E signed
@@ -89,9 +98,12 @@ doi 10.1021/jp0031000. Crossref verified 12-10; © 2001 ACS; Crossref lists no l
   - G-E in one paragraph, including that the S_N2's values are a regression guard and the energy window is the
     independent test (advisor note, lead ruling);
   - run verbatim by its own offline fake-engine test.
-- **The candidates:** `ACCEPTANCE_RESULT.json` (fail-closed; every node has a G and an E; any ΔG cites Grimme 2012),
+- **The candidates:** `ACCEPTANCE_RESULT.json` (fail-closed; every UMA node has a G and an E; a GFN2 row the
+  refused GFN2 `ts` leaves without a value, such as the ungated K1g, may read missing; any ΔG cites Grimme 2012),
   `case_ts_review.py` output, and the review bundle, under `tests/candidate_outputs/v0.10.5/` (SR-3, committed alone).
 - **The Phase 3 row** to the lead for TJ, with the Q-C8 TS table (each gated TS with its mode for confirm/reject).
+  A GFN2 `ts` refused at the cutoff (R-12) is a row of that table too: its saddle's mode and C–Cl distances, marked
+  refused `seed:face_undetermined`, for TJ's confirm/reject.
 
 ## 1. The Confidence Mandate
 
@@ -111,7 +123,11 @@ Residuals:
 
 1. **The case dir**, the seed script (deterministic, recorded sha), `SOURCES.md` with verified citations,
    UMA + GFN2 plans (G-E opted in at the TJ-marked values), pins.
-2. **The E2E runs** on UMA and GFN2 through the host line. Every node has a G and an E. The TS passes G-E.
+2. **The E2E runs** on UMA and GFN2 through the host line.
+   - **UMA:** every node has a G and an E. The TS passes G-E.
+   - **GFN2 runs and is report-only.** A GFN2 `ts` refused `seed:face_undetermined` at the perception cutoff
+     (R-12) is an accepted, recorded finding. The proof and the Phase 3 page report its saddle (the imaginary mode,
+     both C–Cl distances, the perceived graph) for TJ's confirm/reject. Any other GFN2 failure is stop-and-report.
 3. **The gate row:** UMA ΔE‡_cent sign + ±3.0 of 13.61. GFN2 report-only. `ACCEPTANCE_RESULT.json` fails closed.
 4. **The tutorial** and its offline test.
 5. **The candidates and the Phase 3 row** with the TS table.
@@ -143,8 +159,9 @@ Residuals:
 - [ ] `case check` exit 0; the plan pins.
 - [ ] Each `job run` line, its exit, wall and peak RSS (UMA and GFN2).
 - [ ] The start → end record per node: the TS's imaginary mode, G-E values, A2 verdict, perceived graphs, and the
-  `cpx` frequencies and geometry.
-- [ ] The gate: UMA ΔE‡_cent, deviation from 13.61, pass/fail. GFN2 reported.
+  `cpx` frequencies and geometry. For a GFN2 `ts` refused `seed:face_undetermined` (R-12): the refusal record, the
+  saddle's imaginary mode, both C–Cl distances against the 2.23 Å cutoff and the perceived graph.
+- [ ] The gate: UMA ΔE‡_cent, deviation from 13.61, pass/fail. GFN2 reported; any GFN2 row left missing named.
 - [ ] `ACCEPTANCE_RESULT.json` and candidate sha256s; the tutorial test's result.
 - [ ] ruff check, the ruff format oracle, mypy, the full suite and the scrub, each with command and exit.
 
