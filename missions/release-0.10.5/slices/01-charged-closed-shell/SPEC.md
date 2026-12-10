@@ -2,7 +2,7 @@
 id: OPR.0.10.5.1
 slice: 01-charged-closed-shell
 mission: release-0.10.5
-status: active
+status: done
 stage: wip
 verified: "2026-12-10 against scaffold (hyper_scope slice create)"
 created: "2026-12-10"
@@ -10,7 +10,7 @@ intent: "Charged closed-shell plans bind and run; open shell, neutral-only engin
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_scheduler
 parent: null
 hacf_touches: ["src/eta_rxncat/orchestrator/**", "src/eta_rxncat/core/**", src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/conformers/openconf_sampler.py, src/eta_rxncat/conformers/generate.py, src/eta_rxncat/engines/__init__.py, "src/eta_rxncat/review/**", "src/eta_rxncat/reporting/**", "tests/unit/**", "tests/integration/**"]
