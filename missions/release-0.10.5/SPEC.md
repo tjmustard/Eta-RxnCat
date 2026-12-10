@@ -203,6 +203,7 @@ lower conformer, because F makes real contacts (an H-bond acceptor, or an ion pa
 | R-9 | The pre-filter | Rotational-constant (principal-moment) filter at tolerance = 2 × the largest relative difference over every merged pair in the measured set (PM-D1: 0.0306 → 0.061), plus profiling and speeding up the pairing. Energy is never a skip (ADR-0097, ADR-0044). Shares are reported as measured | TJ Q-K2 A + C |
 | R-10 | The metal bond rule | Moves to v0.10.7 | TJ Q-K4 A |
 | R-11 | The search-cap / `seed:no_anchor` | Search cap out (TJ 12-09). `seed:no_anchor` falls through, like `seed:no_embedding` | TJ 12-09; L-2 |
+| R-12 | Replan of slice 03 (OPR.0.10.5.3): the GFN2 S_N2 `ts` is refused `seed:face_undetermined` | At GFN2's C–Cl 2.211 Å (under the 2.23 Å cutoff), the breaking partner Cl0 perceives as bonded to C1 and is the collinear "other" in `forming_bond_configuration`, so the volume is 0; the saddle is right (−432.0 cm⁻¹, D₃ₕ). GFN2 is report-only (Q-K3), so the refusal is an accepted, recorded finding, reported on the Phase 3 page for TJ's confirm/reject; UMA keeps every requirement. No `src` fix in v0.10.5 (the face descriptor is on every shipped case's seed path): slice 07 records it as a known issue and flags it for v0.10.6 (Ir) planning | Lead ruling 12-10 12:05Z, option A |
 
 ### Requirements
 
@@ -422,7 +423,7 @@ The push waits on TJ's approval of all five.
 |---|---|
 | 01 | Charged plans bind and run on fake engines; each refusal fires with its code; the digest-pin set and every shipped plan are byte-equal; suites green |
 | 02 | `sha256(prfo.py)` and every shipped stage key equal; the G-E fixtures pass and fail as specified; CPA records byte-unchanged; GFN2 core reads the options; the noise band re-measured (≤ 0.02, or stopped to TJ); suites green |
-| 03 | `case check` exit 0; the UMA and GFN2 runs complete; the TS passes G-E at 0.85 / 0.70 / 0.02; UMA ΔE‡_cent passes sign + ±3.0 of 13.61; `ACCEPTANCE_RESULT.json` fails closed; the Phase 3 row carries the TS table |
+| 03 | `case check` exit 0; the UMA and GFN2 runs complete; the UMA TS passes G-E at 0.85 / 0.70 / 0.02; a GFN2 `ts` refused `seed:face_undetermined` at the cutoff is a recorded finding (R-12); UMA ΔE‡_cent passes sign + ±3.0 of 13.61; `ACCEPTANCE_RESULT.json` fails closed; the Phase 3 row carries the TS table |
 | 04 | Zero changed decisions on the 162 replayed entries; `PairingError` tests at all six sites; suites green |
 | 05 | The five hard-case tests and the CX₃ tests; the CX₃ stored-block replay reported (every changed merge to TJ); the import tests; suites green |
 | 06 | Byte-identical merge lists; the profile written; the shares reported |

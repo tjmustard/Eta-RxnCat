@@ -99,6 +99,14 @@ from this spec:
 - **Backlog (TJ's mark-page note, 12-10 ~03:50Z):** skip the optimiser for a single-atom species. A lone `[Cl-]`
   fails geomeTRIC, while its Hessian, modes and thermo run (PM-C1). That is why the S_N2 case has no separated
   reactants.
+- **Known issue (mission R-12, lead ruling 12-10 12:05Z): the face descriptor near the perception cutoff.**
+  - `forming_bond_configuration` (`conformers/ts_sampler.py`) reads the TS's own perceived graph. A breaking partner
+    inside the cutoff (the GFN2 S_N2 `ts`, C–Cl 2.211 Å < 2.23 Å) becomes a collinear "other", so the TS is refused
+    `seed:face_undetermined` although its saddle is right. Give slice 03's recorded numbers and TJ's Phase 3 verdict.
+  - The candidate fixes, not built in v0.10.5: exclude a declared breaking-bond partner from the "others", or use
+    the template start graph.
+  - **For v0.10.6 (Ir) planning:** a form/break TS with a declared bond near a cutoff may hit it.
+  - Add it as a backlog line beside the single-atom optimiser skip (README Roadmap), with no citation.
 
 ### README
 
@@ -160,8 +168,8 @@ slice reads them from the tree and `lore/MAP.md` at its commit.
 ## Mini-requirements
 
 1. The version is 0.10.5 in all three files, and `test_package.py` is green.
-2. CHANGELOG `[0.10.5]`: expected vs actual per slice; the Q-K4 move; the known issues; the single-atom backlog
-   line; the 162/181 coverage gap; the shares as measured; each ADR's state at the commit.
+2. CHANGELOG `[0.10.5]`: expected vs actual per slice; the Q-K4 move; the known issues (with R-12's face
+   descriptor at the cutoff); the single-atom and face-descriptor backlog lines; the 162/181 coverage gap; the shares as measured; each ADR's state at the commit.
 3. README: status, the Features section, and v0.10.5 moved to Built with verified citations. The Pd bullet gains
    the metal-bond declaration. The backlog line. `test_references.py` green.
 4. The tutorial values and citations. DISCREPANCIES marked. `COUNTS` updated only for promoted files.
