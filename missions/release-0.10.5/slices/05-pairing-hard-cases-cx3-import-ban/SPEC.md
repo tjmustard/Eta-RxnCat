@@ -2,7 +2,7 @@
 id: OPR.0.10.5.5
 slice: 05-pairing-hard-cases-cx3-import-ban
 mission: release-0.10.5
-status: active
+status: done
 stage: wip
 verified: "2026-12-10 against scaffold (hyper_scope slice create)"
 created: "2026-12-10"
@@ -10,7 +10,7 @@ intent: "Pairing hard cases II as unit tests, the CX3 free-rotor rule with a str
 depends_on: [OPR.0.10.5.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/pairing.py, src/eta_rxncat/core/selectivity_models.py, "tests/unit/**", README.md, "docs/**"]
