@@ -667,7 +667,16 @@ def _icosahedral() -> tuple[FloatArray, ...]:
 
 
 def _squared_distances(ref: FloatArray, moved: FloatArray) -> FloatArray:
-    return np.asarray(((ref[:, None, :] - moved[None, :, :]) ** 2).sum(axis=2), dtype=np.float64)
+    """Return the n x n squared distances between the rows of ``ref`` and of ``moved``.
+
+    Written per axis, (dx^2 + dy^2) + dz^2: the same products added in the same order as summing
+    the squared difference over its 3-wide last axis, so the values are bit-identical, without the
+    n x n x 3 temporary or the generic reduction (slice 06's profile: 83 % of a pairing).
+    """
+    dx = ref[:, 0, None] - moved[None, :, 0]
+    dy = ref[:, 1, None] - moved[None, :, 1]
+    dz = ref[:, 2, None] - moved[None, :, 2]
+    return np.asarray(dx * dx + dy * dy + dz * dz, dtype=np.float64)
 
 
 def _fit(ref: FloatArray, other: FloatArray, perm: IntArray) -> tuple[float, FloatArray]:
@@ -687,8 +696,7 @@ def _best_for_start(
     best_perm: IntArray | None = None
     best_rmsd = np.inf
     for step in range(1, MAX_ITERATIONS + 1):
-        moved = other @ rot.T
-        dist = ((ref[:, None, :] - moved[None, :, :]) ** 2).sum(axis=2)
+        dist = _squared_distances(ref, other @ rot.T)
         perm, _ = graph.assign(dist)
         rmsd, _ = _fit(ref, other, perm)
         if rmsd < best_rmsd:
