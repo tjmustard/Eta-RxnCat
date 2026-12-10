@@ -52,15 +52,24 @@ def builds(monkeypatch: pytest.MonkeyPatch) -> list[tuple[tuple[tuple[int, int],
 
 @pytest.fixture
 def compares(monkeypatch: pytest.MonkeyPatch) -> list[int]:
-    """One entry per ``EnsemblePairing.compare`` (the site reached the pairing)."""
+    """One entry per ``EnsemblePairing.compare`` or ``measure`` (the site reached the pairing).
+
+    ``measure`` is the TS ensemble's unfiltered seed-RMSD path (ADR-0106, slice 06).
+    """
     seen: list[int] = []
     real = P.EnsemblePairing.compare
+    real_measure = P.EnsemblePairing.measure
 
     def compare(self: P.EnsemblePairing, *args: Any, **kw: Any) -> P.Comparison:
         seen.append(1)
         return real(self, *args, **kw)
 
+    def measure(self: P.EnsemblePairing, *args: Any, **kw: Any) -> P.Comparison:
+        seen.append(1)
+        return real_measure(self, *args, **kw)
+
     monkeypatch.setattr(P.EnsemblePairing, "compare", compare)
+    monkeypatch.setattr(P.EnsemblePairing, "measure", measure)
     return seen
 
 
@@ -80,12 +89,14 @@ def test_the_ensemble_decides_with_the_pairing(tmp_path: Path, compares: list[in
         )
         assert merge.in_gap_bool is False
     assert result.dedup_pairing is not None
-    # the spy also counts the sampler's own pairing, so the ensemble's share is part of it
+    # the spy also counts the sampler's own pairing, so the ensemble's share is part of it; a pair
+    # the pre-filter skipped (ADR-0106) is a call counted in pairs_prefiltered, not pairs_compared
     assert 0 < result.dedup_pairing.pairs_compared < len(compares)
     assert result.sampler_dedup is not None
-    assert result.dedup_pairing.pairs_compared + result.sampler_dedup.pairing.pairs_compared == len(
-        compares
-    )
+    ensemble, sampler = result.dedup_pairing, result.sampler_dedup.pairing
+    assert ensemble.pairs_compared + sampler.pairs_compared + ensemble.pairs_prefiltered + (
+        sampler.pairs_prefiltered
+    ) == len(compares)
 
 
 def force_verdict(monkeypatch: pytest.MonkeyPatch, same: bool) -> None:
@@ -237,7 +248,10 @@ def test_the_refinement_decides_with_the_pairing(compares: list[int]) -> None:
     assert (merge.kept_index, merge.merged_index) == (0, 1) and flagged == []
     assert merge.max_displacement_angstrom == pytest.approx(0.0, abs=1e-6)
     assert merge.displacement_margin_angstrom == pytest.approx(P.DISPLACEMENT_MAX_ANGSTROM)
-    assert pairing.record().pairs_compared == len(compares)
+    # the member 1 A off in one atom differs in its moments beyond the tolerance (ADR-0106): the
+    # pre-filter keeps it apart without pairing, so it is counted in pairs_prefiltered
+    record = pairing.record()
+    assert record.pairs_compared + record.pairs_prefiltered == len(compares)
 
 
 def test_the_refinement_builds_nothing_for_one_member(

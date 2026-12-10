@@ -1227,13 +1227,14 @@ def run_ts_ensemble_detailed(
         seed_final.symbols, reference_bonds, [c.coords for c in candidates]
     )
     if pairing is not None:
+        # a recorded value, not a merge verdict: never through the pre-filter (ADR-0106)
         candidates = [
             replace(
                 c,
                 rmsd_to_seed=(
                     0.0
                     if c.index == 0
-                    else pairing.compare(
+                    else pairing.measure(
                         seed_xyz, c.coords, options.rmsd_dedup_angstrom, "lt"
                     ).pair.rmsd
                 ),

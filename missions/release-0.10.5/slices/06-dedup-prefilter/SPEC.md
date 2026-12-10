@@ -10,7 +10,7 @@ intent: "A principal-moment pre-filter at 0.061 (2x PM-D1's largest merged-pair 
 depends_on: [OPR.0.10.5.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/pairing.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/orchestrator/ts_ensemble.py, "tests/unit/**", "docs/prd/v0.10.5/**"]
@@ -245,11 +245,11 @@ ADR-0098 decisions 4 and 7). ADR-0106 (PROPOSED at compile) is the decision this
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the byte pins and
+- [x] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the byte pins and
   fresh-run snapshot tests (SR-4), and list which hold a pair the filter would skip.
 - [ ] Profile: `cProfile` on CPA's pre-dedup through the host line, at the Start sha in the worktree. Write the top
   functions into the proof.
-- [ ] The filter, the floor and the record fields in `pairing.py` / `selectivity_models.py`, and the seed-RMSD's
+- [x] The filter, the floor and the record fields in `pairing.py` / `selectivity_models.py`, and the seed-RMSD's
   unfiltered path in `ts_ensemble.py`.
 - [ ] Any bit-identical speedup the profile supports, each with its measured per-pair gain. Any that is not
   bit-identical goes to the lead (stop-and-report).
@@ -265,7 +265,7 @@ ADR-0098 decisions 4 and 7). ADR-0106 (PROPOSED at compile) is the decision this
   - the record: both fields are omitted at 0, and an old record round-trips to the same bytes;
   - each speedup: the pairing's outputs (permutation, RMSD, max displacement, starts, iterations) are bit-identical
     to the unmodified functions on a fixed set of structures.
-- [ ] Mutations, each with the test that catches it:
+- [x] Mutations, each with the test that catches it:
   - remove the filter (the skip test fails);
   - tolerance → 0.0 (the under-tolerance test fails);
   - drop the floor (the floor test fails);

@@ -607,6 +607,11 @@ class DedupPairingRecord(CoreModel):
         pairs_capped: Pairings whose alternation stopped at the iteration cap.
         pairs_refused: Pairs the pairing refused (``PairingError``, ADR-0104): each was judged not
             the same, so both structures were kept. Omitted at 0.
+        pairs_prefiltered: Pairs the principal-moment pre-filter called not the same, with no
+            pairing computed (ADR-0106); counted in no other field. Omitted at 0.
+        prefilter_moment_tolerance_rel: The pre-filter's tolerance, a relative principal-moment
+            difference (dimensionless); set when ``pairs_prefiltered`` is above 0 and omitted
+            with it.
         starts: Alternations the pairings began, summed over the pairs (ADR-0098, decision 7).
         iterations_total: Their steps, summed.
         iterations_max: The longest single alternation, in steps (the cap is 50).
@@ -625,6 +630,8 @@ class DedupPairingRecord(CoreModel):
     pairs_compared: NonNegativeInt = 0
     pairs_capped: NonNegativeInt = 0
     pairs_refused: NonNegativeInt = 0
+    pairs_prefiltered: NonNegativeInt = 0
+    prefilter_moment_tolerance_rel: PositiveFiniteFloat | None = None
     starts: NonNegativeInt = 0
     iterations_total: NonNegativeInt = 0
     iterations_max: NonNegativeInt = 0
@@ -637,6 +644,10 @@ class DedupPairingRecord(CoreModel):
             data.pop("include_h_in_rmsd_false_bool", None)
         if self.pairs_refused == 0:
             data.pop("pairs_refused", None)  # ADR-0104: a record with no refusal keeps its bytes
+        if self.pairs_prefiltered == 0:
+            # ADR-0106: a record of a run that skipped nothing keeps its v0.10.4 bytes
+            data.pop("pairs_prefiltered", None)
+            data.pop("prefilter_moment_tolerance_rel", None)
         return data
 
 
