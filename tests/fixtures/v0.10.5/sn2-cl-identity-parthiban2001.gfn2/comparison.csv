@@ -1,0 +1,4 @@
+id,quantity,engine_scope,eta_value_kcal_mol,literature_value,literature_unit,delta_kcal_mol,class,locator,gate_kind,verdict,code
+K1,dE_dagger,uma,14.201999873766136,13.61,kcal_mol,0.5919998737661363,reported,"article Table 4, p. 900",sign,pass,
+K1g,dE_dagger,gfn2,,13.61,kcal_mol,,reported,"article Table 4, p. 900",,missing,quantity_missing
+K2,dE_dagger,uma,14.201999873766136,13.61,kcal_mol,0.5919998737661363,reported,"article Table 4, p. 900",window,pass,

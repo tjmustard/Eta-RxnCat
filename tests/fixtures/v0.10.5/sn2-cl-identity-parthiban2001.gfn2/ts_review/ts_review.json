@@ -1,0 +1,13 @@
+[
+ {
+  "failed_reason": "seed:face_undetermined",
+  "level_id": "gfn2",
+  "min_forming_stretch_overlap": 0.85,
+  "node_id": "ts",
+  "status": "failed_unit",
+  "template_id": "t1",
+  "tj_note": "",
+  "tj_verdict": "",
+  "ts_id": "ts.t1.gfn2.failed"
+ }
+]

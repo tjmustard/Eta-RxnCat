@@ -1,0 +1,3 @@
+plan_sha256,node_id,status,template_id_used,level_id,g_hartree,reason_code,charge,spin_multiplicity
+c215aaaa78407ba87450166aaeab8033851f9ab2ee2ff6fda40d21fdf33f0077,cpx,computed,t1,uma,-960.3495517980871,,-1,1
+c215aaaa78407ba87450166aaeab8033851f9ab2ee2ff6fda40d21fdf33f0077,ts,computed,t1,uma,-960.3260462820773,,-1,1
