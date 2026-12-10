@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: builder evidence only: UMA E2E 1 passed (peak 4326100 kB), ts -439.2 cm-1, G-E 0.929/0.805 pass, K1+K2 14.202 (+0.592) pass; GFN2 ts refused face_undetermined (R-12, saddle -432.0); suites extras 5820p/1s, no-extras 5817p/4s exit 0
+- proof/02-guard.md - guard CLEAR: builder evidence only: dump_stability before exit 1, after exit 0 both forks (260p/6s); COUNTS 74/29/87/29 from the tree (40ac927 promotion)
 
 ## Residue / caveats
 
