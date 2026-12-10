@@ -207,5 +207,9 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 
 ## Lore capture
 
-- replans: 5 (edf26df, 20c9f53, 1fc9d74, ccbe2a4, 9d77a14; HACF-Replan-Of grep over v0.10.3^{} 9e9d91c..HEAD)
-- stories: STORY-0001 (slice 12), STORY-0002 (slice 13), STORY-0003 (slice 14 ee), STORY-0004 (slice 14 near-flat rule), STORY-0005 (slice 15); all PROPOSED, none approved
+- replans: 5
+- stories: STORY-0001, STORY-0002, STORY-0003, STORY-0004, STORY-0005
+
+Replan commits (HACF-Replan-Of grep over 9e9d91c..HEAD): edf26df (slice 12, STORY-0001),
+20c9f53 (slice 13, STORY-0002), 1fc9d74 (slice 14 ee, STORY-0003), ccbe2a4 (slice 14 near-flat
+rule, STORY-0004), 9d77a14 (slice 15, STORY-0005). All stories PROPOSED, none approved.
