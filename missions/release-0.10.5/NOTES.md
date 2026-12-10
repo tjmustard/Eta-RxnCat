@@ -20,6 +20,8 @@ Context and observations that help the mission but do not change its `SPEC.md` c
     `3b628032551d9bd0b5b72b8bcba17b8ffe639259d2aa672c34cd9069ffd69849`).
   - The planning copies (`<planning>/v0.10.5-charged/`) hold the same two files, byte-identical; slice 07's design
     export reads them, never `spec/archive/`.
+- 2026-12-10 [field-note] (agent:hyper-execute, slice OPR.0.10.5.1) import eta_rxncat.conformers.generate as m binds the package function generate, not the module; monkeypatch through importlib.import_module("eta_rxncat.conformers.generate"). anchors: none
+- 2026-12-10 [field-note] (agent:hyper-execute, slice OPR.0.10.5.1) The updater stale hook marked the five PROPOSED v0.10.5 ADRs (0102-0106) stale on slice 01 diff; refine.applies cannot be imported by run_plan (refine imports run_plan), so the node-level rule is restated there. anchors: none
 
 ## Lore capture
 

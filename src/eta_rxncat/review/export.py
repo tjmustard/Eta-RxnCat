@@ -1291,9 +1291,11 @@ def _pruning_code(decision: PruningDecision) -> str:
 
 
 def _network(plan: RunPlan, run: SchedulerRun) -> Network:
-    from eta_rxncat.orchestrator.run_plan import bind_plan
+    from eta_rxncat.orchestrator.run_plan import bind_plan, node_charge_state
 
     priority = {n.id: n.priority for n in plan.graph.nodes}
+    # charge and multiplicity only off 0 and 1, so a neutral closed-shell node keeps its bytes
+    charged = {n.id: state for n in plan.graph.nodes if (state := node_charge_state(n)) != (0, 1)}
     return Network(
         nodes=[
             NetworkNode(
@@ -1305,6 +1307,8 @@ def _network(plan: RunPlan, run: SchedulerRun) -> Network:
                 template_id_used=run.nodes[n.id].template_id_used,
                 g_hartree_by_level=run.nodes[n.id].g_hartree_by_level,
                 sigma_provisional_reason=run.nodes[n.id].sigma_provisional_reason,
+                charge=charged[n.id][0] if n.id in charged else None,
+                spin_multiplicity=charged[n.id][1] if n.id in charged else None,
             )
             for n in sorted(plan.graph.nodes, key=lambda n: n.id)
         ],

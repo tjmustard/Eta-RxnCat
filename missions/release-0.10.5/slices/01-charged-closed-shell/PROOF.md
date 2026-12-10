@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: full suite 5743 passed 1 skipped exit 0; 11/11 mutations caught; 105 plan digests + 76 stage keys byte-equal Start vs end; no pin edited
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

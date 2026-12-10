@@ -78,6 +78,8 @@ _FALL_THROUGH_REASONS = frozenset(
     | {"seed:seed_clash", "seed:bond_changed:pre_relax", "seed:bond_changed:ts"}
     # the sampler could not embed a fragment of this template's seed (v0.9.0, slice 09, R32)
     | {"seed:no_embedding"}
+    # ... or place one: no usable anchor (v0.10.5, ADR-0050 amendment, ADR-0102 PROPOSED, L-2)
+    | {"seed:no_anchor"}
 )
 _GATE_PREFIX = "seed:gate_failed:"
 _IDENTITY_PREFIX = "seed:identity_changed:"

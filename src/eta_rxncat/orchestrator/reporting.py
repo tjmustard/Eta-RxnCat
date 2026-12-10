@@ -41,6 +41,7 @@ from eta_rxncat.core import RunPlan, SchedulerRun, TSEnsemble
 from eta_rxncat.core.models import CoreModel
 from eta_rxncat.core.run_plan_models import SpeciesConformerRecord
 from eta_rxncat.orchestrator.report import _check_floats
+from eta_rxncat.orchestrator.run_plan import node_charge_state
 from eta_rxncat.orchestrator.scheduler import canonical_json
 from eta_rxncat.thermo.rrho import SIGMA_CAP_REASON
 
@@ -174,6 +175,13 @@ SIGMA_COLUMN = "sigma_provisional_reason"
 """Appended to a table's columns only when one of its rows rests on a provisional sigma
 (v0.10.0, R12), so a table without one keeps its bytes."""
 
+CHARGE_COLUMNS = ("charge", "spin_multiplicity")
+"""Appended to ``nodes``' columns only when a node of some run is charged or open shell
+(v0.10.5, C-7); the cells are empty on a neutral closed-shell row, so a neutral summary keeps its
+bytes."""
+
+_OPTIONAL_CELLS = frozenset({SIGMA_COLUMN, *CHARGE_COLUMNS})
+
 _FREE_ENERGY_TABLES = ("nodes", "cycles", "selectivity", "candidates")
 
 SUMMARY_FILE = "summary.json"
@@ -228,7 +236,9 @@ class RunSummary(CoreModel):
     Attributes:
         plan_sha256: The run's plan digest.
         run_file_sha256: The sha256 of the run record file.
-        nodes: One row per (node, level); a node without energies has one row with no level.
+        nodes: One row per (node, level); a node without energies has one row with no level. A
+            charged or open-shell node's rows carry ``charge`` and ``spin_multiplicity``
+            (v0.10.5), which a neutral closed-shell row omits.
         cycles: One row per cycle, by cycle id.
         selectivity: The one selectivity row, or ``None`` when the run scored none.
         topology: One row per topology audit record, in record order.
@@ -355,7 +365,18 @@ def load_pairs(run_paths: Sequence[Path], plan_paths: Sequence[Path]) -> list[Ru
     return pair_runs(runs, [load_run_plan(p) for p in plan_paths])
 
 
-def _node_rows(plan_sha256: str, record: Mapping[str, Any]) -> list[Row]:
+def _charge_cells(plan: RunPlan) -> dict[str, Row]:
+    """Each node's charge cells: none at charge 0 and multiplicity 1 (v0.10.5, C-7)."""
+    cells: dict[str, Row] = {}
+    for node in plan.graph.nodes:
+        charge, multiplicity = node_charge_state(node)
+        if (charge, multiplicity) != (0, 1):
+            cells[node.id] = {"charge": charge, "spin_multiplicity": multiplicity}
+    return cells
+
+
+def _node_rows(plan_sha256: str, record: Mapping[str, Any], plan: RunPlan) -> list[Row]:
+    charges = _charge_cells(plan)
     rows: list[Row] = []
     for node_id in sorted(record["nodes"]):
         node = record["nodes"][node_id]
@@ -366,6 +387,7 @@ def _node_rows(plan_sha256: str, record: Mapping[str, Any]) -> list[Row]:
             "template_id_used": node["template_id_used"],
             "reason_code": node["reason_code"],
             **_sigma(node.get(SIGMA_COLUMN)),
+            **charges.get(node_id, {}),
         }
         energies = node["g_hartree_by_level"]
         if not energies:
@@ -596,7 +618,7 @@ def summarize(pairs: Sequence[RunPair]) -> SummaryReport:
             RunSummary(
                 plan_sha256=sha,
                 run_file_sha256=pair.run_file_sha256,
-                nodes=_node_rows(sha, record),
+                nodes=_node_rows(sha, record, pair.plan),
                 cycles=_cycle_rows(sha, record),
                 selectivity=_selectivity_row(sha, record),
                 topology=_topology_rows(sha, record),
@@ -619,6 +641,8 @@ def summarize(pairs: Sequence[RunPair]) -> SummaryReport:
         rows = [r for p in parts if p is not None for r in ([p] if isinstance(p, dict) else p)]
         if any(SIGMA_COLUMN in row for row in rows):
             columns[table].append(SIGMA_COLUMN)
+    if any(CHARGE_COLUMNS[0] in row for run in runs for row in run.nodes):
+        columns["nodes"].extend(CHARGE_COLUMNS)
     return SummaryReport(
         schema_version=SUMMARY_SCHEMA,
         eta_version=eta_rxncat.__version__,
@@ -678,7 +702,7 @@ def csv_text(report: SummaryReport, table: str) -> str:
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow(columns)
     for row in table_rows(report, table):
-        writer.writerow([_cell(row.get(c) if c == SIGMA_COLUMN else row[c]) for c in columns])
+        writer.writerow([_cell(row.get(c) if c in _OPTIONAL_CELLS else row[c]) for c in columns])
     return buffer.getvalue()
 
 

@@ -2066,8 +2066,20 @@
     },
     "NetworkNode": {
       "additionalProperties": false,
-      "description": "One node of the reaction network.\n\n``tier`` is the node's priority. ``g_hartree_by_level`` is keyed by level id; there is no\nnetwork-wide relative energy, because the nodes differ in stoichiometry. Relative energies are\nthe cycles'.",
+      "description": "One node of the reaction network.\n\n``tier`` is the node's priority. ``g_hartree_by_level`` is keyed by level id; there is no\nnetwork-wide relative energy, because the nodes differ in stoichiometry. Relative energies are\nthe cycles'. ``charge`` and ``spin_multiplicity`` are the node's (v0.10.5); the exporter sets\nthem only for a charged or open-shell node, and both are omitted while ``None``.",
       "properties": {
+        "charge": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Charge"
+        },
         "g_hartree_by_level": {
           "additionalProperties": {
             "type": "number"
@@ -2115,6 +2127,19 @@
           ],
           "default": null,
           "title": "Sigma Provisional Reason"
+        },
+        "spin_multiplicity": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spin Multiplicity"
         },
         "status": {
           "enum": [

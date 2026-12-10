@@ -347,6 +347,14 @@ def _collinear(points: FloatArray) -> bool:
     return bool(np.all(cross / scale < _COLLINEAR_TOL))
 
 
+class NoAnchorError(ConformerInputError):
+    """A fragment of the seed has no usable anchor (v0.10.5, ADR-0050 amendment, L-2).
+
+    Like ``EmbeddingFailedError``, a fragment of this template's seed cannot be placed, so the TS
+    ensemble records the template outcome ``seed:no_anchor`` and the next template is tried.
+    """
+
+
 def _anchor(
     fragment: list[int],
     core: set[int],
@@ -367,7 +375,7 @@ def _anchor(
     }
     anchor = sorted(set(anchor) | extra)
     if len(anchor) < 3 or _collinear(xyz[anchor]):
-        raise ConformerInputError(
+        raise NoAnchorError(
             f"fragment {fragment} has no usable anchor: core atoms {sorted(core & members)} "
             f"plus heavy neighbours give {anchor}, fewer than three or collinear"
         )
@@ -668,8 +676,8 @@ def search_ts_samples(
             ``forming_bonds``.
 
     Raises:
-        ConformerInputError: A fragment has no usable anchor (ETKDG path), or ``sampler: crest``
-            without its block or check.
+        NoAnchorError: A fragment has no usable anchor (ETKDG path); a ``ConformerInputError``.
+        ConformerInputError: ``sampler: crest`` without its block or check.
         OpenconfFailedError: openconf failed on a metal-containing seed.
         OpenconfError: ``openconf_version_mismatch``, ``openconf_torsion_supplement_mismatch``,
             ``openconf_seed_not_positive`` or ``openconf_max_out_exceeds_pool``.

@@ -35,6 +35,7 @@ from eta_rxncat.core.mapping_models import (
     NonNegativeFiniteFloat,
 )
 from eta_rxncat.core.models import (
+    NEUTRAL_ONLY_ENGINES,
     AtomMappingSpec,
     EngineIdentity,
     EngineTag,
@@ -118,6 +119,7 @@ __all__ = [
     "ATOMIC_NUMBERS",
     "CODE_PATTERN",
     "ELEMENT_SYMBOLS",
+    "NEUTRAL_ONLY_ENGINES",
     "TS_OPENCONF_PRESET",
     "TS_VALIDATION_REASONS",
     "AtomMappingSpec",
