@@ -247,13 +247,13 @@ ADR-0098 decisions 4 and 7). ADR-0106 (PROPOSED at compile) is the decision this
 
 - [x] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the byte pins and
   fresh-run snapshot tests (SR-4), and list which hold a pair the filter would skip.
-- [ ] Profile: `cProfile` on CPA's pre-dedup through the host line, at the Start sha in the worktree. Write the top
+- [x] Profile: `cProfile` on CPA's pre-dedup through the host line, at the Start sha in the worktree. Write the top
   functions into the proof.
 - [x] The filter, the floor and the record fields in `pairing.py` / `selectivity_models.py`, and the seed-RMSD's
   unfiltered path in `ts_ensemble.py`.
-- [ ] Any bit-identical speedup the profile supports, each with its measured per-pair gain. Any that is not
+- [x] Any bit-identical speedup the profile supports, each with its measured per-pair gain. Any that is not
   bit-identical goes to the lead (stop-and-report).
-- [ ] Tests (`tests/unit/conformers/`):
+- [x] Tests (`tests/unit/conformers/`):
   - a pair over the tolerance: no pairing is computed (count the pair calls), `same` is false, `pairs_prefiltered`
     rises;
   - a pair under it: the pairing decides, unchanged;

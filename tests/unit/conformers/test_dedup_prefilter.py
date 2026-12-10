@@ -199,6 +199,69 @@ def test_the_record_omits_both_fields_at_zero() -> None:
     assert skipped["pairs_prefiltered"] == 2 and skipped["prefilter_moment_tolerance_rel"] == 0.061
 
 
+# --- C: the profiled speedup is bit-identical ----------------------------------------------------
+
+
+def old_squared_distances(ref: np.ndarray, moved: np.ndarray) -> np.ndarray:
+    """``_squared_distances`` as it was at the slice's Start (7d8d02f)."""
+    return np.asarray(((ref[:, None, :] - moved[None, :, :]) ** 2).sum(axis=2), dtype=np.float64)
+
+
+def old_best_for_start(
+    graph: P.PairingGraph, ref: np.ndarray, other: np.ndarray, rotation: np.ndarray
+) -> tuple[np.ndarray, float, int, bool]:
+    """``_best_for_start`` as it was at the slice's Start (7d8d02f), distances inline."""
+    rot = rotation
+    last = None
+    best_perm = None
+    best_rmsd = np.inf
+    for step in range(1, P.MAX_ITERATIONS + 1):
+        moved = other @ rot.T
+        dist = ((ref[:, None, :] - moved[None, :, :]) ** 2).sum(axis=2)
+        perm, _ = graph.assign(dist)
+        rmsd, _ = P._fit(ref, other, perm)
+        if rmsd < best_rmsd:
+            best_perm, best_rmsd = perm, rmsd
+        if last is not None and np.array_equal(perm, last):
+            assert best_perm is not None
+            return best_perm, best_rmsd, step, False
+        last = perm
+        rot = P._kabsch(ref, other[perm])
+    assert best_perm is not None
+    return best_perm, best_rmsd, P.MAX_ITERATIONS, True
+
+
+def test_squared_distances_are_bit_identical_to_the_start() -> None:
+    """The per-axis sum equals the summed squared difference bit for bit."""
+    rng = np.random.default_rng(5)
+    for n in (1, 2, 7, 33, 120):
+        ref = rng.normal(0.0, 4.0, (n, 3))
+        moved = rng.normal(0.0, 4.0, (n, 3)) @ P._rotation(1, 37.0).T
+        new, old = P._squared_distances(ref, moved), old_squared_distances(ref, moved)
+        assert new.shape == old.shape and new.dtype == old.dtype
+        assert new.tobytes() == old.tobytes()
+
+
+def test_the_pairing_is_bit_identical_to_the_start(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Mapping, RMSD, displacement, start, starts and iterations equal the Start functions'."""
+    from pairing_cases import embedded, random_rigid
+
+    rng = np.random.default_rng(17)
+    cases = []
+    for smiles in ("CCCC", "OCC(C)CN", "c1ccccc1CC(=O)O", "CC(C)(C)c1ccc(O)cc1"):
+        mol = embedded(smiles, n=4, seed=7)
+        graph = P.RotorFreeGraph(mol.symbols, mol.bonds)
+        for a in range(len(mol.xyz)):
+            for b in range(len(mol.xyz)):
+                cases.append((graph, mol.xyz[a], random_rigid(mol.xyz[b], rng)))
+    new = [graph.pair(a, b) for graph, a, b in cases]
+    monkeypatch.setattr(P, "_squared_distances", old_squared_distances)
+    monkeypatch.setattr(P, "_best_for_start", old_best_for_start)
+    old = [graph.pair(a, b) for graph, a, b in cases]
+    assert new == old
+    assert any(r.rmsd < RMSD_MAX for r in new) and any(r.rmsd > RMSD_MAX for r in new)
+
+
 def pairing_records(node: Any) -> list[dict[str, Any]]:
     """Every stored pairing record in a run record (a dict holding ``n_classes``)."""
     if isinstance(node, dict):
