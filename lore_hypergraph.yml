@@ -5657,7 +5657,7 @@ nodes:
   context: null
   pointer:
     path: lore/ADRs/ADR-0105-a-free-cf3-or-ccl3-is-a-rotor-whose-x-leave-the-comparison-u.md
-  content_sha256: 63a95ca62ac08bb2aa0989c4660bb85f5ba4dd47f79afae0e2c493bb43d5e580
+  content_sha256: ed4ce8d08987a7d1ad8afcf7315ba2556cb0eb8e9c34d0f943b5f1068a1983c1
   anchors:
     components:
     - eta_rxncat_conformers
