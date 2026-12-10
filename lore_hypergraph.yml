@@ -5520,7 +5520,7 @@ nodes:
   type: decision
   title: Charged closed-shell runs are supported; what is not charge-safe is refused
     at bind; seed:no_anchor joins ADR-0050's allow-list
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -5551,7 +5551,15 @@ nodes:
     source: OPR.0.10.5.1
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-10T22:48:58+00:00'
+    warrant: Approved for updates and public push 2026-12-10
+    warrant_sha256: a459e05171adba32815a423a2a7639c965dc7ea6edf16eae4bf4e41066a9fb2a
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: a46db2a426224c3c71b33b75bf95215aa00702fb6a0c8e69b01f163bcf650d2c
+    nonce: 1c40daf748aa5ded7fc9b6b0379dec71
+    warrant_source: own
   history:
   - at: '2026-12-10T05:51:12+00:00'
     from: null
@@ -5559,11 +5567,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.5.1
+  - at: '2026-12-10T22:48:58+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Approved for updates and public push 2026-12-10
+    ref: approve nonce 1c40daf748aa5ded7fc9b6b0379dec71
+    warrant_source: own
 - id: ADR-0103
   type: decision
   title: 'G-E: a form/break TS opted in is picked and judged on the signed bond-motion
     vector and a per-bond score, in its own module'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -5597,7 +5612,15 @@ nodes:
     source: OPR.0.10.5.2
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-10T22:49:37+00:00'
+    warrant: Approved for updates and public push 2026-12-10
+    warrant_sha256: a459e05171adba32815a423a2a7639c965dc7ea6edf16eae4bf4e41066a9fb2a
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 17abb969d6308518f37ac492d76baa8a44918292474d6a2fda05c5931c2248df
+    nonce: 1360e085dbe7c742ca74db1ee6894912
+    warrant_source: own
   history:
   - at: '2026-12-10T05:51:17+00:00'
     from: null
@@ -5605,11 +5628,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.5.2
+  - at: '2026-12-10T22:49:37+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Approved for updates and public push 2026-12-10
+    ref: approve nonce 1360e085dbe7c742ca74db1ee6894912
+    warrant_source: own
 - id: ADR-0104
   type: decision
   title: The mirror check runs on the pairing (g without guard singletons, partners
     with the guard) and PairingError is a recorded fail-safe
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -5640,7 +5670,15 @@ nodes:
     source: OPR.0.10.5.4
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-10T22:50:24+00:00'
+    warrant: Approved for updates and public push 2026-12-10
+    warrant_sha256: a459e05171adba32815a423a2a7639c965dc7ea6edf16eae4bf4e41066a9fb2a
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: a96c7cfea3c30b60be0e864071b2d1acb57fc338bee7068094cec50c9fbd56d6
+    nonce: 520eab1fc13f28a3da3e30e776ffb840
+    warrant_source: own
   history:
   - at: '2026-12-10T05:51:21+00:00'
     from: null
@@ -5648,11 +5686,18 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.5.4
+  - at: '2026-12-10T22:50:24+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Approved for updates and public push 2026-12-10
+    ref: approve nonce 520eab1fc13f28a3da3e30e776ffb840
+    warrant_source: own
 - id: ADR-0105
   type: decision
   title: A free CF3 or CCl3 is a rotor whose X leave the comparison unless a strict
     van der Waals contact test refuses it
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -5680,7 +5725,15 @@ nodes:
     source: OPR.0.10.5.5
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-10T22:50:52+00:00'
+    warrant: Approved for updates and public push 2026-12-10
+    warrant_sha256: a459e05171adba32815a423a2a7639c965dc7ea6edf16eae4bf4e41066a9fb2a
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: ed4ce8d08987a7d1ad8afcf7315ba2556cb0eb8e9c34d0f943b5f1068a1983c1
+    nonce: da806b359d096e7da1c70ac560d43314
+    warrant_source: own
   history:
   - at: '2026-12-10T05:51:22+00:00'
     from: null
@@ -5688,6 +5741,13 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.5.5
+  - at: '2026-12-10T22:50:52+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Approved for updates and public push 2026-12-10
+    ref: approve nonce da806b359d096e7da1c70ac560d43314
+    warrant_source: own
 - id: ADR-0106
   type: decision
   title: A principal-moment pre-filter at twice the measured merged-pair spread skips
