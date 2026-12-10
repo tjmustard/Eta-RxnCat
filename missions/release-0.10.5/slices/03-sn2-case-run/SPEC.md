@@ -73,8 +73,14 @@ doi 10.1021/jp0031000. Crossref verified 12-10; © 2001 ACS; Crossref lists no l
     C1's lowest "other". Cl0–C1–Cl2 is collinear, so the volume is 0 and the GFN2 `ts` is refused
     `seed:face_undetermined` (all templates failed), although the saddle is right (−432.0 cm⁻¹, D₃ₕ). At UMA's
     2.320 Å the face is defined.
-  - GFN2 is report-only (Q-K3), so this refusal is an **accepted, recorded finding**, not a stop. No `src` fix in
-    this slice: the face descriptor sits on the seed path of every shipped case. The fix is slice 07's known issue.
+  - GFN2 is report-only (Q-K3), so this refusal was recorded, not a stop, by the lead's ruling. Under Q-K3 TJ had
+    only un-gated GFN2; TJ accepted the refusal at Phase 3 (below). No `src` fix in this slice: the face descriptor
+    sits on the seed path of every shipped case.
+  - **TJ's conditions (Phase 3, 12-10, "G: A"; mission R-13).** The refusal is accepted **for v0.10.5 only**:
+    - the CHANGELOG calls it a **defect** that removed the report-only GFN2 number (slice 07 writes it);
+    - the fix is a **committed v0.10.6 item**, and the GFN2 barrier is re-run then;
+    - the promoted GFN2 fixture records the refusal and is expected to fail once the fix lands, which forces a new
+      Phase 3 review.
 
 **Expected structure (PM-C1, for the builder's check, not a gate):**
 - `ts`: one imaginary mode (UMA −439 cm⁻¹, GFN2 −432 cm⁻¹); C–Cl 2.320 Å (UMA) / 2.211 Å (GFN2); G-E signed
@@ -105,6 +111,20 @@ doi 10.1021/jp0031000. Crossref verified 12-10; © 2001 ACS; Crossref lists no l
   A GFN2 `ts` refused at the cutoff (R-12) is a row of that table too: its saddle's mode and C–Cl distances, marked
   refused `seed:face_undetermined`, for TJ's confirm/reject.
 
+**The Phase 3 record (replan, mission R-13).** TJ's verdict, 12-10 (advisor relay ~16:24Z), verbatim:
+"1 confirm · 2 confirm · P: A · G: A".
+- **1, 2: both TSs confirmed:** UMA `ts.t1.uma.m0` (−439.2 cm⁻¹, D₃ₕ, C–Cl 2.3204 Å) and the GFN2 saddle
+  (−432.0 cm⁻¹, D₃ₕ, C–Cl 2.2111 Å).
+- **P: A: promoted.** All 38 candidates at `30d2fec` were promoted by the lead's commit `40ac927` ("Promote v0.10.5
+  S_N2 case fixtures (TJ's Phase 3)") to `tests/fixtures/v0.10.5/`; every blob equals `30d2fec`'s. The slice's E2E
+  outputs are no longer novel: the auditor checks this promotion record and judges the outputs as deterministic
+  tests against the approved fixtures.
+- **G: A:** the GFN2 refusal is accepted with TJ's conditions (the R-12 bullet above).
+
+**The audit range (replan).** b61bada..(the builder's count-update commit). The range also holds `40ac927` (the
+lead's promotion), resolve's replan commits and slices 04 and 05 (the 04 range, `e857b71`, `ed3718b`, `76e3d24`). The
+auditor judges only slice 03's own commits plus the promotion record; slices 04 and 05 have their own audits.
+
 ## 1. The Confidence Mandate
 
 **Score: 9/10.**
@@ -126,11 +146,13 @@ Residuals:
 2. **The E2E runs** on UMA and GFN2 through the host line.
    - **UMA:** every node has a G and an E. The TS passes G-E.
    - **GFN2 runs and is report-only.** A GFN2 `ts` refused `seed:face_undetermined` at the perception cutoff
-     (R-12) is an accepted, recorded finding. The proof and the Phase 3 page report its saddle (the imaginary mode,
+     (R-12) is a recorded finding, accepted by TJ for v0.10.5 only (R-13). The proof and the Phase 3 page report its saddle (the imaginary mode,
      both C–Cl distances, the perceived graph) for TJ's confirm/reject. Any other GFN2 failure is stop-and-report.
 3. **The gate row:** UMA ΔE‡_cent sign + ±3.0 of 13.61. GFN2 report-only. `ACCEPTANCE_RESULT.json` fails closed.
 4. **The tutorial** and its offline test.
 5. **The candidates and the Phase 3 row** with the TS table.
+6. **The record counts (replan, R-13).** After TJ's promotion (`40ac927`), `tests/unit/test_dump_stability.py`
+   `COUNTS` matches the committed records, and the test passes.
 
 ## 3. Implementation Plan (Task List)
 
@@ -142,6 +164,12 @@ Residuals:
 - [x] The gate; `ACCEPTANCE_RESULT.json`; `case_ts_review.py`; the bundle; candidates committed alone.
 - [x] Gates (CPU suites through the line). Commit named files. Run the updater once. Write the proof. Hand back to
   the lead with the Phase 3 body.
+- [ ] **Replan (R-13): the record counts.** Update `COUNTS` in `tests/unit/test_dump_stability.py` for the promoted
+  records: `summary.json` 27→29, `scheduler_run.json` 85→87, `run_data.json` 28→29 (`plan.json` unchanged); extend
+  its docstring with the v0.10.5 promotion line (commit `40ac927`, like v0.10.4's). The lead measured at HEAD:
+  `uv run --no-sync pytest -q tests/unit/test_dump_stability.py` → 1 failed (`test_the_record_files_are_all_there`),
+  exit 1. Count from the tree yourself, run the test green, then the oracle. Record progress with the fix-round
+  events (`executing`, then `executed`, with a detail line). Nothing else changes.
 
 ## 4. The Negative Space (Constraints)
 
@@ -164,6 +192,8 @@ Residuals:
 - [ ] The gate: UMA ΔE‡_cent, deviation from 13.61, pass/fail. GFN2 reported; any GFN2 row left missing named.
 - [ ] `ACCEPTANCE_RESULT.json` and candidate sha256s; the tutorial test's result.
 - [ ] ruff check, the ruff format oracle, mypy, the full suite and the scrub, each with command and exit.
+- [ ] Replan (R-13): the promotion record (`40ac927`, blobs equal to `30d2fec`); the counts measured from the tree;
+  `pytest -q tests/unit/test_dump_stability.py` before (exit 1) and after (exit 0); the count commit's sha.
 
 ## Source material
 
