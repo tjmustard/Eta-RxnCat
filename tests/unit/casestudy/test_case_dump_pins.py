@@ -32,8 +32,13 @@ CASE_DUMP_SHA256 = {
     "cpa-aza-cope-falcone2021": "ade85691bcf12e3ad018d0a29348e91ce1e93eda1e0ba08aab70575b61a89d10",
     "nhc-michael-wang2020": "e5eb8764f6cf5f741df8f6584976f17c0ac0ef7e9f1f97baee29801ec31e70ac",
     "ru-metathesis-martinez2022": "9ae46a8d56163af96cd0bb5fcc7f4abaf2edbab3bb325440f0cf07871256e7dc",  # noqa: E501
+    "sn2-cl-identity-parthiban2001": "86ca3d95e023cbf25f4e785da73996d406d5169658448250b4e2ea037c1f0c76",  # noqa: E501
 }
-"""The sha256 of each released case's ``load_case`` dump."""
+"""The sha256 of each released case's ``load_case`` dump.
+
+v0.10.5 slice 03 adds the charged S_N2 benchmark (schema 2, ``family: benchmark``); the three
+values above did not move.
+"""
 
 
 def test_every_released_case_is_pinned() -> None:

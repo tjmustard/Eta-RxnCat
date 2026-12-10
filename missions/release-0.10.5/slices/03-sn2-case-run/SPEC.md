@@ -10,7 +10,7 @@ intent: "The charged S_N2 E2E: Cl- + CH3Cl identity reaction (complex and TS), r
 depends_on: [OPR.0.10.5.1, OPR.0.10.5.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/cases/sn2-cl-identity-parthiban2001/**", tests/e2e/test_case_studies.py, "tests/unit/**", docs/tutorials/charged-sn2.md, README.md, "tests/candidate_outputs/v0.10.5/**"]
@@ -134,13 +134,13 @@ Residuals:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the pins (SR-4).
-- [ ] The seed script and seeds; check the AddHs order and the geometry against the construction above.
-- [ ] `case.yaml`, plans, `SOURCES.md`; `case check` exit 0; the plan pins.
-- [ ] The per-case test (`-m e2e`) and the tutorial with its offline test.
-- [ ] UMA E2E, then GFN2 E2E, through the line (SR-2). Read the start → end record before the junit.
-- [ ] The gate; `ACCEPTANCE_RESULT.json`; `case_ts_review.py`; the bundle; candidates committed alone.
-- [ ] Gates (CPU suites through the line). Commit named files. Run the updater once. Write the proof. Hand back to
+- [x] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the pins (SR-4).
+- [x] The seed script and seeds; check the AddHs order and the geometry against the construction above.
+- [x] `case.yaml`, plans, `SOURCES.md`; `case check` exit 0; the plan pins.
+- [x] The per-case test (`-m e2e`) and the tutorial with its offline test.
+- [x] UMA E2E, then GFN2 E2E, through the line (SR-2). Read the start → end record before the junit.
+- [x] The gate; `ACCEPTANCE_RESULT.json`; `case_ts_review.py`; the bundle; candidates committed alone.
+- [x] Gates (CPU suites through the line). Commit named files. Run the updater once. Write the proof. Hand back to
   the lead with the Phase 3 body.
 
 ## 4. The Negative Space (Constraints)

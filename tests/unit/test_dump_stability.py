@@ -110,6 +110,12 @@ PLAN_SHA256_V0104 = {
 The three ``uma.ens.plan.yaml`` plans (v0.10.4 slice 05, R19) are the CREST ensemble plans.
 """
 
+PLAN_SHA256_V0105 = {
+    "cases/sn2-cl-identity-parthiban2001/plans/uma.plan.yaml": "c215aaaa78407ba8",
+    "cases/sn2-cl-identity-parthiban2001/plans/gfn2.plan.yaml": "328534c33331cef1",
+}
+"""The charged S_N2 benchmark's plans (v0.10.5 slice 03): charge -1, G-E opted in."""
+
 
 def committed(name: str) -> list[Path]:
     """The committed files called ``name``."""
@@ -144,6 +150,7 @@ LATER_PLAN_SHA256 = (
     | PLAN_SHA256_V0102
     | PLAN_SHA256_V0103
     | PLAN_SHA256_V0104
+    | PLAN_SHA256_V0105
 )
 
 

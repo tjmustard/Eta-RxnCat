@@ -94,8 +94,22 @@ def _ensemble_case(path: Path):  # type: ignore[no-untyped-def]
     return pytest.param(path, id=f"{path.parent.name}.{plan.id}", marks=[*marks, pytest.mark.crest])
 
 
+def _has_ensemble_plan(path: Path) -> bool:
+    """Whether the manifest lists an ``ensemble`` plan; read from its text, so no SI is needed.
+
+    The charged S_N2 benchmark (v0.10.5) is seeds-only and has none.
+    """
+    plans = yaml.safe_load(path.read_text(encoding="utf-8"))["plans"]
+    return any(plan["role"] == "ensemble" for plan in plans)
+
+
 @pytest.mark.parametrize(
-    "case_path", [_ensemble_case(path) for path in sorted(CASES.glob("*/case.yaml"))]
+    "case_path",
+    [
+        _ensemble_case(path)
+        for path in sorted(CASES.glob("*/case.yaml"))
+        if _has_ensemble_plan(path)
+    ],
 )
 def test_the_case_ensemble_plan(case_path: Path, tmp_path: Path) -> None:
     """The ensemble plan runs, and every ensemble row has a value (v0.10.4, R20, Q-I6 A).

@@ -1,0 +1,142 @@
+# sn2-cl-identity-parthiban2001: case manifest, schema 2 (v0.10.5 slice 03). Citations: SOURCES.md.
+# A benchmark E2E for charged closed-shell support, not a catalyst-family case (family benchmark,
+# schema 2; docs/case-studies/POLICY.md). Gas-phase identity S_N2 Cl- + CH3Cl, charge -1, mult 1.
+# Index order: AddHs(ClC.[Cl-]) order, 0-based: Cl0, C1, Cl2 (the nucleophile), H3, H4, H5. Both
+# structures are built by seeds.py; no coordinate, prose or figure comes from the paper.
+# Transcription sha256: of the quote's NFC UTF-8 bytes; sha256_a from pdftotext -raw, sha256_b
+# from pdftotext -layout (whitespace collapsed, cut at the row's fourth cell), of TJ's copy.
+schema_version: 2
+case_id: sn2-cl-identity-parthiban2001
+family: benchmark
+title: Gas-phase identity S_N2 Cl⁻ + CH₃Cl, central barrier (Parthiban, de Oliveira and Martin)
+citations:
+- key: parthiban2001
+  text: Parthiban, S.; de Oliveira, G.; Martin, J. M. L. Benchmark ab initio energy profiles for the
+    gas-phase SN2 reactions Y- + CH3X -> CH3Y + X- (X,Y = F,Cl,Br). Validation of hybrid DFT methods.
+    J. Phys. Chem. A 2001, 105, 895-904.
+  doi: 10.1021/jp0031000
+- key: grimme2012
+  text: Grimme, S. Supramolecular binding thermodynamics by dispersion-corrected density functional
+    theory. Chem. Eur. J. 2012, 18, 9955-9964.
+  doi: 10.1002/chem.201200497
+licence:
+  article: © 2001 American Chemical Society; Crossref lists no licence (printed numbers only)
+  article_locator: article p. 895
+  si: none used
+  verified_on: 2026-12-10
+  committed:
+  - the printed central barrier 13.61 kcal/mol (Table 4, Cl, W1′) in case.yaml
+structures:
+- id: cpx
+  file: xyz/cpx.xyz
+  sha256: e7a87f5ca1240727a0e7b791af5c022c616bdab7c26de4e918a4cbc38d35b30b
+  role: minimum
+  formula: CH3Cl2
+  charge: -1
+  multiplicity: 1
+  si_locator: none (script-built by seeds.py)
+  smiles: ClC.[Cl-]
+  index_order: smiles
+  si_energies: []
+- id: ts
+  file: xyz/ts.xyz
+  sha256: ff373a90fa20e9c82576aec41ae3157fdddbf8c017949fa69d69f12c19752ec3
+  role: ts
+  formula: CH3Cl2
+  charge: -1
+  multiplicity: 1
+  si_locator: none (script-built by seeds.py)
+  index_order: smiles
+  active_atoms:
+  - 0
+  - 1
+  - 2
+  forming_bonds:
+  - - 1
+    - 2
+  breaking_bonds:
+  - - 0
+    - 1
+  si_energies: []
+literature:
+- id: L1
+  quantity: dE_dagger
+  value: '13.61'
+  unit: kcal_mol
+  class: reported
+  level: W1′
+  solvent: null
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: parthiban2001
+    locator: article Table 4, p. 900
+    quote: Cl W1′ 10.54 3.07 13.61
+  transcription:
+    method: text
+    sha256_a: bca70c998dd8141f2652874a0c638f76361eda716f49c135962c7a546897645d
+    sha256_b: bca70c998dd8141f2652874a0c638f76361eda716f49c135962c7a546897645d
+  confirmation:
+    status: confirmed
+    confirmed_on: 2026-12-10
+    confirmation_ref: Q-K3
+comparisons:
+- id: K1
+  literature_id: L1
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - cpx
+    to_node_ids:
+    - ts
+    energy: e
+  gate:
+    kind: sign
+    basis:
+      path: measurements/PMC1.json
+      sha256: 6dad42eddb8c7c8b28f24084d8942051f3cf9468de72dd48f9e835589597c205
+- id: K2
+  literature_id: L1
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - cpx
+    to_node_ids:
+    - ts
+    energy: e
+  gate:
+    kind: window
+    window_kcal_mol:
+    - 10.61
+    - 16.61
+    margin_kcal_mol: 1.0
+    basis:
+      path: measurements/PMC1.json
+      sha256: 6dad42eddb8c7c8b28f24084d8942051f3cf9468de72dd48f9e835589597c205
+- id: K1g
+  literature_id: L1
+  plan: gfn2
+  selector:
+    kind: node_difference
+    level_id: gfn2
+    from_node_ids:
+    - cpx
+    to_node_ids:
+    - ts
+    energy: e
+  gate: null
+plans:
+- id: uma
+  engine: uma
+  path: plans/uma.plan.yaml
+  role: tutorial
+- id: gfn2
+  engine: gfn2
+  path: plans/gfn2.plan.yaml
+  role: harness
+tutorial: ../../../../../docs/tutorials/charged-sn2.md
