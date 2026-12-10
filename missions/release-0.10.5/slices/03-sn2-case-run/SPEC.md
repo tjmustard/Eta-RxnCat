@@ -164,7 +164,7 @@ Residuals:
 - [x] The gate; `ACCEPTANCE_RESULT.json`; `case_ts_review.py`; the bundle; candidates committed alone.
 - [x] Gates (CPU suites through the line). Commit named files. Run the updater once. Write the proof. Hand back to
   the lead with the Phase 3 body.
-- [ ] **Replan (R-13): the record counts.** Update `COUNTS` in `tests/unit/test_dump_stability.py` for the promoted
+- [x] **Replan (R-13): the record counts.** Update `COUNTS` in `tests/unit/test_dump_stability.py` for the promoted
   records: `summary.json` 27→29, `scheduler_run.json` 85→87, `run_data.json` 28→29 (`plan.json` unchanged); extend
   its docstring with the v0.10.5 promotion line (commit `40ac927`, like v0.10.4's). The lead measured at HEAD:
   `uv run --no-sync pytest -q tests/unit/test_dump_stability.py` → 1 failed (`test_the_record_files_are_all_there`),
