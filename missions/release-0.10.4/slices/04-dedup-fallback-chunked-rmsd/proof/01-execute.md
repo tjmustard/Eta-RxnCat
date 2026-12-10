@@ -69,7 +69,7 @@ starts (drift 0.570-0.739; conformer 38 is the maximum). The 34 kept starts span
 
 ## Disclosures
 - Inline heavy probes outside the line (operator flag 03:51Z): `count3.py` (NHC automorphism enumeration at cap 10**7)
-  reached 13.9 GB RSS and was killed; `count4.py` (the rerun at cap 70000) and `count.py` (cap 100000) were also inline, as were
+  reached 13.9 GB RSS and was killed; `count3.py` rerun at cap 70000 (small); `count4.py` (proline only, 37 atoms, 96 automorphisms, caps <= 100000) and `count.py` (cap 100000) were also inline, as were
   targeted CPA pytest runs (~2 GB). The 12-01 host rule already covered heavy runs; the probes were named explicitly at 03:51Z.
   Everything heavy since went through `job run`.
 - First CPA re-measure chain exited 1: my driver `s04_prededup.py` called `_crest_start_check` without `protected`
