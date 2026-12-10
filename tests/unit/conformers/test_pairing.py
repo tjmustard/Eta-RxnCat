@@ -752,11 +752,11 @@ def test_a_rotor_whose_centre_or_h_is_uncertain_is_refused_whatever_the_geometry
         ("C", "C", "H", True),  # CH3
         ("N", "Ti", "H", True),  # NH3 on a metal
         ("Si", "C", "H", True),  # SiH3
-        ("C", "C", "F", False),  # CF3: heavy substituents stay in (out of scope, v0.10.5)
+        ("C", "C", "F", True),  # CF3: a CX3 rotor since v0.10.5 (ADR-0105, TJ Q-K5 B)
     ],
 )
 def test_rotor_candidates(centre: str, anchor: str, terminal: str, is_rotor: bool) -> None:
-    """CH3, NH3 and SiH3 are rotors; CF3 is not."""
+    """CH3, NH3 and SiH3 are rotors; so is a contact-free CF3 (ADR-0105)."""
     mol = rotor_model(centre, anchor, terminal)
     rotors = P.free_rotor_hydrogens(mol.symbols, mol.bonds, [mol.xyz[0], mol.xyz[0].copy()])
     assert rotors.refused == ()

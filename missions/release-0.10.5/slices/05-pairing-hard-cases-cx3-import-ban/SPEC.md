@@ -10,7 +10,7 @@ intent: "Pairing hard cases II as unit tests, the CX3 free-rotor rule with a str
 depends_on: [OPR.0.10.5.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/pairing.py, src/eta_rxncat/core/selectivity_models.py, "tests/unit/**", README.md, "docs/**"]
@@ -128,12 +128,12 @@ Residuals:
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the byte pins
+- [x] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the byte pins
   (SR-4).
 - [ ] Compute the five hard-case verdicts (a scratch script, sha recorded) and write them in the proof.
-- [ ] The CX₃ rule in `free_rotor_hydrogens` (and `RotorRefusal`'s reason literal, `RotorRefusalRecord`); the vdW
+- [x] The CX₃ rule in `free_rotor_hydrogens` (and `RotorRefusal`'s reason literal, `RotorRefusalRecord`); the vdW
   radius table from RDKit.
-- [ ] Tests:
+- [x] Tests:
   - the five hard cases;
   - CX₃: a free CF₃ and CCl₃ merge at 60°;
   - an F in contact refuses with `vdw_contact`;
@@ -141,8 +141,8 @@ Residuals:
   - CF₂Cl and CF₂H are not candidates;
   - the uncertain fail-safe;
   - CH₃ unchanged (the existing tests green and unedited).
-- [ ] The import-ban sets, scans and negative test.
-- [ ] Mutations: drop the contact test (the contact test fails); use the covalent cutoff instead of vdW (the contact
+- [x] The import-ban sets, scans and negative test.
+- [x] Mutations: drop the contact test (the contact test fails); use the covalent cutoff instead of vdW (the contact
   test fails); drop the three-bond exclusion (the 1,4 test fails); remove `irmsd` from the set (a planted import
   in a tmp file fails the scan).
 - [ ] The replay through the host line; the report.

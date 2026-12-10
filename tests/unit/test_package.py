@@ -55,8 +55,18 @@ FORBIDDEN_IMPORTS = frozenset(
         "tqdm",  # tqdm 4.70.1, MPL-2.0 AND MIT
         "orjson",  # orjson 3.13.0, MPL-2.0 AND (Apache-2.0 OR MIT)
         "certifi",  # certifi 2026.11.20, MPL-2.0
+        # Copyleft RMSD tools (OPR.0.10.5.5, red team L-5): only ever run as pinned binaries of an
+        # isolated venv (rig rule 12-07), never imported, in src or in tests.
+        "irmsd",  # irmsd 0.2.0, LGPL-3.0 (PyPI JSON licence field)
+        "molalignlib",  # molalignlib (no PyPI release), GPL-3.0 (repository licence field)
     }
 )
+# The copyleft RMSD tools above, scanned over tests/ as well as src/.
+COPYLEFT_RMSD_IMPORTS = frozenset({"irmsd", "molalignlib"})
+# Permissive, but dev-only: the test oracle (tests/oracle/) uses them; the package never may
+# (OPR.0.10.5.5). Scanned over src/ only.
+DEV_ONLY_IMPORTS = frozenset({"spyrmsd", "rustworkx", "networkx"})
+TESTS = Path(__file__).parents[1]
 # Copyleft-exempt distributions (R48) must never be declared directly, in core or in any extra.
 FORBIDDEN_DIRECT_DEPENDENCIES = frozenset(
     {
@@ -73,14 +83,22 @@ FORBIDDEN_DIRECT_DEPENDENCIES = frozenset(
 )
 
 
-def forbidden_imports(root: Path) -> list[str]:
-    """Return ``path:line: module`` for each import of a forbidden package under ``root``.
+def forbidden_imports(
+    root: Path,
+    banned: frozenset[str] = FORBIDDEN_IMPORTS,
+    skip: tuple[str, ...] = (),
+) -> list[str]:
+    """Return ``path:line: module`` for each import of a ``banned`` package under ``root``.
 
     Covers ``import x``, ``import x.y``, ``from x import y`` and ``from x.y import z`` anywhere in a
-    module (including function bodies); relative imports are ignored.
+    module (including function bodies); relative imports are ignored. Only imports count: a
+    string or a subprocess argument naming a package is not one. Directories named in ``skip``
+    are not read.
     """
     hits = []
     for path in sorted(root.rglob("*.py")):
+        if skip and any(part in skip for part in path.relative_to(root).parts):
+            continue
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
@@ -90,7 +108,7 @@ def forbidden_imports(root: Path) -> list[str]:
             else:
                 continue
             for name in names:
-                if name.split(".")[0] in FORBIDDEN_IMPORTS:
+                if name.split(".")[0] in banned:
                     hits.append(f"{path}:{node.lineno}: {name}")
     return hits
 
@@ -236,6 +254,85 @@ def test_crest_is_never_imported_or_vendored() -> None:
 def test_no_copyleft_imports_in_package() -> None:
     """No module under src/eta_rxncat imports a banned or copyleft-exempted package."""
     assert forbidden_imports(SRC) == []
+
+
+def test_no_dev_only_rmsd_tool_is_imported_by_the_package() -> None:
+    """spyrmsd, rustworkx and networkx are dev-only: src/ never imports them (OPR.0.10.5.5)."""
+    assert forbidden_imports(SRC, DEV_ONLY_IMPORTS) == []
+
+
+def test_no_copyleft_rmsd_tool_is_imported_by_the_tests() -> None:
+    """The copyleft irmsd and molalignlib run only as pinned binaries: no test imports them.
+
+    ``tests/candidate_outputs/`` holds run outputs awaiting review and is not read.
+    """
+    assert COPYLEFT_RMSD_IMPORTS <= FORBIDDEN_IMPORTS
+    assert forbidden_imports(TESTS, COPYLEFT_RMSD_IMPORTS, skip=("candidate_outputs",)) == []
+
+
+def test_the_oracle_subprocess_calls_and_licence_record_pass_both_scans() -> None:
+    """The negative test: the oracle's subprocess calls and licence record pass both scans.
+
+    Naming a tool in a string, a subprocess argument or SOURCES.md is not an import, and the
+    oracle's own spyrmsd use lives outside src/.
+    """
+    oracle = TESTS / "oracle"
+    tools = (oracle / "oracle_tools.py").read_text(encoding="utf-8")
+    assert "subprocess.run(" in tools and "irmsd" in tools and "import spyrmsd" in tools
+    assert forbidden_imports(oracle, COPYLEFT_RMSD_IMPORTS) == []
+    assert forbidden_imports(oracle, FORBIDDEN_IMPORTS) == []
+    sources = TESTS / "unit" / "conformers" / "data" / "pairing" / "SOURCES.md"
+    record = sources.read_text(encoding="utf-8")
+    assert "iRMSD" in record and "molalign" in record  # the licence record names both tools
+    assert not list(sources.parent.glob("*.py"))  # a licence record is never scanned as code
+    # the oracle does import spyrmsd: that is why the dev-only scan covers src/ alone
+    assert forbidden_imports(oracle, DEV_ONLY_IMPORTS) != []
+
+
+@pytest.mark.parametrize(
+    ("source", "banned", "module"),
+    [
+        ("import irmsd\n", "copyleft", "irmsd"),
+        ("from irmsd.cli import main\n", "copyleft", "irmsd.cli"),
+        ("def f():\n    import molalignlib\n", "copyleft", "molalignlib"),
+        ("import spyrmsd\n", "dev", "spyrmsd"),
+        ("from rustworkx import PyGraph\n", "dev", "rustworkx"),
+        ("import networkx as nx\n", "dev", "networkx"),
+    ],
+)
+def test_rmsd_tool_scans_report_a_planted_import(
+    tmp_path: Path, source: str, banned: str, module: str
+) -> None:
+    """A planted import of each tool, in a tmp module, is reported with its file and line."""
+    path = tmp_path / "mod.py"
+    path.write_text(source, encoding="utf-8")
+    sets = {"copyleft": COPYLEFT_RMSD_IMPORTS, "dev": DEV_ONLY_IMPORTS}
+    hits = forbidden_imports(tmp_path, sets[banned])
+    assert len(hits) == 1 and hits[0].endswith(f": {module}")
+    if banned == "copyleft":
+        assert forbidden_imports(tmp_path) == hits  # the src scan's set holds them too
+
+
+def test_rmsd_tool_scans_ignore_strings_and_subprocess_arguments(tmp_path: Path) -> None:
+    """A tool named in a string or a subprocess argument list is not an import."""
+    (tmp_path / "mod.py").write_text(
+        "import subprocess\n"
+        "NAME = 'irmsd'\n"
+        "subprocess.run(['irmsd', 'compare', 'a.xyz', 'b.xyz'])\n"
+        "subprocess.run(['molalignlib', '--help'])\n"
+        "DOC = 'import spyrmsd; import networkx'\n",
+        encoding="utf-8",
+    )
+    for banned in (COPYLEFT_RMSD_IMPORTS, DEV_ONLY_IMPORTS, FORBIDDEN_IMPORTS):
+        assert forbidden_imports(tmp_path, banned) == []
+
+
+def test_the_tests_scan_skips_candidate_outputs(tmp_path: Path) -> None:
+    """The tests/ scan never reads a ``candidate_outputs`` directory (run outputs under review)."""
+    (tmp_path / "candidate_outputs").mkdir()
+    (tmp_path / "candidate_outputs" / "x.py").write_text("import irmsd\n", encoding="utf-8")
+    (tmp_path / "ok.py").write_text("x = 1\n", encoding="utf-8")
+    assert forbidden_imports(tmp_path, COPYLEFT_RMSD_IMPORTS, skip=("candidate_outputs",)) == []
 
 
 @pytest.mark.parametrize(

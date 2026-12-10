@@ -40,7 +40,10 @@ How the pseudocode is realised here:
 
 The one exception to "every atom, hydrogens included" is the free rotor (ADR-0098, decision 8; TJ
 b', 12-08): the H of a contact-free CH3, NH3 or SiH3 leave the comparison (``free_rotor_hydrogens``,
-``RotorFreeGraph``), because a methyl at a different angle is the same conformer.
+``RotorFreeGraph``), because a methyl at a different angle is the same conformer. ADR-0105 (TJ
+Q-K5 B, 12-10) extends it to a CF3 or CCl3, whose X leave the comparison unless an X has an atom
+more than three bonds away closer than the sum of their van der Waals radii (RDKit's Bondi-type
+radii; A. Bondi, J. Phys. Chem. 1964, 68, 441-451, DOI 10.1021/j100785a001) in any structure.
 
 There is no parity restriction (ADR-0098, Q-RT2 A): swapping the two hydrogens of a diastereotopic
 CH2 gives the same point set, so it is the same structure.
@@ -841,7 +844,24 @@ def ensemble_guard(
 # Free-rotor hydrogens (ADR-0098, decision 8; TJ b', 12-08)
 
 ROTOR_CENTRES = frozenset({"C", "N", "Si"})
-"""The elements that can centre a free rotor: CH3, NH3 and SiH3 (CF3 and kin are out of scope)."""
+"""The elements that can centre a free H rotor: CH3, NH3 and SiH3 (decision 8)."""
+
+CX3_HALOGENS = frozenset({"F", "Cl"})
+"""The X of a free CX3 rotor on a carbon centre (ADR-0105; TJ Q-K5 B, 12-10)."""
+
+CX3_EXCLUDED_BONDS = 3
+"""Atoms within this many bonds of an X (reference graph) never count as its vdW contact."""
+
+
+@lru_cache(maxsize=None)
+def _vdw_radius(symbol: str) -> float:
+    """Return RDKit's van der Waals radius of an element (``GetPeriodicTable().GetRvdw``).
+
+    Bondi-type values (A. Bondi, J. Phys. Chem. 1964, 68, 441-451, DOI 10.1021/j100785a001).
+    """
+    from rdkit import Chem
+
+    return float(Chem.GetPeriodicTable().GetRvdw(symbol))
 
 
 @dataclass(frozen=True)
@@ -849,12 +869,14 @@ class RotorRefusal:
     """One candidate rotor that stays in the comparison, with its reason.
 
     ``reason`` is ``contact`` (``atoms`` = the H and the second atom, ``value`` its distance,
-    ``cutoff`` the perceiver cutoff it fell under) or ``uncertain`` (``atoms`` = the centre and H
-    that are in the guard's uncertain set; ``value`` and ``cutoff`` are zero).
+    ``cutoff`` the perceiver cutoff it fell under), ``vdw_contact`` (a CX3: ``atoms`` = the X and
+    the second atom, ``value`` their distance, ``cutoff`` the sum of their vdW radii) or
+    ``uncertain`` (``atoms`` = the centre and H or X that are in the guard's uncertain set;
+    ``value`` and ``cutoff`` are zero).
     """
 
     centre: int
-    reason: Literal["contact", "uncertain"]
+    reason: Literal["contact", "vdw_contact", "uncertain"]
     atoms: tuple[int, ...]
     value: float = 0.0
     cutoff: float = 0.0
@@ -862,7 +884,12 @@ class RotorRefusal:
 
 @dataclass(frozen=True)
 class FreeRotors:
-    """The free rotors of an ensemble: the H that leave the comparison and what was refused."""
+    """The free rotors of an ensemble: the atoms that leave the comparison and what was refused.
+
+    ``hydrogens`` holds every rotor atom left out: the H of a CH3, NH3 or SiH3, and the X of a
+    CX3 (ADR-0105). The name is kept from decision 8; the record field
+    ``free_rotor_hydrogens`` carries the same set.
+    """
 
     hydrogens: frozenset[int] = frozenset()
     centres: tuple[int, ...] = ()
@@ -882,7 +909,8 @@ def free_rotor_hydrogens(
     comparison; every other H stays in (OH, CH2, a hydride, an agostic or bridging H).
 
     * **Candidate:** a C, N or Si atom with exactly four neighbours in ``bonds``: three H that bond
-      only to it, and one non-H atom. CH4 (four H), CH2 and CF3 (heavy substituents) are not.
+      only to it, and one non-H atom. CH4 (four H) and CH2 are not; a CF3 or CCl3 is a CX3
+      candidate (below).
     * **Contact test:** the candidate is refused if any of its H has a second atom (any element,
       other than its centre) closer than the perceiver cutoff (covalent-radius sum +
       ``PERCEIVER_MARGIN``) in any structure of ``structures``. The perceiver gives each H one
@@ -890,6 +918,13 @@ def free_rotor_hydrogens(
     * **Fail-safe (decision 5):** the candidate is refused if its centre or any of its H is in
       ``uncertain``.
     * **Count first:** below two structures nothing is evaluated and the result is empty.
+
+    CX3 rotors (ADR-0105; TJ Q-K5, 12-10, "B: yes"): a carbon with exactly four neighbours, three
+    X of one element (X in ``CX3_HALOGENS``) that bond only to it and one other non-H atom. Its X
+    leave the comparison unless the **strict contact test** refuses it: some X has an atom closer
+    than the sum of their van der Waals radii (``_vdw_radius``) in any structure, that atom lying
+    more than ``CX3_EXCLUDED_BONDS`` bonds from the X in ``bonds``. The refusal reason is
+    ``vdw_contact``; the fail-safe is the same, over the centre and its X.
 
     ``structures`` holds the reference and every member (the guard's own convention).
     """
@@ -907,8 +942,20 @@ def free_rotor_hydrogens(
     hydrogens: set[int] = set()
     centres: list[int] = []
     refused: list[RotorRefusal] = []
+    vdw: FloatArray | None = None
     for centre in range(n):
         if symbols[centre] not in ROTOR_CENTRES or len(neighbours[centre]) != 4:
+            continue
+        xs = _cx3_halogens(symbols, neighbours, centre)
+        if xs:
+            if vdw is None:
+                vdw = np.asarray([_vdw_radius(s) for s in symbols], dtype=np.float64)
+            refusal = _cx3_refusal(centre, xs, neighbours, positions, vdw, unsure)
+            if refusal is not None:
+                refused.append(refusal)
+                continue
+            centres.append(centre)
+            hydrogens.update(xs)
             continue
         h_atoms = sorted(a for a in neighbours[centre] if symbols[a] == "H")
         others = [a for a in neighbours[centre] if symbols[a] != "H"]
@@ -941,6 +988,73 @@ def free_rotor_hydrogens(
         centres.append(centre)
         hydrogens.update(h_atoms)
     return FreeRotors(frozenset(hydrogens), tuple(centres), tuple(refused))
+
+
+def _cx3_halogens(symbols: Sequence[str], neighbours: list[set[int]], centre: int) -> list[int]:
+    """Return the three X of a CX3 candidate at ``centre`` (ADR-0105, item 1), else ``[]``.
+
+    The centre is a carbon with exactly four neighbours: three X of one element in
+    ``CX3_HALOGENS``, each bonded only to the centre, and one other non-H atom. Mixed CX2Y, CX2H
+    and CX4 are not candidates.
+    """
+    if symbols[centre] != "C" or len(neighbours[centre]) != 4:
+        return []
+    for element in sorted(CX3_HALOGENS):
+        xs = sorted(a for a in neighbours[centre] if symbols[a] == element)
+        if len(xs) != 3:
+            continue
+        (other,) = neighbours[centre].difference(xs)
+        if symbols[other] == "H" or any(neighbours[x] != {centre} for x in xs):
+            return []
+        return xs
+    return []
+
+
+def _within_bonds(neighbours: list[set[int]], start: int, depth: int) -> set[int]:
+    """Return the atoms at most ``depth`` bonds from ``start``, ``start`` included."""
+    seen = {start}
+    frontier = {start}
+    for _ in range(depth):
+        frontier = {b for a in frontier for b in neighbours[a]} - seen
+        seen |= frontier
+    return seen
+
+
+def _cx3_refusal(
+    centre: int,
+    xs: list[int],
+    neighbours: list[set[int]],
+    positions: Sequence[FloatArray],
+    vdw: FloatArray,
+    unsure: frozenset[int],
+) -> RotorRefusal | None:
+    """Return why a CX3 candidate stays compared (ADR-0105, items 2 and 3), or ``None``.
+
+    The strict contact test first: the closest (smallest distance minus vdW sum) X contact with an
+    atom more than ``CX3_EXCLUDED_BONDS`` bonds away, in any structure, refuses it
+    ``vdw_contact``. Then the fail-safe: the centre or an X in the uncertain set.
+    """
+    worst: RotorRefusal | None = None
+    worst_margin = 0.0
+    for x in xs:
+        mask = np.ones(len(vdw), dtype=bool)
+        mask[list(_within_bonds(neighbours, x, CX3_EXCLUDED_BONDS))] = False
+        cutoffs = vdw[x] + vdw
+        for xyz in positions:
+            dists = np.linalg.norm(xyz - xyz[x], axis=1)
+            for near in np.nonzero(mask & (dists < cutoffs))[0].tolist():
+                margin = float(dists[near] - cutoffs[near])
+                if worst is None or margin < worst_margin:
+                    worst_margin = margin
+                    worst = RotorRefusal(
+                        centre, "vdw_contact", (x, near), float(dists[near]), float(cutoffs[near])
+                    )
+    if worst is not None:
+        return worst
+    flagged = tuple(a for a in (centre, *xs) if a in unsure)
+    if flagged:
+        return RotorRefusal(centre, "uncertain", flagged)
+    return None
 
 
 class RotorFreeGraph:

@@ -17,7 +17,7 @@
 | OPR.0.10.5.2 | 02-signed-bond-motion | audited | OPR.0.10.5.1 | 2026-12-10T11:18:08+00:00 audited |
 | OPR.0.10.5.3 | 03-sn2-case-run | executed | OPR.0.10.5.1, OPR.0.10.5.2 | 2026-12-10T13:52:05+00:00 executed |
 | OPR.0.10.5.4 | 04-mirror-on-pairing | audited |  | 2026-12-10T15:29:34+00:00 audited |
-| OPR.0.10.5.5 | 05-pairing-hard-cases-cx3-import-ban | compiled | OPR.0.10.5.4 | 2026-12-10T05:48:52+00:00 compiled |
+| OPR.0.10.5.5 | 05-pairing-hard-cases-cx3-import-ban | executing | OPR.0.10.5.4 | 2026-12-10T15:32:13+00:00 executing |
 | OPR.0.10.5.6 | 06-dedup-prefilter | compiled | OPR.0.10.5.5 | 2026-12-10T06:00:22+00:00 compiled |
 | OPR.0.10.5.7 | 07-verdict | compiled | OPR.0.10.5.1, OPR.0.10.5.2, OPR.0.10.5.3, OPR.0.10.5.4, OPR.0.10.5.5, OPR.0.10.5.6 | 2026-12-10T06:00:29+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->
