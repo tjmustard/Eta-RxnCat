@@ -1,0 +1,278 @@
+{
+  "version": "0.10.5",
+  "derived_by": "tests/e2e/acceptance_record_case.py",
+  "case_id": "sn2-cl-identity-parthiban2001",
+  "case_sha256": "112d4f1340af2f171e849f87d42275e3262b8893353cb73ade86cb54fc607ff4",
+  "citations": {
+    "parthiban2001": "Parthiban, S.; de Oliveira, G.; Martin, J. M. L. Benchmark ab initio energy profiles for the gas-phase SN2 reactions Y- + CH3X -> CH3Y + X- (X,Y = F,Cl,Br). Validation of hybrid DFT methods. J. Phys. Chem. A 2001, 105, 895-904. DOI 10.1021/jp0031000",
+    "grimme2012": "Grimme, S. Supramolecular binding thermodynamics by dispersion-corrected density functional theory. Chem. Eur. J. 2012, 18, 9955-9964. DOI 10.1002/chem.201200497",
+    "free_energies_quasi_rrho": "Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497",
+    "uma": "Wood et al., Adv. Neural Inf. Process. Syst. 2025, 38, 143528, DOI 10.52202/085713-4310",
+    "omol25": "Levine et al., The Open Molecules 2025 (OMol25) Dataset, arXiv:2505.08762 (preprint)",
+    "gfn2_xtb": "Bannwarth, Ehlert, Grimme, J. Chem. Theory Comput. 2019, 15, 1652, DOI 10.1021/acs.jctc.8b01176",
+    "alpb": "Ehlert, Stahn, Spicher, Grimme, J. Chem. Theory Comput. 2021, 17, 4250, DOI 10.1021/acs.jctc.1c00471"
+  },
+  "gates": {
+    "K1": {
+      "kind": "sign",
+      "window_kcal_mol": null,
+      "margin_kcal_mol": null,
+      "basis": {
+        "path": "measurements/PMC1.json",
+        "sha256": "6dad42eddb8c7c8b28f24084d8942051f3cf9468de72dd48f9e835589597c205"
+      }
+    },
+    "K2": {
+      "kind": "window",
+      "window_kcal_mol": [
+        10.61,
+        16.61
+      ],
+      "margin_kcal_mol": 1.0,
+      "basis": {
+        "path": "measurements/PMC1.json",
+        "sha256": "6dad42eddb8c7c8b28f24084d8942051f3cf9468de72dd48f9e835589597c205"
+      }
+    }
+  },
+  "unconfirmed_literature_ids": [],
+  "engines": {
+    "uma": {
+      "plan_sha256": "c215aaaa78407ba87450166aaeab8033851f9ab2ee2ff6fda40d21fdf33f0077",
+      "eta_version": "0.10.4",
+      "nodes": {
+        "cpx": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "ts": {
+          "status": "computed",
+          "reason_code": null
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/scheduler_run.json",
+      "rows_by_verdict": {
+        "pass": 2,
+        "fail": 0,
+        "reported": 0,
+        "missing": 1
+      },
+      "rows": {
+        "K1": {
+          "class": "reported",
+          "code": null,
+          "delta_kcal_mol": 0.5919998737661363,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 14.201999873766136,
+          "gate_kind": "sign",
+          "id": "K1",
+          "literature_unit": "kcal_mol",
+          "literature_value": "13.61",
+          "locator": "article Table 4, p. 900",
+          "quantity": "dE_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": null
+        },
+        "K1g": {
+          "class": "reported",
+          "code": "plan_run_missing",
+          "delta_kcal_mol": null,
+          "engine_scope": "gfn2",
+          "eta_value_kcal_mol": null,
+          "gate_kind": null,
+          "id": "K1g",
+          "literature_unit": "kcal_mol",
+          "literature_value": "13.61",
+          "locator": "article Table 4, p. 900",
+          "quantity": "dE_dagger",
+          "verdict": "missing",
+          "window_kcal_mol": null
+        },
+        "K2": {
+          "class": "reported",
+          "code": null,
+          "delta_kcal_mol": 0.5919998737661363,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 14.201999873766136,
+          "gate_kind": "window",
+          "id": "K2",
+          "literature_unit": "kcal_mol",
+          "literature_value": "13.61",
+          "locator": "article Table 4, p. 900",
+          "quantity": "dE_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": [
+            10.61,
+            16.61
+          ]
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "block_1",
+            "wall_time_s": 0.4
+          },
+          {
+            "label": "block_2",
+            "wall_time_s": 29.3
+          },
+          {
+            "label": "block_3",
+            "wall_time_s": 0.4
+          },
+          {
+            "label": "block_4",
+            "wall_time_s": 0.3
+          },
+          {
+            "label": "block_5",
+            "wall_time_s": 0.3
+          }
+        ],
+        "total_wall_s": 30.7
+      },
+      "junit": {
+        "tests": 1,
+        "skips": 0,
+        "source": "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/junit.xml"
+      }
+    },
+    "gfn2": {
+      "plan_sha256": "328534c33331cef1a62b7a4fc36c770f2594abecad915344e4b745df3de89a64",
+      "eta_version": "0.10.4",
+      "nodes": {
+        "cpx": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "ts": {
+          "status": "failed",
+          "reason_code": "all_templates_failed"
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/scheduler_run.json",
+      "rows_by_verdict": {
+        "pass": 2,
+        "fail": 0,
+        "reported": 0,
+        "missing": 1
+      },
+      "rows": {
+        "K1": {
+          "class": "reported",
+          "code": null,
+          "delta_kcal_mol": 0.5919998737661363,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 14.201999873766136,
+          "gate_kind": "sign",
+          "id": "K1",
+          "literature_unit": "kcal_mol",
+          "literature_value": "13.61",
+          "locator": "article Table 4, p. 900",
+          "quantity": "dE_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": null
+        },
+        "K1g": {
+          "class": "reported",
+          "code": "quantity_missing",
+          "delta_kcal_mol": null,
+          "engine_scope": "gfn2",
+          "eta_value_kcal_mol": null,
+          "gate_kind": null,
+          "id": "K1g",
+          "literature_unit": "kcal_mol",
+          "literature_value": "13.61",
+          "locator": "article Table 4, p. 900",
+          "quantity": "dE_dagger",
+          "verdict": "missing",
+          "window_kcal_mol": null
+        },
+        "K2": {
+          "class": "reported",
+          "code": null,
+          "delta_kcal_mol": 0.5919998737661363,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 14.201999873766136,
+          "gate_kind": "window",
+          "id": "K2",
+          "literature_unit": "kcal_mol",
+          "literature_value": "13.61",
+          "locator": "article Table 4, p. 900",
+          "quantity": "dE_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": [
+            10.61,
+            16.61
+          ]
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "run",
+            "wall_time_s": 2.9
+          },
+          {
+            "label": "summary",
+            "wall_time_s": 0.3
+          },
+          {
+            "label": "compare",
+            "wall_time_s": 0.3
+          }
+        ],
+        "total_wall_s": 3.5
+      }
+    }
+  },
+  "stalls": {
+    "stall_count": 0,
+    "by_code": {
+      "pre_relax_failed:PreRelaxTimeout": 0,
+      "graft_pre_relax_timeout": 0,
+      "pre_relax_failed:OptimizerStallError": 0,
+      "graft_pre_relax_stall": 0,
+      "optimizer_worker_died": 0,
+      "optimizer_stall": 0
+    },
+    "by_run": {},
+    "n_runs_counted": 2
+  },
+  "bundle": {
+    "path": "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/review/",
+    "root_manifest_sha256": "84f58fb52a8c0c38f074737b9441b54dd7149db42d1d6df4c4e1c303ec28ebb9",
+    "files_listed": 7,
+    "source": "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/review/MANIFEST.sha256"
+  },
+  "inputs": {
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/case_comparison.json": "d5573604baf4860ecad87593dbec7d647a33e078b09130cc97fe055a6d042196",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/comparison.csv": "43677925cbf32e7654995f41c927d499f2e82a384203ea651a918176cbd2b529",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/scheduler_run.json": "2336cf8593abf6d8109796ee60f7c632317dabf4ba432588beafc1701dd137f8",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/summary/candidates.csv": "7e4c8ebd92c794fdc124415a81612a8571e5ed8c11f339f85230ac87dc7b15c5",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/summary/cycles.csv": "9e05f457ab54671b801f318774ac7f3c1fc91f0bae4d8e5a85f04f115536b23b",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/summary/node_energies.csv": "41d277cda7d88cb688760b5eaf8b940f37f14ca6398bcd6eff29a7e740ef62c2",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/summary/nodes.csv": "65e28ada96586d22cc42b8baca4c70367c9904b064c95d43e83ff835dd291b74",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/summary/samplers.csv": "3ef9930f5971bf54bba43c5958e23622152d668814be6c903b2091068d10aec1",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/summary/selectivity.csv": "17003b6822ac110db969882feb92287d10a6d3b044a1ea5950d67188931bef39",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/summary/summary.json": "c19ae8a376f8ae797b005e3d8cb3c2c3c8a70f31d9185f0700d32386ebb4ace4",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/summary/topology.csv": "e4ecc973037dc25a5ef5ada944831f10cc8dc933f7232a38bd680d6fb9c50048",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/walls.json": "8e9fb449c9f4ad2cf683aff818618c42c90cb8e7b992c63de232837df629f6ef",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/case_comparison.json": "b1663299f2d9b483ab8c756132ea04da6f70b45fce05429d7326749b34960b4d",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/comparison.csv": "1b9e6e0877fc616fcba1187a1965e6feffcbebee4137255bb21b56822e29be06",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/junit.xml": "e9a950cf6f47d941010bcdfc66d86c1515a0b1e298aaa4d01ca92ef3f6a07c9d",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/review/MANIFEST.sha256": "84f58fb52a8c0c38f074737b9441b54dd7149db42d1d6df4c4e1c303ec28ebb9",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/review/run_data.json": "b0ae194c0c544e3eef3ec5fe4f4317b891dcdd5d2ddcbd71a2627ac77b2ed48d",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/scheduler_run.json": "ebf727d9ba7a41adb56ad674998f59278849c9bd3604021e308129962f052f00",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/summary/candidates.csv": "7e4c8ebd92c794fdc124415a81612a8571e5ed8c11f339f85230ac87dc7b15c5",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/summary/cycles.csv": "9e05f457ab54671b801f318774ac7f3c1fc91f0bae4d8e5a85f04f115536b23b",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/summary/node_energies.csv": "e55c58bdc931d28f6661796fc7b32d091933db0c510696e8c8769ba214b99d5c",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/summary/nodes.csv": "070e997ff96474db69bab3866e2a1ec3803c2a32c39ad9fa370c7939b2b222e8",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/summary/samplers.csv": "6294b40cfe41f3fff5f13e9010832e6d8adb64f95db5153e368535113c24af84",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/summary/selectivity.csv": "17003b6822ac110db969882feb92287d10a6d3b044a1ea5950d67188931bef39",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/summary/summary.json": "2251b40bc53424ee1a157090be40b9702ea8d16ee9161dc6744a33ebbd59c441",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/summary/topology.csv": "f94e02da691711a8d2e71882f168b14ce6e33529e1be914e7b21194025cec01a",
+    "tests/candidate_outputs/v0.10.5/sn2-cl-identity-parthiban2001.uma/tutorial_blocks.json": "33e4c3aa77eda167165f5d398cb59dcb02ab9343f05b8dfbce6073df7d6c7b6b"
+  }
+}
