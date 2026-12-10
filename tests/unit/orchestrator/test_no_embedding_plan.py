@@ -241,19 +241,24 @@ def undo_prefilter(monkeypatch: pytest.MonkeyPatch) -> list[tuple[int, int, int]
     """
     real_skips = P.EnsemblePairing._skips
     real_record = P.EnsemblePairing.record
-    aside: dict[int, list[P.PairResult]] = {}
+    # Keyed by id(); each entry holds its pairing alive, so a freed pairing's id cannot be reused
+    # by a later one and hand it another pairing's skipped pairs.
+    aside: dict[int, tuple[P.EnsemblePairing, list[P.PairResult]]] = {}
     moved: list[tuple[int, int, int]] = []
 
     def skips(self: P.EnsemblePairing, reference_xyz: Any, other_xyz: Any) -> bool:
         skipped = real_skips(self, reference_xyz, other_xyz)
         if skipped:
             assert self.graph is not None
-            aside.setdefault(id(self), []).append(self.graph.pair(reference_xyz, other_xyz))
+            entry = aside.setdefault(id(self), (self, []))
+            entry[1].append(self.graph.pair(reference_xyz, other_xyz))
         return skipped
 
     def record(self: P.EnsemblePairing) -> Any:
         rec = real_record(self)
-        pairs = aside.get(id(self), [])
+        entry = aside.get(id(self))
+        assert entry is None or entry[0] is self
+        pairs = [] if entry is None else entry[1]
         assert rec.pairs_prefiltered == len(pairs)
         if not pairs:
             assert rec.prefilter_moment_tolerance_rel is None
