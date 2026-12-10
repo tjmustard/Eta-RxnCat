@@ -10,7 +10,7 @@ intent: "A principal-moment pre-filter at 0.061 (2x PM-D1's largest merged-pair 
 depends_on: [OPR.0.10.5.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/pairing.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/orchestrator/ts_ensemble.py, "tests/unit/**", "docs/prd/v0.10.5/**"]
@@ -271,9 +271,9 @@ ADR-0098 decisions 4 and 7). ADR-0106 (PROPOSED at compile) is the decision this
   - drop the floor (the floor test fails);
   - route the seed-RMSD through the filter (the seed test fails);
   - make the filter return `same=True` on a skip (the skip test fails).
-- [ ] The before and after replays through the host line. Compare. Write `docs/prd/v0.10.5/dedup_prefilter.md` +
+- [x] The before and after replays through the host line. Compare. Write `docs/prd/v0.10.5/dedup_prefilter.md` +
   JSON.
-- [ ] Gates through the line. Commit named files. Run the updater once. Write the proof. Hand back with the shares,
+- [x] Gates through the line. Commit named files. Run the updater once. Write the proof. Hand back with the shares,
   the profile verdict and the floor value for TJ's page.
 
 ## 4. The Negative Space (Constraints)
@@ -292,17 +292,17 @@ ADR-0098 decisions 4 and 7). ADR-0106 (PROPOSED at compile) is the decision this
 
 ## Proof contract
 
-- [ ] Start sha; the pin count and the list of fresh-run tests that hold a skipped pair.
-- [ ] The profile (command, job line, exit, wall, peak RSS, top functions), and each speedup with its per-pair gain
+- [x] Start sha; the pin count and the list of fresh-run tests that hold a skipped pair.
+- [x] The profile (command, job line, exit, wall, peak RSS, top functions), and each speedup with its per-pair gain
   and bit-identity test, or "null: no allowed change gains measurably".
-- [ ] The tests and each mutation with the test that caught it. The floor's value and reason. The record field
+- [x] The tests and each mutation with the test that caught it. The floor's value and reason. The record field
   names.
-- [ ] Both replays: job lines, shas, exits, walls, peak RSS. Per block: merges identical (yes/no, with byte
+- [x] Both replays: job lines, shas, exits, walls, peak RSS. Per block: merges identical (yes/no, with byte
   counts), the count identity, and skips. The 40 ensemble merges. The minima dedups (mapped, unmapped, the search).
   The largest merged-pair moment difference.
-- [ ] The shares before → after per case, against 10 %, and the document's path.
-- [ ] Each pre-ruled pin move with before → after.
-- [ ] ruff check, the ruff format oracle, mypy, the full suite and the scrub, each with command and exit.
+- [x] The shares before → after per case, against 10 %, and the document's path.
+- [x] Each pre-ruled pin move with before → after.
+- [x] ruff check, the ruff format oracle, mypy, the full suite and the scrub, each with command and exit.
 
 ## Source material
 

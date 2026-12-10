@@ -6,10 +6,14 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+Every `## Proof contract` item maps to `proof/01-builder.md`: Start and pins (§1); the profile and speedup (§2); tests, mutations, the floor and the record field names (§3); both replays, the ensemble and species merges and the largest merged-pair moment difference (§4); the shares and the document path (§5); the pre-ruled pin moves (§6); the oracles and the r1 suite failure with its fix (§7).
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: replays 7d8d02f vs 93f7b08: 6 blocks merges byte-identical, 40 ensemble merges + 4 species dedups identical, 0 gate failures, max merged-pair moment diff 0.030616 < 0.061; shares CPA 25.7->4.9, Ru 6.4->0.9, NHC 14.8->3.5 pct (all below 10); _squared_distances 83 pct of pairing, bit-identical speedup; floor 10 amu.A2; suites extras 5900p/1s, no-extras 5897p/4s exit 0
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+- Species dedups: 4 mapped, 2 unmapped (NHC R2 gfn2/uma: key order does not map); the openconf pre-dedup is not replayable (raw pool not stored). Stated in `proof/01-builder.md` §4.
+- The small-moment floor (10 amu·Å²) skipped nothing on the stored blocks (smallest moment compared 1,311 amu·Å²); it goes to TJ with ADR-0106's approval (lead).
+- Shares are v0.10.4's upper-bound method (replay wall over job wall), not a fresh job.
