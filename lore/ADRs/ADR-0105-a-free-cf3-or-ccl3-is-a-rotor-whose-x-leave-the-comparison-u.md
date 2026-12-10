@@ -36,6 +36,12 @@ The advisor told TJ the risk, and TJ accepted it:
   every structure's vdW sums would be merged.
 - No shipped case's SMILES carries a CX₃ at `ee61631`, so the rule is proven by unit tests and the replay until a
   case has one.
+- **Limit (measured 2026-12-10, slice 05; TJ chose to approve with this note, 2026-12-10).** With the three-bond
+  exclusion, on a chain of two or more carbons beyond the CX₃ carbon, an H on the second chain carbon is four bonds
+  from an X. It sits inside the X···H vdW sum even when staggered (MMFF all-anti: F···H 2.60–2.63 Å against 2.70 Å;
+  Cl···H 2.85–2.88 Å against 3.00 Å). So the rule merges only tops with nothing beyond three bonds of an X (CX₃–CH₃,
+  CX₃–CN and the like). A CX₃ on a chain stays refused (`vdw_contact`), and its rotamers are kept apart. This is
+  conservative: it merges no distinct structures. Revisit on the first real CF₃-on-chain case.
 
 ## Status
 
