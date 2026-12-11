@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
   ADR: 106
-  STORY: 5
+  STORY: 7
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -5805,3 +5805,79 @@ nodes:
     warrant: Approve for release.
     ref: approve nonce e1608fe7ac1e087a0490f9e52d1a8d10
     warrant_source: own
+- id: STORY-0006
+  type: story
+  title: 'Replan 03: GFN2 S_N2 ts refused at the perception cutoff is a recorded finding
+    (R-12)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0006-replan-03-gfn2-s-n2-ts-refused-at-the-perception-cutoff-is-a.md
+  content_sha256: 6285179e89343990af20b4984eef750cf65f0a8aa1d03c06b46a70067469e471
+  anchors:
+    components: []
+    files:
+    - src/eta_rxncat/conformers/ts_sampler.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-11T09:45:06+00:00'
+    source: 03-sn2-case-run
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-11T09:45:06+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: 03-sn2-case-run
+- id: STORY-0007
+  type: story
+  title: 'Replan 03: TJ''s Phase 3 verdict on the S_N2 case; fixtures promoted; GFN2
+    refusal accepted for v0.10.5 only (R-13)'
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/STORIES/STORY-0007-replan-03-tj-s-phase-3-verdict-on-the-s-n2-case-fixtures-pro.md
+  content_sha256: b795ba47c72f3ef3ad7404f1d939f56d5cb968d9a3d0aaa2a3dd12327218ad5d
+  anchors:
+    components: []
+    files:
+    - tests/unit/test_dump_stability.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-11T09:45:07+00:00'
+    source: 03-sn2-case-run
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-11T09:45:07+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: 03-sn2-case-run

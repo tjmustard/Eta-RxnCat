@@ -227,6 +227,8 @@ full list: `hyper_lore.py list --status REJECTED`
 - [STORY-0003](STORIES/STORY-0003-slice-14-ensemble-ee-allowed-under-the-absolute-orientation.md) Slice 14: ensemble ee allowed under the absolute orientation check (replan of slice 06)
 - [STORY-0004](STORIES/STORY-0004-slice-14-near-flat-orientation-rule-set-at-0-5-a-3-replan-of.md) Slice 14: near-flat orientation rule set at 0.5 A^3 (replan of slice 06)
 - [STORY-0005](STORIES/STORY-0005-slice-15-cpa-re-search-follows-the-single-negative-mode-repl.md) Slice 15: CPA re-search follows the single negative mode (replan of slice 06)
+- [STORY-0006](STORIES/STORY-0006-replan-03-gfn2-s-n2-ts-refused-at-the-perception-cutoff-is-a.md) Replan 03: GFN2 S_N2 ts refused at the perception cutoff is a recorded finding (R-12)
+- [STORY-0007](STORIES/STORY-0007-replan-03-tj-s-phase-3-verdict-on-the-s-n2-case-fixtures-pro.md) Replan 03: TJ's Phase 3 verdict on the S_N2 case; fixtures promoted; GFN2 refusal accepted for v0.10.5 only (R-13)
 
 ## Where things live
 
