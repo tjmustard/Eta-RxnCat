@@ -39,5 +39,5 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 
 ## Lore capture
 
-- replans: 2 (662d3b1 and 952321f, both slice 03; `git log -E --grep='^HACF-Replan-Of:' --grep='resolve: replan' ee61631..020d9a7`)
-- stories: STORY-0006 (replan 662d3b1, R-12), STORY-0007 (replan 952321f, R-13)
+- replans: 2
+- stories: STORY-0006, STORY-0007
