@@ -246,8 +246,8 @@ def undo_prefilter(monkeypatch: pytest.MonkeyPatch) -> list[tuple[int, int, int]
     aside: dict[int, tuple[P.EnsemblePairing, list[P.PairResult]]] = {}
     moved: list[tuple[int, int, int]] = []
 
-    def skips(self: P.EnsemblePairing, reference_xyz: Any, other_xyz: Any) -> bool:
-        skipped = real_skips(self, reference_xyz, other_xyz)
+    def skips(self: P.EnsemblePairing, reference_xyz: Any, other_xyz: Any, rmsd_max: float) -> bool:
+        skipped = real_skips(self, reference_xyz, other_xyz, rmsd_max)
         if skipped:
             assert self.graph is not None
             entry = aside.setdefault(id(self), (self, []))

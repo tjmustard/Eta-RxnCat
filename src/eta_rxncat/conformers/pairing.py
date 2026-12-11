@@ -143,14 +143,28 @@ largest difference over every merged pair of the v0.10.4 stored blocks (2,041 sa
 ensemble merges), 0.030616 (NHC sampler), and doubled it: 2 x 0.030616 = 0.061231, written 0.061.
 It changes only through a new ADR with a re-measure; it is not a plan option and enters no key."""
 
-PREFILTER_MOMENT_FLOOR_AMU_ANGSTROM2 = 10.0
-"""A principal moment below this (amu A^2) in both structures does not count toward a skip.
 
-A near-linear structure's smallest moment is near zero, so its relative difference is noise and
-could pass the tolerance for two copies of one structure. That moment is the sum of m d^2 over the
-atoms' distances d from the long axis; copies within the 0.125 A dedup RMSD can differ in it by
-about M x 0.125^2, which is 10 amu A^2 for M = 640 amu. The floor can only make the filter skip
-less, so it never changes a merge (slice 06's proof gives the smallest moment it measured)."""
+def prefilter_moment_floor(total_mass_amu: float, rmsd_max_angstrom: float) -> float:
+    """Return the small-moment floor (amu A^2) of one pair: M x r^2 / the tolerance (0.061).
+
+    A component whose larger moment is below it does not count toward a skip (ADR-0106, slice 06).
+    A near-linear structure's smallest moment is near zero, so its relative difference is noise and
+    could pass the tolerance for two copies of one structure. That moment is the sum of m d^2 over
+    the atoms' distances d from the long axis; for atoms near the axis, copies within the site's
+    dedup RMSD r can differ in it by about delta = M x r^2. A component of size I then reads as a
+    relative difference of up to delta / I, which exceeds the tolerance whenever
+    I < delta / 0.061, so the floor is that bound, not delta itself.
+
+    M is per pair, not a stated constant: the mass of the pairing's own atoms (``graph.keep``, the
+    same structure for both members), and r is the RMSD the site compares with, so the floor scales
+    with the structure (12.8 amu A^2 for H-C#C-C#C-H, 77.3 for I-C#C-C#C-I, at r = 0.125 A). One
+    constant M would under-protect every heavier structure. The model is first-order in the
+    near-axis atoms only; a component far from zero is covered by the measured tolerance, which
+    ADR-0106 calls a measured bound, not a proof. The floor can only make the filter skip less, so
+    it never changes a merge (slice 06's proof replays the stored blocks: the smallest moment they
+    compare is 1,311 amu A^2, which this floor reaches only above M = 5,118 amu at r = 0.125 A).
+    """
+    return total_mass_amu * rmsd_max_angstrom**2 / PREFILTER_MOMENT_TOLERANCE_REL
 
 
 class PairingError(Exception):
@@ -1219,14 +1233,14 @@ def principal_moments(xyz: FloatArray, masses: FloatArray) -> FloatArray:
     return np.asarray(np.linalg.eigvalsh(inertia_tensor(xyz, masses)), dtype=np.float64)
 
 
-def moment_difference(moments_a: FloatArray, moments_b: FloatArray) -> float:
+def moment_difference(moments_a: FloatArray, moments_b: FloatArray, floor: float) -> float:
     """Return max_k |I_k^a - I_k^b| / max(I_k^a, I_k^b) over the ascending moments (ADR-0106).
 
-    A component whose larger moment is below ``PREFILTER_MOMENT_FLOOR_AMU_ANGSTROM2`` does not
-    count; with none left the difference is 0.0 (the pairing then decides).
+    A component whose larger moment is below ``floor`` (amu A^2, ``prefilter_moment_floor``) does
+    not count; with none left the difference is 0.0 (the pairing then decides).
     """
     larger = np.maximum(moments_a, moments_b)
-    counted = larger >= PREFILTER_MOMENT_FLOOR_AMU_ANGSTROM2
+    counted = larger >= floor
     if not counted.any():
         return 0.0
     return float((np.abs(moments_a - moments_b)[counted] / larger[counted]).max())
@@ -1325,11 +1339,12 @@ class EnsemblePairing:
             prefilter=prefilter,
         )
 
-    def _skips(self, reference_xyz: FloatArray, other_xyz: FloatArray) -> bool:
+    def _skips(self, reference_xyz: FloatArray, other_xyz: FloatArray, rmsd_max: float) -> bool:
         """Whether the pre-filter calls the pair not the same (moments beyond the tolerance).
 
-        Coordinates that are not two finite arrays of the graph's shape are never skipped: the
-        pairing then refuses them as before.
+        The small-moment floor is ``prefilter_moment_floor`` of the pairing's own mass and the
+        site's ``rmsd_max``. Coordinates that are not two finite arrays of the graph's shape are
+        never skipped: the pairing then refuses them as before.
         """
         if self._masses is None or self.graph is None:
             return False
@@ -1344,6 +1359,7 @@ class EnsemblePairing:
         difference = moment_difference(
             principal_moments(ref[keep], self._masses),
             principal_moments(other[keep], self._masses),
+            prefilter_moment_floor(float(self._masses.sum()), rmsd_max),
         )
         return difference > PREFILTER_MOMENT_TOLERANCE_REL
 
@@ -1361,7 +1377,7 @@ class EnsemblePairing:
         counted in ``pairs_prefiltered`` and in none of the pairing's counts. Otherwise this is
         ``measure``. A refused pair (``PairingError``, or a refused build) is not the same.
         """
-        if self.prefilter and self._skips(reference_xyz, other_xyz):
+        if self.prefilter and self._skips(reference_xyz, other_xyz, rmsd_max):
             self.pairs_prefiltered += 1
             skipped = _refused_pair(reference_xyz, other_xyz, start="prefiltered")
             return Comparison(

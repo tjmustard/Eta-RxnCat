@@ -27,7 +27,7 @@ def test_an_over_tolerance_member_keeps_its_rmsd_to_seed(
 
     def measure(self: P.EnsemblePairing, ref: Any, other: Any, *a: Any) -> P.Comparison:
         found = real(self, ref, other, *a)
-        measured.append((found.pair.rmsd, self._skips(ref, other), found.pair.start))
+        measured.append((found.pair.rmsd, self._skips(ref, other, a[0]), found.pair.start))
         return found
 
     monkeypatch.setattr(P.EnsemblePairing, "measure", measure)

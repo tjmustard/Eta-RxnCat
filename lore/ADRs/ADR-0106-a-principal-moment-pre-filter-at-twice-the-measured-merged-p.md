@@ -23,7 +23,7 @@ the pairing. If there is no speedup, the shares are reported as measured, not tu
    - If the relative difference exceeds the tolerance, the pair is **not the same** without pairing.
    - Otherwise the pairing decides, as before.
    - Moments are invariant to rotation and atom permutation, so the filter needs no pairing.
-   - Small-moment floor (slice 06, builder): a component whose larger moment is below 10 amu·Å² does not count toward a skip, because a near-linear structure's smallest moment is noise at about M × 0.125² (10 amu·Å² at M = 640 amu); it can only make the filter skip less.
+   - Small-moment floor (slice 06, builder; corrected in fix round 1): a component whose larger moment is below M × r² / 0.061 does not count toward a skip. A near-linear structure's smallest moment is noise of about δ = M × r² between copies within the site's RMSD r, and a component of size I reads as a relative difference of up to δ / I, which exceeds 0.061 whenever I < δ / 0.061. M is per pair, the mass of the pairing's own atoms, so the floor scales with the structure (77.3 amu·Å² for I–C≡C–C≡C–I at r = 0.125 Å). It can only make the filter skip less.
    - It is a measured bound, not a proof: a 0.125 Å RMSD does not cap the moment difference in general. The safety
      rests on decision 2's measurement and its stop rule.
 2. **The tolerance is measured, not chosen:** 2 × the largest relative difference over every merged pair in the

@@ -8,6 +8,8 @@ the pairing decides as before. The TS ensemble's seed-RMSD site is in
 * the filter removed -> ``test_a_pair_over_the_tolerance_is_not_paired``;
 * the tolerance set to 0.0 -> ``test_a_pair_under_the_tolerance_is_decided_by_the_pairing``;
 * the small-moment floor dropped -> ``test_the_floor_keeps_a_near_linear_copy_for_the_pairing``;
+* the floor set to the noise M x r^2 (not over the tolerance) ->
+  ``test_the_floor_covers_the_band_up_to_noise_over_the_tolerance``;
 * a skip returned as ``same=True`` -> ``test_a_pair_over_the_tolerance_is_not_paired``;
 * the seed RMSD routed through the filter -> ``test_dedup_prefilter_ts.py``.
 
@@ -55,6 +57,13 @@ def own_moments(pairing: P.EnsemblePairing, xyz: np.ndarray, symbols: list[str])
     return P.principal_moments(xyz[keep], atomic_masses_amu([symbols[i] for i in keep]))
 
 
+def own_floor(pairing: P.EnsemblePairing, symbols: list[str]) -> float:
+    """The small-moment floor the pairing applies at ``RMSD_MAX`` (its own atoms' mass)."""
+    assert pairing.graph is not None
+    mass = float(atomic_masses_amu([symbols[i] for i in pairing.graph.keep]).sum())
+    return P.prefilter_moment_floor(mass, RMSD_MAX)
+
+
 @pytest.fixture
 def pair_calls(monkeypatch: pytest.MonkeyPatch) -> list[int]:
     """One entry per pairing computed (``RotorFreeGraph.pair``)."""
@@ -70,9 +79,11 @@ def pair_calls(monkeypatch: pytest.MonkeyPatch) -> list[int]:
 
 
 def test_the_tolerance_and_floor_are_pinned() -> None:
-    """ADR-0106 decision 2's 0.061 (2 x PM-D1's 0.030616) and the builder's 10 amu A^2 floor."""
+    """ADR-0106 decision 2's 0.061 (2 x PM-D1's 0.030616) and the floor M x r^2 / 0.061."""
     assert P.PREFILTER_MOMENT_TOLERANCE_REL == 0.061
-    assert P.PREFILTER_MOMENT_FLOOR_AMU_ANGSTROM2 == 10.0
+    assert P.prefilter_moment_floor(640.0, 0.125) == pytest.approx(640.0 * 0.125**2 / 0.061)
+    assert P.prefilter_moment_floor(640.0, 0.125) == pytest.approx(163.934, abs=1e-3)
+    assert P.prefilter_moment_floor(640.0, 0.25) == pytest.approx(4 * 163.934, abs=4e-3)
 
 
 def test_a_pair_over_the_tolerance_is_not_paired(pair_calls: list[int]) -> None:
@@ -80,7 +91,9 @@ def test_a_pair_over_the_tolerance_is_not_paired(pair_calls: list[int]) -> None:
     a, g = anti(), gauche()
     pairing = butane_pairing(a, g)
     difference = P.moment_difference(
-        own_moments(pairing, xyz_of(a), a.symbols), own_moments(pairing, xyz_of(g), g.symbols)
+        own_moments(pairing, xyz_of(a), a.symbols),
+        own_moments(pairing, xyz_of(g), g.symbols),
+        own_floor(pairing, a.symbols),
     )
     assert difference > P.PREFILTER_MOMENT_TOLERANCE_REL
     found = pairing.compare(xyz_of(a), xyz_of(g), RMSD_MAX, "le")
@@ -102,7 +115,9 @@ def test_a_pair_under_the_tolerance_is_decided_by_the_pairing(pair_calls: list[i
     copy = xyz_of(a) @ turn.T + np.array([1.5, -2.0, 0.7]) + rng.normal(0.0, 0.01, (14, 3))
     pairing = butane_pairing(a, a)
     difference = P.moment_difference(
-        own_moments(pairing, xyz_of(a), a.symbols), own_moments(pairing, copy, a.symbols)
+        own_moments(pairing, xyz_of(a), a.symbols),
+        own_moments(pairing, copy, a.symbols),
+        own_floor(pairing, a.symbols),
     )
     assert 0.0 < difference <= P.PREFILTER_MOMENT_TOLERANCE_REL
     found = pairing.compare(xyz_of(a), copy, RMSD_MAX, "le")
@@ -125,7 +140,7 @@ def test_the_moments_ignore_rotation_translation_and_atom_order() -> None:
     order = np.random.default_rng(11).permutation(len(xyz))
     for other, weights in ((moved, masses), (xyz[order], masses[order])):
         assert np.allclose(P.principal_moments(other, weights), base, rtol=1e-12, atol=1e-9)
-        assert P.moment_difference(base, P.principal_moments(other, weights)) < 1e-12
+        assert P.moment_difference(base, P.principal_moments(other, weights), 0.0) < 1e-12
 
 
 def diacetylene() -> tuple[list[str], list[tuple[int, int]], np.ndarray]:
@@ -150,11 +165,45 @@ def test_the_floor_keeps_a_near_linear_copy_for_the_pairing(pair_calls: list[int
     m_line, m_bent = P.principal_moments(line, masses), P.principal_moments(bent, masses)
     raw = np.abs(m_line - m_bent) / np.maximum(m_line, m_bent)
     assert raw[0] > P.PREFILTER_MOMENT_TOLERANCE_REL  # the noise the floor is for
-    assert max(m_line[0], m_bent[0]) < P.PREFILTER_MOMENT_FLOOR_AMU_ANGSTROM2
+    floor = P.prefilter_moment_floor(float(masses.sum()), RMSD_MAX)
+    assert max(m_line[0], m_bent[0]) < floor
     assert raw[1:].max() <= P.PREFILTER_MOMENT_TOLERANCE_REL
     pairing = P.EnsemblePairing.build(symbols, bonds, [line, bent])
     assert pairing is not None
     found = pairing.compare(line, bent, RMSD_MAX, "le")
+    assert len(pair_calls) == 1 and found.prefiltered is False and found.same is True
+    assert pairing.pairs_prefiltered == 0
+
+
+def diiododiacetylene(amplitude: float) -> tuple[list[str], list[tuple[int, int]], np.ndarray]:
+    """I-C#C-C#C-I bent into a bow (ends up, middle down) by ``amplitude`` A at the iodines."""
+    symbols = ["I", "C", "C", "C", "C", "I"]
+    bonds = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5)]
+    x = np.array([0.0, 2.00, 3.20, 4.58, 5.78, 7.78])
+    bow = np.array([1.0, -0.2, -0.6, -0.6, -0.2, 1.0])
+    return symbols, bonds, np.column_stack([x, amplitude * bow, np.zeros_like(x)])
+
+
+def test_the_floor_covers_the_band_up_to_noise_over_the_tolerance(pair_calls: list[int]) -> None:
+    """Two bowed copies the pairing merges are not skipped, though a smallest moment is >= 10.
+
+    The slice 06 audit's probe (12-11): the copies' smallest moments are 7.29 and 12.97 amu A^2,
+    relative difference 0.44. A floor of 10 amu A^2 (the noise M x r^2 itself) counted that
+    component and skipped the pair; the floor is the noise over the tolerance, 77.3 amu A^2 here.
+    """
+    symbols, bonds, low = diiododiacetylene(0.30)
+    high = diiododiacetylene(0.40)[2]
+    masses = atomic_masses_amu(symbols)
+    m_low, m_high = P.principal_moments(low, masses), P.principal_moments(high, masses)
+    floor = P.prefilter_moment_floor(float(masses.sum()), RMSD_MAX)
+    assert 10.0 <= m_high[0] < floor  # in the band the old floor counted
+    assert (m_high[0] - m_low[0]) / m_high[0] > P.PREFILTER_MOMENT_TOLERANCE_REL
+    unfiltered = P.EnsemblePairing(symbols, bonds, [low, high])
+    assert unfiltered.compare(low, high, RMSD_MAX, "le").same is True
+    pairing = P.EnsemblePairing.build(symbols, bonds, [low, high])
+    assert pairing is not None
+    pair_calls.clear()
+    found = pairing.compare(low, high, RMSD_MAX, "le")
     assert len(pair_calls) == 1 and found.prefiltered is False and found.same is True
     assert pairing.pairs_prefiltered == 0
 
@@ -177,7 +226,7 @@ def test_the_mirror_checks_are_never_filtered(monkeypatch: pytest.MonkeyPatch) -
     assert asked == []
     # the partner check did meet a pair the filter would have skipped (anti against a gauche image)
     pairing = butane_pairing(anti(), gauche())
-    assert pairing._skips(xyz_of(anti()), xyz_of(mirrored(g_plus)))
+    assert pairing._skips(xyz_of(anti()), xyz_of(mirrored(g_plus)), RMSD_MAX)
 
 
 def test_the_record_omits_both_fields_at_zero() -> None:
