@@ -66,7 +66,7 @@ committed file differs. It is the construction resolve's PM-C1 used (`pmc1.py` `
 - The `ts` binding forms C1–Cl2 (`forming_bonds [[1, 2]]`) and breaks Cl0–C1 (`breaking_bonds [[0,
   1]]`); the core is Cl0, C1, Cl2. `case.yaml` lists the same pairs, so `case check`'s
   `plan_bonds_differ` holds for both plans.
-- Both plans opt the TS into G-E (ADR-0103, PROPOSED) at TJ's marked values (S_N2 page 1A, 12-10):
+- Both plans opt the TS into G-E (ADR-0103, CANON) at TJ's marked values (S_N2 page 1A, 12-10):
   signed overlap 0.85, per-bond score 0.70, noise band 0.02. The values were set from the same
   saddle, so they are a regression guard; the energy window is the independent test.
 - The TS's C–Cl distances (about 2.2–2.3 Å) sit near eta's C–Cl bond cutoff and may perceive either
