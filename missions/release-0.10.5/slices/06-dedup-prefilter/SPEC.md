@@ -10,7 +10,7 @@ intent: "A principal-moment pre-filter at 0.061 (2x PM-D1's largest merged-pair 
 depends_on: [OPR.0.10.5.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: executing
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/pairing.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/orchestrator/ts_ensemble.py, "tests/unit/**", "docs/prd/v0.10.5/**"]

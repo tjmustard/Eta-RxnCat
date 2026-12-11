@@ -21,7 +21,13 @@ __all__ = ["idle_host", "surface", "tag_engine"]
 def test_an_over_tolerance_member_keeps_its_rmsd_to_seed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A member the filter would call different from the seed carries the pairing's RMSD."""
+    """A member the filter would call different from the seed carries the pairing's RMSD.
+
+    The toy ensemble is too small for the exact small-moment floor to count any moment (fix round
+    2), so the floor is set to 0 here: every component counts and the toy has a member over the
+    tolerance. This test is about the seed-RMSD site's route, not the floor.
+    """
+    monkeypatch.setattr(P, "prefilter_moment_floor", lambda masses, rmsd_max: 0.0)
     measured: list[tuple[float, bool, str]] = []
     real = P.EnsemblePairing.measure
 

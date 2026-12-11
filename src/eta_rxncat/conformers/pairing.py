@@ -65,6 +65,7 @@ Source: ``docs/prd/v0.10.4/pairing_measure/measure.py spread`` (values copied fr
 other blocks' B and B_H are in ``docs/prd/v0.10.4/DEDUP_BODY_08.md`` with their source rows.
 """
 
+import math
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
@@ -144,27 +145,46 @@ ensemble merges), 0.030616 (NHC sampler), and doubled it: 2 x 0.030616 = 0.06123
 It changes only through a new ADR with a re-measure; it is not a plan option and enters no key."""
 
 
-def prefilter_moment_floor(total_mass_amu: float, rmsd_max_angstrom: float) -> float:
-    """Return the small-moment floor (amu A^2) of one pair: M x r^2 / the tolerance (0.061).
+def prefilter_moment_floor(masses_amu: FloatArray, rmsd_max_angstrom: float) -> float:
+    """Return the small-moment floor (amu A^2) of one pair: W / (1 - sqrt(1 - 0.061))^2.
 
     A component whose larger moment is below it does not count toward a skip (ADR-0106, slice 06).
-    A near-linear structure's smallest moment is near zero, so its relative difference is noise and
-    could pass the tolerance for two copies of one structure. That moment is the sum of m d^2 over
-    the atoms' distances d from the long axis; for atoms near the axis, copies within the site's
-    dedup RMSD r can differ in it by about delta = M x r^2. A component of size I then reads as a
-    relative difference of up to delta / I, which exceeds the tolerance whenever
-    I < delta / 0.061, so the floor is that bound, not delta itself.
+    With this floor the filter never skips a pair the pairing would call the same, for any
+    structure. The bound, for two structures the pairing merges at the site's RMSD r:
 
-    M is per pair, not a stated constant: the mass of the pairing's own atoms (``graph.keep``, the
-    same structure for both members), and r is the RMSD the site compares with, so the floor scales
-    with the structure (12.8 amu A^2 for H-C#C-C#C-H, 77.3 for I-C#C-C#C-I, at r = 0.125 A). One
-    constant M would under-protect every heavier structure. The model is first-order in the
-    near-axis atoms only; a component far from zero is covered by the measured tolerance, which
-    ADR-0106 calls a measured bound, not a proof. The floor can only make the filter skip less, so
-    it never changes a merge (slice 06's proof replays the stored blocks: the smallest moment they
-    compare is 1,311 amu A^2, which this floor reaches only above M = 5,118 amu at r = 0.125 A).
+    * The pairing maps each atom onto one of its own element (``is_automorphism``) and rotates
+      properly, neither of which changes a principal moment. After that fit the residuals e_i
+      satisfy sum |e_i|^2 <= N r^2 (unit-mass RMSD over the N = ``graph.keep`` atoms) and
+      |e_i| < D (``DISPLACEMENT_MAX_ANGSTROM``) for every atom.
+    * For a unit axis v, v.T I v is the squared length of the vector of sqrt(m_i) times each atom's
+      offset from the centre of mass, perpendicular to v. That vector is linear in the
+      coordinates, so by the triangle inequality its length changes by at most sqrt(W), where
+      W = sum m_i |e_i|^2 bounds the mass-weighted residual (re-centring only lowers it). By the
+      min-max theorem the same holds for every sorted principal moment:
+      |sqrt(I_k^a) - sqrt(I_k^b)| <= sqrt(W), the first-order term included.
+    * W is taken at its worst case under both limits: the residual on the heaviest atoms first,
+      each up to D^2, until N r^2 is used. Displacement concentrated on heavy atoms is covered.
+    * Then with I = max(I_k^a, I_k^b) the relative difference is at most
+      1 - (1 - sqrt(W / I))^2, which is at most 0.061 whenever I >= W / (1 - sqrt(1 - 0.061))^2,
+      about 1,042 W. A component at or above the floor cannot pass the tolerance for a merged
+      pair, and one below it does not count.
+
+    ``masses_amu`` are the pairing's own atoms' masses and r is the RMSD the site compares with, so
+    the floor is per pair. It is a worst case, so it is large: 12,396 amu A^2 for I-C#C-C#C-I and
+    1,563 for butane's 8 kept atoms (its methyl H are free rotors) at r = 0.125 A. The filter
+    skips only where a moment is that large and differs by more than 0.061; on a smaller structure
+    it skips nothing. It can only make the filter skip less. The one thing it does not cover is
+    floating-point rounding in the moments (about 1e-12 relative), at a pair exactly on the bound.
     """
-    return total_mass_amu * rmsd_max_angstrom**2 / PREFILTER_MOMENT_TOLERANCE_REL
+    budget = len(masses_amu) * rmsd_max_angstrom**2
+    worst = 0.0
+    for mass in sorted((float(m) for m in masses_amu), reverse=True):
+        share = min(DISPLACEMENT_MAX_ANGSTROM**2, budget)
+        worst += mass * share
+        budget -= share
+        if budget <= 0.0:
+            break
+    return worst / (1.0 - math.sqrt(1.0 - PREFILTER_MOMENT_TOLERANCE_REL)) ** 2
 
 
 class PairingError(Exception):
@@ -1342,8 +1362,8 @@ class EnsemblePairing:
     def _skips(self, reference_xyz: FloatArray, other_xyz: FloatArray, rmsd_max: float) -> bool:
         """Whether the pre-filter calls the pair not the same (moments beyond the tolerance).
 
-        The small-moment floor is ``prefilter_moment_floor`` of the pairing's own mass and the
-        site's ``rmsd_max``. Coordinates that are not two finite arrays of the graph's shape are
+        The small-moment floor is ``prefilter_moment_floor`` of the pairing's own atoms' masses and
+        the site's ``rmsd_max``. Coordinates that are not two finite arrays of the graph's shape are
         never skipped: the pairing then refuses them as before.
         """
         if self._masses is None or self.graph is None:
@@ -1359,7 +1379,7 @@ class EnsemblePairing:
         difference = moment_difference(
             principal_moments(ref[keep], self._masses),
             principal_moments(other[keep], self._masses),
-            prefilter_moment_floor(float(self._masses.sum()), rmsd_max),
+            prefilter_moment_floor(self._masses, rmsd_max),
         )
         return difference > PREFILTER_MOMENT_TOLERANCE_REL
 
