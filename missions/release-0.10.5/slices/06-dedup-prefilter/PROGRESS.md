@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
+- hacf_status: executing
 - status: active
-- last event: 2026-12-10T22:47:29+00:00 executed
+- last event: 2026-12-11T00:54:04+00:00 executing
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -16,3 +16,5 @@
 - 2026-12-10T06:00:22+00:00 compiled - created by hyper_scope.py slice create
 - 2026-12-10T18:41:43+00:00 executing - Start 7d8d02f478ab04f6966939f1f71902b3392d173a; base 7d8d02f; escape_tracking: v1
 - 2026-12-10T22:47:29+00:00 executed
+- 2026-12-11T00:48:39+00:00 audit_failed
+- 2026-12-11T00:54:04+00:00 executing - fix round 1 (audit FAIL iteration 1: small-moment floor); Start 6902431 (cba62c8 + dd0c349 after it are not 06's; HEAD at dd0c349); escape_tracking: v1

@@ -465,7 +465,8 @@
   }
  },
  "decision": "TJ Q-K2 'A + C (Rec)' (12-10); ADR-0106 (PROPOSED)",
- "floor_amu_angstrom2": 10.0,
+ "floor_amu_angstrom2_max": 275.4,
+ "floor_rule": "M x r^2 / 0.061 per pair (M = the pairing's own mass, r = the site's RMSD); max over these cases: heaviest structure 1075.2 amu at r = 0.125 A",
  "gate_failures": [],
  "harness_sha256": {
   "compare.py": "fbc22f2c706634a937e3c7962e2b5a25014d3f1ca98998368b4b2f5ab3995910",

@@ -8,7 +8,7 @@ The pairing is the exact hierarchical node assignment of J. M. Vásquez-Pérez, 
 
 - Principal moments of inertia: mass-weighted, about the centre of mass, over the pairing's own atoms (free-rotor atoms left out), sorted ascending. Relative difference = max_k |I_k^a − I_k^b| / max(I_k^a, I_k^b).
 - Above **0.061** the pair is not the same structure and no pairing is computed (`pairs_prefiltered`). Otherwise the pairing decides, as before. Basis: 2 × 0.030616 (PM-D1's largest merged-pair difference).
-- A component whose larger moment is below **10 amu·Å²** does not count (near-linear noise, about M × 0.125² Å²; 10 amu·Å² at M = 640 amu). It can only skip less.
+- A component whose larger moment is below **M × r² / 0.061** does not count. A near-linear structure's smallest moment is noise of about δ = M × r² between copies within the site's RMSD r, and a component of size I reads as up to δ / I, over 0.061 whenever I < δ / 0.061. M is per pair: the mass of the pairing's own atoms (77.3 amu·Å² for I–C≡C–C≡C–I at r = 0.125 Å). It can only skip less.
 - On at the five merge-deciding sites (species dedup, openconf pre-dedup, TS sampler pre-dedup, refine-level ensemble merge, TS-ensemble merge). Off at the seed RMSD (`rmsd_to_seed`, `EnsemblePairing.measure`) and both mirror checks.
 
 ## C: the profile (CPA sampler pre-dedup, the largest per-pair cost)
@@ -81,7 +81,7 @@ NHC R2 (both levels) is the gap: its replay merges three inputs the record keeps
 | Ru | 0.02710 | 0.00014 | 0.00024 | 4,638 |
 | NHC | 0.03062 | 0.00010 | 0.00040 | 1,311 |
 
-Largest overall: **0.030616** (NHC sampler), PM-D1's value; below 0.061. The smallest moment of any compared structure is far above the 10 amu·Å² floor, so the floor skipped nothing here.
+Largest overall: **0.030616** (NHC sampler), PM-D1's value; below 0.061. The smallest moment of any compared structure (1,311 amu·Å²) is far above the floor, which is at most 275.4 amu·Å² on these cases (heaviest structure 1,075.2 amu at r = 0.125 Å), so the floor skipped nothing here.
 
 ## The shares (as measured, never tuned)
 
