@@ -569,7 +569,8 @@ the follow-ups of v0.10.4's conformer dedup, proven on a benchmark case. The rel
   [`10.1021/jp0031000`](https://doi.org/10.1021/jp0031000)), inside TJ's ±3.0 kcal/mol window, with a
   [tutorial](docs/tutorials/charged-sn2.md). Its free energies are quasi-RRHO (Grimme, S. *Chem. Eur.
   J.* **2012**, *18*, 9955–9964, DOI: [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497))
-  and none is compared. The GFN2-xTB transition state is refused by a defect fixed in v0.10.6.
+  and none is compared. The GFN2-xTB transition state is refused by a known defect; its fix is a
+  committed v0.10.6 item.
 - **The mirror check on the pairing.** Mirror degeneracy and mirror partners are decided by the exact
   pairing (Vásquez-Pérez, J. M. *J. Chem. Theory Comput.* **2026**, *22*, 6118–6127, DOI:
   [`10.1021/acs.jctc.6c00545`](https://doi.org/10.1021/acs.jctc.6c00545)); a pairing that cannot be
