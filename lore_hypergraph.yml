@@ -5752,7 +5752,7 @@ nodes:
   type: decision
   title: A principal-moment pre-filter at twice the measured merged-pair spread skips
     pairings before the exact pairing
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -5782,7 +5782,15 @@ nodes:
     source: OPR.0.10.5
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-11T07:29:21+00:00'
+    warrant: Approve for release.
+    warrant_sha256: 135b3830afc0da3f2191d7bb50f37e4df7152aa5defcc17adb1204116b597439
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 1314d6367895631791f2fbf05db8ce9a7f2a8b3bb8cd86ffe836f3fac6c3cd27
+    nonce: e1608fe7ac1e087a0490f9e52d1a8d10
+    warrant_source: own
   history:
   - at: '2026-12-10T05:51:23+00:00'
     from: null
@@ -5790,3 +5798,10 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.5
+  - at: '2026-12-11T07:29:21+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Approve for release.
+    ref: approve nonce e1608fe7ac1e087a0490f9e52d1a8d10
+    warrant_source: own
