@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: eta_rxncat_scaffold
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - pyproject.toml
   - uv.lock
@@ -47,6 +47,7 @@ nodes:
   - docs/tutorials/nhc-michael-wang2020.md
   - docs/tutorials/ru-metathesis-martinez2022.md
   - .github/workflows/ci.yml
+  - docs/tutorials/charged-sn2.md
   description: >-
     uv MIT pkg eta-rxncat 0.10.4 (hatchling, src, Py 3.12-3.13). Deps openconf==0.0.21,
     numpy, scipy, pydantic, pyyaml, rdkit, pyscf Extras gpu, mlip-mace, mlip-uma,
@@ -83,7 +84,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.10.5.6
+    last_slice: OPR.0.10.5.7
   review:
     reviewed_at: '2026-12-11T04:32:46+00:00'
     reviewed_by: audit:OPR.0.10.5.6
@@ -256,7 +257,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: eta_rxncat_cli
   dimension: Module
-  status: clean
+  status: dirty
   files:
   - src/eta_rxncat/cli.py
   - src/eta_rxncat/__main__.py
@@ -326,7 +327,7 @@ nodes:
     implements: []
     member_of: []
   provenance:
-    last_slice: OPR.0.10.5.6
+    last_slice: OPR.0.10.5.7
   review:
     reviewed_at: '2026-12-11T04:32:46+00:00'
     reviewed_by: audit:OPR.0.10.5.6

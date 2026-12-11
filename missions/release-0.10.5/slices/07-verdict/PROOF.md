@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-guard.md - guard CLEAR: version 0.10.5; CHANGELOG/README/tutorial from records; design export shas = mission SPEC; ruff/format/mypy/scrub 0; suites extras 5903p/1s, no-extras 5900p/4s exit 0; ADR-0102..0106 CANON
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

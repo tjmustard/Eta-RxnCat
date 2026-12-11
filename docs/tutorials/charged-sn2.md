@@ -28,7 +28,7 @@ the plan is bound, before anything runs, with a closed code:
 
 One outcome is new as well: a TS template whose seed has a fragment with no usable anchor records
 `seed:no_anchor`, and the next template is tried, as for a seed that cannot be embedded. Each refusal
-is recorded in ADR-0102 (PROPOSED); each waits for its own release to be lifted.
+is recorded in ADR-0102 (CANON); each waits for its own release to be lifted.
 
 ## The reaction and why two structures
 
@@ -207,10 +207,23 @@ difference as a difference between methods. Every node also has a free energy G,
 quasi-RRHO (Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI
 [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)); no ΔG is compared with the paper.
 
+The released run (v0.10.5, `tests/fixtures/v0.10.5/sn2-cl-identity-parthiban2001.uma/`) reads
+UMA ΔE‡ = 14.202 kcal/mol, 0.592 above 13.61, so `K1` and `K2` pass (`comparison.csv`). Its `ts` has
+one imaginary mode, −439.2 cm⁻¹, with both C–Cl at 2.3204 Å, and passes G-E: signed overlap 0.929,
+per-bond scores 0.805 (`ts_review/ts_review.json`). TJ confirmed the transition state on the release's
+review page (2026-12-10).
+
 ## The GFN2 plan
 
 `plans/gfn2.plan.yaml` is the same case on GFN2-xTB in the gas phase. It is not part of this tutorial,
 and its row `K1g` is reported only.
+
+In v0.10.5 the GFN2 `ts` is refused `seed:face_undetermined`
+(`tests/fixtures/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/ts_review/ts_review.json`), so `K1g`
+reads `missing`. This is a defect, not chemistry: at GFN2's saddle both C–Cl are 2.211 Å, under the
+2.23 Å bond cutoff, and the face check reads the breaking partner as a collinear neighbour. The saddle
+itself is right (−432.0 cm⁻¹, confirmed by TJ). The fix is planned for v0.10.6, with the GFN2 barrier
+run again then.
 
 ## Limits of this case
 

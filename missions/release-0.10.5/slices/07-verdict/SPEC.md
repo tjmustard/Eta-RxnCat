@@ -10,7 +10,7 @@ intent: "After TJ's Phase 3 answer, set version 0.10.5, write the CHANGELOG with
 depends_on: [OPR.0.10.5.1, OPR.0.10.5.2, OPR.0.10.5.3, OPR.0.10.5.4, OPR.0.10.5.5, OPR.0.10.5.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, README.md, CHANGELOG.md, "docs/prd/v0.10.5/**", docs/tutorials/charged-sn2.md, tests/e2e/data/cases/sn2-cl-identity-parthiban2001/SOURCES.md, tests/unit/test_dump_stability.py, tests/unit/test_package.py]
@@ -180,10 +180,10 @@ slice reads them from the tree and `lore/MAP.md` at its commit.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Run `hyper_codegraph.py index`. Set progress to `executing`. Confirm TJ's Phase 3 answer and the promotion
+- [x] Run `hyper_codegraph.py index`. Set progress to `executing`. Confirm TJ's Phase 3 answer and the promotion
   commit (by sha). Read each ADR's state from `lore/MAP.md`.
-- [ ] Version files; CHANGELOG; README; tutorial; DISCREPANCIES; COUNTS.
-- [ ] Design export (sha check first); scrub; suites through the line; commit named files; updater once. Hand back
+- [x] Version files; CHANGELOG; README; tutorial; DISCREPANCIES; COUNTS.
+- [x] Design export (sha check first); scrub; suites through the line; commit named files; updater once. Hand back
   with the five ADR states.
 
 ## 4. The Negative Space (Constraints)
@@ -198,14 +198,14 @@ slice reads them from the tree and `lore/MAP.md` at its commit.
 
 ## Proof contract
 
-- [ ] The version diff and the CHANGELOG section.
-- [ ] The README diff, showing the v0.10.5 bullet moved with its citations, the Pd line, the backlog line and the
+- [x] The version diff and the CHANGELOG section.
+- [x] The README diff, showing the v0.10.5 bullet moved with its citations, the Pd line, the backlog line and the
   Features section. `test_references.py` result.
-- [ ] Tutorial values with their record sources (file + field).
-- [ ] DISCREPANCIES marks (or "none opened"); the COUNTS change, if any, with each file named.
-- [ ] The design export's two sha256s against the mission SPEC.
-- [ ] ruff check, the ruff format oracle, mypy, full pytest and the scrub, each with its command and exit.
-- [ ] The five ADR states at hand-back.
+- [x] Tutorial values with their record sources (file + field).
+- [x] DISCREPANCIES marks (or "none opened"); the COUNTS change, if any, with each file named.
+- [x] The design export's two sha256s against the mission SPEC.
+- [x] ruff check, the ruff format oracle, mypy, full pytest and the scrub, each with its command and exit.
+- [x] The five ADR states at hand-back.
 
 ## Source material
 

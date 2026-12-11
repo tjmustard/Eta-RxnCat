@@ -2,6 +2,201 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.5] - 2026-12-11
+
+v0.10.5 adds no catalyst-family case study. It lets charged closed-shell species run end to end, with
+open shells still refused; it builds G-E, the signed bond-motion TS check, as an opt-in module; it
+proves both on a benchmark case, the gas-phase identity S_N2 Cl⁻ + CH₃Cl at charge −1, gated against
+Parthiban, S.; de Oliveira, G.; Martin, J. M. L. *J. Phys. Chem. A* **2001**, *105*, 895-904, DOI
+`10.1021/jp0031000` (Table 4, Cl, W1′, 13.61 kcal/mol); and it ships the v0.10.4 dedup follow-ups.
+Every ΔG is quasi-RRHO: Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI
+`10.1002/chem.201200497`; no ΔG is compared with the paper. The S_N2 records are
+`tests/fixtures/v0.10.5/`. **No released number moves**: no shipped plan, stage key or record
+changed.
+
+ADR states at this release's commit (`lore/MAP.md`): ADR-0102 (charged closed-shell scope), ADR-0103
+(G-E), ADR-0104 (the mirror check on the pairing), ADR-0105 (the CX₃ rotor) and ADR-0106 (the
+principal-moment pre-filter) are CANON, approved by TJ (lore commits `cba62c8` and `d459d60`).
+
+### Results (S_N2, `engines.uma.rows`, kcal/mol)
+
+| Row | Quantity | Eta | Paper | Eta − paper | Gate | Verdict |
+|---|---|---|---|---|---|---|
+| K1 | UMA ΔE‡, `cpx` to `ts` | 14.202 | 13.61 | +0.592 | sign | pass |
+| K2 | UMA ΔE‡, `cpx` to `ts` | 14.202 | 13.61 | +0.592 | [10.61, 16.61] | pass |
+| K1g | GFN2-xTB ΔE‡, `cpx` to `ts` | — | 13.61 | — | report only | missing |
+
+ΔE is electronic, with no ZPE, against the paper's bottom-of-the-well barrier (TJ Q-K3, ±3.0
+kcal/mol). Eta's UMA and the paper's W1′ are very different methods. The UMA `ts` has one imaginary
+mode, −439.2 cm⁻¹, both C–Cl 2.3204 Å, and passes G-E at TJ's marks: signed overlap 0.929 (≥ 0.85),
+per-bond scores 0.805 and 0.805 (≥ 0.70), noise band 0.02 (`ts_review/ts_review.json` of the UMA
+run). `K1g` is missing because the GFN2 `ts` is refused (the defect under Known issues).
+
+### TJ's Phase 3 (2026-12-10)
+
+TJ answered the review page (relayed verbatim, about 16:24Z): "1 confirm · 2 confirm · P: A · G: A".
+
+- Both S_N2 transition states are confirmed: UMA −439.2 cm⁻¹ and GFN2 −432.0 cm⁻¹, both D₃ₕ.
+- P: A: all 38 candidates promoted to `tests/fixtures/v0.10.5/` (the lead's commit `40ac927`, each
+  blob equal to its candidate at `30d2fec`).
+- G: A: the GFN2 refusal is accepted for v0.10.5 only, as a defect with a committed v0.10.6 fix
+  (Known issues).
+
+### Expected against actual
+
+- **Charged closed-shell runs (slice 01, ADR-0102).** Expected: charged closed-shell plans bind and
+  run; what is not charge-safe is refused at bind; neutral plans unchanged. Actual: refused at bind
+  with closed codes `open_shell_run_not_supported_v0105`, `level_engine_neutral_only` (`mace`,
+  `rdkit_ff`), `charged_ts_sampling_not_supported_v0105`,
+  `charged_graph_sampling_not_supported_v0105`, `graph_key_charge_conflict` and, for an enumerated
+  candidate plan, `charged_run_not_supported_v070` (bind time). `charged_run_not_supported_v080` is
+  still readable in old records and no longer raised. A TS template whose fragment has no usable
+  anchor now records `seed:no_anchor` and falls through to the next template. All 105 committed plans
+  and 76 stage keys of four toy runs are byte-equal before and after (sha256 `68d48e73…`).
+- **G-E (slice 02, ADR-0103).** Expected: an opt-in module; no shipped key moves. Actual: built in
+  `optimize/prfo_bond_motion.py`; `prfo.py` is unchanged (sha256 `897c4e19…`) and all 102 `ts_opt`
+  keys of the 10 shipped plans are byte-equal. The values 0.85 / 0.70 / 0.02 are TJ's marks (S_N2
+  page, 2026-12-10 ~03:50Z). The noise band was re-measured on NHC TS5RR at GFN2 (finite-difference
+  steps 0.005 and 0.010 Bohr): the largest change in a per-bond score was 0.00159, and 10 × 0.00159 =
+  0.0159 ≤ 0.02, so the band holds; it was not raised and went to no ruling. The thresholds are a
+  regression guard; the energy check of the S_N2 is the independent test.
+- **The S_N2 (slice 03).** Expected: UMA ΔE‡_cent within ±3.0 of 13.61 kcal/mol, the TS passing G-E.
+  Actual: 14.202 kcal/mol (+0.592), both gates pass, G-E passes (Results). GFN2 is report only, and
+  its `ts` is refused (Known issues); its `cpx` computed. TJ confirmed both saddles.
+- **The mirror check on the pairing (slice 04, ADR-0104).** Expected: 0 changed decisions on the
+  replayed records. Actual: 0 of 362 (252 g, 110 partner) on the built code, against 22 g changes
+  with the guard in the g build (PM-D2); 0 `PairingError` refusals. **The coverage gap, stated: 162
+  of 181 stored entries were replayed** (13 have no store, 6 are `perceived_graph` and out of scope),
+  and 9 entries' partner decisions are not replayable (TJ's mark-page note, 2026-12-10 ~03:50Z).
+  `PairingError` is now a recorded outcome: a refused pair is never merged.
+- **The pairing hard cases II and the CX₃ rotor (slice 05, ADR-0105).** Expected: ML6, BINOL, η⁵→η³,
+  μ-H and CX₃ verdicts as tabled. Actual: all as computed before the tests, except one: a CF₃ on an
+  alkyl chain stays apart at 60°, refused `vdw_contact`. With the three-bond exclusion, an H on the
+  β-carbon sits four bonds from an X and under the van der Waals sum even when staggered (MMFF,
+  all-anti: F···H 2.60-2.63 Å < 2.70; Cl···H 2.85-2.88 Å < 3.00), so only CX₃–CH₃, CX₃–CN and the
+  like can merge. TJ ruled "A: approve + limit note (Rec)" (2026-12-10 ~20:20Z); the limit note is in
+  ADR-0105 (`a594a82`). The CX₃ rule is TJ Q-K5 B, against the recommendation: merging 60° CF₃
+  rotamers can hide a distinct, lower conformer, because F makes real contacts. The radii are RDKit's
+  `GetRvdw`, Bondi-type values: Bondi, A. *J. Phys. Chem.* **1964**, *68*, 441-451, DOI
+  `10.1021/j100785a001`. The CX₃ replay: 6 sampler blocks, 71,821 pairs, 40 ensemble merges, 0 CX₃
+  candidates, 0 `vdw_contact` refusals, 0 changed merges (no shipped SMILES carries a CX₃, so the rule
+  is proven by unit tests). The import ban holds.
+- **The pre-filter and the profile (slice 06, ADR-0106).** Expected: merge lists
+  byte-identical; shares reported against 10 %, never tuned (TJ Q-K2). Actual: the filter is on at
+  0.061 (2 × 0.030616, the largest merged-pair difference measured) with the exact small-moment floor
+  W / (1 − √(1 − 0.061))² ≈ 1,042 W, and **it pre-filters 0 pairs on every shipped case** (CPA 0 of
+  17,767, Ru 0 of 21,515, NHC 0 of 32,539). Merges and `rmsd_to_seed` are identical before and after.
+  The profile put 83 % of the pairing in `_squared_distances`; its bit-identical rewrite (`93f7b08`)
+  is the speedup. Shares of job wall time, before → after (the builder's fix-round-2 replay at
+  `51cac1e`, `docs/prd/v0.10.5/dedup_prefilter.md`): **CPA 25.9 → 7.1 %, Ru 6.4 → 2.5 %, NHC 14.7 →
+  4.4 %**, all below 10 %, from the speedup alone; the audit's own replay read 7.2, 2.5 and 4.5 %.
+- **The labile metal-bond declaration (TJ Q-K4 "A: with Pd v0.10.7 (Rec)", 2026-12-10 ~04:20-04:40Z).**
+  `[0.10.3]`'s Known issue planned it "with charged-species support, v0.10.5"; it moves to v0.10.7,
+  with Pd. The released `[0.10.3]` text is unchanged.
+- **The signed reaction vector for breaking bonds.** `[0.10.3]`'s Known issue on it is answered by
+  G-E, built and opt-in.
+
+### Stop-and-report events and rulings
+
+- **Slice 03, the GFN2 `ts` refused `seed:face_undetermined`.** The lead ruled option A (2026-12-10
+  12:05Z): an accepted, recorded finding for TJ's Phase 3 page, with no `src` fix in v0.10.5. TJ's
+  "G: A" (Phase 3) made it a defect with a committed v0.10.6 fix.
+- **Slice 03, the case's schema.** The lead ruled `case.yaml` schema 2 for the non-family label
+  `benchmark` (2026-12-10 11:26Z); the three shipped cases stay schema 1.
+- **Slice 05, the CX₃ chain finding.** TJ "A: approve + limit note (Rec)" (2026-12-10 ~20:20Z).
+- **Slice 06, the small-moment floor (two fix rounds).** The audit failed the first floor (10
+  amu·Å², the noise itself) and then the second (M r² / 0.061, which missed the first-order term on
+  heavy, near-axis atoms). The lead ruled option A for fix round 2, a floor from the first-order bound
+  (2026-12-11 01:5xZ), and let the builder replace ADR-0106's "measured bound, not a proof" line
+  (2026-12-11 01:56Z); the exact floor passed the third audit. TJ then chose "B: approve + revisit
+  item (Rec)" for the floor and the shares (2026-12-11 ~04:45Z).
+
+### Added
+
+- Charged closed-shell plans (ADR-0102): any charge at multiplicity 1 binds and runs, the charge
+  reaching every engine. Summary `nodes` rows and RunData `network.nodes[]` carry `charge` and
+  `spin_multiplicity` for a node off (0, 1), and leave them out otherwise; the `nodes` CSV gains the
+  two columns only when a row has them. `NEUTRAL_ONLY_ENGINES` (`mace`, `rdkit_ff`).
+- G-E (ADR-0103), opt-in per TS template with `min_bond_motion_score` (with `breaking_bonds` and the
+  overlap threshold): the P-RFO pick and the A2 check read the signed bond-motion vector, and each
+  declared bond gets a direction and a per-bond score s·Δr/√2 on A2's unit Cartesian mode, three-state
+  against the 0.02 noise band. New reasons `bond_motion_undetermined`, `bond_wrong_direction` and
+  `bond_score_below_threshold`; bind codes `bond_motion_without_breaking_bonds` and
+  `bond_motion_partial_opt_in`. Records gain `bond_motion` (validation, ensemble member, RunData
+  `TSIdentity`), `min_bond_motion_score` and the `signed_bond_motion` pick, each left out when unused.
+- The benchmark case `tests/e2e/data/cases/sn2-cl-identity-parthiban2001/` (`case.yaml` schema 2,
+  family `benchmark`; `cpx` and `ts` only), its UMA and GFN2 plans, the seed script, an E2E and the
+  [charged S_N2 tutorial](docs/tutorials/charged-sn2.md).
+- The free-rotor rule covers CF₃ and CCl₃ (ADR-0105, amending ADR-0098 decision 8): the three X leave
+  the comparison unless an atom more than three bonds away sits within the van der Waals sum of an X
+  (refusal `vdw_contact`); a mixed CX₂Y or CX₂H is not a candidate.
+- Pairing hard-case tests (ML6, BINOL atropisomers, η⁵→η³ slip, μ-H bridging, CF₃ on a chain), and an
+  import ban: `irmsd` (LGPL-3.0) and `molalignlib` (GPL-3.0) in `FORBIDDEN_IMPORTS` and out of the
+  tests, and spyrmsd, rustworkx and networkx never imported by `src/`.
+- The principal-moment pre-filter (ADR-0106) at the five merge-deciding sites, with
+  `pairs_prefiltered` and `prefilter_moment_tolerance_rel` on a dedup record (left out at 0); never
+  at the seed RMSD or the mirror checks.
+
+### Changed
+
+- **Version 0.10.5** in `pyproject.toml`, `src/eta_rxncat/__init__.py` and `uv.lock`.
+- The mirror and degeneracy check runs on the pairing (ADR-0104, TJ Q-D3 B): g is built without the
+  guard's singletons, mirror partners with the guard. `PairingError` is caught once in
+  `EnsemblePairing`: a refused pair is not the same structure (`pairs_refused`), and a refused mirror
+  pairing gives g = 1 with `mirror_outcome: mirror_pairing_refused`. A graph-achiral SMILES species
+  records `mirror_method: pairing`. The automorphism table and its cap leave the species path, so a
+  SMILES species past `max_automorphisms` no longer fails `dedup_capped`; they remain in thermo.
+- The pairing's distance matrix is computed per axis, bit-identical to before; per pair on the
+  replays, CPA 49.4 → 13.21 ms, Ru 22.89 → 8.5 ms, NHC 28.51 → 8.39 ms.
+
+### Documentation
+
+- README: the status names v0.10.5; a Features section for v0.10.5; the Roadmap moves v0.10.5 to
+  Built, adds the metal-bond declaration to the v0.10.7 Pd item, and lists the backlog lines below.
+- `docs/tutorials/charged-sn2.md` and `docs/case-studies/POLICY.md` (schema 2).
+- `docs/prd/v0.10.5/`: the design documents (`design/`) and the pre-filter report
+  (`dedup_prefilter.md` and `.json`).
+
+### Known issues
+
+- **Defect: the face descriptor near the perception cutoff removed the report-only GFN2 number.**
+  `forming_bond_configuration` (`conformers/ts_sampler.py`) reads the TS's own perceived graph. At
+  GFN2's saddle both C–Cl are 2.2111 Å, under the 2.23 Å cutoff, so the breaking partner Cl0 is
+  perceived as bonded and becomes C1's collinear "other"; the volume is 0 and the `ts` is refused
+  `seed:face_undetermined`, although the saddle is right (−432.0 cm⁻¹, confirmed by TJ). The fix is a
+  committed v0.10.6 item (exclude a declared breaking-bond partner from the "others", or use the
+  template's start graph), with the GFN2 barrier re-run then. The promoted GFN2 fixture records the
+  refusal and is expected to fail once the fix lands, which forces a new Phase 3 review. For v0.10.6
+  (Ir) planning: a form/break TS with a declared bond near a cutoff may hit it.
+- Still refused at bind: open-shell runs, charged sampled TSs, charged graph-species sampling, and
+  charged enumeration (the bind-time `charged_run_not_supported_v070`).
+- `perceived_graph` species keep mirror g = 1 (ADR-0104).
+- G-E's weighting for three-centre steps (Ni) is decided at Ni's planning. The remaining difference to
+  TJ's 2026-12-08 rule (one global cutoff with per-TS overrides; dropping the two-sided rule) is for
+  v0.11.0.
+- **The pre-filter filters nothing on the shipped cases.** TJ (2026-12-11 ~04:45Z): revisit the
+  moments pre-filter in v0.10.6, dropping it or tightening W.
+- **CX₃ edges (slice 05 audit).** A mixed-halogen CX₄ (CF₃Cl, CCl₃F) is admitted as a CX₃ candidate,
+  and ADR-0105's "CX₄ is not a candidate" does not settle it. No test pins a four-bond contact
+  refusing (a looser exclusion survives mutation; the Cl chain is untested), and the butyl test's
+  docstring says four bonds where the pinned contact is five. Per ADR-0105's limit note, the contact
+  test is revisited on the first real CF₃-on-chain case.
+- **Species dedup leftovers (slice 04 audit).** `species.py`'s `except DedupCappedError` is
+  unreachable and the `run_species` docstring still says a capped species fails `dedup_capped`;
+  `ConformerOptions.max_automorphisms` is read by no species code while its docstring says reaching it
+  is an error.
+- **G-E and charge test gaps (slice 01 and 02 audits).** No test pins `single_point` on a charged TS
+  node (the code is right); on the candidate fallback path a unit record can carry
+  `min_bond_motion_score` while G-E was not applied, reachable only by a hand-written candidate plan
+  that opts in.
+- **Backlog:** skip the optimiser for a single-atom species. A lone `[Cl-]` fails geomeTRIC while its
+  Hessian, modes and thermo run, which is why the S_N2 case has no separated reactants (TJ's
+  mark-page note, 2026-12-10 ~03:50Z).
+
+### Notes
+
+- No `docs/prd/v0.10.5/DISCREPANCIES.md` was opened.
+
 ## [0.10.4] - 2026-12-09
 
 v0.10.4 adds no case study. It adds a structure-identity gate, sampled conformer ensembles with their
