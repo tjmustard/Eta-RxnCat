@@ -19,5 +19,5 @@
 | OPR.0.10.5.4 | 04-mirror-on-pairing | audited |  | 2026-12-10T15:29:34+00:00 audited |
 | OPR.0.10.5.5 | 05-pairing-hard-cases-cx3-import-ban | audited | OPR.0.10.5.4 | 2026-12-10T18:38:28+00:00 audited |
 | OPR.0.10.5.6 | 06-dedup-prefilter | audited | OPR.0.10.5.5 | 2026-12-11T04:33:49+00:00 audited |
-| OPR.0.10.5.7 | 07-verdict | executed | OPR.0.10.5.1, OPR.0.10.5.2, OPR.0.10.5.3, OPR.0.10.5.4, OPR.0.10.5.5, OPR.0.10.5.6 | 2026-12-11T08:09:37+00:00 executed |
+| OPR.0.10.5.7 | 07-verdict | audited | OPR.0.10.5.1, OPR.0.10.5.2, OPR.0.10.5.3, OPR.0.10.5.4, OPR.0.10.5.5, OPR.0.10.5.6 | 2026-12-11T08:59:50+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->
