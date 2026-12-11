@@ -28,18 +28,18 @@ The pairing is the exact hierarchical node assignment of J. M. Vásquez-Pérez, 
 
 **The speedup (`93f7b08`):** `_squared_distances` forms (dx·dx + dy·dy) + dz·dz, the same products added in the same order, so every value is bit-identical; `_best_for_start`'s inline copy of the formula calls it. No start, iteration, assignment or float changes. Tests compare the arrays and whole pairings against the Start functions bit for bit.
 
-## The replay (before `7d8d02f`, after `93f7b08`)
+## The replay (before `7d8d02f`, after `51cac1e`)
 
 PM-D1's private store copies, opened read-only; no engine; each run one host-line job (CPU, `--ram-mb 4096`). Sampler blocks through the v0.10.4 slice 06 driver; the TS-ensemble merges re-decided from the stored `ts_opt` geometries; the species dedups that could be mapped to stored geometries replayed through `dedup.py`.
 
 | Case | TS | Merges (bytes) | Identical | Distinct starts | Pairs paired before → after | Pre-filtered | Skipped |
 |---|---|---|---|---|---|---|---|
-| CPA | TS-1-major | 52 (10,863) | yes | 16 | 377 → 366 | 11 | 2.9 % |
-| CPA | TS-1-minor | 295 (62,115) | yes | 119 | 17,390 → 11,563 | 5,827 | 33.5 % |
-| Ru | TS_cis | 514 (108,360) | yes | 65 | 10,564 → 2,314 | 8,250 | 78.1 % |
-| Ru | TS_trans | 662 (139,389) | yes | 59 | 10,951 → 6,533 | 4,418 | 40.3 % |
-| NHC | TS5RR | 343 (72,419) | yes | 136 | 27,081 → 21,444 | 5,637 | 20.8 % |
-| NHC | TS5SS | 175 (37,017) | yes | 56 | 5,458 → 4,589 | 869 | 15.9 % |
+| CPA | TS-1-major | 52 (10,863) | yes | 16 | 377 → 377 | 0 | 0.0 % |
+| CPA | TS-1-minor | 295 (62,115) | yes | 119 | 17,390 → 17,390 | 0 | 0.0 % |
+| Ru | TS_cis | 514 (108,360) | yes | 65 | 10,564 → 10,564 | 0 | 0.0 % |
+| Ru | TS_trans | 662 (139,389) | yes | 59 | 10,951 → 10,951 | 0 | 0.0 % |
+| NHC | TS5RR | 343 (72,419) | yes | 136 | 27,081 → 27,081 | 0 | 0.0 % |
+| NHC | TS5SS | 175 (37,017) | yes | 56 | 5,458 → 5,458 | 0 | 0.0 % |
 
 Every block: `pairs_compared(after) + pairs_prefiltered(after) = pairs_compared(before)`; distinct starts and the searched set equal the record. **TS ensembles:** every level's re-decided merges and `rmsd_to_seed` are bit-identical before and after:
 
@@ -47,12 +47,12 @@ Every block: `pairs_compared(after) + pairs_prefiltered(after) = pairs_compared(
 |---|---|---|---|---|---|
 | CPA | TS-1-major@gfn2_alpb_toluene | 4 | 0 | yes | 0 |
 | CPA | TS-1-major@uma | 11 | 7 | yes | 0 |
-| CPA | TS-1-minor@gfn2_alpb_toluene | 5 | 0 | yes | 4 |
-| CPA | TS-1-minor@uma | 11 | 6 | yes | 10 |
-| Ru | TS_cis@gfn2_alpb_toluene | 2 | 0 | yes | 1 |
-| Ru | TS_cis@uma | 5 | 1 | yes | 8 |
-| Ru | TS_trans@gfn2_alpb_toluene | 3 | 0 | yes | 3 |
-| Ru | TS_trans@uma | 11 | 6 | yes | 19 |
+| CPA | TS-1-minor@gfn2_alpb_toluene | 5 | 0 | yes | 0 |
+| CPA | TS-1-minor@uma | 11 | 6 | yes | 0 |
+| Ru | TS_cis@gfn2_alpb_toluene | 2 | 0 | yes | 0 |
+| Ru | TS_cis@uma | 5 | 1 | yes | 0 |
+| Ru | TS_trans@gfn2_alpb_toluene | 3 | 0 | yes | 0 |
+| Ru | TS_trans@uma | 11 | 6 | yes | 0 |
 | NHC | TS5RR@uma | 11 | 10 | yes | 0 |
 | NHC | TS5SS@uma | 11 | 10 | yes | 0 |
 
@@ -81,7 +81,9 @@ NHC R2 (both levels) is the gap: its replay merges three inputs the record keeps
 | Ru | 0.02710 | 0.00014 | 0.00024 | 4,638 |
 | NHC | 0.03062 | 0.00010 | 0.00040 | 1,311 |
 
-Largest overall: **0.030616** (NHC sampler), PM-D1's value; below 0.061. The smallest moment of any compared structure (1,311 amu·Å²) is far above the floor, which is at most 275.4 amu·Å² on these cases (heaviest structure 1,075.2 amu at r = 0.125 Å), so the floor skipped nothing here.
+Largest overall: **0.030616** (NHC sampler), PM-D1's value; below 0.061.
+
+**The floor on these cases.** Its upper bound per case, from all atoms of the heaviest structure (the pairing's own atoms leave rotor H out, which only lowers it): CPA ≤ 121,530 amu·Å², Ru ≤ 96,496 amu·Å², NHC ≤ 37,236 amu·Å². A component counts only at or above its pair's floor; the skips in the tables above are measured with it.
 
 ## The shares (as measured, never tuned)
 
@@ -89,20 +91,22 @@ Share = sampler pre-dedup replay minutes over the v0.10.4 job wall (Phase 3 body
 
 | Case | Pairs skipped | Replay wall before → after (min) | Pairing per pair before → after (ms) | Share before → after | 10 % line |
 |---|---|---|---|---|---|
-| CPA | 32.9 % | 14.67 → 2.78 | 49.17 → 13.37 | 25.7 % → 4.9 % | below |
-| Ru | 58.9 % | 8.37 → 1.12 | 22.88 → 6.4 | 6.4 % → 0.9 % | below |
-| NHC | 20.0 % | 15.68 → 3.74 | 28.64 → 8.3 | 14.8 % → 3.5 % | below |
+| CPA | 0.0 % | 14.74 → 4.02 | 49.4 → 13.21 | 25.9 % → 7.1 % | below |
+| Ru | 0.0 % | 8.37 → 3.21 | 22.89 → 8.5 | 6.4 % → 2.5 % | below |
+| NHC | 0.0 % | 15.6 → 4.68 | 28.51 → 8.39 | 14.7 % → 4.4 % | below |
 
-A alone skips the pairs above; C cuts each remaining pairing by the per-pair ratio. PM-D1 projected NHC and CPA above 10 % under A alone (12.0 % and 17.4 %); with C all three cases are below it.
+A skips the pairs above (with the exact floor, fix round 2); C cuts each remaining pairing by the per-pair ratio. PM-D1 projected NHC and CPA above 10 % under A alone at a floor-free filter (12.0 % and 17.4 %). Measured here: below 10 %: CPA, Ru, NHC. Reported as measured, never tuned.
+
+**Under the exact floor, A skips no pair on any of these cases** (pre-filtered: CPA 0 of 17,767, Ru 0 of 21,515, NHC 0 of 32,539). No component at or above its pair's floor differed by more than 0.061, so the pairing decided every pair. The drop in share is C's per-pair speedup alone. Fix round 1's floor skipped 32.9 % (CPA), 58.9 % (Ru) and 20.0 % (NHC); that was not shown safe, and the audit found merged copies it would skip on other structures.
 
 ## Jobs
 
 | Run | Case | Wall | Peak RSS |
 |---|---|---|---|
-| before | CPA | 885 s | 121.7 MiB |
-| before | Ru | 506 s | 182.9 MiB |
-| before | NHC | 944 s | 139.4 MiB |
-| after | CPA | 168 s | 122.4 MiB |
-| after | Ru | 69 s | 183.2 MiB |
-| after | NHC | 226 s | 148.4 MiB |
+| before | CPA | 890 s | 124.0 MiB |
+| before | Ru | 506 s | 183.2 MiB |
+| before | NHC | 938 s | 149.3 MiB |
+| after | CPA | 243 s | 122.4 MiB |
+| after | Ru | 195 s | 183.4 MiB |
+| after | NHC | 282 s | 149.7 MiB |
 
