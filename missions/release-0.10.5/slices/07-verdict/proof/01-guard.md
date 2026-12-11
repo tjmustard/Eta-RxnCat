@@ -165,3 +165,22 @@ records, so it says CANON now. Start stays `7109551`; the first slice commit is 
 The full suites were not rerun: the edit is one word in each of three docs. `git grep SOURCES` over `tests/` and
 `src/` finds no test that reads this case's `SOURCES.md`, and `git grep dedup_prefilter` finds none that reads the
 two docs. The case-level tests above cover the case directory.
+
+## 9. Follow-up (third commit): README line 572 on the lead's ruling of 12-11 09:0xZ
+
+- **The line.** `README.md:572` read "refused by a defect fixed in v0.10.6", as if the fix had landed. It now reads
+  "refused by a known defect; its fix is a committed v0.10.6 item." (two lines, 572–573), matching the CHANGELOG
+  ("a committed v0.10.6 fix") and `README.md:853` ("a committed v0.10.6 item").
+- **Other wording.** `grep -nE "v0\.10\.6"` over `README.md`, `CHANGELOG.md` and `docs/tutorials/charged-sn2.md`:
+  no other line claims the fix landed (`charged-sn2.md:225` says "planned for v0.10.6"; the CHANGELOG lines say
+  "committed"). Nothing else edited.
+- **Checks:**
+
+| Command | Exit | Result |
+|---|---|---|
+| extras fork: `uv run --no-sync pytest -q -p no:cacheprovider tests/unit/casestudy tests/unit/test_references.py tests/unit/test_doc_refs.py tests/unit/test_publish_scrub.py tests/unit/test_identity.py tests/unit/test_media.py` (SI set) | 0 | 643 passed |
+| no-extras fork: `<home>/.cache/eta-rxncat-tmp/x0105-04/noextras/bin/python -m pytest -q -p no:cacheprovider` on the same targets | 0 | 643 passed |
+| `python3 tools/publish_scrub.py` | 0 | 5154 tracked files: 0 violations; rerun after this section |
+| `python3 .agents/scripts/hyper_spec.py lint missions/release-0.10.5/slices/07-verdict` | 0 | `lint: ok`; rerun after this section |
+
+No progress event is recorded: the slice stays `audited`; this is a doc follow-up on the lead's ruling.
