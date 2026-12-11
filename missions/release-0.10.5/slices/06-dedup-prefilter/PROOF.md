@@ -11,6 +11,7 @@ Every `## Proof contract` item maps to `proof/01-builder.md`: Start and pins (§
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: replays 7d8d02f vs 93f7b08: 6 blocks merges byte-identical, 40 ensemble merges + 4 species dedups identical, 0 gate failures, max merged-pair moment diff 0.030616 < 0.061; shares CPA 25.7->4.9, Ru 6.4->0.9, NHC 14.8->3.5 pct (all below 10); _squared_distances 83 pct of pairing, bit-identical speedup; floor 10 amu.A2; suites extras 5900p/1s, no-extras 5897p/4s exit 0
+- proof/02-builder.md - guard CLEAR: fix 1: floor M r^2/0.061 per pair (max 275.4 on the cases, < 1311); band test fails on 6902431's 10, passes on 142d634; after replay vs a0106/before 0 gate failures, skips identical to 6902431's after; shares CPA 25.9->4.8, Ru 6.4->0.9, NHC 14.7->3.5 pct; suites extras 5901p/1s, no-extras 5898p/4s exit 0
 
 ## Residue / caveats
 
