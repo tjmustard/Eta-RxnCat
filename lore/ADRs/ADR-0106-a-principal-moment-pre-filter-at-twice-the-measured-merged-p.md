@@ -23,9 +23,10 @@ the pairing. If there is no speedup, the shares are reported as measured, not tu
    - If the relative difference exceeds the tolerance, the pair is **not the same** without pairing.
    - Otherwise the pairing decides, as before.
    - Moments are invariant to rotation and atom permutation, so the filter needs no pairing.
-   - Small-moment floor (slice 06, builder; corrected in fix round 1): a component whose larger moment is below M × r² / 0.061 does not count toward a skip. A near-linear structure's smallest moment is noise of about δ = M × r² between copies within the site's RMSD r, and a component of size I reads as a relative difference of up to δ / I, which exceeds 0.061 whenever I < δ / 0.061. M is per pair, the mass of the pairing's own atoms, so the floor scales with the structure (77.3 amu·Å² for I–C≡C–C≡C–I at r = 0.125 Å). It can only make the filter skip less.
-   - It is a measured bound, not a proof: a 0.125 Å RMSD does not cap the moment difference in general. The safety
-     rests on decision 2's measurement and its stop rule.
+   - Small-moment floor (slice 06, builder; corrected in fix rounds 1 and 2): a component whose larger moment is below W / (1 − √(1 − 0.061))² ≈ 1,042 W does not count toward a skip. W is the largest mass-weighted residual Σ m|e|² two structures the pairing merges can have: N r² of unit-mass residual (the RMSD r over the pairing's N own atoms) put on the heaviest atoms first, each up to D² (D = 0.781 Å). For any merged pair, |√I_k^a − √I_k^b| ≤ √W for every principal moment, first-order term included (√I along an axis is a mass-weighted length, and the min-max theorem carries it to each sorted moment). So a counted component can never pass 0.061 for a merged pair, and with the floor the filter never skips a pair the pairing would merge. It is a worst case and large (12,396 amu·Å² for I–C≡C–C≡C–I, 1,563 for butane at r = 0.125 Å), so it can make the filter skip much less; slice 06's proof gives the measured shares. It does not cover floating-point rounding at a pair exactly on the bound.
+   - Without the floor this would be a measured bound only: a 0.125 Å RMSD does not cap the relative difference of
+     a small moment. With the floor it is exact (above), floating-point rounding at the exact bound aside, and
+     decision 2's measurement and stop rule remain the check on the stored blocks.
 2. **The tolerance is measured, not chosen:** 2 × the largest relative difference over every merged pair in the
    measured set, so 0.061 from PM-D1.
    - It is one constant and changes only through a new ADR with a re-measure.

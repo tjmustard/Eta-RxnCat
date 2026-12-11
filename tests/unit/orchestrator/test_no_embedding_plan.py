@@ -324,7 +324,9 @@ def test_a_run_whose_embedding_succeeds_is_byte_equal_to_the_start_sha(
     _pop_ts_sampler(dumped)
     pop_node_energies(dumped["nodes"])
     assert_record_matches_start(dumped, json.loads(record_snapshot))
-    assert moved, "the toy TS ensemble skips a pair under the pre-filter (slice 06's pin move)"
+    # fix round 2: under the exact small-moment floor the toy runs skip no pair, so slice 06's
+    # pre-ruled pin move does not occur and the records equal the pins unmoved
+    assert moved == []
     projection = result_projection(record)
     pop_node_energies(projection["nodes"])
     assert_json_close(projection, json.loads(projection_snapshot))
