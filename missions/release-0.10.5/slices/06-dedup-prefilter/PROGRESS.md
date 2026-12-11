@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-11T03:17:47+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-11T04:33:49+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -22,3 +22,4 @@
 - 2026-12-11T01:47:41+00:00 audit_failed
 - 2026-12-11T01:50:40+00:00 executing - fix round 2 (audit iter 2 FAIL; lead ruling option A 12-11 01:5xZ): floor from a first-order bound. Start 879e37f. escape_tracking: v1
 - 2026-12-11T03:17:47+00:00 executed - fix round 2 built: exact floor W/(1-sqrt(1-0.061))^2 (51cac1e) + doc re-measured (164102c); replay 0 gate failures, 0 skips on all cases; suites both forks exit 0 at 164102c
+- 2026-12-11T04:33:49+00:00 audited
