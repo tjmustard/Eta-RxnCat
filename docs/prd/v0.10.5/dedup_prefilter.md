@@ -1,6 +1,6 @@
 # v0.10.5 dedup: the principal-moment pre-filter and the profiled pairing (slice OPR.0.10.5.6)
 
-TJ, Q-K2 (12-10 ~04:20–04:40Z): **"A + C (Rec)"**. A is a principal-moment pre-filter in front of the exact pairing (ADR-0106, PROPOSED, amending ADR-0098 decisions 4 and 7). C is a profile of the pairing and a speedup that changes no recorded value. Energy is never read (ADR-0097, ADR-0044). Every number below comes from `dedup_prefilter.json` beside this file, which the slice's harness wrote from the replay records.
+TJ, Q-K2 (12-10 ~04:20–04:40Z): **"A + C (Rec)"**. A is a principal-moment pre-filter in front of the exact pairing (ADR-0106, CANON, amending ADR-0098 decisions 4 and 7). C is a profile of the pairing and a speedup that changes no recorded value. Energy is never read (ADR-0097, ADR-0044). Every number below comes from `dedup_prefilter.json` beside this file, which the slice's harness wrote from the replay records.
 
 The pairing is the exact hierarchical node assignment of J. M. Vásquez-Pérez, *J. Chem. Theory Comput.* 2026, 22 (12), 6118–6127, doi 10.1021/acs.jctc.6c00545 (as cited in the README).
 

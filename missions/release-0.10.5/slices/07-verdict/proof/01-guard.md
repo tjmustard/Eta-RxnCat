@@ -130,3 +130,38 @@ home_path 2, queue_id 1, rig_address 1 in the draft and queue_id 1 in the report
    show` (that call used a wrong flag and exited 2 before `ensure-node` ran).
 5. **Licence inventory:** `docs/licence-inventory.md` has no row for Parthiban 2001 (slice 03 audit observation); the
    file is outside this slice's touches, so it is not added.
+
+## 8. Follow-up (second commit): stale PROPOSED states inside the touches
+
+On the lead's ruling for deviation 3 (12-11 08:1xZ): TJ's approval of ADR-0103 (`cba62c8`) changed what `SOURCES.md`
+records, so it says CANON now. Start stays `7109551`; the first slice commit is `d214ee7`.
+
+- **No pin covers the file.** `SOURCES.md`'s sha256 `e0e145f1…` appears in no tracked file (`git grep` of its first
+  16 hex characters, `:!tests/candidate_outputs :!spec/archive`). The case manifest pins only the xyz, quote and
+  measurement shas. In `src`, only `casestudy/si.py` reads a case's `SOURCES.md` (the DOI and the SI hint).
+- **`git grep -n -E 'ADR-010[2-6].{0,40}PROPOSED|PROPOSED.{0,40}ADR-010[2-6]' -- ':!tests/candidate_outputs'
+  ':!spec/archive' ':!lore'`.** The three hits inside 07's touches were fixed, one word each (PROPOSED → CANON):
+  - `tests/e2e/data/cases/sn2-cl-identity-parthiban2001/SOURCES.md:69` (ADR-0103);
+  - `docs/prd/v0.10.5/dedup_prefilter.md:3` (ADR-0106);
+  - `docs/prd/v0.10.5/dedup_prefilter.json:467`, `decision` (ADR-0106). No test reads the file, and it still parses.
+    A rerun of slice 06's doc generator would write PROPOSED back.
+- **Outside the touches, listed and not edited:**
+  - `src/eta_rxncat/core/models.py:38` (ADR-0102), a docstring;
+  - `src/eta_rxncat/orchestrator/ts_fallback.py:81` (ADR-0102), a comment;
+  - `tests/e2e/data/cases/sn2-cl-identity-parthiban2001/plans/uma.plan.yaml:6` and `gfn2.plan.yaml:7` (ADR-0103),
+    comments in pinned plan files;
+  - `tests/unit/orchestrator/test_charged_v0105.py:3` (ADR-0102), a docstring;
+  - `spec/compiled/architecture.yml:557` (ADR-0106), a ledger description; only `apply-review` writes it;
+  - the earlier slices' SPECs and proofs, which are records of their own time ("PROPOSED at compile").
+- **Checks:**
+
+| Command | Exit | Result |
+|---|---|---|
+| extras fork: `uv run --no-sync pytest -q -p no:cacheprovider tests/unit/casestudy tests/unit/test_dump_stability.py tests/unit/test_references.py tests/unit/test_doc_refs.py tests/unit/test_publish_scrub.py` (SI set) | 0 | 742 passed |
+| no-extras fork: `<home>/.cache/eta-rxncat-tmp/x0105-04/noextras/bin/python -m pytest -q -p no:cacheprovider` on the same targets | 0 | 742 passed |
+| `uv run --no-sync eta-rxncat case check tests/e2e/data/cases/sn2-cl-identity-parthiban2001/case.yaml` | 0 | `OK` |
+| `python3 tools/publish_scrub.py` | 0 | 5153 tracked files: 0 violations; rerun after this section |
+
+The full suites were not rerun: the edit is one word in each of three docs. `git grep SOURCES` over `tests/` and
+`src/` finds no test that reads this case's `SOURCES.md`, and `git grep dedup_prefilter` finds none that reads the
+two docs. The case-level tests above cover the case directory.
