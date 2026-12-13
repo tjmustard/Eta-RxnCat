@@ -10,7 +10,7 @@ intent: "The Ir case (Faiges 2021) ships offline: four structures, a three-TS UM
 depends_on: [OPR.0.10.6.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/cases/ir-ps-hydrogenation-faiges2021/**", docs/tutorials/ir-ps-hydrogenation-faiges2021.md, tests/unit/casestudy/test_ir_case.py, tests/unit/casestudy/test_ir_tutorial.py, tests/unit/casestudy/test_case_dump_pins.py, tests/unit/test_dump_stability.py, tests/unit/orchestrator/test_shipped_plan_keys_v0106.py, README.md, docs/licence-inventory.md]
@@ -251,9 +251,9 @@ Residual: the pins listed below are from reading, not from a run.
 
 ### Fix round 1 (audit FAIL 1 of 5, 12-13): text and tests only
 
-- [ ] Progress `executing`, with the new Start sha. Read each reported figure in the article and the SI yourself before you
+- [x] Progress `executing`, with the new Start sha. Read each reported figure in the article and the SI yourself before you
   write it, and record what you read, with its locator, in the new proof. Resolve's reading is the table above.
-- [ ] The tutorial, `docs/tutorials/ir-ps-hydrogenation-faiges2021.md` (lines at `798cb34`). Leave the five runnable blocks as
+- [x] The tutorial, `docs/tutorials/ir-ps-hydrogenation-faiges2021.md` (lines at `798cb34`). Leave the five runnable blocks as
   they are.
   - Line 8: the olefin is trisubstituted. Name it.
   - Lines 37 to 40: replace the reversal paragraph with the two bullets above ("What the paper reports", "The ligand
@@ -261,20 +261,20 @@ Residual: the pins listed below are from reading, not from a run.
   - Line 42: the column "Paper" becomes "Derived from the SI's electronic energies".
   - Line 116: +4.248 is derived from the SI's electronic energies; add the paper's own 0.9 in the same paragraph.
   - Lines 229 to 230, "Electronic energies only": give the paper's final figures, 0.9 and 0.1.
-- [ ] `SOURCES.md`.
+- [x] `SOURCES.md`.
   - Line 3: the olefin is trisubstituted.
   - "The energies": head the value table as derived by us, and add the reported figures with their locators.
   - Lines 65 to 66: name the final level and give 0.9 and 0.1.
-- [ ] `measurements/L1_R.json` point 8: rename the key `paper` to `derived_from_si_electronic_energies`. No number changes.
-- [ ] `tests/unit/casestudy/test_ir_case.py`:
+- [x] `measurements/L1_R.json` point 8: rename the key `paper` to `derived_from_si_electronic_energies`. No number changes.
+- [x] `tests/unit/casestudy/test_ir_case.py`:
   - rename `test_the_paper_values_are_the_si_energies_differences`, and its docstring, to say "derived";
   - the new key holds `case.yaml`'s V2 and V3, and the key `paper` is gone;
   - the tutorial and `SOURCES.md` each hold the two final figures in the L1 and L2 cells of one table row naming Table 1, hold
     "trisubstituted", and hold neither "tetrasubstituted" nor "opposite hands";
   - optional, one assert each: `L1_R.json`'s −244.2 against `verdict.json`'s `freq_cm1`, and the label beside both the V2/V3
     table and the L1_R section of the tutorial.
-- [ ] Sweep the case directory, the tutorial, the README and the licence inventory for "the paper's" beside a derived value.
-- [ ] Oracle; commit named files; updater once; a new proof file (leave `proof/01-builder.md` as it is), with V1 to V3 called
+- [x] Sweep the case directory, the tutorial, the README and the licence inventory for "the paper's" beside a derived value.
+- [x] Oracle; commit named files; updater once; a new proof file (leave `proof/01-builder.md` as it is), with V1 to V3 called
   derived; progress `executed`; hand back.
 
 ## 4. The Negative Space (Constraints)
@@ -298,7 +298,7 @@ Residual: the pins listed below are from reading, not from a run.
 - [x] The pins added, and the diff showing no existing pin changed.
 - [x] The offline tutorial test's result.
 - [x] ruff, the ruff format oracle, mypy, pytest and the scrub, each with command and exit.
-- [ ] Fix round 1: each reported figure as the builder read it, with its locator; the sweep's result; no pin moved; the
+- [x] Fix round 1: each reported figure as the builder read it, with its locator; the sweep's result; no pin moved; the
   oracle again, each with command and exit.
 
 ## Source material
