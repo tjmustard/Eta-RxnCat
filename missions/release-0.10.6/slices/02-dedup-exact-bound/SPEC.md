@@ -10,7 +10,7 @@ intent: "The dedup pre-filter becomes an exact RMSD lower bound from the singula
 depends_on: [OPR.0.10.6.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/pairing.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/orchestrator/ts_ensemble.py, README.md, "tests/unit/**", "docs/prd/v0.10.6/**"]
@@ -103,22 +103,22 @@ Residual: the time saved is projected (about 2 minutes per case), not measured. 
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the byte pins and
+- [x] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the byte pins and
   fresh-run snapshot tests (SR-4).
-- [ ] The **before** replay at Start (see "The replay" below).
-- [ ] Write the skip test and the nearly flat test first. See the skip test fail at Start. Use a 6-carbon chain,
+- [x] The **before** replay at Start (see "The replay" below).
+- [x] Write the skip test and the nearly flat test first. See the skip test fail at Start. Use a 6-carbon chain,
   straight and folded (`chain_xyz(6)`): its bound is 0.49 Å, and today's filter doesn't skip it. Today's filter does
   skip the 12-carbon pair, so that one wouldn't fail.
-- [ ] The bound, `_skips` and `record()`. Remove the old constants and functions.
-- [ ] The serializer line and the docstrings.
-- [ ] The README entry. Check the DOI, title, pages and year at Crossref, and record the check.
-- [ ] Update the pre-ruled tests.
-- [ ] The property test: at least 1,000 seeded pairs. Use random rotations, translations, atom orders that are
+- [x] The bound, `_skips` and `record()`. Remove the old constants and functions.
+- [x] The serializer line and the docstrings.
+- [x] The README entry. Check the DOI, title, pages and year at Crossref, and record the check.
+- [x] Update the pre-ruled tests.
+- [x] The property test: at least 1,000 seeded pairs. Use random rotations, translations, atom orders that are
   automorphisms, and noise of 0.05 to 0.2 Å, some of it aimed along the principal axes, where the bound is tight. Cover
   a linear, a planar, a spherical, a generic, a four-atom and a two-atom structure. State how many pairs merged.
-- [ ] Mutations, one at a time (list below).
-- [ ] Commit the code. Run the **after** replay at that commit and compare. Write the report.
-- [ ] Gates through the line. Commit named files. Run the updater once. Write the proof. Hand back to the lead.
+- [x] Mutations, one at a time (list below).
+- [x] Commit the code. Run the **after** replay at that commit and compare. Write the report.
+- [x] Gates through the line. Commit named files. Run the updater once. Write the proof. Hand back to the lead.
 
 ### Tests that may change (pre-ruled; any other test that moves is a stop)
 
@@ -198,15 +198,15 @@ depends on the last bits of the arithmetic and eta runs on two numpy versions.
 
 ## Proof contract
 
-- [ ] The skip test red at Start and green at the end (command, exit).
-- [ ] The property test: pairs, merged pairs, and the largest bound ÷ limit among the merged ones.
-- [ ] The nearly flat test, with its result under the eigenvalue form, in both numpy versions.
-- [ ] Each mutation with the test that caught it.
-- [ ] Every test that moved, matched to its row in the pre-ruled table. The `moved` list before and after.
-- [ ] Both replays: job lines, shas, exits, walls, peak RSS, harness sha256, and each gate's result per case.
-- [ ] The report's path, and the shares as measured.
-- [ ] The Crossref check of the Mirsky entry.
-- [ ] ruff check, the ruff format oracle, mypy, the full suite in both numpy versions (through the line) and the scrub,
+- [x] The skip test red at Start and green at the end (command, exit).
+- [x] The property test: pairs, merged pairs, and the largest bound ÷ limit among the merged ones.
+- [x] The nearly flat test, with its result under the eigenvalue form, in both numpy versions.
+- [x] Each mutation with the test that caught it.
+- [x] Every test that moved, matched to its row in the pre-ruled table. The `moved` list before and after.
+- [x] Both replays: job lines, shas, exits, walls, peak RSS, harness sha256, and each gate's result per case.
+- [x] The report's path, and the shares as measured.
+- [x] The Crossref check of the Mirsky entry.
+- [x] ruff check, the ruff format oracle, mypy, the full suite in both numpy versions (through the line) and the scrub,
   each with its command and exit.
 
 There is no novel output in this slice: nothing goes to `tests/candidate_outputs/`.
