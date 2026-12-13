@@ -1,0 +1,170 @@
+{
+  "1_what_it_is": {
+    "label": "Measured once, on 12-13. Not re-run by this case.",
+    "note": "L1_R (the paper's TSL1/si+, the R-leading TS of ligand L1) was measured once, not re-run by this case. It is in no plan and no comparison.",
+    "measured_on": "2026-12-13",
+    "eta_sha": "18a65a4",
+    "model": "uma-s-1p2p1",
+    "source_sha256": {
+      "L1_R/saddle.xyz": "fa84c612f650913c964357640065b3bf8f5359d7a654996cb2912345dd7cab2a",
+      "L1_R/scan.json": "1217104639799fef00d7adc2386b085418b2e9ab3e4170160c2226e851f24660",
+      "L1_R/start.xyz": "98963167b0536e71b00e653653acaa077d4aa8e1fd0c8bdd63d8f3ed40c4a54d",
+      "L1_R/verdict.json": "4ee8dae1ce84cfb5a352bde8a6adc8bdd72aa791c26e51a419ed053b2404d4cf",
+      "m1.summary.json": "79a1b3cb3e9212494637e41be5fb16fee8398e0a8bc4c7083a44057d132036cf",
+      "pm1.L1_R.result.json": "df6aafb01f7823f058a9a047edf8c54fa04ef327cc5f5e3c8d2a02e57a6a005f",
+      "pm1.L1_S.result.json": "42d468edfb3f08e27caa7be66d8868d62ee8ec8621d0ad2a153fee6fb792dda7",
+      "pm1.L2_R.result.json": "58f50fde0e610be5e2c6a918b69a50e46e47f11f398791588809c6e16e56a9fc",
+      "pm1.L2_S.result.json": "e33e0150a458159e8b54889c66705f8633826e3c25c56b3ce5359976fdb971c4",
+      "xyz/L1_R.xyz": "a6120933ddf0627fc2a11be33c21e74aef9e3296d83e5770be27d6d9c7999ef3",
+      "xyz/L1_S.xyz": "ff13bba2869fa0219e28afd68dc7c92803b7352bf1b0a388f363b9a01ce52f2d",
+      "xyz/L2_R.xyz": "d0a424a5b564efc04b18381f098aeae45d31f63f463f05785b0c633a0ade9a51",
+      "xyz/L2_S.xyz": "5a54dcab4f4075eae8341942b71da858c9139cb462ac1e023354f3e884182b06",
+      "M1_RULE.md": "3275339eaee374b81329f2af9f1f9218fd785cc2c73058d1c6742cd2e4552f7c",
+      "M1_VERDICT.md": "b4b8485c2640350b4f69e1533fe185f6358be9a5ad8f68870fd9304b24f0915b",
+      "M1_RECORD.json": "76db6fc7f3e6210a401e89b85aef54c47301560a147cf53f58adb436959798ad",
+      "M1B_PLAN.md": "8d9854141120222b03e04da0c0a5c1f44df07838fdb2799c781c28d714de852b"
+    },
+    "start_scripts_sha256": {
+      "build_start.py": "a6964b87dbce6bdb556320b59de64ff855b59359b11b5a1f32cb6d586e206982",
+      "make_plan.py": "db58e622d205d060f1893b555c5b0f186fbe484ab2c7aa759d35e6b98bff7660",
+      "verdict.py": "cbcdde5357e4908bee070c6f88d69ce1d9dde6b8b9f1bf74ac0449e8e04414cc",
+      "slot.sh": "6f102a04de2fed157c8d660222b06516d7a9f76e59f652482824500d2993e0bd",
+      "drive.sh": "287e3cbf261cfe98677f000dbf82c8a3e0ea5edddd0d985a4027f2784b370e13",
+      "dryrun.py": "6bef94db39196fe0cc530fdcc4b1cc9e9557743197c34972465492f87155b70a",
+      "check_rules.py": "7afbb6a6782c20bc52f4f058a750b8424a126ea484baf68a608b7bb9c6ad8367"
+    },
+    "scripts_note": "The scripts that made the start are not committed."
+  },
+  "2_attempt_1": {
+    "date": "2026-12-12",
+    "outcome": "failed",
+    "settings": {
+      "first_pick_overlap": 0.3,
+      "max_steps": 300
+    },
+    "failed_reason": "seed:ts_search_failed:mode_lost",
+    "recorded_frames": 75,
+    "highest_frame_above_start_kcal_mol": 218.2,
+    "last_frame_above_start_kcal_mol": 139.0,
+    "at_default_settings": {
+      "outcome": "no_reaction_mode",
+      "best_pick_overlap": 0.347
+    },
+    "note": "Started from the paper's geometry, with a looser first pick than eta's default. L-2: the rule asked for the picked mode's eigenvalue and overlap and the runner-up's; the failure record holds none of them; the verdict rests on item 1 and stands."
+  },
+  "3_attempt_2": {
+    "date": "2026-12-13",
+    "outcome": "passed",
+    "items_passed": 14,
+    "items_needed": 14,
+    "start": {
+      "note": "eta made the start, because the paper's geometry has no reaction mode on UMA. The forming C96-H97 was stretched from 1.25 to 1.90 A in steps of 0.05, out and back, relaxing everything else on UMA (restraint 1.0 hartree/bohr^2). The search started from the top of the outward sweep. The hump is about 0.8 kcal/mol, which is not a barrier height.",
+      "scan_points": 28,
+      "scan_points_converged": 28,
+      "restraint_hartree_per_bohr2": 1.0,
+      "c_h_angstrom": 1.4,
+      "signed_overlap_at_start": 0.677,
+      "hump_kcal_mol_approx": 0.8
+    },
+    "result": {
+      "steps": 8,
+      "n_imaginary": 1,
+      "imaginary_frequency_cm1": -244.2,
+      "bond_score_c_h_forming": 0.478,
+      "bond_score_ir_h_breaking": 0.217,
+      "rmsd_from_paper_geometry_angstrom": 0.092,
+      "face": "the paper's",
+      "spectator_bonds_changed": []
+    },
+    "rule": "Written before the run. Two kinds of limit were looser than in attempt 1. The three distance bands reached further: C-H by 0.065 A, Ir-H by 0.023 A, H-H by 0.027 A. And 'every other mode at most 0.42' became '0.08 below the reaction mode'. Three checks were new: the core RMSD, Ir-C and the face. The saddle found also meets attempt 1's limits on both.",
+    "control": {
+      "structure": "L2_S",
+      "items_passed": 9,
+      "items_needed": 9,
+      "note": "The control passed first."
+    }
+  },
+  "4_why_no_check_value": {
+    "signed_overlap": 0.4737715,
+    "next_real_mode": {
+      "signed_overlap": 0.3937682,
+      "frequency_cm1": 1977,
+      "kind": "Ir-H stretch"
+    },
+    "gap": 0.0800033,
+    "gap_needed": 0.08,
+    "run_to_run_noise_approx": 4e-05,
+    "allowed_threshold_range": [
+      0.423768,
+      0.423772
+    ],
+    "eta_default_threshold": 0.5,
+    "note": "ADR-0094 item 2 allows 0.423768 to 0.423772. Its rounding rule gives 0.40, which breaks its own 0.03 side. eta's default 0.50 refuses it. The missing check value follows from ADR-0094 as it stands in v0.10.6, which compares the reaction mode with positive-frequency modes. On 2026-12-08 TJ decided to replace that comparison and judge a TS by its imaginary mode only: \"only negative or imaginary frequencies are of importance here positive ones are not\". That rule needs its own ADR and isn't part of v0.10.6."
+  },
+  "5_modes_recorded_not_counted": {
+    "note": "ADR-0109: the 'at least 0.03 above' limit counts only geometries with exactly one imaginary mode.",
+    "modes": [
+      {
+        "structure": "L1_R",
+        "geometry": "the paper's",
+        "signed_overlap": 0.538,
+        "frequency_cm1": 1517,
+        "n_imaginary": 0,
+        "reason_not_counted": "no imaginary mode there"
+      },
+      {
+        "structure": "L1_S",
+        "geometry": "the paper's",
+        "signed_overlap": 0.399,
+        "frequency_cm1": 2063,
+        "n_imaginary": 2,
+        "imaginary_frequencies_cm1": [
+          -444,
+          -145
+        ],
+        "reason_not_counted": "two imaginary modes there"
+      }
+    ]
+  },
+  "6_what_it_does_not_show": "The insertion mode is not clearly separate from the Ir-H stretch. Nobody followed the path to the two minima. ADR-0040 wants the paper's geometry to pass the mode check, and L1_R's does not.",
+  "7_tj_verdict_on_the_modes": {
+    "date": "2026-12-13",
+    "words": "All 4 Ir TSs look great. Even L1_R",
+    "note": "A visual verdict on the modes, not a Phase 3 answer."
+  },
+  "8_v2_and_v3": {
+    "label": "Measured once, not re-run by this case. Report only; neither gates.",
+    "v3_note": "V3 = V1 - V2, each taken to three decimals first.",
+    "quantity": "ddE_dagger, R - S, kcal/mol",
+    "paper": {
+      "V2": -1.226,
+      "V3": 5.474
+    },
+    "uma_at_paper_geometry": {
+      "V2": -1.399,
+      "V3": 4.966
+    },
+    "uma_relaxed": {
+      "V2": -0.788,
+      "V3": 4.28
+    },
+    "v1_used_for_v3": {
+      "uma_at_paper_geometry": 3.567,
+      "uma_relaxed": 3.492
+    },
+    "electronic_energies_hartree": {
+      "at_paper_geometry": {
+        "L2_S": -3317.6821783079117,
+        "L2_R": -3317.6764932756846,
+        "L1_S": -3317.6686255162163,
+        "L1_R": -3317.6708552302653
+      },
+      "relaxed": {
+        "L1_S": -3317.679598719362,
+        "L2_R": -3317.6870245946357,
+        "L2_S": -3317.692588743157,
+        "L1_R": -3317.680854729714
+      }
+    }
+  }
+}

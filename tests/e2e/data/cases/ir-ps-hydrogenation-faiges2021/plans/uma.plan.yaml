@@ -1,0 +1,119 @@
+# ir-ps-hydrogenation-faiges2021: the UMA plan (v0.10.6 slice 03). Citations: ../SOURCES.md.
+# Three transition states, seeds only, at charge +1 and multiplicity 1. No reactants.
+# The thresholds (signed overlap 0.45, bond score 0.15) are a regression guard set from eta's own
+# modes (ADR-0103), not evidence for the paper.
+# L1_R is left out because no check value is valid for it; see ../measurements/L1_R.json.
+# The GFN2/ALPB(CH2Cl2) single point is reported only and gates nothing.
+schema_version: 1
+graph_path: ../graph/ir.graph.yaml
+levels:
+- id: uma
+  engine_stage:
+    kind: geometry_opt
+    engine: uma_direct
+    method: uma-s-1p2p1
+    basis: null
+    solvation:
+      model: none
+      solvent: null
+      dielectric: null
+    frozen_atom_indices: []
+    options:
+      inference_settings: high-precision
+  engine_runtime:
+    device: cuda
+  optimizer: prfo
+  optimizer_options: {}
+- id: gfn2_alpb_ch2cl2
+  engine_stage:
+    kind: geometry_opt
+    engine: xtb_subprocess
+    method: gfn2
+    basis: null
+    solvation:
+      model: alpb
+      solvent: ch2cl2
+      dielectric: null
+    frozen_atom_indices: []
+    options:
+      alpb_state: gsolv
+  engine_runtime: {}
+  optimizer: null
+  optimizer_options: {}
+opt_level_ids:
+- uma
+refine_levels:
+- level_id: gfn2_alpb_ch2cl2
+  kind: single_point
+species: []
+ts:
+- node_id: L2_S
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - - 51
+      - 95
+    breaking_bonds:
+    - - 48
+      - 51
+    constrained_core:
+    - 48
+    - 49
+    - 50
+    - 51
+    - 90
+    - 95
+    - 96
+    expected_face: null
+    orientation_centers: []
+    min_forming_stretch_overlap: 0.45
+    min_bond_motion_score: 0.15
+  reactant_node_ids: []
+- node_id: L2_R
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - - 51
+      - 95
+    breaking_bonds:
+    - - 48
+      - 51
+    constrained_core:
+    - 48
+    - 49
+    - 50
+    - 51
+    - 90
+    - 95
+    - 96
+    expected_face: null
+    orientation_centers: []
+    min_forming_stretch_overlap: 0.45
+    min_bond_motion_score: 0.15
+  reactant_node_ids: []
+- node_id: L1_S
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - - 96
+      - 97
+    breaking_bonds:
+    - - 92
+      - 97
+    constrained_core:
+    - 92
+    - 93
+    - 94
+    - 95
+    - 96
+    - 97
+    - 98
+    expected_face: null
+    orientation_centers: []
+    min_forming_stretch_overlap: 0.45
+    min_bond_motion_score: 0.15
+  reactant_node_ids: []
+ensemble_options:
+  seeds_only_bool: true
+topology_policy: report
+cycles: []

@@ -1,0 +1,257 @@
+"""The Ir hydrogenation case, offline (v0.10.6 slice 03).
+
+Faiges, Borràs, Pastor, Pàmies, Besora and Diéguez, Organometallics 2021, 40, 3424, DOI
+10.1021/acs.organomet.1c00450 (CC BY 4.0). V1 (L2_R minus L2_S) is the only gate; L1_R is a
+measured record in no plan and no comparison (TJ, 2026-12-13). No ΔG is compared; every free energy
+eta reports is quasi-RRHO (Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497).
+"""
+
+import hashlib
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+import pytest
+import yaml
+
+from eta_rxncat.casestudy import check_case, load_case
+from eta_rxncat.casestudy.check import load_plan
+from eta_rxncat.core import MolecularState
+from eta_rxncat.engines.units import HARTREE_KCAL_MOL
+from eta_rxncat.mapping import perceive_bonds
+from eta_rxncat.orchestrator.run_plan import PlanBindingError, bind_plan
+
+ROOT = Path(__file__).resolve().parents[3]
+CASE = ROOT / "tests" / "e2e" / "data" / "cases" / "ir-ps-hydrogenation-faiges2021"
+TUTORIAL = ROOT / "docs" / "tutorials" / "ir-ps-hydrogenation-faiges2021.md"
+LABEL = "measured once, not re-run by this case"
+
+PINNED_XYZ = {
+    "L2_S": "5a54dcab4f4075eae8341942b71da858c9139cb462ac1e023354f3e884182b06",
+    "L2_R": "d0a424a5b564efc04b18381f098aeae45d31f63f463f05785b0c633a0ade9a51",
+    "L1_S": "ff13bba2869fa0219e28afd68dc7c92803b7352bf1b0a388f363b9a01ce52f2d",
+    "L1_R": "a6120933ddf0627fc2a11be33c21e74aef9e3296d83e5770be27d6d9c7999ef3",
+}
+SI_ENERGIES = {
+    "L2_S": -3318.44791578,
+    "L2_R": -3318.44114612,
+    "L1_S": -3318.43427745,
+    "L1_R": -3318.43623051,
+}
+CORES = {
+    "L2_S": [48, 49, 50, 51, 90, 95, 96],
+    "L2_R": [48, 49, 50, 51, 90, 95, 96],
+    "L1_S": [92, 93, 94, 95, 96, 97, 98],
+    "L1_R": [92, 93, 94, 95, 96, 97, 126],
+}
+
+
+def _xyz(path: Path) -> tuple[list[str], np.ndarray]:
+    rows = [line.split() for line in path.read_text(encoding="utf-8").splitlines()[2:] if line]
+    return [r[0] for r in rows], np.array([[float(v) for v in r[1:4]] for r in rows])
+
+
+def _json(name: str) -> dict:  # type: ignore[type-arg]
+    return json.loads((CASE / "measurements" / name).read_bytes())
+
+
+def _kcal(energies: dict[str, float], first: str, second: str) -> float:
+    return (energies[second] - energies[first]) * HARTREE_KCAL_MOL
+
+
+def _distance(x: np.ndarray, i: int, j: int) -> float:
+    return float(np.linalg.norm(x[i] - x[j]))
+
+
+def test_case_check_passes() -> None:
+    """``case check`` finds nothing on the committed case."""
+    assert check_case(CASE / "case.yaml") == []
+
+
+@pytest.mark.parametrize("name", sorted(PINNED_XYZ))
+def test_structures_match_the_pins_and_the_printed_energies(name: str) -> None:
+    """Each file's bytes, its +1 singlet formula, and the header's energy."""
+    data = (CASE / "xyz" / f"{name}.xyz").read_bytes()
+    assert hashlib.sha256(data).hexdigest() == PINNED_XYZ[name]
+    assert b"\r" not in data
+    assert f"E= {SI_ENERGIES[name]:.8f} hartree" in data.decode("utf-8").splitlines()[1]
+    (structure,) = [s for s in load_case(CASE / "case.yaml").structures if s.id == name]
+    assert (structure.formula, structure.charge, structure.multiplicity) == ("C56H65IrO4PS", 1, 1)
+    (energy,) = structure.si_energies
+    assert float(energy.value_hartree or "nan") == SI_ENERGIES[name]
+
+
+@pytest.mark.parametrize("name", sorted(CORES))
+def test_the_core_follows_the_written_rule(name: str) -> None:
+    """Ir, the moving H, every H bonded to Ir, the receiving C and the olefin's other Ir carbon."""
+    symbols, x = _xyz(CASE / "xyz" / f"{name}.xyz")
+    state = MolecularState(symbols=symbols, coordinates=x.tolist(), charge=1, spin_multiplicity=1)
+    bonded: dict[int, set[int]] = {i: set() for i in range(len(symbols))}
+    for i, j, *_ in perceive_bonds(state):
+        bonded[i].add(j)
+        bonded[j].add(i)
+    (structure,) = [s for s in load_case(CASE / "case.yaml").structures if s.id == name]
+    assert structure.forming_bonds is not None and structure.breaking_bonds is not None
+    (moving,) = set(structure.forming_bonds[0]) & set(structure.breaking_bonds[0])
+    (ir,) = set(structure.breaking_bonds[0]) - {moving}
+    (carbon,) = set(structure.forming_bonds[0]) - {moving}
+    assert (symbols[ir], symbols[moving], symbols[carbon]) == ("Ir", "H", "C")
+    hydrides = {i for i in bonded[ir] if symbols[i] == "H"}
+    (other,) = {i for i in bonded[ir] & bonded[carbon] if symbols[i] == "C"}
+    core = sorted({ir, moving, carbon, other} | hydrides)
+    assert core == CORES[name] == structure.active_atoms
+
+
+def test_the_paper_values_are_the_si_energies_differences() -> None:
+    """V1, V2 and V3 from the printed energies; V1 confirmed, V2 and V3 unconfirmed."""
+    v1 = _kcal(SI_ENERGIES, "L2_S", "L2_R")
+    v2 = _kcal(SI_ENERGIES, "L1_S", "L1_R")
+    rows = {row.id: row for row in load_case(CASE / "case.yaml").literature}
+    assert sorted(rows) == ["V1", "V2", "V3"]
+    for row_id, computed in (("V1", v1), ("V2", v2), ("V3", v1 - v2)):
+        assert float(rows[row_id].value) == pytest.approx(computed, abs=5e-4)
+    assert (rows["V1"].value, rows["V2"].value, rows["V3"].value) == ("4.248", "-1.226", "5.474")
+    confirmation = rows["V1"].confirmation
+    assert (confirmation.status, confirmation.confirmation_ref) == ("confirmed", "Q-L3")
+    assert [rows[i].confirmation.status for i in ("V2", "V3")] == ["unconfirmed", "unconfirmed"]
+
+
+def test_the_six_uma_values_recompute_from_the_stored_energies() -> None:
+    """V1, V2 and V3 at the paper's geometries and relaxed, to 0.001 kcal/mol."""
+    table = _json("L1_R.json")["8_v2_and_v3"]
+    energies = table["electronic_energies_hartree"]
+    expected = {
+        "uma_at_paper_geometry": ("at_paper_geometry", 3.567, -1.399, 4.966),
+        "uma_relaxed": ("relaxed", 3.492, -0.788, 4.280),
+    }
+    for key, (where, v1, v2, v3) in expected.items():
+        computed_v1 = _kcal(energies[where], "L2_S", "L2_R")
+        computed_v2 = _kcal(energies[where], "L1_S", "L1_R")
+        assert computed_v1 == pytest.approx(v1, abs=1e-3)
+        assert computed_v2 == pytest.approx(v2, abs=1e-3)
+        assert computed_v1 - computed_v2 == pytest.approx(v3, abs=1e-3)
+        assert (table["v1_used_for_v3"][key], table[key]["V2"], table[key]["V3"]) == (v1, v2, v3)
+
+
+def test_v1_is_the_only_comparison_and_the_gate() -> None:
+    """The window [2.4, 4.6], margin 1.0, on a basis holding eta's two values."""
+    spec = load_case(CASE / "case.yaml")
+    (comparison,) = spec.comparisons
+    assert (comparison.id, comparison.literature_id, comparison.plan) == ("V1", "V1", "uma")
+    selector = comparison.selector
+    assert selector.kind == "node_difference"
+    assert (selector.from_node_ids, selector.to_node_ids) == (["L2_S"], ["L2_R"])
+    assert (selector.level_id, selector.energy) == ("uma", "e")
+    gate = comparison.gate
+    assert gate is not None and gate.kind == "window"
+    assert (gate.window_kcal_mol, gate.margin_kcal_mol) == ((2.4, 4.6), 1.0)
+    basis = _json("V1.json")
+    energies = basis["electronic_energies_hartree"]
+    values = [_kcal(energies[where], "L2_S", "L2_R") for where in ("at_paper_geometry", "relaxed")]
+    assert basis["values_kcal_mol"]["V1"] == [round(v, 3) for v in values] == [3.567, 3.492]
+
+
+def test_l1_r_is_in_no_plan_and_no_comparison() -> None:
+    """One plan of three transition states; no comparison names L1_R."""
+    spec = load_case(CASE / "case.yaml")
+    assert [plan.id for plan in spec.plans] == ["uma"]
+    plan = load_plan(CASE, spec.plan("uma"))
+    assert [node.id for node in plan.graph.nodes] == ["L2_S", "L2_R", "L1_S"]
+    assert [binding.node_id for binding in plan.ts] == ["L2_S", "L2_R", "L1_S"]
+    assert "L1_R" not in json.dumps([c.model_dump(mode="json") for c in spec.comparisons])
+
+
+def test_the_plan_binds_charged_seeds_only_with_the_check_values() -> None:
+    """Charge +1, no reactants, 0.45 and 0.15 on each TS, the GFN2 level a single point."""
+    plan = load_plan(CASE, load_case(CASE / "case.yaml").plan("uma"))
+    bound = bind_plan(plan)
+    assert sorted(bound.ts) == ["L1_S", "L2_R", "L2_S"]
+    for binding in plan.ts:
+        (template,) = binding.templates
+        assert binding.reactant_node_ids == [] and template.expected_face is None
+        assert (template.min_forming_stretch_overlap, template.min_bond_motion_score) == (
+            0.45,
+            0.15,
+        )
+    assert {t.spec.start.charge for ts in bound.ts.values() for t in ts.templates} == {1}
+    assert plan.ensemble_options.seeds_only_bool and plan.opt_level_ids == ["uma"]
+    assert [(r.level_id, r.kind) for r in plan.refine_levels] == [
+        ("gfn2_alpb_ch2cl2", "single_point")
+    ]
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        ("sampled", "charged_ts_sampling_not_supported_v0105"),
+        ("triplet", "open_shell_run_not_supported_v0105"),
+    ],
+)
+def test_a_sampled_or_triplet_plan_is_refused(change: str, code: str) -> None:
+    """The two refusals the tutorial names."""
+    plan = load_plan(CASE, load_case(CASE / "case.yaml").plan("uma"))
+    data = plan.model_dump(mode="json")
+    if change == "sampled":
+        data["ensemble_options"] = {"seeds_only_bool": False}
+    else:
+        for node in data["graph"]["nodes"]:
+            for template in node["templates"]:
+                for component in template["components"]:
+                    component["state"]["spin_multiplicity"] = 3
+    with pytest.raises(PlanBindingError, match=code):
+        bind_plan(type(plan).model_validate(data))
+
+
+def test_l1_r_has_no_valid_check_value() -> None:
+    """[other + 0.03, mode - 0.05] holds no multiple of 0.05, and 0.50 refuses the mode."""
+    motion = _json("L1_R/verdict.json")["member"]["bond_motion"]
+    mode, other = motion["signed_overlap"], motion["max_non_reaction_signed_overlap"]
+    record = _json("L1_R.json")["4_why_no_check_value"]
+    assert (record["signed_overlap"], record["next_real_mode"]["signed_overlap"]) == (
+        round(mode, 7),
+        round(other, 7),
+    )
+    low, high = other + 0.03, mode - 0.05
+    assert record["allowed_threshold_range"] == [round(low, 6), round(high, 6)]
+    assert low <= high < 0.50
+    assert math.ceil(low / 0.05) > math.floor(high / 0.05)
+
+
+def test_the_l1_r_saddle_also_meets_attempt_1s_limits() -> None:
+    """C-H, Ir-H and H-H within 0.15 A of the paper's; every other mode at most 0.42."""
+    _, saddle = _xyz(CASE / "measurements" / "L1_R" / "saddle.xyz")
+    _, paper = _xyz(CASE / "xyz" / "L1_R.xyz")
+    for i, j in ((96, 97), (92, 97), (94, 126)):
+        assert abs(_distance(saddle, i, j) - _distance(paper, i, j)) <= 0.15
+    motion = _json("L1_R/verdict.json")["member"]["bond_motion"]
+    assert motion["max_non_reaction_signed_overlap"] <= 0.42
+
+
+def test_the_record_holds_the_eight_points_and_traces_to_its_files() -> None:
+    """Eight points; the four committed raw files are the ones its sha256 list names."""
+    record = _json("L1_R.json")
+    assert [key.split("_")[0] for key in record] == [str(n) for n in range(1, 9)]
+    sources = record["1_what_it_is"]["source_sha256"]
+    for name in ("scan.json", "verdict.json", "start.xyz", "saddle.xyz"):
+        data = (CASE / "measurements" / "L1_R" / name).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == sources[f"L1_R/{name}"]
+    assert sources["xyz/L1_R.xyz"] == PINNED_XYZ["L1_R"]
+    assert _json("L1_R/verdict.json")["result"] == "PASS"
+
+
+def test_the_record_and_the_tutorial_carry_the_label_and_the_cites() -> None:
+    """L1_R, V2 and V3 are labelled; the paper is cited; V1 is not called selectivity."""
+    record = (CASE / "measurements" / "L1_R.json").read_text(encoding="utf-8")
+    tutorial = TUTORIAL.read_text(encoding="utf-8")
+    sources = (CASE / "SOURCES.md").read_text(encoding="utf-8")
+    assert LABEL in record.lower()
+    assert LABEL in " ".join(tutorial.split()).lower()
+    for text in (tutorial, sources):
+        assert "10.1021/acs.organomet.1c00450" in text
+        assert "enantioselectivity" not in text
+    quoted = "only negative or imaginary frequencies are of importance here positive ones are not"
+    assert quoted in record
+    assert quoted in " ".join(tutorial.split())
+    manifest = yaml.safe_load((CASE / "case.yaml").read_text(encoding="utf-8"))
+    assert manifest["family"] == "rh_ir"

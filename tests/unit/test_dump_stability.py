@@ -121,6 +121,11 @@ PLAN_SHA256_V0105 = {
 }
 """The charged S_N2 benchmark's plans (v0.10.5 slice 03): charge -1, G-E opted in."""
 
+PLAN_SHA256_V0106 = {
+    "cases/ir-ps-hydrogenation-faiges2021/plans/uma.plan.yaml": "f8f1d8e79f7c88b9",
+}
+"""The Ir case's plan (v0.10.6 slice 03): charge +1, three seeds-only TSs, G-E opted in."""
+
 
 def committed(name: str) -> list[Path]:
     """The committed files called ``name``."""
@@ -156,6 +161,7 @@ LATER_PLAN_SHA256 = (
     | PLAN_SHA256_V0103
     | PLAN_SHA256_V0104
     | PLAN_SHA256_V0105
+    | PLAN_SHA256_V0106
 )
 
 

@@ -4,7 +4,8 @@
 plan fixes before any engine call: ``geometry_opt`` of every species, and ``constrained_preopt``,
 ``ts_opt`` and ``frequency`` of every TS template, at every level. Each engine has one fixed
 identity (no engine is built); stages, option resolution, the per-template recipe and the optimizer
-identities are the real ones. The pins were computed at 06fb5cd, before the slice's source edits.
+identities are the real ones. The pins were computed at 06fb5cd, before the slice's source edits;
+slice 03 added the Ir case's row and moved none.
 """
 
 import hashlib
@@ -48,6 +49,11 @@ PINS = {
         "71572a881a03935a6aeba44425c14d6706479a8405fab4258b19e6058ccd000c",
         "fa2b2a29c47cc3b569be479d8a3ff28ffcbac07995059a2d2d03a9ef1fdeaefa",
         "fde9307029ec4c09539dbaccb6c865fca49d1e45234f26799540624f85197cbe",
+    ),
+    "cases/ir-ps-hydrogenation-faiges2021/plans/uma.plan.yaml": (
+        "f8f1d8e79f7c88b9981be5016025e65a91bb6aaf67f07fb20b8533e50b34ed74",
+        "d9eaf35bbf738613e4cc997652bf60304e8a565fe9cb024d4b8c79fae8ddd227",
+        "e90eea7d02e65b700e92ab8adf54ea0ebd55404fd6baeb54f2deccd58512abf3",
     ),
     "cases/ru-metathesis-martinez2022/plans/gfn2.plan.yaml": (
         "52f8c79c99864814d696e6bc94baa611e963a51362b91ab3bab703d9161b75ec",

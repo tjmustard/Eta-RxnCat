@@ -1,0 +1,431 @@
+{
+ "name": "L1_R",
+ "scan_outcome": "start_built",
+ "caps_hit": [],
+ "items": {
+  "0_start_built": true,
+  "1_converged_with_member": true,
+  "2_one_imaginary_mode": true,
+  "3_KE7>=0.60": true,
+  "4_signed_overlap>=0.45_and_0.08_above_others": true,
+  "5_both_bonds_ok>=0.15": true,
+  "6_rmsd<=0.25": true,
+  "6b_core_rmsd<=0.20": true,
+  "7_CH": true,
+  "7_IrH": true,
+  "7_HH": true,
+  "7_IrC": true,
+  "7b_face_is_SI": true,
+  "8_no_spectator_bond_change": true
+ },
+ "start_sweep": "forward",
+ "start_point": 3,
+ "start_rule": "forward top point",
+ "error": null,
+ "sweeps": {
+  "forward": {
+   "outcome": "has_top",
+   "interior_maxima": [
+    3
+   ],
+   "top": 3,
+   "eligible": {
+    "3": 0.6770135255250684,
+    "4": 0.6735817926787248
+   },
+   "hessians": {
+    "2": {
+     "n_negative": 1,
+     "lowest": [
+      -7.040972979954441e-05,
+      3.140514937899319e-05,
+      5.692089589982349e-05,
+      0.00011305578132167735
+     ],
+     "eligible": false,
+     "top5": [
+      {
+       "mode": 97,
+       "eigenvalue": 0.036157240308524526,
+       "signed_overlap": 0.3975294281723144,
+       "forming_overlap": 0.4294882821789098
+      },
+      {
+       "mode": 108,
+       "eigenvalue": 0.05009852687541957,
+       "signed_overlap": 0.24672083429379912,
+       "forming_overlap": 0.2752193793944762
+      },
+      {
+       "mode": 90,
+       "eigenvalue": 0.02941131029624965,
+       "signed_overlap": 0.2076101316509129,
+       "forming_overlap": 0.21720767552018938
+      },
+      {
+       "mode": 289,
+       "eigenvalue": 0.6653941320472712,
+       "signed_overlap": 0.20515043878192601,
+       "forming_overlap": 0.07969023211968528
+      },
+      {
+       "mode": 245,
+       "eigenvalue": 0.2865079935890437,
+       "signed_overlap": 0.19600177714517517,
+       "forming_overlap": 0.29387073857368473
+      }
+     ]
+    },
+    "3": {
+     "n_negative": 1,
+     "lowest": [
+      -0.019524486653715704,
+      2.177173237237821e-05,
+      3.6011445965573435e-05,
+      7.733607587495482e-05
+     ],
+     "eligible": true,
+     "top5": [
+      {
+       "mode": 0,
+       "eigenvalue": -0.019524486653715704,
+       "signed_overlap": 0.6770135255250684,
+       "forming_overlap": 0.6918764534230901
+      },
+      {
+       "mode": 279,
+       "eigenvalue": 0.5371670910172684,
+       "signed_overlap": 0.21348031677053625,
+       "forming_overlap": 0.10238845311700098
+      },
+      {
+       "mode": 217,
+       "eigenvalue": 0.19207071385471391,
+       "signed_overlap": 0.16927051673507937,
+       "forming_overlap": 0.09681925973535943
+      },
+      {
+       "mode": 277,
+       "eigenvalue": 0.5188530176004188,
+       "signed_overlap": 0.16663864678915524,
+       "forming_overlap": 0.11961737191485788
+      },
+      {
+       "mode": 97,
+       "eigenvalue": 0.036322177737427956,
+       "signed_overlap": 0.1660254924915716,
+       "forming_overlap": 0.19946509219714093
+      }
+     ]
+    },
+    "4": {
+     "n_negative": 1,
+     "lowest": [
+      -0.01849636284063585,
+      2.5682536612895807e-05,
+      4.2327236963631114e-05,
+      8.79966503693618e-05
+     ],
+     "eligible": true,
+     "top5": [
+      {
+       "mode": 0,
+       "eigenvalue": -0.01849636284063585,
+       "signed_overlap": 0.6735817926787248,
+       "forming_overlap": 0.7120488375988805
+      },
+      {
+       "mode": 272,
+       "eigenvalue": 0.47825809277342435,
+       "signed_overlap": 0.20148780454325443,
+       "forming_overlap": 0.0532424680755958
+      },
+      {
+       "mode": 198,
+       "eigenvalue": 0.13955348067807785,
+       "signed_overlap": 0.19703537789912284,
+       "forming_overlap": 0.06419768279042849
+      },
+      {
+       "mode": 276,
+       "eigenvalue": 0.5112146383540815,
+       "signed_overlap": 0.1937949959423572,
+       "forming_overlap": 0.13092144915125978
+      },
+      {
+       "mode": 223,
+       "eigenvalue": 0.20197465937224798,
+       "signed_overlap": 0.17620146149198468,
+       "forming_overlap": 0.007960428351902027
+      }
+     ]
+    }
+   }
+  },
+  "backward": {
+   "outcome": "has_top",
+   "interior_maxima": [
+    2,
+    5
+   ],
+   "top": 2,
+   "eligible": {
+    "3": 0.6852241999018532
+   },
+   "hessians": {
+    "1": {
+     "n_negative": 0,
+     "lowest": [
+      2.1738813304937948e-05,
+      3.054594252177469e-05,
+      7.545053032553509e-05,
+      0.00011259795729320581
+     ],
+     "eligible": false,
+     "top5": [
+      {
+       "mode": 135,
+       "eigenvalue": 0.0663503600484222,
+       "signed_overlap": 0.3665811207079403,
+       "forming_overlap": 0.3753959651532497
+      },
+      {
+       "mode": 104,
+       "eigenvalue": 0.04424297439043421,
+       "signed_overlap": 0.2335184512152848,
+       "forming_overlap": 0.22749499902797915
+      },
+      {
+       "mode": 122,
+       "eigenvalue": 0.05719111434189224,
+       "signed_overlap": 0.23164012169444476,
+       "forming_overlap": 0.22823132533819304
+      },
+      {
+       "mode": 188,
+       "eigenvalue": 0.12048286166875688,
+       "signed_overlap": 0.21758878239807972,
+       "forming_overlap": 0.011205316416170938
+      },
+      {
+       "mode": 134,
+       "eigenvalue": 0.06557602233541739,
+       "signed_overlap": 0.2052401510302861,
+       "forming_overlap": 0.21426390779130067
+      }
+     ]
+    },
+    "2": {
+     "n_negative": 1,
+     "lowest": [
+      -0.006973201891117204,
+      1.8724126603986696e-05,
+      3.461509510428628e-05,
+      8.692636262694666e-05
+     ],
+     "eligible": false,
+     "top5": [
+      {
+       "mode": 0,
+       "eigenvalue": -0.006973201891117204,
+       "signed_overlap": 0.5178629361116982,
+       "forming_overlap": 0.49637061686439216
+      },
+      {
+       "mode": 97,
+       "eigenvalue": 0.03739964514728571,
+       "signed_overlap": 0.3075658148359716,
+       "forming_overlap": 0.3392859708729121
+      },
+      {
+       "mode": 282,
+       "eigenvalue": 0.5851419615598238,
+       "signed_overlap": 0.21210142403760474,
+       "forming_overlap": 0.12707706711539443
+      },
+      {
+       "mode": 279,
+       "eigenvalue": 0.5489781745602875,
+       "signed_overlap": 0.19907643312845505,
+       "forming_overlap": 0.0919091961122695
+      },
+      {
+       "mode": 192,
+       "eigenvalue": 0.1260940264257573,
+       "signed_overlap": 0.18828060419563802,
+       "forming_overlap": 0.04378165024321892
+      }
+     ]
+    },
+    "3": {
+     "n_negative": 1,
+     "lowest": [
+      -0.01984085109120432,
+      2.3737609000383597e-05,
+      3.934210936398728e-05,
+      7.92495623636393e-05
+     ],
+     "eligible": true,
+     "top5": [
+      {
+       "mode": 0,
+       "eigenvalue": -0.01984085109120432,
+       "signed_overlap": 0.6852241999018532,
+       "forming_overlap": 0.7017015242037776
+      },
+      {
+       "mode": 279,
+       "eigenvalue": 0.5346598202561273,
+       "signed_overlap": 0.20336965282693117,
+       "forming_overlap": 0.101524563376448
+      },
+      {
+       "mode": 97,
+       "eigenvalue": 0.03655075300426726,
+       "signed_overlap": 0.1593003531877002,
+       "forming_overlap": 0.1928672361997365
+      },
+      {
+       "mode": 277,
+       "eigenvalue": 0.5169764736072657,
+       "signed_overlap": 0.15874837002853753,
+       "forming_overlap": 0.11594391289528277
+      },
+      {
+       "mode": 198,
+       "eigenvalue": 0.13793106447322537,
+       "signed_overlap": 0.1490356480927081,
+       "forming_overlap": 0.01339662550330553
+      }
+     ]
+    }
+   }
+  }
+ },
+ "core": {
+  "rule_on_start": [
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   126
+  ],
+  "SI": [
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   126
+  ],
+  "equal": true
+ },
+ "failed_reason": null,
+ "initial_mode": {
+  "followed_eigenvalue_hartree_per_bohr2": -0.019525735712337292,
+  "followed_index": 0,
+  "forming_overlap_best": 0.6918530847714255,
+  "forming_overlap_best_index": 0,
+  "forming_overlap_followed": 0.6918530847714255,
+  "n_negative": 1,
+  "rule": "signed_bond_motion",
+  "signed_overlap_best": 0.6770014675072162,
+  "signed_overlap_best_index": 0,
+  "signed_overlap_followed": 0.6770014675072162
+ },
+ "n_steps": 8,
+ "search_message": null,
+ "last_geometry_is": "saddle",
+ "distances": {
+  "CH": 1.3664318328773544,
+  "IrH": 1.7153614985732335,
+  "HH": 0.9984325493311136,
+  "IrC": 2.352968118546357
+ },
+ "distances_SI": {
+  "CH": 1.2694868902170673,
+  "IrH": 1.7907490146999943,
+  "HH": 1.0532083438361093,
+  "IrC": 2.419431323178238
+ },
+ "rmsd_SI": 0.09218576325155896,
+ "core_rmsd_SI": 0.05278853041120652,
+ "spectator_bonds_changed": [],
+ "face": [
+  1
+ ],
+ "face_SI": [
+  1
+ ],
+ "member": {
+  "bond_motion": {
+   "bonds": [
+    {
+     "direction": "ok",
+     "i": 92,
+     "j": 97,
+     "kind": "breaking",
+     "prfo_basis_score": 0.2872878273119379,
+     "score": 0.21741127466337726,
+     "share": 0.45474992736364644
+    },
+    {
+     "direction": "ok",
+     "i": 96,
+     "j": 97,
+     "kind": "forming",
+     "prfo_basis_score": 0.5880247164880674,
+     "score": 0.4780897402750361,
+     "share": 1.0
+    }
+   ],
+   "mass_weighted_signed_cosine": 0.48741498574534897,
+   "max_non_reaction_signed_overlap": 0.39376820550782615,
+   "min_bond_motion_score": 0.15,
+   "noise_band": 0.02,
+   "passed_bool": true,
+   "prfo_basis_eigenvalue_hartree_per_bohr2": -0.011147686826759028,
+   "prfo_basis_signed_overlap": 0.596258149230813,
+   "signed_overlap": 0.4737715126930502,
+   "total_score": 0.6955010149384133
+  },
+  "degeneracy": 1,
+  "face": [
+   1
+  ],
+  "forming_stretch_overlap": 0.4780897402750361,
+  "index": 0,
+  "initial_mode": {
+   "followed_eigenvalue_hartree_per_bohr2": -0.019525735712337292,
+   "followed_index": 0,
+   "forming_overlap_best": 0.6918530847714255,
+   "forming_overlap_best_index": 0,
+   "forming_overlap_followed": 0.6918530847714255,
+   "n_negative": 1,
+   "rule": "signed_bond_motion",
+   "signed_overlap_best": 0.6770014675072162,
+   "signed_overlap_best_index": 0,
+   "signed_overlap_followed": 0.6770014675072162
+  },
+  "max_non_reaction_overlap": 0.33916954137527994,
+  "min_forming_stretch_overlap": 0.45,
+  "pre_relax_wall_time_s": null,
+  "rmsd_to_seed_angstrom": 0.0,
+  "sigma_provisional_reason": "automorphism_cap",
+  "source": "seed",
+  "start_sha256": "6c7bac70533e2061dcf75617d9d4a7f4dc8c03d7f231ecf2b9aaa59206f032a8",
+  "validation_passed_bool": true,
+  "weight": 1.0
+ },
+ "n_imaginary": 1,
+ "freq_cm1": -244.18571338697802,
+ "KE7": 0.715636679162495,
+ "PASS": true,
+ "items_missing": [],
+ "n_items": 14,
+ "n_needed": 14,
+ "result": "PASS"
+}
