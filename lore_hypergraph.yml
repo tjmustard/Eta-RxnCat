@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 106
+  ADR: 107
   STORY: 7
   CANON: 0
 nodes:
@@ -5881,3 +5881,50 @@ nodes:
     by: agent
     warrant: null
     ref: 03-sn2-case-run
+- id: ADR-0107
+  type: decision
+  title: A declared breaking partner is not a face reference when at least two other
+    neighbours remain; frozen atoms follow
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0107-a-declared-breaking-partner-is-not-a-face-reference-when-at.md
+  content_sha256: 129469b2e3ee3c60aab2ce3532a59920681e86c5a1e33375f28d933af3c99f52
+  anchors:
+    components:
+    - eta_rxncat_conformers
+    - eta_rxncat_selectivity
+    - eta_rxncat_scheduler
+    files:
+    - src/eta_rxncat/conformers/ts_sampler.py
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    - src/eta_rxncat/orchestrator/refine.py
+    - src/eta_rxncat/orchestrator/run_plan.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0042
+  - ADR-0095
+  - ADR-0103
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-13T02:11:24+00:00'
+    source: OPR.0.10.6
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-13T02:11:24+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.6
