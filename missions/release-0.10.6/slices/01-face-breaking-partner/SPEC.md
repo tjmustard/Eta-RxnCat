@@ -2,7 +2,7 @@
 id: OPR.0.10.6.1
 slice: 01-face-breaking-partner
 mission: release-0.10.6
-status: active
+status: done
 stage: wip
 verified: "2026-12-13 against scaffold (hyper_scope slice create)"
 created: "2026-12-13"
@@ -10,7 +10,7 @@ intent: "The TS face check and the frozen atoms leave out a declared breaking pa
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/run_plan.py, src/eta_rxncat/orchestrator/ts.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/core/run_plan_models.py, "tests/unit/**"]
