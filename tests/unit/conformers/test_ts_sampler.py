@@ -16,6 +16,7 @@ from eta_rxncat.conformers.ts_sampler import (
     forming_bond_configuration,
     reference_graph,
     sample_ts_conformers,
+    search_ts_samples,
 )
 from eta_rxncat.core import MolecularState, TSEnsembleOptions
 from eta_rxncat.mapping import perceive_bonds
@@ -404,3 +405,109 @@ def test_import_loads_no_engine_or_optimizer_stack() -> None:
     )
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
+
+
+# --- A declared breaking partner is no face reference (v0.10.6 slice 01, ADR-0107) ----------------
+
+SN2 = Path(__file__).resolve().parents[2] / "data" / "bond_motion_sn2"
+SN2_FORMING = [(1, 2)]
+"""C1-Cl2, the nucleophile; ``(0, 1)`` is the leaving Cl0-C1."""
+
+
+def sn2_saddle(level: str) -> MolecularState:
+    """The committed S_N2 saddle of ``level`` (Cl0, C1, Cl2, H3, H4, H5)."""
+    text = (SN2 / level / "ts_forming_only.xyz").read_text().splitlines()
+    rows = [line.split() for line in text[2:] if line]
+    return MolecularState(
+        symbols=[row[0] for row in rows],
+        coordinates=[[float(v) for v in row[1:4]] for row in rows],
+        charge=-1,
+        spin_multiplicity=1,
+    )
+
+
+def test_a_breaking_partner_inside_the_cutoff_is_no_face_reference() -> None:
+    """GFN2, both C-Cl 2.211 A: with Cl0 perceived the face is that of the graph without it."""
+    state = sn2_saddle("gfn2")
+    bonds = perceive_bonds(state)
+    assert (0, 1) in bonds  # the leaving Cl is inside the cutoff
+    with pytest.raises(FaceDescriptorError, match="volume"):
+        forming_bond_configuration(state, SN2_FORMING, bonds)  # Cl0, C1, Cl2 in a line
+    stripped = [b for b in bonds if b != (0, 1)]
+    face = forming_bond_configuration(state, SN2_FORMING, bonds, breaking_bonds=[(0, 1)])
+    assert face == (-1,) == forming_bond_configuration(state, SN2_FORMING, stripped)
+    uma = sn2_saddle("uma")
+    assert forming_bond_configuration(uma, SN2_FORMING, perceive_bonds(uma), [(0, 1)]) == (-1,)
+
+
+@pytest.mark.parametrize("pair", [(2, 0), (0, 2)])
+def test_a_breaking_partner_stays_when_fewer_than_two_others_remain(pair: tuple[int, int]) -> None:
+    """End 0 has two others, one of them breaking: both stay, so the face is the old one."""
+    state = sn2_saddle("uma").model_copy(
+        update={
+            "symbols": ["C", "Cl", "O", "H"],
+            "coordinates": [[0.0, 0.0, 0.0], [0.0, -2.0, 0.0], [1.4, 0.3, 0.2], [0.2, 0.4, 1.0]],
+            "charge": 0,
+        }
+    )
+    bonds = [(0, 2), (0, 3)]
+    face = forming_bond_configuration(state, [(0, 1)], bonds)
+    assert forming_bond_configuration(state, [(0, 1)], bonds, breaking_bonds=[pair]) == face
+
+
+@pytest.mark.parametrize("pair", [(0, 1), (1, 0)])
+def test_the_breaking_partner_leaves_in_either_order(pair: tuple[int, int]) -> None:
+    """``(0, 1)`` and ``(1, 0)`` are one pair."""
+    state = sn2_saddle("gfn2")
+    bonds = perceive_bonds(state)
+    assert forming_bond_configuration(state, SN2_FORMING, bonds, breaking_bonds=[pair]) == (-1,)
+
+
+def test_a_planar_centre_is_refused_without_its_breaking_partner() -> None:
+    """R-7: O1 out of the plane gives a sign; the two H-like others and the partner are flat."""
+    state = MolecularState(
+        symbols=["C", "O", "C", "C", "C"],
+        coordinates=[
+            [0.0, 0.0, 0.0],
+            [0.0, 0.3, 1.4],
+            [1.25, 0.7, 0.0],
+            [-1.25, 0.7, 0.0],
+            [0.0, -2.0, 0.0],
+        ],
+        charge=0,
+        spin_multiplicity=1,
+    )
+    bonds = [(0, 1), (0, 2), (0, 3)]
+    assert forming_bond_configuration(state, [(0, 4)], bonds) == (-1,)
+    with pytest.raises(FaceDescriptorError, match="volume"):
+        forming_bond_configuration(state, [(0, 4)], bonds, breaking_bonds=[(0, 1)])
+
+
+def test_the_sampler_judges_seed_and_members_without_the_breaking_partner() -> None:
+    """Both face calls of ``search_ts_samples``: seeds-only (the seed) and a sampled member."""
+    seed = sn2_saddle("gfn2")
+    bonds = perceive_bonds(seed)
+    frozen = [0, 1, 2]
+    only = search_ts_samples(
+        seed,
+        frozen,
+        SN2_FORMING,
+        bonds,
+        TSEnsembleOptions(seeds_only_bool=True),
+        breaking_bonds=[(0, 1)],
+    )
+    assert [s.face for s in only.samples] == [(-1,)]
+    # a CREST block of one conformer, H5 nudged: a sampled member, with no engine and no embedding
+    nudged = np.asarray(seed.coordinates, dtype=np.float64)
+    nudged[5] += [0.3, 0.2, 0.1]
+    found = search_ts_samples(
+        seed,
+        [0, 1, 2, 3, 4],
+        SN2_FORMING,
+        bonds,
+        TSEnsembleOptions(sampler="crest", pre_dedup_rmsd_angstrom=0.001),
+        crest_block=[nudged.tolist()],
+        crest_check=lambda state: None,
+        breaking_bonds=[(0, 1)],
+    )
+    assert [(s.source, s.face) for s in found.samples] == [("crest:0", (-1,))]

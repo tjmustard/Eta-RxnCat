@@ -323,10 +323,10 @@ def test_an_undetermined_seed_face_falls_through(
     """``seed:face_undetermined`` is a template fault."""
     real = ensemble_module.forming_bond_configuration
 
-    def judge(state: MolecularState, forming: Any, bonds: Any) -> tuple[int, ...]:
+    def judge(state: MolecularState, forming: Any, bonds: Any, breaking: Any) -> tuple[int, ...]:
         if tag_of(state) == "undet":
             raise ensemble_module.FaceDescriptorError("stub: zero volume")
-        return real(state, forming, bonds)
+        return real(state, forming, bonds, breaking)
 
     monkeypatch.setattr(ensemble_module, "forming_bond_configuration", judge)
     record, _ = fallback(tmp_path / "s.sqlite", TagRelax(["undet"]))

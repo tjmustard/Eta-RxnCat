@@ -901,7 +901,7 @@ def run_ts_ensemble_detailed(
     seed_final = seed_result.record.state
     seed_bonds = perceive_bonds(seed_final)
     try:
-        seed_face = forming_bond_configuration(seed_final, pairs, seed_bonds)
+        seed_face = forming_bond_configuration(seed_final, pairs, seed_bonds, breaking)
     except FaceDescriptorError:
         return fail("seed:face_undetermined", seed_result)
     if expected_face is not None and tuple(expected_face) != seed_face:
@@ -1007,6 +1007,7 @@ def run_ts_ensemble_detailed(
             seed_bonds,
             options,
             reference_bonds=reference_bonds,
+            breaking_bonds=breaking,
             **crest_inputs,
         )
     except EmbeddingFailedError:
@@ -1184,7 +1185,7 @@ def run_ts_ensemble_detailed(
             final = relabelled(final, relabel.perm)
         found = relabel if relabel.rule is not None else ChemistryIdentity("exact")
         try:
-            face = forming_bond_configuration(final, pairs, seed_bonds)
+            face = forming_bond_configuration(final, pairs, seed_bonds, breaking)
         except FaceDescriptorError:
             exclude(index, sample.source, "face_undetermined", wall)
             continue

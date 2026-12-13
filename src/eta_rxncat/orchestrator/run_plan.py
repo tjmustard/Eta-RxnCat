@@ -575,7 +575,12 @@ def _bind_frozen(
     bonds = [b for b in perceive_bonds(start) if tuple(sorted(b)) not in forming]
     try:
         frozen = frozen_atoms(
-            n_atoms, binding.forming_bonds, binding.constrained_core, declared, bonds
+            n_atoms,
+            binding.forming_bonds,
+            binding.constrained_core,
+            declared,
+            bonds,
+            binding.breaking_bonds,
         )
     except ConformerInputError as exc:
         raise ValueError(f"node '{node_id}', template '{template_id}': {exc}") from exc

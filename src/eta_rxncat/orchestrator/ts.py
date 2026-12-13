@@ -69,8 +69,9 @@ class TSSpec:
         reference: A reference TS for the reported connectivity, if any.
         reference_map: Start index -> reference index; ``None`` means the identity.
         breaking_bonds: Pairs of atoms whose bond breaks (v0.10.4). Read by the structure identity
-            rule only; the search, the overlap and the validator never see it. Keyed in the
-            ``ts_opt`` stage while non-empty.
+            rule, by the TS face and the frozen atoms (v0.10.6, ADR-0107) and by G-E (ADR-0103)
+            where a template opts in; without that opt-in the search, the overlap and the
+            validator never see it. Keyed in the ``ts_opt`` stage while non-empty.
         allowed_h_moves: Declared ``[H, X, Y]`` triples (v0.10.4) the identity rule accepts. Not
             keyed: it changes a verdict, not a computed value.
     """

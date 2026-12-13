@@ -23,7 +23,7 @@ from test_ts_ensemble_guards import run as run_ensemble
 from test_ts_ensemble_guards import tag_engine  # noqa: F401  (an autouse fixture)
 
 import eta_rxncat.orchestrator.ts_ensemble as ensemble_module
-from eta_rxncat.conformers import OpenconfFailedError
+from eta_rxncat.conformers import OpenconfFailedError, frozen_atoms
 from eta_rxncat.core import FrozenAtoms, RunPlan
 from eta_rxncat.orchestrator.reporting import RunPair, csv_text, summarize
 from eta_rxncat.orchestrator.run_plan import PlanBindingError, bind_plan
@@ -225,3 +225,16 @@ def test_a_metal_failure_stops_the_node_with_openconfs_code(
     record = run(toy_plan(), tmp_path / "s.sqlite")
     assert record.nodes["TSn"].status == "stopped"
     assert record.nodes["TSn"].reason_code == "stopped:openconf_failed:openconf_no_conformers"
+
+
+# --- A declared breaking partner is no face reference (v0.10.6 slice 01, ADR-0107) ----------------
+
+
+def test_the_frozen_atoms_follow_the_face_past_a_breaking_partner() -> None:
+    """S_N2 saddle graph (Cl0, C1, Cl2, 3 H), core [0, 1, 2]: the two face H are both frozen."""
+    bonds = [(0, 1), (1, 3), (1, 4), (1, 5)]
+    core = [0, 1, 2]
+    assert frozen_atoms(6, [(1, 2)], core, [], bonds).indices == [0, 1, 2, 3]
+    held = frozen_atoms(6, [(1, 2)], core, [], bonds, breaking_bonds=[(1, 0)])
+    assert held.indices == [0, 1, 2, 3, 4]
+    assert held.reasons[4] == ["face_closure"]

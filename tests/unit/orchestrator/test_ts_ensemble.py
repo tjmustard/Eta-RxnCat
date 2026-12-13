@@ -513,10 +513,10 @@ def test_face_undetermined_is_excluded(tmp_path: Path, monkeypatch: pytest.Monke
 
     real = module.forming_bond_configuration
 
-    def judge(state: MolecularState, forming: Any, bonds: Any) -> tuple[int, ...]:
+    def judge(state: MolecularState, forming: Any, bonds: Any, breaking: Any) -> tuple[int, ...]:
         if tag_of(state) == "undet":
             raise module.FaceDescriptorError("stub: zero volume")
-        return real(state, forming, bonds)
+        return real(state, forming, bonds, breaking)
 
     monkeypatch.setattr(module, "forming_bond_configuration", judge)
     run, _ = ensemble(tmp_path / "s.sqlite", ["undet"])
