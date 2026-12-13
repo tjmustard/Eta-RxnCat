@@ -21,6 +21,7 @@ Every item is in `proof/01-builder.md`:
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: full suite 5920 passed 1 skipped (extras) and 5917 passed 4 skipped (no extras), exit 0; replays: 0 wrong skips, merges byte-identical, 38-58 % of sampler pairs skipped; 9/9 mutations caught
+- proof/02-qa.md - qa PASS: 0 of 34,243 skipped pairs merged by the full-pairing before run; 16/16 mutations caught; exact SF6 check 4,000 pairs, 0 wrong skips; both suite forks exit 0
 
 ## Residue / caveats
 
