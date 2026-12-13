@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-qa.md - qa PASS: mutations 15/15 caught; 33 shipped plans (NHC included) and 305 stage keys byte-equal Start vs End; GFN2 fake-engine run gives one member, face [-1]; both suite forks exit 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
