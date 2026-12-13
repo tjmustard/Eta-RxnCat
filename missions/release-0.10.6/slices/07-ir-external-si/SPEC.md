@@ -149,8 +149,8 @@ moved, is yours to fix: name it in the proof. Anything else is a stop.
 
 ## Mini-requirements
 
-1. `git ls-files` lists none of the seven files, and `scan_ir.py` and `inv_scan.py` find no Ir geometry in a fresh repository that holds only the new
-   tree.
+1. `git ls-files` lists none of the seven files. `scan_ir.py` and `inv_scan.py`, run on the repository after the commit, find the seven old files in the
+   history and nothing else. The history still holds them until the rewrite.
 2. From the published SI file, two commands give a case that passes `case check`, with the plan digest `f8f1d8e79f7c88b9`.
 3. Both suite states are as under "Skips".
 4. Every text in the table is true, and both records are stated for Ir and for Ru.
@@ -164,8 +164,8 @@ moved, is yours to fix: name it in the proof. Anything else is a stop.
 - [ ] `tests/si_data.py`, the three test files, the pin.
 - [ ] The texts. Sweep the repository for "CC BY 4.0" beside Faiges or Ir, and for links to the removed files.
 - [ ] Stage the new files, then run the suites in both states (through the line, 4096 MiB). Scrub.
-- [ ] Both scans on a fresh repository made from the staged tree (`git archive`, `git init`, one commit).
-- [ ] Commit named files; updater once; proof; progress `executed`; hand back.
+- [ ] Commit named files; then both scans on the repository. Don't unpack the tree for them: it holds the candidates folder (SR-3).
+- [ ] Updater once; proof; progress `executed`; hand back.
 
 **For the audit.**
 - Make the four files yourself from the published SI file, build the graph, and run the suite in both states.
@@ -187,7 +187,7 @@ moved, is yours to fix: name it in the proof. Anything else is a stop.
 - [ ] The converter's run on the published file: exit, and four matching sha256s. No coordinate.
 - [ ] The graph's sha256, the plan digest, and `case check`'s exit.
 - [ ] Both suite states: command, exit, totals. With the SI: **the number of Ir and NHC skips, which is 0.**
-- [ ] Both scans, with their counts.
+- [ ] Both scans, with their counts: the seven old files, and no other hit.
 - [ ] The pin that moved, and the sentence that no other did.
 - [ ] ruff, the ruff format oracle, mypy, pytest (both suite forks) and the scrub, each with command and exit.
 
