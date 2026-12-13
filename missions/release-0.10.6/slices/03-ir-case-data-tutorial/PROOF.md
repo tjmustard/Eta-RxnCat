@@ -17,6 +17,7 @@
 
 - proof/01-builder.md - guard CLEAR: full suite 5949 passed 1 skipped (extras) and 5946 passed 4 skipped (no extras), exit 0; case check 0; no existing pin moved; format oracle fixed after the run, then exit 0
 - proof/02-builder.md - guard CLEAR: full suite 5952 passed 1 skipped (extras) and 5949 passed 4 skipped (no extras), exit 0; case check 0; no pin moved
+- proof/03-qa.md - qa PASS: every reported figure re-read in the article and SI and equal; 12/12 mutations caught; case, plan, graph, pins and src unmoved; both suite forks exit 0
 
 ## Residue / caveats
 
