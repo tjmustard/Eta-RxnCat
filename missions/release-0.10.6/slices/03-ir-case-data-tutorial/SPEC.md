@@ -10,7 +10,7 @@ intent: "The Ir case (Faiges 2021) ships offline: four structures, a three-TS UM
 depends_on: [OPR.0.10.6.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/cases/ir-ps-hydrogenation-faiges2021/**", docs/tutorials/ir-ps-hydrogenation-faiges2021.md, tests/unit/casestudy/test_ir_case.py, tests/unit/casestudy/test_ir_tutorial.py, tests/unit/casestudy/test_case_dump_pins.py, tests/unit/test_dump_stability.py, tests/unit/orchestrator/test_shipped_plan_keys_v0106.py, README.md, docs/licence-inventory.md]
@@ -193,10 +193,10 @@ Residual: the pins listed below are from reading, not from a run.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; record the Start sha; `sha256sum -c` on the inputs.
-- [ ] Re-read the Crossref licence record. Then copy the structures; write `SOURCES.md`.
-- [ ] `case.yaml`, graph, plan, `measurements/`; `case check` exit 0.
-- [ ] `tests/unit/casestudy/test_ir_case.py`:
+- [x] `hyper_codegraph.py index`; progress `executing`; record the Start sha; `sha256sum -c` on the inputs.
+- [x] Re-read the Crossref licence record. Then copy the structures; write `SOURCES.md`.
+- [x] `case.yaml`, graph, plan, `measurements/`; `case check` exit 0.
+- [x] `tests/unit/casestudy/test_ir_case.py`:
   - the sha256 of each structure, and the core rule computed from each;
   - the three paper values from the SI energies, and the six UMA values from the stored energies (to 0.001);
   - V1's window, margin and confirmation; V2 and V3 unconfirmed with no comparison row; L1_R in no plan;
@@ -204,12 +204,12 @@ Residual: the pins listed below are from reading, not from a run.
   - L1_R's allowed range has no multiple of 0.05, and the saddle's C–H, Ir–H and H–H, measured from `saddle.xyz`, are
     within 0.15 Å of `xyz/L1_R.xyz`'s;
   - the label "measured once, not re-run by this case" is in the record and the tutorial.
-- [ ] The tutorial and `tests/unit/casestudy/test_ir_tutorial.py` (models: `test_ru_tutorial.py`, `test_sn2_tutorial.py`).
-- [ ] New pins, additions only: `CASE_DUMP_SHA256` (`test_case_dump_pins.py`); a `PLAN_SHA256_V0106` inside
+- [x] The tutorial and `tests/unit/casestudy/test_ir_tutorial.py` (models: `test_ru_tutorial.py`, `test_sn2_tutorial.py`).
+- [x] New pins, additions only: `CASE_DUMP_SHA256` (`test_case_dump_pins.py`); a `PLAN_SHA256_V0106` inside
   `LATER_PLAN_SHA256` (`test_dump_stability.py`); one row in `PINS` (`test_shipped_plan_keys_v0106.py`, which reads
   every plan under `tests/e2e/data`).
-- [ ] README References; the two licence-inventory rows.
-- [ ] Oracle (CPU suites through the line, 4096 MiB); commit named files; updater once; proof; hand back.
+- [x] README References; the two licence-inventory rows.
+- [x] Oracle (CPU suites through the line, 4096 MiB); commit named files; updater once; proof; hand back.
 
 ## 4. The Negative Space (Constraints)
 
@@ -223,12 +223,12 @@ Residual: the pins listed below are from reading, not from a run.
 
 ## Proof contract
 
-- [ ] The input check, and the licence record as read (URL, date, the field).
-- [ ] `case check`: command and exit.
-- [ ] The table of nine V values: recomputed against stated.
-- [ ] The pins added, and the diff showing no existing pin changed.
-- [ ] The offline tutorial test's result.
-- [ ] ruff, the ruff format oracle, mypy, pytest and the scrub, each with command and exit.
+- [x] The input check, and the licence record as read (URL, date, the field).
+- [x] `case check`: command and exit.
+- [x] The table of nine V values: recomputed against stated.
+- [x] The pins added, and the diff showing no existing pin changed.
+- [x] The offline tutorial test's result.
+- [x] ruff, the ruff format oracle, mypy, pytest and the scrub, each with command and exit.
 
 ## Source material
 

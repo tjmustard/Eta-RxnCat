@@ -6,10 +6,18 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+- The input check and the licence record: `proof/01-builder.md` section 1.
+- `case check`, command and exit: section 2.
+- The nine V values, recomputed against stated: section 3.
+- The pins added, and no existing pin changed: section 4.
+- The offline tutorial test: section 5.
+- ruff, the format oracle, mypy, pytest and the scrub: section 6.
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: full suite 5949 passed 1 skipped (extras) and 5946 passed 4 skipped (no extras), exit 0; case check 0; no existing pin moved; format oracle fixed after the run, then exit 0
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+The real UMA run is slice 04's. L1_R has no check value (the record says why). The two full suites ran
+before a one-line format fix to a test file (section 6).
