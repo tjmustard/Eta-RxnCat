@@ -13,5 +13,5 @@
 <!-- BEGIN HACF GENERATED: slice-table -->
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
-| OPR.0.10.6.1 | 01-face-breaking-partner | compiled |  | 2026-12-13T02:11:24+00:00 compiled |
+| OPR.0.10.6.1 | 01-face-breaking-partner | executed |  | 2026-12-13T05:41:24+00:00 executed |
 <!-- END HACF GENERATED: slice-table -->
