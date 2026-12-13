@@ -749,7 +749,9 @@ def refine_ts_ensemble(
             if found.rule == "h_relabel":
                 final, moved = relabelled(final, found.perm), found.moved
             try:
-                face = forming_bond_configuration(final, spec.forming_bonds, bonds)
+                face = forming_bond_configuration(
+                    final, spec.forming_bonds, bonds, spec.breaking_bonds
+                )
             except FaceDescriptorError:
                 reason = "face_undetermined"
             else:

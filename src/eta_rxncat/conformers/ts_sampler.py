@@ -184,22 +184,37 @@ def _neighbours(bonds: Sequence[tuple[int, int]], n_atoms: int) -> list[list[int
 
 
 def _others(
-    neighbours: list[list[int]], forming: set[tuple[int, int]], c: int, p: int
+    neighbours: list[list[int]],
+    forming: set[tuple[int, int]],
+    breaking: set[tuple[int, int]],
+    c: int,
+    p: int,
 ) -> list[int]:
-    """The *others* of end ``c``: its neighbours but ``p`` and any forming-bond partner."""
-    return [n for n in neighbours[c] if n != p and (min(c, n), max(c, n)) not in forming]
+    """The *others* of end ``c``: its neighbours but ``p`` and any forming-bond partner.
+
+    A declared breaking partner of ``c`` is left out too, when at least two others remain without
+    it (ADR-0107). The choice reads the graph and the declared pairs, never the geometry, so a seed
+    and its members, judged on one graph, always use the same reference atoms.
+    """
+    others = [n for n in neighbours[c] if n != p and (min(c, n), max(c, n)) not in forming]
+    kept = [n for n in others if (min(c, n), max(c, n)) not in breaking]
+    return kept if len(kept) >= 2 else others
 
 
 def forming_bond_configuration(
     state: MolecularState,
     forming_bonds: Sequence[tuple[int, int]],
     bonds: Sequence[tuple[int, int]],
+    breaking_bonds: Sequence[tuple[int, int]] = (),
 ) -> tuple[int, ...]:
     """Return the relative configuration across each forming bond: ``+1`` or ``-1`` per bond.
 
     For a forming bond ``(i, j)`` and each end ``c`` with partner ``p``, the *others* of ``c`` are
     its neighbours in ``bonds`` except ``p`` and except any atom ``c`` is joined to by a forming
-    bond (a forming pair is never a bond, whether or not ``bonds`` lists it). An end with at least
+    bond (a forming pair is never a bond, whether or not ``bonds`` lists it). An atom ``c`` is
+    joined to by a pair of ``breaking_bonds`` is left out as well, but only when at least two
+    others remain without it (ADR-0107); at a planar centre the two that remain may lie in a plane
+    with ``c`` and ``p``, and the face is then refused. An end with at least
     two others is *defined*: ``V_c`` is the determinant of ``[x_a - x_c, x_b - x_c, x_p - x_c]``
     where ``a`` and ``b`` are its two lowest-index others. An end with fewer than two others (a
     terminal atom such as the O of a nitroso group) is *undefined*: it has no handedness.
@@ -218,6 +233,8 @@ def forming_bond_configuration(
         state: The geometry.
         forming_bonds: Pairs of atoms whose bond forms; reported in sorted order.
         bonds: The perceived covalent bonds (forming pairs are ignored if present).
+        breaking_bonds: The template's declared breaking pairs, in either order. A pair outside
+            the molecule matches nothing here (the binder refuses it).
 
     Returns:
         One sign per forming bond, in sorted forming-bond order.
@@ -231,9 +248,10 @@ def forming_bond_configuration(
     neighbours = _neighbours(bonds, len(state.symbols))
     pairs = _sorted_forming_bonds(forming_bonds)
     forming = set(pairs)
+    breaking = set(_sorted_forming_bonds(breaking_bonds))
 
     def others_of(c: int, p: int) -> list[int]:
-        return _others(neighbours, forming, c, p)
+        return _others(neighbours, forming, breaking, c, p)
 
     def volume(c: int, p: int, others: list[int]) -> float:
         a, b = others[0], others[1]
@@ -265,12 +283,14 @@ def frozen_atoms(
     constrained_core: Sequence[int],
     selectivity_atoms: Sequence[int],
     bonds: Sequence[tuple[int, int]],
+    breaking_bonds: Sequence[tuple[int, int]] = (),
 ) -> FrozenAtoms:
     """Return the atoms that never move around a TS, with their reasons (v0.10.0, R2).
 
     ``active``: every forming-bond atom and the constrained core. ``face_closure``: for every
     forming-bond end that ``forming_bond_configuration`` treats as defined (two or more other
-    neighbours), the end c, its partner p and its two lowest-index others a and b.
+    neighbours), the end c, its partner p and its two lowest-index others a and b, chosen as the
+    face chooses them (a declared breaking partner left out when two others remain, ADR-0107).
     ``selectivity``: the declared atoms. Topology only: no geometry is judged.
 
     Args:
@@ -279,6 +299,7 @@ def frozen_atoms(
         constrained_core: The template's constrained core.
         selectivity_atoms: Atoms the plan declares as controlling selectivity or the outcome.
         bonds: The perceived covalent bonds; any forming pair among them is ignored.
+        breaking_bonds: The template's declared breaking pairs, in either order.
 
     Raises:
         ConformerInputError: An index outside the molecule, or no atom at all.
@@ -291,10 +312,11 @@ def frozen_atoms(
     active = {a for pair in pairs for a in pair} | set(constrained_core)
     neighbours = _neighbours(bonds, n_atoms)
     forming = set(pairs)
+    breaking = set(_sorted_forming_bonds(breaking_bonds))
     closure: set[int] = set()
     for i, j in pairs:
         for c, p in ((i, j), (j, i)):
-            others = _others(neighbours, forming, c, p)
+            others = _others(neighbours, forming, breaking, c, p)
             if len(others) >= 2:
                 closure.update((c, p, *others[:2]))
     indices = sorted(active | closure | set(selectivity_atoms))
@@ -627,6 +649,7 @@ def search_ts_samples(
     crest_check: CrestStartCheck | None = None,
     crest_energies_hartree: Sequence[float] | None = None,
     reference_bonds: Sequence[tuple[int, int]] | None = None,
+    breaking_bonds: Sequence[tuple[int, int]] = (),
 ) -> TSSampling:
     """Sample start geometries around a verified TS, frozen atoms fixed, and say how.
 
@@ -674,6 +697,8 @@ def search_ts_samples(
             perceived bonds united with the forming pairs. The ensemble builds it once and
             passes the same graph to its own dedup. By default it is ``bonds`` united with
             ``forming_bonds``.
+        breaking_bonds: The template's declared breaking pairs, read by the face of the seed and of
+            every sample only (ADR-0107); sampling and dedup do not read them.
 
     Raises:
         NoAnchorError: A fragment has no usable anchor (ETKDG path); a ``ConformerInputError``.
@@ -696,7 +721,8 @@ def search_ts_samples(
         else [(min(i, j), max(i, j)) for i, j in reference_bonds]
     )
     bonds = [b for b in bonds if (min(b), max(b)) not in forming]
-    face = forming_bond_configuration(seed, forming_bonds, bonds)  # the seed must be judgeable
+    # the seed must be judgeable
+    face = forming_bond_configuration(seed, forming_bonds, bonds, breaking_bonds)
     if options.seeds_only_bool:
         only = TSSample(source="seed", state=seed, face=face, start_sha256=_digest(seed))
         return TSSampling(samples=(only,), sampler_used="seeds_only")
@@ -805,7 +831,7 @@ def search_ts_samples(
             TSSample(
                 source=source,
                 state=state,
-                face=forming_bond_configuration(state, forming_bonds, bonds),
+                face=forming_bond_configuration(state, forming_bonds, bonds, breaking_bonds),
                 start_sha256=_digest(state),
                 bond_orders=bond_orders,
                 ff_energy_kcal_mol=energy,

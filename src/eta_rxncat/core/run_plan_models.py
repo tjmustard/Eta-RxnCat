@@ -187,10 +187,12 @@ class TSTemplateBinding(CoreModel):
             mode, in (0, 1], at every level of the plan, replacing the validator's default
             (v0.10.3, ADR-0094). Omitted from the dump at ``None``.
         breaking_bonds: Atom pairs whose bond breaks (v0.10.4, TJ Q-I7 A). Read by the structure
-            identity rule only, where a declared pair is set aside like a forming one; never by
-            P-RFO's mode pick, the overlap, the distance window or the in-phase check. Keyed in the
-            ``ts_opt`` stage while non-empty. Omitted from the dump while empty, so a plan without
-            any keeps its ``plan_sha256`` and its cached keys.
+            identity rule, where a declared pair is set aside like a forming one; by the TS face
+            and the frozen atoms, which leave out a breaking partner when two other neighbours
+            remain (v0.10.6, ADR-0107); and by G-E (ADR-0103) where a template opts in. Without
+            that opt-in, never by P-RFO's mode pick, the overlap, the distance window or the
+            in-phase check. Keyed in the ``ts_opt`` stage while non-empty. Omitted from the dump
+            while empty, so a plan without any keeps its ``plan_sha256`` and its cached keys.
         allowed_h_moves: Declared ``[H, X, Y]`` triples (v0.10.4, TJ Q-I1 A): the H may sit on X
             or on Y and either counts as the same structure. The binder checks that H is an H, X
             and Y are N, O or S, X differs from Y and all three are declared active atoms. Not

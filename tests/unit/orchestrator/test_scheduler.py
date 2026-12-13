@@ -227,7 +227,9 @@ def freeze_core_only(monkeypatch: pytest.MonkeyPatch) -> None:
     toy TS templates; no plan option restores the old set (mission US-6).
     """
 
-    def core_only(n_atoms: int, forming: Any, core: Any, selectivity: Any, bonds: Any) -> Any:
+    def core_only(
+        n_atoms: int, forming: Any, core: Any, selectivity: Any, bonds: Any, breaking: Any
+    ) -> Any:
         indices = sorted(set(core))
         return FrozenAtoms(indices=indices, reasons={i: ["active"] for i in indices})
 
