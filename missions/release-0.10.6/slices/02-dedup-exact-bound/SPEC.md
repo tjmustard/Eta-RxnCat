@@ -2,7 +2,7 @@
 id: OPR.0.10.6.2
 slice: 02-dedup-exact-bound
 mission: release-0.10.6
-status: active
+status: done
 stage: wip
 verified: "2026-12-13 against scaffold (hyper_scope slice create)"
 created: "2026-12-13"
@@ -10,7 +10,7 @@ intent: "The dedup pre-filter becomes an exact RMSD lower bound from the singula
 depends_on: [OPR.0.10.6.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/pairing.py, src/eta_rxncat/core/selectivity_models.py, src/eta_rxncat/orchestrator/ts_ensemble.py, README.md, "tests/unit/**", "docs/prd/v0.10.6/**"]
