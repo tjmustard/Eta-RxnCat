@@ -13,4 +13,7 @@ composition:
     - ref: slices/01-face-breaking-partner/slice.yaml
       order: 10
       active: true
+    - ref: slices/02-dedup-exact-bound/slice.yaml
+      order: 20
+      active: true
 # Optional team and SDLC sections are added here.

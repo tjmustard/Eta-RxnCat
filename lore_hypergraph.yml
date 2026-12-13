@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 107
+  ADR: 108
   STORY: 7
   CANON: 0
 nodes:
@@ -5923,6 +5923,53 @@ nodes:
   approval: null
   history:
   - at: '2026-12-13T02:11:24+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.6
+- id: ADR-0108
+  type: decision
+  title: The dedup pre-filter is an exact RMSD lower bound from singular values, computed
+    by direct SVD
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0108-the-dedup-pre-filter-is-an-exact-rmsd-lower-bound-from-singu.md
+  content_sha256: f626a908307651ac9e0b16c6684fa2c41c0bee5fca1b72dbaf65edc7e02f0691
+  anchors:
+    components:
+    - eta_rxncat_conformers
+    - eta_rxncat_core
+    - eta_rxncat_selectivity
+    files:
+    - src/eta_rxncat/conformers/pairing.py
+    - src/eta_rxncat/core/selectivity_models.py
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0044
+  - ADR-0097
+  - ADR-0098
+  supersedes:
+  - ADR-0106
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-13T05:49:54+00:00'
+    source: OPR.0.10.6
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-13T05:49:54+00:00'
     from: null
     to: PROPOSED
     by: agent
