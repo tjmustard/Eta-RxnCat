@@ -1,12 +1,14 @@
 # Tutorial: the step that sets the hand in an iridium-catalysed hydrogenation
 
 This tutorial runs Eta-RxnCat on a cationic iridium system and compares one energy difference with a
-published DFT study: Faiges, J.; Borràs, C.; Pastor, I. M.; Pàmies, O.; Besora, M.; Diéguez, M.
+value derived from the energies of a published DFT study: Faiges, J.; Borràs, C.; Pastor, I. M.;
+Pàmies, O.; Besora, M.; Diéguez, M.
 *Organometallics* **2021**, *40*, 3424–3435, DOI
 [`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450).
 
-The paper studies the hydrogenation of a tetrasubstituted olefin by Ir catalysts with phosphorus,
-sulfur (P,S) ligands. The step that sets the product's hand is the **migratory insertion**: one
+The paper studies the hydrogenation of a trisubstituted olefin,
+(E)-1-(but-2-en-2-yl)-4-methoxybenzene, by Ir catalysts with phosphorus, sulfur (P,S) ligands. The
+step that sets the product's hand is the **migratory insertion**: one
 hydride moves from Ir to a carbon of the bound olefin. The case holds four transition states of that
 step, two for each of the ligands L1 and L2. Each is C56H65IrO4PS, 128 atoms, charge +1, singlet.
 
@@ -34,12 +36,41 @@ L2, `L2_R` minus `L2_S`. A ΔΔE‡ is a difference of electronic energies.
   1.0. A pass shows that the code, the model and the settings still give these saddles, with `L2_S`
   below `L2_R` by about the same amount.
 
-**The ligand reversal is not a tested gate.** The paper finds that L1 and L2 prefer opposite hands.
-UMA showed the same signs when it was measured once (V2 = −0.788, V1 = +3.492). These are the values
-for the Ir/L1 pair (V2) and for the change of preference between the ligands (V3 = V1 − V2),
-**measured once, not re-run by this case**:
+### What the paper reports, and what we derived
 
-| ΔΔE‡ (R − S), kcal/mol | Paper | UMA at the paper's geometry | UMA relaxed |
+| ΔΔE‡ or ΔΔG‡, R − S, kcal/mol | L1 | L2 | Whose number |
+|---|---|---|---|
+| ΔΔG‡, the paper's final level (article Table 1, p. 3425) | 0.1 | 0.9 | Reported |
+| The same level in the SI (SI Tables S4 and S6, second column) | 0.0 | 1.2 | Reported |
+| ΔΔG‡, B3LYP-D3 (SI Tables S4 and S6, first column) | −1.7 | +3.2 | Reported |
+| ΔΔE‡, B3LYP-D3, electronic | −1.226 (V2) | +4.248 (V1) | **Derived:** our subtraction of the SI geometry file's energies |
+| ee, calculated (article Scheme 1, p. 3426; SI Tables S5 and S7) | 3% S | 70% S | Reported |
+| ee, experiment (the same places) | 2% S | 63% S | Reported |
+
+Positive means S is favoured.
+
+- **The paper's final level** is PBE-D2/6-311G* single points on B3LYP-D3/6-31G* geometries, with
+  quasi-harmonic free energies (Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955–9964, DOI
+  [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)) at 298.15 K. The SI's 0.0
+  for L1 has a footnote: 0.01.
+- **The free energies are read from the rows of the four transition states here** (the SI's tables
+  list each one relative to the lowest): `L1_R` is TSL1/si+, `L1_S` TSL1/re−, `L2_R` TSL2/si−,
+  `L2_S` TSL2/re+.
+- **+4.248 and −1.226 are ours.** The paper prints neither. Its own final figure for the L2 pair is
+  0.9, a free energy at another level.
+- **0.9 lies outside V1's window.** The window is not a test of agreement with the paper's figure.
+
+### The ligand effect is not a tested gate
+
+The paper concludes S for both ligands, more strongly for L2. On UMA's electronic energies, measured
+once, L1 favours R (V2 = −0.788) and L2 favours S (V1 = +3.492). The SI's electronic energies and the
+paper's B3LYP-D3 free energies show the same signs; its final level and its experiment don't. So the
+sign for L1 depends on the level.
+
+V2 is the value for the Ir/L1 pair, and V3 = V1 − V2 is our number for how far the two ligands are
+apart. Both were **measured once, not re-run by this case**:
+
+| ΔΔE‡ (R − S), kcal/mol | Derived from the SI's electronic energies | UMA at the paper's geometry | UMA relaxed |
 |---|---|---|---|
 | V2 | −1.226 | −1.399 | −0.788 |
 | V3 | +5.474 | +4.966 | +4.280 |
@@ -105,7 +136,7 @@ node's free energy G. G is quasi-RRHO (Grimme, S. *Chem. Eur. J.* **2012**, *18*
 [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)); its symmetry number is marked
 provisional at this size, and no ΔG is compared with the paper.
 
-## 4. Compare with the paper
+## 4. Compare with the derived value
 
 ```sh eta-run
 eta-rxncat case compare "$ETA_CASES/ir-ps-hydrogenation-faiges2021/case.yaml" \
@@ -113,8 +144,9 @@ eta-rxncat case compare "$ETA_CASES/ir-ps-hydrogenation-faiges2021/case.yaml" \
 ```
 
 This writes `comparison/case_comparison.json` and `comparison/comparison.csv`, with the one row `V1`:
-Eta's ΔE‡ from `L2_S` to `L2_R` beside the paper's +4.248 kcal/mol, and the window 2.4 to 4.6. It
-exits 1 when the gated row fails.
+Eta's ΔE‡ from `L2_S` to `L2_R` beside +4.248 kcal/mol, and the window 2.4 to 4.6. It exits 1 when
+the gated row fails. The +4.248 is derived from the SI's electronic energies. The paper's own final
+figure for this pair is 0.9 kcal/mol (article Table 1), a free energy at another level.
 
 ## 5. Build the review bundle
 
@@ -227,7 +259,7 @@ The molecule is charged and closed-shell, and two changes to the plan are refuse
   gas phase.
 - **One conformer of each structure,** from the paper.
 - **Electronic energies only.** The paper's selectivities rest on free energies with further single
-  points.
+  points. Its final figures for these pairs are ΔΔG‡ = 0.9 kcal/mol (L2) and 0.1 (L1).
 - **No reactants and no minima,** so no barrier heights.
 
 ## References

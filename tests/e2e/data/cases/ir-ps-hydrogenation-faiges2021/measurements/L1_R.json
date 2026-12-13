@@ -136,7 +136,7 @@
     "label": "Measured once, not re-run by this case. Report only; neither gates.",
     "v3_note": "V3 = V1 - V2, each taken to three decimals first.",
     "quantity": "ddE_dagger, R - S, kcal/mol",
-    "paper": {
+    "derived_from_si_electronic_energies": {
       "V2": -1.226,
       "V3": 5.474
     },
