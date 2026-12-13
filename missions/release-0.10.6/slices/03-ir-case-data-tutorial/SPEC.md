@@ -10,7 +10,7 @@ intent: "The Ir case (Faiges 2021) ships offline: four structures, a three-TS UM
 depends_on: [OPR.0.10.6.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audit_failed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/cases/ir-ps-hydrogenation-faiges2021/**", docs/tutorials/ir-ps-hydrogenation-faiges2021.md, tests/unit/casestudy/test_ir_case.py, tests/unit/casestudy/test_ir_tutorial.py, tests/unit/casestudy/test_case_dump_pins.py, tests/unit/test_dump_stability.py, tests/unit/orchestrator/test_shipped_plan_keys_v0106.py, README.md, docs/licence-inventory.md]
@@ -28,12 +28,16 @@ only: no engine run and no heavy job.
 
 ## Intent
 
-A user runs the Ir tutorial and sees eta's ΔΔE‡ beside the paper's for the Ir/L2 pair. They also read how L1_R was
-found and why nothing gates on it. This slice ships everything but the real runs, which are slice 04's.
+A user runs the Ir tutorial and sees eta's ΔΔE‡ for the Ir/L2 pair beside the value derived from the paper's SI
+energies, and the paper's own final figure. They can tell what Faiges 2021 reports from what we derived. They also read
+how L1_R was found and why nothing gates on it. This slice ships everything but the real runs, which are slice 04's.
+
+**State (12-13):** built, then failed its audit, 1 of 5. The code, data and numbers are right; three statements about the
+paper were wrong, and this spec caused them. The text below is corrected. The work left is "Fix round 1" in §3.
 
 **The science.** Migratory insertion, the step that sets the product's hand in the Ir-catalysed hydrogenation of a
-tetrasubstituted olefin. All four TSs are C56H65IrO4PS, 128 atoms, charge +1, singlet. One hydride moves from Ir to
-carbon. Source: Faiges, J.; Borràs, C.; Pastor, I. M.; Pàmies, O.; Besora, M.; Diéguez, M. *Organometallics* **2021**,
+trisubstituted olefin, (E)-1-(but-2-en-2-yl)-4-methoxybenzene. All four TSs are C56H65IrO4PS, 128 atoms,
+charge +1, singlet. One hydride moves from Ir to carbon. Source: Faiges, J.; Borràs, C.; Pastor, I. M.; Pàmies, O.; Besora, M.; Diéguez, M. *Organometallics* **2021**,
 *40*, 3424–3435, DOI 10.1021/acs.organomet.1c00450.
 
 **What TJ decided (mission SPEC, "TJ decisions").**
@@ -75,7 +79,32 @@ placeholders. Copy the plan and the graph; write `case.yaml` properly.
 - The energies were transcribed twice by you, independently, from the SI text (SR-7; the SI stays outside the repo).
 - All four structures are in `case.yaml`. **L1_R is in no plan and no comparison** (lead ruling, 12-13).
 
-### Cited values and the one comparison
+### What the paper reports, and what we derived
+
+Positive means S is favoured.
+
+| ΔΔE‡ or ΔΔG‡, R − S, kcal/mol | L1 | L2 | Whose number |
+|---|---|---|---|
+| ΔΔG‡, the paper's final level, as the article prints it (Table 1, p. 3425) | 0.1 | 0.9 | Reported |
+| The same level in the SI (Tables S4 and S6, second column) | 0.0 | 1.2 | Reported |
+| ΔΔG‡, B3LYP-D3 (the same tables, first column) | −1.7 | +3.2 | Reported |
+| ΔΔE‡, B3LYP-D3, electronic | −1.226 (V2) | +4.248 (V1) | **Derived:** our subtraction of the SI geometry file's energies |
+| ee, calculated (article Scheme 1, p. 3426; SI Tables S5 and S7) | 3% S | 70% S | Reported |
+| ee, experiment (the same places) | 2% S | 63% S | Reported |
+
+- The paper concludes S for both ligands and reports no reversal between them.
+- The sign for L1 depends on the level. The SI's electronic energies, the paper's own B3LYP-D3 free energies and UMA
+  favour R. The paper's final level and its experiment give S, by very little. Never write that the sign change is only
+  in the electronic energies.
+- The final level is PBE-D2/6-311G* single points on B3LYP-D3/6-31G* geometries, quasi-harmonic, 298.15 K. The SI's 0.0
+  for L1 has a footnote: 0.01. Give the article's 0.1 and 0.9 as the paper's final figures, and the SI's beside them.
+- The paper's tables list each TS relative to the lowest one. R − S is read from the rows of our four TSs: `L1_R` is
+  TSL1/si+, `L1_S` TSL1/re−, `L2_R` TSL2/si−, `L2_S` TSL2/re+.
+- The reported figures go in as cited text with their locators, not as case values (T-12). `case.yaml` doesn't change.
+
+### Derived values and the one comparison
+
+These three are ours, by subtracting the SI geometry file's electronic energies. The paper prints none of them.
 
 | Literature id | ΔΔE‡ (R − S), kcal/mol | From | Confirmation |
 |---|---|---|---|
@@ -139,10 +168,12 @@ One JSON file with plain-text notes beside the numbers. It holds:
    verdict on the modes, not a Phase 3 answer.
 8. **V2 and V3,** with the stored energies behind them:
 
-| ΔΔE‡ (R − S), kcal/mol | Paper | UMA at the paper's geometry | UMA relaxed |
+| ΔΔE‡ (R − S), kcal/mol | Derived from the SI's electronic energies | UMA at the paper's geometry | UMA relaxed |
 |---|---|---|---|
 | V2 | −1.226 | −1.399 | −0.788 |
 | V3 | +5.474 | +4.966 | +4.280 |
+
+The JSON key of the first value column is `derived_from_si_electronic_energies`, never `paper`.
 
 `pm1.<id>.result.json` holds the energies at the paper's geometry (`structures.<id>.mult1.E_hartree`).
 `m1.summary.json` holds the three relaxed ones (`runs[0].node_energies`), and `verdict.json`'s run gave L1_R's:
@@ -164,9 +195,13 @@ The shape is `charged-sn2.md`'s: five runnable blocks (check, run, summary, comp
 offline test. It also says, in plain words:
 - **What V1 covers:** ΔΔE‡ between two TSs the paper names, for one ligand. The window comes from eta's own values, so a
   pass is a regression check, not agreement with the paper. It is not an ee.
-- **The ligand reversal is not a tested gate.** The paper finds that L1 and L2 prefer opposite hands. UMA showed the
-  same signs when it was measured once (V2 −0.788, V1 +3.492). A table gives V2 and V3, labelled "measured once, not re-run
-  by this case".
+- **What the paper reports, and what we derived.** The table above, with its locators, and the DOI and Grimme 2012 cited
+  beside the free energies. It says that +4.248 is our subtraction of electronic energies, that the paper's own final
+  figure for the same pair is 0.9, and that 0.9 is a free energy at another level and lies outside V1's window.
+- **The ligand effect is not a tested gate.** The paper concludes S for both ligands, more strongly for L2. On UMA's
+  electronic energies, measured once, L1 favours R (V2 −0.788) and L2 favours S (V1 +3.492). The SI's electronic energies
+  and the paper's B3LYP-D3 free energies show the same signs; its final level and its experiment don't. A table gives V2
+  and V3, labelled "measured once, not re-run by this case", with V3 described as our number.
 - **L1_R's story:** every attempt and how it ended, the start eta made, how close the two modes are, and the record's path.
 - What the GFN2 single point is for, and that it gates nothing.
 - The two refusals a user may meet: `charged_ts_sampling_not_supported_v0105` and `open_shell_run_not_supported_v0105`.
@@ -190,6 +225,9 @@ Residual: the pins listed below are from reading, not from a run.
 4. The tutorial, run verbatim offline with exit 0 and every row present.
 5. README References holds Faiges 2021, and the licence inventory has both rows.
 6. The new pins, and no existing pin moved.
+7. The tutorial and `SOURCES.md` separate what the paper reports from what we derived, and both give its final figures, 0.9
+   (L2) and 0.1 (L1), beside +4.248 and −1.226. No shipped text says the paper finds a reversal, labels V1 to V3 as the
+   paper's, or calls the olefin tetrasubstituted.
 
 ## 3. Implementation Plan (Task List)
 
@@ -211,6 +249,34 @@ Residual: the pins listed below are from reading, not from a run.
 - [x] README References; the two licence-inventory rows.
 - [x] Oracle (CPU suites through the line, 4096 MiB); commit named files; updater once; proof; hand back.
 
+### Fix round 1 (audit FAIL 1 of 5, 12-13): text and tests only
+
+- [ ] Progress `executing`, with the new Start sha. Read each reported figure in the article and the SI yourself before you
+  write it, and record what you read, with its locator, in the new proof. Resolve's reading is the table above.
+- [ ] The tutorial, `docs/tutorials/ir-ps-hydrogenation-faiges2021.md` (lines at `798cb34`). Leave the five runnable blocks as
+  they are.
+  - Line 8: the olefin is trisubstituted. Name it.
+  - Lines 37 to 40: replace the reversal paragraph with the two bullets above ("What the paper reports", "The ligand
+    effect").
+  - Line 42: the column "Paper" becomes "Derived from the SI's electronic energies".
+  - Line 116: +4.248 is derived from the SI's electronic energies; add the paper's own 0.9 in the same paragraph.
+  - Lines 229 to 230, "Electronic energies only": give the paper's final figures, 0.9 and 0.1.
+- [ ] `SOURCES.md`.
+  - Line 3: the olefin is trisubstituted.
+  - "The energies": head the value table as derived by us, and add the reported figures with their locators.
+  - Lines 65 to 66: name the final level and give 0.9 and 0.1.
+- [ ] `measurements/L1_R.json` point 8: rename the key `paper` to `derived_from_si_electronic_energies`. No number changes.
+- [ ] `tests/unit/casestudy/test_ir_case.py`:
+  - rename `test_the_paper_values_are_the_si_energies_differences`, and its docstring, to say "derived";
+  - the new key holds `case.yaml`'s V2 and V3, and the key `paper` is gone;
+  - the tutorial and `SOURCES.md` each hold the two final figures in the L1 and L2 cells of one table row naming Table 1, hold
+    "trisubstituted", and hold neither "tetrasubstituted" nor "opposite hands";
+  - optional, one assert each: `L1_R.json`'s −244.2 against `verdict.json`'s `freq_cm1`, and the label beside both the V2/V3
+    table and the L1_R section of the tutorial.
+- [ ] Sweep the case directory, the tutorial, the README and the licence inventory for "the paper's" beside a derived value.
+- [ ] Oracle; commit named files; updater once; a new proof file (leave `proof/01-builder.md` as it is), with V1 to V3 called
+  derived; progress `executed`; hand back.
+
 ## 4. The Negative Space (Constraints)
 
 - **DO NOT** run an engine, or search for L1_R again.
@@ -218,6 +284,9 @@ Residual: the pins listed below are from reading, not from a run.
 - **DO NOT** re-pin an existing plan, case or key. An old pin that moves is a stop.
 - **DO NOT** commit the SI, its file name, its prose, a figure or a PDF. **DO NOT** commit the scan scripts.
 - **DO NOT** write "enantioselectivity" for V1, or say the case tests the ligand effect.
+- **DO NOT** call V1, V2 or V3 the paper's values, or say the paper finds that the ligands prefer opposite hands.
+- **DO NOT** change `case.yaml`, the plan, the graph, the window or a number in the fix round. `CASE_DUMP_SHA256` and the
+  plan pins must not move.
 - **DO NOT** change `src/`, `COUNTS`, the README status or the Roadmap (slice 05).
 - **DO NOT** put a queue id or a home path in a file. Cite TJ by date.
 
@@ -229,6 +298,8 @@ Residual: the pins listed below are from reading, not from a run.
 - [x] The pins added, and the diff showing no existing pin changed.
 - [x] The offline tutorial test's result.
 - [x] ruff, the ruff format oracle, mypy, pytest and the scrub, each with command and exit.
+- [ ] Fix round 1: each reported figure as the builder read it, with its locator; the sweep's result; no pin moved; the
+  oracle again, each with command and exit.
 
 ## Source material
 

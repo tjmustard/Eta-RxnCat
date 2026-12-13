@@ -38,7 +38,9 @@ is a finding.
 - Session 1: this spec and slice 01.
 - Session 2 (12-13): slice 02, TJ's answers below, and L1_R's outcome written as open.
 - Session 3 (12-13): slices 03 to 05, by a fresh resolve session, after L1_R's second attempt passed and TJ answered
-  Q-L6. Nothing in this spec is open any more.
+  Q-L6.
+- Text replan (12-13), after slice 03's audit failed on three statements about the paper (T-12). No value, gate, plan
+  or window changed.
 
 ### TJ decisions (binding). Cite by date, never by queue id.
 
@@ -50,7 +52,7 @@ is a finding.
 | L1_R (12-13) | "Try L1_R properly" | One more measured attempt, with its pass rule written first and nothing tuned after. It ran on 12-13 and passed. The attempt is spent |
 | Q-L1 (12-13) | "A: 0.45 / 0.15 all (Rec)" | Signed overlap 0.45 and bond score 0.15 for L2_S, L2_R and L1_S. L1_R has none (Q-L6) |
 | Q-L2 (12-13) | "A: replace it (Rec)" | Slice 02 and ADR-0108: the exact RMSD bound, by direct SVD |
-| Q-L3 (12-13) | "A: 2.4 to 4.6 (Rec)" and "Confirm +4.248" | V1 gates on [2.4, 4.6] kcal/mol, and the paper's value is confirmed |
+| Q-L3 (12-13) | "A: 2.4 to 4.6 (Rec)" and "Confirm +4.248" | V1 gates on [2.4, 4.6] kcal/mol, and +4.248 is confirmed. It is our subtraction of two SI electronic energies, not the selectivity the paper reports (0.9) |
 | Q-L4 (12-13) | "A: accept both (Rec)" | R-7 and R-8 stay as known limits, in ADR-0107 and the README backlog (slice 05) |
 | Q-L5 (12-13) | "A: one-imag only (Rec)" | ADR-0109: ADR-0094's "at least 0.03 above" limit counts only geometries with exactly one imaginary mode. L1_R's 0.538 at the paper's geometry, and L1_S's 0.399, go in their records with the reason they aren't counted (slice 03). Answered before L1_R's second attempt ran |
 | Q-L6 (12-13) | A: report L1_R, don't gate on it | V1 stays the only gate, and no rule changes in v0.10.6. L1_R is not a node of the shipped plan; it ships as a measured record |
@@ -91,7 +93,7 @@ does not: it has no imaginary mode there.
 
 **All four TSs on UMA.** ΔΔE‡ is R − S, in kcal/mol.
 
-| | Paper | UMA at the paper's geometry | UMA relaxed | In this release |
+| | Derived from the SI's electronic energies | UMA at the paper's geometry | UMA relaxed | In this release |
 |---|---|---|---|---|
 | V1 (Ir/L2) | +4.248 | +3.567 | +3.492 | Gate, [2.4, 4.6], re-run by slice 04 |
 | V2 (Ir/L1) | −1.226 | −1.399 | −0.788 | Report-only, from the record |
@@ -99,6 +101,30 @@ does not: it has no imaginary mode there.
 
 Resolve recomputed the six UMA values from the stored energies on 12-13, with the 0.538 at 1517 cm⁻¹ and the 0.3938 at
 1977 cm⁻¹ from the stored Hessians.
+
+### What the paper reports, and what we derived
+
+Positive means S is favoured. Resolve read every cell in the article and the SI on 12-13.
+
+| ΔΔE‡ or ΔΔG‡, R − S, kcal/mol | L1 | L2 | Whose number |
+|---|---|---|---|
+| ΔΔG‡, the paper's final level, as the article prints it (Table 1, p. 3425) | 0.1 | 0.9 | Reported |
+| The same level in the SI (Tables S4 and S6, second column) | 0.0 | 1.2 | Reported |
+| ΔΔG‡, B3LYP-D3 (the same tables, first column) | −1.7 | +3.2 | Reported |
+| ΔΔE‡, B3LYP-D3, electronic | −1.226 (V2) | +4.248 (V1) | **Derived:** our subtraction of the SI geometry file's energies |
+| ee, calculated (article Scheme 1, p. 3426; SI Tables S5 and S7) | 3% S | 70% S | Reported |
+| ee, experiment (the same places) | 2% S | 63% S | Reported |
+
+- **The paper concludes S for both ligands,** and more strongly for L2. It reports no reversal between them.
+- **The sign for L1 depends on the level.** The SI's electronic energies, the paper's own B3LYP-D3 free energies and UMA
+  favour R for L1. The paper's final level and its experiment give S, by very little.
+- **V1, V2 and V3 are ours.** The paper prints none of them. V3 = +5.474 has no counterpart in it at any level.
+- The final level is PBE-D2/6-311G* single points on B3LYP-D3/6-31G* geometries, with quasi-harmonic free energies at
+  298.15 K (article, Computational Details; its ref 31 is Grimme 2012). The SI's 0.0 for L1 has a footnote: 0.01.
+- The paper's tables list each TS relative to the lowest one. R − S is read from the rows of our four TSs: `L1_R` is
+  TSL1/si+, `L1_S` TSL1/re−, `L2_R` TSL2/si−, `L2_S` TSL2/re+.
+- The article's final figures and the SI's differ by 0.1 and 0.3. The paper doesn't say why, and neither do we.
+- The substrate is (E)-1-(but-2-en-2-yl)-4-methoxybenzene, a **trisubstituted** olefin.
 
 ## 1. Introduction & Goals
 
@@ -121,14 +147,16 @@ was written first.
 
 1. A declared breaking partner inside the bond cutoff no longer refuses a TS's face. No shipped key moves.
 2. The pre-filter skips pairs on every replayed case, with no merge changed.
-3. A user runs the Ir tutorial and sees eta's ΔΔE‡ beside the paper's for the Ir/L2 pair. They also read how L1_R was
-   found, why no gate uses it, and the recorded Ir/L1 values.
+3. A user runs the Ir tutorial and sees eta's ΔΔE‡ for the Ir/L2 pair beside the value derived from the paper's SI
+   energies, and beside the paper's own final figure, 0.9. They can tell which numbers the paper reports and which we
+   derived. They also read how L1_R was found, why no gate uses it, and the recorded Ir/L1 values.
 4. The S_N2 GFN2 plan gives a barrier, and its UMA plan is unchanged.
 
 **What V1 can and cannot show.** A pass shows that the code, the model and the settings still give these saddles,
 with S below R for L2 by the expected amount. V1's window comes from eta's own two UMA values, so a pass is a
-regression check. It does not show agreement with the paper. V1 alone never tests the paper's ligand effect, the L1/L2
-sign reversal. The reversal was measured once (V2 negative, V1 positive). It is not a tested gate, and the tutorial, the
+regression check. It does not show agreement with the paper, whose own final figure for this pair, 0.9, lies outside the
+window. V1 alone never tests the ligand effect. UMA's sign differs between the ligands (V2 negative, V1 positive). That
+was measured once, is not a tested gate, and is not a finding of the paper, which concludes S for both. The tutorial, the
 page and the release notes say so.
 
 **Audience.** A computational chemist running eta from a source checkout. No new actor, service, credential or
@@ -187,7 +215,7 @@ run (slice 04).
 | US-001 | As a user of a form/break TS, I want the **face check** not to refuse me because the leaving atom sits inside the bond cutoff | The GFN2 S_N2 saddle gets a face, and the same one as the UMA saddle. The orientation check is not covered (R-8) | 01 |
 | US-002 | As a maintainer, I want shipped plans unchanged | Every shipped plan keeps its `plan_sha256`, its frozen atoms and every stage key | 01 |
 | US-003 | As a user of conformer ensembles, I want the same merges in less time | Merges byte-identical on the three replayed cases, with pairs skipped on each and no wrong skip | 02 |
-| US-004 | As a computational chemist, I want to run the Ir tutorial and see eta's ΔΔE‡ beside the paper's | The tutorial runs verbatim and exits 0, with the difference shown | 03, 04 |
+| US-004 | As a computational chemist, I want to run the Ir tutorial and see eta's ΔΔE‡ beside the paper's numbers, and know which of those are the paper's own | The tutorial runs verbatim and exits 0, with the difference shown. +4.248 is labelled as derived from the SI's energies, and the paper's 0.9 and 0.1 stand beside it | 03, 04 |
 | US-005 | As a reader, I want to see what eta found for L1_R on UMA, and how | The tutorial says: at the paper's geometry eta declines to start at its defaults; the 12-12 looser search failed; the 12-13 search found the TS from a start eta made; its modes are too close together for a valid check value, so nothing gates on it. V2 and V3 are labelled "measured once, not re-run by this case" | 03, 04 |
 | US-006 | As TJ, I want to confirm or reject every TS on one page | One line for each TS slice 04 runs: three Ir and two S_N2. L1_R is shown beside them from its record, with TJ's 12-13 verdict on its mode, and has no line of its own | 04 |
 
@@ -199,12 +227,12 @@ The lead accepted each finding's "Closes it" text as the default (12-13). Depart
 
 | Id | Decision | What changes | Slice |
 |---|---|---|---|
-| H-1 | **Resolved** (Q-L3, 12-13) | TJ confirmed the paper's +4.248 and approved the window [2.4, 4.6] before slice 03 compiles, not at Phase 3. Slice 04 requires V1's row to read `pass`; `unconfirmed_not_gated` is a failure. The draft's reason for a 1.5 margin was false: S_N2's K2 uses 1.0 and Ru and CPA use 1.5 | 03, 04 |
+| H-1 | **Resolved** (Q-L3, 12-13) | TJ confirmed +4.248 (derived from the SI's energies) and approved the window [2.4, 4.6] before slice 03 compiles, not at Phase 3. Slice 04 requires V1's row to read `pass`; `unconfirmed_not_gated` is a failure. The draft's reason for a 1.5 margin was false: S_N2's K2 uses 1.0 and Ru and CPA use 1.5 | 03, 04 |
 | M-1 | **Resolved** | The bound is computed with `numpy.linalg.svd(centred, compute_uv=False)` on the kept atoms, and the XᵀX eigenvalue form is forbidden. The property test has a nearly flat boundary pair, with the eigenvalue form as its mutation. The slice and ADR-0108 say so | 02 |
 | M-2 | **Accepted** (R-7) by TJ (Q-L4, 12-13) | The rule stays. The claim that the fix never turns a readable face into a refusal is dropped. A test states the planar outcome. The ADR, R-7 and the README backlog name it | 01, 05 |
 | M-3 | **Accepted** (R-8) by TJ (Q-L4, 12-13) | User story 3 of the draft is narrowed to the face check (US-001). The ADR, R-8 and the README backlog name the orientation check as a known limit. The slice is not widened | 01, 05 |
 | M-4 | **Resolved** | L1_R is not in the plan, so slice 04 expects exactly three Ir members, one each for L2_S, L2_R and L1_S, and no L1_R outcome. Anything else is stop-and-report. The tutorial and the page state every attempt on L1_R. The draft's "the whole Ir run has been done once" is corrected in §2 | 03, 04 |
-| M-5 | **Resolved** | §1 says what V1 shows. The tutorial, the README line and the page say that V1 covers one ligand pair, and that the L1/L2 reversal was measured once and is not a tested gate. `SOURCES.md` and the plan comment call the thresholds a regression guard | 03, 04, 05 |
+| M-5 | **Resolved** | §1 says what V1 shows. The tutorial, the README line and the page say that V1 covers one ligand pair, and that the sign difference between L1 and L2 on UMA was measured once, is not a tested gate and is not the paper's conclusion. `SOURCES.md` and the plan comment call the thresholds a regression guard | 03, 04, 05 |
 | M-6 | **Resolved** | The one pair (0.45, 0.15) stands for L2_S, L2_R and L1_S, each from its own measured modes (Q-L1). L1_R has no copied value anywhere: it is not in the plan, and the plan comment says why | 03 |
 | L-1 | **Resolved** | The peak is 218.2 kcal/mol, not 208 (§1). The tutorial uses it | 03 |
 | L-2 | **Resolved** | One line in the basis under `measurements/`: the rule asked for the picked mode's eigenvalue and overlap and the runner-up's; the failure record holds none of them; the verdict rests on item 1 and stands | 03 |
@@ -241,6 +269,7 @@ The lead accepted each finding's "Closes it" text as the default (12-13). Depart
 | T-9 | How L1_R appears in the case | As a structure with its SI energy and a record under `measurements/`, not as a plan node. At eta's default 0.50 its 0.4738 fails, and no per-TS value is valid | Lead ruling, 12-13; resolve checked that the case format takes it |
 | T-10 | V2 and V3 as comparison rows or as cited values | Cited values only. A comparison on a node the plan doesn't have passes `case check` and then always reads `missing`, which looks like a failed run. The case test keeps such a row out | Resolve |
 | T-11 | Commit the scan scripts, or only their data | Only the data: the scan and verdict records, the start and the saddle. The record gives the recipe in words, with the scripts' sha256s. Nothing in the repo could test the scripts, which drive the GPU engine through private functions | Resolve |
+| T-12 | Slice 03's audit failed (12-13): this spec gave our differences as the paper's values, said the paper finds a reversal, and called the olefin tetrasubstituted. Add the paper's figures as case values, or as cited text | Cited text with locators. Case values would move the dump pins, and nothing compares with them. V1 to V3 stay `derived`, and every table says whose number each one is. The window, the gate and TJ's "Confirm +4.248" are unchanged | Lead and resolve |
 
 ### Slices
 
@@ -248,7 +277,7 @@ The lead accepted each finding's "Closes it" text as the default (12-13). Depart
 |---|---|---|---|---|
 | 01 | face-breaking-partner | no | — | audited |
 | 02 | dedup-exact-bound | replay only | 01 (same package) | audited |
-| 03 | ir-case-data-tutorial | no | 01 | compiled |
+| 03 | ir-case-data-tutorial | no | 01 | audit failed 1 of 5 (text only); fix round next |
 | 04 | e2e-phase3 (Ir, and the S_N2 case again) | yes | 01, 02, 03 | compiled |
 | 05 | verdict | no | 04 and TJ's Phase 3 | compiled |
 
@@ -359,7 +388,10 @@ Two field notes on iridium are in `NOTES.md`. The push waits on TJ's approval of
 - **DO NOT** change a threshold or a window after seeing an E2E result.
 - **DO NOT** call V1 "enantioselectivity", or describe it as testing the ligand effect. It is "ΔΔE‡ between the
   paper's named TS pair" for one ligand.
-- **DO NOT** write a check value for L1_R anywhere. **DO NOT** call the ligand reversal tested.
+- **DO NOT** write a check value for L1_R anywhere. **DO NOT** call the sign difference
+  between the ligands tested, or say the paper finds a reversal.
+- **DO NOT** label V1, V2 or V3 "the paper's" or "reported". They are derived from its SI energies. Wherever +4.248 is
+  shown to a reader, the paper's own 0.9 is shown with it.
 - **DO NOT** compute the RMSD bound from XᵀX. **DO NOT** let the pre-filter change a merge or read an energy.
 - **DO NOT** change any shipped plan's `plan_sha256` or stage key, `perceive_bonds`, `optimize/prfo.py` or
   thermochemistry.
@@ -376,7 +408,7 @@ Two field notes on iridium are in `NOTES.md`. The push waits on TJ's approval of
 | R-2 | The fixed GFN2 S_N2 run is refused for another reason | Low | No GFN2 number again | The saddle's other checks passed in v0.10.5. Slice 01's fake-engine run covers the path first |
 | R-3 | TJ rejects ADR-0108 | Low: he chose the replacement (Q-L2) | Slice 02, and the push | Its commits revert cleanly; ADR-0106's filter comes back |
 | R-4 | V1 leaves its window | Very low | The gate | Two runs gave 3.492. Stop and report, never re-tune |
-| R-5 | A reader takes L1_R's result for more than it is: a reproduction of the paper's TS, or proof of the ligand reversal | Medium | Reputation | The tutorial says how many UMA searches ran and how each ended, that the start was made by eta, how close the two modes are, that the reversal was measured once, and that the paper's TS is a B3LYP-D3/PCM one |
+| R-5 | A reader takes L1_R's result for more than it is: a reproduction of the paper's TS, or proof of a ligand reversal. Or takes +4.248 for the selectivity the paper reports | Medium | Reputation | The tutorial says how many UMA searches ran and how each ended, that the start was made by eta, how close the two modes are, that UMA's sign difference between the ligands was measured once and is not the paper's conclusion, and that the paper's TS is a B3LYP-D3/PCM one. It shows 0.9 and 0.1 beside the derived values |
 | R-6 | A user plan with `expected_face` and breaking bonds is refused `face_mismatch_pathway` after the upgrade | Low: no shipped plan sets both | One plan to re-declare | The ADR and the CHANGELOG warn |
 | R-7 | **Accepted (M-2; TJ, 12-13).** At a planar centre the two remaining neighbours can lie in a plane with the centre and the forming partner. The face is then refused, or its sign is noise close to the plane, where today the breaking partner gives a steady sign. Trigger: an sp² reacting centre with a declared leaving group | None today: no shipped plan and no Ir TS. Likely in later metal cases | A correct TS or member is refused (`face_undetermined`, `face_mismatch`). No route to accepting a wrong face was found | A test states the outcome; the ADR and the README backlog name it. |
 | R-8 | **Accepted (M-3; TJ, 12-13).** The orientation check has the same defect. `_orientation_volumes` reads the three lowest-index neighbours, so a declared centre that holds a leaving atom inside the cutoff can be refused `seed:orientation_ambiguous`. Trigger: `orientation_centers` at a reacting carbon, as a chiral S_N2 needs | None today: S_N2 declares none, and CPA's centres do not touch its breaking pair | A correct TS is refused | The face rule does not carry over: a plain S_N2 carbon is flat at the saddle without the partner. The ADR and the README backlog name it. |
@@ -389,7 +421,7 @@ Two field notes on iridium are in `NOTES.md`. The push waits on TJ's approval of
 |---|---|
 | 01 | The GFN2 S_N2 saddle gets face −1, as the UMA saddle does. Every shipped plan keeps its `plan_sha256`, frozen atoms and stage keys. Each call site's mutation is caught. Suites green |
 | 02 | Merges byte-identical on the three replayed cases, pairs skipped on each, no wrong skip. The nearly flat boundary pair merges |
-| 03 | `case check` exits 0. The offline tutorial run exits 0 and has every row. V2 and V3 recompute from the stored energies, and no comparison names L1_R |
+| 03 | `case check` exits 0. The offline tutorial run exits 0 and has every row. V2 and V3 recompute from the stored energies, and no comparison names L1_R. The tutorial and `SOURCES.md` separate the paper's figures from the derived ones |
 | 04 | V1's row reads `pass` inside [2.4, 4.6]. L2_S, L2_R and L1_S each give exactly one TS. The S_N2 GFN2 plan gives a barrier, and on a fresh store its UMA plan gives 14.202 kcal/mol and −439.2 cm⁻¹ |
 | 05 | TJ has confirmed or rejected every TS on the page; version, CHANGELOG and README done; `publish_scrub.py` exits 0 |
 
