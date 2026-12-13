@@ -18,4 +18,5 @@
 | OPR.0.10.6.3 | 03-ir-case-data-tutorial | audited | OPR.0.10.6.1 | 2026-12-13T21:10:42+00:00 audited |
 | OPR.0.10.6.4 | 04-e2e-phase3 | compiled | OPR.0.10.6.1, OPR.0.10.6.2, OPR.0.10.6.3 | 2026-12-13T18:22:17+00:00 compiled |
 | OPR.0.10.6.5 | 05-verdict | compiled | OPR.0.10.6.4 | 2026-12-13T18:22:18+00:00 compiled |
+| OPR.0.10.6.6 | 06-l1r-gated | compiled | OPR.0.10.6.3 | 2026-12-13T22:39:26+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->

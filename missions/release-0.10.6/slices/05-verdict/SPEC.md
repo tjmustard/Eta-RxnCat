@@ -15,7 +15,7 @@ node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, src/eta_rxncat/__init__.py, tests/unit/test_package.py, CHANGELOG.md, README.md, docs/tutorials/charged-sn2.md, docs/tutorials/ir-ps-hydrogenation-faiges2021.md, "docs/prd/v0.10.6/**", tests/unit/test_dump_stability.py]
 hacf_oracle: [[uv, run, "--no-sync", ruff, check, .], [uv, run, "--no-sync", ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, "--no-sync", mypy], [uv, run, "--no-sync", pytest], [python3, tools/publish_scrub.py]]
-lore_refs: [ADR-0107, ADR-0108, ADR-0109]
+lore_refs: [ADR-0107, ADR-0108, ADR-0109, ADR-0110]
 hacf_legacy_source: null
 hacf_legacy_order: null
 ---
@@ -30,10 +30,12 @@ hacf_legacy_order: null
 Close v0.10.6 once TJ has answered Phase 3: set the version, write down what was expected and what happened, move Ir from Planned to
 Built, export the design documents, and hand back for the push.
 
-**Before you start:** TJ has confirmed or rejected each of the five TSs on slice 04's page. If he promoted anything, the
+**Before you start:** TJ has confirmed or rejected each of the six TSs on slice 04's page. If TJ promoted anything, the
 operator has copied it and the lead has committed it (SR-3). A rejected TS is a stop.
 
-**The push waits on TJ's approval of ADR-0107, ADR-0108 and ADR-0109.** This slice doesn't wait. Read each one's state from
+**The push waits on TJ's approval of ADR-0107, 0108, 0109 and 0110.** ADR-0110 goes to TJ after slice 04 has run, in the sitting before
+the push, so that it isn't approved before L1_R has held. ADR-0109 comes first or is rejected, because the lore tool marks only an
+approved node as superseded. This slice doesn't wait. Read each one's state from
 `lore/MAP.md` at your commit, and write that state, never CANON ahead of TJ.
 
 ### Version
@@ -48,17 +50,28 @@ Expected against actual for each slice. Take every number from that slice's proo
   both `expected_face` and breaking bonds can change sign and be refused `face_mismatch_pathway`, and must be
   declared again. No shipped plan does this.
 - **02, the dedup filter:** the share of pairs skipped per case, before and after. No merge changed. Cite Mirsky 1960.
-- **03 and 04, the Ir case:** V1's value against its window and against +4.248, the value we derived from the SI's electronic
-  energies. Give the paper's own final free-energy figure for that pair, 0.9 (article Table 1), in the same entry. Then say:
+- **03, 04 and 06, the Ir case:** V1's value against its window and against +4.248. Then:
+  - **Correct our own error, in plain words.** Use this text, or text as plain:
+    > During development we called +4.248 kcal/mol the paper's value. It isn't. We derived it by subtracting two electronic
+    > energies in the paper's supporting information. The paper's own final figure for this pair is a free-energy difference of 0.9
+    > kcal/mol, which lies outside our 2.4 to 4.6 window. The window checks that eta still gives its own earlier result.
   - V1 covers one ligand pair, and its window comes from eta's own values;
-  - L1_R was found on UMA on the second attempt, from a start eta made, and has no valid check value, so nothing gates
-    on it;
-  - V2 and V3 were measured once. UMA's sign differs between L1 and L2; that is not a tested gate, and the paper concludes S
-    for both ligands;
-  - TJ's visual verdict of 12-13, in his words: "All 4 Ir TSs look great. Even L1_R". Then his Phase 3 answer, separately.
+  - L1_R was found on UMA on the second attempt, from a start eta made, and is checked at 0.40. Its paper geometry has no imaginary
+    mode on UMA, and L1_S's has two. Both are exceptions to ADR-0040, by TJ;
+  - V2 and V3 are reported and gate nothing. UMA's sign differs between L1 and L2; that is not a tested gate, and the paper concludes
+    S for both ligands. Beside V2 give the paper's 0.1;
+  - TJ's visual verdict of 12-13: "All 4 Ir TSs look great. Even L1_R". Then TJ's Phase 3 answer, separately.
+- **06, the rule change (ADR-0110), as its own entry:**
+  - what was dropped: modes with positive frequencies no longer limit a check value;
+  - why: TJ's 12-08 rule, moved into v0.10.6 on 12-13;
+  - that no value already set and no stored result changed;
+  - what it costs, from the ADR: no limit now says that the reaction mode must stand apart from the others;
+  - that scan points are left out by a definition written after their numbers were known, and that TJ kept it with the numbers
+    shown.
 - **04, S_N2:** the GFN2 barrier that v0.10.5 could not give, report-only. The UMA plan's numbers did not move.
 - **Known limits:** R-7 (planar centres) and R-8 (the orientation check), both accepted by TJ on 12-13.
-- **Next:** a study of a better TS acceptance metric, for v0.10.7. No result of it goes in here.
+- **Next:** a study of a better TS acceptance metric, for v0.10.7. It covers the parts of the 12-08 rule left out of v0.10.6. No result
+  of it goes in here.
 - Every stop-and-report of this version and how it was settled, cited by date.
 
 ### README
@@ -110,18 +123,19 @@ Residual: TJ's Phase 3 answer and the ADR approvals decide part of the text. The
 ## 3. Implementation Plan (Task List)
 
 - [ ] `hyper_codegraph.py index`; progress `executing`; record the Start sha. Confirm TJ's answer and any promotion commit. Read
-  the three ADR states.
+  the four ADR states.
 - [ ] Version files; CHANGELOG; README; tutorials; `COUNTS`.
 - [ ] Design export, sha check first.
 - [ ] Oracle (CPU suites through the line, 4096 MiB); scrub; commit named files; updater once; proof.
-- [ ] Hand back with the three ADR states and what the push waits on.
+- [ ] Hand back with the four ADR states and what the push waits on.
 
 ## 4. The Negative Space (Constraints)
 
 - **DO NOT** push, tag, promote, or approve lore.
 - **DO NOT** write that the case tests the ligand effect, reproduces the paper, or gives an ee.
 - **DO NOT** call V1, V2 or V3 the paper's values, or say the paper finds a reversal between the ligands.
-- **DO NOT** quote TJ's 12-13 sentence as his Phase 3 answer.
+- **DO NOT** quote TJ's 12-13 sentence as the Phase 3 answer.
+- **DO NOT** leave out the correction about +4.248, or soften it.
 - **DO NOT** import a result, a threshold or a plan from the metric study.
 - **DO NOT** rewrite an older CHANGELOG section. **DO NOT** create, stage or commit `docs/ROADMAP.md`.
 - **DO NOT** state a number that no record holds.
@@ -130,14 +144,14 @@ Residual: TJ's Phase 3 answer and the ADR approvals decide part of the text. The
 
 - [ ] The version in all three files; `test_package.py`.
 - [ ] A table of every number in the CHANGELOG and README Features, each with the record it came from.
-- [ ] The three ADR states at the commit, as read.
+- [ ] The four ADR states at the commit, as read.
 - [ ] The design export's source and exported sha256s, and what the scrub placeholders replaced.
 - [ ] `COUNTS` before and after, if it moved.
 - [ ] ruff, the ruff format oracle, mypy, pytest and the scrub, each with command and exit.
 
 ## Source material
 
-- Mission SPEC, slices 01 to 04 and their proofs; `docs/prd/v0.10.6/`.
+- Mission SPEC, slices 01 to 04 and 06 and their proofs; `docs/prd/v0.10.6/`.
 - `missions/release-0.10.5/slices/07-verdict/` (the pattern).
 - `<planning>/Draft_PRD.md`, `<planning>/RedTeam_Report.md`.
 

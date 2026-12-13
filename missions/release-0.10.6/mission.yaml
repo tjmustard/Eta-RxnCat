@@ -25,4 +25,7 @@ composition:
     - ref: slices/05-verdict/slice.yaml
       order: 50
       active: true
+    - ref: slices/06-l1r-gated/slice.yaml
+      order: 60
+      active: true
 # Optional team and SDLC sections are added here.

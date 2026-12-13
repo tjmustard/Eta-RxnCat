@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 109
+  ADR: 110
   STORY: 7
   CANON: 0
 nodes:
@@ -6012,6 +6012,51 @@ nodes:
   approval: null
   history:
   - at: '2026-12-13T07:10:22+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.6
+- id: ADR-0110
+  type: decision
+  title: A TS's mode limits are set from its imaginary mode only; modes with positive
+    frequencies are recorded and never limit a value; one exception to ADR-0040 (amends
+    ADR-0094 item 2)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0110-a-ts-s-mode-limits-are-set-from-its-imaginary-mode-only-mode.md
+  content_sha256: dd9b636b8c118aeb3d927366ba68728c66124855f987e95b2cd2e68b290f9dd7
+  anchors:
+    components:
+    - eta_rxncat_thermo
+    files:
+    - src/eta_rxncat/thermo/ts.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0094
+  - ADR-0095
+  - ADR-0103
+  - ADR-0040
+  supersedes:
+  - ADR-0109
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-13T22:37:59+00:00'
+    source: OPR.0.10.6
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-13T22:37:59+00:00'
     from: null
     to: PROPOSED
     by: agent
