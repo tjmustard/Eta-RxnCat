@@ -1067,6 +1067,12 @@ Basis of the v0.8.0 energetic span analyzer.
   [`10.1021/jp0031000`](https://doi.org/10.1021/jp0031000). Used for: the printed central barrier
   (13.61 kcal/mol, bottom-of-the-well) that the charged S_N2 benchmark E2E (v0.10.5) gates
   Eta-RxnCat's own UMA barrier against; no coordinate is taken from it.
+- Faiges, J.; Borràs, C.; Pastor, I. M.; Pàmies, O.; Besora, M.; Diéguez, M. Density Functional
+  Theory-Inspired Design of Ir/P,S-Catalysts for Asymmetric Hydrogenation of Olefins.
+  *Organometallics* **2021**, *40*, 3424–3435. DOI:
+  [`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450). Used for: the
+  structures, energies and derived values of the iridium hydrogenation case study (v0.10.6), CC BY
+  4.0, against which Eta-RxnCat's own UMA values are compared.
 - Wang, J. et al. *Nat. Commun.* **2020**, *11*, 5527. DOI:
   [`10.1038/s41467-020-19294-8`](https://doi.org/10.1038/s41467-020-19294-8). Used for: the other
   candidate considered for the v0.10.1 case when it was planned; no data is taken from it.

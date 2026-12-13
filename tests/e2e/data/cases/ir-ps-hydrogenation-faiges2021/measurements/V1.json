@@ -1,0 +1,25 @@
+{
+  "comparison": "V1",
+  "note": "The basis of V1's window: eta's own two UMA values of E(L2_R) - E(L2_S), measured on 2026-12-12 at eta 18a65a4 with uma-s-1p2p1, at the paper's geometries and relaxed to the saddles. The window [2.4, 4.6] is these values with a margin of 1.0, rounded outward (TJ, 2026-12-13). It is a regression check, not agreement with the paper.",
+  "electronic_energies_hartree": {
+    "at_paper_geometry": {
+      "L2_S": -3317.6821783079117,
+      "L2_R": -3317.6764932756846
+    },
+    "relaxed": {
+      "L2_S": -3317.692588743157,
+      "L2_R": -3317.6870245946357
+    }
+  },
+  "values_kcal_mol": {
+    "V1": [
+      3.567,
+      3.492
+    ]
+  },
+  "source_sha256": {
+    "pm1.L2_S.result.json": "e33e0150a458159e8b54889c66705f8633826e3c25c56b3ce5359976fdb971c4",
+    "pm1.L2_R.result.json": "58f50fde0e610be5e2c6a918b69a50e46e47f11f398791588809c6e16e56a9fc",
+    "m1.summary.json": "79a1b3cb3e9212494637e41be5fb16fee8398e0a8bc4c7083a44057d132036cf"
+  }
+}

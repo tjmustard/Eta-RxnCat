@@ -1,0 +1,274 @@
+# ir-ps-hydrogenation-faiges2021: case manifest, schema 1 (v0.10.6 slice 03). Citations: SOURCES.md.
+# Index order: every active_atoms, forming_bonds and breaking_bonds list is SI order, 0-based
+# (index_order: si), as are xyz/*.xyz, graph/ and the plan. L1_R is in no plan and no comparison:
+# measurements/L1_R.json. V1 is the only comparison and the only gate; it is a regression check.
+# Transcription sha256: of the quote's NFC UTF-8 bytes; two separate readings of the SI text.
+schema_version: 1
+case_id: ir-ps-hydrogenation-faiges2021
+family: rh_ir
+title: 'Ir/P,S-catalysed olefin hydrogenation: the migratory insertion that sets the product''s hand (Faiges,
+  Borràs, Pastor, Pàmies, Besora and Diéguez)'
+citations:
+- key: faiges2021
+  text: Faiges, J.; Borràs, C.; Pastor, I. M.; Pàmies, O.; Besora, M.; Diéguez, M. Density Functional
+    Theory-Inspired Design of Ir/P,S-Catalysts for Asymmetric Hydrogenation of Olefins. Organometallics
+    2021, 40, 3424-3435.
+  doi: 10.1021/acs.organomet.1c00450
+- key: grimme2012
+  text: Grimme, S. Supramolecular binding thermodynamics by dispersion-corrected density functional theory.
+    Chem. Eur. J. 2012, 18, 9955-9964.
+  doi: 10.1002/chem.201200497
+licence:
+  article: CC BY 4.0 by the licence fields of Crossref and OpenAlex; the article itself prints only '©
+    2021 The Authors'
+  article_locator: article p. 3424
+  si: none stated
+  verified_on: '2026-12-13'
+  committed:
+  - xyz/L2_S.xyz
+  - xyz/L2_R.xyz
+  - xyz/L1_S.xyz
+  - xyz/L1_R.xyz
+  - measurements/L1_R/start.xyz (adapted)
+  - measurements/L1_R/saddle.xyz (adapted)
+  - the four printed electronic energies in case.yaml
+structures:
+- id: L2_S
+  file: xyz/L2_S.xyz
+  sha256: 5a54dcab4f4075eae8341942b71da858c9139cb462ac1e023354f3e884182b06
+  role: ts
+  formula: C56H65IrO4PS
+  charge: 1
+  multiplicity: 1
+  si_locator: SI geometry list, record TSL2/re+/MIA/SulfurR
+  index_order: si
+  active_atoms:
+  - 48
+  - 49
+  - 50
+  - 51
+  - 90
+  - 95
+  - 96
+  forming_bonds:
+  - - 51
+    - 95
+  breaking_bonds:
+  - - 48
+    - 51
+  si_energies:
+  - id: L2_S.e_opt
+    quantity: e_opt
+    level: B3LYP-D3/6-31G*/LANL2DZ(Ir) + PCM(CH2Cl2), electronic energy (inferred from the SI)
+    solvent: ch2cl2
+    value_hartree: '-3318.44791578'
+    quote: E= -3318.44791578
+    locator: SI geometry list, header line of TSL2/re+/MIA/SulfurR
+    transcription:
+      method: text
+      sha256_a: 8e46dd2879786c1e39aa351af0d22275930152530bdc17df02280bd55d231e40
+      sha256_b: 8e46dd2879786c1e39aa351af0d22275930152530bdc17df02280bd55d231e40
+- id: L2_R
+  file: xyz/L2_R.xyz
+  sha256: d0a424a5b564efc04b18381f098aeae45d31f63f463f05785b0c633a0ade9a51
+  role: ts
+  formula: C56H65IrO4PS
+  charge: 1
+  multiplicity: 1
+  si_locator: SI geometry list, record TSL2/si-/MIA/SulfurR
+  index_order: si
+  active_atoms:
+  - 48
+  - 49
+  - 50
+  - 51
+  - 90
+  - 95
+  - 96
+  forming_bonds:
+  - - 51
+    - 95
+  breaking_bonds:
+  - - 48
+    - 51
+  si_energies:
+  - id: L2_R.e_opt
+    quantity: e_opt
+    level: B3LYP-D3/6-31G*/LANL2DZ(Ir) + PCM(CH2Cl2), electronic energy (inferred from the SI)
+    solvent: ch2cl2
+    value_hartree: '-3318.44114612'
+    quote: E= -3318.44114612
+    locator: SI geometry list, header line of TSL2/si-/MIA/SulfurR
+    transcription:
+      method: text
+      sha256_a: df9b07c9b51a1f2c559b8e8b6c84c82c7cdf6f11f9fac0d7450cc3b635e405d7
+      sha256_b: df9b07c9b51a1f2c559b8e8b6c84c82c7cdf6f11f9fac0d7450cc3b635e405d7
+- id: L1_S
+  file: xyz/L1_S.xyz
+  sha256: ff13bba2869fa0219e28afd68dc7c92803b7352bf1b0a388f363b9a01ce52f2d
+  role: ts
+  formula: C56H65IrO4PS
+  charge: 1
+  multiplicity: 1
+  si_locator: SI geometry list, record TSL1/re-/MIB/SulfurS
+  index_order: si
+  active_atoms:
+  - 92
+  - 93
+  - 94
+  - 95
+  - 96
+  - 97
+  - 98
+  forming_bonds:
+  - - 96
+    - 97
+  breaking_bonds:
+  - - 92
+    - 97
+  si_energies:
+  - id: L1_S.e_opt
+    quantity: e_opt
+    level: B3LYP-D3/6-31G*/LANL2DZ(Ir) + PCM(CH2Cl2), electronic energy (inferred from the SI)
+    solvent: ch2cl2
+    value_hartree: '-3318.43427745'
+    quote: E= -3318.43427745
+    locator: SI geometry list, header line of TSL1/re-/MIB/SulfurS
+    transcription:
+      method: text
+      sha256_a: 285a89ba17017b1c828ed5aa58df45517fb31e169ee18e847bead66f53181e4f
+      sha256_b: 285a89ba17017b1c828ed5aa58df45517fb31e169ee18e847bead66f53181e4f
+- id: L1_R
+  file: xyz/L1_R.xyz
+  sha256: a6120933ddf0627fc2a11be33c21e74aef9e3296d83e5770be27d6d9c7999ef3
+  role: ts
+  formula: C56H65IrO4PS
+  charge: 1
+  multiplicity: 1
+  si_locator: SI geometry list, record TSL1/si+/MIB/SulfurS
+  index_order: si
+  active_atoms:
+  - 92
+  - 93
+  - 94
+  - 95
+  - 96
+  - 97
+  - 126
+  forming_bonds:
+  - - 96
+    - 97
+  breaking_bonds:
+  - - 92
+    - 97
+  si_energies:
+  - id: L1_R.e_opt
+    quantity: e_opt
+    level: B3LYP-D3/6-31G*/LANL2DZ(Ir) + PCM(CH2Cl2), electronic energy (inferred from the SI)
+    solvent: ch2cl2
+    value_hartree: '-3318.43623051'
+    quote: E= -3318.43623051
+    locator: SI geometry list, header line of TSL1/si+/MIB/SulfurS
+    transcription:
+      method: text
+      sha256_a: a000ac38e7499db150d5b9b1df199d43c7b2d7f647605659a0cf3c3166dc18e7
+      sha256_b: a000ac38e7499db150d5b9b1df199d43c7b2d7f647605659a0cf3c3166dc18e7
+literature:
+- id: V1
+  quantity: ddE_dagger
+  value: '4.248'
+  unit: kcal_mol
+  class: derived
+  level: B3LYP-D3/6-31G*/LANL2DZ(Ir) + PCM(CH2Cl2), electronic energy (inferred from the SI)
+  solvent: ch2cl2
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: faiges2021
+    locator: 'SI geometry list: E(L2_R) - E(L2_S)'
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - L2_S.e_opt
+      - L2_R.e_opt
+  confirmation:
+    status: confirmed
+    confirmed_on: '2026-12-13'
+    confirmation_ref: Q-L3
+- id: V2
+  quantity: ddE_dagger
+  value: '-1.226'
+  unit: kcal_mol
+  class: derived
+  level: B3LYP-D3/6-31G*/LANL2DZ(Ir) + PCM(CH2Cl2), electronic energy (inferred from the SI)
+  solvent: ch2cl2
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: faiges2021
+    locator: 'SI geometry list: E(L1_R) - E(L1_S)'
+    quote: null
+  derivation:
+    formula: hartree_to_kcal_mol
+    constants_source: eta_rxncat.engines.units.HARTREE_KCAL_MOL
+    inputs:
+    - formula: difference
+      inputs:
+      - L1_S.e_opt
+      - L1_R.e_opt
+  confirmation:
+    status: unconfirmed
+- id: V3
+  quantity: ddE_dagger
+  value: '5.474'
+  unit: kcal_mol
+  class: derived
+  level: B3LYP-D3/6-31G*/LANL2DZ(Ir) + PCM(CH2Cl2), electronic energy (inferred from the SI)
+  solvent: ch2cl2
+  temperature_k: null
+  standard_state: n/a
+  conformers: null
+  source:
+    citation_key: faiges2021
+    locator: V1 - V2
+    quote: null
+  derivation:
+    formula: difference
+    inputs:
+    - V2
+    - V1
+  confirmation:
+    status: unconfirmed
+comparisons:
+- id: V1
+  literature_id: V1
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - L2_S
+    to_node_ids:
+    - L2_R
+    energy: e
+  gate:
+    kind: window
+    window_kcal_mol:
+    - 2.4
+    - 4.6
+    margin_kcal_mol: 1.0
+    basis:
+      path: measurements/V1.json
+      sha256: 62628c4fcc9f6304db9e64927c2e9214f4e82129010dc68f644cb5302dede1d1
+plans:
+- id: uma
+  engine: uma
+  path: plans/uma.plan.yaml
+  role: tutorial
+tutorial: ../../../../../docs/tutorials/ir-ps-hydrogenation-faiges2021.md

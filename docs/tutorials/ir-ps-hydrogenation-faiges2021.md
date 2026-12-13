@@ -1,0 +1,249 @@
+# Tutorial: the step that sets the hand in an iridium-catalysed hydrogenation
+
+This tutorial runs Eta-RxnCat on a cationic iridium system and compares one energy difference with a
+published DFT study: Faiges, J.; Borràs, C.; Pastor, I. M.; Pàmies, O.; Besora, M.; Diéguez, M.
+*Organometallics* **2021**, *40*, 3424–3435, DOI
+[`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450).
+
+The paper studies the hydrogenation of a tetrasubstituted olefin by Ir catalysts with phosphorus,
+sulfur (P,S) ligands. The step that sets the product's hand is the **migratory insertion**: one
+hydride moves from Ir to a carbon of the bound olefin. The case holds four transition states of that
+step, two for each of the ligands L1 and L2. Each is C56H65IrO4PS, 128 atoms, charge +1, singlet.
+
+| Id | SI name | Product | In the plan |
+|---|---|---|---|
+| `L2_S` | TSL2/re+/MIA/SulfurR | S | yes |
+| `L2_R` | TSL2/si-/MIA/SulfurR | R | yes |
+| `L1_S` | TSL1/re-/MIB/SulfurS | S | yes |
+| `L1_R` | TSL1/si+/MIB/SulfurS | R | no, see [L1_R](#l1_r-found-but-not-gated) |
+
+The structures and their energies are the paper's, under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). `SOURCES.md` in the case directory says
+what was changed.
+
+## What the comparison covers, and what it does not
+
+The one gated value is **V1**: the ΔΔE‡ between the two transition states the paper names for ligand
+L2, `L2_R` minus `L2_S`. A ΔΔE‡ is a difference of electronic energies.
+
+- **It covers one ligand.** It does not test the ligand's effect.
+- **It is not an ee.** Four transition states out of the many the paper computed per ligand cannot
+  give one.
+- **A pass is a regression check, not agreement with the paper.** The window, 2.4 to 4.6 kcal/mol, was
+  set from Eta's own two UMA values (3.567 at the paper's geometries, 3.492 relaxed), with a margin of
+  1.0. A pass shows that the code, the model and the settings still give these saddles, with `L2_S`
+  below `L2_R` by about the same amount.
+
+**The ligand reversal is not a tested gate.** The paper finds that L1 and L2 prefer opposite hands.
+UMA showed the same signs when it was measured once (V2 = −0.788, V1 = +3.492). These are the values
+for the Ir/L1 pair (V2) and for the change of preference between the ligands (V3 = V1 − V2),
+**measured once, not re-run by this case**:
+
+| ΔΔE‡ (R − S), kcal/mol | Paper | UMA at the paper's geometry | UMA relaxed |
+|---|---|---|---|
+| V2 | −1.226 | −1.399 | −0.788 |
+| V3 | +5.474 | +4.966 | +4.280 |
+
+Neither V2 nor V3 gates anything, and the case has no comparison row for either.
+
+## Before you start
+
+You need to run **from a source checkout**: the case data is not installed with the package. The run
+needs the UMA weights, a CUDA GPU (`uv sync --extra gpu --extra mlip-uma --extra opt-geometric`) and
+the xtb 6.8.0 binary for the GFN2 single point (see the README; `ETA_RXNCAT_XTB`). From the
+repository root:
+
+```sh
+. .venv/bin/activate
+export ETA_CASES="$PWD/tests/e2e/data/cases"
+mkdir -p ~/eta-ir-case
+cd ~/eta-ir-case
+```
+
+The blocks below are the ones the case's tests run, word for word.
+
+## 1. Check the case
+
+`case check` reads the case offline: every file hash and formula, the energies transcribed twice, and
+the gate's rules and measured basis.
+
+```sh eta-run
+eta-rxncat case check "$ETA_CASES/ir-ps-hydrogenation-faiges2021/case.yaml"
+```
+
+Run it **before** `case compare`. `case compare` does not apply the gate rules again: it trusts that
+`case check` passed.
+
+## 2. Run the UMA plan
+
+The plan searches the three transition states `L2_S`, `L2_R` and `L1_S` from the paper's geometries
+on UMA (`uma-s-1p2p1`) with P-RFO at its default settings, at charge +1. It runs seeds only: no
+conformer search, no embedding and no reactants.
+
+```sh eta-run
+eta-rxncat run "$ETA_CASES/ir-ps-hydrogenation-faiges2021/plans/uma.plan.yaml" \
+  --store ir.sqlite --out run-uma
+```
+
+Each transition state must have one imaginary mode that is the insertion. The check reads the two
+bonds with their signs, so that along the mode the forming C–H shortens while the Ir–H lengthens
+(signed overlap 0.45 and a score of 0.15 for each bond). These values were set from Eta's own modes
+on these three structures: they guard against a regression and are not evidence for the paper.
+
+The plan also computes a **GFN2-xTB single point with ALPB dichloromethane** at each saddle. It is a
+second, cheap energy for the summary. It is reported only and gates nothing.
+
+## 3. Summarise the run
+
+```sh eta-run
+eta-rxncat summary run-uma/scheduler_run.json \
+  --plan "$ETA_CASES/ir-ps-hydrogenation-faiges2021/plans/uma.plan.yaml" --out summary-uma
+```
+
+The summary holds a `node_energies` table with each node's electronic energy at each level, and each
+node's free energy G. G is quasi-RRHO (Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955–9964, DOI
+[`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)); its symmetry number is marked
+provisional at this size, and no ΔG is compared with the paper.
+
+## 4. Compare with the paper
+
+```sh eta-run
+eta-rxncat case compare "$ETA_CASES/ir-ps-hydrogenation-faiges2021/case.yaml" \
+  summary-uma/summary.json --out comparison
+```
+
+This writes `comparison/case_comparison.json` and `comparison/comparison.csv`, with the one row `V1`:
+Eta's ΔE‡ from `L2_S` to `L2_R` beside the paper's +4.248 kcal/mol, and the window 2.4 to 4.6. It
+exits 1 when the gated row fails.
+
+## 5. Build the review bundle
+
+The review bundle is an offline HTML folder. This step adds the comparison to it as the "Case study"
+section.
+
+```sh eta-run
+python - <<'EOF'
+import json
+import os
+from pathlib import Path
+
+from eta_rxncat.casestudy import load_case
+from eta_rxncat.core import SchedulerRun
+from eta_rxncat.orchestrator.run_plan import load_run_plan
+from eta_rxncat.review import TRAJECTORY_BYTE_BUDGET, export_scheduler_run, write_review_bundle
+from eta_rxncat.store import ArtifactStore
+
+case_dir = Path(os.environ["ETA_CASES"]) / "ir-ps-hydrogenation-faiges2021"
+spec = load_case(case_dir / "case.yaml")
+plan = load_run_plan(case_dir / "plans" / "uma.plan.yaml")
+run = SchedulerRun.model_validate_json(Path("run-uma/scheduler_run.json").read_bytes())
+comparison = json.loads(Path("comparison/case_comparison.json").read_bytes())
+
+
+def nodes_read(item):
+    """The network nodes a comparison reads, for the rows of this run's plan."""
+    if item.plan != "uma":
+        return []
+    return [*item.selector.from_node_ids, *item.selector.to_node_ids]
+
+
+nodes = {item.id: nodes_read(item) for item in spec.comparisons}
+licence = spec.licence
+comparison["title"] = spec.title
+comparison["licence_note"] = (
+    f"Article: {licence.article} ({licence.article_locator}). "
+    f"Supporting information licence: {licence.si}. "
+    f"Committed from the paper: {', '.join(licence.committed)}. "
+    f"Checked {licence.verified_on}."
+)
+for row in comparison["rows"]:
+    row["node_ids"] = nodes[row["id"]]
+
+with ArtifactStore("ir.sqlite") as store:
+    data = export_scheduler_run(
+        run,
+        plan,
+        store,
+        trajectory_byte_budget=TRAJECTORY_BYTE_BUDGET,
+        case_comparison=comparison,
+    )
+write_review_bundle(data, "bundle")
+EOF
+```
+
+Open `bundle/index.html`. The output directory of a bundle must be new or empty.
+
+## L1_R: found, but not gated
+
+`L1_R` is the paper's R-leading transition state for ligand L1. It is in the case with its structure
+and energy, but in no plan and no comparison. What follows was **measured once, not re-run by this
+case**. The whole record is `measurements/L1_R.json` in the case directory.
+
+**At the paper's geometry, eta does not start a search at its defaults.** UMA has no imaginary mode
+there, and the best mode overlaps the reaction by only 0.347, below the 0.60 needed to pick it.
+
+**Attempt 1, 2026-12-12: failed.** A search from the paper's geometry, with a looser first pick (0.30)
+and up to 300 steps, lost the mode after 75 recorded frames. The highest frame was 218.2 kcal/mol
+above the start and the last was 139.0.
+
+**Attempt 2, 2026-12-13: passed, 14 of 14 items** of a rule written before the run.
+
+- **Eta made the start,** because the paper's geometry has no reaction mode on UMA. The forming C–H
+  was stretched from 1.25 to 1.90 Å in steps of 0.05, out and back, with everything else relaxed. The
+  search started from the top of the outward sweep (C–H 1.40 Å, overlap 0.677). The hump there is
+  about 0.8 kcal/mol, which is not a barrier height.
+- **The result:** 8 steps, one imaginary mode at −244.2 cm⁻¹, bond scores 0.478 (C–H) and 0.217
+  (Ir–H), 0.092 Å from the paper's geometry, the paper's face, and no spectator bond changed.
+- **The rule had looser limits than attempt 1's** on two kinds of item (the three distance bands, and
+  the gap to other modes), and three new checks. The saddle found also meets attempt 1's limits.
+- **A control** on `L2_S`, run first, passed 9 of 9.
+
+**Why it has no check value.** The reaction mode's signed overlap is 0.4737715. The next real mode, an
+Ir–H stretch at 1977 cm⁻¹, has 0.3937682. The gap is 0.0800033 against the 0.08 needed, and run-to-run
+noise is about 0.00004. The project's rule for a threshold (ADR-0094) allows only 0.423768 to
+0.423772, its rounding rule gives 0.40, which breaks its own other side, and eta's default 0.50
+refuses the structure. The missing check value follows from ADR-0094 as it stands in v0.10.6, which
+compares the reaction mode with positive-frequency modes. On 2026-12-08 TJ decided to replace that
+comparison and judge a TS by its imaginary mode only: "only negative or imaginary frequencies are of
+importance here positive ones are not". That rule needs its own ADR and isn't part of v0.10.6.
+
+**What this does not show.** The insertion mode is not clearly separate from the Ir–H stretch. Nobody
+followed the path from the saddle to its two minima. The paper's own geometry does not pass the mode
+check on UMA. The paper's transition state is a B3LYP-D3 one with a continuum solvent, so eta's
+saddle is not a reproduction of it.
+
+## What the plan cannot be changed to do
+
+The molecule is charged and closed-shell, and two changes to the plan are refused when it is bound:
+
+| Code | When |
+|---|---|
+| `charged_ts_sampling_not_supported_v0105` | a charged transition state whose ensemble is sampled, not seeds-only |
+| `open_shell_run_not_supported_v0105` | any node with a multiplicity other than 1 |
+
+## Limits of this case
+
+- **No solvent in the UMA energies.** The paper optimises in dichloromethane; Eta's UMA values are
+  gas phase.
+- **One conformer of each structure,** from the paper.
+- **Electronic energies only.** The paper's selectivities rest on free energies with further single
+  points.
+- **No reactants and no minima,** so no barrier heights.
+
+## References
+
+- Faiges, J.; Borràs, C.; Pastor, I. M.; Pàmies, O.; Besora, M.; Diéguez, M. Density Functional
+  Theory-Inspired Design of Ir/P,S-Catalysts for Asymmetric Hydrogenation of Olefins.
+  *Organometallics* **2021**, *40*, 3424–3435. DOI
+  [`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450).
+- UMA: Wood, B. et al. UMA: A Family of Universal Models for Atoms. *Adv. Neural Inf. Process.
+  Syst.* **2025**, *38*, 143528–143564. DOI
+  [`10.52202/085713-4310`](https://doi.org/10.52202/085713-4310).
+- OMol25: Levine, D. S. et al. The Open Molecules 2025 (OMol25) Dataset, Evaluations, and Models.
+  arXiv:[2505.08762](https://arxiv.org/abs/2505.08762) (2025; preprint).
+- GFN2-xTB: Bannwarth, C.; Ehlert, S.; Grimme, S. *J. Chem. Theory Comput.* **2019**, *15*,
+  1652–1671. DOI [`10.1021/acs.jctc.8b01176`](https://doi.org/10.1021/acs.jctc.8b01176).
+- ALPB: Ehlert, S.; Stahn, M.; Spicher, S.; Grimme, S. *J. Chem. Theory Comput.* **2021**, *17*,
+  4250–4261. DOI [`10.1021/acs.jctc.1c00471`](https://doi.org/10.1021/acs.jctc.1c00471).
+- Quasi-RRHO free energies: Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955–9964. DOI
+  [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497).
