@@ -103,8 +103,8 @@ def test_the_core_follows_the_written_rule(name: str) -> None:
     assert core == CORES[name] == structure.active_atoms
 
 
-def test_the_paper_values_are_the_si_energies_differences() -> None:
-    """V1, V2 and V3 from the printed energies; V1 confirmed, V2 and V3 unconfirmed."""
+def test_the_derived_values_are_the_si_energies_differences() -> None:
+    """V1, V2 and V3, derived by us from the printed energies; only V1 is confirmed."""
     v1 = _kcal(SI_ENERGIES, "L2_S", "L2_R")
     v2 = _kcal(SI_ENERGIES, "L1_S", "L1_R")
     rows = {row.id: row for row in load_case(CASE / "case.yaml").literature}
@@ -132,6 +132,33 @@ def test_the_six_uma_values_recompute_from_the_stored_energies() -> None:
         assert computed_v2 == pytest.approx(v2, abs=1e-3)
         assert computed_v1 - computed_v2 == pytest.approx(v3, abs=1e-3)
         assert (table["v1_used_for_v3"][key], table[key]["V2"], table[key]["V3"]) == (v1, v2, v3)
+
+
+def test_the_record_calls_v2_and_v3_derived() -> None:
+    """The first column is ours, from the SI's electronic energies; no key says "paper"."""
+    table = _json("L1_R.json")["8_v2_and_v3"]
+    rows = {row.id: row for row in load_case(CASE / "case.yaml").literature}
+    assert "paper" not in table
+    assert table["derived_from_si_electronic_energies"] == {
+        key: float(rows[key].value) for key in ("V2", "V3")
+    }
+
+
+@pytest.mark.parametrize("path", [TUTORIAL, CASE / "SOURCES.md"], ids=lambda p: p.name)
+def test_the_public_text_gives_the_papers_final_figures(path: Path) -> None:
+    """Article Table 1's ΔΔG‡ for L1 and L2, the olefin's substitution, and no reversal."""
+    text = path.read_text(encoding="utf-8")
+    cells = [
+        [cell.strip() for cell in line.strip("|").split("|")]
+        for line in text.splitlines()
+        if line.startswith("|")
+    ]
+    assert ["ΔΔE‡ or ΔΔG‡, R − S, kcal/mol", "L1", "L2", "Whose number"] in cells
+    (row,) = [c for c in cells if "Table 1" in c[0]]
+    assert row[1:] == ["0.1", "0.9", "Reported"]
+    flat = " ".join(text.split()).lower()
+    assert "trisubstituted" in flat
+    assert "tetrasubstituted" not in flat and "opposite hands" not in flat
 
 
 def test_v1_is_the_only_comparison_and_the_gate() -> None:
@@ -247,6 +274,12 @@ def test_the_record_and_the_tutorial_carry_the_label_and_the_cites() -> None:
     sources = (CASE / "SOURCES.md").read_text(encoding="utf-8")
     assert LABEL in record.lower()
     assert LABEL in " ".join(tutorial.split()).lower()
+    for start, end in (("### The ligand effect", "## Before you start"), ("## L1_R:", "## What")):
+        section = tutorial[tutorial.index(start) :]
+        assert LABEL in " ".join(section[: section.index(end)].split()).lower()
+    verdict = _json("L1_R/verdict.json")
+    result = json.loads(record)["3_attempt_2"]["result"]
+    assert result["imaginary_frequency_cm1"] == round(verdict["freq_cm1"], 1)
     for text in (tutorial, sources):
         assert "10.1021/acs.organomet.1c00450" in text
         assert "enantioselectivity" not in text

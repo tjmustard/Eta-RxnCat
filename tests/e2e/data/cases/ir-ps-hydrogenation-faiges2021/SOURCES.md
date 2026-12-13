@@ -1,7 +1,8 @@
 # Sources: the Ir hydrogenation case (ir-ps-hydrogenation-faiges2021)
 
-The migratory insertion of the Ir-catalysed hydrogenation of a tetrasubstituted olefin with a P,S
-ligand: the step in which one hydride moves from Ir to carbon and sets the product's hand. Four
+The migratory insertion of the Ir-catalysed hydrogenation of a trisubstituted olefin,
+(E)-1-(but-2-en-2-yl)-4-methoxybenzene, with a P,S ligand: the step in which one hydride moves from
+Ir to carbon and sets the product's hand. Four
 transition states, two for each of the ligands L1 and L2, each C56H65IrO4PS, 128 atoms, charge +1,
 multiplicity 1.
 
@@ -56,14 +57,40 @@ Each value was transcribed twice from the SI text, by two separate readings (a s
 a parser), with equal results. The article and the SI's document file do not print them. `case.yaml`
 holds the quotes and their sha256.
 
-| Value (R − S) | ΔΔE‡, kcal/mol | From | Confirmed |
+**Derived by us,** by subtracting these electronic energies. The paper prints none of the three:
+
+| Value (R − S), derived | ΔΔE‡, kcal/mol | From | Confirmed |
 |---|---|---|---|
 | V1, ligand L2 | +4.248 | L2_R − L2_S | yes (TJ, 2026-12-13, `Q-L3`) |
 | V2, ligand L1 | −1.226 | L1_R − L1_S | no |
 | V3 = V1 − V2 | +5.474 | | no |
 
-The paper's own selectivities use free energies with further single points; these three values do
-not, and are compared with eta's electronic energies only.
+These three values are compared with eta's electronic energies only.
+
+**What the paper reports,** beside what we derived:
+
+| ΔΔE‡ or ΔΔG‡, R − S, kcal/mol | L1 | L2 | Whose number |
+|---|---|---|---|
+| ΔΔG‡, the paper's final level (article Table 1, p. 3425) | 0.1 | 0.9 | Reported |
+| The same level in the SI (SI Tables S4 and S6, second column) | 0.0 | 1.2 | Reported |
+| ΔΔG‡, B3LYP-D3 (SI Tables S4 and S6, first column) | −1.7 | +3.2 | Reported |
+| ΔΔE‡, B3LYP-D3, electronic | −1.226 (V2) | +4.248 (V1) | **Derived:** our subtraction of the SI geometry file's energies |
+| ee, calculated (article Scheme 1, p. 3426; SI Tables S5 and S7) | 3% S | 70% S | Reported |
+| ee, experiment (the same places) | 2% S | 63% S | Reported |
+
+Positive means S is favoured.
+
+- **The paper's final level** is PBE-D2/6-311G* single points on B3LYP-D3/6-31G* geometries, with
+  quasi-harmonic free energies (Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955–9964, DOI
+  [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)) at 298.15 K. The SI's 0.0
+  for L1 has a footnote: 0.01.
+- **The free energies are read from the rows of the four transition states here** (the SI's tables
+  list each one relative to the lowest): `L1_R` is TSL1/si+, `L1_S` TSL1/re−, `L2_R` TSL2/si−,
+  `L2_S` TSL2/re+.
+- **+4.248 and −1.226 are ours.** The paper prints neither. Its own final figure for the L2 pair is
+  0.9, a free energy at another level.
+
+The paper concludes S for both ligands.
 
 ## The gate
 
