@@ -6,10 +6,22 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+Every item is in `proof/01-builder.md`:
+
+- Skip test red at Start and green at the end: "Red at Start, green at End".
+- Property test numbers: "Property test".
+- Nearly flat pair, eigenvalue form, both numpy versions: "Nearly flat pair".
+- Mutations: "Mutations".
+- Tests that moved and the `moved` list: "Tests that moved, against the pre-ruled table".
+- Both replays: "Replays".
+- Report and shares: `docs/prd/v0.10.6/dedup_exact_bound.md`, summarised under "Replays".
+- Crossref check of the Mirsky entry: "Crossref check".
+- ruff, format, mypy, both suites and the scrub: "Checks at `9d32e12`".
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: full suite 5920 passed 1 skipped (extras) and 5917 passed 4 skipped (no extras), exit 0; replays: 0 wrong skips, merges byte-identical, 38-58 % of sampler pairs skipped; 9/9 mutations caught
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+Not replayed: NHC's R2 species dedup (both levels) and the pool pre-dedup's raw input. The time saved is measured in the replay, not in a full case run. ADR-0108 (and 0109) were marked stale by the updater; approval is TJ's and gates the push.
