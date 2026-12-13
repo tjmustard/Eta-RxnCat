@@ -99,7 +99,14 @@ Write the body for the lead; the advisor builds the page. It has:
   with TJ's words of that day: "All 4 Ir TSs look great. Even L1_R". Show V2 and V3 there too, labelled "measured once, not re-run
   by this case".
 - **TJ's 12-13 words are not an answer here.** The three Ir TSs are fresh outputs and need their own lines.
-- **What V1 covers:** one ligand pair. The L1/L2 reversal was measured once and is not a tested gate.
+- **What V1 covers:** one ligand pair. On UMA the sign differs between L1 and L2. That was measured once, is not a tested
+  gate, and is not the paper's conclusion, which is S for both.
+- **Whose number each one is.** +4.248, −1.226 and +5.474 (V1, V2, V3) are "derived from the SI's electronic energies", never
+  "Paper" or "the paper's value". Beside V1 give the paper's own final free-energy figures: 0.9 for L2 and 0.1 for L1
+  (article Table 1), and say that 0.9 lies outside V1's window. Copy the wording and the table from slice 03's tutorial.
+- **The generated case page stays as it is.** Its column head is "Literature value", and V1's row reads class `derived` with
+  the locator `SI geometry list: E(L2_R) - E(L2_S)`. That is correct, but it doesn't show the 0.9, so the Phase 3 page must.
+  Don't change `src/` or edit a generated bundle.
 - **The old GFN2 fixture does not go red.** TJ expected it to fail once the fix landed (12-10). Only the dump-stability
   test reads it, so it still passes. Say so, and ask whether to promote the new GFN2 output beside it.
 - The S_N2 UMA candidates match v0.10.5's numbers, so ask whether he wants them promoted at all.
@@ -136,6 +143,7 @@ The stop rules cover both.
 
 - **DO NOT** change a threshold, a window, a plan, a seed or a step budget.
 - **DO NOT** run L1_R, or gate V2, V3 or any GFN2 value.
+- **DO NOT** call V1, V2 or V3 the paper's values, or say the paper finds a reversal between the ligands.
 - **DO NOT** read the junit, the summary or the comparison before the start → end records exist.
 - **DO NOT** lower a reservation, pass `--gpu`, or treat 75 or 3 as a verdict.
 - **DO NOT** promote, or read `tests/candidate_outputs/` or `spec/archive/`. Check candidates by sha.

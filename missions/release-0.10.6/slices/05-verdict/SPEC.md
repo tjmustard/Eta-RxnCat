@@ -48,11 +48,13 @@ Expected against actual for each slice. Take every number from that slice's proo
   both `expected_face` and breaking bonds can change sign and be refused `face_mismatch_pathway`, and must be
   declared again. No shipped plan does this.
 - **02, the dedup filter:** the share of pairs skipped per case, before and after. No merge changed. Cite Mirsky 1960.
-- **03 and 04, the Ir case:** V1's value against its window and against the paper's +4.248. Then say:
+- **03 and 04, the Ir case:** V1's value against its window and against +4.248, the value we derived from the SI's electronic
+  energies. Give the paper's own final free-energy figure for that pair, 0.9 (article Table 1), in the same entry. Then say:
   - V1 covers one ligand pair, and its window comes from eta's own values;
   - L1_R was found on UMA on the second attempt, from a start eta made, and has no valid check value, so nothing gates
     on it;
-  - V2 and V3 were measured once. The ligand reversal is not a tested gate;
+  - V2 and V3 were measured once. UMA's sign differs between L1 and L2; that is not a tested gate, and the paper concludes S
+    for both ligands;
   - TJ's visual verdict of 12-13, in his words: "All 4 Ir TSs look great. Even L1_R". Then his Phase 3 answer, separately.
 - **04, S_N2:** the GFN2 barrier that v0.10.5 could not give, report-only. The UMA plan's numbers did not move.
 - **Known limits:** R-7 (planar centres) and R-8 (the orientation check), both accepted by TJ on 12-13.
@@ -62,7 +64,8 @@ Expected against actual for each slice. Take every number from that slice's proo
 ### README
 
 - **Status line:** v0.10.6, the Ir case.
-- **Features:** a `### Ir case study and fixes (v0.10.6)` section in the style of v0.10.5's. The v0.10.5 section's lines on the GFN2
+- **Features:** a `### Ir case study and fixes (v0.10.6)` section in the style of v0.10.5's. If it gives +4.248, it says
+  "derived from the SI's electronic energies" and gives the paper's 0.9 too. The v0.10.5 section's lines on the GFN2
   refusal and on the moments pre-filter get a short "fixed in v0.10.6" note.
 - **Roadmap:** the v0.10.6 bullet moves from Planned to Built with its Faiges 2021 citation (TJ, 12-04: citations move with the
   item). Borràs 2015 was considered and not used, so it leaves the bullet.
@@ -117,6 +120,7 @@ Residual: TJ's Phase 3 answer and the ADR approvals decide part of the text. The
 
 - **DO NOT** push, tag, promote, or approve lore.
 - **DO NOT** write that the case tests the ligand effect, reproduces the paper, or gives an ee.
+- **DO NOT** call V1, V2 or V3 the paper's values, or say the paper finds a reversal between the ligands.
 - **DO NOT** quote TJ's 12-13 sentence as his Phase 3 answer.
 - **DO NOT** import a result, a threshold or a plan from the metric study.
 - **DO NOT** rewrite an older CHANGELOG section. **DO NOT** create, stage or commit `docs/ROADMAP.md`.
