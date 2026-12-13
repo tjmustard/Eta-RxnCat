@@ -90,12 +90,12 @@ def test_the_ensemble_decides_with_the_pairing(tmp_path: Path, compares: list[in
         assert merge.in_gap_bool is False
     assert result.dedup_pairing is not None
     # the spy also counts the sampler's own pairing, so the ensemble's share is part of it; a pair
-    # the pre-filter skipped (ADR-0106) is a call counted in pairs_prefiltered, not pairs_compared
+    # the pre-filter skipped (ADR-0108) is a call counted in pairs_prefiltered, not pairs_compared
     assert 0 < result.dedup_pairing.pairs_compared < len(compares)
     assert result.sampler_dedup is not None
     ensemble, sampler = result.dedup_pairing, result.sampler_dedup.pairing
-    assert ensemble.pairs_compared + sampler.pairs_compared + ensemble.pairs_prefiltered + (
-        sampler.pairs_prefiltered
+    assert ensemble.pairs_compared + sampler.pairs_compared + ensemble.pairs_refused + (
+        sampler.pairs_refused + ensemble.pairs_prefiltered + sampler.pairs_prefiltered
     ) == len(compares)
 
 
@@ -248,10 +248,10 @@ def test_the_refinement_decides_with_the_pairing(compares: list[int]) -> None:
     assert (merge.kept_index, merge.merged_index) == (0, 1) and flagged == []
     assert merge.max_displacement_angstrom == pytest.approx(0.0, abs=1e-6)
     assert merge.displacement_margin_angstrom == pytest.approx(P.DISPLACEMENT_MAX_ANGSTROM)
-    # the member 1 A off in one atom differs in its moments beyond the tolerance (ADR-0106): the
+    # the member 1 A off in one atom has an RMSD lower bound over the limit (ADR-0108): the
     # pre-filter keeps it apart without pairing, so it is counted in pairs_prefiltered
     record = pairing.record()
-    assert record.pairs_compared + record.pairs_prefiltered == len(compares)
+    assert record.pairs_compared + record.pairs_refused + record.pairs_prefiltered == len(compares)
 
 
 def test_the_refinement_builds_nothing_for_one_member(

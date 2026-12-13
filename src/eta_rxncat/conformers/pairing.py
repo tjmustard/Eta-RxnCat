@@ -65,7 +65,6 @@ Source: ``docs/prd/v0.10.4/pairing_measure/measure.py spread`` (values copied fr
 other blocks' B and B_H are in ``docs/prd/v0.10.4/DEDUP_BODY_08.md`` with their source rows.
 """
 
-import math
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
@@ -80,8 +79,6 @@ from eta_rxncat.core.selectivity_models import (
     DedupPairingRecord,
     RotorRefusalRecord,
 )
-from eta_rxncat.thermo._geometry import inertia_tensor
-from eta_rxncat.thermo.masses import atomic_masses_amu
 
 FloatArray = NDArray[np.float64]
 IntArray = NDArray[np.intp]
@@ -135,56 +132,32 @@ NEAR_DEGENERATE = 0.01
 PERCEIVER_MARGIN = 0.45
 """``mapping.report.perceive_bonds`` bonds a pair closer than the covalent-radius sum + 0.45 A."""
 
-PREFILTER_MOMENT_TOLERANCE_REL = 0.061
-"""The principal-moment pre-filter's tolerance (ADR-0106, decision 2; TJ Q-K2 "A + C", 12-10).
-
-Two structures whose relative principal-moment difference exceeds it are not the same structure,
-and no pairing is computed. The basis is measured, not chosen: resolve's PM-D1 (12-10) took the
-largest difference over every merged pair of the v0.10.4 stored blocks (2,041 sampler merges and 40
-ensemble merges), 0.030616 (NHC sampler), and doubled it: 2 x 0.030616 = 0.061231, written 0.061.
-It changes only through a new ADR with a re-measure; it is not a plan option and enters no key."""
+PREFILTER_ROUNDING_ANGSTROM = 1e-9
+"""A pair is skipped only when its RMSD lower bound is over the site's limit by more than this
+(ADR-0108, decision 3). It covers rounding only (a direct SVD's error was measured at 6e-15 A); it
+is not a tolerance and is never tuned."""
 
 
-def prefilter_moment_floor(masses_amu: FloatArray, rmsd_max_angstrom: float) -> float:
-    """Return the small-moment floor (amu A^2) of one pair: W / (1 - sqrt(1 - 0.061))^2.
+def rmsd_lower_bound(a_xyz: FloatArray, b_xyz: FloatArray) -> float:
+    """Return a lower bound (A) on the RMSD of two ``N x 3`` structures over any mapping and fit.
 
-    A component whose larger moment is below it does not count toward a skip (ADR-0106, slice 06).
-    With this floor the filter never skips a pair the pairing would call the same, for any
-    structure. The bound, for two structures the pairing merges at the site's RMSD r:
+    ``a_xyz`` and ``b_xyz`` are the atoms the pairing compares. With sigma_k the singular values,
+    in descending order, of each structure centred on its mean:
 
-    * The pairing maps each atom onto one of its own element (``is_automorphism``) and rotates
-      properly, neither of which changes a principal moment. After that fit the residuals e_i
-      satisfy sum |e_i|^2 <= N r^2 (unit-mass RMSD over the N = ``graph.keep`` atoms) and
-      |e_i| < D (``DISPLACEMENT_MAX_ANGSTROM``) for every atom.
-    * For a unit axis v, v.T I v is the squared length of the vector of sqrt(m_i) times each atom's
-      offset from the centre of mass, perpendicular to v. That vector is linear in the
-      coordinates, so by the triangle inequality its length changes by at most sqrt(W), where
-      W = sum m_i |e_i|^2 bounds the mass-weighted residual (re-centring only lowers it). By the
-      min-max theorem the same holds for every sorted principal moment:
-      |sqrt(I_k^a) - sqrt(I_k^b)| <= sqrt(W), the first-order term included.
-    * W is taken at its worst case under both limits: the residual on the heaviest atoms first,
-      each up to D^2, until N r^2 is used. Displacement concentrated on heavy atoms is covered.
-    * Then with I = max(I_k^a, I_k^b) the relative difference is at most
-      1 - (1 - sqrt(W / I))^2, which is at most 0.061 whenever I >= W / (1 - sqrt(1 - 0.061))^2,
-      about 1,042 W. A component at or above the floor cannot pass the tolerance for a merged
-      pair, and one below it does not count.
+        RMSD >= sqrt(sum_k (sigma_k^a - sigma_k^b)^2 / N)
 
-    ``masses_amu`` are the pairing's own atoms' masses and r is the RMSD the site compares with, so
-    the floor is per pair. It is a worst case, so it is large: 12,396 amu A^2 for I-C#C-C#C-I and
-    1,563 for butane's 8 kept atoms (its methyl H are free rotors) at r = 0.125 A. The filter
-    skips only where a moment is that large and differs by more than 0.061; on a smaller structure
-    it skips nothing. It can only make the filter skip less. The one thing it does not cover is
-    floating-point rounding in the moments (about 1e-12 relative), at a pair exactly on the bound.
+    Renumbering and rotating multiply the matrix by an orthogonal one, so they leave the singular
+    values unchanged; Mirsky's inequality gives the rest (Mirsky, L. *Q. J. Math.* **1960**, 11,
+    50-59, DOI 10.1093/qmath/11.1.50; ADR-0108).
+
+    The singular values come from a direct SVD, and only from one. Square roots of the eigenvalues
+    of XtX (or XXt) look equivalent and are faster, but they lose half the digits on a flat or
+    linear structure (up to 1.1e-7 A): of 4,000 nearly flat pairs built 3e-9 A under the limit,
+    that form wrongly skipped 1,442 the pairing merges (red team M-1) and the SVD form none.
     """
-    budget = len(masses_amu) * rmsd_max_angstrom**2
-    worst = 0.0
-    for mass in sorted((float(m) for m in masses_amu), reverse=True):
-        share = min(DISPLACEMENT_MAX_ANGSTROM**2, budget)
-        worst += mass * share
-        budget -= share
-        if budget <= 0.0:
-            break
-    return worst / (1.0 - math.sqrt(1.0 - PREFILTER_MOMENT_TOLERANCE_REL)) ** 2
+    sigma_a = np.linalg.svd(_centred(a_xyz), compute_uv=False)
+    sigma_b = np.linalg.svd(_centred(b_xyz), compute_uv=False)
+    return float(np.sqrt(((sigma_a - sigma_b) ** 2).sum() / len(a_xyz)))
 
 
 class PairingError(Exception):
@@ -1185,7 +1158,7 @@ class Comparison:
     judged the same structure whose displacement passes ``DISPLACEMENT_SAME_END_ANGSTROM``.
     ``refused`` is true when the pairing raised ``PairingError``: ``same`` is then false and
     ``pair`` is the identity-mapping fit (``start`` ``refused``). ``prefiltered`` is true when the
-    principal-moment pre-filter (ADR-0106) called the pair not the same without pairing: ``pair``
+    pre-filter (ADR-0108) called the pair not the same without pairing: ``pair``
     is then the identity-mapping fit too (``start`` ``prefiltered``).
     """
 
@@ -1248,24 +1221,6 @@ def _refused_pair(
     )
 
 
-def principal_moments(xyz: FloatArray, masses: FloatArray) -> FloatArray:
-    """Return the ascending principal moments of inertia (amu A^2) about the centre of mass."""
-    return np.asarray(np.linalg.eigvalsh(inertia_tensor(xyz, masses)), dtype=np.float64)
-
-
-def moment_difference(moments_a: FloatArray, moments_b: FloatArray, floor: float) -> float:
-    """Return max_k |I_k^a - I_k^b| / max(I_k^a, I_k^b) over the ascending moments (ADR-0106).
-
-    A component whose larger moment is below ``floor`` (amu A^2, ``prefilter_moment_floor``) does
-    not count; with none left the difference is 0.0 (the pairing then decides).
-    """
-    larger = np.maximum(moments_a, moments_b)
-    counted = larger >= floor
-    if not counted.any():
-        return 0.0
-    return float((np.abs(moments_a - moments_b)[counted] / larger[counted]).max())
-
-
 class EnsemblePairing:
     """The pairing of one ensemble, species or sampler run, built once from its reference graph.
 
@@ -1283,10 +1238,11 @@ class EnsemblePairing:
     compares nothing, and a refused pair is not the same structure, so both are kept (the
     fail-safe direction of ADR-0098 decision 5). Each refused pair is counted in ``pairs_refused``.
 
-    ``prefilter=True`` puts the principal-moment pre-filter (ADR-0106) in front of ``compare``'s
-    pairing: moments over the pairing's own atoms (the free-rotor atoms left out), mass-weighted,
-    about the centre of mass. ``build``, which every merge-deciding site uses, turns it on; the
-    constructor leaves it off, so the mirror checks (which construct directly) are never filtered.
+    ``prefilter=True`` puts the RMSD lower bound (ADR-0108, ``rmsd_lower_bound``) in front of
+    ``compare``'s pairing, over the pairing's own atoms (the free-rotor atoms left out): a pair
+    that cannot be inside the limit is not paired. ``build``, which every merge-deciding site uses,
+    turns it on; the constructor leaves it off, so the mirror checks (which construct directly) are
+    never filtered.
     ``measure`` pairs without the filter, for a site that records the pair's RMSD (the TS
     ensemble's ``rmsd_to_seed``). Energy is never read (ADR-0097, ADR-0044).
     """
@@ -1317,9 +1273,6 @@ class EnsemblePairing:
         except PairingError:
             self.graph = None  # a refused build compares nothing
         self.prefilter = prefilter
-        self._masses: FloatArray | None = None
-        if prefilter and self.graph is not None:
-            self._masses = atomic_masses_amu([symbols[i] for i in self.graph.keep])
         self.pairs_compared = 0
         self.pairs_capped = 0
         self.pairs_refused = 0
@@ -1346,7 +1299,7 @@ class EnsemblePairing:
     ) -> "EnsemblePairing | None":
         """Return the pairing of ``structures``, or ``None`` when there is nothing to compare.
 
-        The pre-filter is on unless ``prefilter`` is false (ADR-0106).
+        The pre-filter is on unless ``prefilter`` is false (ADR-0108).
         """
         if len(structures) < 2:
             return None
@@ -1360,13 +1313,15 @@ class EnsemblePairing:
         )
 
     def _skips(self, reference_xyz: FloatArray, other_xyz: FloatArray, rmsd_max: float) -> bool:
-        """Whether the pre-filter calls the pair not the same (moments beyond the tolerance).
+        """Whether the pre-filter calls the pair not the same (its RMSD bound is over the limit).
 
-        The small-moment floor is ``prefilter_moment_floor`` of the pairing's own atoms' masses and
-        the site's ``rmsd_max``. Coordinates that are not two finite arrays of the graph's shape are
-        never skipped: the pairing then refuses them as before.
+        The bound is ``rmsd_lower_bound`` of the pairing's own atoms (ADR-0108): no mapping or
+        rotation can bring the pair under ``rmsd_max`` when the bound is over it, so the pairing is
+        not needed at either operator. Coordinates that are not two finite arrays of the graph's
+        shape are never skipped (the pairing then refuses them as before), nor is anything of a
+        refused build.
         """
-        if self._masses is None or self.graph is None:
+        if self.graph is None:
             return False
         ref = np.asarray(reference_xyz, dtype=np.float64)
         other = np.asarray(other_xyz, dtype=np.float64)
@@ -1376,12 +1331,8 @@ class EnsemblePairing:
         if not (np.isfinite(ref).all() and np.isfinite(other).all()):
             return False
         keep = list(self.graph.keep)
-        difference = moment_difference(
-            principal_moments(ref[keep], self._masses),
-            principal_moments(other[keep], self._masses),
-            prefilter_moment_floor(self._masses, rmsd_max),
-        )
-        return difference > PREFILTER_MOMENT_TOLERANCE_REL
+        bound = rmsd_lower_bound(ref[keep], other[keep])
+        return bound > rmsd_max + PREFILTER_ROUNDING_ANGSTROM
 
     def compare(
         self,
@@ -1392,10 +1343,11 @@ class EnsemblePairing:
     ) -> Comparison:
         """Pair ``other_xyz`` onto ``reference_xyz`` and decide it with the site's operator.
 
-        With the pre-filter on, a pair whose principal moments differ beyond
-        ``PREFILTER_MOMENT_TOLERANCE_REL`` is not the same structure and is not paired; it is
-        counted in ``pairs_prefiltered`` and in none of the pairing's counts. Otherwise this is
-        ``measure``. A refused pair (``PairingError``, or a refused build) is not the same.
+        With the pre-filter on, a pair whose RMSD lower bound is over ``rmsd_max`` (ADR-0108) is
+        not the same structure and is not paired; it is counted in ``pairs_prefiltered`` and in
+        none of the pairing's counts (so compared + refused + skipped is the pairs offered).
+        Otherwise this is ``measure``. A refused pair (``PairingError``, or a refused build) is not
+        the same.
         """
         if self.prefilter and self._skips(reference_xyz, other_xyz, rmsd_max):
             self.pairs_prefiltered += 1
@@ -1418,7 +1370,7 @@ class EnsemblePairing:
     ) -> Comparison:
         """Pair and decide as ``compare`` does, never filtered: every pair is paired and counted.
 
-        For a site that records the pair's RMSD (the TS ensemble's ``rmsd_to_seed``, ADR-0106).
+        For a site that records the pair's RMSD (the TS ensemble's ``rmsd_to_seed``, ADR-0108).
         A refused pair (``PairingError``, or a refused build) is not the same structure.
         """
         return self._paired(reference_xyz, other_xyz, rmsd_max, operator)
@@ -1486,9 +1438,6 @@ class EnsemblePairing:
             pairs_capped=self.pairs_capped,
             pairs_refused=self.pairs_refused,
             pairs_prefiltered=self.pairs_prefiltered,
-            prefilter_moment_tolerance_rel=(
-                PREFILTER_MOMENT_TOLERANCE_REL if self.pairs_prefiltered else None
-            ),
             starts=self.starts,
             iterations_total=self.iterations_total,
             iterations_max=self.iterations_max,

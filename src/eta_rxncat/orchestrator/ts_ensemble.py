@@ -1228,7 +1228,7 @@ def run_ts_ensemble_detailed(
         seed_final.symbols, reference_bonds, [c.coords for c in candidates]
     )
     if pairing is not None:
-        # a recorded value, not a merge verdict: never through the pre-filter (ADR-0106)
+        # a recorded value, not a merge verdict: never through the pre-filter (ADR-0108)
         candidates = [
             replace(
                 c,
