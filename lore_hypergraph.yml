@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 110
+  ADR: 111
   STORY: 7
   CANON: 0
 nodes:
@@ -6062,3 +6062,45 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.6
+- id: ADR-0111
+  type: decision
+  title: The forming H-C distance window starts at 1.15 A, and a reference distance
+    may come from a structure outside git
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0111-the-forming-h-c-distance-window-starts-at-1-15-a-and-a-refer.md
+  content_sha256: 56b697991f2c78bb5316c9c4c7c70867af42710b25de28c42a32c76369b385b8
+  anchors:
+    components:
+    - eta_rxncat_core
+    files:
+    - src/eta_rxncat/core/ts_models.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0077
+  - ADR-0086
+  - ADR-0099
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-13T23:48:58+00:00'
+    source: OPR.0.10.6.8
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-13T23:48:58+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.6.8

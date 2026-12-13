@@ -28,4 +28,10 @@ composition:
     - ref: slices/06-l1r-gated/slice.yaml
       order: 60
       active: true
+    - ref: slices/07-ir-external-si/slice.yaml
+      order: 70
+      active: true
+    - ref: slices/08-ch-window/slice.yaml
+      order: 80
+      active: true
 # Optional team and SDLC sections are added here.
