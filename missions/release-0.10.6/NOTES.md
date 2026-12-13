@@ -20,6 +20,14 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-13 [field-note] (agent:hyper-execute, slice OPR.0.10.6.2) A pairing of a structure with equal principal moments (SF6) takes about 1.7 s a pair (the grid of turns), so property tests on spherical shapes need few pairs. anchors: none
 - 2026-12-13 [field-note] (agent:hyper-execute, slice OPR.0.10.6.2) Replaying a detached worktree while code changes: slot scripts assert the worktree sha and path; chain the after run behind the before run in one worktree. anchors: none
 - 2026-12-13 [field-note] (agent:hyper-execute, slice OPR.0.10.6.2) CHECKPOINT (context cap). Base 18a65a4, Start 92206ae, code commit 9d32e12. DONE: all tasks; both replays (0 gate failures); full suite both numpy (5920p/1s, 5917p/4s, exit 0); ruff, format, mypy, scrub 0; ensure-node (no change); updater once (do NOT rerun; it marked ADR-0108 and ADR-0109 stale); progress executed; proof/01-builder.md, PROOF.md, boxes ticked; scrub with all staged 0 violations. NEXT: (1) the proof commit only: it failed once, exit 128, git index lock already present (not removed by me); files are staged by name (v0.10.6 report md+json, lore map and graph, mission NOTES+PROGRESS, slice PROGRESS/PROOF/SPEC/proof, architecture.yml); add this NOTES.md line too; message file: s0106-2/commit-proof.txt in the eta cache dir. (2) hand the claimed row to the lead with tags mission:release-0.10.6,slice:OPR.0.10.6.2, body from proof/01-builder.md; deviations for the auditor: floor tests renamed to bound, 24 spherical property pairs, CPA smoke step in the replay slot. (3) remove the s0106-2 scratch once the audit no longer needs it. anchors: none
+- 2026-12-13 - compile session 3 (slices 03 to 05) done; spec/active archived by `archive_specs.py --label release-0.10.6`,
+  hashed before the move:
+  - `spec/archive/20261213_102227_release_0_10_6/Draft_PRD.md` (sha256
+    `7d2cbb97c9206a39b6c4a7a03ebeec3cce46e6805f511cf636d29ba4a9453c67`);
+  - `spec/archive/20261213_102227_release_0_10_6/RedTeam_Report.md` (sha256
+    `a7b88dcc999a6c9dde580bf46c0f6d7357943e615e9088bc3bd40ab1a2a72fe2`).
+  - The same two files, with the same sha256s, are in `<planning>/` (the lead's folder `drafts/v0.10.6-ir/`). Slice 05's
+    design export reads them there, never `spec/archive/`. Slice 03's inputs are in `<planning>/slice03-inputs/`.
 
 ## Lore capture
 
