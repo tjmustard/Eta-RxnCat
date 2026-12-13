@@ -10,7 +10,7 @@ intent: "The TS face check and the frozen atoms leave out a declared breaking pa
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_conformers
 parent: null
 hacf_touches: [src/eta_rxncat/conformers/ts_sampler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/orchestrator/run_plan.py, src/eta_rxncat/orchestrator/ts.py, src/eta_rxncat/orchestrator/ts_fallback.py, src/eta_rxncat/core/run_plan_models.py, "tests/unit/**"]
@@ -108,34 +108,34 @@ builder's choice.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the byte pins and
+- [x] Run `hyper_codegraph.py index`. Set progress to `executing`. Record the Start sha. Count the byte pins and
   snapshot tests (SR-4).
-- [ ] At Start, record for every shipped plan under `tests/e2e/data/` that binds: `plan_sha256`, each TS template's
+- [x] At Start, record for every shipped plan under `tests/e2e/data/` that binds: `plan_sha256`, each TS template's
   frozen atoms and every stage key. NHC's plans need supporting information that is not in the repository: list them as
   not bound, and note that none declares breaking bonds.
-- [ ] Write `test_a_breaking_partner_inside_the_cutoff_is_no_face_reference` on the GFN2 saddle. See it fail.
-- [ ] The rule in `_others`; `breaking_bonds` on `forming_bond_configuration` and `frozen_atoms`, with their
+- [x] Write `test_a_breaking_partner_inside_the_cutoff_is_no_face_reference` on the GFN2 saddle. See it fail.
+- [x] The rule in `_others`; `breaking_bonds` on `forming_bond_configuration` and `frozen_atoms`, with their
   docstrings.
-- [ ] `breaking_bonds` on `search_ts_samples`, used at its two face calls.
-- [ ] Pass it in `ts_ensemble.py` (three sites), `refine.py` and `run_plan.py`.
-- [ ] `test_a_breaking_partner_stays_when_fewer_than_two_others_remain`, with the pair given in both orders.
-- [ ] `test_a_planar_centre_is_refused_without_its_breaking_partner`, on this geometry (Å), forming (0, 4), breaking
+- [x] `breaking_bonds` on `search_ts_samples`, used at its two face calls.
+- [x] Pass it in `ts_ensemble.py` (three sites), `refine.py` and `run_plan.py`.
+- [x] `test_a_breaking_partner_stays_when_fewer_than_two_others_remain`, with the pair given in both orders.
+- [x] `test_a_planar_centre_is_refused_without_its_breaking_partner`, on this geometry (Å), forming (0, 4), breaking
   (0, 1), bonds (0,1), (0,2), (0,3): C0 (0, 0, 0); O1 (0, 0.3, 1.4); C2 (1.25, 0.7, 0); C3 (−1.25, 0.7, 0);
   C4 (0, −2.0, 0).
-- [ ] The frozen-atom test, and `test_shipped_plans_keep_their_frozen_atoms_and_keys`.
-- [ ] The fake-engine run of the GFN2 plan's TS (requirement 5), through `search_ts_samples` and the ensemble.
-- [ ] One test that reaches `refine.py:752` and one that reaches `ts_ensemble.py:1187` with a breaking partner inside
+- [x] The frozen-atom test, and `test_shipped_plans_keep_their_frozen_atoms_and_keys`.
+- [x] The fake-engine run of the GFN2 plan's TS (requirement 5), through `search_ts_samples` and the ensemble.
+- [x] One test that reaches `refine.py:752` and one that reaches `ts_ensemble.py:1187` with a breaking partner inside
   the cutoff.
-- [ ] Two existing test doubles take exactly three arguments and will break: `judge` in
+- [x] Two existing test doubles take exactly three arguments and will break: `judge` in
   `test_ts_ensemble.py::test_face_undetermined_is_excluded` and in
   `test_ts_fallback.py::test_an_undetermined_seed_face_falls_through`. Let them accept and forward the new argument.
   Change nothing else in them.
-- [ ] The three docstrings.
-- [ ] Record the Start table again and diff it (expect no difference).
-- [ ] Mutations, one at a time: drop the argument at each of the seven passing sites (`ts_sampler.py` two,
+- [x] The three docstrings.
+- [x] Record the Start table again and diff it (expect no difference).
+- [x] Mutations, one at a time: drop the argument at each of the seven passing sites (`ts_sampler.py` two,
   `ts_ensemble.py` three, `refine.py`, `run_plan.py`); drop the "at least two remain" floor; ignore the pair order.
   Each turns a named test red.
-- [ ] Gates through the line (CPU suites, `--ram-mb 4096`). Commit named files. Run the updater once. Write the proof.
+- [x] Gates through the line (CPU suites, `--ram-mb 4096`). Commit named files. Run the updater once. Write the proof.
   Hand back to the lead.
 
 ## 4. The Negative Space (Constraints)
@@ -154,13 +154,13 @@ builder's choice.
 
 ## Proof contract
 
-- [ ] The new face test red at Start and green at the end (command, exit).
-- [ ] The Start and end tables of `plan_sha256`, frozen atoms and stage keys, byte-equal (command, output sha, exit),
+- [x] The new face test red at Start and green at the end (command, exit).
+- [x] The Start and end tables of `plan_sha256`, frozen atoms and stage keys, byte-equal (command, output sha, exit),
   with the plans that could not bind named.
-- [ ] The fake-engine run: one member, face [−1].
-- [ ] The planar test and its stated outcome.
-- [ ] Each mutation with the test that caught it.
-- [ ] ruff check, the ruff format oracle, mypy, the full suite (through the line) and the scrub, each with its command
+- [x] The fake-engine run: one member, face [−1].
+- [x] The planar test and its stated outcome.
+- [x] Each mutation with the test that caught it.
+- [x] ruff check, the ruff format oracle, mypy, the full suite (through the line) and the scrub, each with its command
   and exit.
 
 There is no novel output in this slice: nothing goes to `tests/candidate_outputs/`.
