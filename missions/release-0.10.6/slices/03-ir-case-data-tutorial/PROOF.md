@@ -16,6 +16,7 @@
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: full suite 5949 passed 1 skipped (extras) and 5946 passed 4 skipped (no extras), exit 0; case check 0; no existing pin moved; format oracle fixed after the run, then exit 0
+- proof/02-builder.md - guard CLEAR: full suite 5952 passed 1 skipped (extras) and 5949 passed 4 skipped (no extras), exit 0; case check 0; no pin moved
 
 ## Residue / caveats
 
