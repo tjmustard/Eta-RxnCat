@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 108
+  ADR: 109
   STORY: 7
   CANON: 0
 nodes:
@@ -5970,6 +5970,48 @@ nodes:
   approval: null
   history:
   - at: '2026-12-13T05:49:54+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.6
+- id: ADR-0109
+  type: decision
+  title: ADR-0094's 0.03 limit above non-reaction modes counts only geometries with
+    exactly one imaginary mode; one left out is still recorded (amends ADR-0094)
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0109-adr-0094-s-0-03-limit-above-non-reaction-modes-counts-only-g.md
+  content_sha256: 3c27cb083c005cfaeac9589b7025659ea5517f3aee816e25029c7a5df5f6a8b9
+  anchors:
+    components:
+    - eta_rxncat_thermo
+    files:
+    - src/eta_rxncat/thermo/ts.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0094
+  - ADR-0095
+  - ADR-0103
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-13T07:10:22+00:00'
+    source: OPR.0.10.6
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-13T07:10:22+00:00'
     from: null
     to: PROPOSED
     by: agent

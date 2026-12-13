@@ -10,7 +10,7 @@ hacf_schema: 1
 hacf_type: SuperPRD
 hacf_status: compiled
 node_id: null
-lore_refs: [ADR-0003, ADR-0014, ADR-0019, ADR-0027, ADR-0035, ADR-0036, ADR-0040, ADR-0042, ADR-0044, ADR-0047, ADR-0050, ADR-0094, ADR-0095, ADR-0097, ADR-0098, ADR-0102, ADR-0103, ADR-0106, ADR-0107, ADR-0108]
+lore_refs: [ADR-0003, ADR-0014, ADR-0019, ADR-0027, ADR-0035, ADR-0036, ADR-0040, ADR-0042, ADR-0044, ADR-0047, ADR-0050, ADR-0094, ADR-0095, ADR-0097, ADR-0098, ADR-0102, ADR-0103, ADR-0106, ADR-0107, ADR-0108, ADR-0109]
 hacf_source: {draft: spec/active/Draft_PRD.md}
 ---
 
@@ -54,6 +54,7 @@ A value marked OPEN is not a decision.
 | Q-L2 (12-13) | "A: replace it (Rec)" | Slice 02 and ADR-0108: the exact RMSD bound, by direct SVD |
 | Q-L3 (12-13) | "A: 2.4 to 4.6 (Rec)" and "Confirm +4.248" | V1 gates on [2.4, 4.6] kcal/mol, and the paper's value is confirmed |
 | Q-L4 (12-13) | "A: accept both (Rec)" | R-7 and R-8 stay as known limits, in ADR-0107 and the README backlog (slice 05) |
+| Q-L5 (12-13) | "A: one-imag only (Rec)" | ADR-0109: ADR-0094's "at least 0.03 above" limit counts only geometries with exactly one imaginary mode. L1_R's 0.538 at the paper's geometry, and L1_S's 0.399, go in their records with the reason they aren't counted (slice 03). Answered before L1_R's second attempt ran |
 | Q-K5 B | Rh is its own release | Out (v0.10.10) |
 | Q-K6 | "Ir + all Ir–H + C=C (Rec)" | The seven-atom core, as a written rule |
 | Q-T2 C | "Per-TS (Ru rule)" | TJ approves Ir's check values before slice 03 compiles: done for three TSs (Q-L1), OPEN for L1_R |
@@ -65,14 +66,14 @@ A value marked OPEN is not a decision.
 
 It has not run. Its plan is `<planning>/M1B_PLAN.md` (`<planning>` is the lead's folder `drafts/v0.10.6-ir/`): stretch
 the forming C–H on UMA from the paper's geometry, start eta's normal search from the top, at eta's default settings. A
-control on L2_S must pass first, and TJ must first answer Q-L5: how ADR-0094 item 2 reads for a TS whose paper geometry
-has no imaginary mode on UMA.
+control on L2_S must pass first. TJ has answered Q-L5 (12-13, the table above), so how ADR-0094 item 2 reads for a TS
+whose paper geometry has no imaginary mode on UMA is settled. L1_R's outcome is still open.
 
 | | If it passes | If it fails, or can't be tested |
 |---|---|---|
 | What we know | UMA has this TS | Two attempts found none. That doesn't prove there is none. "Not tested" is reported as that, not as a failure |
 | L1_R in the case | A member like the other three, from an eta-made start. `SOURCES.md`, the tutorial and the page say how the start was made | TJ chooses: keep V1 only, use another R-leading Ir/L1 TS from the paper, or drop L1 |
-| Its check values | TJ approves them, from its own measured modes | None |
+| Its check values | TJ approves them, from its own measured modes, under ADR-0109's reading. Its record also gives the 0.538 | None. If L1_R stays in the case, its record still gives the 0.538 |
 | V2 | Report-only | Report-only, with no value unless TJ picks another TS |
 | V3 | Goes to TJ. The plan proposes a sign gate, report-only below +1.0 kcal/mol, if he confirms the paper's +5.474 | Report-only, with no value unless TJ picks another TS |
 | Slice 04 expects | One L1_R member, judged by the attempt's own distance bands | `seed:ts_search_failed:no_reaction_mode` from the paper's geometry, if L1_R stays in the plan |
@@ -299,6 +300,7 @@ case harness.
 |---|---|---|---|
 | ADR-0107 | A declared breaking partner is not a face reference when at least two other neighbours remain; frozen atoms follow | 01 | amends ADR-0042 |
 | ADR-0108 | The pre-filter is the exact RMSD lower bound from the singular values, by direct SVD; the eigenvalue form is forbidden | 02 | supersedes ADR-0106; amends ADR-0098 decisions 4 and 7 |
+| ADR-0109 | ADR-0094's "at least 0.03 above" limit counts only geometries with exactly one imaginary mode; one left out is still recorded, with the reason | 03 | amends ADR-0094 item 2 |
 
 Two field notes on iridium are in `NOTES.md`. The push waits on TJ's approval of every ADR this release adds.
 
