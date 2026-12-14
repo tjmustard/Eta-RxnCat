@@ -4060,7 +4060,7 @@ nodes:
   type: decision
   title: TS identity forming-distance window is a measured default per forming-bond
     element pair (amends ADR-0035)
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -4093,7 +4093,31 @@ nodes:
     source: OPR.0.9.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T07:31:49+00:00'
+    warrant: Forming distances differ by element pair, so each window should come
+      from measured TSs instead of one C-C default.
+    warrant_sha256: b1b356b7cb54d2a2e3f10050d6a20b21c7c233ee746d8edc93dde49f8f2d1f15
+    method: apply-review
+    content_sha256: 2ab8285893003e4440b4ea87f6b55d05370d04b58fb6036710219017c8faaa91
+    nonce: 1503d0a960877fd8db5a7d9d3ec0b590
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: b1b356b7cb54d2a2e3f10050d6a20b21c7c233ee746d8edc93dde49f8f2d1f15
+    effects_shown: []
   history:
   - at: '2026-12-01T23:36:28+00:00'
     from: null
@@ -4101,11 +4125,42 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.9.0
+  - at: '2026-12-14T07:31:49+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Forming distances differ by element pair, so each window should come
+      from measured TSs instead of one C-C default.
+    ref: 'applied by apply-review batch review-20261214T054959Z-c4419645 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: b1b356b7cb54d2a2e3f10050d6a20b21c7c233ee746d8edc93dde49f8f2d1f15
+    effects_shown: []
+    review:
+      batch_id: review-20261214T054959Z-c4419645
+      decision: approve
+      path: apply-review
+      export_sha256: a9a13f21e3d9f461b1ff16dc745efa441ade699c618164ef6f1d1262f23cc6db
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0078
   type: decision
   title: 'Frozen atoms: TS active atoms plus atoms that control selectivity or product
     outcome'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -4143,7 +4198,31 @@ nodes:
     source: OPR.0.10.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T07:31:49+00:00'
+    warrant: Atoms that control selectivity must stay frozen in a TS search, even
+      when they form or break no bond.
+    warrant_sha256: 8842b9aaf623d20ac6ea89ccd554d4709e3bb60632e787e601d13662ef13d357
+    method: apply-review
+    content_sha256: 6a0f637ae84fc7c85f6328345cc8b70d48bf9915c21b0583d9c3047178c3adf0
+    nonce: 1503d0a960877fd8db5a7d9d3ec0b590
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: 8842b9aaf623d20ac6ea89ccd554d4709e3bb60632e787e601d13662ef13d357
+    effects_shown: []
   history:
   - at: '2026-12-03T16:38:43+00:00'
     from: null
@@ -4151,6 +4230,37 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.0
+  - at: '2026-12-14T07:31:49+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Atoms that control selectivity must stay frozen in a TS search, even
+      when they form or break no bond.
+    ref: 'applied by apply-review batch review-20261214T054959Z-c4419645 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: 8842b9aaf623d20ac6ea89ccd554d4709e3bb60632e787e601d13662ef13d357
+    effects_shown: []
+    review:
+      batch_id: review-20261214T054959Z-c4419645
+      decision: approve
+      path: apply-review
+      export_sha256: a9a13f21e3d9f461b1ff16dc745efa441ade699c618164ef6f1d1262f23cc6db
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0079
   type: decision
   title: openconf-only minima default; supersedes ADR-0025's two-pass default (s-cis
@@ -4335,7 +4445,7 @@ nodes:
 - id: ADR-0083
   type: decision
   title: Species identity without SMILES (GW-1), with per-ligand bond orders for openconf
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -4369,7 +4479,31 @@ nodes:
     source: OPR.0.10.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T07:31:49+00:00'
+    warrant: A metal complex can't be bound from a SMILES, so its bond graph must
+      identify it instead.
+    warrant_sha256: 922610e161e0105a2254eb83b8be5b2c906578069b219d177ec6a29efd07578b
+    method: apply-review
+    content_sha256: 722eb38fbe5dc039797626ea76d6a1b21e93c3862726145a380d2bf3accbe502
+    nonce: 1503d0a960877fd8db5a7d9d3ec0b590
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: 922610e161e0105a2254eb83b8be5b2c906578069b219d177ec6a29efd07578b
+    effects_shown: []
   history:
   - at: '2026-12-03T16:38:49+00:00'
     from: null
@@ -4377,6 +4511,37 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.0
+  - at: '2026-12-14T07:31:49+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: A metal complex can't be bound from a SMILES, so its bond graph must
+      identify it instead.
+    ref: 'applied by apply-review batch review-20261214T054959Z-c4419645 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: 922610e161e0105a2254eb83b8be5b2c906578069b219d177ec6a29efd07578b
+    effects_shown: []
+    review:
+      batch_id: review-20261214T054959Z-c4419645
+      decision: approve
+      path: apply-review
+      export_sha256: a9a13f21e3d9f461b1ff16dc745efa441ade699c618164ef6f1d1262f23cc6db
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0084
   type: decision
   title: Keyed diene torsion supplement diene_v1 through openconf's public torsion_library=
@@ -4472,7 +4637,7 @@ nodes:
   type: decision
   title: Forming H–C distance window is [1.2, 1.9] Å for every forming H–C bond (amends
     ADR-0077)
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -4504,7 +4669,31 @@ nodes:
     source: OPR.0.10.0.9
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T07:31:49+00:00'
+    warrant: Every TS I judged good with a forming H-C bond falls inside this window,
+      and the one outside it was judged bad.
+    warrant_sha256: c3b102360539fcf8da8b548b559e4c4467232a335067d4b7c6fddb53eec1c60b
+    method: apply-review
+    content_sha256: e71a5a471e7aea8af19950b0a8aa65c8c116c880c04f71033caa26275ffa4b78
+    nonce: 1503d0a960877fd8db5a7d9d3ec0b590
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: c3b102360539fcf8da8b548b559e4c4467232a335067d4b7c6fddb53eec1c60b
+    effects_shown: []
   history:
   - at: '2026-12-04T03:11:10+00:00'
     from: null
@@ -4512,6 +4701,37 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.0.9
+  - at: '2026-12-14T07:31:49+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Every TS I judged good with a forming H-C bond falls inside this window,
+      and the one outside it was judged bad.
+    ref: 'applied by apply-review batch review-20261214T054959Z-c4419645 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: c3b102360539fcf8da8b548b559e4c4467232a335067d4b7c6fddb53eec1c60b
+    effects_shown: []
+    review:
+      batch_id: review-20261214T054959Z-c4419645
+      decision: approve
+      path: apply-review
+      export_sha256: a9a13f21e3d9f461b1ff16dc745efa441ade699c618164ef6f1d1262f23cc6db
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0087
   type: decision
   title: CREST 3.0.2 is an opt-in, user-downloaded subprocess TS sampler; every conformer
@@ -4619,7 +4839,7 @@ nodes:
 - id: ADR-0089
   type: decision
   title: Literature values gate only as confirmed, measured-window UMA comparisons
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -4648,7 +4868,31 @@ nodes:
     source: OPR.0.10.1
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T07:31:49+00:00'
+    warrant: Only confirmed values that reproduce from the paper's own data may gate,
+      so a misprint can't pass or fail a run.
+    warrant_sha256: fb1fe8c26ba4809215e629e6b7bbe70869ee0564fd2f807e7d97ff63160181ad
+    method: apply-review
+    content_sha256: 72bf74828064052930568abb01373e28dff4e81e3817175c5f011ce7fc066cc8
+    nonce: 1503d0a960877fd8db5a7d9d3ec0b590
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: fb1fe8c26ba4809215e629e6b7bbe70869ee0564fd2f807e7d97ff63160181ad
+    effects_shown: []
   history:
   - at: '2026-12-04T17:49:36+00:00'
     from: null
@@ -4656,11 +4900,42 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.1
+  - at: '2026-12-14T07:31:49+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Only confirmed values that reproduce from the paper's own data may gate,
+      so a misprint can't pass or fail a run.
+    ref: 'applied by apply-review batch review-20261214T054959Z-c4419645 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: fb1fe8c26ba4809215e629e6b7bbe70869ee0564fd2f807e7d97ff63160181ad
+    effects_shown: []
+    review:
+      batch_id: review-20261214T054959Z-c4419645
+      decision: approve
+      path: apply-review
+      export_sha256: a9a13f21e3d9f461b1ff16dc745efa441ade699c618164ef6f1d1262f23cc6db
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0090
   type: decision
   title: A catalyst-family case study is a seeds-only case directory, a run-verbatim
     tutorial and a case page
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -4694,7 +4969,31 @@ nodes:
     source: OPR.0.10.1
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T07:31:49+00:00'
+    warrant: A new catalyst family should need only data, a tutorial and a page, so
+      cases stay comparable without new code.
+    warrant_sha256: ec750ce80baf037112ea3a450a7cecbb9e35b42abd5623f9dfe2a9b86fe35409
+    method: apply-review
+    content_sha256: 9daaa033f813a0e8164189745330290e2cc0b5a8706e583cedd43cda4bc2d04c
+    nonce: 1503d0a960877fd8db5a7d9d3ec0b590
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: ec750ce80baf037112ea3a450a7cecbb9e35b42abd5623f9dfe2a9b86fe35409
+    effects_shown: []
   history:
   - at: '2026-12-04T17:49:40+00:00'
     from: null
@@ -4702,6 +5001,37 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.1
+  - at: '2026-12-14T07:31:49+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: A new catalyst family should need only data, a tutorial and a page, so
+      cases stay comparable without new code.
+    ref: 'applied by apply-review batch review-20261214T054959Z-c4419645 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: ec750ce80baf037112ea3a450a7cecbb9e35b42abd5623f9dfe2a9b86fe35409
+    effects_shown: []
+    review:
+      batch_id: review-20261214T054959Z-c4419645
+      decision: approve
+      path: apply-review
+      export_sha256: a9a13f21e3d9f461b1ff16dc745efa441ade699c618164ef6f1d1262f23cc6db
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0091
   type: decision
   title: A case gates only the sign of a selectivity when its basis cannot clear the
@@ -4787,7 +5117,7 @@ nodes:
   type: decision
   title: A node's electronic energy in summary.json is the lowest-G member's E, in
     a separate node_energies table; NodeDifference.energy g|e (amends ADR-0075)
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -4824,7 +5154,31 @@ nodes:
     source: OPR.0.10.3
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T07:31:49+00:00'
+    warrant: A gas-phase energy difference can only gate if each run's summary stores
+      the electronic energy beside G.
+    warrant_sha256: 2712e04672547e0c8962e31a637420f3e4a648212d8f7ae61f36002ebb2ff97f
+    method: apply-review
+    content_sha256: 6e74f940cbe6abfdbb4c4bb64fa070d5433243b665a9b8019f742c2fc9b3a2b4
+    nonce: 1503d0a960877fd8db5a7d9d3ec0b590
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: 2712e04672547e0c8962e31a637420f3e4a648212d8f7ae61f36002ebb2ff97f
+    effects_shown: []
   history:
   - at: '2026-12-05T10:21:56+00:00'
     from: null
@@ -4832,6 +5186,37 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.3
+  - at: '2026-12-14T07:31:49+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: A gas-phase energy difference can only gate if each run's summary stores
+      the electronic energy beside G.
+    ref: 'applied by apply-review batch review-20261214T054959Z-c4419645 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: 2712e04672547e0c8962e31a637420f3e4a648212d8f7ae61f36002ebb2ff97f
+    effects_shown: []
+    review:
+      batch_id: review-20261214T054959Z-c4419645
+      decision: approve
+      path: apply-review
+      export_sha256: a9a13f21e3d9f461b1ff16dc745efa441ade699c618164ef6f1d1262f23cc6db
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0094
   type: decision
   title: A TS's identity overlap threshold may be set per TS template from measured
@@ -5752,7 +6137,7 @@ nodes:
   type: decision
   title: A principal-moment pre-filter at twice the measured merged-pair spread skips
     pairings before the exact pairing
-  status: CANON
+  status: SUPERSEDED
   origin: agent
   context: null
   pointer:
@@ -5772,9 +6157,9 @@ nodes:
   - ADR-0097
   - ADR-0044
   supersedes: []
-  superseded_by: null
-  stale: true
-  stale_reason: impact
+  superseded_by: ADR-0108
+  stale: false
+  stale_reason: null
   legacy: null
   provenance:
     created_by: agent
@@ -5805,6 +6190,12 @@ nodes:
     warrant: Approve for release.
     ref: approve nonce e1608fe7ac1e087a0490f9e52d1a8d10
     warrant_source: own
+  - at: '2026-12-14T07:31:49+00:00'
+    from: CANON
+    to: SUPERSEDED
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: null
+    ref: ADR-0108
 - id: STORY-0006
   type: story
   title: 'Replan 03: GFN2 S_N2 ts refused at the perception cutoff is a recorded finding
@@ -5885,7 +6276,7 @@ nodes:
   type: decision
   title: A declared breaking partner is not a face reference when at least two other
     neighbours remain; frozen atoms follow
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -5920,7 +6311,31 @@ nodes:
     source: OPR.0.10.6
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T07:31:49+00:00'
+    warrant: A leaving atom must not decide which face a TS attacks from; I accept
+      both known limits.
+    warrant_sha256: b00a160db31692222c9467d46d0ddb68db1d0f82054215dff177d62e35d4e774
+    method: apply-review
+    content_sha256: 129469b2e3ee3c60aab2ce3532a59920681e86c5a1e33375f28d933af3c99f52
+    nonce: 1503d0a960877fd8db5a7d9d3ec0b590
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: b00a160db31692222c9467d46d0ddb68db1d0f82054215dff177d62e35d4e774
+    effects_shown: []
   history:
   - at: '2026-12-13T02:11:24+00:00'
     from: null
@@ -5928,11 +6343,42 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.6
+  - at: '2026-12-14T07:31:49+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: A leaving atom must not decide which face a TS attacks from; I accept
+      both known limits.
+    ref: 'applied by apply-review batch review-20261214T054959Z-c4419645 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: b00a160db31692222c9467d46d0ddb68db1d0f82054215dff177d62e35d4e774
+    effects_shown: []
+    review:
+      batch_id: review-20261214T054959Z-c4419645
+      decision: approve
+      path: apply-review
+      export_sha256: a9a13f21e3d9f461b1ff16dc745efa441ade699c618164ef6f1d1262f23cc6db
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0108
   type: decision
   title: The dedup pre-filter is an exact RMSD lower bound from singular values, computed
     by direct SVD
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -5967,7 +6413,37 @@ nodes:
     source: OPR.0.10.6
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T07:31:49+00:00'
+    warrant: An exact bound that never skips a true duplicate replaces the filter
+      that never skipped anything.
+    warrant_sha256: 5d26035090d6be3369b96080ff5b1fa25c32e577123d50e2a413fac2bdfab234
+    method: apply-review
+    content_sha256: f626a908307651ac9e0b16c6684fa2c41c0bee5fca1b72dbaf65edc7e02f0691
+    nonce: 1503d0a960877fd8db5a7d9d3ec0b590
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: 5d26035090d6be3369b96080ff5b1fa25c32e577123d50e2a413fac2bdfab234
+    effects_shown:
+    - id: ADR-0106
+      title: A principal-moment pre-filter at twice the measured merged-pair spread
+        skips pairings before the exact pairing
+      kind: supersedes
+      status: CANON
+      sha: 1314d6367895631791f2fbf05db8ce9a7f2a8b3bb8cd86ffe836f3fac6c3cd27
   history:
   - at: '2026-12-13T05:49:54+00:00'
     from: null
@@ -5975,11 +6451,48 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.6
+  - at: '2026-12-14T07:31:49+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: An exact bound that never skips a true duplicate replaces the filter
+      that never skipped anything.
+    ref: 'applied by apply-review batch review-20261214T054959Z-c4419645 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: 5d26035090d6be3369b96080ff5b1fa25c32e577123d50e2a413fac2bdfab234
+    effects_shown:
+    - id: ADR-0106
+      title: A principal-moment pre-filter at twice the measured merged-pair spread
+        skips pairings before the exact pairing
+      kind: supersedes
+      status: CANON
+      sha: 1314d6367895631791f2fbf05db8ce9a7f2a8b3bb8cd86ffe836f3fac6c3cd27
+    review:
+      batch_id: review-20261214T054959Z-c4419645
+      decision: approve
+      path: apply-review
+      export_sha256: a9a13f21e3d9f461b1ff16dc745efa441ade699c618164ef6f1d1262f23cc6db
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0109
   type: decision
   title: ADR-0094's 0.03 limit above non-reaction modes counts only geometries with
     exactly one imaginary mode; one left out is still recorded (amends ADR-0094)
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -6009,7 +6522,31 @@ nodes:
     source: OPR.0.10.6
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T07:31:49+00:00'
+    warrant: Only geometries with exactly one imaginary mode count for this limit;
+      those left out stay on record.
+    warrant_sha256: 72ed849e2e1b338a60f62baeeeb4d4b71a728bf6dc7bc279469a27eb921b7331
+    method: apply-review
+    content_sha256: 3c27cb083c005cfaeac9589b7025659ea5517f3aee816e25029c7a5df5f6a8b9
+    nonce: 1503d0a960877fd8db5a7d9d3ec0b590
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: 72ed849e2e1b338a60f62baeeeb4d4b71a728bf6dc7bc279469a27eb921b7331
+    effects_shown: []
   history:
   - at: '2026-12-13T07:10:22+00:00'
     from: null
@@ -6017,6 +6554,37 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.6
+  - at: '2026-12-14T07:31:49+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Only geometries with exactly one imaginary mode count for this limit;
+      those left out stay on record.
+    ref: 'applied by apply-review batch review-20261214T054959Z-c4419645 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T054959Z-c4419645
+    batch_nodes:
+    - ADR-0077
+    - ADR-0078
+    - ADR-0083
+    - ADR-0086
+    - ADR-0089
+    - ADR-0090
+    - ADR-0093
+    - ADR-0107
+    - ADR-0108
+    - ADR-0109
+    draft_sha256: 72ed849e2e1b338a60f62baeeeb4d4b71a728bf6dc7bc279469a27eb921b7331
+    effects_shown: []
+    review:
+      batch_id: review-20261214T054959Z-c4419645
+      decision: approve
+      path: apply-review
+      export_sha256: a9a13f21e3d9f461b1ff16dc745efa441ade699c618164ef6f1d1262f23cc6db
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0110
   type: decision
   title: A TS's mode limits are set from its imaginary mode only; modes with positive
