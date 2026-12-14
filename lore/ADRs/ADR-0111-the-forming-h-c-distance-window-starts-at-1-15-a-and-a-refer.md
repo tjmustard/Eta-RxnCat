@@ -29,7 +29,7 @@ these does:
 
 | Set | Forming H–C bonds | Shortest |
 |---|---|---|
-| Committed run plans (104 of 108; the other four are NHC's, which form C–C bonds) | 9 | 1.3585 Å (Ir L2_S) |
+| Committed run plans (104 of 108; the other four are NHC's, which form C–C bonds) | 10 | 1.3585 Å (Ir L2_S) |
 | Committed Cu saddles | 6 | 1.5196 Å |
 | TSs TJ judged (ADR-0086's census) | 8: 7 good, 1 bad | 1.2695 Å, the paper's L1_R. The bad one is at 2.07 Å |
 | Ir saddles on UMA | 4 | 1.366 Å (L1_R) |
