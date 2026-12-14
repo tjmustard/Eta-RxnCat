@@ -2,7 +2,7 @@ schema: hacf.ledger/v2
 nodes:
 - id: eta_rxncat_scaffold
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - pyproject.toml
   - uv.lock
@@ -50,29 +50,29 @@ nodes:
   - docs/tutorials/charged-sn2.md
   description: >-
     uv MIT pkg eta-rxncat 0.10.5 (hatchling, src, Py 3.12-3.13). Deps openconf==0.0.21,
-    numpy, scipy, pydantic, pyyaml, rdkit, pyscf Extras gpu, mlip-mace, mlip-uma,
+    numpy, scipy, pydantic, pyyaml, rdkit, pyscf; extras gpu, mlip-mace, mlip-uma,
     opt-geometric; dev spyrmsd+rustworkx (S08 oracle); MLIP extras uv-exclusive; torch
     cu129 index only. eta-rxncat = cli:main; __init__ no backend. Gates ruff, strict
-    mypy (openconf.* ignore_missing), pytest. Markers gpu, xtb, crest, oracle (S08),
-    mlip_mace/uma, slow, acceptance, e2e off, integration on; conftest: HF offline,
-    ETA_RXNCAT_ACCEPTANCE=1 fails skips/xfails; AST bans module-level skips; .venv-accept-*
-    ignored. tools/licence_gate.py --profile: dists vs [tool.eta-rxncat.licence-gate],
-    pinned exemptions (stale/bad). test_package.py bans copyleft, crest (LGPL) imports/files/ELF/deps,
-    heavy engine/optimize imports, geometric outside its two modules. Wheel ships
-    review assets+schema. CI: checks, licence matrix. test_references.py: every tracked
-    DOI in README References. licence-inventory.md: data (Falcone 2021 CPA CC-BY 3.0;
-    Wang 2020 NHC (c) ACS; Martinez 2022 Ru, Faiges 2021 Ir CC BY 4.0; Parthiban).
-    docs/prd/v*/: starters, DISCREPANCIES (v0.10.4 DV-01..12), ACCEPTANCE_RESULT (.1-.4),
-    measurements/PM.json (.1-.3), E2E docs, design/, v0.10.4 dedup_regression.md;
+    mypy, pytest. Markers gpu, xtb, crest, oracle (S08), mlip_mace/uma, slow, acceptance,
+    e2e off, integration on; conftest: HF offline, ETA_RXNCAT_ACCEPTANCE=1 fails skips/xfails;
+    AST bans module-level skips; .venv-accept-* ignored. tools/licence_gate.py --profile:
+    dists vs [tool.eta-rxncat.licence-gate], pinned exemptions (stale/bad). test_package.py
+    bans copyleft, crest (LGPL) imports/files/ELF/deps, heavy engine/optimize imports,
+    geometric outside its two modules. Wheel: review assets+schema. CI: checks, licence
+    matrix. test_references.py: every tracked DOI in README. licence-inventory.md:
+    data (Falcone 2021 CPA CC-BY 3.0; Wang 2020 NHC (c) ACS; Martinez 2022 Ru, Faiges
+    2021 Ir: articles CC BY 4.0, SI records disagree (BY-NC / BY); Ru in, Ir out;
+    Parthiban). docs/prd/v*/: starters, DISCREPANCIES (v0.10.4 DV-01..12), ACCEPTANCE_RESULT
+    (.1-.4), measurements/PM.json (.1-.3), E2E docs, design/, v0.10.4 dedup_regression.md;
     S06 identity/+ensemble/ ACCEPTANCE_RESULT.<case>.json, window_gap.json, PHASE3_BODY.md;
     PLAN_DISCREPANCIES. tutorials: openconf-conformers (.0), cpa-aza-cope (.1), nhc-michael-wang2020
     (.2; .4 runs plans/uma.gate.plan.yaml), ru-metathesis-martinez2022 (.3), charged-sn2
     (.5), ir-ps-hydrogenation-faiges2021 (0.10.6); case-studies/POLICY.md (+schema
-    2). Tutorial Ensemble tables. S13: publish_scrub external_si_path/_content; POLICY
-    external-SI; NHC tutorial SI steps; history-rewrite-2026-12-08.md. v0.10.5: S06
-    dedup_prefilter.md+json; S05 test_package AST bans irmsd/molalignlib imports (src+tests),
-    dev-only spyrmsd/rustworkx/networkx (src only); README cites Bondi, Mirsky, Faiges;
-    S07 CHANGELOG [0.10.5], design/. v0.10.6: dedup_exact_bound.md+json.
+    2). S13: publish_scrub external_si_path/_content; POLICY external-SI; NHC, Ir
+    tutorial SI steps; history-rewrite-2026-12-08.md. v0.10.5: S06 dedup_prefilter.md+json;
+    S05 test_package AST bans irmsd/molalignlib imports (src+tests), dev-only spyrmsd/rustworkx/networkx
+    (src only); README cites Bondi, Mirsky, Faiges; S07 CHANGELOG [0.10.5], design/.
+    v0.10.6: dedup_exact_bound.md+json.
   inputs: []
   outputs:
   - data_type: python_package_eta_rxncat_version
@@ -86,8 +86,8 @@ nodes:
   provenance:
     last_slice: OPR.0.10.6.7
   review:
-    reviewed_at: '2026-12-13T21:10:17+00:00'
-    reviewed_by: audit:OPR.0.10.6.3
+    reviewed_at: '2026-12-14T03:17:55+00:00'
+    reviewed_by: audit:OPR.0.10.6.7
     summary: patched description
   spec_refs:
   - OPR.0.2.0.11
@@ -258,7 +258,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: eta_rxncat_cli
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/cli.py
   - src/eta_rxncat/__main__.py
@@ -330,8 +330,8 @@ nodes:
   provenance:
     last_slice: OPR.0.10.6.7
   review:
-    reviewed_at: '2026-12-13T21:10:17+00:00'
-    reviewed_by: audit:OPR.0.10.6.3
+    reviewed_at: '2026-12-14T03:17:55+00:00'
+    reviewed_by: audit:OPR.0.10.6.7
     summary: reviewed; nothing patched
 - id: eta_rxncat_engines
   dimension: Module
@@ -601,7 +601,7 @@ nodes:
     last_slice: OPR.0.10.6.3
 - id: eta_rxncat_species_runner
   dimension: Module
-  status: dirty
+  status: clean
   associated_file: src/eta_rxncat/orchestrator/species.py
   files:
   - src/eta_rxncat/orchestrator/species.py
@@ -642,21 +642,21 @@ nodes:
     (ts_opt keyed w/ forming bonds, freq, validation, TransitionStateRecord); with_forming_window,
     with_min_overlap (ADR-0094; None=recipe, unkeyed), with_bond_motion (G-E: BondMotionPRFOOptimizer
     + TSRecipe.min_bond_motion_score -> validator; None=recipe), overlap_record (+bond_motion).
-    e2e: CPA, NHC, Ru, charged S_N2 cases; Ir/P,S (v0.10.6, offline): 3 TSs, V1 gate,
-    L1_R measured, in no plan; derive_case_pm -> PM.json, case_ts_review, tutorial_runner,
-    test_case_studies (ensemble only if planned), acceptance_record_case (<case>.<engine>;
-    fail-closed). None reads candidates. v0.10.4: identity_check on all members (any
-    policy) -> identity_changed:<reason> (SpeciesAudit.identity); ts.py: failed-search
-    last_frame_identity (ungated); TSSpec.breaking_bonds (keyed only if non-empty),
-    allowed_h_moves (unkeyed), both to identity_check; NHC uma-gate plan; recorder
-    skips superseded|gate_rerun|ensemble. S05: SpeciesResult pool_size, pre_dedup_survivors,
-    lowest_is_seed_bool; S09 dedups on the pairing, pool key dedup.rule 2 (2+ members),
-    pool_dedup/dedup_run/dedup_after_push_run; per-case uma.ens.plan.yaml (uma-ens,
-    ensemble; test_the_case_ensemble_plan); acceptance options. S13: NHC SI external
-    (si.sha256); probe_engines via Engine.keying (no model). S14: CPA/NHC uma.ens
-    orientation_centers [5,10]/[3,71]. S15: ts_stage adds optimizer.stage_key_options;
-    CPA uma.ens research_initial_mode single_negative. five_tier ts_review rows include
-    bond_motion when set.
+    e2e: CPA, NHC, Ru, charged S_N2 cases; Ir/P,S (v0.10.6, offline, SI external:
+    ir_si_to_xyz.py + skeleton): 3 TSs, V1 gate, L1_R measured, in no plan; derive_case_pm
+    -> PM.json, case_ts_review, tutorial_runner, test_case_studies (ensemble if planned),
+    acceptance_record_case (<case>.<engine>; fail-closed). None reads candidates.
+    v0.10.4: identity_check on all members (any policy) -> identity_changed:<reason>
+    (SpeciesAudit.identity); ts.py: failed-search last_frame_identity (ungated); TSSpec.breaking_bonds
+    (keyed only if non-empty), allowed_h_moves (unkeyed), both to identity_check;
+    NHC uma-gate plan; recorder skips superseded|gate_rerun|ensemble. S05: SpeciesResult
+    pool_size, pre_dedup_survivors, lowest_is_seed_bool; S09 dedups on the pairing,
+    pool key dedup.rule 2 (2+ members), pool_dedup/dedup_run/dedup_after_push_run;
+    per-case uma.ens.plan.yaml (uma-ens, ensemble; test_the_case_ensemble_plan); acceptance
+    options. S13: NHC SI external (si.sha256); probe_engines via Engine.keying (no
+    model). S14: CPA/NHC uma.ens orientation_centers [5,10]/[3,71]. S15: ts_stage
+    adds optimizer.stage_key_options; CPA uma.ens research_initial_mode single_negative.
+    five_tier ts_review rows: bond_motion.
   inputs:
   - data_type: species_spec_recipe_and_single_points
     external: eta_rxncat_consumers
@@ -713,8 +713,8 @@ nodes:
   - OPR.0.3.0.9
   - OPR.0.3.0.10
   review:
-    reviewed_at: '2026-12-13T21:10:17+00:00'
-    reviewed_by: audit:OPR.0.10.6.3
+    reviewed_at: '2026-12-14T03:17:55+00:00'
+    reviewed_by: audit:OPR.0.10.6.7
     summary: patched description
   provenance:
     last_slice: OPR.0.10.6.7
@@ -786,7 +786,7 @@ nodes:
     last_slice: OPR.0.10.6.3
 - id: eta_rxncat_selectivity
   dimension: Module
-  status: needs_review
+  status: clean
   associated_file: src/eta_rxncat/orchestrator/selectivity.py
   files:
   - src/eta_rxncat/orchestrator/__init__.py
@@ -883,8 +883,8 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-12-13T21:10:17+00:00'
-    reviewed_by: audit:OPR.0.10.6.3
+    reviewed_at: '2026-12-14T03:17:55+00:00'
+    reviewed_by: audit:OPR.0.10.6.7
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.10.6.7
@@ -938,7 +938,7 @@ nodes:
     last_slice: OPR.0.10.6.3
 - id: eta_rxncat_review
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/review/**
   - tests/unit/review/**
@@ -999,14 +999,14 @@ nodes:
     implements: []
     member_of: []
   review:
-    reviewed_at: '2026-12-13T21:10:17+00:00'
-    reviewed_by: audit:OPR.0.10.6.3
+    reviewed_at: '2026-12-14T03:17:55+00:00'
+    reviewed_by: audit:OPR.0.10.6.7
     summary: reviewed; nothing patched
   provenance:
     last_slice: OPR.0.10.6.7
 - id: eta_rxncat_integration
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - tests/integration/**
   description: >-
@@ -1051,8 +1051,8 @@ nodes:
   provenance:
     last_slice: OPR.0.10.6.7
   review:
-    reviewed_at: '2026-12-13T21:10:17+00:00'
-    reviewed_by: audit:OPR.0.10.6.3
+    reviewed_at: '2026-12-14T03:17:55+00:00'
+    reviewed_by: audit:OPR.0.10.6.7
     summary: reviewed; nothing patched
 - id: eta_rxncat_energetic_span
   dimension: Module
@@ -1101,7 +1101,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: eta_rxncat_scheduler
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/scheduler.py
   - src/eta_rxncat/orchestrator/run_plan.py
@@ -1199,8 +1199,8 @@ nodes:
   provenance:
     last_slice: OPR.0.10.6.7
   review:
-    reviewed_at: '2026-12-13T21:10:17+00:00'
-    reviewed_by: audit:OPR.0.10.6.3
+    reviewed_at: '2026-12-14T03:17:55+00:00'
+    reviewed_by: audit:OPR.0.10.6.7
     summary: reviewed; nothing patched
 - id: eta_rxncat_topology_audit
   dimension: Module
@@ -1247,7 +1247,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: eta_rxncat_reporting
   dimension: Module
-  status: needs_review
+  status: clean
   files:
   - src/eta_rxncat/orchestrator/reporting.py
   - tests/unit/orchestrator/test_reporting.py
@@ -1304,8 +1304,8 @@ nodes:
   provenance:
     last_slice: OPR.0.10.6.7
   review:
-    reviewed_at: '2026-12-13T21:10:17+00:00'
-    reviewed_by: audit:OPR.0.10.6.3
+    reviewed_at: '2026-12-14T03:17:55+00:00'
+    reviewed_by: audit:OPR.0.10.6.7
     summary: reviewed; nothing patched
 - id: eta_rxncat_openconf_sampler
   dimension: Module
@@ -1434,7 +1434,7 @@ nodes:
     summary: reviewed; nothing patched
 - id: eta_rxncat_casestudy
   dimension: Module
-  status: dirty
+  status: clean
   files:
   - src/eta_rxncat/casestudy/**
   - tests/unit/casestudy/**
@@ -1466,7 +1466,7 @@ nodes:
     external-SI case iff si.sha256; listed files read only from $ETA_RXNCAT_SI_DIR/<case>/<rel>,
     sha-checked (resolve_case_file); CaseSIError si_* codes (unset, missing, sha mismatch,
     bad/escaping manifest); read_case_xyz; records keep relative paths; tests/si_data.py
-    skips.
+    skips NHC, Ir.
   inputs:
   - data_type: case_manifest_structures_plans_and_basis_records
     external: case_directory
@@ -1510,6 +1510,6 @@ nodes:
   provenance:
     last_slice: OPR.0.10.6.7
   review:
-    reviewed_at: '2026-12-13T21:10:17+00:00'
-    reviewed_by: audit:OPR.0.10.6.3
-    summary: reviewed; nothing patched
+    reviewed_at: '2026-12-14T03:17:55+00:00'
+    reviewed_by: audit:OPR.0.10.6.7
+    summary: patched description

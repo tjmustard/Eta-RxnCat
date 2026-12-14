@@ -2,7 +2,7 @@
 id: OPR.0.10.6.7
 slice: 07-ir-external-si
 mission: release-0.10.6
-status: active
+status: done
 stage: wip
 verified: "2026-12-13 against scaffold (hyper_scope slice create)"
 created: "2026-12-13"
@@ -10,7 +10,7 @@ intent: "No Ir structure stays in the repository: the case reads the user's copy
 depends_on: [OPR.0.10.6.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/cases/ir-ps-hydrogenation-faiges2021/**", tests/e2e/data/cases/ru-metathesis-martinez2022/SOURCES.md, tests/e2e/ir_si_to_xyz.py, tests/si_data.py, tests/unit/casestudy/test_ir_si_to_xyz.py, tests/unit/casestudy/test_ir_case.py, tests/unit/casestudy/test_ir_tutorial.py, tests/unit/casestudy/test_case_dump_pins.py, tests/unit/orchestrator/test_shipped_plan_keys_v0106.py, docs/tutorials/ir-ps-hydrogenation-faiges2021.md, docs/licence-inventory.md, docs/case-studies/POLICY.md, README.md]
