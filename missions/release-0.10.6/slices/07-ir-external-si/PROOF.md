@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-qa.md - qa PASS: both history scans find only the seven old files; case rebuilt from the published SI passes case check; four suite states exit 0, 0 Ir or NHC skips with the SI; 10/11 mutations caught, the survivor is refused by the graph builder
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
