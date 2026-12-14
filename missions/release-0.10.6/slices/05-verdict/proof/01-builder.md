@@ -118,3 +118,20 @@ Each ran inside the host line (`hacf-host.py job run --ram-mb 4096`, a host chec
 4. The design export keeps role words ("the lead", "the advisor"), as v0.10.5's did.
 5. The tutorial keeps its sentence "Measured on 12-13, before this plan existed. The shipped plan runs it again" (a test pins it); the
    12-14 run's result is added after the table.
+
+## Addendum, 2026-12-14: the CHANGELOG sentence about the design documents
+
+The lead asked for it after reading the diff. Commit `03ad94f8b783f4ae64fc96ed906bf9f40458d7f0` changes only `CHANGELOG.md` (11 added lines, under "Documentation"): the two
+design documents are kept as written at planning (2026-12-12), and the entry replaces them where they differ. It names five points: derived
+values under "Paper", the paper's reversal between the ligands, the SI's licence, V1's window, and `L1_R` (no transition state, V2 and V3
+missing, check value 0.45). The fifth is beyond the lead's four. The exported documents are unchanged.
+
+| Command | Exit | Result |
+|---|---|---|
+| `uv run --no-sync pytest -q -p no:cacheprovider` on `test_run_plan_candidate.py`, `test_doc_refs.py`, `test_identity.py`, `test_media.py`, `test_references.py`, `test_publish_scrub.py`, `casestudy/test_ir_tutorial.py` | 0 | 347 passed, 2 skipped |
+| `uv run --no-sync ruff check .` | 0 | All checks passed |
+| `uv run --no-sync ruff format --check . --extend-exclude spec/archive --extend-exclude spec/process` | 0 | 1704 files already formatted |
+| `python3 tools/publish_scrub.py` | 0 | 5343 files, 0 violations |
+| `git diff --check` | 0 | |
+
+No full suite: only CHANGELOG text changed.
