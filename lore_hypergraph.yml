@@ -3930,7 +3930,7 @@ nodes:
   type: decision
   title: 'Topology audit: one perceiver, minima gated per member vs the SMILES graph
     before dedup, TS record-only, digest-neutral plan fields'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -3965,7 +3965,31 @@ nodes:
     source: OPR.0.9.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T15:50:11+00:00'
+    warrant: One perceiver with fixed settings must judge every structure, so a minimum
+      whose bonds changed can't enter an ensemble.
+    warrant_sha256: 78558a70acc88535ce7387805e88f583c788a7dd71a43359443d467b49b81564
+    method: apply-review
+    content_sha256: d02cd0292e70b5975f5ceb038b686cff6539a6cc71c8ddb758e243063aeafa9e
+    nonce: 71834dfa4953ad93db96823e9e91c5f5
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 78558a70acc88535ce7387805e88f583c788a7dd71a43359443d467b49b81564
+    effects_shown: []
   history:
   - at: '2026-12-01T20:27:29+00:00'
     from: null
@@ -3973,6 +3997,37 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.9.0
+  - at: '2026-12-14T15:50:11+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: One perceiver with fixed settings must judge every structure, so a minimum
+      whose bonds changed can't enter an ensemble.
+    ref: 'applied by apply-review batch review-20261214T130623Z-7345c256 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 78558a70acc88535ce7387805e88f583c788a7dd71a43359443d467b49b81564
+    effects_shown: []
+    review:
+      batch_id: review-20261214T130623Z-7345c256
+      decision: approve
+      path: apply-review
+      export_sha256: 267124e9ff111317da06a657b73a4f356ab8b4ba3e560d06d1c484a8342bd30d
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0075
   type: decision
   title: Summary reports derive only from scheduler_run.json plus plan, paired by
@@ -4309,7 +4364,7 @@ nodes:
   type: decision
   title: openconf frozen-pose search, samples only, is the default TS sampler (amends
     ADR-0043)
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -4343,7 +4398,31 @@ nodes:
     source: OPR.0.10.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T15:50:11+00:00'
+    warrant: TS ensembles should sample the whole seed with its frozen atoms held,
+      and I accept smaller ensembles for it.
+    warrant_sha256: 96d6b932a07d95c7dba857fd5da16ffae214a39ca87d303b75a26ba6489dfb96
+    method: apply-review
+    content_sha256: 6f313d3af5c208efb1f8f47483549fce2dac825168ef88948c3dd9d2743d701b
+    nonce: 71834dfa4953ad93db96823e9e91c5f5
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 96d6b932a07d95c7dba857fd5da16ffae214a39ca87d303b75a26ba6489dfb96
+    effects_shown: []
   history:
   - at: '2026-12-03T16:38:43+00:00'
     from: null
@@ -4351,6 +4430,37 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.0
+  - at: '2026-12-14T15:50:11+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: TS ensembles should sample the whole seed with its frozen atoms held,
+      and I accept smaller ensembles for it.
+    ref: 'applied by apply-review batch review-20261214T130623Z-7345c256 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 96d6b932a07d95c7dba857fd5da16ffae214a39ca87d303b75a26ba6489dfb96
+    effects_shown: []
+    review:
+      batch_id: review-20261214T130623Z-7345c256
+      decision: approve
+      path: apply-review
+      export_sha256: 267124e9ff111317da06a657b73a4f356ab8b4ba3e560d06d1c484a8342bd30d
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0081
   type: decision
   title: Sampler keys omitted at default; records state the sampler (widens ADR-0041)
@@ -4400,7 +4510,7 @@ nodes:
   type: decision
   title: 'openconf failure policy: recorded ETKDG fallback for organic inputs, clear
     failure for metal inputs, CREST later'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -4434,7 +4544,31 @@ nodes:
     source: OPR.0.10.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T15:50:11+00:00'
+    warrant: An organic molecule may fall back to ETKDG if the record says so, but
+      a metal complex must fail with a clear error.
+    warrant_sha256: dfc5582fdc03268391a000514410664f6000da1a71ea6c13e4f4004645106ed6
+    method: apply-review
+    content_sha256: a5202f790afa9b9fa60b19da96c763751a8883fcbef35b17e8721532b2ec27df
+    nonce: 71834dfa4953ad93db96823e9e91c5f5
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: dfc5582fdc03268391a000514410664f6000da1a71ea6c13e4f4004645106ed6
+    effects_shown: []
   history:
   - at: '2026-12-03T16:38:49+00:00'
     from: null
@@ -4442,6 +4576,37 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.0
+  - at: '2026-12-14T15:50:11+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: An organic molecule may fall back to ETKDG if the record says so, but
+      a metal complex must fail with a clear error.
+    ref: 'applied by apply-review batch review-20261214T130623Z-7345c256 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: dfc5582fdc03268391a000514410664f6000da1a71ea6c13e4f4004645106ed6
+    effects_shown: []
+    review:
+      batch_id: review-20261214T130623Z-7345c256
+      decision: approve
+      path: apply-review
+      export_sha256: 267124e9ff111317da06a657b73a4f356ab8b4ba3e560d06d1c484a8342bd30d
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0083
   type: decision
   title: Species identity without SMILES (GW-1), with per-ligand bond orders for openconf
@@ -4591,7 +4756,7 @@ nodes:
   type: decision
   title: Structure identity is the heavy-atom bond graph plus H count per heavy atom;
     hydrogens may be relabelled (amends ADR-0074 and the TS identity checks)
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -4625,7 +4790,31 @@ nodes:
     source: OPR.0.10.0.8
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T15:50:11+00:00'
+    warrant: Swapped hydrogen labels are the same molecule, while a real hydrogen
+      transfer changes the counts and must still fail.
+    warrant_sha256: 88e6cc1ae86bd12a490cd2d5f52b2d0942ba8d02546a8da0b916a4b9e445e8b2
+    method: apply-review
+    content_sha256: d74d553f001fa5aed0d3818b5bf37f2e6475ee68717016d159dbd8b0b6be5ffb
+    nonce: 71834dfa4953ad93db96823e9e91c5f5
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 88e6cc1ae86bd12a490cd2d5f52b2d0942ba8d02546a8da0b916a4b9e445e8b2
+    effects_shown: []
   history:
   - at: '2026-12-03T20:33:18+00:00'
     from: null
@@ -4633,6 +4822,37 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.0.8
+  - at: '2026-12-14T15:50:11+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Swapped hydrogen labels are the same molecule, while a real hydrogen
+      transfer changes the counts and must still fail.
+    ref: 'applied by apply-review batch review-20261214T130623Z-7345c256 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 88e6cc1ae86bd12a490cd2d5f52b2d0942ba8d02546a8da0b916a4b9e445e8b2
+    effects_shown: []
+    review:
+      batch_id: review-20261214T130623Z-7345c256
+      decision: approve
+      path: apply-review
+      export_sha256: 267124e9ff111317da06a657b73a4f356ab8b4ba3e560d06d1c484a8342bd30d
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0086
   type: decision
   title: Forming H–C distance window is [1.2, 1.9] Å for every forming H–C bond (amends
@@ -4736,7 +4956,7 @@ nodes:
   type: decision
   title: CREST 3.0.2 is an opt-in, user-downloaded subprocess TS sampler; every conformer
     placed, reset and checked; never a fallback
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -4777,7 +4997,31 @@ nodes:
     source: OPR.0.10.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T15:50:11+00:00'
+    warrant: CREST stays an opt-in program the user downloads, and eta re-searches
+      every start it proposes on the plan's own engine.
+    warrant_sha256: 7d71bb66e861d926557a30b8c3196f43a7b1c75f1514a4625d67e39e35b28a4b
+    method: apply-review
+    content_sha256: 886881a40980215a3b09fb01d3816b347d5e0f0b0903554ec99b167173da3df4
+    nonce: 71834dfa4953ad93db96823e9e91c5f5
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 7d71bb66e861d926557a30b8c3196f43a7b1c75f1514a4625d67e39e35b28a4b
+    effects_shown: []
   history:
   - at: '2026-12-04T05:00:43+00:00'
     from: null
@@ -4785,11 +5029,42 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.0
+  - at: '2026-12-14T15:50:11+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: CREST stays an opt-in program the user downloads, and eta re-searches
+      every start it proposes on the plan's own engine.
+    ref: 'applied by apply-review batch review-20261214T130623Z-7345c256 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 7d71bb66e861d926557a30b8c3196f43a7b1c75f1514a4625d67e39e35b28a4b
+    effects_shown: []
+    review:
+      batch_id: review-20261214T130623Z-7345c256
+      decision: approve
+      path: apply-review
+      export_sha256: 267124e9ff111317da06a657b73a4f356ab8b4ba3e560d06d1c484a8342bd30d
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0088
   type: decision
   title: 'CREST TS search is cached as a ts_conformer_search stage under the TS engine''s
     own key (amends ADR-0080 for sampler: crest only)'
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -4828,7 +5103,31 @@ nodes:
     source: OPR.0.10.0
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T15:50:11+00:00'
+    warrant: CREST doesn't give the same conformers twice, so its raw output must
+      be stored for a rerun to reproduce the ensemble.
+    warrant_sha256: 91017c38dbf8502bf0c3411d3bf75635c4cbf67116888bcb81f3109958a03e73
+    method: apply-review
+    content_sha256: 26ab89ff54b0e25b98d0013640c1e42ff420c51133005bfc305f37815bcb515d
+    nonce: 71834dfa4953ad93db96823e9e91c5f5
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 91017c38dbf8502bf0c3411d3bf75635c4cbf67116888bcb81f3109958a03e73
+    effects_shown: []
   history:
   - at: '2026-12-04T05:00:48+00:00'
     from: null
@@ -4836,6 +5135,37 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.0
+  - at: '2026-12-14T15:50:11+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: CREST doesn't give the same conformers twice, so its raw output must
+      be stored for a rerun to reproduce the ensemble.
+    ref: 'applied by apply-review batch review-20261214T130623Z-7345c256 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 91017c38dbf8502bf0c3411d3bf75635c4cbf67116888bcb81f3109958a03e73
+    effects_shown: []
+    review:
+      batch_id: review-20261214T130623Z-7345c256
+      decision: approve
+      path: apply-review
+      export_sha256: 267124e9ff111317da06a657b73a4f356ab8b4ba3e560d06d1c484a8342bd30d
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0089
   type: decision
   title: Literature values gate only as confirmed, measured-window UMA comparisons
@@ -5036,7 +5366,7 @@ nodes:
   type: decision
   title: A case gates only the sign of a selectivity when its basis cannot clear the
     window margin, read with each TS start-to-end bond record
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -5066,7 +5396,31 @@ nodes:
     source: OPR.0.10.2
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T15:50:11+00:00'
+    warrant: When the measured basis is too close to zero for a window, only its sign
+      may gate, read beside each TS's bond record.
+    warrant_sha256: 79b90764ecd34cb79c3f1ca5a6043e7b644b7fee04e91d891fc3170b08887ac2
+    method: apply-review
+    content_sha256: e865b61ebfbdf8cec62092bf7cc36fca3305416500d1ac55e3bfc8560dd99ab4
+    nonce: 71834dfa4953ad93db96823e9e91c5f5
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 79b90764ecd34cb79c3f1ca5a6043e7b644b7fee04e91d891fc3170b08887ac2
+    effects_shown: []
   history:
   - at: '2026-12-04T23:17:51+00:00'
     from: null
@@ -5074,11 +5428,42 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.2
+  - at: '2026-12-14T15:50:11+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: When the measured basis is too close to zero for a window, only its sign
+      may gate, read beside each TS's bond record.
+    ref: 'applied by apply-review batch review-20261214T130623Z-7345c256 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 79b90764ecd34cb79c3f1ca5a6043e7b644b7fee04e91d891fc3170b08887ac2
+    effects_shown: []
+    review:
+      batch_id: review-20261214T130623Z-7345c256
+      decision: approve
+      path: apply-review
+      export_sha256: 267124e9ff111317da06a657b73a4f356ab8b4ba3e560d06d1c484a8342bd30d
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0092
   type: decision
   title: A seeds-only TS ensemble builds no relabelling table; a sampled one builds
     it where it did
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -5105,7 +5490,31 @@ nodes:
     source: OPR.0.10.2
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T15:50:11+00:00'
+    warrant: A seeds-only ensemble has nothing to compare with its seed, so it shouldn't
+      fail on a relabelling table it never uses.
+    warrant_sha256: 43e8be57503600cdee0411fb631f7021017d3f00bb7ee0c0b99df1ac6b8e21fd
+    method: apply-review
+    content_sha256: 6b5a08c16d5a4879874a39fc76860c4c939c28e5f67aee819001bf6659443ec2
+    nonce: 71834dfa4953ad93db96823e9e91c5f5
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 43e8be57503600cdee0411fb631f7021017d3f00bb7ee0c0b99df1ac6b8e21fd
+    effects_shown: []
   history:
   - at: '2026-12-05T04:11:57+00:00'
     from: null
@@ -5113,6 +5522,37 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.2
+  - at: '2026-12-14T15:50:11+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: A seeds-only ensemble has nothing to compare with its seed, so it shouldn't
+      fail on a relabelling table it never uses.
+    ref: 'applied by apply-review batch review-20261214T130623Z-7345c256 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 43e8be57503600cdee0411fb631f7021017d3f00bb7ee0c0b99df1ac6b8e21fd
+    effects_shown: []
+    review:
+      batch_id: review-20261214T130623Z-7345c256
+      decision: approve
+      path: apply-review
+      export_sha256: 267124e9ff111317da06a657b73a4f356ab8b4ba3e560d06d1c484a8342bd30d
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0093
   type: decision
   title: A node's electronic energy in summary.json is the lowest-G member's E, in
@@ -6492,7 +6932,7 @@ nodes:
   type: decision
   title: ADR-0094's 0.03 limit above non-reaction modes counts only geometries with
     exactly one imaginary mode; one left out is still recorded (amends ADR-0094)
-  status: CANON
+  status: SUPERSEDED
   origin: agent
   context: null
   pointer:
@@ -6512,9 +6952,9 @@ nodes:
   - ADR-0095
   - ADR-0103
   supersedes: []
-  superseded_by: null
-  stale: true
-  stale_reason: impact
+  superseded_by: ADR-0110
+  stale: false
+  stale_reason: null
   legacy: null
   provenance:
     created_by: agent
@@ -6585,12 +7025,18 @@ nodes:
       export_sha256: a9a13f21e3d9f461b1ff16dc745efa441ade699c618164ef6f1d1262f23cc6db
       note: 'procedural: a human-run path; it cannot prove a human chose'
       warrant_source: typed
+  - at: '2026-12-14T15:50:11+00:00'
+    from: CANON
+    to: SUPERSEDED
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: null
+    ref: ADR-0110
 - id: ADR-0110
   type: decision
   title: A TS's mode limits are set from its imaginary mode only; modes with positive
     frequencies are recorded and never limit a value; one exception to ADR-0040 (amends
     ADR-0094 item 2)
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -6622,7 +7068,37 @@ nodes:
     source: OPR.0.10.6
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T15:50:11+00:00'
+    warrant: Only the imaginary mode says whether a TS is a TS, so modes with positive
+      frequencies must not limit a value.
+    warrant_sha256: c189fe8ef3235b3ca056fcb3d1aa2df99b194593e263064048768ec4ebc6552f
+    method: apply-review
+    content_sha256: e3fadbebd0ef322f64ccc8d1721b76b431e0bd75e474cd989814ae0077996e06
+    nonce: 71834dfa4953ad93db96823e9e91c5f5
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: c189fe8ef3235b3ca056fcb3d1aa2df99b194593e263064048768ec4ebc6552f
+    effects_shown:
+    - id: ADR-0109
+      title: ADR-0094's 0.03 limit above non-reaction modes counts only geometries
+        with exactly one imaginary mode; one left out is still recorded (amends ADR-0094)
+      kind: supersedes
+      status: CANON
+      sha: 3c27cb083c005cfaeac9589b7025659ea5517f3aee816e25029c7a5df5f6a8b9
   history:
   - at: '2026-12-13T22:37:59+00:00'
     from: null
@@ -6630,11 +7106,48 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.6
+  - at: '2026-12-14T15:50:11+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: Only the imaginary mode says whether a TS is a TS, so modes with positive
+      frequencies must not limit a value.
+    ref: 'applied by apply-review batch review-20261214T130623Z-7345c256 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: c189fe8ef3235b3ca056fcb3d1aa2df99b194593e263064048768ec4ebc6552f
+    effects_shown:
+    - id: ADR-0109
+      title: ADR-0094's 0.03 limit above non-reaction modes counts only geometries
+        with exactly one imaginary mode; one left out is still recorded (amends ADR-0094)
+      kind: supersedes
+      status: CANON
+      sha: 3c27cb083c005cfaeac9589b7025659ea5517f3aee816e25029c7a5df5f6a8b9
+    review:
+      batch_id: review-20261214T130623Z-7345c256
+      decision: approve
+      path: apply-review
+      export_sha256: 267124e9ff111317da06a657b73a4f356ab8b4ba3e560d06d1c484a8342bd30d
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed
 - id: ADR-0111
   type: decision
   title: The forming H-C distance window starts at 1.15 A, and a reference distance
     may come from a structure outside git
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -6664,7 +7177,31 @@ nodes:
     source: OPR.0.10.6.8
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-14T15:50:11+00:00'
+    warrant: The window should start at 1.15 A so that the paper's own L1_R geometry
+      fits inside it with the 0.10 A margin.
+    warrant_sha256: 6cf637828b203382c95da861958b0e2e6b9771b180d9c36a513c98d500b32c53
+    method: apply-review
+    content_sha256: 76a82653dae1214f3f2952c79bae000aeede01f887acd993afcce2056e30e8c9
+    nonce: 71834dfa4953ad93db96823e9e91c5f5
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 6cf637828b203382c95da861958b0e2e6b9771b180d9c36a513c98d500b32c53
+    effects_shown: []
   history:
   - at: '2026-12-13T23:48:58+00:00'
     from: null
@@ -6672,3 +7209,34 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.6.8
+  - at: '2026-12-14T15:50:11+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: The window should start at 1.15 A so that the paper's own L1_R geometry
+      fits inside it with the 0.10 A margin.
+    ref: 'applied by apply-review batch review-20261214T130623Z-7345c256 (procedural:
+      a human-run path; it cannot prove a human chose)'
+    warrant_source: accepted_draft
+    channel: remote-batch
+    batch_id: review-20261214T130623Z-7345c256
+    batch_nodes:
+    - ADR-0074
+    - ADR-0080
+    - ADR-0082
+    - ADR-0085
+    - ADR-0087
+    - ADR-0088
+    - ADR-0091
+    - ADR-0092
+    - ADR-0110
+    - ADR-0111
+    draft_sha256: 6cf637828b203382c95da861958b0e2e6b9771b180d9c36a513c98d500b32c53
+    effects_shown: []
+    review:
+      batch_id: review-20261214T130623Z-7345c256
+      decision: approve
+      path: apply-review
+      export_sha256: 267124e9ff111317da06a657b73a4f356ab8b4ba3e560d06d1c484a8342bd30d
+      note: 'procedural: a human-run path; it cannot prove a human chose'
+      warrant_source: typed

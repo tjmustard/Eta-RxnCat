@@ -513,6 +513,14 @@ loaded. TJ chose Q-PM1 A: cap the child at 4 threads.
 - Old cached `PreRelaxTimeout` rows still load and replay; `PreRelaxTimeout` stays importable.
 - Supersedes ADR-0048, ADR-0051 and ADR-0024 (their surviving clauses are restated above).
 <!-- /lore:ADR-0067 -->
+<!-- lore:ADR-0074 -->
+eta v0.9.0 adds a covalent topology audit (mission release-0.9.0, R1-R8, R29; red team C-1, H-3, H-4, M-2, M-3).
+
+- One perceiver: `mapping.report.perceive_bonds` (RDKit DetermineConnectivity defaults, covFactor 1.3). No radii table, no second perceiver, the factor is never tuned in a slice (a spurious diff is stop-and-report).
+- Minima: each species member is audited against its declared SMILES graph (RDKit AddHs, pool atom order) right after optimize and again after each imaginary-mode push, before dedup and the energy window. Under `topology_policy: gate` (the default) a changed member is dropped as `topology_changed:<kind>`; `report` keeps it. Survivors are weighted by the unchanged ensemble code.
+- TS samples and refined TSs are recorded only (ADR-0035): reference = the sample's seed graph, allowed changes = forming bonds, a change touching an active atom is `active_*`. No TS gate, code or result changes.
+- Compatibility: the new plan fields (`topology_policy`, `spectator_rings`) are dropped from the plan dump at their defaults, so every existing `plan_sha256` is unchanged; `SchedulerRun.topology_audits` is omitted when empty and kept out of `result_projection`.
+<!-- /lore:ADR-0074 -->
 <!-- lore:ADR-0077 -->
 Amends ADR-0035 (TS identity), mission release-0.9.0 T14, TJ Tier 5 Decision 2 "A: Default per element pair (Rec)" (12-01).
 
@@ -549,6 +557,41 @@ Until v0.9.0 the only frozen set was a TS template's `constrained_core` (ADR-003
 
 Proposed by resolve at the v0.10.0 compile; this is TJ's definitional decision, and he approves it with `/hyper-lore-approve`.
 <!-- /lore:ADR-0078 -->
+<!-- lore:ADR-0080 -->
+## Context
+
+ADR-0043 (CANON) makes per-fragment ETKDGv3 plus seeded Cartesian perturbations the TS conformer sampler. TJ v0.10.0 Q-O2 "B: Default now" makes openconf the default; TJ Q-T2 B: "openconf samples only", no seeded perturbations beside them, accepting that ensembles shrink to 1–5 members per template (red team measured 1–2 on Tier 3/5 templates; up to 5 with `rapid`).
+
+## Decision
+
+- `TSEnsembleOptions.sampler` defaults to `"openconf"` (plan-wide through `ensemble_options`). The openconf path builds one molecule of the whole seed (perceived graph without forming bonds; per-ligand bond orders for metal fragments) and runs openconf's frozen-pose search holding the frozen atoms. Samples are `openconf:<k>`.
+- No perturbations and no ETKDG embeds on the openconf path. `n_embed`, `n_perturb` and `perturb_sigma_angstrom` stay in the options and dumps and drive only `sampler: etkdg` (v0.9.0 exactly) and the organic fallback.
+- Determinism: seed ≥ 1, one thread, process-global RNG saved and restored around each call. Sampling stays uncached; everything after sampling (frozen-atom reset, pre-dedup, cached pre-relaxation, P-RFO, gates, face check ADR-0042, merge ADR-0044) is unchanged.
+- The TS default preset is chosen by measurement on proline_N (v0.10.0 slice 03, PM1).
+- Amends ADR-0043.
+
+## Consequences
+
+Every TS ensemble and Boltzmann-weighted selectivity changes from v0.9.0; the changes go to TJ as Phase 3 deltas.
+
+Proposed by resolve at the v0.10.0 compile; TJ approves with `/hyper-lore-approve`.
+<!-- /lore:ADR-0080 -->
+<!-- lore:ADR-0082 -->
+## Context
+
+TJ, v0.10.0 Q-R2 (verbatim): "Fallback tip ETKDG for organic molecules now and in the future fall back to crest for all molecules". The lead relayed: the fallback is recorded, never silent (sampler used and reason on the summary and the review page), and a metal-containing species fails with a clear error. CREST/xtb are LGPL, so CREST would run as an external subprocess, never vendored.
+
+## Decision
+
+- Fallback triggers are a closed list: `openconf_sanitize_failed`, `openconf_no_conformers`, `openconf_atom_order_changed`, `openconf_ligand_bond_orders_failed`, `openconf_error:<Class>`. `openconf_version_mismatch` (an install fault) and plan-validation codes never trigger it.
+- An **organic** input (no atom with Z in 21–30, 39–48, 57–80, 89–112) falls back automatically to v0.9.0's ETKDG path with the same options, for minima and for TS ensembles, recorded as `sampler_used: etkdg_fallback` plus the reason.
+- A **metal-containing** input never falls back: a species node fails `openconf_failed:<code>`, and a TS node stops `stopped:openconf_failed:<code>`.
+- ADR-0050's allow-list is unchanged: openconf faults are not template faults, so a metal TS stops rather than falling through.
+- Reading "organic molecules" as covering TS ensembles too is resolve's mediation (red team M-c's recommendation); the lead may route a different reading to TJ.
+- Future: CREST becomes the fallback for all molecules (openconf, then ETKDG for organic inputs, then CREST) in its own later release with its own ADR. v0.10.0 only adds the roadmap line.
+
+Proposed by resolve at the v0.10.0 compile; TJ approves with `/hyper-lore-approve`.
+<!-- /lore:ADR-0082 -->
 <!-- lore:ADR-0083 -->
 ## Context
 
@@ -563,6 +606,18 @@ TJ v0.10.0 Q-O3 "B: Pull metal work in" moves v0.10.3's graph-identity species (
 
 Proposed by resolve at the v0.10.0 compile; TJ approves with `/hyper-lore-approve`.
 <!-- /lore:ADR-0083 -->
+<!-- lore:ADR-0085 -->
+eta v0.10.0 slice 08 (mission release-0.10.0 R22, T20; TJ Q-C10 B: "B: Fix now in v0.10.x"). Amends ADR-0074 and the TS ensemble's identity checks (`connectivity_changed`, `bond_changed:*`).
+
+- Structure identity is the heavy-atom bond graph by index plus the number of H on each heavy atom. Hydrogens may be relabelled. The perceiver is unchanged (ADR-0074's one perceiver, `perceive_bonds`); only the comparison changes.
+- One deterministic rule, `same_chemistry`, gives `exact`, `h_relabel` with a permutation (each heavy atom's own H keep their labels, and incoming H take its missing labels in ascending order), or a closed reason: `heavy_bonds_differ`, `h_not_single_parent`, `h_count_differs` or `protected_h_moved`. There is no isomorphism or symmetry search.
+- A real H or proton transfer changes the H counts, so it still fails. An H in a forming bond or in the active atoms is never relabelled.
+- TS ensembles accept `h_relabel` at `connectivity_changed`, `bond_changed:pre_relax`, `bond_changed:ts` and the seed check. An accepted sample's coordinates are relabelled to the reference's labels before the face (ADR-0042), orientation and merge (ADR-0044) steps, so a relabelled duplicate merges. No engine input is permuted: stage keys, cached rows and G are unchanged, and only the verdict changes. Members, merges, the seed check and RunData record `identity_rule` and the moved pairs, omitted at their defaults, so dumps are byte-equal.
+- The topology audit (ADR-0074) uses the same rule: an H-relabel-only difference is intact and recorded. This holds for the minima gate and the TS record-only audit alike.
+- Evidence: on TJ's 11 v0.9.0 Tier 5 UMA verdicts (`tj_verdicts_v2.json`), the rule accepts O_13 s2, s6 and s10 and the references O_13 s7 and N_Anti_12 s8. It rejects O_13 s4 (H8 C5→N14), O_13 s8 and N_Anti_12 s3, s4, s7 and s9, which is 11 of 11. After relabelling, s2 and s10 are 0.0 and 4e-5 Å from s7 and merge; unrelabelled they were 0.72 and 0.86 Å.
+- Re-running a case after this change can admit members excluded before, so ensembles and their G can change. v0.10.0's reruns (slices 05/06) report counts by `identity_rule`.
+- Out of scope: chemistry-equivalent sites and symmetry, and the both-direction end check. Those are v0.11.0 (option C; TJ Q-C11 B: advisory until v1.2).
+<!-- /lore:ADR-0085 -->
 <!-- lore:ADR-0086 -->
 eta v0.10.0 slice 09 (mission release-0.10.0 R23, T21, PM12; TJ Q-HC1 A: "H–C window 1.2–1.9 Å (Recommended)"). Amends ADR-0077's X–H line for the H–C pair only.
 
@@ -573,6 +628,25 @@ eta v0.10.0 slice 09 (mission release-0.10.0 R23, T21, PM12; TJ Q-HC1 A: "H–C 
 - The window and its source are recorded per bond on `TSValidation` (`element_pair` for H–C), as for C–N and C–O. Among the committed RunPlans, only the two Cu TS plans have a forming H–C bond (resolve's census; slice 09 extends it to `tests/fixtures/**`, and any other is stop-and-report). The table is code with no plan field, so no plan sha256 moves and every committed dump is byte-equal.
 - Re-judging a TS with a forming H–C bond can change its verdict: the UMA Cu TS failed only on H79–C81 1.578 Å < 1.90 Å before this change and is inside the window after it.
 <!-- /lore:ADR-0086 -->
+<!-- lore:ADR-0087 -->
+eta v0.10.0, replan 6 (mission release-0.10.0 R24, R25, R27–R29, T22, T26–T29, T31, T32; TJ CREST Q1 A "opt-in keyed TS sampler", Q4 A "GFN-FF default; GFN2 keyed", Q5 A "accept the CREST v3.0.2 GNU static binary as for xtb").
+
+- CREST 3.0.2 is accepted as a user-downloaded, subprocess-only TS conformer sampler, in the ADR-0021 posture: its LGPL-3.0 parts (and the GCC runtime and glibc in the static binary) are never vendored, linked, imported or redistributed; eta talks to it by files in a fresh on-disk directory and argv. The version must be 3.0.2 (`crest_version_mismatch` otherwise); the binary's sha256 is computed once per process, recorded and keyed; the release asset sha256 `8e5bd18b06f99741ebd7bb71b3a996295f391b2f076aaeab739740f709e9554d` is pinned in the provisioning hint and the licence inventory. A different build of 3.0.2 runs and keys its own rows.
+- It is opt-in: `ensemble_options.sampler: crest`, plan-wide; openconf stays the TS default (ADR-0080) and the minima `Sampler` is not widened. CREST is not in the openconf failure policy's automatic fallback (ADR-0082). GFN-FF is the default method; `crest_method: gfn2` is the one keyed option. CREST only proposes starts: eta re-searches each on the plan's engine, and CREST's energies are never reported, windowed, weighted or thermo-used.
+- Because v3.0.2's `$fix` is approximate (drift up to 0.27 Å and a rotated output frame, PM13), every CREST conformer is Kabsch-placed on the frozen atoms onto the seed, frozen-reset to the seed exactly, and checked (same chemistry as the seed with forming pairs excluded, and no clash) before pre-dedup and the `max_research` cut, unconditionally. The `--cinp` writer never emits a one-item `atoms:` line (v3.0.2 crashes on one).
+- Failures: a missing binary, a wrong version or a tmpfs temp root is refused before the run lock (`CrestUnavailableError`, an `EngineUnavailableError`); at run time a missing binary propagates as xtb's does (ADR-0045, ADR-0050 unchanged). A search that runs and fails stops the TS node with `seed:crest_failed:<code>` (`exit_<n>`, `timeout`, `no_output`, `parse`, `atom_order_changed`), never falls back to openconf or ETKDG and never falls through to another template (not on ADR-0050's allow-list). Failures are never cached.
+- Runtime knobs (threads, timeout, a hard memory cap through a `systemd-run` scope) are arguments, recorded and never keyed (ADR-0016 holds).
+- Amends no CANON node.
+<!-- /lore:ADR-0087 -->
+<!-- lore:ADR-0088 -->
+eta v0.10.0, replan 6 (mission release-0.10.0 R26, T24, M-9; lead ruling CREST-Q4, delegated by TJ: "a new ts_conformer_search stage kind caches CREST output … reruns replay it"). Amends PROPOSED ADR-0080 ("openconf frozen-pose search … uncached") for `sampler: crest` only.
+
+- CREST at `-T 8` is not reproducible (38 vs 44 conformers from the same seed, PM13). So its **raw** conformer block is cached as a stage of the new kind `ts_conformer_search`, appended to `StageKind` (ADR-0038's additive precedent; `KEY_SCHEMA` unchanged). A rerun replays it, and the ensemble is reproducible from the store.
+- Key: `build_stage_key(seed_final, stage, engine.identity)`, where `stage` is the TS engine's own resolved stage with kind `ts_conformer_search`, `frozen_atom_indices` the frozen set, and `options` = `crest.version`, `crest.binary_sha256`, `crest.method`, `crest.cinp_sha256`, `crest.impl` (eta's invalidation handle for its argv template and environment, ADR-0016's `engine_impl` pattern). This is the species `conformer_search` precedent (`orchestrator/species.py`): the sampler is keyed under the run's engine, so `EngineTag` stays one per model family and gains nothing (ADR-0022 holds). Threads, timeout and the memory cap are runtime and never keyed (ADR-0016 holds), so changing them hits the same row.
+- Payload: the raw block in eta's atom order with CREST's order and energies (Eh, provenance only), the `--cinp` text, argv with the binary as `crest` and relative file names, the original wall and count. Placement, reset and the post-reset check run after the cache, so a fix to them never needs a row invalidated.
+- A failed search writes no row. A hit runs no search, but the binary must still resolve, because its sha is in the key.
+- Consequences: deleting a row may change the ensemble, and the record says the samples came from a cached search (`crest_cache_hit`, `crest_wall_s` of the original run). An audit verifies a CREST run by replaying the builder's store (copied and matched by sha), never by a fresh search: a fresh store or a seed that differs in the 5th decimal misses and searches anew. openconf and ETKDG sampling stay uncached and deterministic (ADR-0080 unchanged for them). If TJ changes ADR-0080, this node still governs `sampler: crest` alone.
+<!-- /lore:ADR-0088 -->
 <!-- lore:ADR-0089 -->
 Literature values enter eta only as LiteratureValue records of class reported, derived or experimental. Each is dual-transcribed with the column-aware procedure (pdftotext -bbox, split at the page mid-x, lines by yMin, never -layout), carries a verbatim quote (the one printed line holding the number, NFC) and a page-range locator, and is confirmed by TJ. A printed value that does not reproduce from the paper's own data stays reported, gets a TJ-confirmed known_mismatch check row and never gates. Only confirmed, text-method, reported or derived values that are not known mismatches may gate; only on UMA (GFN2 and experimental values are reported); only on eta's own value, inside a window built from committed measurements (the PM1 projection at the paper's geometries and the full-pipeline value, each inside the window by a margin of at least 1 kcal/mol); the window is TJ-approved. Consistency tolerances are half the last printed digit, derived from the quote, never typed or widened.
 
@@ -583,6 +657,33 @@ A catalyst-family case study is a case directory (tests/e2e/data/cases/<id>/: ca
 
 Source: mission release-0.10.1 (Q-D2 A, Q-D5 A, Q-S2 A; red team H-1, M-5; v0.10.2 carry-in H-5).
 <!-- /lore:ADR-0090 -->
+<!-- lore:ADR-0091 -->
+**Context.** eta v0.10.2's NHC case (Wang et al., J. Org. Chem. 2020) has a measured UMA basis for
+ΔΔG‡(SS − RR) of [+0.487 at the SI geometries, +3.548 after a UMA P-RFO]. The first value lies within
+1 kcal/mol of zero, so no window can clear ADR-0040's 1 kcal/mol margin. The relaxed value's sign also
+depends on a proton (H86) moving from O69 to N85 in TS5RR during the UMA search, which a seeds-only TS
+member records nowhere in the released product.
+
+**Decision.** When a case's measured basis cannot clear the 1 kcal/mol window margin but every basis value
+has the literature anchor's sign, the comparison gates the **sign** only (POLICY.md allows it; Q-E3 A,
+Q-E5 A). A sign gate is read together with each gated TS's start → end bond record (the case TS-review
+helper): a fail, or a TS whose recorded bond change contradicts the basis, is stop-and-report, never a
+re-run for a better outcome.
+
+**Consequences.** The NHC K1 row passes or fails on sign alone, and its name states what it measures: "UMA
+gas-phase ordering of the relaxed TS pair (H86 on N85 in both)". The release never claims that UMA
+reproduces the paper's sign. ADR-0089's title ("measured-window") omits the sign gate; the lead carries that
+wording note to TJ.
+<!-- /lore:ADR-0091 -->
+<!-- lore:ADR-0092 -->
+A seeds-only transition-state ensemble builds no automorphism (relabelling) table, so it can never fail `dedup_capped`: nothing is compared with its seed. Every sampled ensemble builds the table where it did before (after the seed's face checks, before CREST and sampling), so a capped graph still fails `dedup_capped` before any sampling. The cap (`max_automorphisms`, default 100000) is unchanged.
+
+Context: v0.10.2 was planned with no `src/` change except the version. Its NHC heavy run stopped both TS nodes `dedup_capped` (1,990,656 H-included automorphisms against 100,000) after converged, checked seeds. TJ chose the small product fix (Q-H1 B, 2026-12-05) over raising the cap, which would have held about 1.7 GB of permutations on a 386 MiB memory margin.
+
+Why not build lazily at the first comparison: under a sampler, `search_ts_samples` builds its own table on a graph without the forming bonds (at least as many automorphisms) and raises `DedupCappedError`, which the ensemble does not catch there; deferring the ensemble's build would turn today's recorded `dedup_capped` outcome into an uncaught error.
+
+Left for v0.11.0: heavy-atom-only permutations for large non-metal graphs (a sampled ensemble of a 100+-atom TS still needs them), and that latent uncaught raise in the sampler.
+<!-- /lore:ADR-0092 -->
 <!-- lore:ADR-0093 -->
 ## Context
 
@@ -1381,55 +1482,256 @@ TJ, 12-13, Q-L2: "A: replace it (Rec)".
 PROPOSED by resolve at the v0.10.6 compile (2026-12-13, session 2). Slice 02 of mission OPR.0.10.6 builds it. ADR-0106
 stays binding until TJ approves this one. The push waits for that approval.
 <!-- /lore:ADR-0108 -->
-<!-- lore:ADR-0109 -->
+<!-- lore:ADR-0110 -->
 ## Context
 
-ADR-0094 (CANON) item 2 puts a per-TS overlap threshold at least 0.05 below every measured reaction-mode overlap and at
-least 0.03 above every measured non-reaction real-mode overlap, "over every measured geometry of that TS".
+ADR-0094 (CANON) item 2 puts a per-TS overlap threshold between two limits: at least 0.05 below every measured overlap of the
+reaction mode, and at least 0.03 above the highest overlap of any mode with a positive frequency.
 
-The second limit separates the reaction mode from the others. It assumes that the geometry has a reaction mode. L1_R,
-one of the four Ir TSs of v0.10.6 (Faiges 2021), has none on UMA at the paper's geometry: no imaginary mode at all. An
-ordinary mode there, at 1517 cm⁻¹, has a signed overlap of **0.538**. Read literally, item 2 then needs a threshold of at
-least 0.568 and a reaction mode of at least 0.618. The three Ir saddles found on UMA have 0.510 to 0.555, so L1_R could
-not ship even if a correct saddle were found.
+On 2026-12-08 TJ decided against the second limit: "only negative or imaginary frequencies are of importance here positive ones
+are not. When determining if a transition state is a transition state we need to only look at the negative frequency and how it
+overlaps with the transition state active vectors that we've defined. Additionally we only want one negative frequency or imaginary
+frequency not two or more." That was planned for v0.11.0. On 2026-12-13 TJ moved it: "B: 12-08 rule into v0.10.6".
 
-TJ, 12-13, Q-L5: "A: one-imag only (Rec)". He was shown the 0.538. **This was decided before L1_R's second attempt ran.**
+The case that forced it is L1_R, one of the four Ir TSs of Faiges 2021 (DOI 10.1021/acs.organomet.1c00450). Its saddle on UMA has
+one imaginary mode with a signed overlap of 0.4738. An Ir–H stretch at 1977 cm⁻¹ has 0.3938. The two limits then leave only 0.423768 to
+0.423772, so no usable value exists.
 
-## Decision (amends ADR-0094 item 2)
+The code never applied the second limit. `thermo/ts.py` records the highest overlap of a positive-frequency mode and no check reads
+it. The limit was applied by people, when a value was set and when a run was judged.
 
-1. **The "at least 0.03 above" limit counts only geometries of that TS that have exactly one imaginary mode,** by eta's
-   own count (`n_imaginary`).
-2. **A geometry left out this way is still reported.** That TS's record gives its highest non-reaction overlap, the
-   mode's frequency, the number of imaginary modes, and that it is not counted for this reason. For L1_R that is 0.538 at
-   1517 cm⁻¹, with no imaginary mode, at the paper's geometry on UMA.
-3. Nothing else in ADR-0094 changes. The "at least 0.05 below" limit, the stop rule and TJ's approval of each value stay.
+## Decision
+
+1. **Modes with positive frequencies no longer limit a value.** The "at least 0.03 above" limit is removed, both when a value is
+   set and when a run is judged. This covers the overlap threshold and the per-bond score floor.
+2. **Which geometries count for the limit that stays, "at least 0.05 below".** A geometry counts if it passes item 3's mode count
+   (both cutoffs), and it is one of these:
+   - a converged result of an unrestrained TS search for that TS, at any level the value applies to, conformer members included;
+   - the paper's own geometry for that TS.
+
+   **A result eta refused can still count.** A converged result counts unless a check **other than the overlap and the bond scores**
+   refuses it: mode count, structure, face, distance, phase or active atoms. One refused only for its overlap or a bond score counts.
+   Each result left out is listed with the check that refused it. So a saddle can't be called "a different TS" because its
+   overlap is low.
+
+   **A point of a restrained scan, a start geometry and a frame of a search don't count.** We chose those distances, so we could
+   also choose how low the overlap goes. The paper's geometry isn't converged on UMA either, but its source fixes it.
+
+   **This item was written after seeing the numbers** (2026-12-13), and L1_R's value depends on it. TJ saw those numbers and kept it
+   the same day: "A: no, 0.40 stands (Rec)". See "The scan points" below.
+3. **Exactly one imaginary mode stays required,** as the code already does: one mode below −20 cm⁻¹, and that mode below −50 cm⁻¹.
+4. **Nothing else in the setting rule changes.** A value is at most the lowest counted measurement minus 0.05, rounded down to 0.05.
+   TSs of one case may share the lowest one's value, if TJ approves it. TJ approves each value before anything compiles on it. A run
+   that comes within 0.05 of a value, for the overlap or a bond score, is stop-and-report. No value is changed to make a run pass.
+5. **The highest positive-mode overlap is still recorded** (ADR-0094 item 5). It gates nothing. A record that leaves out a measured
+   geometry under item 2 lists it, with its overlap and the reason.
+6. **An exception to ADR-0040 for L1_R and L1_S of Faiges 2021.** ADR-0040 wants the paper's geometry to pass the mode check on UMA,
+   and sends a miss to TJ first.
+   - **L1_R** has no imaginary mode there. TJ, 2026-12-13, "A: yes to both (Rec)": it may be a checked TS. Its start is the paper's
+     geometry with one hydrogen moved by a fixed rule (TJ, 2026-12-13: "A: rule-moved H, 1-2 tries (Rec)"), because the start eta made first
+     can't be shipped. If L1_R isn't in the shipped plan, this line has no effect.
+   - **L1_S** has two, at −444 and −145 cm⁻¹. The first is the reaction (overlap 0.581) and the second is not (0.027). Its saddle on
+     UMA has exactly one (overlap 0.555). TJ, 2026-12-13: "A: yes, both L1 TSs (Rec)".
+
+   The exception covers the mode check of these TSs. It sets no energy gate and is no precedent.
+
+**What this ADR changes elsewhere.**
+- It supersedes ADR-0109, which kept the second limit but counted fewer geometries for it.
+- ADR-0095 item 8: the check on every searched ensemble member keeps its lower side only. The 0.32 ceiling on Ru goes.
+- ADR-0103 item 6: the sentence that keeps "ADR-0094 item 2's two-sided rule" no longer holds.
+
+**This is not the whole 12-08 rule.** TJ decided the parts below on 2026-12-08 too: "We should be scoring all bonds and in the correct
+coordinate system", and on the three open points "1. B  2. Global with per TS overrides  3. Ok". The lead left them out of v0.10.6, and
+told TJ so on 2026-12-13. The metric study asks TJ whether the score choice still stands. Nothing here changes them:
+- one per-bond score as the deciding score;
+- one global cutoff with per-TS overrides;
+- scoring every declared bond on every TS (CPA, Ru and Cu leave some out today);
+- the coordinate system of the score;
+- logging each small imaginary mode that is ignored.
+
+**Two things this ADR leaves as they are.**
+- **The search still reads positive modes.** P-RFO's first step takes the best overlap among all modes, positive ones included, and
+  refuses below 0.60 (ADR-0034). That chooses where a search goes. It doesn't judge the result.
+- **ADR-0101 and ADR-0103 stay in force.** Both say v0.11.0's TS rule will replace them. This ADR is not that rule.
+
+## Every value already set
+
+Each value still holds. Removing a limit can't make a valid value invalid (it does allow lower ones: see the costs), and item 2
+counts the geometries these values were set from. The last column is the old lower limit, for comparison.
+
+| TS | Value | Counted signed overlaps (Ru: forming bond only) | Highest value allowed | Holds | Old lower limit |
+|---|---|---|---|---|---|
+| Ru TS_trans | 0.35 | 0.474 paper, 0.420 saddle, 0.432 and 0.440 members | 0.370 | yes | 0.313 |
+| Ru TS_cis | 0.35 | 0.511 paper, 0.519 saddle, 0.474 member | 0.424 | yes | 0.343 |
+| S_N2 (both levels) | 0.85 | 0.929 UMA saddle, 0.905 GFN2 saddle | 0.855 | yes | 0.046 |
+| Ir L2_S | 0.45 | 0.576 paper, 0.517 saddle | 0.467 | yes | 0.423 |
+| Ir L2_R | 0.45 | 0.568 paper, 0.510 saddle | 0.460 | yes | 0.436 |
+| Ir L1_S | 0.45 | 0.555 saddle | 0.505 | yes | 0.415 |
+| Ir L1_R | 0.40 (TJ, 2026-12-13) | 0.474 saddle, found in three runs from two starts | 0.424 | yes | 0.424 |
+
+- **Ru** shares one value, set by TS_trans; TS_cis alone would allow 0.40. The row lists kept members only. Counting the excluded ones
+  changes nothing: six TS_cis searches ended on one saddle at 0.511 (five refused by the face check, one by the TS validation), and
+  the other 21 searched members are all at 0.40 or above (CHANGELOG, v0.10.4). Those six did break the old 0.32 ceiling (0.334 to
+  0.338). TJ ruled on them on 12-08 ("B: report with a note"), and that stands.
+- **Ru on GFN2** has no overlap: neither search reached a frequency run.
+- **S_N2 on GFN2:** v0.10.5's face check refused this saddle as "face undetermined", through a fault that v0.10.6 fixes. It
+  counts. The E2E run of 2026-12-14 found it again (0.905), and the fixed check accepted it. Without it the
+  limit would be 0.879, and 0.85 would still hold.
+- **Pd's 0.35** (ADR-0094 item 4) isn't in the table because it isn't built. It will be set again under this rule.
+- **L1_S** would allow 0.50 on its own. TJ approved one value, 0.45, for the three Ir TSs on 12-13. Its paper geometry is
+  not counted: it has two imaginary modes, at −444 cm⁻¹ (overlap 0.581) and −145 cm⁻¹.
+- **L1_R's** paper geometry is not counted: it has no imaginary mode on UMA. Its saddle was found in three runs from
+  two starts: on 2026-12-13 (0.4738), and twice on 2026-12-14 UTC from the start that ships (0.4737 both times). The second of
+  those is the E2E run of the shipped plan. The first two saddles are 0.00002 Å apart.
+- **A GFN2 search for L2_S** (2026-12-03) ended at C–H 2.073 Å with overlap 0.104. The distance check refuses it, because the window ends at
+  1.9, so it doesn't count.
+- CPA, NHC and Cu use the global 0.50, so item 2 never applied to them.
+
+The per-bond floors follow the same rule:
+
+| TS | Floor | Lowest counted score | Highest floor allowed | Holds |
+|---|---|---|---|---|
+| S_N2 | 0.70 | 0.784 (GFN2) | 0.734 | yes |
+| Ir L2_S, L2_R, L1_S | 0.15 | 0.210, 0.208, 0.209 (Ir–H) | 0.160, 0.158, 0.159 | yes |
+| Ir L1_R | 0.15 (TJ, 2026-12-13) | 0.217 (Ir–H) | 0.167 | yes |
+
+**The room is small.** Item 4 stops a run below value + 0.05:
+
+| | Overlap stop | Least room | Score stop | Least room |
+|---|---|---|---|---|
+| S_N2 | 0.90 | 0.005 (GFN2) | 0.75 | 0.034 (GFN2) |
+| Ir L2_S, L2_R, L1_S | 0.50 | 0.010 (L2_R) | 0.20 | 0.008 (L2_R) |
+| Ir L1_R | 0.45 | 0.024 | 0.20 | 0.017 |
+
+The E2E run of 2026-12-14 cleared every stop in this table, with the same least room. No value moves.
+
+## The scan points
+
+The start of 2026-12-13 came from a scan: L1_R's forming C–H was held at 14 distances, out and back, and everything else was relaxed on UMA. The same
+scan ran first on L2_S as a control. Hessians were stored for six points of each. These are the ten with exactly one
+mode below −20 cm⁻¹:
+
+| TS | Sweep, point | C–H (Å) | Imaginary mode (cm⁻¹) | Signed overlap | C–H score | Ir–H score | Highest positive-mode overlap |
+|---|---|---|---|---|---|---|---|
+| L1_R | forward 2 | 1.345 | −20.9 | **0.1480** | 0.139 | 0.079 | 0.3713 |
+| L1_R | forward 3 (the 12-13 start) | 1.401 | −342.3 | 0.5497 | 0.582 | 0.223 | 0.4060 |
+| L1_R | forward 4 | 1.453 | −326.6 | 0.5446 | 0.595 | 0.199 | 0.4131 |
+| L1_R | backward 2 | 1.350 | −189.3 | **0.4099** | 0.399 | 0.204 | 0.3853 |
+| L1_R | backward 3 | 1.402 | −342.5 | 0.5571 | 0.590 | 0.226 | 0.4017 |
+| L2_S | forward 7 | 1.594 | −305.4 | 0.6240 | 0.778 | 0.126 | 0.4218 |
+| L2_S | forward 8 | 1.645 | −481.3 | 0.6213 | 0.792 | 0.103 | 0.4107 |
+| L2_S | forward 9 | 1.705 | −106.8 | **0.4035** | 0.506 | 0.067 | 0.4300 |
+| L2_S | backward 3 | 1.401 | −395.2 | 0.5415 | 0.576 | 0.217 | 0.3890 |
+| L2_S | backward 4 | 1.453 | −275.5 | 0.5253 | 0.568 | 0.198 | 0.4032 |
+
+The other two have no imaginary mode: L1_R backward 1 (C–H 1.296) and L2_S backward 2 (C–H 1.344). The remaining 22 points
+of each scan have no Hessian, so nothing is known there.
+
+**How they were computed** (offline, 2026-12-13; no engine ran). For each point, the stored UMA Hessian and geometry went through
+eta's `normal_modes`. The mode is the lowest one, as a unit Cartesian displacement. The overlap is its absolute projection on the
+unit vector in which C–H shortens and Ir–H lengthens with equal weight. These are the validator's measures. The scan's own record gives
+different numbers, such as 0.518 for L1_R backward 2, because it uses P-RFO's Hessian without mass weighting. Recomputing that
+number the same way gives 0.5179, so the geometry and the Hessian belong together. The red team recomputed all ten rows, the four
+saddles and the four paper geometries with its own code, and every number matched. Slice 06 puts the rows in L1_R's record
+(`measurements/L1_R.json`), with the sha256 of each Hessian and geometry.
+
+**What counting them would do.** ADR-0094 says "over every measured geometry of that TS". Read word for word:
+- L1_R's value would be 0.35 (from 0.410), or 0.05 (from 0.148) if the mode at −20.9 cm⁻¹ counted too. It fails item 3's −50 cm⁻¹
+  cutoff. Neither value is 0.40.
+- L2_S's approved 0.45 would fail too: 0.404 allows 0.35 at most.
+- The scores at L2_S forward 7 to 9 would also fail the approved floor of 0.15.
+
+**The case for leaving them out.** No earlier value counted one: Ru, S_N2 and the three Ir values were set from paper geometries and
+converged saddles. How low the overlap goes at a scan point depends on which distances someone chose to scan, not on the TS.
+**The case against.** The definition was written when its effect on L1_R was known, and it is what makes 0.40 possible.
 
 ## Consequences
 
-**The cost.** The paper's geometry no longer limits the threshold of a TS like L1_R. A wrong mode that looks like the
-reaction there would show only in the record, and nothing would stop on it.
+**What this costs.**
+- **No limit now says the reaction mode must stand apart from the others.** At L1_R's paper geometry, an ordinary vibration at 1517
+  cm⁻¹ has overlap 0.538 and bond scores 0.544 and 0.259. It would pass L1_R's 0.40 and 0.15, and also the 0.45 of the other three.
+  Only its positive frequency sets it apart.
+- **A low value is easier to reach.** The second limit stopped a TS with a weak, mixed mode from getting a value at all. Now the
+  rule gives it a low one. TJ's approval of each value is the remaining check, so the request must show the highest
+  positive-mode overlap beside the proposed value.
+- **Each value comes from the saddle it checks.** So it can't show that this saddle is right. It only shows that a later run gives
+  the same one. ADR-0103 says this for S_N2, and it holds for all of them.
+- **Ru has no per-bond floor.** There, an overlap of 0.35 now stands with less behind it than at the other TSs.
+- **L1_R is checked although its paper geometry never passed.** Its value rests on one saddle, found
+  in three runs from two starts. The third run used the same start as the second, so it shows that the result repeats, not that
+  another start leads there.
+- **L1_R's mode really is mixed.** At its saddle, an Ir–H stretch comes within 0.08 of the reaction mode (0.0800, 0.07995
+  and 0.0799 in the three runs). That stays true, and stays in
+  its record.
 
-**No threshold already set or approved changes.** The amendment only removes geometries from one limit, so it cannot make
-a valid threshold invalid. Checked on the stored Hessians and records (resolve, 12-13):
+**What still protects a result.**
+- Exactly one imaginary mode, below −50 cm⁻¹, and the overlap itself.
+- The per-bond floor and direction, where a TS opts in. At the four Ir saddles no positive-frequency mode passes both floors. The
+  Ir–H stretch that came closest to L1_R's mode moves C–H the wrong way (−0.093).
+- The structure, distance, phase and active-atom checks.
+- The face check, but only on sampled members, or where a plan sets `expected_face`. The Ir plan samples nothing and sets none, so
+  no run checks the face of the four Ir TSs. In v0.10.6 the E2E run's stop rule compares it with the paper geometry's, and all four matched
+  on 2026-12-14.
 
-| TS | Threshold | Geometries left out | Lower limit, before → after |
-|---|---|---|---|
-| Ru TS_trans, TS_cis | 0.35 | none: one imaginary mode at each geometry behind the value | 0.343 → 0.343 |
-| S_N2 | 0.85 | none: one imaginary mode at both saddles | unchanged |
-| Ir L2_S | 0.45 | none | 0.423 → 0.423 |
-| Ir L2_R | 0.45 | none | 0.436 → 0.436 |
-| Ir L1_S | 0.45 | the paper's geometry: two imaginary modes (−444 and −145 cm⁻¹), highest real-mode overlap 0.399 | 0.429 → 0.415 |
-
-- **L1_S is also affected, but its 0.45 is not:** it is valid with or without that geometry. Its 0.399 at 2063 cm⁻¹ goes
-  in its record under item 2.
-- CPA and NHC use the global 0.50, so item 2 does not apply to them.
-- The v0.10.4 Ru ensemble members that broke item 2 did not set the 0.35. TJ's ruling on them (12-08, "B: report with a
-  note") stands and is not reopened here.
-
-If L1_R's second attempt finds a saddle, its threshold comes from that saddle and from any other measured geometry with
-exactly one imaginary mode, and goes to TJ for approval.
+**No code, plan digest, stage key or stored result changes.** Two docstrings (`core/ts_models.py`) still call the recorded
+number part of the stop rule; they're a later cleanup.
 
 ## Status
 
-PROPOSED by resolve for mission OPR.0.10.6 (2026-12-13). Amends ADR-0094 item 2. The push waits for TJ's approval.
-<!-- /lore:ADR-0109 -->
+PROPOSED for mission OPR.0.10.6 (2026-12-13). Amends ADR-0094 item 2, ADR-0095 item 8 and ADR-0103 item 6, and makes
+an exception to ADR-0040. Supersedes ADR-0109.
+
+**L1_R held in the E2E run of 2026-12-14.** The run gave one member with one imaginary mode, at −244.19 cm⁻¹:
+- The signed overlap is 0.4737. The value is 0.40 and the stop is 0.45.
+- The bond scores are 0.478 (C–H) and 0.217 (Ir–H). The floor is 0.15 and the stop is 0.20.
+- The saddle is 0.092 Å RMSD from the paper's geometry, with the same face.
+
+The other three Ir TSs and S_N2 at both levels cleared their stops too. TJ's own confirm-or-reject marks on these TSs are
+still open. The v0.10.6 push waits for TJ's approval of this ADR.
+<!-- /lore:ADR-0110 -->
+<!-- lore:ADR-0111 -->
+## Context
+
+ADR-0077 gives each forming-bond element pair a distance window, and wants every reference distance at least 0.10 Å inside it on both
+sides. ADR-0086 set the H–C window to 1.2 to 1.9 Å for every forming H–C bond. It also said that a release using the paper's L1_R
+(Faiges 2021, DOI 10.1021/acs.organomet.1c00450) would need a ruling by TJ, because that structure's forming C–H is 1.2695 Å. It clears 1.2
+by only 0.0695.
+
+v0.10.6 is that release. TJ, 2026-12-13: "B: window starts at 1.15 Å". The alternative was an exception for this one structure.
+
+## Decision
+
+1. **`("C", "H")` in `FORMING_DISTANCE_WINDOWS_ANGSTROM` becomes (1.15, 1.9).** It applies to every forming H–C bond. The upper bound,
+   the other pairs, the global window and the 0.10 Å rule don't change.
+2. **A reference distance can come from a structure outside git.** The four Ir structures aren't committed (ADR-0099), but their forming
+   distances are. The containment test reads those numbers, and a test that needs the SI checks them against the structures.
+
+**A correction to ADR-0086.** It suggests a lower bound of "at most 1.17 Å". 1.17 misses the 0.10 by 0.0005 Å. The highest bound that works
+is 1.1694, so 1.15 clears it by 0.0195.
+
+## What it costs
+
+A formed C–H bond is about 1.09 Å. The window now starts 0.06 Å above that, where it used to start 0.11 above. So a geometry with the H almost
+on the carbon can pass the distance check. The checks on the imaginary mode, its overlap and its bond scores still apply to it.
+
+## What changes today: nothing that is stored
+
+The window only widens, so no accepted TS can be refused. A refused TS could only pass if its C–H lies between 1.15 and 1.20 Å. None of
+these does:
+
+| Set | Forming H–C bonds | Shortest |
+|---|---|---|
+| Committed run plans (104 of 108; the other four are NHC's, which form C–C bonds) | 10 | 1.3585 Å (Ir L2_S) |
+| Committed Cu saddles | 6 | 1.5196 Å |
+| TSs TJ judged (ADR-0086's census) | 8: 7 good, 1 bad | 1.2695 Å, the paper's L1_R. The bad one is at 2.07 Å |
+| Ir saddles on UMA | 4 | 1.366 Å (L1_R) |
+
+- **Not checked:** members that an earlier sampling run refused and didn't store.
+- **No plan digest or stage key holds the window,** so cached stages stay valid.
+- One stored record names the old window (`tests/fixtures/v0.10.0/cu_ts.uma/gate_diagnosis.json`). It says what was used then, and stays.
+
+## Status
+
+PROPOSED for mission OPR.0.10.6 (2026-12-13). Amends ADR-0086 (the lower bound, and its 1.17) and ADR-0077 (where a reference can live). The
+v0.10.6 push waits for TJ's approval.
+<!-- /lore:ADR-0111 -->
