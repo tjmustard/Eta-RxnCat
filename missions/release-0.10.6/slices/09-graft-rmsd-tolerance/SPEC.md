@@ -10,7 +10,7 @@ intent: "The tests allow 1e-9 A on the graft's alignment RMSD and on no other ne
 depends_on: [OPR.0.10.6.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [tests/json_close.py, tests/unit/utils/test_json_close.py, tests/e2e/test_plans_e2e8.py, tests/e2e/test_v080_tier4_hf13.py, tests/unit/test_five_tier_harness.py]
@@ -152,12 +152,12 @@ full run. And the failing processor can't be had here: only GitHub can show the 
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; record the Start sha.
-- [ ] The helper tests first: the passing ones fail on the old helper.
-- [ ] The helper, its docstrings, and the comments in the three test files.
-- [ ] The mutation table, in a worktree that is removed afterwards.
-- [ ] The gates below. Suites and mutation runs go through the host line at 4096 MiB (SR-2).
-- [ ] Commit named files; updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
+- [x] `hyper_codegraph.py index`; progress `executing`; record the Start sha.
+- [x] The helper tests first: the passing ones fail on the old helper.
+- [x] The helper, its docstrings, and the comments in the three test files.
+- [x] The mutation table, in a worktree that is removed afterwards.
+- [x] The gates below. Suites and mutation runs go through the host line at 4096 MiB (SR-2).
+- [x] Commit named files; updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 
 ## 4. The Negative Space (Constraints)
 

@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: old helper +3 ULP fails exactly the 12, new passes +-3 ULP and +2 ULP apply, fails +-2e-9; extras and no-extras suites exit 0, 0 Ir or NHC skips; scrub 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

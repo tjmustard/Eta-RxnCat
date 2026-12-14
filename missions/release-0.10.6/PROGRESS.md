@@ -21,5 +21,5 @@
 | OPR.0.10.6.6 | 06-l1r-gated | audited | OPR.0.10.6.3, OPR.0.10.6.7, OPR.0.10.6.8 | 2026-12-14T11:14:30+00:00 audited |
 | OPR.0.10.6.7 | 07-ir-external-si | audited | OPR.0.10.6.3 | 2026-12-14T03:18:21+00:00 audited |
 | OPR.0.10.6.8 | 08-ch-window | audited | OPR.0.10.6.7 | 2026-12-14T07:26:39+00:00 audited |
-| OPR.0.10.6.9 | 09-graft-rmsd-tolerance | executing | OPR.0.10.6.5 | 2026-12-14T20:17:45+00:00 executing |
+| OPR.0.10.6.9 | 09-graft-rmsd-tolerance | executed | OPR.0.10.6.5 | 2026-12-14T21:06:59+00:00 executed |
 <!-- END HACF GENERATED: slice-table -->
