@@ -29,7 +29,7 @@
     },
     ".agents/config/openrig_contract.yml": {
       "owner": "hacf",
-      "sha256": "16be1e4ae5ef590630f967caf433cae60f963c508bc0f2249a8d0d61ba8f4c87"
+      "sha256": "b6ce32b8c3a62c7cc02c0daead0aa900a4085ac5ac7cafff94bd078e5219b786"
     },
     ".agents/config/openrig_probe_expect.json": {
       "owner": "hacf",
@@ -213,11 +213,11 @@
     },
     ".agents/scripts/hyper_data.py": {
       "owner": "hacf",
-      "sha256": "d609757520aef6709ee27bf1de4fa71f232c652a426e3cb6718b7ae6a1186683"
+      "sha256": "6486128e88f8da0bd36da41f689f370e6f09be6130d48eb2a8f605953d598f7f"
     },
     ".agents/scripts/hyper_engine.py": {
       "owner": "hacf",
-      "sha256": "8aba078eab1761bf47dc41d561c26b7445f4b89be888d06828a3a930784e94e5"
+      "sha256": "b22cbc3383d8562417f2dddc8c421ecec2b8f7ee5db950227fc8d9a42140e836"
     },
     ".agents/scripts/hyper_executors.py": {
       "owner": "hacf",
@@ -229,11 +229,11 @@
     },
     ".agents/scripts/hyper_firewall.py": {
       "owner": "hacf",
-      "sha256": "26b61c965314f8b8ab6033454ab01c1d7eb495e936413e5928464227b80c342a"
+      "sha256": "93bd792c7efde496232c3bd8551ef817f87b2dab9b67971a4792fa026b2b6871"
     },
     ".agents/scripts/hyper_gate_hook.py": {
       "owner": "hacf",
-      "sha256": "6a37d58b5e746b9f136f9d9f3dc28b3471396559da1f01839f8bed3ff151d7a1"
+      "sha256": "8cc4ded161c1e1bc6213e6f7d24eca4c618e6d1339f516ae494e4d5106d45924"
     },
     ".agents/scripts/hyper_gates.py": {
       "owner": "hacf",
@@ -249,7 +249,7 @@
     },
     ".agents/scripts/hyper_lore.py": {
       "owner": "hacf",
-      "sha256": "7dde1b76b6b149609f4e7492cb332024d11f88b24a1c45b4f6dfbc7e6bb66073"
+      "sha256": "729861ccec4992218301a9db268acdd1e2f4a8cfa5687882db0a26cbe2244899"
     },
     ".agents/scripts/hyper_media.py": {
       "owner": "hacf",
@@ -261,7 +261,7 @@
     },
     ".agents/scripts/hyper_openrig.py": {
       "owner": "hacf",
-      "sha256": "e2b2971972954c13774c3a04ae9c3152a474e656d7cde398a3acac83fa044227"
+      "sha256": "699c8665ea69eb5c8cd1f5dcba4254fd0d9e89e56972b64dad4032366c76b47f"
     },
     ".agents/scripts/hyper_orchestrator.py": {
       "owner": "hacf",
@@ -269,7 +269,7 @@
     },
     ".agents/scripts/hyper_readme.py": {
       "owner": "hacf",
-      "sha256": "0ba2197ddae12103c71f0e62b62132fc418194f38aec1d13560a36b4e0c9b9b9"
+      "sha256": "c9fd122845c50cbf52245ab49854eb80cb569bcdc9ec92a972cd99cd0ee07f76"
     },
     ".agents/scripts/hyper_resolve_conflict.py": {
       "owner": "hacf",
@@ -285,7 +285,7 @@
     },
     ".agents/scripts/hyper_spec.py": {
       "owner": "hacf",
-      "sha256": "6a58797bea482d01faed5460d2140843c61b8db1ff216a05ede585ad6d08fcfc"
+      "sha256": "376522179541ecb6fdc47f8ed63a0dea247498e1204888731c287fab2db39f64"
     },
     ".agents/scripts/hyper_update_core.py": {
       "owner": "hacf",
@@ -321,11 +321,11 @@
     },
     ".agents/scripts/pre-commit": {
       "owner": "hacf",
-      "sha256": "20e3cd7592acc8be216b80bd4e3dc4c647d175220198063736ea69150d988b16"
+      "sha256": "9c5c694d8ab0b7f3c357294da0ce6d52eff0e0905668f8dbac10ac67280025b6"
     },
     ".agents/scripts/pre-push": {
       "owner": "hacf",
-      "sha256": "e73db47c1b0a5e04d688b0c4dee41f830deb26f412b4971b7a51808f3dd0e54c"
+      "sha256": "1e26729bd269119b2ba61ff47e9443d79614cbc6c2f3fc492a8a39aac2c9f175"
     },
     ".agents/scripts/semantic_graph_merger.py": {
       "owner": "hacf",
@@ -453,7 +453,7 @@
     },
     ".agents/skills/hyper-lore-approve/SKILL.md": {
       "owner": "hacf",
-      "sha256": "0fcfa78ba694ee408e09f5369a38f39f9f0d4ada6a7aab09f0ff90f77ab49c3c"
+      "sha256": "1a61ae28244124e53ebeac137077d9266b98d3ff365ac710bfe832d12c0b31ab"
     },
     ".agents/skills/hyper-lore-consolidate/SKILL.md": {
       "owner": "hacf",
@@ -758,11 +758,11 @@
       },
       "pre-commit": {
         "path": ".git/hooks/pre-commit",
-        "sha256": "20e3cd7592acc8be216b80bd4e3dc4c647d175220198063736ea69150d988b16"
+        "sha256": "9c5c694d8ab0b7f3c357294da0ce6d52eff0e0905668f8dbac10ac67280025b6"
       },
       "pre-push": {
         "path": ".git/hooks/pre-push",
-        "sha256": "e73db47c1b0a5e04d688b0c4dee41f830deb26f412b4971b7a51808f3dd0e54c"
+        "sha256": "1e26729bd269119b2ba61ff47e9443d79614cbc6c2f3fc492a8a39aac2c9f175"
       }
     }
   },
@@ -770,9 +770,9 @@
     "claude",
     "universal"
   ],
-  "installed_at": "2026-12-14T05:47:52+00:00",
-  "installed_commit": "819db54609535b76130b2c545e4ff7a6bff4a306",
-  "installer_sha256": "9aef2cff3f755517e2266999ccd2dfc8a1a6eca5cbb0034ce7ffa00028eed239",
+  "installed_at": "2026-12-14T11:16:58+00:00",
+  "installed_commit": "b8e3869d5bdd524b0f9c2509fec56569bc4454c0",
+  "installer_sha256": "aab82d31f632322c606e1ba2b820b58b53000bcd1648e8a7bbb8dac48f4bb9e6",
   "language": "python",
   "mcp_entries": {
     ".mcp.json": {
@@ -800,7 +800,9 @@
       "Bash(python3 .agents/scripts/hyper_lore.py review *)",
       "Bash(python .agents/scripts/hyper_lore.py review *)",
       "Bash(python3 .agents/scripts/hyper_lore.py apply-review *)",
-      "Bash(python .agents/scripts/hyper_lore.py apply-review *)"
+      "Bash(python .agents/scripts/hyper_lore.py apply-review *)",
+      "Bash(python3 .agents/scripts/hyper_lore.py supersede *)",
+      "Bash(python .agents/scripts/hyper_lore.py supersede *)"
     ],
     "deny": [
       "Read(/spec/archive/**)",
@@ -820,8 +822,8 @@
     ]
   },
   "source": {
-    "commit": "819db54609535b76130b2c545e4ff7a6bff4a306",
+    "commit": "b8e3869d5bdd524b0f9c2509fec56569bc4454c0",
     "kind": "local"
   },
-  "version": "0.6.15"
+  "version": "0.6.16"
 }
