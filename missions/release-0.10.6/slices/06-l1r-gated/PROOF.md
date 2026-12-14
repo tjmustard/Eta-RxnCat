@@ -6,10 +6,24 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+| Proof contract item | Where in `proof/01-builder.md` |
+|---|---|
+| The five input sha256s | §1 |
+| Built L1_R against the start that ran | §2 |
+| Graph sha256s, NHC's pin | §3 |
+| `case check` | §4 |
+| Skeleton and plan diff | §5 |
+| The eight values | §6 |
+| Pins and tests that changed | §7 |
+| Offline tutorial test and sweep | §8 |
+| Both suite states, with 0 Ir and NHC skips | §9 |
+| ruff, format, mypy, pytest, scrub | §9 |
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: L1_R built equals the start that ran (0 differing numbers), case check exit 0, four suite states and gates exit 0, 0 Ir or NHC skips with SI
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+The four-TS plan has been bound, not run: slice 04 runs it. The ledger description of
+`eta_rxncat_species_runner` still describes three TSs; the SPEC gives it to the audit.
