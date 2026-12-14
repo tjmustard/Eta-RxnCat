@@ -6,10 +6,21 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+| Proof contract item | Where in `proof/01-builder.md` |
+|---|---|
+| The version in all three files; `test_package.py` | §2 |
+| Every CHANGELOG and README number with its record | §3 |
+| The five ADR states | §1 |
+| The marker sweep and the `ts_models.py` diff | §4 |
+| The suite with the SI, Ir and NHC skips 0 | §8 |
+| Design export sha256s and placeholders | §5 |
+| `COUNTS` before and after | §6 |
+| ruff, format, mypy, pytest, scrub | §8 |
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: version 0.10.6, CHANGELOG, README, tutorials, design export; extras and no-extras suites exit 0, 0 Ir or NHC skips; scrub 0
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+Builder evidence only; no QA verdict. The push waits on the lead's `push_range_check.py` (exit 0) after the audit; it was not run here.

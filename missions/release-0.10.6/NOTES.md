@@ -34,6 +34,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-14 [field-note] (agent:hyper-execute, slice OPR.0.10.6.8) A same-size in-place mutation (1.17 back to 1.15) rewritten within one second reuses the stale .pyc: run mutation loops with PYTHONDONTWRITEBYTECODE=1 and print the imported value per run. anchors: none
 - 2026-12-14 [field-note] (agent:hyper-execute, slice OPR.0.10.6.6) ensure-node put tests/e2e/build_case_graph.py on eta_rxncat_species_runner although the SPEC places the builder with eta_rxncat_scaffold; no node owned it before. A host job can wait 45 minutes while the rig runs alone: submit with --wait-s and retry on 75 and 3. anchors: none
 - 2026-12-14 [field-note] (agent:hyper-execute, slice OPR.0.10.6.4) A pytest --basetemp holds both <test>0 and a <test>current symlink: a glob over basetemp/*/ matches twice; name the numbered dir. anchors: none
+- 2026-12-14 [field-note] (agent:hyper-execute, slice OPR.0.10.6.5) A derived number (our subtraction of two SI energies) was once written as the paper's value and only the slice 03 audit caught it: state whose number it is and its class (printed or derived) wherever a comparison value is first written, not at the verdict. anchors: none
 
 ## Lore capture
 
