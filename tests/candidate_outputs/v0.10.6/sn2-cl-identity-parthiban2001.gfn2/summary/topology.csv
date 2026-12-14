@@ -1,0 +1,2 @@
+plan_sha256,node_id,template_id,component_index,level_id,stage_kind,member_index,check,role,intact_bool,n_changes,change_kinds,disposition,reason_code
+328534c33331cef1a62b7a4fc36c770f2594abecad915344e4b745df3de89a64,cpx,t1,0,gfn2,geometry_opt,100,after_optimize,species_member,true,0,,kept,

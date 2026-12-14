@@ -1,0 +1,152 @@
+[
+ {
+  "bond_motion": {
+   "bonds": [
+    {
+     "direction": "ok",
+     "i": 0,
+     "j": 1,
+     "kind": "breaking",
+     "prfo_basis_score": 0.846885290404571,
+     "score": 0.7835061068772444,
+     "share": 0.9999999999997619
+    },
+    {
+     "direction": "ok",
+     "i": 1,
+     "j": 2,
+     "kind": "forming",
+     "prfo_basis_score": 0.8468852904048301,
+     "score": 0.783506106877431,
+     "share": 1.0
+    }
+   ],
+   "mass_weighted_signed_cosine": 0.876871196299023,
+   "max_non_reaction_signed_overlap": 0.016297700577250662,
+   "min_bond_motion_score": 0.7,
+   "noise_band": 0.02,
+   "passed_bool": true,
+   "prfo_basis_eigenvalue_hartree_per_bohr2": -0.09891398719997295,
+   "prfo_basis_signed_overlap": 0.9778989007757766,
+   "signed_overlap": 0.9047149234346935,
+   "total_score": 1.5670122137546754
+  },
+  "bundle_id": "plan|ts|xtb_subprocess|xtb 6.8.0|none",
+  "distances_angstrom": {
+   "end": {
+    "C1-Cl2": 2.2111,
+    "Cl0-C1": 2.2111
+   },
+   "start": {
+    "C1-Cl2": 2.3,
+    "Cl0-C1": 2.3
+   }
+  },
+  "forming_stretch_overlap": 0.783506106877431,
+  "h_relabel": [],
+  "identity_rule": "exact",
+  "imaginary_frequency_cm1": -431.97177274939224,
+  "level_id": "gfn2",
+  "max_non_reaction_overlap": 0.49998408420124457,
+  "member_index": 0,
+  "min_forming_stretch_overlap": 0.85,
+  "mode_file": "ts.t1.gfn2.m0.mode.json",
+  "mode_h_kinetic_energy_share": {},
+  "n_imaginary": 1,
+  "node_id": "ts",
+  "pairs": [
+   {
+    "d_minus_angstrom": 2.152835761430083,
+    "d_plus_angstrom": 2.2694242385699166,
+    "d_ts_angstrom": 2.21113,
+    "elements": [
+     "C",
+     "Cl"
+    ],
+    "i": 1,
+    "j": 2,
+    "role": "forming"
+   },
+   {
+    "d_minus_angstrom": 2.269424238569903,
+    "d_plus_angstrom": 2.152835761430097,
+    "d_ts_angstrom": 2.21113,
+    "elements": [
+     "Cl",
+     "C"
+    ],
+    "i": 0,
+    "j": 1,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.4542118068279244,
+    "d_plus_angstrom": 2.4572835730784055,
+    "d_ts_angstrom": 2.4557475778059925,
+    "elements": [
+     "Cl",
+     "H"
+    ],
+    "i": 2,
+    "j": 4,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.4572835730783855,
+    "d_plus_angstrom": 2.454211806827944,
+    "d_ts_angstrom": 2.4557475778059925,
+    "elements": [
+     "Cl",
+     "H"
+    ],
+    "i": 0,
+    "j": 4,
+    "role": "other"
+   }
+  ],
+  "source": "seed",
+  "start_vs_end": {
+   "allowed_changes": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "changes": [
+    {
+     "atoms": [
+      0,
+      1
+     ],
+     "distance_end_angstrom": 2.21113,
+     "distance_start_angstrom": 2.3,
+     "kind": "active_formed"
+    },
+    {
+     "atoms": [
+      1,
+      2
+     ],
+     "distance_end_angstrom": 2.21113,
+     "distance_start_angstrom": 2.3,
+     "kind": "active_formed"
+    }
+   ],
+   "fragments_end": 1,
+   "fragments_reference": 3,
+   "intact_bool": true,
+   "n_bonds_end": 5,
+   "n_bonds_reference": 3
+  },
+  "status": "ok",
+  "template_id": "t1",
+  "tj_note": "",
+  "tj_verdict": "",
+  "ts_id": "ts.t1.gfn2.m0",
+  "xyz": "ts.t1.gfn2.m0.xyz"
+ }
+]
