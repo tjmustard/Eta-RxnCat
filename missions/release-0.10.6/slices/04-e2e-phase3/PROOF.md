@@ -21,6 +21,7 @@
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: Ir four TSs one member each, V1 pass +3.492; S_N2 UMA 14.202, GFN2 10.60; all 7 stop rules clear; staging check exit 0; suites exit 0, 0 Ir or NHC skips
+- proof/02-qa.md - qa PASS: Six TSs and V1-V3 recomputed from the stored Hessians and energies match; all 7 stop rules clear unrounded; staging check 0 refused; both suites exit 0, 0 Ir or NHC skips
 
 ## Residue / caveats
 
