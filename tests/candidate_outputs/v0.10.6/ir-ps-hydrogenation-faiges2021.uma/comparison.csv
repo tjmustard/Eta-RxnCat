@@ -1,0 +1,4 @@
+id,quantity,engine_scope,eta_value_kcal_mol,literature_value,literature_unit,delta_kcal_mol,class,locator,gate_kind,verdict,code
+V1,ddE_dagger,uma,3.491620015182114,4.248,kcal_mol,-0.7563799848178863,derived,SI geometry list: E(L2_R) - E(L2_S),window,pass,
+V2,ddE_dagger,uma,-0.7881857768794425,-1.226,kcal_mol,0.4378142231205575,derived,SI geometry list: E(L1_R) - E(L1_S),,reported,
+V3,ddE_dagger,uma,4.279805792061556,5.474,kcal_mol,-1.1941942079384438,derived,V1 - V2,,reported,
