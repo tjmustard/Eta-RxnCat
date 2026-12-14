@@ -1,7 +1,7 @@
 schema: hacf.lore/v1
 id_counters:
   ADR: 111
-  STORY: 7
+  STORY: 12
   CANON: 0
 nodes:
 - id: ADR-0001
@@ -7240,3 +7240,184 @@ nodes:
       export_sha256: 267124e9ff111317da06a657b73a4f356ab8b4ba3e560d06d1c484a8342bd30d
       note: 'procedural: a human-run path; it cannot prove a human chose'
       warrant_source: typed
+- id: STORY-0008
+  type: story
+  title: 'Replan 1bedc07: separate what Faiges 2021 reports from what we derived'
+  status: PROPOSED
+  origin: agent
+  context: release-0.10.6
+  pointer:
+    path: lore/STORIES/STORY-0008-replan-1bedc07-separate-what-faiges-2021-reports-from-what-w.md
+  content_sha256: ca20738d2830ba82f4fbf176f782f8d6ab562f021cd16dd7ea18926857977a61
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-14T18:47:39+00:00'
+    source: 03-ir-case-data-tutorial
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-14T18:47:39+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: 03-ir-case-data-tutorial
+- id: STORY-0009
+  type: story
+  title: 'Replan 1ad0738: TJ''s 12-08 TS rule moves into v0.10.6 as plan B'
+  status: PROPOSED
+  origin: agent
+  context: release-0.10.6
+  pointer:
+    path: lore/STORIES/STORY-0009-replan-1ad0738-tj-s-12-08-ts-rule-moves-into-v0-10-6-as-plan.md
+  content_sha256: 6b6ab3bd358f88e44b7890255ce26aec8f332cb1038b004c33e9604360c5295d
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-14T18:47:42+00:00'
+    source: release-0.10.6
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-14T18:47:42+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: release-0.10.6
+- id: STORY-0010
+  type: story
+  title: 'Replan b3e2e54: Ir structures out of the repository; C-H window from 1.15
+    A'
+  status: PROPOSED
+  origin: agent
+  context: release-0.10.6
+  pointer:
+    path: lore/STORIES/STORY-0010-replan-b3e2e54-ir-structures-out-of-the-repository-c-h-windo.md
+  content_sha256: c4edbfced82842c1dddbba860fc2174e7763821f4cf3fa9a3020aabdbc2412af
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-14T18:47:52+00:00'
+    source: release-0.10.6
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-14T18:47:52+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: release-0.10.6
+- id: STORY-0011
+  type: story
+  title: 'Replan bcfa810: scan the repository, not an unpacked copy of the tree'
+  status: PROPOSED
+  origin: agent
+  context: release-0.10.6
+  pointer:
+    path: lore/STORIES/STORY-0011-replan-bcfa810-scan-the-repository-not-an-unpacked-copy-of-t.md
+  content_sha256: 3c641ef44e5f97ddf179720a258c930b40171551e583669b9cd3a3a72cc6193c
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-14T18:47:56+00:00'
+    source: 07-ir-external-si
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-14T18:47:56+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: 07-ir-external-si
+- id: STORY-0012
+  type: story
+  title: 'Replan c3fd23d: L1_R starts from a rule-made geometry'
+  status: PROPOSED
+  origin: agent
+  context: release-0.10.6
+  pointer:
+    path: lore/STORIES/STORY-0012-replan-c3fd23d-l1-r-starts-from-a-rule-made-geometry.md
+  content_sha256: d91e675cc655ba863fdb9bc1e062056de6bf37f62a927c093343d8ddee6749df
+  anchors:
+    components: []
+    files: []
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to: []
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-14T18:47:58+00:00'
+    source: release-0.10.6
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-14T18:47:58+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: release-0.10.6

@@ -1,0 +1,5 @@
+**Planned.** The iridium case ships its structures in the repository, and the forming C–H window stays at its planned start.
+
+**What forced the replan.** On 2026-12-13 TJ decided three things. The iridium structures stay out of the repository, because the two licence records for the source supplementary file give it different licences; that conflict is recorded in the case's sources file and is not settled. The forming C–H window starts at 1.15 Å. The Ru structures keep their licence conflict written down.
+
+**What changed (commit b3e2e54).** Slice 07 (ir-external-si) was added: the case reads the user's own copy of the supplementary information, as the NHC case does (ADR-0099). Slice 08 (ch-window) was added, after slice 07 and the history rewrite, and changes one value; no digest, stage key or stored verdict moves. ADR-0111 (PROPOSED) amends ADR-0086 and ADR-0077. The history of the unpushed branch was rewritten on 2026-12-14 to remove the seven structure files (see `docs/history-rewrite-2026-12-14.md`).

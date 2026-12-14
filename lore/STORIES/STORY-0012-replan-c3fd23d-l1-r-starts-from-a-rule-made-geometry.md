@@ -1,0 +1,5 @@
+**Planned.** The L1_R transition-state search has no fixed start: the plan left the choice of start open, and slices 06, 04 and 05 were held until TJ chose one.
+
+**What forced the replan.** On 2026-12-13 TJ chose the start: the paper's geometry with one hydrogen moved by a fixed rule. On 2026-12-14 (UTC) it passed on UMA at the first attempt and found the saddle point of 2026-12-13. The check values, windows and gates did not change.
+
+**What changed (commit c3fd23d).** Slice 06: the graph skeleton names the rule, and `build_case_graph.py` applies it, so the user's two commands make the start; the record holds the third search. Slice 04: the Ir run stays outside the repository, and only a list of number files is committed, after a check for geometries. Slice 05: the C–H window goes into the CHANGELOG; the "pending" markers on the C–N and C–O windows are removed (TJ approved ADR-0077 on 2026-12-14); the iridium case joins `POLICY.md`; the inventory's Ir row is corrected; the push range is checked. ADR-0110 (still PROPOSED) gains item 6, L1_R's two runs, and a GFN2 result that does not count.

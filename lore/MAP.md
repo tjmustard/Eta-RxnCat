@@ -239,6 +239,11 @@ full list: `hyper_lore.py list --status REJECTED`
 - [STORY-0005](STORIES/STORY-0005-slice-15-cpa-re-search-follows-the-single-negative-mode-repl.md) Slice 15: CPA re-search follows the single negative mode (replan of slice 06)
 - [STORY-0006](STORIES/STORY-0006-replan-03-gfn2-s-n2-ts-refused-at-the-perception-cutoff-is-a.md) Replan 03: GFN2 S_N2 ts refused at the perception cutoff is a recorded finding (R-12)
 - [STORY-0007](STORIES/STORY-0007-replan-03-tj-s-phase-3-verdict-on-the-s-n2-case-fixtures-pro.md) Replan 03: TJ's Phase 3 verdict on the S_N2 case; fixtures promoted; GFN2 refusal accepted for v0.10.5 only (R-13)
+- [STORY-0008](STORIES/STORY-0008-replan-1bedc07-separate-what-faiges-2021-reports-from-what-w.md) Replan 1bedc07: separate what Faiges 2021 reports from what we derived
+- [STORY-0009](STORIES/STORY-0009-replan-1ad0738-tj-s-12-08-ts-rule-moves-into-v0-10-6-as-plan.md) Replan 1ad0738: TJ's 12-08 TS rule moves into v0.10.6 as plan B
+- [STORY-0010](STORIES/STORY-0010-replan-b3e2e54-ir-structures-out-of-the-repository-c-h-windo.md) Replan b3e2e54: Ir structures out of the repository; C-H window from 1.15 A
+- [STORY-0011](STORIES/STORY-0011-replan-bcfa810-scan-the-repository-not-an-unpacked-copy-of-t.md) Replan bcfa810: scan the repository, not an unpacked copy of the tree
+- [STORY-0012](STORIES/STORY-0012-replan-c3fd23d-l1-r-starts-from-a-rule-made-geometry.md) Replan c3fd23d: L1_R starts from a rule-made geometry
 
 ## Where things live
 
