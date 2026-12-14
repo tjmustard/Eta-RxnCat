@@ -82,7 +82,7 @@ counts the geometries these values were set from. The last column is the old low
 | Ir L2_S | 0.45 | 0.576 paper, 0.517 saddle | 0.467 | yes | 0.423 |
 | Ir L2_R | 0.45 | 0.568 paper, 0.510 saddle | 0.460 | yes | 0.436 |
 | Ir L1_S | 0.45 | 0.555 saddle | 0.505 | yes | 0.415 |
-| Ir L1_R | 0.40 (TJ, 2026-12-13) | 0.474 saddle, found twice | 0.424 | yes | 0.424 |
+| Ir L1_R | 0.40 (TJ, 2026-12-13) | 0.474 saddle, found in three runs from two starts | 0.424 | yes | 0.424 |
 
 - **Ru** shares one value, set by TS_trans; TS_cis alone would allow 0.40. The row lists kept members only. Counting the excluded ones
   changes nothing: six TS_cis searches ended on one saddle at 0.511 (five refused by the face check, one by the TS validation), and
@@ -90,12 +90,14 @@ counts the geometries these values were set from. The last column is the old low
   0.338). TJ ruled on them on 12-08 ("B: report with a note"), and that stands.
 - **Ru on GFN2** has no overlap: neither search reached a frequency run.
 - **S_N2 on GFN2:** v0.10.5's face check refused this saddle as "face undetermined", through a fault that v0.10.6 fixes. It
-  counts. Without it the limit would be 0.879, and 0.85 would still hold.
+  counts. The E2E run of 2026-12-14 found it again (0.905), and the fixed check accepted it. Without it the
+  limit would be 0.879, and 0.85 would still hold.
 - **Pd's 0.35** (ADR-0094 item 4) isn't in the table because it isn't built. It will be set again under this rule.
 - **L1_S** would allow 0.50 on its own. TJ approved one value, 0.45, for the three Ir TSs on 12-13. Its paper geometry is
   not counted: it has two imaginary modes, at −444 cm⁻¹ (overlap 0.581) and −145 cm⁻¹.
-- **L1_R's** paper geometry is not counted: it has no imaginary mode on UMA. Its saddle was found on 2026-12-13 (0.4738) and again on
-  2026-12-14 UTC from the start that ships (0.4737). The two are 0.00002 Å apart.
+- **L1_R's** paper geometry is not counted: it has no imaginary mode on UMA. Its saddle was found in three runs from
+  two starts: on 2026-12-13 (0.4738), and twice on 2026-12-14 UTC from the start that ships (0.4737 both times). The second of
+  those is the E2E run of the shipped plan. The first two saddles are 0.00002 Å apart.
 - **A GFN2 search for L2_S** (2026-12-03) ended at C–H 2.073 Å with overlap 0.104. The distance check refuses it, because the window ends at
   1.9, so it doesn't count.
 - CPA, NHC and Cu use the global 0.50, so item 2 never applied to them.
@@ -115,6 +117,8 @@ The per-bond floors follow the same rule:
 | S_N2 | 0.90 | 0.005 (GFN2) | 0.75 | 0.034 (GFN2) |
 | Ir L2_S, L2_R, L1_S | 0.50 | 0.010 (L2_R) | 0.20 | 0.008 (L2_R) |
 | Ir L1_R | 0.45 | 0.024 | 0.20 | 0.017 |
+
+The E2E run of 2026-12-14 cleared every stop in this table, with the same least room. No value moves.
 
 ## The scan points
 
@@ -169,9 +173,10 @@ converged saddles. How low the overlap goes at a scan point depends on which dis
   the same one. ADR-0103 says this for S_N2, and it holds for all of them.
 - **Ru has no per-bond floor.** There, an overlap of 0.35 now stands with less behind it than at the other TSs.
 - **L1_R is checked although its paper geometry never passed.** Its value rests on one saddle, found
-  twice, from two starts.
-- **L1_R's mode really is mixed.** At its saddle, an Ir–H stretch comes within 0.08 of the reaction mode (0.0800 and 0.07995
-  in the two runs). That stays true, and stays in
+  in three runs from two starts. The third run used the same start as the second, so it shows that the result repeats, not that
+  another start leads there.
+- **L1_R's mode really is mixed.** At its saddle, an Ir–H stretch comes within 0.08 of the reaction mode (0.0800, 0.07995
+  and 0.0799 in the three runs). That stays true, and stays in
   its record.
 
 **What still protects a result.**
@@ -180,7 +185,8 @@ converged saddles. How low the overlap goes at a scan point depends on which dis
   Ir–H stretch that came closest to L1_R's mode moves C–H the wrong way (−0.093).
 - The structure, distance, phase and active-atom checks.
 - The face check, but only on sampled members, or where a plan sets `expected_face`. The Ir plan samples nothing and sets none, so
-  no run checks the face of the four Ir TSs. In v0.10.6 the E2E run's stop rule compares it with the paper geometry's.
+  no run checks the face of the four Ir TSs. In v0.10.6 the E2E run's stop rule compares it with the paper geometry's, and all four matched
+  on 2026-12-14.
 
 **No code, plan digest, stage key or stored result changes.** Two docstrings (`core/ts_models.py`) still call the recorded
 number part of the stop rule; they're a later cleanup.
@@ -188,5 +194,12 @@ number part of the stop rule; they're a later cleanup.
 ## Status
 
 PROPOSED for mission OPR.0.10.6 (2026-12-13). Amends ADR-0094 item 2, ADR-0095 item 8 and ADR-0103 item 6, and makes
-an exception to ADR-0040. Supersedes ADR-0109. TJ is asked to approve it after the E2E run has shown whether L1_R holds. The v0.10.6
-push waits for that.
+an exception to ADR-0040. Supersedes ADR-0109.
+
+**L1_R held in the E2E run of 2026-12-14.** The run gave one member with one imaginary mode, at −244.19 cm⁻¹:
+- The signed overlap is 0.4737. The value is 0.40 and the stop is 0.45.
+- The bond scores are 0.478 (C–H) and 0.217 (Ir–H). The floor is 0.15 and the stop is 0.20.
+- The saddle is 0.092 Å RMSD from the paper's geometry, with the same face.
+
+The other three Ir TSs and S_N2 at both levels cleared their stops too. TJ's own confirm-or-reject marks on these TSs are
+still open. The v0.10.6 push waits for TJ's approval of this ADR.
