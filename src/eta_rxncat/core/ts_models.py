@@ -316,9 +316,10 @@ FORMING_DISTANCE_WINDOWS_ANGSTROM: dict[tuple[str, str], tuple[float, float]] = 
     # PENDING TJ CONFIRMATION of these two values; do not drop this marker until it is recorded.
     ("C", "N"): (1.55, 2.55),
     ("C", "O"): (1.55, 2.55),
-    # H-C: TJ's values (TJ Q-HC1 A), for every forming H-C bond, checked against the TSs TJ
-    # judged good (mission PM12): none of them falls outside. ADR-0086 (amends ADR-0077).
-    ("C", "H"): (1.2, 1.9),
+    # H-C, for every forming H-C bond. 1.9 is TJ's value (TJ Q-HC1 A), ADR-0086 (amends ADR-0077).
+    # 1.15: TJ, 2026-12-13, ADR-0111 (amends ADR-0086), so that every reference distance clears it
+    # by 0.10 Angstrom.
+    ("C", "H"): (1.15, 1.9),
 }
 """Forming-distance window (min, max; Angstrom) per sorted forming-bond element pair.
 

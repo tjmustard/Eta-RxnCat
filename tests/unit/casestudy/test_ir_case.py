@@ -30,6 +30,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from si_data import local_fixture, local_fixture_mark, requires_ir  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "core"))
+
+from test_ts_windows import IR_C_H_ANGSTROM  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[3]
 CASE = ROOT / "tests" / "e2e" / "data" / "cases" / "ir-ps-hydrogenation-faiges2021"
 TUTORIAL = ROOT / "docs" / "tutorials" / "ir-ps-hydrogenation-faiges2021.md"
@@ -118,6 +122,20 @@ def test_the_core_follows_the_written_rule(name: str) -> None:
     (other,) = {i for i in bonded[ir] & bonded[carbon] if symbols[i] == "C"}
     core = sorted({ir, moving, carbon, other} | hydrides)
     assert core == CORES[name] == structure.active_atoms
+
+
+@requires_ir
+def test_the_committed_c_h_distances_are_the_structures() -> None:
+    """The four numbers the forming-window containment test reads (ADR-0111), to 0.0001 A."""
+    structures = {s.id: s for s in load_case(CASE / "case.yaml").structures}
+    assert sorted(IR_C_H_ANGSTROM) == sorted(CORES)
+    for name, committed in IR_C_H_ANGSTROM.items():
+        symbols, x = _xyz(resolve_case_file(CASE / "xyz" / f"{name}.xyz"))
+        forming = structures[name].forming_bonds
+        assert forming is not None
+        ((i, j),) = forming
+        assert sorted((symbols[i], symbols[j])) == ["C", "H"], name
+        assert float(np.linalg.norm(x[i] - x[j])) == pytest.approx(committed, abs=1e-4), name
 
 
 def test_the_derived_values_are_the_si_energies_differences() -> None:
