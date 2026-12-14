@@ -24,10 +24,11 @@
 - a second case study, an N-heterocyclic-carbene-catalysed Michael addition (v0.10.2);
 - a first metal case study, the [2+2] step of a ruthenium-catalysed olefin metathesis, with one conformer per structure (v0.10.3);
 - a structure-identity gate, CREST conformer ensembles with their provenance, and an exact graph-consistent conformer-equivalence test, with the three cases measured again beside their one-conformer values (v0.10.4);
-- charged closed-shell species end to end, a signed bond-motion check for transition states that form and break bonds, proven on a gas-phase S_N2 benchmark, and the conformer-dedup follow-ups of v0.10.4 (v0.10.5).
+- charged closed-shell species end to end, a signed bond-motion check for transition states that form and break bonds, proven on a gas-phase S_N2 benchmark, and the conformer-dedup follow-ups of v0.10.4 (v0.10.5);
+- an iridium case study of the step that sets the hand in an asymmetric hydrogenation, four transition states from seeds only, with a fixed TS face check and a dedup pre-filter that skips pairs and stays a proof (v0.10.6).
 
 <p align="center">
-    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.10.5-blue" alt="Latest Release"/></a>
+    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.10.6-blue" alt="Latest Release"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml"><img src="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/stargazers"><img src="https://img.shields.io/github/stars/tjmustard/Eta-RxnCat?style=social" alt="GitHub stars"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/tjmustard/Eta-RxnCat" alt="License"/></a>
@@ -71,7 +72,8 @@ runs all five fixture tiers through one harness; `v0.10.0` searches conformers w
 freezes the atoms that must not move, plans metal complexes and can sample transition states with
 CREST; `v0.10.1` checks and compares a published case study with the `eta-rxncat case` commands;
 `v0.10.2` runs a second case, an N-heterocyclic-carbene-catalysed Michael addition; `v0.10.3` runs a
-first metal case, a ruthenium [2+2] cycloaddition, from one conformer per structure.
+first metal case, a ruthenium [2+2] cycloaddition, from one conformer per structure; `v0.10.6` runs
+a cationic iridium case, four migratory-insertion transition states from seeds only.
 Everything beyond it is listed under
 [Roadmap](#-roadmap) and is not built yet.
 
@@ -569,8 +571,8 @@ the follow-ups of v0.10.4's conformer dedup, proven on a benchmark case. The rel
   [`10.1021/jp0031000`](https://doi.org/10.1021/jp0031000)), inside TJ's ±3.0 kcal/mol window, with a
   [tutorial](docs/tutorials/charged-sn2.md). Its free energies are quasi-RRHO (Grimme, S. *Chem. Eur.
   J.* **2012**, *18*, 9955–9964, DOI: [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497))
-  and none is compared. The GFN2-xTB transition state is refused by a known defect; its fix is a
-  committed v0.10.6 item.
+  and none is compared. In v0.10.5 the GFN2-xTB transition state was refused by a known defect,
+  fixed in v0.10.6.
 - **The mirror check on the pairing.** Mirror degeneracy and mirror partners are decided by the exact
   pairing (Vásquez-Pérez, J. M. *J. Chem. Theory Comput.* **2026**, *22*, 6118–6127, DOI:
   [`10.1021/acs.jctc.6c00545`](https://doi.org/10.1021/acs.jctc.6c00545)); a pairing that cannot be
@@ -580,9 +582,40 @@ the follow-ups of v0.10.4's conformer dedup, proven on a benchmark case. The rel
   Waals contact (Bondi, A. *J. Phys. Chem.* **1964**, *68*, 441–451, DOI:
   [`10.1021/j100785a001`](https://doi.org/10.1021/j100785a001)); on a chain of two or more carbons it
   stays refused. With it, pairing hard-case tests and an import ban on copyleft RMSD tools.
-- **Dedup runtime.** A principal-moment pre-filter with an exact small-moment floor (it skips no pair
-  on the shipped cases) and a bit-identical speedup of the pairing bring the dedup's share of a job's
+- **Dedup runtime** (the pre-filter is fixed in v0.10.6, which replaces it). A principal-moment
+  pre-filter with an exact small-moment floor (it skips no pair on the shipped cases) and a bit-identical speedup of the pairing bring the dedup's share of a job's
   wall time below 10 %: CPA 25.9 → 7.1 %, Ru 6.4 → 2.5 %, NHC 14.7 → 4.4 %.
+
+See the [CHANGELOG](CHANGELOG.md) for expected against actual.
+
+### Ir case study and fixes (v0.10.6)
+
+The fourth catalyst-family case: the migratory insertion that sets the product's hand in an
+iridium/P,S-catalysed asymmetric hydrogenation (Faiges, J.; Borràs, C.; Pastor, I. M.; Pàmies, O.;
+Besora, M.; Diéguez, M. *Organometallics* **2021**, *40*, 3424–3435, DOI:
+[`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450)), with a
+[tutorial](docs/tutorials/ir-ps-hydrogenation-faiges2021.md). The release records are
+`tests/fixtures/v0.10.6/` and [`docs/prd/v0.10.6/`](docs/prd/v0.10.6/) (the Ir record's `bundle` entry
+names a `review/` folder that isn't in the repository, because it holds structures).
+
+- **Four cationic (+1) transition states, seeds only, on UMA.** One value gates: ΔΔE‡ for the ligand
+  L2 pair is **+3.492 kcal/mol**, inside a 2.4 to 4.6 window set from eta's own values. The value it is
+  compared with, +4.248, is derived from the SI's electronic energies; the paper's own final figure for
+  this pair is a free-energy difference of 0.9 kcal/mol, outside that window. A pass is a regression
+  check, not agreement with the paper. The ligand L1 pair and the difference between the ligands are
+  reported and gate nothing. ΔG, where shown, is quasi-RRHO (Grimme, S. *Chem. Eur. J.* **2012**, *18*,
+  9955–9964, DOI: [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)).
+- **The structures aren't shipped,** because two records give the paper's coordinate file different
+  licences. The tutorial's [Obtaining the SI](docs/tutorials/ir-ps-hydrogenation-faiges2021.md#obtaining-the-si)
+  says how to make them from your own copy.
+- **The TS face check** no longer reads a declared breaking partner inside the bond cutoff, so the GFN2
+  S_N2 saddle passes: its barrier is 10.60 kcal/mol, report only.
+- **The dedup pre-filter** is now an exact lower bound on the RMSD from singular values (Mirsky, L.
+  *Q. J. Math.* **1960**, *11*, 50–59, DOI: [`10.1093/qmath/11.1.50`](https://doi.org/10.1093/qmath/11.1.50)).
+  It skips 57.8 % (CPA), 52.9 % (Ru) and 38.3 % (NHC) of the sampler's pairs, with no merge changed.
+- **Two rules changed.** A mode with a positive frequency no longer limits a TS's check value, and the
+  forming C–H window now starts at 1.15 Å, so a geometry with the H almost on the carbon can pass the
+  distance check and the mode checks must catch it.
 
 See the [CHANGELOG](CHANGELOG.md) for expected against actual.
 
@@ -839,20 +872,21 @@ higher total (a count moved between files is written, then fails the checks unti
   - a principal-moment pre-filter (moments only; energy is never a skip) at 0.061 with an exact small-moment floor; it skips no pair on the shipped cases;
   - an import ban: `irmsd` and `molalignlib` in `FORBIDDEN_IMPORTS`, and `src/` never imports spyrmsd, rustworkx or networkx (all dev-only);
   - the dedup's runtime, measured: with a bit-identical speedup of the pairing, the sampler pre-dedup replay is CPA 25.9 → 7.1 %, Ru 6.4 → 2.5 % and NHC 14.7 → 4.4 % of the job's wall time, all below the 10 % line.
+- **v0.10.6**: the fourth catalyst-family case, the migratory insertion of an iridium/P,S-catalysed asymmetric hydrogenation, four transition states from seeds only, its structures supplied by the user: Faiges, J. et al. *Organometallics* **2021**, *40*, 3424–3435, DOI: [`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450). With it, the TS face check near the bond cutoff and an exact dedup pre-filter.
 
 ### Planned, not yet built
 
 The full plan is `PRDs/Eta-RxnCat_Living_Master_Plan.md`.
 
 - **v0.10.x**: more catalyst-family case studies, one point release per family, each with a tutorial, an E2E that runs the tutorial, and a review page. Each family's case is chosen at planning from these published studies:
-  - **v0.10.6**: Ir: Faiges, J. et al. *Organometallics* **2021**, *40*, 3424–3435, DOI: [`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450); Borràs, C. et al. *Organometallics* **2015**, *34*, 5321–5334, DOI: [`10.1021/acs.organomet.5b00790`](https://doi.org/10.1021/acs.organomet.5b00790);
   - **v0.10.7**: Pd: Melvin, P. R. et al. *Organometallics* **2017**, *36*, 3664–3675, DOI: [`10.1021/acs.organomet.7b00642`](https://doi.org/10.1021/acs.organomet.7b00642); and, as a reference only, with no data taken from it, Kim, S.-T.; Kim, S.; Baik, M.-H. *Chem. Sci.* **2020**, *11*, 1017–1025, DOI: [`10.1039/c9sc03095f`](https://doi.org/10.1039/c9sc03095f); with it, the labile metal-bond declaration (moved from v0.10.5, TJ Q-K4 A);
   - **v0.10.8**: NHC, a possible second case (an ion-cluster transition state with charged follow-on steps), on v0.10.5's charged species: Yu, Y. et al. *J. Phys. Chem. A* **2025**, *129*, 10507–10515, DOI: [`10.1021/acs.jpca.5c06433`](https://doi.org/10.1021/acs.jpca.5c06433);
   - **v0.10.9**: Ni (stretch): Singh, S.; Sunoj, R. B. *J. Phys. Chem. A* **2019**, *123*, 6701–6710, DOI: [`10.1021/acs.jpca.9b04284`](https://doi.org/10.1021/acs.jpca.9b04284); Zhang, C.-S. et al. *Chem. Sci.* **2022**, *13*, 3728–3739, DOI: [`10.1039/d1sc05605k`](https://doi.org/10.1039/d1sc05605k);
   - **v0.10.10**: Rh: Mustard, T. J. L.; Wender, P. A.; Cheong, P. H.-Y. *ACS Catal.* **2015**, *5*, 1758–1763, DOI: [`10.1021/cs501828e`](https://doi.org/10.1021/cs501828e).
-- **Backlog** (from v0.10.5):
-  - fix the TS face descriptor near the perception cutoff: a declared breaking-bond partner inside the bond cutoff is read as a collinear neighbour and refuses a correct saddle (the GFN2 S_N2 `ts`); a committed v0.10.6 item, with the GFN2 barrier re-run then;
-  - revisit the moments pre-filter (drop it or tighten W): it filters 0 pairs on every shipped case (TJ, for v0.10.6);
+- **Backlog:**
+  - the TS face descriptor at a planar centre: with the breaking partner left out, the face can be refused (R-7);
+  - the orientation check still reads a leaving atom inside the bond cutoff (R-8);
+  - a study of a better TS acceptance metric, for v0.10.7;
   - skip the optimiser for a single-atom species (a lone `[Cl-]` fails geomeTRIC while its Hessian, modes and thermo run).
 - **v0.11.0**: TS validation with human verdicts (option C; TJ Q-P4, Q-C1…Q-C8). An automatic first pass checks each TS's geometry, its one imaginary mode and what that mode moves, and its bond-distance changes. TJ confirms or rejects on a review page or by the CLI, and TJ's verdict wins, with both recorded. One reaction step per case. Confirmed TSs set that case's rules (an envelope from verdicts), which are advisory until 3 are confirmed and then gate, with a human override. The global gate stays. Screening TSs are reviewed when flagged, plus a 5% sample. v0.10.0's Phase 3 page already carries a confirm/reject line per gated TS (Q-C8).
   - derive the pre-optimisation conformer window per chemistry and level of theory from the re-rankings every run records;

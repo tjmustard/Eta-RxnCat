@@ -48,6 +48,7 @@ nodes:
   - docs/tutorials/ru-metathesis-martinez2022.md
   - .github/workflows/ci.yml
   - docs/tutorials/charged-sn2.md
+  - docs/tutorials/ir-ps-hydrogenation-faiges2021.md
   description: >-
     uv MIT pkg eta-rxncat 0.10.5 (hatchling, src, Py 3.12-3.13). Deps openconf==0.0.21,
     numpy, scipy, pydantic, pyyaml, rdkit, pyscf; extras gpu, mlip-mace, mlip-uma,

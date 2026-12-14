@@ -10,7 +10,7 @@ intent: "v0.10.6 closes after the Phase 3 answer: version, CHANGELOG with expect
 depends_on: [OPR.0.10.6.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, src/eta_rxncat/__init__.py, tests/unit/test_package.py, CHANGELOG.md, README.md, docs/tutorials/charged-sn2.md, docs/tutorials/ir-ps-hydrogenation-faiges2021.md, "docs/prd/v0.10.6/**", tests/unit/test_dump_stability.py, src/eta_rxncat/core/ts_models.py, tests/unit/core/test_ts_windows.py, tests/unit/thermo/test_ts_pair_windows.py, docs/case-studies/POLICY.md, docs/licence-inventory.md]
@@ -157,12 +157,12 @@ Residual: TJ's Phase 3 answer and the ADR approvals decide part of the text. The
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; record the Start sha. Confirm TJ's answer and any promotion commit. Read
+- [x] `hyper_codegraph.py index`; progress `executing`; record the Start sha. Confirm TJ's answer and any promotion commit. Read
   the five ADR states.
-- [ ] Version files; CHANGELOG; README; tutorials; markers; policy and inventory; `COUNTS`.
-- [ ] Design export, sha check first.
-- [ ] Oracle (CPU suites through the line, 4096 MiB); scrub; commit named files; updater once; proof.
-- [ ] Hand back with the five ADR states and what the push waits on.
+- [x] Version files; CHANGELOG; README; tutorials; markers; policy and inventory; `COUNTS`.
+- [x] Design export, sha check first.
+- [x] Oracle (CPU suites through the line, 4096 MiB); scrub; commit named files; updater once; proof.
+- [x] Hand back with the five ADR states and what the push waits on.
 
 **Right before the push (the lead's step, not the builder's).** After `git fetch`, run `push_range_check.py <repository> <branch> origin/main`.
 **Exit 0, or no push.** It lists every object the push would send and refuses the seven old Ir files. The scrub can't replace it: it reads

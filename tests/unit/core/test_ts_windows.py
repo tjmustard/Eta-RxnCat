@@ -25,9 +25,8 @@ E2E9 = Path(__file__).parents[2] / "e2e" / "data" / "e2e9"
 PLAN = E2E9 / "t5.uma.plan.yaml"
 CONTAINMENT_ANGSTROM = 0.10
 
-# TJ's confirmation of the C-N and C-O values is PENDING (Tier 5 Decision 2 "A: Default per element
-# pair"; the values are resolve's proposal from the measured distances). Until the lead records it,
-# the proof says "pending TJ confirmation".
+# TJ confirmed the C-N and C-O values on 2026-12-14, by approving ADR-0077 (Tier 5 Decision 2 "A:
+# Default per element pair"; the values are resolve's proposal from the measured distances).
 PINNED_TABLE = {
     ("C", "N"): (1.55, 2.55),
     ("C", "O"): (1.55, 2.55),
@@ -46,7 +45,7 @@ def test_pinned_values_need_tjs_reapproval() -> None:
     """The shipped table equals the pinned one; a change needs TJ's re-approval."""
     assert FORMING_DISTANCE_WINDOWS_ANGSTROM == PINNED_TABLE, (
         "the forming-distance window table changed: a change needs TJ's re-approval "
-        "(ADR-0077; C-N and C-O are pending TJ confirmation)"
+        "(ADR-0077; TJ confirmed C-N and C-O, 2026-12-14)"
     )
     options = TSValidationOptions()
     assert (options.forming_distance_min_angstrom, options.forming_distance_max_angstrom) == (
