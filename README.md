@@ -1032,7 +1032,9 @@ Basis of the v0.8.0 energetic span analyzer.
   Chelated to Bis(2-mercaptoimidazolyl) Methane: A Predictive DFT Study. *J. Phys. Chem. A*
   **2022**, *126*, 720–732. DOI: [`10.1021/acs.jpca.1c09336`](https://doi.org/10.1021/acs.jpca.1c09336).
   Used for: the structures, energies and literature values of the ruthenium [2+2] case study
-  (v0.10.3), against which Eta-RxnCat's own UMA and GFN2 values are compared.
+  (v0.10.3), against which Eta-RxnCat's own UMA and GFN2 values are compared. Its SI PDF has its own
+  record, DOI: [`10.1021/acs.jpca.1c09336.s001`](https://doi.org/10.1021/acs.jpca.1c09336.s001)
+  (the case's `SOURCES.md` states its licence).
 - Peschek, N.; Wannowius, K.-J.; Plenio, H. The Initiation Reaction of Hoveyda–Grubbs Complexes
   with Ethene. *ACS Catal.* **2019**, *9*, 951–959. DOI:
   [`10.1021/acscatal.8b03445`](https://doi.org/10.1021/acscatal.8b03445). Used for: background of
@@ -1071,8 +1073,10 @@ Basis of the v0.8.0 energetic span analyzer.
   Theory-Inspired Design of Ir/P,S-Catalysts for Asymmetric Hydrogenation of Olefins.
   *Organometallics* **2021**, *40*, 3424–3435. DOI:
   [`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450). Used for: the
-  structures, energies and derived values of the iridium hydrogenation case study (v0.10.6), CC BY
-  4.0, against which Eta-RxnCat's own UMA values are compared.
+  structures, energies and derived values of the iridium hydrogenation case study (v0.10.6),
+  against which Eta-RxnCat's own UMA values are compared. Its SI coordinate file has its own record,
+  DOI: [`10.1021/acs.organomet.1c00450.s001`](https://doi.org/10.1021/acs.organomet.1c00450.s001)
+  (the case's `SOURCES.md` states its licence).
 - Wang, J. et al. *Nat. Commun.* **2020**, *11*, 5527. DOI:
   [`10.1038/s41467-020-19294-8`](https://doi.org/10.1038/s41467-020-19294-8). Used for: the other
   candidate considered for the v0.10.1 case when it was planned; no data is taken from it.

@@ -74,7 +74,8 @@ missing or altered one by name. A graph that holds coordinates is rebuilt from a
 coordinate-free skeleton and the supplied files (`tests/e2e/build_case_graph.py`). Every test that
 reads the case skips with a named reason when the SI is not supplied (`tests/si_data.py`), and
 `tools/publish_scrub.py` refuses a tracked file that a `si.sha256` lists, or a copy of one under
-another name.
+another name. When two records give one file different licences, the person decides for that case,
+and its `SOURCES.md` states both.
 
 ## A printed value that does not reproduce
 

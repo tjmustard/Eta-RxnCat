@@ -23,6 +23,7 @@ from eta_rxncat.casestudy.si import SI_ENV, si_root, si_state
 
 CASES = Path(__file__).resolve().parent / "e2e" / "data" / "cases"
 NHC_CASE = CASES / "nhc-michael-wang2020"
+IR_CASE = CASES / "ir-ps-hydrogenation-faiges2021"
 
 
 def skip_reason(case_dir: Path) -> str | None:
@@ -39,6 +40,9 @@ def si_mark(case_dir: Path) -> pytest.MarkDecorator:
 
 requires_nhc = si_mark(NHC_CASE)
 """Skips a test that reads the NHC case (``load_case``, its plans, its graph or its xyz)."""
+
+requires_ir = si_mark(IR_CASE)
+"""Skips a test that reads the Ir case's structures (``load_case``, its plan, graph or xyz)."""
 
 
 def named(names: Iterable[str]) -> list[pytest.ParameterSet]:
@@ -93,11 +97,13 @@ def local_fixture_mark(case_dir: Path, relative: str, sha256: str) -> pytest.Mar
 
 __all__ = [
     "CASES",
+    "IR_CASE",
     "NHC_CASE",
     "case_param",
     "local_fixture",
     "local_fixture_mark",
     "named",
+    "requires_ir",
     "requires_nhc",
     "si_mark",
     "skip_reason",

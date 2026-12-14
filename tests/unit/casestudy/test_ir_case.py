@@ -1,31 +1,44 @@
 """The Ir hydrogenation case, offline (v0.10.6 slice 03).
 
 Faiges, Borràs, Pastor, Pàmies, Besora and Diéguez, Organometallics 2021, 40, 3424, DOI
-10.1021/acs.organomet.1c00450 (CC BY 4.0). V1 (L2_R minus L2_S) is the only gate; L1_R is a
-measured record in no plan and no comparison (TJ, 2026-12-13). No ΔG is compared; every free energy
-eta reports is quasi-RRHO (Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497).
+10.1021/acs.organomet.1c00450. Its structures are not in the repository: the tests that read one
+need ``ETA_RXNCAT_SI_DIR`` and skip without it (ADR-0099). V1 (L2_R minus L2_S) is the only gate;
+L1_R is a measured record in no plan and no comparison (TJ, 2026-12-13). No ΔG is compared; every
+free energy eta reports is quasi-RRHO (Grimme, Chem. Eur. J. 2012, 18, 9955,
+DOI 10.1002/chem.201200497).
 """
 
 import hashlib
 import json
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
 import yaml
 
-from eta_rxncat.casestudy import check_case, load_case
+from eta_rxncat.casestudy import CaseSpec, check_case, load_case
 from eta_rxncat.casestudy.check import load_plan
+from eta_rxncat.casestudy.si import resolve_case_file
 from eta_rxncat.core import MolecularState
 from eta_rxncat.engines.units import HARTREE_KCAL_MOL
 from eta_rxncat.mapping import perceive_bonds
 from eta_rxncat.orchestrator.run_plan import PlanBindingError, bind_plan
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from si_data import local_fixture, local_fixture_mark, requires_ir  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[3]
 CASE = ROOT / "tests" / "e2e" / "data" / "cases" / "ir-ps-hydrogenation-faiges2021"
 TUTORIAL = ROOT / "docs" / "tutorials" / "ir-ps-hydrogenation-faiges2021.md"
 LABEL = "measured once, not re-run by this case"
+LOCAL_FIXTURES = {
+    "L1_R/start.xyz": "98963167b0536e71b00e653653acaa077d4aa8e1fd0c8bdd63d8f3ed40c4a54d",
+    "L1_R/saddle.xyz": "fa84c612f650913c964357640065b3bf8f5359d7a654996cb2912345dd7cab2a",
+}
+"""Eta's two L1_R geometries: adapted from the paper's, so outside the repository."""
 
 PINNED_XYZ = {
     "L2_S": "5a54dcab4f4075eae8341942b71da858c9139cb462ac1e023354f3e884182b06",
@@ -52,6 +65,11 @@ def _xyz(path: Path) -> tuple[list[str], np.ndarray]:
     return [r[0] for r in rows], np.array([[float(v) for v in r[1:4]] for r in rows])
 
 
+def _manifest() -> CaseSpec:
+    """``case.yaml`` alone, validated without opening a structure."""
+    return CaseSpec.model_validate(yaml.safe_load((CASE / "case.yaml").read_text(encoding="utf-8")))
+
+
 def _json(name: str) -> dict:  # type: ignore[type-arg]
     return json.loads((CASE / "measurements" / name).read_bytes())
 
@@ -60,19 +78,17 @@ def _kcal(energies: dict[str, float], first: str, second: str) -> float:
     return (energies[second] - energies[first]) * HARTREE_KCAL_MOL
 
 
-def _distance(x: np.ndarray, i: int, j: int) -> float:
-    return float(np.linalg.norm(x[i] - x[j]))
-
-
+@requires_ir
 def test_case_check_passes() -> None:
-    """``case check`` finds nothing on the committed case."""
+    """``case check`` finds nothing on the case."""
     assert check_case(CASE / "case.yaml") == []
 
 
+@requires_ir
 @pytest.mark.parametrize("name", sorted(PINNED_XYZ))
 def test_structures_match_the_pins_and_the_printed_energies(name: str) -> None:
     """Each file's bytes, its +1 singlet formula, and the header's energy."""
-    data = (CASE / "xyz" / f"{name}.xyz").read_bytes()
+    data = resolve_case_file(CASE / "xyz" / f"{name}.xyz").read_bytes()
     assert hashlib.sha256(data).hexdigest() == PINNED_XYZ[name]
     assert b"\r" not in data
     assert f"E= {SI_ENERGIES[name]:.8f} hartree" in data.decode("utf-8").splitlines()[1]
@@ -82,10 +98,11 @@ def test_structures_match_the_pins_and_the_printed_energies(name: str) -> None:
     assert float(energy.value_hartree or "nan") == SI_ENERGIES[name]
 
 
+@requires_ir
 @pytest.mark.parametrize("name", sorted(CORES))
 def test_the_core_follows_the_written_rule(name: str) -> None:
     """Ir, the moving H, every H bonded to Ir, the receiving C and the olefin's other Ir carbon."""
-    symbols, x = _xyz(CASE / "xyz" / f"{name}.xyz")
+    symbols, x = _xyz(resolve_case_file(CASE / "xyz" / f"{name}.xyz"))
     state = MolecularState(symbols=symbols, coordinates=x.tolist(), charge=1, spin_multiplicity=1)
     bonded: dict[int, set[int]] = {i: set() for i in range(len(symbols))}
     for i, j, *_ in perceive_bonds(state):
@@ -107,7 +124,7 @@ def test_the_derived_values_are_the_si_energies_differences() -> None:
     """V1, V2 and V3, derived by us from the printed energies; only V1 is confirmed."""
     v1 = _kcal(SI_ENERGIES, "L2_S", "L2_R")
     v2 = _kcal(SI_ENERGIES, "L1_S", "L1_R")
-    rows = {row.id: row for row in load_case(CASE / "case.yaml").literature}
+    rows = {row.id: row for row in _manifest().literature}
     assert sorted(rows) == ["V1", "V2", "V3"]
     for row_id, computed in (("V1", v1), ("V2", v2), ("V3", v1 - v2)):
         assert float(rows[row_id].value) == pytest.approx(computed, abs=5e-4)
@@ -137,7 +154,7 @@ def test_the_six_uma_values_recompute_from_the_stored_energies() -> None:
 def test_the_record_calls_v2_and_v3_derived() -> None:
     """The first column is ours, from the SI's electronic energies; no key says "paper"."""
     table = _json("L1_R.json")["8_v2_and_v3"]
-    rows = {row.id: row for row in load_case(CASE / "case.yaml").literature}
+    rows = {row.id: row for row in _manifest().literature}
     assert "paper" not in table
     assert table["derived_from_si_electronic_energies"] == {
         key: float(rows[key].value) for key in ("V2", "V3")
@@ -163,7 +180,7 @@ def test_the_public_text_gives_the_papers_final_figures(path: Path) -> None:
 
 def test_v1_is_the_only_comparison_and_the_gate() -> None:
     """The window [2.4, 4.6], margin 1.0, on a basis holding eta's two values."""
-    spec = load_case(CASE / "case.yaml")
+    spec = _manifest()
     (comparison,) = spec.comparisons
     assert (comparison.id, comparison.literature_id, comparison.plan) == ("V1", "V1", "uma")
     selector = comparison.selector
@@ -179,6 +196,7 @@ def test_v1_is_the_only_comparison_and_the_gate() -> None:
     assert basis["values_kcal_mol"]["V1"] == [round(v, 3) for v in values] == [3.567, 3.492]
 
 
+@requires_ir
 def test_l1_r_is_in_no_plan_and_no_comparison() -> None:
     """One plan of three transition states; no comparison names L1_R."""
     spec = load_case(CASE / "case.yaml")
@@ -189,6 +207,7 @@ def test_l1_r_is_in_no_plan_and_no_comparison() -> None:
     assert "L1_R" not in json.dumps([c.model_dump(mode="json") for c in spec.comparisons])
 
 
+@requires_ir
 def test_the_plan_binds_charged_seeds_only_with_the_check_values() -> None:
     """Charge +1, no reactants, 0.45 and 0.15 on each TS, the GFN2 level a single point."""
     plan = load_plan(CASE, load_case(CASE / "case.yaml").plan("uma"))
@@ -208,6 +227,7 @@ def test_the_plan_binds_charged_seeds_only_with_the_check_values() -> None:
     ]
 
 
+@requires_ir
 @pytest.mark.parametrize(
     ("change", "code"),
     [
@@ -247,24 +267,36 @@ def test_l1_r_has_no_valid_check_value() -> None:
 
 def test_the_l1_r_saddle_also_meets_attempt_1s_limits() -> None:
     """C-H, Ir-H and H-H within 0.15 A of the paper's; every other mode at most 0.42."""
-    _, saddle = _xyz(CASE / "measurements" / "L1_R" / "saddle.xyz")
-    _, paper = _xyz(CASE / "xyz" / "L1_R.xyz")
-    for i, j in ((96, 97), (92, 97), (94, 126)):
-        assert abs(_distance(saddle, i, j) - _distance(paper, i, j)) <= 0.15
-    motion = _json("L1_R/verdict.json")["member"]["bond_motion"]
-    assert motion["max_non_reaction_signed_overlap"] <= 0.42
+    verdict = _json("L1_R/verdict.json")
+    for bond in ("CH", "IrH", "HH"):
+        assert abs(verdict["distances"][bond] - verdict["distances_SI"][bond]) <= 0.15
+    assert verdict["member"]["bond_motion"]["max_non_reaction_signed_overlap"] <= 0.42
 
 
 def test_the_record_holds_the_eight_points_and_traces_to_its_files() -> None:
-    """Eight points; the four committed raw files are the ones its sha256 list names."""
+    """Eight points; the two committed raw files are the ones its sha256 list names."""
     record = _json("L1_R.json")
     assert [key.split("_")[0] for key in record] == [str(n) for n in range(1, 9)]
     sources = record["1_what_it_is"]["source_sha256"]
-    for name in ("scan.json", "verdict.json", "start.xyz", "saddle.xyz"):
+    for name in ("scan.json", "verdict.json"):
         data = (CASE / "measurements" / "L1_R" / name).read_bytes()
         assert hashlib.sha256(data).hexdigest() == sources[f"L1_R/{name}"]
+    for name, pin in LOCAL_FIXTURES.items():
+        assert sources[name] == pin
     assert sources["xyz/L1_R.xyz"] == PINNED_XYZ["L1_R"]
     assert _json("L1_R/verdict.json")["result"] == "PASS"
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        pytest.param(name, marks=local_fixture_mark(CASE, name, pin))
+        for name, pin in LOCAL_FIXTURES.items()
+    ],
+)
+def test_the_records_geometry_files_are_the_ones_it_names(name: str) -> None:
+    """``start.xyz`` and ``saddle.xyz``, outside the repository: only we have them."""
+    assert local_fixture(CASE, name, LOCAL_FIXTURES[name]) is not None
 
 
 def test_the_record_and_the_tutorial_carry_the_label_and_the_cites() -> None:

@@ -1,11 +1,12 @@
 """The Ir tutorial, offline (v0.10.6 slice 03).
 
 The tutorial's blocks run the real ``eta-rxncat`` commands. The first, ``case check``, runs on the
-committed case. The others run ``run`` on the fake engine of ``test_scheduler`` through a shim, on a
-toy plan with the case's node ids; the toy is neutral and opts out of the bond-motion check, because
-the fake engine has no charged chemistry. The real charged run is the E2E. The case is Faiges,
-Borràs, Pastor, Pàmies, Besora and Diéguez, DOI 10.1021/acs.organomet.1c00450; every free energy
-reported is quasi-RRHO (Grimme 2012, DOI 10.1002/chem.201200497), and none is compared.
+case with its SI files (skipped without ``ETA_RXNCAT_SI_DIR``). The others run ``run`` on the fake
+engine of ``test_scheduler`` through a shim, on a toy plan with the case's node ids; the toy is
+neutral and opts out of the bond-motion check, because the fake engine has no charged chemistry. The
+real charged run is the E2E. The case is Faiges, Borràs, Pastor, Pàmies, Besora and Diéguez, DOI
+10.1021/acs.organomet.1c00450; every free energy reported is quasi-RRHO (Grimme 2012, DOI
+10.1002/chem.201200497), and none is compared.
 """
 
 import json
@@ -26,9 +27,11 @@ sys.path.insert(0, str(TESTS / "unit" / "orchestrator"))
 sys.path.insert(0, str(TESTS / "unit" / "mapping"))
 
 import tutorial_runner  # noqa: E402
+from si_data import requires_ir  # noqa: E402
 from test_scheduler import level, toy_plan, ts_start  # noqa: E402
 from test_tutorial_runner import environment  # noqa: E402
 
+from eta_rxncat.casestudy.si import read_manifest, resolve_case_file  # noqa: E402
 from eta_rxncat.core import RunPlan  # noqa: E402
 
 CASES = TESTS / "e2e" / "data" / "cases"
@@ -84,9 +87,15 @@ def toy() -> RunPlan:
 
 
 def case_copy(root: Path) -> Path:
-    """A cases directory holding the committed case, with the README ``case check`` reads."""
+    """A cases directory holding the case and its SI files, with the README ``case check`` reads."""
     cases = root / "tests" / "e2e" / "data" / "cases"
-    shutil.copytree(CASES / CASE_ID, cases / CASE_ID)
+    case_dir = cases / CASE_ID
+    shutil.copytree(CASES / CASE_ID, case_dir)
+    # the copy is in-tree: the test rewrites the plan, so it holds the SI files itself
+    for rel in read_manifest(case_dir):
+        (case_dir / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(resolve_case_file(CASES / CASE_ID / rel), case_dir / rel)
+    (case_dir / "si.sha256").unlink()
     shutil.copy(ROOT / "README.md", root / "README.md")
     return cases
 
@@ -158,13 +167,15 @@ def test_the_tutorial_names_the_two_refusals() -> None:
         assert f"`{code}`" in text, code
 
 
-def test_the_real_case_check_block_passes_on_the_committed_files(tmp_path: Path) -> None:
-    """The first block, on the committed case: exit 0."""
+@requires_ir
+def test_the_real_case_check_block_passes_with_the_si_files(tmp_path: Path) -> None:
+    """The first block, on the case with its structures: exit 0."""
     (result,) = run_in(tmp_path, tutorial_blocks()[:1], case_copy(tmp_path / "repo"))
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.startswith("OK ")
 
 
+@requires_ir
 def test_every_block_runs_and_v1_reads_the_node_energies(tmp_path: Path) -> None:
     """Blocks 2 to 5, verbatim: one row, V1, reads ``energy: e`` from L2_S to L2_R."""
     results = run_in(tmp_path, tutorial_blocks()[1:], toy_case(tmp_path / "repo"))

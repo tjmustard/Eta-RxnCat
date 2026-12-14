@@ -19,9 +19,9 @@ step, two for each of the ligands L1 and L2. Each is C56H65IrO4PS, 128 atoms, ch
 | `L1_S` | TSL1/re-/MIB/SulfurS | S | yes |
 | `L1_R` | TSL1/si+/MIB/SulfurS | R | no, see [L1_R](#l1_r-found-but-not-gated) |
 
-The structures and their energies are the paper's, under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). `SOURCES.md` in the case directory says
-what was changed.
+The structures and their energies are the paper's. The structures are not in this repository: see
+[Obtaining the SI](#obtaining-the-si). `SOURCES.md` in the case directory gives the licence records
+and says what is changed.
 
 ## What the comparison covers, and what it does not
 
@@ -76,6 +76,36 @@ apart. Both were **measured once, not re-run by this case**:
 | V3 | +5.474 | +4.966 | +4.280 |
 
 Neither V2 nor V3 gates anything, and the case has no comparison row for either.
+
+## Obtaining the SI
+
+The structures are in the paper's supporting information (SI) and are not redistributed here: two
+records give the SI's coordinate file different licences (`SOURCES.md` of the case states both).
+Neither the four structures nor the graph built from them are in this repository. They live in a
+directory of your own, named by `ETA_RXNCAT_SI_DIR`, laid out as the case directory is. Every file
+there is checked against the sha256 that the case's `si.sha256` pins, so a wrong or edited file is
+refused by name.
+
+Download the SI of the paper, DOI
+[`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450), from the publisher:
+the supplementary data that holds the structures' coordinates, as the zip or as the text file inside
+it. Then, from the repository root, give it to the first command:
+
+```sh
+export ETA_RXNCAT_SI_DIR=~/eta-si
+python3 tests/e2e/ir_si_to_xyz.py <SI file or zip> \
+  "$ETA_RXNCAT_SI_DIR/ir-ps-hydrogenation-faiges2021/xyz"
+uv run --no-sync python tests/e2e/build_case_graph.py \
+  tests/e2e/data/cases/ir-ps-hydrogenation-faiges2021
+```
+
+The first writes the four structures, only if all four have their pinned sha256; it exits 2 for
+another file. The second builds the graph from a committed skeleton (the graph without coordinates)
+and your four files, only if its sha256 equals the pin.
+
+Keep `ETA_RXNCAT_SI_DIR` exported in the shell that runs the blocks below. Without it, `case check`
+and every run stop with an error that names the variable, the missing file and this case's
+`SOURCES.md`, and the case's tests skip with the same reason.
 
 ## Before you start
 
@@ -207,8 +237,8 @@ Open `bundle/index.html`. The output directory of a bundle must be new or empty.
 
 ## L1_R: found, but not gated
 
-`L1_R` is the paper's R-leading transition state for ligand L1. It is in the case with its structure
-and energy, but in no plan and no comparison. What follows was **measured once, not re-run by this
+`L1_R` is the paper's R-leading transition state for ligand L1. It is in the case with its energy, and
+its structure comes with the SI, but it is in no plan and no comparison. What follows was **measured once, not re-run by this
 case**. The whole record is `measurements/L1_R.json` in the case directory.
 
 **At the paper's geometry, eta does not start a search at its defaults.** UMA has no imaginary mode

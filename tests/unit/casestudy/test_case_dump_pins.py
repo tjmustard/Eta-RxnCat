@@ -30,7 +30,7 @@ CASES = Path(__file__).resolve().parents[2] / "e2e" / "data" / "cases"
 
 CASE_DUMP_SHA256 = {
     "cpa-aza-cope-falcone2021": "ade85691bcf12e3ad018d0a29348e91ce1e93eda1e0ba08aab70575b61a89d10",
-    "ir-ps-hydrogenation-faiges2021": "f876950ea7346f59d7d3892fc08c930de8bd46abc65d73a471b4154c6551d001",  # noqa: E501
+    "ir-ps-hydrogenation-faiges2021": "f86f3bc6bee6f3eb76af1b7a47aa8d1cd21581e4541acf3041ac89e2fbb3a4af",  # noqa: E501
     "nhc-michael-wang2020": "e5eb8764f6cf5f741df8f6584976f17c0ac0ef7e9f1f97baee29801ec31e70ac",
     "ru-metathesis-martinez2022": "9ae46a8d56163af96cd0bb5fcc7f4abaf2edbab3bb325440f0cf07871256e7dc",  # noqa: E501
     "sn2-cl-identity-parthiban2001": "86ca3d95e023cbf25f4e785da73996d406d5169658448250b4e2ea037c1f0c76",  # noqa: E501
