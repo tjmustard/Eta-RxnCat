@@ -10,7 +10,7 @@ intent: "No Ir structure stays in the repository: the case reads the user's copy
 depends_on: [OPR.0.10.6.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/cases/ir-ps-hydrogenation-faiges2021/**", tests/e2e/data/cases/ru-metathesis-martinez2022/SOURCES.md, tests/e2e/ir_si_to_xyz.py, tests/si_data.py, tests/unit/casestudy/test_ir_si_to_xyz.py, tests/unit/casestudy/test_ir_case.py, tests/unit/casestudy/test_ir_tutorial.py, tests/unit/casestudy/test_case_dump_pins.py, tests/unit/orchestrator/test_shipped_plan_keys_v0106.py, docs/tutorials/ir-ps-hydrogenation-faiges2021.md, docs/licence-inventory.md, docs/case-studies/POLICY.md, README.md]
@@ -158,14 +158,14 @@ moved, is yours to fix: name it in the proof. Anything else is a stop.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; record the Start sha; check the four input sha256s.
-- [ ] Copy the files outside and check them there. Write `ir_si_to_xyz.py` and its test, and compare its output with the copies.
-- [ ] Skeleton, graph, `si.sha256`; remove the seven files; `case check` and the plan digest.
-- [ ] `tests/si_data.py`, the three test files, the pin.
-- [ ] The texts. Sweep the repository for "CC BY 4.0" beside Faiges or Ir, and for links to the removed files.
-- [ ] Stage the new files, then run the suites in both states (through the line, 4096 MiB). Scrub.
-- [ ] Commit named files; then both scans on the repository. Don't unpack the tree for them: it holds the candidates folder (SR-3).
-- [ ] Updater once; proof; progress `executed`; hand back.
+- [x] `hyper_codegraph.py index`; progress `executing`; record the Start sha; check the four input sha256s.
+- [x] Copy the files outside and check them there. Write `ir_si_to_xyz.py` and its test, and compare its output with the copies.
+- [x] Skeleton, graph, `si.sha256`; remove the seven files; `case check` and the plan digest.
+- [x] `tests/si_data.py`, the three test files, the pin.
+- [x] The texts. Sweep the repository for "CC BY 4.0" beside Faiges or Ir, and for links to the removed files.
+- [x] Stage the new files, then run the suites in both states (through the line, 4096 MiB). Scrub.
+- [x] Commit named files; then both scans on the repository. Don't unpack the tree for them: it holds the candidates folder (SR-3).
+- [x] Updater once; proof; progress `executed`; hand back.
 
 **For the audit.**
 - Make the four files yourself from the published SI file, build the graph, and run the suite in both states.
@@ -183,13 +183,13 @@ moved, is yours to fix: name it in the proof. Anything else is a stop.
 
 ## Proof contract
 
-- [ ] The four input sha256s. The seven files' sha256s outside the repository, taken before the removal.
-- [ ] The converter's run on the published file: exit, and four matching sha256s. No coordinate.
-- [ ] The graph's sha256, the plan digest, and `case check`'s exit.
-- [ ] Both suite states: command, exit, totals. With the SI: **the number of Ir and NHC skips, which is 0.**
-- [ ] Both scans, with their counts: the seven old files, and no other hit.
-- [ ] The pin that moved, and the sentence that no other did.
-- [ ] ruff, the ruff format oracle, mypy, pytest (both suite forks) and the scrub, each with command and exit.
+- [x] The four input sha256s. The seven files' sha256s outside the repository, taken before the removal.
+- [x] The converter's run on the published file: exit, and four matching sha256s. No coordinate.
+- [x] The graph's sha256, the plan digest, and `case check`'s exit.
+- [x] Both suite states: command, exit, totals. With the SI: **the number of Ir and NHC skips, which is 0.**
+- [x] Both scans, with their counts: the seven old files, and no other hit.
+- [x] The pin that moved, and the sentence that no other did.
+- [x] ruff, the ruff format oracle, mypy, pytest (both suite forks) and the scrub, each with command and exit.
 
 ## Source material
 

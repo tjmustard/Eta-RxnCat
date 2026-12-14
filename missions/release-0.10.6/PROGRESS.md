@@ -19,6 +19,6 @@
 | OPR.0.10.6.4 | 04-e2e-phase3 | compiled | OPR.0.10.6.1, OPR.0.10.6.2, OPR.0.10.6.3, OPR.0.10.6.6 | 2026-12-13T18:22:17+00:00 compiled |
 | OPR.0.10.6.5 | 05-verdict | compiled | OPR.0.10.6.4 | 2026-12-13T18:22:18+00:00 compiled |
 | OPR.0.10.6.6 | 06-l1r-gated | compiled | OPR.0.10.6.3 | 2026-12-13T22:39:26+00:00 compiled |
-| OPR.0.10.6.7 | 07-ir-external-si | compiled | OPR.0.10.6.3 | 2026-12-13T23:48:48+00:00 compiled |
+| OPR.0.10.6.7 | 07-ir-external-si | executed | OPR.0.10.6.3 | 2026-12-14T01:52:51+00:00 executed |
 | OPR.0.10.6.8 | 08-ch-window | compiled | OPR.0.10.6.7 | 2026-12-13T23:48:48+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->
