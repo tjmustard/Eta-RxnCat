@@ -6595,7 +6595,7 @@ nodes:
   context: null
   pointer:
     path: lore/ADRs/ADR-0110-a-ts-s-mode-limits-are-set-from-its-imaginary-mode-only-mode.md
-  content_sha256: dd9b636b8c118aeb3d927366ba68728c66124855f987e95b2cd2e68b290f9dd7
+  content_sha256: b09dc3679e14302fe6d18761b5e57578cee3445b729e7057fe12c21ffe999a14
   anchors:
     components:
     - eta_rxncat_thermo

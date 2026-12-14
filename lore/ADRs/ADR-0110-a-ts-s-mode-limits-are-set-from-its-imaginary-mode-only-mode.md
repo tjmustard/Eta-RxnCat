@@ -42,8 +42,9 @@ it. The limit was applied by people, when a value was set and when a run was jud
    geometry under item 2 lists it, with its overlap and the reason.
 6. **An exception to ADR-0040 for L1_R and L1_S of Faiges 2021.** ADR-0040 wants the paper's geometry to pass the mode check on UMA,
    and sends a miss to TJ first.
-   - **L1_R** has no imaginary mode there. TJ, 2026-12-13, "A: yes to both (Rec)": it may be a checked TS, started from the geometry
-     eta made. If L1_R isn't in the shipped plan, this line has no effect.
+   - **L1_R** has no imaginary mode there. TJ, 2026-12-13, "A: yes to both (Rec)": it may be a checked TS. Its start is the paper's
+     geometry with one hydrogen moved by a fixed rule (TJ, 2026-12-13: "A: rule-moved H, 1-2 tries (Rec)"), because the start eta made first
+     can't be shipped. If L1_R isn't in the shipped plan, this line has no effect.
    - **L1_S** has two, at −444 and −145 cm⁻¹. The first is the reaction (overlap 0.581) and the second is not (0.027). Its saddle on
      UMA has exactly one (overlap 0.555). TJ, 2026-12-13: "A: yes, both L1 TSs (Rec)".
 
@@ -81,7 +82,7 @@ counts the geometries these values were set from. The last column is the old low
 | Ir L2_S | 0.45 | 0.576 paper, 0.517 saddle | 0.467 | yes | 0.423 |
 | Ir L2_R | 0.45 | 0.568 paper, 0.510 saddle | 0.460 | yes | 0.436 |
 | Ir L1_S | 0.45 | 0.555 saddle | 0.505 | yes | 0.415 |
-| Ir L1_R | 0.40 (TJ, 2026-12-13) | 0.474 saddle | 0.424 | yes | 0.424 |
+| Ir L1_R | 0.40 (TJ, 2026-12-13) | 0.474 saddle, found twice | 0.424 | yes | 0.424 |
 
 - **Ru** shares one value, set by TS_trans; TS_cis alone would allow 0.40. The row lists kept members only. Counting the excluded ones
   changes nothing: six TS_cis searches ended on one saddle at 0.511 (five refused by the face check, one by the TS validation), and
@@ -93,7 +94,10 @@ counts the geometries these values were set from. The last column is the old low
 - **Pd's 0.35** (ADR-0094 item 4) isn't in the table because it isn't built. It will be set again under this rule.
 - **L1_S** would allow 0.50 on its own. TJ approved one value, 0.45, for the three Ir TSs on 12-13. Its paper geometry is
   not counted: it has two imaginary modes, at −444 cm⁻¹ (overlap 0.581) and −145 cm⁻¹.
-- **L1_R's** paper geometry is not counted: it has no imaginary mode on UMA.
+- **L1_R's** paper geometry is not counted: it has no imaginary mode on UMA. Its saddle was found on 2026-12-13 (0.4738) and again on
+  2026-12-14 UTC from the start that ships (0.4737). The two are 0.00002 Å apart.
+- **A GFN2 search for L2_S** (2026-12-03) ended at C–H 2.073 Å with overlap 0.104. The distance check refuses it, because the window ends at
+  1.9, so it doesn't count.
 - CPA, NHC and Cu use the global 0.50, so item 2 never applied to them.
 
 The per-bond floors follow the same rule:
@@ -114,14 +118,14 @@ The per-bond floors follow the same rule:
 
 ## The scan points
 
-L1_R's start came from a scan: the forming C–H was held at 14 distances, out and back, and everything else was relaxed on UMA. The same
+The start of 2026-12-13 came from a scan: L1_R's forming C–H was held at 14 distances, out and back, and everything else was relaxed on UMA. The same
 scan ran first on L2_S as a control. Hessians were stored for six points of each. These are the ten with exactly one
 mode below −20 cm⁻¹:
 
 | TS | Sweep, point | C–H (Å) | Imaginary mode (cm⁻¹) | Signed overlap | C–H score | Ir–H score | Highest positive-mode overlap |
 |---|---|---|---|---|---|---|---|
 | L1_R | forward 2 | 1.345 | −20.9 | **0.1480** | 0.139 | 0.079 | 0.3713 |
-| L1_R | forward 3 (the start) | 1.401 | −342.3 | 0.5497 | 0.582 | 0.223 | 0.4060 |
+| L1_R | forward 3 (the 12-13 start) | 1.401 | −342.3 | 0.5497 | 0.582 | 0.223 | 0.4060 |
 | L1_R | forward 4 | 1.453 | −326.6 | 0.5446 | 0.595 | 0.199 | 0.4131 |
 | L1_R | backward 2 | 1.350 | −189.3 | **0.4099** | 0.399 | 0.204 | 0.3853 |
 | L1_R | backward 3 | 1.402 | −342.5 | 0.5571 | 0.590 | 0.226 | 0.4017 |
@@ -164,8 +168,10 @@ converged saddles. How low the overlap goes at a scan point depends on which dis
 - **Each value comes from the saddle it checks.** So it can't show that this saddle is right. It only shows that a later run gives
   the same one. ADR-0103 says this for S_N2, and it holds for all of them.
 - **Ru has no per-bond floor.** There, an overlap of 0.35 now stands with less behind it than at the other TSs.
-- **L1_R is checked although its paper geometry never passed.** Its value rests on one saddle, found once, from a start eta made.
-- **L1_R's mode really is mixed.** At its saddle, an Ir–H stretch comes within 0.08 of the reaction mode. That stays true, and stays in
+- **L1_R is checked although its paper geometry never passed.** Its value rests on one saddle, found
+  twice, from two starts.
+- **L1_R's mode really is mixed.** At its saddle, an Ir–H stretch comes within 0.08 of the reaction mode (0.0800 and 0.07995
+  in the two runs). That stays true, and stays in
   its record.
 
 **What still protects a result.**
