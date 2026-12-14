@@ -6,10 +6,22 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+| Proof contract item | Where in `proof/01-builder.md` |
+|---|---|
+| Each `job run` line with exit, wall, peak, resubmits | §1 |
+| Start → end record per TS, with timestamp | §2 |
+| The seven stop rules | §3 |
+| V1 to V3, four faces, S_N2 barriers and frequencies | §2 to §4 |
+| Staging check and the Ir files | §5 |
+| Suite with the SI, Ir and NHC skips 0 | §8 |
+| Candidates commit, bundle manifests, records | §6 |
+| Phase 3 body's path | §7 |
+| ruff, format, mypy, pytest, scrub | §8 |
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: Ir four TSs one member each, V1 pass +3.492; S_N2 UMA 14.202, GFN2 10.60; all 7 stop rules clear; staging check exit 0; suites exit 0, 0 Ir or NHC skips
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+The six TSs and three promotions await TJ's Phase 3. L2_R's Ir-H score clears its stop by 0.008. The Ir job's line tree peak was over its reservation (proof §1).
