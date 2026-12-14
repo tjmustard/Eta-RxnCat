@@ -22,15 +22,10 @@ licence:
   article: CC BY 4.0 by the licence fields of Crossref and OpenAlex; the article itself prints only '©
     2021 The Authors'
   article_locator: article p. 3424
-  si: none stated
+  si: 'two records disagree: CC BY-NC 4.0 (ACS''s figshare record of the coordinate file) and CC BY 4.0
+    (ACS''s article page and Crossref); SOURCES.md'
   verified_on: '2026-12-13'
   committed:
-  - xyz/L2_S.xyz
-  - xyz/L2_R.xyz
-  - xyz/L1_S.xyz
-  - xyz/L1_R.xyz
-  - measurements/L1_R/start.xyz (adapted)
-  - measurements/L1_R/saddle.xyz (adapted)
   - the four printed electronic energies in case.yaml
 structures:
 - id: L2_S

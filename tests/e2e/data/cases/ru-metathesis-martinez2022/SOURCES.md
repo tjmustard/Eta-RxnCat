@@ -16,7 +16,11 @@ Chelated to Bis(2-mercaptoimidazolyl) Methane: A Predictive DFT Study. *J. Phys.
   article's extracted text names no licence. CC BY 4.0 rests on Crossref's `license` field for the
   DOI and on the licence link in the article's PDF, both
   <https://creativecommons.org/licenses/by/4.0/> (read 2026-12-05).
-- Supporting information: no licence of its own is stated.
+- Supporting information: no licence of its own is stated in the PDF's own text. Two records of it
+  disagree (read 2026-12-13, from metadata only): ACS's figshare record of the SI PDF, 19074058
+  (DOI `10.1021/acs.jpca.1c09336.s001`, md5 `b66500f40eda4ce2e523d99eedc57f98`), says CC BY-NC 4.0,
+  and PubMed Central holds the same SI in a record marked CC BY (PMC8842278). TJ decided on
+  2026-12-13 that the structures stay.
 
 Committed from the paper: the three structures' coordinates and the cited printed values with the one
 printed line holding each. Attribution: Martínez & Trzaskowski 2022, cited above; changes:

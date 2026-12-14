@@ -13,23 +13,56 @@ Theory-Inspired Design of Ir/P,S-Catalysts for Asymmetric Hydrogenation of Olefi
 *Organometallics* **2021**, *40*, 3424–3435, DOI
 [`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450).
 
-- **Crossref** (`api.crossref.org` works record, `license[0].URL`, read 2026-12-13) and **OpenAlex**
-  (read 2026-12-04 and 2026-12-12) give CC BY 4.0,
-  [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/).
-- **The article** prints only "© 2021 The Authors".
-- **The supporting information** states no licence.
+Read 2026-12-13, from metadata only:
 
-**Attribution.** The structures and energies are from the paper above, by its authors, under CC BY
-4.0. This repository's authors are not endorsed by them.
+- **The SI's coordinate file.** ACS's figshare record of it,
+  [16782628](https://doi.org/10.1021/acs.organomet.1c00450.s001) (DOI
+  `10.1021/acs.organomet.1c00450.s001`), says CC BY-NC 4.0. Its md5,
+  `c7d4976635fe19b5d610c5233a7ba0e9`, is that of the file this case is made from.
+- **The article.** ACS's article page and Crossref (`api.crossref.org` works record,
+  `license[0].URL`) say CC BY 4.0; so does OpenAlex (read 2026-12-04 and 2026-12-12). The article
+  itself prints only "© 2021 The Authors".
+- **ACS's terms for supporting information** say that the article's licence "may permit other uses".
 
-**What was changed.**
+The records disagree, and this file does not say which label is right. TJ decided on 2026-12-13 to
+keep the structures out of the repository.
 
-- 4 of the paper's 67 structures were extracted, their line endings changed from CRLF to LF and
-  their header lines normalised. The coordinates are the paper's.
-- `measurements/L1_R/start.xyz` and `measurements/L1_R/saddle.xyz` are adapted from the paper's
-  L1_R geometry, by relaxation on UMA.
+**Attribution.** The structures and energies are from the paper above, by its authors. This
+repository's authors are not endorsed by them.
 
-No prose, table, figure or file of the paper is committed.
+Committed from the paper: the cited printed values, with the one printed line holding each. No prose,
+table, figure or file of the paper is committed.
+
+## What is not in the repository
+
+The four `xyz/*.xyz` files and `graph/ir.graph.yaml` (which holds all four geometries) are read from
+a directory you supply: `$ETA_RXNCAT_SI_DIR/ir-ps-hydrogenation-faiges2021/<path in this
+directory>`. `si.sha256` (in `sha256sum` format) pins each of the five files. What is committed
+instead is `graph/ir.graph.skeleton.yaml`, the graph without coordinates.
+
+Download the paper's SI from the publisher, then, from the repository root:
+
+```sh
+python3 tests/e2e/ir_si_to_xyz.py <SI file or zip> \
+  "$ETA_RXNCAT_SI_DIR/ir-ps-hydrogenation-faiges2021/xyz"
+uv run --no-sync python tests/e2e/build_case_graph.py \
+  tests/e2e/data/cases/ir-ps-hydrogenation-faiges2021
+```
+
+| File | sha256 (`si.sha256`) |
+|---|---|
+| `xyz/L1_R.xyz` | `a6120933ddf0627fc2a11be33c21e74aef9e3296d83e5770be27d6d9c7999ef3` |
+| `xyz/L1_S.xyz` | `ff13bba2869fa0219e28afd68dc7c92803b7352bf1b0a388f363b9a01ce52f2d` |
+| `xyz/L2_R.xyz` | `d0a424a5b564efc04b18381f098aeae45d31f63f463f05785b0c633a0ade9a51` |
+| `xyz/L2_S.xyz` | `5a54dcab4f4075eae8341942b71da858c9139cb462ac1e023354f3e884182b06` |
+| `graph/ir.graph.yaml` | `cfe90e0fce9cb63a9f3c290fff946cccdeee6afb062fbb828d09bee503caef8f` |
+
+**What the converter changes.** It extracts 4 of the paper's 67 structures, changes their line
+endings from CRLF to LF and normalises their header lines. The coordinates are the paper's.
+
+`measurements/L1_R/start.xyz` and `measurements/L1_R/saddle.xyz`, adapted from the paper's L1_R
+geometry by relaxation on UMA, are not in the repository either. Eta made them, so they cannot be
+downloaded and `si.sha256` does not list them; `measurements/L1_R.json` records their sha256.
 
 ## The structures
 
