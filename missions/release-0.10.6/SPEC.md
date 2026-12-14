@@ -21,7 +21,8 @@ hacf_source: {draft: spec/active/Draft_PRD.md}
 eta v0.10.6 does three things:
 - It ships the Ir case study: four cationic (+1), closed-shell, 128-atom migratory-insertion TSs from Faiges 2021,
   with a tutorial, an E2E that runs it, and a review page. All four run in the shipped plan. V1, the Ir/L2 pair, is the only
-  energy gate. The fourth TS, L1_R, starts from a geometry eta made and is checked at 0.40 (below).
+  energy gate. The fourth TS, L1_R, starts from the paper's geometry with one hydrogen moved by a fixed rule, and is checked at 0.40
+  (below).
 - It fixes the TS face check, which refused the correct GFN2 S_N2 saddle, and runs the GFN2 barrier again
   (report-only).
 - It replaces the dedup pre-filter, which skips no pair today, with an exact RMSD bound that is a proof.
@@ -31,9 +32,10 @@ the forming C–H window starts at 1.15 Å.
 
 **The Ir structures don't ship (TJ, 12-13).** The numbers, the records and the tutorial do. A user supplies the paper's SI (slice 07).
 
-**One question is open: which start L1_R uses.** The start eta made can't be shipped or downloaded. TJ has the question. Until it is
-answered, what this spec says about L1_R in the shipped plan is the plan of 12-13, and **slices 06, 04 and 05 are not to be built as
-written** (T-19).
+**L1_R's start is settled (TJ, 12-13).** The first start was eta's own, so it can't be shipped or downloaded. The new one is made from the
+paper's geometry by a rule, and it passed on UMA on the first try (T-19).
+
+**Old shas.** The unpushed history was rewritten on 12-14. Look up a sha from before that in `docs/history-rewrite-2026-12-14.md`.
 
 Compiled by resolve on 2026-12-12 local time (12-13 UTC, the clock of the lead rulings cited below) from:
 - `spec/active/Draft_PRD.md` rev 2 (sha256 `7d2cbb97c9206a39b6c4a7a03ebeec3cce46e6805f511cf636d29ba4a9453c67`);
@@ -55,6 +57,8 @@ is a finding.
   change.
 - External SI (12-13), after TJ's three answers on the Ir structures, the C–H window and Ru: slices 07 and 08, and ADR-0111 (T-19 to T-23).
   The red team reviewed the draft first (0 blockers, 3 high, 6 medium, 6 low). No check value changed.
+- L1_R's start (12-14 UTC), after slices 07 and 08 were audited, the history was rewritten, and TJ's rule-made start passed: slices 06, 04
+  and 05, ADR-0110 and this spec. No check value, window or gate changed.
 
 ### TJ decisions (binding). Cite by date, never by queue id.
 
@@ -72,7 +76,7 @@ is a finding.
 | Q-L6 (12-13) | A: report L1_R, don't gate on it | **Replaced the same day by plan B,** except that V1 stays the only energy gate |
 | Plan B (12-13) | "B: 12-08 rule into v0.10.6" | ADR-0110: a mode with a positive frequency no longer limits a check value. Only this part of the 12-08 rule enters v0.10.6; leaving out the rest is the lead's ruling |
 | ADR-0109 (12-13) | "Approve it (Rec)" | ADR-0110 then supersedes it |
-| L1_R's check (12-13) | "A: yes to both (Rec)" | L1_R is a checked TS at 0.40 / 0.15, from eta's start, as an exception to ADR-0040 |
+| L1_R's check (12-13) | "A: yes to both (Rec)" | L1_R is a checked TS at 0.40 / 0.15, as an exception to ADR-0040. Asked with eta's own start; the start changed later that day, below |
 | Scan points (12-13) | "A: no, 0.40 stands (Rec)" | Asked again with the numbers shown: points of a restrained scan don't count for a value. L2_S keeps 0.45 |
 | L1_S (12-13) | "A: yes, both L1 TSs (Rec)" | The ADR-0040 exception names L1_S too: its paper geometry has two imaginary modes on UMA |
 | +4.248 (12-13) | "A: keep, label derived (Rec)" | V1's value and window stay. The release notes say that we first called it the paper's value, and that it isn't |
@@ -81,7 +85,8 @@ is a finding.
 | Ir structures (12-13) | "A: keep them out (Rec)" | Slice 07. No Ir structure, nor anything that can rebuild one, stays in the repository or in this branch's history. Users supply the SI |
 | Window (12-13) | "B: window starts at 1.15 Å" | Slice 08 and ADR-0111, for every forming C–H bond. TJ chose this over an exception for L1_R |
 | Ru's licence (12-13) | "C: leave, don't ask" | The Ru structures stay public. `SOURCES.md` and the inventory state both records. Nobody contacts ACS |
-| L1_R's start | **Open** | Asked on 12-13 |
+| L1_R's start (12-13) | "A: rule-moved H, 1-2 tries (Rec)" | The paper's geometry with H97 moved to C–H 1.40 Å. It passed on the first try (12-14, 00:53Z). The second start was not run, and the search is over |
+| Lore (12-14) | Ten ADRs approved | Among them 0107, 0108 and 0109 of this release, and ADR-0077, which confirms the C–N and C–O windows, [1.55, 2.55] Å. ADR-0110 and ADR-0111 are still PROPOSED |
 | Q-K5 B | Rh is its own release | Out (v0.10.10) |
 | Q-K6 | "Ir + all Ir–H + C=C (Rec)" | The seven-atom core, as a written rule |
 | Q-T2 C | "Per-TS (Ru rule)" | TJ approves Ir's check values before slice 03 compiles: done for the three TSs in the plan (Q-L1). L1_R's was approved on 12-13, before slice 06 compiled |
@@ -100,22 +105,30 @@ folder `drafts/v0.10.6-ir/`; sha256 `8d985414…de852b`), written before it ran.
 - Item 4 passed by 0.0000033: the gap to the next mode is 0.0800033 against a limit of 0.08. Run-to-run noise is about 0.00004, so a
   repeat could land on either side. That limit was the attempt's own, and the shipped plan doesn't have it.
 
+**The start that ships, run on 12-14 (UTC) from 00:53:46Z to 00:55:25Z,** under rules frozen before it ran (`L1R_START.md`, sha256
+`ad4720c9…da455`; the report is `L1R_RUN.md`, both in the lead's folder `drafts/v0.10.6-ext-si/`).
+- The start is the paper's geometry with H97 moved along C96–H97 to C–H 1.40 Å, the top of L1_R's own scan on UMA. No other atom moves.
+- **It passed on the first try.** First pick 0.668 (0.60 needed), 12 steps, one imaginary mode at −244.3 cm⁻¹, signed overlap 0.4737, scores
+  0.478 and 0.217, 0.092 Å from the paper's geometry, the paper's face.
+- **It is the 12-13 saddle:** 0.00002 Å RMSD and 0.00005 kcal/mol away. So V2 and V3 keep their values.
+- The gap to the next mode was 0.07995. The second attempt's own limit of 0.08 would have missed it by 0.00005.
+
 **How it got a value.**
 - Its signed overlap is 0.4738. An Ir–H stretch at 1977 cm⁻¹ has 0.3938. Under ADR-0094's two limits no usable value existed.
-- ADR-0110 drops the upper limit. 0.4738 − 0.05, rounded down to 0.05, is 0.40. The floor for each bond score is 0.15, as for the others.
+- ADR-0110 drops the upper limit. 0.4738 − 0.05, rounded down to 0.05, is 0.40. So is 0.4737 − 0.05. The floor for each bond score is 0.15, as for the others.
 
 **Which geometries count (ADR-0110 item 2).** Converged saddles and the paper's geometry, each with exactly one imaginary mode.
 - Two of the five L1_R scan points with one imaginary mode have lower overlaps, 0.148 and 0.410. Counting 0.410 would give 0.35. One L2_S
   scan point, at 0.404, would break L2_S's approved 0.45.
 - The definition was written after these numbers were known. TJ saw them and kept 0.40.
 
-**What ships (the start is open, T-19).** As planned before the Ir structures left the repository: L1_R is the fourth node of the plan,
-starting from `measurements/L1_R/start.xyz`. The case's structure `L1_R` stays the
-paper's geometry, which the SI energy belongs to. V2 and V3 are rows that gate nothing. The record of both attempts stays.
+**What ships.** L1_R is the fourth node of the plan. The graph's skeleton names the paper's file and the rule, and the graph builder makes
+the start from the user's SI. The case's structure `L1_R` stays the paper's geometry, which the SI energy belongs to. V2 and V3 are rows
+that gate nothing. The record of all three searches stays.
 
 **What it does not show.** The insertion mode is not clearly separate from the Ir–H stretch, and no rule now asks for that. Nobody
 followed the path from this saddle down to its two minima. The paper's geometry fails the mode check on UMA, so TJ made the exception to
-ADR-0040. One search found the saddle, once.
+ADR-0040. Two searches from two starts found the same saddle.
 
 **All four TSs on UMA.** ΔΔE‡ is R − S, in kcal/mol.
 
@@ -164,7 +177,7 @@ Positive means S is favoured. Resolve read every cell in the article and the SI 
 was written first.
 - **L1_R gave no TS:** `seed:ts_search_failed:mode_lost` after 75 recorded frames. The highest frame was 218.2
   kcal/mol above the start and the last was 139.0. One failed search does not prove that UMA has no such saddle, and the
-  second attempt (12-13, above) found it from a start eta made.
+  later ones (12-13 and 12-14, above) found it from other starts.
 - The other three TSs converged in 12 to 18 steps and passed every check.
 - That run used looser search options than the release plan (first pick 0.30, 300 steps), no GFN2 level and no case
   files. **The release plan has been bound, not run.**
@@ -190,8 +203,7 @@ permission.
 
 ## 2. Confidence Mandate
 
-**Score: 9/10** for this spec and for each slice except 06. Slice 06's compiled text scored 9, but it starts L1_R from a file that slice 07
-removes. It gets a new text and a new score after TJ's answer.
+**Score: 9/10** for this spec and for each slice.
 
 **Settled:**
 - Every red-team finding has a disposition (§5).
@@ -204,11 +216,12 @@ removes. It gets a new text and a new score after TJ's answer.
 
 - The case shape works: resolve built a throwaway case outside the repo (12-13), with L1_R as a structure, three TSs in
   the plan and V1 as the only comparison. The plan binds and `check_case` returns no finding.
+- L1_R's shipped start converged to the known saddle on UMA (12-14).
 - The four-TS case works too (12-13): no finding, four TSs bound, the other three unchanged, and all three rows computed from the stored
   energies. The red team repeated the check with its own edits.
 
 **Not known, not blocking:** the GFN2 S_N2 result is predicted, not run, and the release plan for Ir has been bound, not
-run (slice 04). The unit tests haven't run on the four-TS case (slice 06). The changed Ir tests haven't run with the SI present (slice 07).
+run (slice 04). The unit tests haven't run on the four-TS case (slice 06).
 
 ## 3. Scope
 
@@ -219,11 +232,11 @@ run (slice 04). The unit tests haven't run on the four-TS case (slice 06). The c
 | The face check and the frozen atoms leave out a declared breaking partner | 01 |
 | The pre-filter replaced by the exact RMSD bound, with the Mirsky reference | 02 |
 | The Ir case directory, plan, L1_R's record, tutorial and offline tests; the missing Parthiban 2001 row in the licence inventory | 03 |
-| L1_R in the plan at 0.40 / 0.15, V2 and V3 as rows without a gate, and the texts that go with ADR-0110 | 06 (before 04) |
+| L1_R in the plan at 0.40 / 0.15 from its rule-made start, the graph builder's new key, V2 and V3 as rows without a gate, and the texts that go with ADR-0110 | 06 (before 04) |
 | The Ir structures leave the repository; the two licence records for Ir and for Ru | 07 (first) |
 | The forming C–H window from 1.15 Å | 08 |
 | The heavy runs: the Ir E2E and the S_N2 case again (both plans), and one Phase 3 page | 04 |
-| The verdict: version, CHANGELOG, README, tutorials | 05 |
+| The verdict: version, CHANGELOG, README, tutorials; the C–N and C–O "pending" markers; Ir in `POLICY.md`; the inventory's Ir row | 05 |
 
 ### Out of scope
 
@@ -250,9 +263,9 @@ run (slice 04). The unit tests haven't run on the four-TS case (slice 06). The c
 | US-002 | As a maintainer, I want shipped plans unchanged | Every shipped plan keeps its `plan_sha256`, its frozen atoms and every stage key | 01 |
 | US-003 | As a user of conformer ensembles, I want the same merges in less time | Merges byte-identical on the three replayed cases, with pairs skipped on each and no wrong skip | 02 |
 | US-004 | As a computational chemist, I want to run the Ir tutorial and see eta's ΔΔE‡ beside the paper's numbers, and know which of those are the paper's own | The tutorial runs verbatim and exits 0, with the difference shown. +4.248 is labelled as derived from the SI's energies, and the paper's 0.9 and 0.1 stand beside it | 03, 04 |
-| US-005 | As a reader, I want to see what eta found for L1_R on UMA, and how | The tutorial says: at the paper's geometry eta declines to start at its defaults; the 12-12 looser search failed; the 12-13 search found the TS from a start eta made; its value is 0.40, how that was set and what wasn't counted; another mode comes within 0.08 of it. V2 and V3 are rows that gate nothing, each with the paper's own figure or "no counterpart" beside it | 06, 04 |
+| US-005 | As a reader, I want to see what eta found for L1_R on UMA, and how | The tutorial says: at the paper's geometry eta declines to start at its defaults; the 12-12 looser search failed; the 12-13 search found the TS from a start made by a scan; the 12-14 search found it again from the paper's geometry with one hydrogen moved, the start that ships; its value is 0.40, how that was set and what wasn't counted; another mode comes within 0.08 of it. V2 and V3 are rows that gate nothing, each with the paper's own figure or "no counterpart" beside it | 06, 04 |
 | US-007 | As a user with the paper's SI, I want to make the Ir case with two commands | From the published file, the script and the graph builder give files that match their pins, and `case check` passes. Without the SI, the error names the variable, the missing file and `SOURCES.md` | 07 |
-| US-006 | As TJ, I want to confirm or reject every TS on one page | One line for each TS slice 04 runs: four Ir and two S_N2. L1_R's line says that eta made its start and that its value is lower | 04 |
+| US-006 | As TJ, I want to confirm or reject every TS on one page | One line for each TS slice 04 runs: four Ir and two S_N2. L1_R's line says that a rule moved one hydrogen of its start and that its value is lower | 04 |
 
 ## 5. Technical Specifications
 
@@ -291,20 +304,20 @@ The lead accepted each finding's "Closes it" text as the default (12-13). Depart
 
 ### Finding dispositions, external-SI draft (red team 0B/3H/6M/6L, 12-13)
 
-The lead accepted all fifteen. Those on slices 04, 05 and 06 are in the drafts and enter when those slices compile.
+The lead accepted all fifteen. All are closed or in a compiled slice.
 
 | Id | Decision | Where |
 |---|---|---|
-| H-1 | A converged but weak L1_R saddle lowers the value for every start. The table of outcomes says so | With TJ's answer |
-| H-2 | The question to TJ now says that a new start needs one more L1_R search, and that it may not start | With TJ's answer |
+| H-1 | A converged but weak L1_R saddle lowers the value for every start. The table of outcomes said so | Closed: the run passed |
+| H-2 | The question to TJ said that a new start needs one more L1_R search, and that it might not start | Closed (12-13) |
 | H-3 | An allow-list of file names, a scan before anything enters the candidates folder, and a test that a rotated copy can't pass | 04 |
-| M-1 | "The same saddle" also needs an all-atom RMSD of at most 0.05 Å and a frequency within 10 cm⁻¹. A miss is a stop, not proof of a different TS | With TJ's answer |
-| M-2 | No reflog expiry and no `git gc` before the push | The history rewrite |
+| M-1 | "The same saddle" also needs an all-atom RMSD of at most 0.05 Å and a frequency within 10 cm⁻¹. A miss is a stop, not proof of a different TS | Closed: 0.00002 Å and 0.07 cm⁻¹ |
+| M-2 | No reflog expiry and no `git gc` before the push (still in force) | The history rewrite (done 12-14) |
 | M-3 | Right before the push, list the objects of the exact range and refuse the seven Ir files | 05 |
-| M-4 | `869a211`'s message loses "CC BY 4.0" in the same rewrite | The history rewrite |
-| M-5 | Two constraints in §6 and ADR-0110 item 6 have a text ready for each answer | With TJ's answer |
+| M-4 | `869a211`'s message loses "CC BY 4.0" in the same rewrite | The history rewrite (done 12-14) |
+| M-5 | Two constraints in §6 and ADR-0110 item 6 had a text ready for each answer | Closed: option A's text is in |
 | M-6 | With the SI, the proof gives the number of Ir and NHC skips, and it is 0 | 07, 08; then 06, 04, 05 |
-| L-1, L-2, L-3, L-6 | The restore is written down and tried; the fingerprints go with the private backup; the changed sha in `9c65128`'s message is recorded; the stale output is replaced | The history rewrite |
+| L-1, L-2, L-3, L-6 | The restore is written down and tried; the fingerprints go with the private backup; the changed sha in `9c65128`'s message is recorded; the stale output is replaced | The history rewrite (done 12-14) |
 | L-4, L-5 | The L1_R file test is named as the one skip with its own reason. No text says that the energies are under CC BY 4.0 | 07 |
 
 ### Resolved trade-off log
@@ -325,11 +338,12 @@ The lead accepted all fifteen. Those on slices 04, 05 and 06 are in the drafts a
 | T-12 | Slice 03's audit failed (12-13): this spec gave our differences as the paper's values, said the paper finds a reversal, and called the olefin tetrasubstituted. Add the paper's figures as case values, or as cited text | Cited text with locators. Case values would move the dump pins, and nothing compares with them. V1 to V3 stay `derived`, and every table says whose number each one is. The window, the gate and TJ's "Confirm +4.248" are unchanged | Lead and resolve |
 | T-13 | Ship L1_R as a record under the old rule, or move the 12-08 rule into v0.10.6 | Move its first part: positive-frequency modes no longer limit a value (ADR-0110). L1_R is checked at 0.40. The cost is that no limit now asks the reaction mode to stand apart | TJ (12-13); the lead for leaving out the rest |
 | T-14 | Reopen slice 03, or add a slice | A new slice, 06, between 03 and 04. Slice 03's audit closed on its own spec, and the rule change gets one diff and its own audit | Resolve; agreed by the lead (12-13) |
-| T-15 | Which geometry is L1_R in the case | Both, each in its place. The structure stays the paper's, because the SI energy belongs to it. The graph node holds eta's start, because UMA has no reaction mode at the paper's | Resolve |
+| T-15 | Which geometry is L1_R in the case | Both, each in its place. The structure stays the paper's, because the SI energy belongs to it. The graph node holds the rule-made start (T-19), because UMA has no reaction mode at the paper's | Resolve |
 | T-16 | V2 and V3 now that L1_R runs | Rows without a gate. They cost no extra computing. If L1_R fails they read `missing`, which no tool calls a failure, so slice 04 checks L1_R itself | Resolve; agreed by the lead (12-13) |
 | T-17 | Which geometries count for a value | Converged saddles, including one refused only for its overlap or a bond score, and the paper's geometry. Scan points, starts and frames don't count. Written after the numbers were known, and the ADR says so | TJ, with the numbers shown (12-13); red team H-1 for the refused saddles |
 | T-18 | Where slice 04 stops on a bond score | At 0.20, the 0.05 rule as written, although L2_R has only 0.008 of room. Loosening it because it is tight would fit the rule to the numbers | Lead ruling (12-13) |
-| T-19 | L1_R's start, now that eta's can't ship | **Open, with TJ:** a start made from the paper's geometry by a fixed rule, or a start only we hold, or L1_R as a record again. Slice 06 gets its new text after the answer | TJ |
+| T-19 | L1_R's start, now that eta's can't ship: a start made from the paper's geometry by a fixed rule, a start only we hold, or L1_R as a record again | A start made by a fixed rule. It passed on the first try | TJ (12-13) |
+| T-24 | Where the rule lives | In the skeleton, as an optional key that the graph builder applies. The user's two commands then make the start, and a pin checks it. No coordinate is committed | Resolve (12-14) |
 | T-20 | Reopen slice 03 for the removal, or add a slice | A new slice, 07, before everything else. Slice 03 is audited | Resolve, on the lead's order (12-13) |
 | T-21 | Ship the four structures under the article's CC BY 4.0, or keep them out | Out. ACS's own records disagree: figshare says CC BY-NC 4.0 for the coordinate file, the article page and Crossref say CC BY 4.0. Cited energies and distances stay | TJ (12-13) |
 | T-22 | The paper's L1_R clears the C–H window by less than 0.10 Å: an exception, or a wider window | A wider window, from 1.15 Å. The cost is in ADR-0111 | TJ (12-13) |
@@ -342,15 +356,14 @@ The lead accepted all fifteen. Those on slices 04, 05 and 06 are in the drafts a
 | 01 | face-breaking-partner | no | — | audited |
 | 02 | dedup-exact-bound | replay only | 01 (same package) | audited |
 | 03 | ir-case-data-tutorial | no | 01 | audited |
-| 07 | ir-external-si | no | 03 | compiled; runs next |
-| – | The history rewrite (the lead's go; not a slice) | no | 07 audited | – |
-| 08 | ch-window | no | 07 and the rewrite | compiled |
-| 06 | l1r-gated | no | 03, 07, 08 and TJ's answer (T-19) | **held**: its compiled text is out of date |
-| 04 | e2e-phase3 (Ir, and the S_N2 case again) | yes | 01, 02, 03, 06, 07, 08 | **held**: gets its replan with 06 |
-| 05 | verdict | no | 04 and TJ's Phase 3 | **held**: gets its replan with 06 |
+| 07 | ir-external-si | no | 03 | audited |
+| – | The history rewrite (not a slice) | no | 07 audited | done 12-14 |
+| 08 | ch-window | no | 07 and the rewrite | audited |
+| 06 | l1r-gated | no | 03, 07, 08 | compiled; runs next |
+| 04 | e2e-phase3 (Ir, and the S_N2 case again) | yes | 01, 02, 03, 06, 07, 08 | compiled |
+| 05 | verdict | no | 04 and TJ's Phase 3 | compiled |
 
-The table is the order of work. The held slices' own `depends_on` still shows the old order until they are compiled again, so a tool that
-reads only that field can offer 06 too early. The lead releases each slice.
+The table is the order of work. The lead releases each slice.
 
 ### Blast radius (measured, `hyper_ledger.py impact --files`, `18a65a4`)
 
@@ -365,12 +378,14 @@ Slice 02's three `src/` files (`da315b1`):
 - **Reached:** 20 of 22 nodes, because core is touched.
 - **Unmapped:** none.
 
-Slices 03 to 06 (`3d7b613`; 06 read at `9c65128`) change no `src/` file but the version line in `src/eta_rxncat/__init__.py` (05):
+Slices 03 to 06 change no `src/` file but two in slice 05: the version line in `src/eta_rxncat/__init__.py`, and a comment in
+`core/ts_models.py`. Slices 05 and 06 were measured again at `7456add`:
 - **Slice 03's nodes:** `eta_rxncat_species_runner` (the case files and the plan-key pins), `eta_rxncat_casestudy` (its
   tests), `eta_rxncat_scaffold` (docs). Reached: 9 of 22.
-- **Slice 06's nodes:** the same three as slice 03's.
+- **Slice 06's nodes:** the same three as slice 03's, the graph builder included. Reached: 9 of 22.
 - **Slice 04's nodes:** `eta_rxncat_scaffold` (`docs/prd/`). Candidates are unmapped by design.
-- **Slice 05's nodes:** `eta_rxncat_scaffold`, and `eta_rxncat_cli` through `pyproject.toml`.
+- **Slice 05's nodes:** `eta_rxncat_scaffold`, `eta_rxncat_cli` through `pyproject.toml`, and `eta_rxncat_core` and `eta_rxncat_thermo`
+  through the marker edits. Reached: 21 of 22, because core is touched. Comments and docstrings only.
 - No ledger node is missing.
 
 Slices 07 and 08 (`eae4f79`):
@@ -426,12 +441,13 @@ Slices 07 and 08 (`eae4f79`):
 | `prefilter_moment_tolerance_rel` on a dedup record: still read, never written, left out whenever it is unset. `pairs_prefiltered` keeps its name and now counts skips by the bound | 02 |
 
 No slice adds a field, code, outcome or plan key. Slice 03 adds one case, one plan and their pins. Slice 06 adds one node to that plan and two rows to that
-case, and moves their three pins. Slice 07 moves one pin, the case's dump. Slice 08 changes one value in a table and moves none of these pins.
+case, and moves their three pins and the graph's. It also adds one optional key, `stretch`, to the skeleton format of
+`tests/e2e/build_case_graph.py`, which is test tooling. Slice 07 moves one pin, the case's dump. Slice 08 changes one value in a table and moves none of these pins.
 
 **Reused:** `TSTemplateBinding.breaking_bonds` (ADR-0095), G-E (ADR-0103), charged closed-shell runs (ADR-0102), the
 case harness.
 
-### Lore (PROPOSED by resolve; only TJ approves)
+### Lore (proposed by resolve; only TJ approves)
 
 | ADR | Decision | Slice | Relates |
 |---|---|---|---|
@@ -441,11 +457,11 @@ case harness.
 | ADR-0110 | Positive-frequency modes never limit a check value; which geometries count; the exception to ADR-0040 for L1_R and L1_S | 06 | supersedes ADR-0109; amends ADR-0094 item 2, ADR-0095 item 8 and ADR-0103 item 6 |
 | ADR-0111 | The forming H–C window starts at 1.15 Å; a reference distance may come from a structure outside git | 08 | amends ADR-0086 and ADR-0077 |
 
-Two field notes on iridium are in `NOTES.md`. The push waits on TJ's approval of every ADR this release adds.
-ADR-0110 goes to TJ after slice 04 has run.
+Two field notes on iridium are in `NOTES.md`. The push waits on TJ's approval of every ADR this release adds. TJ approved 0107, 0108 and
+0109 on 12-14. ADR-0110 and ADR-0111 go to TJ after slice 04 has run.
 
 **Binding lore this mission obeys:** ADR-0003, 0014, 0019, 0027, 0035, 0036, 0040, 0042, 0044, 0047, 0050, 0077, 0086, 0090, 0094, 0095,
-0097, 0098, 0099, 0102, 0103 and 0106 (until TJ approves ADR-0108).
+0097, 0098, 0099, 0102, 0103, 0107, 0108 and 0109 (until TJ approves ADR-0110). ADR-0108 superseded ADR-0106 on 12-14.
 
 ### Dependencies
 
@@ -462,15 +478,16 @@ ADR-0110 goes to TJ after slice 04 has run.
 
 ## 6. Negative Constraints
 
-- **DO NOT** search for L1_R outside the shipped plan. TJ's one attempt is spent.
+- **DO NOT** search for L1_R outside the shipped plan. The searches TJ allowed are over: 12-12, 12-13 and the start check of 2026-12-14
+  00:53Z (UTC).
 - **DO NOT** gate V2, V3, any GFN2 value, any ee or any ΔG. V1 is the only gate, and TJ has approved it (Q-L3).
-- **DO NOT** start L1_R from the paper's geometry, or attach its SI energy to eta's start.
+- **DO NOT** start L1_R from the paper's geometry as printed. Its start is that geometry with H97 moved to C–H 1.40 Å by the skeleton's
+  rule. **DO NOT** attach the SI energy to the start.
 - **DO NOT** bring anything from the acceptance-metric study into this release.
 - **DO NOT** commit, print or log an Ir coordinate, or a file that can rebuild one. That covers graphs, starts, saddles, mode files, stores and
   review bundles.
 - **DO NOT** say which of the two licence records is right, for Ir or for Ru, or contact ACS.
 - **DO NOT** rewrite history, expire a reflog or run `git gc` without the lead's go.
-- The two constraints on L1_R above (no search outside the shipped plan, no start from the paper's geometry) stand until TJ answers T-19.
 - **DO NOT** change a threshold or a window after seeing an E2E result.
 - **DO NOT** call V1 "enantioselectivity", or describe it as testing the ligand effect. It is "ΔΔE‡ between the
   paper's named TS pair" for one ligand.
@@ -494,17 +511,17 @@ ADR-0110 goes to TJ after slice 04 has run.
 | R-2 | The fixed GFN2 S_N2 run is refused for another reason | Low | No GFN2 number again | The saddle's other checks passed in v0.10.5. Slice 01's fake-engine run covers the path first |
 | R-3 | TJ rejects ADR-0108 | Low: he chose the replacement (Q-L2) | Slice 02, and the push | Its commits revert cleanly; ADR-0106's filter comes back |
 | R-4 | V1 leaves its window | Very low | The gate | Two runs gave 3.492. Stop and report, never re-tune |
-| R-5 | A reader takes L1_R's result for more than it is: a reproduction of the paper's TS, or proof of a ligand reversal. Or takes +4.248 for the selectivity the paper reports | Medium | Reputation | The tutorial says how many UMA searches ran and how each ended, that the start was made by eta, how close the two modes are, that UMA's sign difference between the ligands is not a tested gate and is not the paper's conclusion, and that the paper's TS is a B3LYP-D3/PCM one. It shows 0.9 and 0.1 beside the derived values |
+| R-5 | A reader takes L1_R's result for more than it is: a reproduction of the paper's TS, or proof of a ligand reversal. Or takes +4.248 for the selectivity the paper reports | Medium | Reputation | The tutorial says how many UMA searches ran and how each ended, that a rule moved one hydrogen of the start, how close the two modes are, that UMA's sign difference between the ligands is not a tested gate and is not the paper's conclusion, and that the paper's TS is a B3LYP-D3/PCM one. It shows 0.9 and 0.1 beside the derived values |
 | R-6 | A user plan with `expected_face` and breaking bonds is refused `face_mismatch_pathway` after the upgrade | Low: no shipped plan sets both | One plan to re-declare | The ADR and the CHANGELOG warn |
 | R-7 | **Accepted (M-2; TJ, 12-13).** At a planar centre the two remaining neighbours can lie in a plane with the centre and the forming partner. The face is then refused, or its sign is noise close to the plane, where today the breaking partner gives a steady sign. Trigger: an sp² reacting centre with a declared leaving group | None today: no shipped plan and no Ir TS. Likely in later metal cases | A correct TS or member is refused (`face_undetermined`, `face_mismatch`). No route to accepting a wrong face was found | A test states the outcome; the ADR and the README backlog name it. |
 | R-8 | **Accepted (M-3; TJ, 12-13).** The orientation check has the same defect. `_orientation_volumes` reads the three lowest-index neighbours, so a declared centre that holds a leaving atom inside the cutoff can be refused `seed:orientation_ambiguous`. Trigger: `orientation_centers` at a reacting carbon, as a chiral S_N2 needs | None today: S_N2 declares none, and CPA's centres do not touch its breaking pair | A correct TS is refused | The face rule does not carry over: a plain S_N2 carbon is flat at the saddle without the partner. The ADR and the README backlog name it. |
 | R-9 | **Closed (12-13).** L1_R's second attempt could have ended late or untested | — | — | It ended with a pass, and TJ answered Q-L6 the same day |
 | R-10 | TJ rejects a fresh Ir TS at Phase 3 that looked good on the 12-13 page | Low: all four re-run from the same seeds on the same code path | Slice 05 waits | The 12-13 sentence is not used as a Phase 3 answer. Stop, and ask TJ what the page showed |
-| R-11 | L1_R misses in slice 04: the saddle was found once, by one search | Low to medium: the start and the stage input are the same, and run-to-run noise is about 0.00004 | V2 and V3 have no value, and the release needs a replan | Slice 04's table says what stops. V1 doesn't depend on L1_R. Recommended then: ship L1_R as a record again |
+| R-11 | L1_R misses in slice 04 | Low: two searches from different starts found it, and run-to-run noise is about 0.00004 | V2 and V3 have no value, and the release needs a replan | Slice 04's table says what stops. V1 doesn't depend on L1_R. Recommended then: ship L1_R as a record again |
 | R-12 | A reader doubts a definition written after the numbers were known | Medium | Trust in 0.40 | ADR-0110, the record and the CHANGELOG all say so, with the table and the hashes |
-| R-13 | An Ir structure reaches GitHub through the old history or a later output | Low | A public copy of a file whose licence is disputed | Slice 07, then the rewrite, then slice 04's allow-list and scan, then a check of the exact push range (05) |
+| R-13 | An Ir structure reaches GitHub through the old history or a later output | Low | A public copy of a file whose licence is disputed | Slice 07 and the rewrite (both done), then slice 04's allow-list and scan, then a check of the exact push range (05) |
 | R-14 | A broken SI folder only skips tests, so a suite looks green | Medium | A false pass | Each proof gives the number of Ir and NHC skips with the SI, and it is 0 |
-| R-15 | No start that can ship works for L1_R | Medium: the stored data suggest that the simplest one is borderline or worse | L1_R can't run in the shipped plan for others | T-19 has an option for it |
+| R-15 | **Closed (12-14).** No start that can ship might have worked for L1_R | — | — | The rule-made start passed on the first try |
 
 ## 8. Success Metrics
 
@@ -515,9 +532,9 @@ ADR-0110 goes to TJ after slice 04 has run.
 | 03 | `case check` exits 0. The offline tutorial run exits 0 and has every row. V2 and V3 recompute from the stored energies. The tutorial and `SOURCES.md` separate the paper's figures from the derived ones |
 | 07 | No tracked file holds an Ir geometry. From the published SI, two commands give a case that passes `case check` with the plan digest unchanged. Both suite states exit 0, with no Ir or NHC skip when the SI is there |
 | 08 | The C–H window reads (1.15, 1.9). Every reference distance clears its window by at least 0.10 Å. Only the named tests change |
-| 06 | `case check` exits 0 with four nodes. V1 is the only gate. Each value in the plan is at most the lowest counted measurement minus 0.05. Only the case's own three pins move |
-| 04 | V1's row reads `pass` inside [2.4, 4.6]. L2_S, L2_R, L1_S and L1_R each give exactly one TS, and V2 and V3 have values. The S_N2 GFN2 plan gives a barrier, and on a fresh store its UMA plan gives 14.202 kcal/mol and −439.2 cm⁻¹ |
-| 05 | TJ has confirmed or rejected every TS on the page; version, CHANGELOG and README done; `publish_scrub.py` exits 0 |
+| 06 | `case check` exits 0 with four nodes. V1 is the only gate. Each value in the plan is at most the lowest counted measurement minus 0.05. The user's two commands make L1_R's start, equal to the one that ran. Only the case's own pins move |
+| 04 | V1's row reads `pass` inside [2.4, 4.6]. L2_S, L2_R, L1_S and L1_R each give exactly one TS, and V2 and V3 have values. The S_N2 GFN2 plan gives a barrier, and on a fresh store its UMA plan gives 14.202 kcal/mol and −439.2 cm⁻¹. Only numbers of the Ir run are committed, and the staging check exits 0 |
+| 05 | TJ has confirmed or rejected every TS on the page; version, CHANGELOG and README done; no C–N or C–O window is called pending in the code; `publish_scrub.py` exits 0 |
 
 ## Slices
 
@@ -529,7 +546,7 @@ ADR-0110 goes to TJ after slice 04 has run.
 | OPR.0.10.6.3 | slices/03-ir-case-data-tutorial | The Ir case (Faiges 2021) ships offline: four structures, a three-TS UMA plan with V1 as its only gate, the measured record of L1_R with V2 and V3 shown from it, and a tutorial that runs verbatim on the fake engine. |
 | OPR.0.10.6.4 | slices/04-e2e-phase3 | The shipped Ir tutorial runs on UMA and V1 reads pass inside its window; both S_N2 plans run again on fresh stores, the GFN2 one now with a barrier; the candidates and the Phase 3 body go to TJ with one line per fresh TS. |
 | OPR.0.10.6.5 | slices/05-verdict | v0.10.6 closes after the Phase 3 answer: version, CHANGELOG with expected against actual, README and Roadmap with Ir moved to Built, both tutorials current, and the design documents exported. |
-| OPR.0.10.6.6 | slices/06-l1r-gated | The shipped Ir plan holds all four TSs: L1_R starts from the geometry eta made and is checked at 0.40 / 0.15 under ADR-0110, V2 and V3 become rows without a gate, and V1 stays the only gate. |
+| OPR.0.10.6.6 | slices/06-l1r-gated | The shipped Ir plan holds all four TSs: L1_R starts from the paper's geometry with one hydrogen moved by a fixed rule and is checked at 0.40 / 0.15 under ADR-0110, V2 and V3 become rows without a gate, and V1 stays the only gate. |
 | OPR.0.10.6.7 | slices/07-ir-external-si | No Ir structure stays in the repository: the case reads the user's copy of the SI (ADR-0099), a short script makes its four structures from the published file, the records and the tutorial stay, and the licence conflict is stated for Ir and for Ru. |
 | OPR.0.10.6.8 | slices/08-ch-window | The forming C-H distance window starts at 1.15 A instead of 1.2 (ADR-0111), so every reference structure clears it by at least 0.10 A; no plan digest, stage key or stored verdict changes. |
 <!-- END HACF GENERATED: slices -->
