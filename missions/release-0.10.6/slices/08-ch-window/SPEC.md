@@ -2,7 +2,7 @@
 id: OPR.0.10.6.8
 slice: 08-ch-window
 mission: release-0.10.6
-status: active
+status: done
 stage: wip
 verified: "2026-12-13 against scaffold (hyper_scope slice create)"
 created: "2026-12-13"
@@ -10,7 +10,7 @@ intent: "The forming C-H distance window starts at 1.15 A instead of 1.2 (ADR-01
 depends_on: [OPR.0.10.6.7]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_core
 parent: null
 hacf_touches: [src/eta_rxncat/core/ts_models.py, tests/unit/core/test_ts_windows.py, tests/unit/thermo/test_ts_pair_windows.py, tests/unit/casestudy/test_ir_case.py]
