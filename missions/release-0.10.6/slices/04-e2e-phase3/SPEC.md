@@ -2,7 +2,7 @@
 id: OPR.0.10.6.4
 slice: 04-e2e-phase3
 mission: release-0.10.6
-status: active
+status: done
 stage: wip
 verified: "2026-12-13 against scaffold (hyper_scope slice create)"
 created: "2026-12-13"
@@ -10,7 +10,7 @@ intent: "The shipped Ir tutorial runs on UMA and V1 reads pass inside its window
 depends_on: [OPR.0.10.6.1, OPR.0.10.6.2, OPR.0.10.6.3, OPR.0.10.6.6, OPR.0.10.6.7, OPR.0.10.6.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_integration
 parent: null
 hacf_touches: ["tests/candidate_outputs/v0.10.6/**", "docs/prd/v0.10.6/**"]
