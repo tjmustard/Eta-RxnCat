@@ -2,7 +2,7 @@
 id: OPR.0.10.6.5
 slice: 05-verdict
 mission: release-0.10.6
-status: active
+status: done
 stage: wip
 verified: "2026-12-13 against scaffold (hyper_scope slice create)"
 created: "2026-12-13"
@@ -10,7 +10,7 @@ intent: "v0.10.6 closes after the Phase 3 answer: version, CHANGELOG with expect
 depends_on: [OPR.0.10.6.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [pyproject.toml, uv.lock, src/eta_rxncat/__init__.py, tests/unit/test_package.py, CHANGELOG.md, README.md, docs/tutorials/charged-sn2.md, docs/tutorials/ir-ps-hydrogenation-faiges2021.md, "docs/prd/v0.10.6/**", tests/unit/test_dump_stability.py, src/eta_rxncat/core/ts_models.py, tests/unit/core/test_ts_windows.py, tests/unit/thermo/test_ts_pair_windows.py, docs/case-studies/POLICY.md, docs/licence-inventory.md]
