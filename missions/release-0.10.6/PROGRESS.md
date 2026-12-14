@@ -20,5 +20,5 @@
 | OPR.0.10.6.5 | 05-verdict | compiled | OPR.0.10.6.4 | 2026-12-13T18:22:18+00:00 compiled |
 | OPR.0.10.6.6 | 06-l1r-gated | compiled | OPR.0.10.6.3 | 2026-12-13T22:39:26+00:00 compiled |
 | OPR.0.10.6.7 | 07-ir-external-si | audited | OPR.0.10.6.3 | 2026-12-14T03:18:21+00:00 audited |
-| OPR.0.10.6.8 | 08-ch-window | executing | OPR.0.10.6.7 | 2026-12-14T03:26:25+00:00 executing |
+| OPR.0.10.6.8 | 08-ch-window | executed | OPR.0.10.6.7 | 2026-12-14T05:45:12+00:00 executed |
 <!-- END HACF GENERATED: slice-table -->

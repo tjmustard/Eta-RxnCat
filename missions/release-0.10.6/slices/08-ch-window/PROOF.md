@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: C-H window (1.15, 1.9), one src value; four suite states and gates exit 0, 0 Ir or NHC skips with SI; mutations 1.2 and 1.17 caught
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
