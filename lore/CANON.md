@@ -513,6 +513,112 @@ loaded. TJ chose Q-PM1 A: cap the child at 4 threads.
 - Old cached `PreRelaxTimeout` rows still load and replay; `PreRelaxTimeout` stays importable.
 - Supersedes ADR-0048, ADR-0051 and ADR-0024 (their surviving clauses are restated above).
 <!-- /lore:ADR-0067 -->
+<!-- lore:ADR-0077 -->
+Amends ADR-0035 (TS identity), mission release-0.9.0 T14, TJ Tier 5 Decision 2 "A: Default per element pair (Rec)" (12-01).
+
+ADR-0035's default forming-distance window, [1.90, 2.90] Å, was measured on one reaction class, C–C cycloadditions (2.17–2.38 Å). eta now applies a measured default window per forming-bond element pair: `validate_transition_state` checks each forming bond against its pair's entry in `FORMING_DISTANCE_WINDOWS_ANGSTROM`, else the global default. There is no plan, binding or template field.
+
+- C–C has no entry and keeps [1.90, 2.90] Å.
+- C–N and C–O: [1.55, 2.55] Å (v0.9.0 slice 08, pending TJ's confirmation of the values), set from the Tier 5 SI forming distances 1.681–2.163 Å.
+- X–H: added by v0.10.5 from its measured hydride-transfer TSs.
+
+Each entry must be justified by measured forming distances at reference TSs, clear each by ≥ 0.10 Å on both sides, and stay inside the envelope min ≥ 1.0 Å, max ≤ 3.5 Å, width ≤ 1.0 Å. The window used and its source are recorded per bond on `TSValidation`, omitted when every bond used the default, so all-C–C runs are byte-equal. Any later change to an entry needs TJ's re-approval. The overlap, in-phase and mode-count checks stay global and unchanged: the window changes distance only.
+<!-- /lore:ADR-0077 -->
+<!-- lore:ADR-0078 -->
+## Context
+
+TJ, answering v0.10.0 Q-O5 ("A: Core + face closure"), defined frozen atoms in his own words (verbatim):
+
+> "Just because an atom is not part of the transition state bond forming or breaking process. If it controls the facial selectivity, it should be part of the frozen atoms in a transition state search, confirmational search, etc. So we need to define the meaning of frozen atoms to not only include the transition state active atoms, but also atoms that control selectivity or any kind of product outcome"
+
+Until v0.9.0 the only frozen set was a TS template's `constrained_core` (ADR-0032: pre-relaxation freezes "the core"; ADR-0043: the sampler resets "the core"). Nothing said which atoms must be frozen.
+
+## Decision
+
+- **Frozen atoms** are a project concept, not an openconf option. For a TS template bound to a seed they are the union of: (1) the **active atoms**, every forming-bond atom and the template's `constrained_core`; (2) the **face closure**, the c, p, a and b atoms of every defined forming-bond end as `forming_bond_configuration` uses them; (3) the declared **`selectivity_atoms`** (`TSTemplateBinding.selectivity_atoms`, omitted from dumps while empty): atoms that control selectivity (facial or otherwise) or product outcome.
+- The computed set is recorded per TS node with each atom's reasons (`active`, `face_closure`, `selectivity`).
+- Frozen atoms are held in TS conformer sampling, ensemble pre-relaxation and run-plan graft relaxation. They are **never** applied in P-RFO, which stays an unconstrained saddle search.
+- `MolecularState.active_atom_indices` keeps its gate meaning (ADR-0035/0047); it is not widened.
+- The concept applies to minima when a step freezes atoms in a minimum; none does in v0.10.0.
+- Amends ADR-0032 and ADR-0043: their "core" becomes the frozen atoms.
+
+## Consequences
+
+- `sampler: etkdg` gives v0.9.0's sampler, but not v0.9.0's results where the frozen set grew.
+- `selectivity_atoms` are only ever declared from a source; eta never invents them.
+
+Proposed by resolve at the v0.10.0 compile; this is TJ's definitional decision, and he approves it with `/hyper-lore-approve`.
+<!-- /lore:ADR-0078 -->
+<!-- lore:ADR-0083 -->
+## Context
+
+TJ v0.10.0 Q-O3 "B: Pull metal work in" moves v0.10.3's graph-identity species (GW-1) into v0.10.0; GW-2 (metal bond perception) stays in v0.10.4 (TJ Q-U1 A, 12-01). RDKit `DetermineBonds` has no d-block valences, so a metal minimum cannot be bound from a SMILES. The red team (rev 1 C-1) measured that a single-bond, connectivity-only molecule handed to openconf puckers aryl rings (worst 0.448 Å out of plane on the Cu TS), while per-ligand bond orders perceived with the metal removed keep them planar (0.026 Å).
+
+## Decision
+
+- `SpeciesBinding.identity: "smiles" | "perceived_graph"` (default `smiles`, omitted from dumps). A `perceived_graph` species is identified by `graph:<sha256-12>` of today's `perceive_bonds` graph (unchanged), needs at least one seed, checks seeds by graph isomorphism (`seed_graph_mismatch`), takes σ from bonds and g = 1.
+- A metal under `identity: smiles` is refused (`metal_requires_perceived_graph`); `sampler: etkdg` on a perceived graph is refused (`etkdg_needs_smiles`).
+- openconf searches it from its first seed with a molecule whose ligand bond orders come from `DetermineBonds` per ligand with the metal removed (charge 0, then +1, then −1, accepted only if connectivity matches); metal–ligand bonds are single. Connectivity and `perceive_bonds` never change. An undeterminable ligand fails clearly (`openconf_ligand_bond_orders_failed`).
+- The topology audit is record-only for metal species; dedup uses H-suppressed automorphisms and heavy-atom RMSD, recorded; σ at the automorphism cap is 1, recorded `provisional`, and propagates to every ΔG row that uses it.
+
+Proposed by resolve at the v0.10.0 compile; TJ approves with `/hyper-lore-approve`.
+<!-- /lore:ADR-0083 -->
+<!-- lore:ADR-0086 -->
+eta v0.10.0 slice 09 (mission release-0.10.0 R23, T21, PM12; TJ Q-HC1 A: "H–C window 1.2–1.9 Å (Recommended)"). Amends ADR-0077's X–H line for the H–C pair only.
+
+- `FORMING_DISTANCE_WINDOWS_ANGSTROM` gains `("C", "H"): (1.2, 1.9)`. It applies to every forming H–C bond, whatever the reaction or metal, through the same lookup as C–N and C–O. There is no plan, binding or template field, and the overlap, in-phase and mode-count checks stay global.
+- Other X–H pairs (H–N, H–O, H–metal) keep the global [1.90, 2.90] Å until a release measures them (ADR-0077: v0.10.5). C–C, C–N and C–O are unchanged.
+- Evidence (PM12, measured before pinning): 83 TSs that TJ judged good (`tj_verdicts_v3.json`). 7 list a forming H–C bond, at 1.2695–1.4351 Å, all inside the window. The Cu hydrocupration TS's H79–C81 is 1.667 Å at its eSEN seed, 1.578 Å on UMA and 1.520 Å on GFN2. The 9 that list no forming bond are 3 Diels–Alder C–C cases, the Cu TS and 5 NHC Michael TSs (TS5RR/TS5SS), which form C3–C71 (2.18–2.37 Å; it dominates the imaginary mode in the 3 that store one) and whose proton relay moves H86 between O69 and N85, so they have no forming H–C bond. The only judged H–C outside the window is on a TS TJ judged bad (2.07 Å).
+- ADR-0077's ≥ 0.10 Å clearance holds for the committed reference (the Cu seed, 1.667 Å). TJ's good L1_R paper-SI TS (1.2695 Å, not committed) is 0.07 Å above the lower bound. When a release commits it as a reference, the containment test needs TJ's ruling (an exception, or a lower bound of at most 1.17 Å).
+- The window and its source are recorded per bond on `TSValidation` (`element_pair` for H–C), as for C–N and C–O. Among the committed RunPlans, only the two Cu TS plans have a forming H–C bond (resolve's census; slice 09 extends it to `tests/fixtures/**`, and any other is stop-and-report). The table is code with no plan field, so no plan sha256 moves and every committed dump is byte-equal.
+- Re-judging a TS with a forming H–C bond can change its verdict: the UMA Cu TS failed only on H79–C81 1.578 Å < 1.90 Å before this change and is inside the window after it.
+<!-- /lore:ADR-0086 -->
+<!-- lore:ADR-0089 -->
+Literature values enter eta only as LiteratureValue records of class reported, derived or experimental. Each is dual-transcribed with the column-aware procedure (pdftotext -bbox, split at the page mid-x, lines by yMin, never -layout), carries a verbatim quote (the one printed line holding the number, NFC) and a page-range locator, and is confirmed by TJ. A printed value that does not reproduce from the paper's own data stays reported, gets a TJ-confirmed known_mismatch check row and never gates. Only confirmed, text-method, reported or derived values that are not known mismatches may gate; only on UMA (GFN2 and experimental values are reported); only on eta's own value, inside a window built from committed measurements (the PM1 projection at the paper's geometries and the full-pipeline value, each inside the window by a margin of at least 1 kcal/mol); the window is TJ-approved. Consistency tolerances are half the last printed digit, derived from the quote, never typed or widened.
+
+Source: mission release-0.10.1 (Q-D3 A, Q-D4 A, Q-S1 A; red team H-3, M-1, M-3; v0.10.2 carry-in H-4).
+<!-- /lore:ADR-0089 -->
+<!-- lore:ADR-0090 -->
+A catalyst-family case study is a case directory (tests/e2e/data/cases/<id>/: case.yaml schema 1, the transcribed structures, seeds-only plans, SOURCES), a tutorial whose `sh eta-run` blocks one parametrized E2E runs verbatim, and a case page rendered from the optional RunData case section. A new family adds data, a tutorial and a page, and no Python. Large catalyst complexes run seeds-only (no ETKDG, no fragment embedding, no perturbation), so the case compares eta at the paper's structures; embeddings are opt-out per plan, the field is digest-neutral, and a seed that fails is reported, never replaced by an embedding. Committed third-party data is the coordinates and the cited printed values only, with licence facts in SOURCES and docs/licence-inventory.md; never a PDF, SI prose or a PDF file name.
+
+Source: mission release-0.10.1 (Q-D2 A, Q-D5 A, Q-S2 A; red team H-1, M-5; v0.10.2 carry-in H-5).
+<!-- /lore:ADR-0090 -->
+<!-- lore:ADR-0093 -->
+## Context
+
+TJ chose Q-F2 B ("Both ddG and ddE") on 2026-12-01 and, on 2026-12-04, Q-F4 B: build the electronic energy
+into `summary.json` so a gas ΔΔE‡ can gate (v0.10.3, the Ru case: L2, the M06-D3 single-point ΔΔE‡ 10.777).
+Up to v0.10.2 a run's summary holds only G: `GraphNodeResult.g_hartree_by_level` (`core/run_plan_models.py`),
+the `nodes` table of `orchestrator/reporting.py`, and `casestudy/compare.py` `_node_energy`, which reads
+`g_hartree` only. Each member's `ThermoResult.electronic_energy_hartree` exists in the run store.
+
+## Decision
+
+1. A node's electronic energy per level, `GraphNodeResult.e_hartree_by_level`, is **the electronic energy of
+   the member with the lowest G at that level** (summed with the item counts, as G is), ties broken by the
+   lowest member index. It is omitted from the dump while empty, so every committed run record re-dumps
+   byte-equal.
+2. This is a different object from the node's G, which is the ensemble G (`orchestrator/refine.py`). For a
+   one-member node (every seeds-only case) the two describe the same structure; for a multi-member node they
+   do not, and a ΔE then compares lowest-G members while a ΔG compares ensembles. A unit test with a
+   two-member node shows the difference.
+3. The summary gains a separate `node_energies` table (`node_id`, `level_id`, `e_hartree`), written only when
+   non-empty. The `nodes` table and `nodes.csv` stay byte-equal. This amends ADR-0075's fixed table list
+   (five CSV tables become five plus an optional sixth).
+4. `NodeDifference.energy: g | e` (default `g`, dropped from the dump at its default) lets a case compare ΔE.
+   The released CPA and NHC `case.yaml` dumps stay byte-equal.
+5. The review export (`review/run_data.py`, `review/export.py`) stays G-only.
+6. A refinement level's E is the single point's electronic energy of that same lowest-G member; it is
+   reported, never gated (ADR-0047).
+7. Each case decides its ΔE rows at planning. The CPA and NHC ΔE rows stay report-only (TJ: "Keep them
+   report-only (Rec)").
+
+## Consequences
+
+Every new `scheduler_run.json` gains a field; old records and summaries re-derive byte-equal
+(`tests/unit/test_dump_stability.py`). Future re-runs of committed cases show the new table in
+candidate-vs-fixture deltas, an additive change the CHANGELOG states.
+<!-- /lore:ADR-0093 -->
 <!-- lore:ADR-0094 -->
 ## Context
 
@@ -1140,56 +1246,190 @@ The advisor told TJ the risk, and TJ accepted it:
 
 PROPOSED by resolve at the v0.10.5 compile (2026-12-10). Slice OPR.0.10.5.5 builds it. Amends ADR-0098 decision 8.
 <!-- /lore:ADR-0105 -->
-<!-- lore:ADR-0106 -->
+<!-- lore:ADR-0107 -->
 ## Context
 
-ADR-0098 (CANON) decision 4 runs one exact pairing at every dedup site, with no shortcut beyond count-first.
-Decision 7 records what each run did.
+ADR-0042 (CANON) judges a TS's face at each forming-bond end from the end's two lowest-index neighbours in the
+seed's perceived graph, other than its forming partner.
 
-In v0.10.4, dedup took 14.9 % of NHC's and 29.7 % of CPA's job wall time. The pairing costs 23–49 ms per pair.
+At the GFN2 saddle of the S_N2 case (v0.10.5), both C–Cl are 2.211 Å, under the 2.23 Å bond cutoff. The leaving Cl is
+perceived as bonded to the carbon and becomes one of the two neighbours. It is in a line with the carbon and the
+incoming Cl, so the volume is 0, and a correct saddle is refused `seed:face_undetermined`. On UMA the same bond is
+2.320 Å, outside the cutoff, and the face reads −1.
 
-Resolve's PM-D1 (12-10, worktree `ee61631`, job `eta-pmd1`) replayed the six v0.10.4 sampler blocks (all reproduced
-exactly) and 40 ensemble merges. It recorded each pair's relative principal-moment difference,
-max_k |I_k^a − I_k^b| / max(I_k^a, I_k^b), mass-weighted over the pairing's own atoms.
-- **The largest difference over every merged pair: 0.0306.**
-- At twice that (0.061), the filter skips no merged pair.
-- It would skip 58.8 % (Ru), 19.7 % (NHC) and 32.7 % (CPA) of pairings.
-- The projected shares are 2.5 / 12.0 / 17.4 %.
+TJ, 12-10 ("G: A"): the fix is a committed v0.10.6 item, and the GFN2 barrier is run again with it.
 
-TJ, Q-K2 (12-10 ~04:20–04:40Z): "A + C (Rec)". Add the moments pre-filter at 2× tolerance, and profile and speed up
-the pairing. If there is no speedup, the shares are reported as measured, not tuned.
+## Decision (amends ADR-0042)
 
-## Decision
+1. **A declared breaking partner is not a face reference when at least two other neighbours remain.** The two
+   reference atoms are then the two lowest-index neighbours left after removing the forming partner, any other
+   forming-bond partner, and every atom joined to the end by a bond in the template's `breaking_bonds`.
+2. **Otherwise the breaking partner stays,** as under ADR-0042.
+3. **The choice reads the graph and the declared pairs, never the geometry.** A seed and its members are judged on the
+   same graph, so they always use the same reference atoms.
+4. **The frozen atoms follow the same rule,** because they include the atoms the face reads.
+5. A template with no `breaking_bonds` is judged exactly as before.
 
-1. **The pre-filter (amends decision 4).** Before pairing two structures, compare their principal moments of
-   inertia: mass-weighted, about the centre of mass, over the pairing's own atoms (free-rotor H left out).
-   - If the relative difference exceeds the tolerance, the pair is **not the same** without pairing.
-   - Otherwise the pairing decides, as before.
-   - Moments are invariant to rotation and atom permutation, so the filter needs no pairing.
-   - Small-moment floor (slice 06, builder; corrected in fix rounds 1 and 2): a component whose larger moment is below W / (1 − √(1 − 0.061))² ≈ 1,042 W does not count toward a skip. W is the largest mass-weighted residual Σ m|e|² two structures the pairing merges can have: N r² of unit-mass residual (the RMSD r over the pairing's N own atoms) put on the heaviest atoms first, each up to D² (D = 0.781 Å). For any merged pair, |√I_k^a − √I_k^b| ≤ √W for every principal moment, first-order term included (√I along an axis is a mass-weighted length, and the min-max theorem carries it to each sorted moment). So a counted component can never pass 0.061 for a merged pair, and with the floor the filter never skips a pair the pairing would merge. It is a worst case and large (12,396 amu·Å² for I–C≡C–C≡C–I, 1,563 for butane at r = 0.125 Å), so it can make the filter skip much less; slice 06's proof gives the measured shares. It does not cover floating-point rounding at a pair exactly on the bound.
-   - Without the floor this would be a measured bound only: a 0.125 Å RMSD does not cap the relative difference of
-     a small moment. With the floor it is exact (above), floating-point rounding at the exact bound aside, and
-     decision 2's measurement and stop rule remain the check on the stored blocks.
-2. **The tolerance is measured, not chosen:** 2 × the largest relative difference over every merged pair in the
-   measured set, so 0.061 from PM-D1.
-   - It is one constant and changes only through a new ADR with a re-measure.
-   - A merged pair above it in any later replay is stop-and-report.
-3. **Energy is never a skip** (ADR-0097, ADR-0044). The filter uses geometry only.
-4. **The merge lists are byte-identical** to the unfiltered pairing on every stored block. This is the slice's proof.
-5. **Recorded (amends decision 7):** `pairs_prefiltered` and the tolerance on each ensemble, species and sampler run,
-   omitted at 0 so older records keep their bytes.
-6. **Profiling and speeding up the pairing** (Q-K2 C) change no verdict. A null speedup is reported as such.
+The sign convention, the degenerate-volume limit and the exclusion reasons of ADR-0042 do not change.
 
 ## Consequences
 
-- Ru's dedup share falls well under 10 %.
-- NHC and CPA fall, but on PM-D1's projection stay above 10 % with the filter alone. Whatever the profiling yields is
-  reported as measured.
-- A filter that never rejects a true merge on the measured set could, in principle, reject one on a new ensemble
-  whose same-structure pairs differ more in their moments. The factor 2 and the stop rule bound this.
+- On the committed saddles: GFN2, refused → −1; UMA, −1 → −1.
+- No shipped plan's face, frozen atoms, `plan_sha256` or stage key moves. Only the two S_N2 plans and the CPA ensemble
+  plan declare breaking bonds.
+- A user's plan that sets both `expected_face` and breaking bonds may now read other reference atoms. Its sign can
+  flip, and the TS is then refused `face_mismatch_pathway` until the plan is corrected. No shipped plan sets both.
+- A breaking partner that was frozen only as a face reference is no longer frozen. A plan that needs it held lists it
+  in the constrained core, as every shipped plan does.
+
+**Known limit 1: a planar centre.** Two remaining neighbours are not always enough. If they lie in a plane with the
+centre and the forming partner, the volume is 0 and the face is refused, where ADR-0042 alone would read a sign from
+the breaking partner. Close to that plane the sign is noise, which can exclude a good member as `face_mismatch`. The
+risk is a false refusal; the red team found no route to accepting a wrong face. A fallback on the volume was rejected:
+near the limit, a seed and its member would use different reference atoms.
+
+**Known limit 2: the orientation check.** A declared orientation centre still reads its three lowest-index neighbours,
+the breaking partner included. A centre whose leaving atom sits inside the cutoff can be refused
+`seed:orientation_ambiguous`. This rule does not carry over: without the partner, a plain S_N2 carbon is nearly flat at
+its saddle.
+
+Both limits matter when a case brings a planar reacting centre or a chiral S_N2. Neither affects a shipped case.
 
 ## Status
 
-PROPOSED by resolve at the v0.10.5 compile (2026-12-10). Slice 06 of mission OPR.0.10.5 builds it (compiled in batch
-2). Amends ADR-0098 decisions 4 and 7 (red team M-6).
-<!-- /lore:ADR-0106 -->
+PROPOSED by resolve at the v0.10.6 compile (2026-12-12). Slice 01 of mission OPR.0.10.6 builds it. Amends ADR-0042
+(red team M-2, M-3).
+<!-- /lore:ADR-0107 -->
+<!-- lore:ADR-0108 -->
+## Context
+
+ADR-0106 (CANON) puts a principal-moment pre-filter in front of the exact pairing of ADR-0098. To be safe for every
+structure it needs a worst-case floor, about 1,042 W. That floor is so high that the filter skips **0 pairs** on every
+shipped case. TJ, 12-11: "B: approve + revisit item (Rec)". The revisit was to drop the filter or tighten it, and a
+tighter one had to stay a proof.
+
+A tighter filter exists. It tests the quantity the merge rule uses, the RMSD, and needs no masses, no measured
+tolerance and no floor.
+
+**The bound.** Take the pairing's own N atoms (free-rotor atoms left out) of structures a and b, each centred on the
+mean of those atoms. Let σ_k be the singular values of each N × 3 coordinate matrix, in descending order. For every atom
+mapping and every rotation:
+
+> RMSD ≥ √( Σ_k (σ_k^a − σ_k^b)² / N )
+
+- *Why:* the right-hand side does not change when atoms are renumbered or the structure is turned, because both multiply
+  the matrix by an orthogonal one. Mirsky's inequality bounds the distance between any two matrices by the distance
+  between their singular values: Mirsky, L. *Q. J. Math.* **1960**, *11*, 50–59, DOI 10.1093/qmath/11.1.50.
+- The pairing merges two structures only when their RMSD is inside the site's limit. A bound over the limit therefore
+  rules out every mapping the pairing could try.
+
+**Measured (12-12, the v0.10.4 stores, at `18a65a4`).** Every pair was also paired in full.
+
+| Case | Sampler pairs | Would skip | Wrong skips |
+|---|---|---|---|
+| CPA | 17,767 | 57.8 % | 0 |
+| Ru | 21,515 | 52.9 % | 0 |
+| NHC | 32,539 | 38.3 % | 0 |
+
+Over all 72,139 pairs (sampler, TS ensemble and species) the bound never exceeded the pairing's RMSD. The largest bound
+on a merged pair was 0.070 Å, against the 0.125 Å limit. The red team added 4,000 adversarial pairs and found no
+violation.
+
+**How it is computed decides whether it is a proof (red team M-1).** The planning script took square roots of the
+eigenvalues of XᵀX. On a flat or linear structure that loses half the digits: an error up to 1.1e-7 Å, about 100 times
+the rounding margin below. On 4,000 nearly flat pairs built 3e-9 Å under the limit, that form skipped 1,442 that the
+pairing merges. The direct SVD skipped none.
+
+TJ, 12-13, Q-L2: "A: replace it (Rec)".
+
+## Decision (supersedes ADR-0106; amends ADR-0098 decisions 4 and 7)
+
+1. **The pre-filter is the RMSD lower bound above** (amends ADR-0098 decision 4). Before pairing two structures at a
+   merge-deciding site, compute the bound. If it exceeds the site's RMSD limit by more than **1e-9 Å**, the pair is not
+   the same structure and is not paired. Otherwise the pairing decides, as before.
+2. **The singular values come from a direct SVD of the centred coordinates:**
+   `numpy.linalg.svd(centred, compute_uv=False)` on the kept atoms. **Forming XᵀX (or XXᵀ) and taking square roots of its
+   eigenvalues is forbidden,** however much faster it is. A property test holds a nearly flat pair just under the limit
+   that the eigenvalue form would skip.
+3. **1e-9 Å covers rounding only.** It is not a tolerance and is never tuned. A direct SVD's error was measured at 6e-15 Å.
+4. **Where.** On at the five merge-deciding sites: species dedup, conformer pool pre-dedup, TS sampler pre-dedup, the
+   refine-level merge and the TS-ensemble merge. Off for the recorded `rmsd_to_seed` and for both mirror checks.
+5. **Energy is never read** (ADR-0044, ADR-0097). The displacement limit D is not read either: the pairing applies it.
+6. **No merge changes.** The merge lists are byte-identical with and without the filter, so `DEDUP_RULE` stays 2 and no
+   stage key moves.
+7. **The record (amends ADR-0098 decision 7).**
+   - `pairs_prefiltered` counts the skipped pairs and is left out at 0.
+   - `prefilter_moment_tolerance_rel` is never written again. It stays in the model so that a v0.10.5 record still
+     loads and writes back unchanged.
+   - A pair the pairing would have refused may now be skipped first. So compared + refused + skipped, not compared +
+     skipped, equals the number of pairs offered.
+8. **Removed:** the 0.061 tolerance, the small-moment floor and the moment functions that only the old filter used.
+
+## Consequences
+
+- The saving is real and small: about 2 minutes per ensemble case, projected, on jobs of 57 to 130 minutes. Slice 02
+  measures it and reports it as measured.
+- The code gets simpler: one formula with a proof replaces a tolerance, a floor and a filter that never fired.
+- A wrong skip on any replay or test means the implementation is wrong. It is stop-and-report, never a wider margin.
+- The bound can be far below the true RMSD, because two different shapes can share singular values. That costs a
+  pairing and never a merge. A structure and its mirror image always have a bound of 0.
+- Dropping the filter (option B) also needed a lore change and would have kept the cost. Comparing the old
+  mass-weighted quantities directly skips only 0.1 / 17.9 / 0.8 % of sampler pairs (CPA / Ru / NHC), so it was not taken.
+
+## Status
+
+PROPOSED by resolve at the v0.10.6 compile (2026-12-13, session 2). Slice 02 of mission OPR.0.10.6 builds it. ADR-0106
+stays binding until TJ approves this one. The push waits for that approval.
+<!-- /lore:ADR-0108 -->
+<!-- lore:ADR-0109 -->
+## Context
+
+ADR-0094 (CANON) item 2 puts a per-TS overlap threshold at least 0.05 below every measured reaction-mode overlap and at
+least 0.03 above every measured non-reaction real-mode overlap, "over every measured geometry of that TS".
+
+The second limit separates the reaction mode from the others. It assumes that the geometry has a reaction mode. L1_R,
+one of the four Ir TSs of v0.10.6 (Faiges 2021), has none on UMA at the paper's geometry: no imaginary mode at all. An
+ordinary mode there, at 1517 cm⁻¹, has a signed overlap of **0.538**. Read literally, item 2 then needs a threshold of at
+least 0.568 and a reaction mode of at least 0.618. The three Ir saddles found on UMA have 0.510 to 0.555, so L1_R could
+not ship even if a correct saddle were found.
+
+TJ, 12-13, Q-L5: "A: one-imag only (Rec)". He was shown the 0.538. **This was decided before L1_R's second attempt ran.**
+
+## Decision (amends ADR-0094 item 2)
+
+1. **The "at least 0.03 above" limit counts only geometries of that TS that have exactly one imaginary mode,** by eta's
+   own count (`n_imaginary`).
+2. **A geometry left out this way is still reported.** That TS's record gives its highest non-reaction overlap, the
+   mode's frequency, the number of imaginary modes, and that it is not counted for this reason. For L1_R that is 0.538 at
+   1517 cm⁻¹, with no imaginary mode, at the paper's geometry on UMA.
+3. Nothing else in ADR-0094 changes. The "at least 0.05 below" limit, the stop rule and TJ's approval of each value stay.
+
+## Consequences
+
+**The cost.** The paper's geometry no longer limits the threshold of a TS like L1_R. A wrong mode that looks like the
+reaction there would show only in the record, and nothing would stop on it.
+
+**No threshold already set or approved changes.** The amendment only removes geometries from one limit, so it cannot make
+a valid threshold invalid. Checked on the stored Hessians and records (resolve, 12-13):
+
+| TS | Threshold | Geometries left out | Lower limit, before → after |
+|---|---|---|---|
+| Ru TS_trans, TS_cis | 0.35 | none: one imaginary mode at each geometry behind the value | 0.343 → 0.343 |
+| S_N2 | 0.85 | none: one imaginary mode at both saddles | unchanged |
+| Ir L2_S | 0.45 | none | 0.423 → 0.423 |
+| Ir L2_R | 0.45 | none | 0.436 → 0.436 |
+| Ir L1_S | 0.45 | the paper's geometry: two imaginary modes (−444 and −145 cm⁻¹), highest real-mode overlap 0.399 | 0.429 → 0.415 |
+
+- **L1_S is also affected, but its 0.45 is not:** it is valid with or without that geometry. Its 0.399 at 2063 cm⁻¹ goes
+  in its record under item 2.
+- CPA and NHC use the global 0.50, so item 2 does not apply to them.
+- The v0.10.4 Ru ensemble members that broke item 2 did not set the 0.35. TJ's ruling on them (12-08, "B: report with a
+  note") stands and is not reopened here.
+
+If L1_R's second attempt finds a saddle, its threshold comes from that saddle and from any other measured geometry with
+exactly one imaginary mode, and goes to TJ for approval.
+
+## Status
+
+PROPOSED by resolve for mission OPR.0.10.6 (2026-12-13). Amends ADR-0094 item 2. The push waits for TJ's approval.
+<!-- /lore:ADR-0109 -->
