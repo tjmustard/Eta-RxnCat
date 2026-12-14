@@ -10,7 +10,7 @@ intent: "The shipped Ir tutorial runs on UMA and V1 reads pass inside its window
 depends_on: [OPR.0.10.6.1, OPR.0.10.6.2, OPR.0.10.6.3, OPR.0.10.6.6, OPR.0.10.6.7, OPR.0.10.6.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_integration
 parent: null
 hacf_touches: ["tests/candidate_outputs/v0.10.6/**", "docs/prd/v0.10.6/**"]
@@ -192,14 +192,14 @@ structures. The stop rules cover all three.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; record the Start sha.
-- [ ] Set the environment (SR-2): `ETA_RXNCAT_XTB`, `ETA_RXNCAT_SI_DIR`, `TMPDIR`, `PYTHONFAULTHANDLER=1`. Without the SI variable the Ir
+- [x] `hyper_codegraph.py index`; progress `executing`; record the Start sha.
+- [x] Set the environment (SR-2): `ETA_RXNCAT_XTB`, `ETA_RXNCAT_SI_DIR`, `TMPDIR`, `PYTHONFAULTHANDLER=1`. Without the SI variable the Ir
   E2E skips. Check that the GFN2 engine answers and that `case check` passes on the Ir case.
-- [ ] The Ir job; exit, wall and memory; TS review; records; then the gate.
-- [ ] The two S_N2 jobs, the same way.
-- [ ] Every stop rule checked by name, with its number.
-- [ ] Bundles; acceptance records; the Ir staging folder and its check; candidates commit; scrub.
-- [ ] The Phase 3 body. Commit named files; updater once; proof; hand back.
+- [x] The Ir job; exit, wall and memory; TS review; records; then the gate.
+- [x] The two S_N2 jobs, the same way.
+- [x] Every stop rule checked by name, with its number.
+- [x] Bundles; acceptance records; the Ir staging folder and its check; candidates commit; scrub.
+- [x] The Phase 3 body. Commit named files; updater once; proof; hand back.
 
 ## 4. The Negative Space (Constraints)
 

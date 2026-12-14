@@ -33,6 +33,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-14 [field-note] (agent:hyper-execute, slice OPR.0.10.6.7) Every DOI cited in a case's SOURCES.md must also be in README References (test_references.py), including SI-record DOIs like .s001; plan the README line with the SOURCES.md edit. anchors: none
 - 2026-12-14 [field-note] (agent:hyper-execute, slice OPR.0.10.6.8) A same-size in-place mutation (1.17 back to 1.15) rewritten within one second reuses the stale .pyc: run mutation loops with PYTHONDONTWRITEBYTECODE=1 and print the imported value per run. anchors: none
 - 2026-12-14 [field-note] (agent:hyper-execute, slice OPR.0.10.6.6) ensure-node put tests/e2e/build_case_graph.py on eta_rxncat_species_runner although the SPEC places the builder with eta_rxncat_scaffold; no node owned it before. A host job can wait 45 minutes while the rig runs alone: submit with --wait-s and retry on 75 and 3. anchors: none
+- 2026-12-14 [field-note] (agent:hyper-execute, slice OPR.0.10.6.4) A pytest --basetemp holds both <test>0 and a <test>current symlink: a glob over basetemp/*/ matches twice; name the numbered dir. anchors: none
 
 ## Lore capture
 
