@@ -10,7 +10,7 @@ intent: "The shipped Ir plan holds all four TSs: L1_R starts from the paper's ge
 depends_on: [OPR.0.10.6.3, OPR.0.10.6.7, OPR.0.10.6.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/cases/ir-ps-hydrogenation-faiges2021/**", tests/e2e/build_case_graph.py, tests/unit/casestudy/test_build_case_graph.py, docs/tutorials/ir-ps-hydrogenation-faiges2021.md, docs/tutorials/ru-metathesis-martinez2022.md, tests/unit/casestudy/test_ir_case.py, tests/unit/casestudy/test_ir_tutorial.py, tests/unit/casestudy/test_case_dump_pins.py, tests/unit/test_dump_stability.py, tests/unit/orchestrator/test_shipped_plan_keys_v0106.py]
@@ -220,14 +220,14 @@ case that isn't listed and fails only because the plan now has four TSs is yours
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; record the Start sha; check the five input sha256s.
-- [ ] The builder's tests, then `stretch`.
-- [ ] Skeleton; build in scratch; compare with the start that ran; pin; build in the SI folder.
-- [ ] Plan, `case.yaml`; `case check` exit 0.
-- [ ] `measurements/check_values.json`, `measurements/L1_R/start_check.json` and `measurements/L1_R.json`.
-- [ ] `tests/unit/casestudy/test_build_case_graph.py`, new, on a made-up case of a few atoms: only the named atom moves, and to the right
+- [x] `hyper_codegraph.py index`; progress `executing`; record the Start sha; check the five input sha256s.
+- [x] The builder's tests, then `stretch`.
+- [x] Skeleton; build in scratch; compare with the start that ran; pin; build in the SI folder.
+- [x] Plan, `case.yaml`; `case check` exit 0.
+- [x] `measurements/check_values.json`, `measurements/L1_R/start_check.json` and `measurements/L1_R.json`.
+- [x] `tests/unit/casestudy/test_build_case_graph.py`, new, on a made-up case of a few atoms: only the named atom moves, and to the right
   distance; each refusal, with nothing written; without `stretch`, the old bytes. Under `requires_nhc`: NHC's graph renders to its pin.
-- [ ] `tests/unit/casestudy/test_ir_case.py`. Tests that read bonds, faces or coordinates carry `requires_ir`; the rest run everywhere:
+- [x] `tests/unit/casestudy/test_ir_case.py`. Tests that read bonds, faces or coordinates carry `requires_ir`; the rest run everywhere:
 
 | Test | Change |
 |---|---|
@@ -243,12 +243,12 @@ case that isn't listed and fails only because the plan now has four TSs is yours
 | New | Point 5 lists the ten scan points with one imaginary mode, each with two sha256s |
 | New | The tutorial's compare step holds 0.9, 0.1 and "no counterpart" beside the three ids |
 
-- [ ] `tests/unit/casestudy/test_ir_tutorial.py`: four nodes and three rows, with each row's node ids. The toy plan gets L1_R too.
-- [ ] `SOURCES.md`, both tutorials, and the module docstrings that say L1_R is in no plan.
-- [ ] The three test pins.
-- [ ] Sweep the case directory, the tutorials and the two test files for "no plan", "no check value" and "not re-run".
-- [ ] Stage the new files. Oracle: the suites with the SI and without it (through the line, 4096 MiB); scrub.
-- [ ] Commit named files; updater once; proof; scrub again; progress `executed`; hand back.
+- [x] `tests/unit/casestudy/test_ir_tutorial.py`: four nodes and three rows, with each row's node ids. The toy plan gets L1_R too.
+- [x] `SOURCES.md`, both tutorials, and the module docstrings that say L1_R is in no plan.
+- [x] The three test pins.
+- [x] Sweep the case directory, the tutorials and the two test files for "no plan", "no check value" and "not re-run".
+- [x] Stage the new files. Oracle: the suites with the SI and without it (through the line, 4096 MiB); scrub.
+- [x] Commit named files; updater once; proof; scrub again; progress `executed`; hand back.
 
 **For the audit.** The ledger's description of `eta_rxncat_species_runner` says "3 TSs, V1 gate, L1_R measured, in no plan", or words to that effect.
 This slice makes that false, so the audit updates it (limit 2000 characters). The builder doesn't touch it.

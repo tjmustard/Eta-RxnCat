@@ -1,0 +1,142 @@
+{
+  "L2_S": [
+    {
+      "geometry": "the paper's, on UMA",
+      "counted": true,
+      "n_imaginary": 1,
+      "imaginary_frequencies_cm1": [
+        -338.6
+      ],
+      "signed_overlap": 0.576128,
+      "bond_score_c_h_forming": 0.597189,
+      "bond_score_ir_h_breaking": 0.26053,
+      "highest_positive_mode": {
+        "signed_overlap": 0.361429,
+        "frequency_cm1": 1998.3
+      },
+      "hessian_float64_sha256": "cdff20406d5bf9fd8e6c8b4b0e924e0d0336e81a0f3fa4b9460011b6b9290f87",
+      "coordinates_float64_sha256": "002153f233e30da4bd4f5169fc9bd07a0bfdcab467694c945d6dc23d16cf816a"
+    },
+    {
+      "geometry": "eta's converged UMA saddle",
+      "counted": true,
+      "n_imaginary": 1,
+      "imaginary_frequencies_cm1": [
+        -405.5
+      ],
+      "signed_overlap": 0.517221,
+      "bond_score_c_h_forming": 0.547221,
+      "bond_score_ir_h_breaking": 0.210303,
+      "highest_positive_mode": {
+        "signed_overlap": 0.392605,
+        "frequency_cm1": 2045.9
+      },
+      "hessian_float64_sha256": "25a65395d328443a4c4ab0aaec8d65b97ff67073ed10c96cc4704258750db954",
+      "coordinates_float64_sha256": "fde4ae0f1fe5cb24ac14921d55effd1ee9998b9cca9eae8518050dbb3ee1aa30"
+    }
+  ],
+  "L2_R": [
+    {
+      "geometry": "the paper's, on UMA",
+      "counted": true,
+      "n_imaginary": 1,
+      "imaginary_frequencies_cm1": [
+        -484.1
+      ],
+      "signed_overlap": 0.56813,
+      "bond_score_c_h_forming": 0.599225,
+      "bond_score_ir_h_breaking": 0.236995,
+      "highest_positive_mode": {
+        "signed_overlap": 0.402126,
+        "frequency_cm1": 2058.6
+      },
+      "hessian_float64_sha256": "12ba7777c29086334189bcedb039f9c5068f61ebe22c03fc8e87dc09a7ebe069",
+      "coordinates_float64_sha256": "c8dd55faae425a5b2c222a07adb93daadbed035da6e96740d42ee287eacb288a"
+    },
+    {
+      "geometry": "eta's converged UMA saddle",
+      "counted": true,
+      "n_imaginary": 1,
+      "imaginary_frequencies_cm1": [
+        -388.9
+      ],
+      "signed_overlap": 0.51029,
+      "bond_score_c_h_forming": 0.533147,
+      "bond_score_ir_h_breaking": 0.208355,
+      "highest_positive_mode": {
+        "signed_overlap": 0.405521,
+        "frequency_cm1": 2048.6
+      },
+      "hessian_float64_sha256": "cca52a05a8ce7066c75ed4425c971462045cc08b2271d9ae194c1413add0d214",
+      "coordinates_float64_sha256": "9f6701cb406c65255605399ff163036f9c9bf462585f8e758e85e464c96f1a3f"
+    }
+  ],
+  "L1_S": [
+    {
+      "geometry": "the paper's, on UMA",
+      "counted": false,
+      "n_imaginary": 2,
+      "imaginary_frequencies_cm1": [
+        -444.3,
+        -144.6
+      ],
+      "signed_overlap": 0.580948,
+      "bond_score_c_h_forming": 0.610027,
+      "bond_score_ir_h_breaking": 0.244657,
+      "highest_positive_mode": {
+        "signed_overlap": 0.398903,
+        "frequency_cm1": 2062.9
+      },
+      "hessian_float64_sha256": "6752cf0ac9a8d8e9eff04427a0456bf3de143cbc1dadf8d2f8ffca39f6ebbf8d",
+      "coordinates_float64_sha256": "406877a5997652bc12c26ae3847db111d8524b83bf70cd6b6ae6d0d5f79775e3"
+    },
+    {
+      "geometry": "eta's converged UMA saddle",
+      "counted": true,
+      "n_imaginary": 1,
+      "imaginary_frequencies_cm1": [
+        -416.6
+      ],
+      "signed_overlap": 0.554844,
+      "bond_score_c_h_forming": 0.594996,
+      "bond_score_ir_h_breaking": 0.209258,
+      "highest_positive_mode": {
+        "signed_overlap": 0.385031,
+        "frequency_cm1": 2106.8
+      },
+      "hessian_float64_sha256": "add20d4f02a55e54b88fa6c8c14bebc74ffdd46a0fd7add6fed7cfa8267d05e3",
+      "coordinates_float64_sha256": "fb038797ce0f8974cfe824ed0fb51afe5a73d252f5852de95b36aa2fa607c6a7"
+    }
+  ],
+  "L1_R": [
+    {
+      "geometry": "the paper's, on UMA",
+      "counted": false,
+      "n_imaginary": 0,
+      "imaginary_frequencies_cm1": [],
+      "highest_positive_mode": {
+        "signed_overlap": 0.538033,
+        "frequency_cm1": 1516.8
+      },
+      "hessian_float64_sha256": "39fbf29b5469567c2c42b50821b5da18e1dd478565f5cfe33ff184c8cb015224",
+      "coordinates_float64_sha256": "cfab6781f2a55f568c50315c5f4b8b6e74c10f9ca9cb6ae482af40f7367d6f32"
+    },
+    {
+      "geometry": "eta's converged UMA saddle",
+      "counted": true,
+      "n_imaginary": 1,
+      "imaginary_frequencies_cm1": [
+        -244.2
+      ],
+      "signed_overlap": 0.473771,
+      "bond_score_c_h_forming": 0.47809,
+      "bond_score_ir_h_breaking": 0.21741,
+      "highest_positive_mode": {
+        "signed_overlap": 0.39377,
+        "frequency_cm1": 1977.4
+      },
+      "hessian_float64_sha256": "98f8010136ca0a6aebca546f234b10f045a1595b40120eda4ed2ab5578923609",
+      "coordinates_float64_sha256": "966b2c37cd26b6d3cf5c241940d191effd416bbcacd4949fbbd4c89ce8950d79"
+    }
+  ]
+}

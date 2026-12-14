@@ -35,7 +35,8 @@ table, figure or file of the paper is committed.
 
 ## What is not in the repository
 
-The four `xyz/*.xyz` files and `graph/ir.graph.yaml` (which holds all four geometries) are read from
+The four `xyz/*.xyz` files and `graph/ir.graph.yaml` (which holds three of the paper's geometries,
+and L1_R's with H97 moved) are read from
 a directory you supply: `$ETA_RXNCAT_SI_DIR/ir-ps-hydrogenation-faiges2021/<path in this
 directory>`. `si.sha256` (in `sha256sum` format) pins each of the five files. What is committed
 instead is `graph/ir.graph.skeleton.yaml`, the graph without coordinates.
@@ -55,10 +56,16 @@ uv run --no-sync python tests/e2e/build_case_graph.py \
 | `xyz/L1_S.xyz` | `ff13bba2869fa0219e28afd68dc7c92803b7352bf1b0a388f363b9a01ce52f2d` |
 | `xyz/L2_R.xyz` | `d0a424a5b564efc04b18381f098aeae45d31f63f463f05785b0c633a0ade9a51` |
 | `xyz/L2_S.xyz` | `5a54dcab4f4075eae8341942b71da858c9139cb462ac1e023354f3e884182b06` |
-| `graph/ir.graph.yaml` | `cfe90e0fce9cb63a9f3c290fff946cccdeee6afb062fbb828d09bee503caef8f` |
+| `graph/ir.graph.yaml` | `a73b5d51cd66cf0a0deef6263dee494c4e25c327e5463d3a978f9e30c7214f9d` |
 
 **What the converter changes.** It extracts 4 of the paper's 67 structures, changes their line
-endings from CRLF to LF and normalises their header lines. The coordinates are the paper's.
+endings from CRLF to LF and normalises their header lines. The coordinates are the paper's; the
+converter changes no atom.
+
+**What the graph builder changes.** One atom, and only in L1_R: H97 moves along the line from C96
+through H97 until C–H is 1.40 Å (0-based indices; the skeleton's `stretch` key). The user's two
+commands above make it. If you built the graph before this change, run the build command again: it
+replaces a file that doesn't match the pin.
 
 `measurements/L1_R/start.xyz` and `measurements/L1_R/saddle.xyz`, adapted from the paper's L1_R
 geometry by relaxation on UMA, are not in the repository either. Eta made them, so they cannot be
@@ -127,19 +134,30 @@ The paper concludes S for both ligands.
 
 ## The gate
 
-`V1` is the only comparison and the only gate: eta's ΔE‡ from `L2_S` to `L2_R` on UMA, window
+`V1` is the only gate: eta's ΔE‡ from `L2_S` to `L2_R` on UMA, window
 [2.4, 4.6] kcal/mol (TJ, 2026-12-13, Q-L3), basis `measurements/V1.json`. The window comes from
 eta's own two values, so a pass is a regression check and not agreement with the paper. The check
-values of the plan (signed overlap 0.45, bond score 0.15) are a regression guard from eta's own
-modes, not evidence for the paper. No ΔG is compared; eta's free energies are quasi-RRHO (Grimme, S.
+values of the plan (signed overlap 0.45, and 0.40 for L1_R; bond score 0.15) are a regression guard
+from eta's own modes, not evidence for the paper. `V2` and `V3` are comparison rows that gate
+nothing. No ΔG is compared; eta's free energies are quasi-RRHO (Grimme, S.
 *Chem. Eur. J.* **2012**, *18*, 9955–9964, DOI
 [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)).
 
-## L1_R: the two attempts, in short
+## The plan, and L1_R
 
-- **12-12, failed.** A search from the paper's geometry with a looser first pick lost the mode.
-- **12-13, passed.** From a start eta made by stretching the forming C–H on UMA, the search found a
-  saddle that passed the rule written beforehand, but no check value is valid for it.
+The plan holds all four transition states. `L2_S`, `L2_R` and `L1_S` start from the paper's
+geometry. `L1_R` starts from the paper's geometry with H97 moved by the rule above, because UMA has
+no reaction mode at the paper's geometry.
 
-So `L1_R` is in no plan and no comparison. The whole record, with V2 and V3, is
-`measurements/L1_R.json`; it was measured once and is not re-run by this case.
+Three searches for `L1_R`:
+
+- **12-12, failed.** From the paper's geometry, with a looser first pick, the search lost the mode.
+- **12-13, passed.** From a start eta made with a scan of the forming C–H on UMA.
+- **12-14 (UTC), passed.** From the one-hydrogen start, at default settings. It found the same saddle
+  (all-atom RMSD 0.00002 Å, energy within 0.00005 kcal/mol). **This start ships.**
+
+**The check values** are a signed overlap of 0.45 for three transition states and 0.40 for `L1_R`,
+and a bond score of 0.15 for all. 0.40 is lower because L1_R's mode is weaker, 0.474 against 0.510
+and up for the others. An Ir–H stretch comes within 0.08 of it; no rule requires a gap any more
+(ADR-0110). The whole record, with V2 and V3, is `measurements/L1_R.json`; the four-state plan
+computes them again.

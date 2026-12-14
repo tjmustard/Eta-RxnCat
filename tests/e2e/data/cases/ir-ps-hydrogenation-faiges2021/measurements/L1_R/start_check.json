@@ -1,0 +1,174 @@
+{
+  "date": "2026-12-14",
+  "date_note": "UTC.",
+  "model": "uma-s-1p2p1",
+  "rule": "From the paper's geometry, H97 moves along the line from C96 through H97 until C-H is 1.40 A. No other atom moves. Indices are 0-based, in the SI's atom order.",
+  "settings": "default",
+  "eta_sha": "bcfa810",
+  "eta_sha_when_run": "8c21552",
+  "start_sha256": "cd953ac7d03e47057a442b74cc1fe523677937fea40127314e98662ceed9e35c",
+  "second_start_prepared_not_run_sha256": "130563374c9905078b4e4cfded2d1521a1ae50e567b7978ebbe2ec89d4510d1b",
+  "outcome": "A: the same saddle",
+  "rows": [
+    {
+      "group": "first pick",
+      "item": "signed overlap",
+      "value": 0.6680423544939096,
+      "limit": ">= 0.60",
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "item": "converged",
+      "value": true,
+      "limit": "yes",
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "item": "members",
+      "value": 1,
+      "limit": "1",
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "item": "imaginary modes",
+      "value": 1,
+      "limit": "1",
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "item": "frequency, cm-1",
+      "value": -244.2560340157475,
+      "limit": "< -50",
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "item": "RMSD to the paper, A",
+      "value": 0.09217753463240129,
+      "limit": "<= 0.25",
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "item": "CH change from the paper, A",
+      "value": 0.09694337993956292,
+      "limit": "within 0.15",
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "item": "IrH change from the paper, A",
+      "value": -0.075386774989326,
+      "limit": "within 0.15",
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "item": "HH change from the paper, A",
+      "value": -0.05477302578631593,
+      "limit": "within 0.15",
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "item": "face",
+      "value": [
+        1
+      ],
+      "limit": "[1]",
+      "ok": true
+    },
+    {
+      "group": "counts",
+      "item": "other bonds changed",
+      "value": 0,
+      "limit": "0",
+      "ok": true
+    },
+    {
+      "group": "value",
+      "item": "signed overlap",
+      "value": 0.473733290288614,
+      "limit": ">= 0.45",
+      "ok": true
+    },
+    {
+      "group": "value",
+      "item": "score breaking",
+      "value": 0.21740040813986194,
+      "limit": ">= 0.20, right direction",
+      "ok": true
+    },
+    {
+      "group": "value",
+      "item": "score forming",
+      "value": 0.47804467348689206,
+      "limit": ">= 0.20, right direction",
+      "ok": true
+    },
+    {
+      "group": "same saddle",
+      "item": "energy, kcal/mol",
+      "value": -5.383911570353721e-05,
+      "limit": "within 0.1",
+      "ok": true
+    },
+    {
+      "group": "same saddle",
+      "item": "CH, A",
+      "value": -1.5627207241575292e-06,
+      "limit": "within 0.02",
+      "ok": true
+    },
+    {
+      "group": "same saddle",
+      "item": "IrH, A",
+      "value": 7.411374347565669e-07,
+      "limit": "within 0.02",
+      "ok": true
+    },
+    {
+      "group": "same saddle",
+      "item": "HH, A",
+      "value": 2.768718679768689e-06,
+      "limit": "within 0.02",
+      "ok": true
+    },
+    {
+      "group": "same saddle",
+      "item": "IrC, A",
+      "value": 6.189512342658077e-07,
+      "limit": "within 0.02",
+      "ok": true
+    },
+    {
+      "group": "same saddle",
+      "item": "all-atom RMSD, A",
+      "value": 1.639505846439764e-05,
+      "limit": "<= 0.05",
+      "ok": true
+    },
+    {
+      "group": "same saddle",
+      "item": "frequency, cm-1",
+      "value": -0.07032062876947975,
+      "limit": "within 10",
+      "ok": true
+    },
+    {
+      "group": "reported",
+      "item": "highest positive-mode overlap",
+      "value": 0.39377995038400115,
+      "limit": "none",
+      "ok": true
+    }
+  ],
+  "source_sha256": {
+    "start1.record.json": "a9922b855d160df2cf03c5616c8f3fd102955bc200ce04287f1fba814a7e1085",
+    "start1.judge.json": "774c6960c92921704fa4377e41c51dd58da40c4d076e5fa3b039de7d7aa0fcd0"
+  }
+}

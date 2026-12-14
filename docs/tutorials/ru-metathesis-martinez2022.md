@@ -245,10 +245,10 @@ default requires a forming-stretch overlap of at least 0.50; both transition sta
 With one forming C–C pair, the light ethene H carry about 44 % of the Cartesian mode's norm, so a
 one-pair overlap is capped near √0.25–0.30 ≈ 0.50–0.55 even at a real saddle.
 
-The value came from measured overlaps under a two-sided stop rule: it stays at least 0.05 below
-every measured reaction-mode overlap and at least 0.03 above every measured overlap of the other
-(real) modes. If a run breaks either side, the work stops and is reported; the value is never
-changed to make a run pass. The other checks (one imaginary mode, atoms moving in phase, the forming
+The value came from measured overlaps. It was set at least 0.05 below every measured reaction-mode
+overlap and, at that time, at least 0.03 above every measured overlap of the other (real) modes.
+v0.10.6 dropped the second limit (ADR-0110). If a run breaks the limit, the work stops and is
+reported; the value is never changed to make a run pass. The other checks (one imaginary mode, atoms moving in phase, the forming
 distance, the share of motion on the active atoms) are unchanged.
 
 ## Limits of this case

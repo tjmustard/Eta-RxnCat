@@ -1,8 +1,11 @@
 # ir-ps-hydrogenation-faiges2021: the UMA plan (v0.10.6 slice 03). Citations: ../SOURCES.md.
-# Three transition states, seeds only, at charge +1 and multiplicity 1. No reactants.
-# The thresholds (signed overlap 0.45, bond score 0.15) are a regression guard set from eta's own
-# modes (ADR-0103), not evidence for the paper.
-# L1_R is left out because no check value is valid for it; see ../measurements/L1_R.json.
+# Four transition states, seeds only, at charge +1 and multiplicity 1. No reactants.
+# Three start from the paper's geometry. L1_R doesn't, because UMA has no reaction mode there: it
+# starts from that geometry with H97 moved along the line from C96 through H97 until C-H is 1.40 A,
+# where L1_R's own scan on UMA had its top. No other atom moves.
+# The check values are a signed overlap of 0.45 (0.40 for L1_R: its own saddle's 0.474 minus 0.05,
+# rounded down to a multiple of 0.05) and a bond score of 0.15. They are a regression guard set
+# from eta's own modes (ADR-0103, ADR-0110), not evidence for the paper.
 # The GFN2/ALPB(CH2Cl2) single point is reported only and gates nothing.
 schema_version: 1
 graph_path: ../graph/ir.graph.yaml
@@ -111,6 +114,28 @@ ts:
     expected_face: null
     orientation_centers: []
     min_forming_stretch_overlap: 0.45
+    min_bond_motion_score: 0.15
+  reactant_node_ids: []
+- node_id: L1_R
+  templates:
+  - template_id: t1
+    forming_bonds:
+    - - 96
+      - 97
+    breaking_bonds:
+    - - 92
+      - 97
+    constrained_core:
+    - 92
+    - 93
+    - 94
+    - 95
+    - 96
+    - 97
+    - 126
+    expected_face: null
+    orientation_centers: []
+    min_forming_stretch_overlap: 0.40
     min_bond_motion_score: 0.15
   reactant_node_ids: []
 ensemble_options:

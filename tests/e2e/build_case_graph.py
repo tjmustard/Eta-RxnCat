@@ -16,6 +16,12 @@ directory without being asked. It writes nothing unless the output's sha256 equa
 line, and it leaves a matching file unchanged. Coordinates are rounded to 6 decimals, as the
 graph has always carried them. It prints no coordinate.
 
+``si_source`` may also hold ``stretch: {from, move, angstrom}``, for a start that is not the SI
+geometry as printed. ``from`` and ``move`` are template atom indices, 0-based, after ``order``.
+Atom ``move`` is placed on the line from atom ``from`` through itself, ``angstrom`` from ``from``,
+and rounded to 6 decimals again. No other atom changes. Without ``stretch`` the SI rows are used
+as they are.
+
 Exit codes: 0 built or already built; 1 refused (the output would not match the manifest);
 2 SI not supplied, a file missing, a wrong sha256, or a bad skeleton.
 """
@@ -24,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -67,6 +74,33 @@ def _rows(case_dir: Path, name: str) -> tuple[list[str], list[list[float]]]:
     )
 
 
+def _stretched(rows: list[list[float]], stretch: Any, node_id: str) -> list[list[float]]:
+    """``rows`` (in template order) with atom ``move`` at ``angstrom`` from atom ``from``.
+
+    Raises:
+        ValueError: A ``stretch`` that does not name two different atoms and a distance.
+    """
+    where = f"{node_id}: si_source.stretch"
+    if not isinstance(stretch, dict) or set(stretch) != {"from", "move", "angstrom"}:
+        raise ValueError(f"{where} takes exactly the keys from, move and angstrom")
+    start, move, length = stretch["from"], stretch["move"], stretch["angstrom"]
+    if any(type(i) is not int or not 0 <= i < len(rows) for i in (start, move)):
+        raise ValueError(f"{where}: from and move must be atom indices below {len(rows)}")
+    if start == move:
+        raise ValueError(f"{where}: from and move are the same atom")
+    if type(length) not in (int, float) or not math.isfinite(length) or length <= 0:
+        raise ValueError(f"{where}: angstrom must be a positive finite number")
+    vector = [b - a for a, b in zip(rows[start], rows[move], strict=True)]
+    norm = math.hypot(*vector)
+    if norm == 0:
+        raise ValueError(f"{where}: atoms {start} and {move} are at the same place")
+    moved = list(rows)
+    moved[move] = [
+        round(a + v / norm * length, _DECIMALS) for a, v in zip(rows[start], vector, strict=True)
+    ]
+    return moved
+
+
 def render(case_dir: Path, skeleton: Path) -> str:
     """The graph text: the skeleton's leading comments, then the filled graph.
 
@@ -89,9 +123,12 @@ def render(case_dir: Path, skeleton: Path) -> str:
                     raise ValueError(f"{node['id']}: si_source.order is not a permutation")
                 if [symbols[j] for j in order] != state["symbols"]:
                     raise ValueError(f"{node['id']}: symbols differ from {source['file']}")
+                ordered = [rows[j] for j in order]
+                if "stretch" in source:
+                    ordered = _stretched(ordered, source["stretch"], node["id"])
                 component["state"] = {
                     ("coordinates" if key == "si_source" else key): (
-                        [rows[j] for j in order] if key == "si_source" else value
+                        ordered if key == "si_source" else value
                     )
                     for key, value in state.items()
                 }

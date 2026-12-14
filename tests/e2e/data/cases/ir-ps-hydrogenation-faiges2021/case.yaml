@@ -1,7 +1,8 @@
 # ir-ps-hydrogenation-faiges2021: case manifest, schema 1 (v0.10.6 slice 03). Citations: SOURCES.md.
 # Index order: every active_atoms, forming_bonds and breaking_bonds list is SI order, 0-based
-# (index_order: si), as are xyz/*.xyz, graph/ and the plan. L1_R is in no plan and no comparison:
-# measurements/L1_R.json. V1 is the only comparison and the only gate; it is a regression check.
+# (index_order: si), as are xyz/*.xyz, graph/ and the plan. The plan starts L1_R from a rule-made
+# geometry (graph/ir.graph.skeleton.yaml); the structure L1_R here stays the paper's. V1 is the only
+# gate, and it is a regression check. V2 and V3 are rows without a gate.
 # Transcription sha256: of the quote's NFC UTF-8 bytes; two separate readings of the SI text.
 schema_version: 1
 case_id: ir-ps-hydrogenation-faiges2021
@@ -261,6 +262,32 @@ comparisons:
     basis:
       path: measurements/V1.json
       sha256: 62628c4fcc9f6304db9e64927c2e9214f4e82129010dc68f644cb5302dede1d1
+- id: V2
+  literature_id: V2
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - L1_S
+    to_node_ids:
+    - L1_R
+    energy: e
+  gate: null
+- id: V3
+  literature_id: V3
+  plan: uma
+  selector:
+    kind: node_difference
+    level_id: uma
+    from_node_ids:
+    - L2_S
+    - L1_R
+    to_node_ids:
+    - L2_R
+    - L1_S
+    energy: e
+  gate: null
 plans:
 - id: uma
   engine: uma
