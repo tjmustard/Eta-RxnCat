@@ -29,7 +29,7 @@
     },
     ".agents/config/openrig_contract.yml": {
       "owner": "hacf",
-      "sha256": "47b03ddf6bdb75f73c02e60e05c17ec705650772e70fce54c82b5a14416dcaee"
+      "sha256": "16be1e4ae5ef590630f967caf433cae60f963c508bc0f2249a8d0d61ba8f4c87"
     },
     ".agents/config/openrig_probe_expect.json": {
       "owner": "hacf",
@@ -249,7 +249,7 @@
     },
     ".agents/scripts/hyper_lore.py": {
       "owner": "hacf",
-      "sha256": "8ee367235b9b16799fa18c485ffbe87195e43fa13dc3a2bfc60219818b2ffe0c"
+      "sha256": "7dde1b76b6b149609f4e7492cb332024d11f88b24a1c45b4f6dfbc7e6bb66073"
     },
     ".agents/scripts/hyper_media.py": {
       "owner": "hacf",
@@ -261,7 +261,7 @@
     },
     ".agents/scripts/hyper_openrig.py": {
       "owner": "hacf",
-      "sha256": "39b4f22dec7885a81b170aeff0664f3e4c0c7b1b48dfd925949e80c0ab8d09df"
+      "sha256": "e2b2971972954c13774c3a04ae9c3152a474e656d7cde398a3acac83fa044227"
     },
     ".agents/scripts/hyper_orchestrator.py": {
       "owner": "hacf",
@@ -770,9 +770,9 @@
     "claude",
     "universal"
   ],
-  "installed_at": "2026-12-11T00:50:02+00:00",
-  "installed_commit": "74357da73791a86e83105e5336965d1c3ff4cf25",
-  "installer_sha256": "b95e621a767d970cc8507e472716a608d56ff0567761f33578456a53e5728d88",
+  "installed_at": "2026-12-14T05:47:52+00:00",
+  "installed_commit": "819db54609535b76130b2c545e4ff7a6bff4a306",
+  "installer_sha256": "9aef2cff3f755517e2266999ccd2dfc8a1a6eca5cbb0034ce7ffa00028eed239",
   "language": "python",
   "mcp_entries": {
     ".mcp.json": {
@@ -820,8 +820,8 @@
     ]
   },
   "source": {
-    "commit": "74357da73791a86e83105e5336965d1c3ff4cf25",
+    "commit": "819db54609535b76130b2c545e4ff7a6bff4a306",
     "kind": "local"
   },
-  "version": "0.6.14"
+  "version": "0.6.15"
 }
