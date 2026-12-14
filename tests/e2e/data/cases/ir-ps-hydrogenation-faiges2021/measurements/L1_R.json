@@ -1,7 +1,7 @@
 {
   "1_what_it_is": {
-    "label": "Measured once, on 12-13. Not re-run by this case.",
-    "note": "L1_R (the paper's TSL1/si+, the R-leading TS of ligand L1) was measured once, not re-run by this case. It is in no plan and no comparison.",
+    "label": "Measured on 12-13, before this plan existed. The shipped plan runs it again.",
+    "note": "L1_R (the paper's TSL1/si+, the R-leading TS of ligand L1) was measured on 12-13. The shipped plan starts it from a rule-made geometry: the 12-14 search below.",
     "measured_on": "2026-12-13",
     "eta_sha": "18a65a4",
     "model": "uma-s-1p2p1",
@@ -22,7 +22,8 @@
       "M1_RULE.md": "3275339eaee374b81329f2af9f1f9218fd785cc2c73058d1c6742cd2e4552f7c",
       "M1_VERDICT.md": "b4b8485c2640350b4f69e1533fe185f6358be9a5ad8f68870fd9304b24f0915b",
       "M1_RECORD.json": "76db6fc7f3e6210a401e89b85aef54c47301560a147cf53f58adb436959798ad",
-      "M1B_PLAN.md": "8d9854141120222b03e04da0c0a5c1f44df07838fdb2799c781c28d714de852b"
+      "M1B_PLAN.md": "8d9854141120222b03e04da0c0a5c1f44df07838fdb2799c781c28d714de852b",
+      "L1_R/start_check.json": "4abc0ef8e6666de11d983e3388a2bcf156543bd425d2ac3d4b1aaeff0217f183"
     },
     "start_scripts_sha256": {
       "build_start.py": "a6964b87dbce6bdb556320b59de64ff855b59359b11b5a1f32cb6d586e206982",
@@ -33,7 +34,13 @@
       "dryrun.py": "6bef94db39196fe0cc530fdcc4b1cc9e9557743197c34972465492f87155b70a",
       "check_rules.py": "7afbb6a6782c20bc52f4f058a750b8424a126ea484baf68a608b7bb9c6ad8367"
     },
-    "scripts_note": "The scripts that made the start are not committed."
+    "scripts_note": "The scripts that made the start are not committed.",
+    "third_search": {
+      "date": "2026-12-14",
+      "outcome": "passed",
+      "note": "UTC. From the paper's geometry with one hydrogen moved by a fixed rule, at default settings. It found the 12-13 saddle. Its start is the one that ships.",
+      "record": "L1_R/start_check.json"
+    }
   },
   "2_attempt_1": {
     "date": "2026-12-12",
@@ -84,56 +91,247 @@
       "note": "The control passed first."
     }
   },
-  "4_why_no_check_value": {
+  "4_the_check_value": {
+    "check_value": 0.4,
+    "rule": "ADR-0110: the lowest counted signed overlap minus 0.05, rounded down to a multiple of 0.05. 0.4738 - 0.05, rounded down, is 0.40.",
     "signed_overlap": 0.4737715,
+    "signed_overlap_12_14": 0.473733,
+    "second_measurement_note": "The 12-14 overlap, 0.4737, is the lowest counted one. 0.40 stands.",
     "next_real_mode": {
       "signed_overlap": 0.3937682,
       "frequency_cm1": 1977,
-      "kind": "Ir-H stretch"
+      "kind": "Ir-H stretch",
+      "note": "Recorded and not limiting."
     },
     "gap": 0.0800033,
-    "gap_needed": 0.08,
     "run_to_run_noise_approx": 4e-05,
-    "allowed_threshold_range": [
+    "old_allowed_threshold_range": [
       0.423768,
       0.423772
     ],
     "eta_default_threshold": 0.5,
-    "note": "ADR-0094 item 2 allows 0.423768 to 0.423772. Its rounding rule gives 0.40, which breaks its own 0.03 side. eta's default 0.50 refuses it. The missing check value follows from ADR-0094 as it stands in v0.10.6, which compares the reaction mode with positive-frequency modes. On 2026-12-08 TJ decided to replace that comparison and judge a TS by its imaginary mode only: \"only negative or imaginary frequencies are of importance here positive ones are not\". That rule needs its own ADR and isn't part of v0.10.6."
+    "note": "ADR-0094 item 2 allowed only 0.423768 to 0.423772. Its rounding rule gave 0.40, which broke its own 0.03 side, and eta's default 0.50 refuses the mode. So the limit had to be decided. On 2026-12-08 TJ decided to replace the comparison with positive-frequency modes and judge a TS by its imaginary mode only: \"only negative or imaginary frequencies are of importance here positive ones are not\". v0.10.6 takes that rule in ADR-0110."
   },
   "5_modes_recorded_not_counted": {
-    "note": "ADR-0109: the 'at least 0.03 above' limit counts only geometries with exactly one imaginary mode.",
+    "note": "Every measured geometry that isn't counted, each with its reason (ADR-0110).",
+    "definition_note": "The definition that leaves scan points out was written after their overlaps were known, and TJ kept it with the numbers shown.",
+    "scan_json_note": "L1_R/scan.json gives other overlaps for the same points (0.518 where this list has 0.410) because it uses P-RFO's Hessian, without mass weighting.",
     "modes": [
       {
         "structure": "L1_R",
         "geometry": "the paper's",
-        "signed_overlap": 0.538,
-        "frequency_cm1": 1517,
         "n_imaginary": 0,
+        "imaginary_frequencies_cm1": [],
+        "highest_positive_mode": {
+          "signed_overlap": 0.538033,
+          "frequency_cm1": 1516.8
+        },
+        "coordinates_float64_sha256": "cfab6781f2a55f568c50315c5f4b8b6e74c10f9ca9cb6ae482af40f7367d6f32",
+        "hessian_float64_sha256": "39fbf29b5469567c2c42b50821b5da18e1dd478565f5cfe33ff184c8cb015224",
         "reason_not_counted": "no imaginary mode there"
       },
       {
         "structure": "L1_S",
         "geometry": "the paper's",
-        "signed_overlap": 0.399,
-        "frequency_cm1": 2063,
         "n_imaginary": 2,
         "imaginary_frequencies_cm1": [
-          -444,
-          -145
+          -444.3,
+          -144.6
+        ],
+        "highest_positive_mode": {
+          "signed_overlap": 0.398903,
+          "frequency_cm1": 2062.9
+        },
+        "coordinates_float64_sha256": "406877a5997652bc12c26ae3847db111d8524b83bf70cd6b6ae6d0d5f79775e3",
+        "hessian_float64_sha256": "6752cf0ac9a8d8e9eff04427a0456bf3de143cbc1dadf8d2f8ffca39f6ebbf8d",
+        "imaginary_mode_signed_overlaps": [
+          0.581,
+          0.027
         ],
         "reason_not_counted": "two imaginary modes there"
+      },
+      {
+        "structure": "L1_R",
+        "sweep": "backward",
+        "point": 1,
+        "c_h_angstrom": 1.296,
+        "n_imaginary": 0,
+        "highest_positive_mode_overlap": 0.3427,
+        "hessian_npy_sha256": "138c750ee0f5a274fbbf51a8e5f34ae3ad30a6681d68d9eac0c79ab5d9698b6b",
+        "geometry_npy_sha256": "cb6c832175469a3295d0527c6c709325a4871444f139caa67c37698631ea6998",
+        "reason_not_counted": "a scan point, not a saddle or the paper's geometry; no imaginary mode there"
+      },
+      {
+        "structure": "L1_R",
+        "sweep": "backward",
+        "point": 2,
+        "c_h_angstrom": 1.35,
+        "n_imaginary": 1,
+        "imaginary_frequency_cm1": -189.3,
+        "signed_overlap": 0.4099,
+        "bond_score_c_h_forming": 0.399,
+        "bond_score_ir_h_breaking": 0.204,
+        "highest_positive_mode_overlap": 0.3853,
+        "hessian_npy_sha256": "aef5fc7b759debfb2df1aebcaff9f9b1cd98e303c6ba9bd03d37e9f04089f9d3",
+        "geometry_npy_sha256": "67c75c3a6e609d5581629a148f7a4f3122730497a07abbf19f6e2c2d5ec846af",
+        "reason_not_counted": "a scan point, not a saddle or the paper's geometry"
+      },
+      {
+        "structure": "L1_R",
+        "sweep": "backward",
+        "point": 3,
+        "c_h_angstrom": 1.402,
+        "n_imaginary": 1,
+        "imaginary_frequency_cm1": -342.5,
+        "signed_overlap": 0.5571,
+        "bond_score_c_h_forming": 0.59,
+        "bond_score_ir_h_breaking": 0.226,
+        "highest_positive_mode_overlap": 0.4017,
+        "hessian_npy_sha256": "a74a768f20b9f66f0a3fa8c6dbd3c50d034236f5a915537fe020e67a1e735177",
+        "geometry_npy_sha256": "1636a0730ef629d01de66589522dd60eb2a0324f395e1966cd34bed0000609c9",
+        "reason_not_counted": "a scan point, not a saddle or the paper's geometry"
+      },
+      {
+        "structure": "L1_R",
+        "sweep": "forward",
+        "point": 2,
+        "c_h_angstrom": 1.345,
+        "n_imaginary": 1,
+        "imaginary_frequency_cm1": -20.9,
+        "signed_overlap": 0.148,
+        "bond_score_c_h_forming": 0.139,
+        "bond_score_ir_h_breaking": 0.079,
+        "highest_positive_mode_overlap": 0.3713,
+        "hessian_npy_sha256": "174d793ebf0b5990e9cd363a21295e3e236ee2a2aeb0e55d12f2000828567250",
+        "geometry_npy_sha256": "044c6dd1bd40de48198ddfdc1bd2d9cbd7318bdef0f44269cba4b3093397ba46",
+        "reason_not_counted": "a scan point, not a saddle or the paper's geometry"
+      },
+      {
+        "structure": "L1_R",
+        "sweep": "forward",
+        "point": 3,
+        "c_h_angstrom": 1.401,
+        "n_imaginary": 1,
+        "imaginary_frequency_cm1": -342.3,
+        "signed_overlap": 0.5497,
+        "bond_score_c_h_forming": 0.582,
+        "bond_score_ir_h_breaking": 0.223,
+        "highest_positive_mode_overlap": 0.406,
+        "hessian_npy_sha256": "4b19d45db52e9ad40e8ce83064ecb7d9f4bf57bcc713d935cc9a3ee757b05421",
+        "geometry_npy_sha256": "d9eb87a2f9c1549f68901ed4d202a5a4096b85ecc092daa7d935116a4022f2ed",
+        "reason_not_counted": "a scan point, not a saddle or the paper's geometry"
+      },
+      {
+        "structure": "L1_R",
+        "sweep": "forward",
+        "point": 4,
+        "c_h_angstrom": 1.453,
+        "n_imaginary": 1,
+        "imaginary_frequency_cm1": -326.6,
+        "signed_overlap": 0.5446,
+        "bond_score_c_h_forming": 0.595,
+        "bond_score_ir_h_breaking": 0.199,
+        "highest_positive_mode_overlap": 0.4131,
+        "hessian_npy_sha256": "f0ac64cd186d8c6616728e6377be0669e872ca0595e02de975c7af468d288adb",
+        "geometry_npy_sha256": "4ae2e17384579ec4ae252b06e72f833011987c06cf856cefbd5855dbe4353173",
+        "reason_not_counted": "a scan point, not a saddle or the paper's geometry"
+      },
+      {
+        "structure": "L2_S",
+        "sweep": "backward",
+        "point": 2,
+        "c_h_angstrom": 1.344,
+        "n_imaginary": 0,
+        "highest_positive_mode_overlap": 0.3718,
+        "hessian_npy_sha256": "7d3a9a4cefeb25fd26c47a3a10b5ae10d615c4497e025e8e08678b8c83617075",
+        "geometry_npy_sha256": "96bf23f486f79de0c022dcb1dd1ecfb16c196972314eff30adafde5627ca408c",
+        "reason_not_counted": "a scan point, not a saddle or the paper's geometry; no imaginary mode there"
+      },
+      {
+        "structure": "L2_S",
+        "sweep": "backward",
+        "point": 3,
+        "c_h_angstrom": 1.401,
+        "n_imaginary": 1,
+        "imaginary_frequency_cm1": -395.2,
+        "signed_overlap": 0.5415,
+        "bond_score_c_h_forming": 0.576,
+        "bond_score_ir_h_breaking": 0.217,
+        "highest_positive_mode_overlap": 0.389,
+        "hessian_npy_sha256": "da8523416928c0465f26f4f2ee2fe4da33cc628555697fb0b2940c9c7fddc7c1",
+        "geometry_npy_sha256": "1f83a77f9b68fe6d5abf2e8d1060849b46c23c4c95468e1bc8a3f1f4bae2cb68",
+        "reason_not_counted": "a scan point, not a saddle or the paper's geometry"
+      },
+      {
+        "structure": "L2_S",
+        "sweep": "backward",
+        "point": 4,
+        "c_h_angstrom": 1.453,
+        "n_imaginary": 1,
+        "imaginary_frequency_cm1": -275.5,
+        "signed_overlap": 0.5253,
+        "bond_score_c_h_forming": 0.568,
+        "bond_score_ir_h_breaking": 0.198,
+        "highest_positive_mode_overlap": 0.4032,
+        "hessian_npy_sha256": "42294bdef1295c15cab2fff4bea72ca99e6dd2dd5fd4d790e8e70f60d76c8f31",
+        "geometry_npy_sha256": "319bbc3fde7b37e40c189f0c7dd1092eda395b282fa1ca67db9a6163c0729df3",
+        "reason_not_counted": "a scan point, not a saddle or the paper's geometry"
+      },
+      {
+        "structure": "L2_S",
+        "sweep": "forward",
+        "point": 7,
+        "c_h_angstrom": 1.594,
+        "n_imaginary": 1,
+        "imaginary_frequency_cm1": -305.4,
+        "signed_overlap": 0.624,
+        "bond_score_c_h_forming": 0.778,
+        "bond_score_ir_h_breaking": 0.126,
+        "highest_positive_mode_overlap": 0.4218,
+        "hessian_npy_sha256": "33b2c3c1849fb88d591868bbc35b4e6e0f343e886659736275bb7037d542fffd",
+        "geometry_npy_sha256": "61592d660c173a443dd5d07ed23fe14c172e5dfcac3840e9cd7e0610c22535ae",
+        "reason_not_counted": "a scan point, not a saddle or the paper's geometry"
+      },
+      {
+        "structure": "L2_S",
+        "sweep": "forward",
+        "point": 8,
+        "c_h_angstrom": 1.645,
+        "n_imaginary": 1,
+        "imaginary_frequency_cm1": -481.3,
+        "signed_overlap": 0.6213,
+        "bond_score_c_h_forming": 0.792,
+        "bond_score_ir_h_breaking": 0.103,
+        "highest_positive_mode_overlap": 0.4107,
+        "hessian_npy_sha256": "7af6abd64591508a44ec9e1b1d1aacb04e7fd802a8c3df1a3852eb5c72bf0fd9",
+        "geometry_npy_sha256": "51ec54bd03f88a706a30dbf398c446c3108cc33415194e177627d2649c1e0d0e",
+        "reason_not_counted": "a scan point, not a saddle or the paper's geometry"
+      },
+      {
+        "structure": "L2_S",
+        "sweep": "forward",
+        "point": 9,
+        "c_h_angstrom": 1.705,
+        "n_imaginary": 1,
+        "imaginary_frequency_cm1": -106.8,
+        "signed_overlap": 0.4035,
+        "bond_score_c_h_forming": 0.506,
+        "bond_score_ir_h_breaking": 0.067,
+        "highest_positive_mode_overlap": 0.43,
+        "hessian_npy_sha256": "aaff92e3d8b08335257e3447be8b7533a4f19e92fe38716367ba0c66f23dfb74",
+        "geometry_npy_sha256": "826d8583ecc217e48cd0c9850073cb803c2dd9ee003bb9d42f8aea2740626288",
+        "reason_not_counted": "a scan point, not a saddle or the paper's geometry"
       }
     ]
   },
-  "6_what_it_does_not_show": "The insertion mode is not clearly separate from the Ir-H stretch. Nobody followed the path to the two minima. ADR-0040 wants the paper's geometry to pass the mode check, and L1_R's does not.",
+  "6_what_it_does_not_show": "The insertion mode is not clearly separate from the Ir-H stretch. Nobody followed the path to the two minima. ADR-0040 wants the paper's geometry to pass the mode check, and L1_R's does not. ADR-0110 makes the exception to ADR-0040, for L1_R and L1_S. On 12-14 the gap to the Ir-H stretch was 0.07995, so attempt 2's own limit of 0.08 would have missed it by 0.00005. That limit isn't in the shipped plan.",
   "7_tj_verdict_on_the_modes": {
     "date": "2026-12-13",
     "words": "All 4 Ir TSs look great. Even L1_R",
     "note": "A visual verdict on the modes, not a Phase 3 answer."
   },
   "8_v2_and_v3": {
-    "label": "Measured once, not re-run by this case. Report only; neither gates.",
+    "label": "These are the 12-13 values. The shipped plan computes both again, and neither gates.",
     "v3_note": "V3 = V1 - V2, each taken to three decimals first.",
     "quantity": "ddE_dagger, R - S, kcal/mol",
     "derived_from_si_electronic_energies": {

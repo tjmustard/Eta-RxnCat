@@ -37,12 +37,12 @@ from eta_rxncat.core import RunPlan  # noqa: E402
 CASES = TESTS / "e2e" / "data" / "cases"
 CASE_ID = "ir-ps-hydrogenation-faiges2021"
 TUTORIAL = ROOT / "docs" / "tutorials" / "ir-ps-hydrogenation-faiges2021.md"
-NODES = ("L2_S", "L2_R", "L1_S")
+NODES = ("L2_S", "L2_R", "L1_S", "L1_R")
 HARTREE_KCAL_MOL = 627.5094740631
 
 
 def toy() -> RunPlan:
-    """The case's three TS node ids on the fake engine, with the case's two levels."""
+    """The case's four TS node ids on the fake engine, with the case's two levels."""
     data = toy_plan().model_dump(mode="json")
     data["graph"]["nodes"] = [
         {
@@ -60,7 +60,9 @@ def toy() -> RunPlan:
                 }
             ],
         }
-        for node_id, tag, shift in zip(NODES, ("seed", "costly", "seed"), (0, 10, 20), strict=True)
+        for node_id, tag, shift in zip(
+            NODES, ("seed", "costly", "seed", "costly"), (0, 10, 20, 30), strict=True
+        )
     ]
     data["graph"]["pathway_pruning_rules"] = []
     data["species"] = []
@@ -177,7 +179,7 @@ def test_the_real_case_check_block_passes_with_the_si_files(tmp_path: Path) -> N
 
 @requires_ir
 def test_every_block_runs_and_v1_reads_the_node_energies(tmp_path: Path) -> None:
-    """Blocks 2 to 5, verbatim: one row, V1, reads ``energy: e`` from L2_S to L2_R."""
+    """Blocks 2 to 5, verbatim: three rows, each reading ``energy: e`` of its nodes."""
     results = run_in(tmp_path, tutorial_blocks()[1:], toy_case(tmp_path / "repo"))
     assert not tutorial_runner.failure_text(results), tutorial_runner.failure_text(results)
     scratch = tmp_path / "scratch"
@@ -189,12 +191,21 @@ def test_every_block_runs_and_v1_reads_the_node_energies(tmp_path: Path) -> None
     assert {level_id for _, level_id in energies} == {"uma", "gfn2_alpb_ch2cl2"}
 
     report = json.loads((scratch / "comparison" / "case_comparison.json").read_bytes())
-    assert tutorial_runner.comparison_problems(report, {"V1": False}) == []
-    (row,) = report["rows"]
-    delta = (energies["L2_R", "uma"] - energies["L2_S", "uma"]) * HARTREE_KCAL_MOL
-    assert (row["id"], row["code"]) == ("V1", "unconfirmed_not_gated")
-    assert abs(row["eta_value_kcal_mol"] - delta) < 1e-6
+    assert (
+        tutorial_runner.comparison_problems(report, {"V1": False, "V2": False, "V3": False}) == []
+    )
+    expected = {
+        "V1": (["L2_S"], ["L2_R"]),
+        "V2": (["L1_S"], ["L1_R"]),
+        "V3": (["L2_S", "L1_R"], ["L2_R", "L1_S"]),
+    }
+    rows = {row["id"]: row for row in report["rows"]}
+    assert sorted(rows) == sorted(expected)
+    assert rows["V1"]["code"] == "unconfirmed_not_gated"
+    for row_id, (start, end) in expected.items():
+        total = sum(energies[n, "uma"] for n in end) - sum(energies[n, "uma"] for n in start)
+        assert abs(rows[row_id]["eta_value_kcal_mol"] - total * HARTREE_KCAL_MOL) < 1e-6
 
     document = json.loads((scratch / "bundle" / "run_data.json").read_bytes())
     nodes = {row["id"]: row["node_ids"] for row in document["case"]["rows"]}
-    assert nodes == {"V1": ["L2_S", "L2_R"]}
+    assert nodes == {row_id: [*start, *end] for row_id, (start, end) in expected.items()}

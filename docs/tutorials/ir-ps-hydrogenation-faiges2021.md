@@ -17,7 +17,10 @@ step, two for each of the ligands L1 and L2. Each is C56H65IrO4PS, 128 atoms, ch
 | `L2_S` | TSL2/re+/MIA/SulfurR | S | yes |
 | `L2_R` | TSL2/si-/MIA/SulfurR | R | yes |
 | `L1_S` | TSL1/re-/MIB/SulfurS | S | yes |
-| `L1_R` | TSL1/si+/MIB/SulfurS | R | no, see [L1_R](#l1_r-found-but-not-gated) |
+| `L1_R` | TSL1/si+/MIB/SulfurS | R | yes, from a rule-made start: see [L1_R](#l1_r-a-start-made-by-a-rule) |
+
+Three of the four start from the paper's geometry. `L1_R` starts from the paper's geometry with one
+hydrogen moved by a fixed rule, because UMA has no reaction mode at the paper's geometry.
 
 The structures and their energies are the paper's. The structures are not in this repository: see
 [Obtaining the SI](#obtaining-the-si). `SOURCES.md` in the case directory gives the licence records
@@ -68,14 +71,14 @@ paper's B3LYP-D3 free energies show the same signs; its final level and its expe
 sign for L1 depends on the level.
 
 V2 is the value for the Ir/L1 pair, and V3 = V1 − V2 is our number for how far the two ligands are
-apart. Both were **measured once, not re-run by this case**:
+apart. **Measured on 12-13, before this plan existed. The shipped plan runs it again.**
 
 | ΔΔE‡ (R − S), kcal/mol | Derived from the SI's electronic energies | UMA at the paper's geometry | UMA relaxed |
 |---|---|---|---|
 | V2 | −1.226 | −1.399 | −0.788 |
 | V3 | +5.474 | +4.966 | +4.280 |
 
-Neither V2 nor V3 gates anything, and the case has no comparison row for either.
+Neither V2 nor V3 gates anything. Step 4 reports both beside V1.
 
 ## Obtaining the SI
 
@@ -101,7 +104,9 @@ uv run --no-sync python tests/e2e/build_case_graph.py \
 
 The first writes the four structures, only if all four have their pinned sha256; it exits 2 for
 another file. The second builds the graph from a committed skeleton (the graph without coordinates)
-and your four files, only if its sha256 equals the pin.
+and your four files, only if its sha256 equals the pin. It also moves one atom of L1_R (H97, see
+[L1_R](#l1_r-a-start-made-by-a-rule)). If you built the graph before L1_R was in the plan, run the
+build command again: it replaces a file that doesn't match the pin.
 
 Keep `ETA_RXNCAT_SI_DIR` exported in the shell that runs the blocks below. Without it, `case check`
 and every run stop with an error that names the variable, the missing file and this case's
@@ -137,8 +142,8 @@ Run it **before** `case compare`. `case compare` does not apply the gate rules a
 
 ## 2. Run the UMA plan
 
-The plan searches the three transition states `L2_S`, `L2_R` and `L1_S` from the paper's geometries
-on UMA (`uma-s-1p2p1`) with P-RFO at its default settings, at charge +1. It runs seeds only: no
+The plan searches the four transition states `L2_S`, `L2_R`, `L1_S` and `L1_R` (the first three from
+the paper's geometries, `L1_R` from its rule-made start) on UMA (`uma-s-1p2p1`) with P-RFO at its default settings, at charge +1. It runs seeds only: no
 conformer search, no embedding and no reactants.
 
 ```sh eta-run
@@ -148,8 +153,9 @@ eta-rxncat run "$ETA_CASES/ir-ps-hydrogenation-faiges2021/plans/uma.plan.yaml" \
 
 Each transition state must have one imaginary mode that is the insertion. The check reads the two
 bonds with their signs, so that along the mode the forming C–H shortens while the Ir–H lengthens
-(signed overlap 0.45 and a score of 0.15 for each bond). These values were set from Eta's own modes
-on these three structures: they guard against a regression and are not evidence for the paper.
+(signed overlap 0.45, and 0.40 for `L1_R`; a score of 0.15 for each bond). These values were set from
+Eta's own modes on these structures: they guard against a regression and are not evidence for the
+paper.
 
 The plan also computes a **GFN2-xTB single point with ALPB dichloromethane** at each saddle. It is a
 second, cheap energy for the summary. It is reported only and gates nothing.
@@ -173,10 +179,18 @@ eta-rxncat case compare "$ETA_CASES/ir-ps-hydrogenation-faiges2021/case.yaml" \
   summary-uma/summary.json --out comparison
 ```
 
-This writes `comparison/case_comparison.json` and `comparison/comparison.csv`, with the one row `V1`:
-Eta's ΔE‡ from `L2_S` to `L2_R` beside +4.248 kcal/mol, and the window 2.4 to 4.6. It exits 1 when
-the gated row fails. The +4.248 is derived from the SI's electronic energies. The paper's own final
-figure for this pair is 0.9 kcal/mol (article Table 1), a free energy at another level.
+This writes `comparison/case_comparison.json` and `comparison/comparison.csv`, with three rows. It
+exits 1 when the gated row fails. `V1` gates; `V2` and `V3` are reported and gate nothing.
+
+| Row | Eta's ΔE‡ | Shown under "Literature value" | What the paper itself gives (article Table 1) |
+|---|---|---|---|
+| `V1` | `L2_S` to `L2_R`, window 2.4 to 4.6 | +4.248 | 0.9 |
+| `V2` | `L1_S` to `L1_R` | −1.226 | 0.1, the **opposite sign** |
+| `V3` | (`L2_R` + `L1_S`) − (`L2_S` + `L1_R`) | +5.474 | no counterpart |
+
+**The column "Literature value" holds none of the paper's printed values here.** All three numbers
+in it are derived by us from the SI's electronic energies. The paper's own final figures are free
+energies at another level.
 
 ## 5. Build the review bundle
 
@@ -235,39 +249,48 @@ EOF
 
 Open `bundle/index.html`. The output directory of a bundle must be new or empty.
 
-## L1_R: found, but not gated
+## L1_R: a start made by a rule
 
-`L1_R` is the paper's R-leading transition state for ligand L1. It is in the case with its energy, and
-its structure comes with the SI, but it is in no plan and no comparison. What follows was **measured once, not re-run by this
-case**. The whole record is `measurements/L1_R.json` in the case directory.
+`L1_R` is the paper's R-leading transition state for ligand L1. It is the fourth transition state of
+the plan. Its energies of 12-13, and V2 and V3, were **measured on 12-13, before this plan existed.
+The shipped plan runs it again.** The whole record is `measurements/L1_R.json` in the case
+directory.
 
 **At the paper's geometry, eta does not start a search at its defaults.** UMA has no imaginary mode
 there, and the best mode overlaps the reaction by only 0.347, below the 0.60 needed to pick it.
 
-**Attempt 1, 2026-12-12: failed.** A search from the paper's geometry, with a looser first pick (0.30)
-and up to 300 steps, lost the mode after 75 recorded frames. The highest frame was 218.2 kcal/mol
-above the start and the last was 139.0.
+**Three searches.**
 
-**Attempt 2, 2026-12-13: passed, 14 of 14 items** of a rule written before the run.
+- **2026-12-12: failed.** A search from the paper's geometry, with a looser first pick (0.30) and up
+  to 300 steps, lost the mode after 75 recorded frames. The highest frame was 218.2 kcal/mol above
+  the start and the last was 139.0.
+- **2026-12-13: passed, 14 of 14 items** of a rule written before the run. Eta made the start,
+  because the paper's geometry has no reaction mode on UMA: the forming C–H was stretched from 1.25
+  to 1.90 Å in steps of 0.05, out and back, with everything else relaxed, and the search started from
+  the top of the outward sweep (C–H 1.40 Å, overlap 0.677). The hump there is about 0.8 kcal/mol,
+  which is not a barrier height. The result: 8 steps, one imaginary mode at −244.2 cm⁻¹, bond scores
+  0.478 (C–H) and 0.217 (Ir–H), 0.092 Å from the paper's geometry, the paper's face, and no spectator
+  bond changed. The rule had looser limits than the first attempt's on two kinds of item (the three
+  distance bands, and the gap to other modes), and three new checks; the saddle found also meets the
+  first attempt's limits. A control on `L2_S`, run first, passed 9 of 9.
+- **2026-12-14 (UTC): passed.** The start is the paper's geometry with one hydrogen moved by a rule:
+  H97 goes along the line from C96 through H97 until C–H is 1.40 Å, where the scan had its top, and
+  no other atom moves. At default settings it found the same saddle as 12-13 (0.00002 Å, 0.00005
+  kcal/mol). **This start ships.**
 
-- **Eta made the start,** because the paper's geometry has no reaction mode on UMA. The forming C–H
-  was stretched from 1.25 to 1.90 Å in steps of 0.05, out and back, with everything else relaxed. The
-  search started from the top of the outward sweep (C–H 1.40 Å, overlap 0.677). The hump there is
-  about 0.8 kcal/mol, which is not a barrier height.
-- **The result:** 8 steps, one imaginary mode at −244.2 cm⁻¹, bond scores 0.478 (C–H) and 0.217
-  (Ir–H), 0.092 Å from the paper's geometry, the paper's face, and no spectator bond changed.
-- **The rule had looser limits than attempt 1's** on two kinds of item (the three distance bands, and
-  the gap to other modes), and three new checks. The saddle found also meets attempt 1's limits.
-- **A control** on `L2_S`, run first, passed 9 of 9.
+**How 0.40 was set.** The reaction mode's signed overlap at the saddle is 0.4738 (12-13) and 0.4737
+(12-14). The rule (ADR-0110) takes the lowest counted measurement minus 0.05, rounded down to a
+multiple of 0.05: 0.40. L1_R's mode is weaker than the others' (0.510 and up, checked at 0.45). An
+Ir–H stretch at 1977 cm⁻¹ has 0.3938, within 0.08 of it; it is recorded and no longer limits the
+value, because no rule requires a gap to the positive-frequency modes. On 2026-12-08 TJ decided to
+judge a TS by its imaginary mode only: "only negative or imaginary frequencies are of importance here
+positive ones are not". v0.10.6 takes that for the mode limits; the per-bond score and a global
+cutoff come later.
 
-**Why it has no check value.** The reaction mode's signed overlap is 0.4737715. The next real mode, an
-Ir–H stretch at 1977 cm⁻¹, has 0.3937682. The gap is 0.0800033 against the 0.08 needed, and run-to-run
-noise is about 0.00004. The project's rule for a threshold (ADR-0094) allows only 0.423768 to
-0.423772, its rounding rule gives 0.40, which breaks its own other side, and eta's default 0.50
-refuses the structure. The missing check value follows from ADR-0094 as it stands in v0.10.6, which
-compares the reaction mode with positive-frequency modes. On 2026-12-08 TJ decided to replace that
-comparison and judge a TS by its imaginary mode only: "only negative or imaginary frequencies are of
-importance here positive ones are not". That rule needs its own ADR and isn't part of v0.10.6.
+**What wasn't counted.** Only a geometry with exactly one imaginary mode, at a saddle or the paper's
+geometry, sets a value. Left out: the paper's geometry of `L1_R` (no imaginary mode), that of `L1_S`
+(two), and twelve points of the scans, some of which score lower than 0.40. That definition was
+written after their overlaps were known, and TJ kept it with the numbers shown.
 
 **What this does not show.** The insertion mode is not clearly separate from the Ir–H stretch. Nobody
 followed the path from the saddle to its two minima. The paper's own geometry does not pass the mode

@@ -2,15 +2,15 @@
 
 Faiges, Borràs, Pastor, Pàmies, Besora and Diéguez, Organometallics 2021, 40, 3424, DOI
 10.1021/acs.organomet.1c00450. Its structures are not in the repository: the tests that read one
-need ``ETA_RXNCAT_SI_DIR`` and skip without it (ADR-0099). V1 (L2_R minus L2_S) is the only gate;
-L1_R is a measured record in no plan and no comparison (TJ, 2026-12-13). No ΔG is compared; every
+need ``ETA_RXNCAT_SI_DIR`` and skip without it (ADR-0099). The plan holds all four transition
+states; L1_R starts from the paper's geometry with one hydrogen moved by a fixed rule (ADR-0110). V1
+(L2_R minus L2_S) is the only gate; V2 and V3 are rows without one. No ΔG is compared; every
 free energy eta reports is quasi-RRHO (Grimme, Chem. Eur. J. 2012, 18, 9955,
 DOI 10.1002/chem.201200497).
 """
 
 import hashlib
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -21,6 +21,7 @@ import yaml
 from eta_rxncat.casestudy import CaseSpec, check_case, load_case
 from eta_rxncat.casestudy.check import load_plan
 from eta_rxncat.casestudy.si import resolve_case_file
+from eta_rxncat.conformers import forming_bond_configuration
 from eta_rxncat.core import MolecularState
 from eta_rxncat.engines.units import HARTREE_KCAL_MOL
 from eta_rxncat.mapping import perceive_bonds
@@ -37,7 +38,8 @@ from test_ts_windows import IR_C_H_ANGSTROM  # noqa: E402
 ROOT = Path(__file__).resolve().parents[3]
 CASE = ROOT / "tests" / "e2e" / "data" / "cases" / "ir-ps-hydrogenation-faiges2021"
 TUTORIAL = ROOT / "docs" / "tutorials" / "ir-ps-hydrogenation-faiges2021.md"
-LABEL = "measured once, not re-run by this case"
+LABEL = "measured on 12-13, before this plan existed. the shipped plan runs it again"
+TS_IDS = ["L2_S", "L2_R", "L1_S", "L1_R"]
 LOCAL_FIXTURES = {
     "L1_R/start.xyz": "98963167b0536e71b00e653653acaa077d4aa8e1fd0c8bdd63d8f3ed40c4a54d",
     "L1_R/saddle.xyz": "fa84c612f650913c964357640065b3bf8f5359d7a654996cb2912345dd7cab2a",
@@ -102,26 +104,82 @@ def test_structures_match_the_pins_and_the_printed_energies(name: str) -> None:
     assert float(energy.value_hartree or "nan") == SI_ENERGIES[name]
 
 
-@requires_ir
-@pytest.mark.parametrize("name", sorted(CORES))
-def test_the_core_follows_the_written_rule(name: str) -> None:
+def _bonds(state: MolecularState) -> list[tuple[int, int]]:
+    return [(i, j) for i, j, *_ in perceive_bonds(state)]
+
+
+def _core_by_rule(
+    state: MolecularState, forming: tuple[int, int], breaking: tuple[int, int]
+) -> list[int]:
     """Ir, the moving H, every H bonded to Ir, the receiving C and the olefin's other Ir carbon."""
-    symbols, x = _xyz(resolve_case_file(CASE / "xyz" / f"{name}.xyz"))
-    state = MolecularState(symbols=symbols, coordinates=x.tolist(), charge=1, spin_multiplicity=1)
+    symbols = state.symbols
     bonded: dict[int, set[int]] = {i: set() for i in range(len(symbols))}
-    for i, j, *_ in perceive_bonds(state):
+    for i, j in _bonds(state):
         bonded[i].add(j)
         bonded[j].add(i)
-    (structure,) = [s for s in load_case(CASE / "case.yaml").structures if s.id == name]
-    assert structure.forming_bonds is not None and structure.breaking_bonds is not None
-    (moving,) = set(structure.forming_bonds[0]) & set(structure.breaking_bonds[0])
-    (ir,) = set(structure.breaking_bonds[0]) - {moving}
-    (carbon,) = set(structure.forming_bonds[0]) - {moving}
+    (moving,) = set(forming) & set(breaking)
+    (ir,) = set(breaking) - {moving}
+    (carbon,) = set(forming) - {moving}
     assert (symbols[ir], symbols[moving], symbols[carbon]) == ("Ir", "H", "C")
     hydrides = {i for i in bonded[ir] if symbols[i] == "H"}
     (other,) = {i for i in bonded[ir] & bonded[carbon] if symbols[i] == "C"}
-    core = sorted({ir, moving, carbon, other} | hydrides)
+    return sorted({ir, moving, carbon, other} | hydrides)
+
+
+def _si_state(name: str) -> MolecularState:
+    symbols, x = _xyz(resolve_case_file(CASE / "xyz" / f"{name}.xyz"))
+    return MolecularState(symbols=symbols, coordinates=x.tolist(), charge=1, spin_multiplicity=1)
+
+
+@requires_ir
+@pytest.mark.parametrize("name", sorted(CORES))
+def test_the_core_follows_the_written_rule(name: str) -> None:
+    """The written core rule, on each of the paper's structures."""
+    (structure,) = [s for s in load_case(CASE / "case.yaml").structures if s.id == name]
+    assert structure.forming_bonds is not None and structure.breaking_bonds is not None
+    ((forming,), (breaking,)) = (structure.forming_bonds, structure.breaking_bonds)
+    core = _core_by_rule(_si_state(name), tuple(forming), tuple(breaking))
     assert core == CORES[name] == structure.active_atoms
+
+
+def _graph_l1_r() -> MolecularState:
+    """The plan graph's L1_R: the rule-made start."""
+    plan = load_plan(CASE, load_case(CASE / "case.yaml").plan("uma"))
+    (node,) = [n for n in plan.graph.nodes if n.id == "L1_R"]
+    return node.templates[0].components[0].state
+
+
+@requires_ir
+def test_the_start_of_l1_r_moves_one_hydrogen_to_1p40() -> None:
+    """Every atom but 97 is the paper's to 6 decimals; the new C-H is 1.40 A."""
+    start, paper = _graph_l1_r(), _si_state("L1_R")
+    assert list(start.symbols) == list(paper.symbols)
+    x, y = np.array(start.coordinates), np.array(paper.coordinates)
+    differs = [i for i in range(len(x)) if np.any(np.round(x[i], 6) != np.round(y[i], 6))]
+    assert differs == [97]
+    assert abs(float(np.linalg.norm(x[97] - x[96])) - 1.40) <= 1e-5
+
+
+@requires_ir
+def test_the_start_of_l1_r_keeps_the_bonds_and_the_face() -> None:
+    """The same perceived bonds and the same face as the paper's geometry."""
+    start, paper = _graph_l1_r(), _si_state("L1_R")
+    bonds, paper_bonds = set(_bonds(start)), set(_bonds(paper))
+    assert len(bonds ^ paper_bonds) == 0
+    faces = [
+        forming_bond_configuration(state, [(96, 97)], sorted(paper_bonds), [(92, 97)])
+        for state in (start, paper)
+    ]
+    assert faces[0] == faces[1]
+
+
+@requires_ir
+def test_the_core_rule_on_the_start_of_l1_r_gives_the_plans_core() -> None:
+    """The seven atoms of the plan."""
+    plan = load_plan(CASE, load_case(CASE / "case.yaml").plan("uma"))
+    (binding,) = [b for b in plan.ts if b.node_id == "L1_R"]
+    core = _core_by_rule(_graph_l1_r(), (96, 97), (92, 97))
+    assert core == CORES["L1_R"] == sorted(binding.templates[0].constrained_core)
 
 
 @requires_ir
@@ -197,15 +255,23 @@ def test_the_public_text_gives_the_papers_final_figures(path: Path) -> None:
 
 
 def test_v1_is_the_only_comparison_and_the_gate() -> None:
-    """The window [2.4, 4.6], margin 1.0, on a basis holding eta's two values."""
+    """Three rows; the window [2.4, 4.6], margin 1.0, on V1 alone."""
     spec = _manifest()
-    (comparison,) = spec.comparisons
-    assert (comparison.id, comparison.literature_id, comparison.plan) == ("V1", "V1", "uma")
-    selector = comparison.selector
-    assert selector.kind == "node_difference"
-    assert (selector.from_node_ids, selector.to_node_ids) == (["L2_S"], ["L2_R"])
-    assert (selector.level_id, selector.energy) == ("uma", "e")
-    gate = comparison.gate
+    rows = {c.id: c for c in spec.comparisons}
+    assert [c.id for c in spec.comparisons] == ["V1", "V2", "V3"]
+    expected = {
+        "V1": (["L2_S"], ["L2_R"]),
+        "V2": (["L1_S"], ["L1_R"]),
+        "V3": (["L2_S", "L1_R"], ["L2_R", "L1_S"]),
+    }
+    for row_id, row in rows.items():
+        selector = row.selector
+        assert selector.kind == "node_difference"
+        assert (row.literature_id, row.plan) == (row_id, "uma")
+        assert (selector.from_node_ids, selector.to_node_ids) == expected[row_id]
+        assert (selector.level_id, selector.energy) == ("uma", "e")
+    assert rows["V2"].gate is None and rows["V3"].gate is None
+    gate = rows["V1"].gate
     assert gate is not None and gate.kind == "window"
     assert (gate.window_kcal_mol, gate.margin_kcal_mol) == ((2.4, 4.6), 1.0)
     basis = _json("V1.json")
@@ -215,27 +281,28 @@ def test_v1_is_the_only_comparison_and_the_gate() -> None:
 
 
 @requires_ir
-def test_l1_r_is_in_no_plan_and_no_comparison() -> None:
-    """One plan of three transition states; no comparison names L1_R."""
+def test_the_plan_holds_l1_r_and_v2_and_v3_name_it() -> None:
+    """One plan of four transition states, L1_R last."""
     spec = load_case(CASE / "case.yaml")
     assert [plan.id for plan in spec.plans] == ["uma"]
     plan = load_plan(CASE, spec.plan("uma"))
-    assert [node.id for node in plan.graph.nodes] == ["L2_S", "L2_R", "L1_S"]
-    assert [binding.node_id for binding in plan.ts] == ["L2_S", "L2_R", "L1_S"]
-    assert "L1_R" not in json.dumps([c.model_dump(mode="json") for c in spec.comparisons])
+    assert [node.id for node in plan.graph.nodes] == TS_IDS
+    assert [binding.node_id for binding in plan.ts] == TS_IDS
+    naming = [c.id for c in spec.comparisons if "L1_R" in json.dumps(c.model_dump(mode="json"))]
+    assert naming == ["V2", "V3"]
 
 
 @requires_ir
 def test_the_plan_binds_charged_seeds_only_with_the_check_values() -> None:
-    """Charge +1, no reactants, 0.45 and 0.15 on each TS, the GFN2 level a single point."""
+    """Charge +1, no reactants, the check values on each TS, the GFN2 level a single point."""
     plan = load_plan(CASE, load_case(CASE / "case.yaml").plan("uma"))
     bound = bind_plan(plan)
-    assert sorted(bound.ts) == ["L1_S", "L2_R", "L2_S"]
+    assert sorted(bound.ts) == sorted(TS_IDS)
     for binding in plan.ts:
         (template,) = binding.templates
         assert binding.reactant_node_ids == [] and template.expected_face is None
         assert (template.min_forming_stretch_overlap, template.min_bond_motion_score) == (
-            0.45,
+            0.40 if binding.node_id == "L1_R" else 0.45,
             0.15,
         )
     assert {t.spec.start.charge for ts in bound.ts.values() for t in ts.templates} == {1}
@@ -268,23 +335,58 @@ def test_a_sampled_or_triplet_plan_is_refused(change: str, code: str) -> None:
         bind_plan(type(plan).model_validate(data))
 
 
-def test_l1_r_has_no_valid_check_value() -> None:
-    """[other + 0.03, mode - 0.05] holds no multiple of 0.05, and 0.50 refuses the mode."""
+def _measured(name: str) -> list[dict[str, float]]:
+    """Every counted measurement of ``name``: one imaginary mode, below -50 cm-1."""
+    found = [
+        {
+            "overlap": row["signed_overlap"],
+            "forming": row["bond_score_c_h_forming"],
+            "breaking": row["bond_score_ir_h_breaking"],
+        }
+        for row in _json("check_values.json")[name]
+        if row["n_imaginary"] == 1 and row["imaginary_frequencies_cm1"][0] < -50
+    ]
+    if name == "L1_R":
+        rows = {(r["group"], r["item"]): r["value"] for r in _json("L1_R/start_check.json")["rows"]}
+        assert rows["counts", "imaginary modes"] == 1 and rows["counts", "frequency, cm-1"] < -50
+        found.append(
+            {
+                "overlap": rows["value", "signed overlap"],
+                "forming": rows["value", "score forming"],
+                "breaking": rows["value", "score breaking"],
+            }
+        )
+    return found
+
+
+@pytest.mark.parametrize("name", TS_IDS)
+def test_each_check_value_is_0p05_under_the_lowest_counted_measurement(name: str) -> None:
+    """Both limits, read from the plan file, against the measured modes (ADR-0110)."""
+    plan = yaml.safe_load((CASE / "plans" / "uma.plan.yaml").read_text(encoding="utf-8"))
+    (binding,) = [b for b in plan["ts"] if b["node_id"] == name]
+    (template,) = binding["templates"]
+    measured = _measured(name)
+    assert measured
+    assert template["min_forming_stretch_overlap"] <= min(m["overlap"] for m in measured) - 0.05
+    lowest_score = min(min(m["forming"], m["breaking"]) for m in measured)
+    assert template["min_bond_motion_score"] <= lowest_score - 0.05
+
+
+def test_l1_rs_12_13_measurement_is_the_verdicts() -> None:
+    """``check_values.json`` and ``verdict.json`` agree to 1e-4."""
     motion = _json("L1_R/verdict.json")["member"]["bond_motion"]
-    mode, other = motion["signed_overlap"], motion["max_non_reaction_signed_overlap"]
-    record = _json("L1_R.json")["4_why_no_check_value"]
-    assert (record["signed_overlap"], record["next_real_mode"]["signed_overlap"]) == (
-        round(mode, 7),
-        round(other, 7),
-    )
-    low, high = other + 0.03, mode - 0.05
-    assert record["allowed_threshold_range"] == [round(low, 6), round(high, 6)]
-    assert low <= high < 0.50
-    assert math.ceil(low / 0.05) > math.floor(high / 0.05)
+    scores = {bond["kind"]: bond["score"] for bond in motion["bonds"]}
+    (row,) = [r for r in _json("check_values.json")["L1_R"] if r["counted"]]
+    assert row["signed_overlap"] == pytest.approx(motion["signed_overlap"], abs=1e-4)
+    assert row["bond_score_c_h_forming"] == pytest.approx(scores["forming"], abs=1e-4)
+    assert row["bond_score_ir_h_breaking"] == pytest.approx(scores["breaking"], abs=1e-4)
 
 
 def test_the_l1_r_saddle_also_meets_attempt_1s_limits() -> None:
-    """C-H, Ir-H and H-H within 0.15 A of the paper's; every other mode at most 0.42."""
+    """History: C-H, Ir-H and H-H within 0.15 A of the paper's; every other mode at most 0.42.
+
+    "0.42 at most" was attempt 1's limit and is no rule now (ADR-0110).
+    """
     verdict = _json("L1_R/verdict.json")
     for bond in ("CH", "IrH", "HH"):
         assert abs(verdict["distances"][bond] - verdict["distances_SI"][bond]) <= 0.15
@@ -315,6 +417,35 @@ def test_the_record_holds_the_eight_points_and_traces_to_its_files() -> None:
 def test_the_records_geometry_files_are_the_ones_it_names(name: str) -> None:
     """``start.xyz`` and ``saddle.xyz``, outside the repository: only we have them."""
     assert local_fixture(CASE, name, LOCAL_FIXTURES[name]) is not None
+
+
+def test_point_5_lists_the_scan_points_that_are_not_counted() -> None:
+    """Ten points with one imaginary mode and two with none, each with two sha256s."""
+    modes = _json("L1_R.json")["5_modes_recorded_not_counted"]["modes"]
+    scan = [m for m in modes if "sweep" in m]
+    one = [m for m in scan if m["n_imaginary"] == 1]
+    assert (len(scan), len(one)) == (12, 10)
+    for point in scan:
+        for key in ("hessian_npy_sha256", "geometry_npy_sha256"):
+            assert len(point[key]) == 64
+        assert point["reason_not_counted"]
+
+
+def test_the_compare_step_warns_about_all_three_derived_values() -> None:
+    """The paper's own figure, or its absence, beside each row id."""
+    text = TUTORIAL.read_text(encoding="utf-8")
+    step = text[text.index("## 4. Compare") : text.index("## 5. Build")]
+    rows = {
+        cells[0]: cells[-1]
+        for line in step.splitlines()
+        if line.startswith("| `V")
+        for cells in [[c.strip() for c in line.strip("|").split("|")]]
+    }
+    assert rows == {
+        "`V1`": "0.9",
+        "`V2`": "0.1, the **opposite sign**",
+        "`V3`": "no counterpart",
+    }
 
 
 def test_the_record_and_the_tutorial_carry_the_label_and_the_cites() -> None:

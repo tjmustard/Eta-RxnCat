@@ -191,11 +191,14 @@ PINS = {
 
 IR_PLAN = "cases/ir-ps-hydrogenation-faiges2021/plans/uma.plan.yaml"
 IR_PINS = (
-    "f8f1d8e79f7c88b9981be5016025e65a91bb6aaf67f07fb20b8533e50b34ed74",
-    "d9eaf35bbf738613e4cc997652bf60304e8a565fe9cb024d4b8c79fae8ddd227",
-    "e90eea7d02e65b700e92ab8adf54ea0ebd55404fd6baeb54f2deccd58512abf3",
+    "1278623458e61801dccb8ccd6dd78585e8eee0659ca0482d47030fd0369b8851",
+    "4452d4c84eef86518ad8728fc3c03e4e2f1becd619eda436fcc8cc828fb395d1",
+    "73a09e2050fcdefe9762c9147904973c977b2421db1cd6b0bf826ded7c4bfac1",
 )
-"""The Ir plan's row, bound only with the supporting information."""
+"""The Ir plan's row, bound only with the supporting information.
+
+Moved by v0.10.6 slice 06: the plan got its fourth TS, L1_R, so all three digests changed.
+"""
 
 NOT_BOUND = [
     *(
@@ -290,7 +293,7 @@ def test_shipped_plans_keep_their_frozen_atoms_and_keys(monkeypatch: pytest.Monk
 
 @requires_ir
 def test_the_ir_plan_keeps_its_frozen_atoms_and_keys() -> None:
-    """The Ir plan, with the user's SI files: the same digests as before they left the tree."""
+    """The Ir plan, with the user's SI files: the pinned digests."""
     row = _plan_table(DATA / IR_PLAN)
     assert (row["plan_sha256"], _digest(row["frozen"]), row["keys_sha256"]) == IR_PINS
 
