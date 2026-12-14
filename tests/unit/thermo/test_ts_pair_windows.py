@@ -1,6 +1,6 @@
 """The TS validator's forming-distance window per element pair (v0.9.0 slice 08; ADR-0077).
 
-C-N and C-O take the table window [1.55, 2.55] Angstrom (pending TJ confirmation) and C-H takes
+C-N and C-O take the table window [1.55, 2.55] Angstrom (TJ, 2026-12-14, ADR-0077) and C-H takes
 [1.15, 1.9] (TJ Q-HC1 A; lower bound TJ 2026-12-13, ADR-0111); every other pair, C-C included,
 takes the global default [1.90, 2.90]. The window decides the distance check only; overlap, phase
 and mode count stay global.

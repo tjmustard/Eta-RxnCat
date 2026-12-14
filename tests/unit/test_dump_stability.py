@@ -41,7 +41,7 @@ WRITERS: dict[str, tuple[Any, Callable[[Any], bytes]]] = {
     "run_data.json": (RunData, canonical_run_data_json),
     "summary.json": (SummaryReport, lambda m: summary_text(m).encode("utf-8")),
 }
-COUNTS = {"plan.json": 74, "run_data.json": 29, "scheduler_run.json": 87, "summary.json": 29}
+COUNTS = {"plan.json": 74, "run_data.json": 29, "scheduler_run.json": 89, "summary.json": 31}
 """Committed files of each kind; a new one is covered by name and counted here.
 
 v0.10.4's promotion (commit 6830230, TJ's Phase 3) adds, under ``tests/fixtures/v0.10.4/``:
@@ -53,7 +53,13 @@ slice text.
 v0.10.5's promotion (commit 40ac927, TJ's Phase 3) adds, under ``tests/fixtures/v0.10.5/``:
 ``run_data.json`` +1 (the S_N2 ``*.uma/review/`` file; the promoted GFN2 run has no
 ``review/``), ``scheduler_run.json`` +2 and ``summary.json`` +2 (the S_N2 ``*.uma/`` and
-``*.gfn2/`` runs); ``plan.json`` is unchanged (74). Counted from the tree."""
+``*.gfn2/`` runs); ``plan.json`` is unchanged (74). Counted from the tree.
+
+v0.10.6's promotion (commit b862a15, TJ's Phase 3) adds, under ``tests/fixtures/v0.10.6/``:
+``ir-ps-hydrogenation-faiges2021.uma/scheduler_run.json`` and
+``sn2-cl-identity-parthiban2001.gfn2/scheduler_run.json`` (``scheduler_run.json`` +2), and the
+``summary/summary.json`` of the same two (``summary.json`` +2); ``plan.json`` (74) and
+``run_data.json`` (29) are unchanged. Counted from the tree."""
 
 PLAN_SHA256 = {
     "e2e8/hf13_ts1b_x_graft.uma.plan.yaml": "ac534e5893f5c53d",

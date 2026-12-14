@@ -313,7 +313,7 @@ class TSValidationOptions(CoreModel):
 FORMING_DISTANCE_WINDOWS_ANGSTROM: dict[tuple[str, str], tuple[float, float]] = {
     # C-N and C-O: the measured Tier 5 forming bonds are 1.68-1.83 Angstrom, below the global
     # 1.90 Angstrom minimum (ADR-0077, TJ Tier 5 Decision 2 "A: Default per element pair").
-    # PENDING TJ CONFIRMATION of these two values; do not drop this marker until it is recorded.
+    # Both values confirmed by TJ, 2026-12-14, by approving ADR-0077.
     ("C", "N"): (1.55, 2.55),
     ("C", "O"): (1.55, 2.55),
     # H-C, for every forming H-C bond. 1.9 is TJ's value (TJ Q-HC1 A), ADR-0086 (amends ADR-0077).

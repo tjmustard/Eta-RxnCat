@@ -65,8 +65,8 @@ Positive means S is favoured.
 
 ### The ligand effect is not a tested gate
 
-The paper concludes S for both ligands, more strongly for L2. On UMA's electronic energies, measured
-once, L1 favours R (V2 = −0.788) and L2 favours S (V1 = +3.492). The SI's electronic energies and the
+The paper concludes S for both ligands, more strongly for L2. On UMA's electronic energies L1
+favours R (V2 = −0.788) and L2 favours S (V1 = +3.492). The SI's electronic energies and the
 paper's B3LYP-D3 free energies show the same signs; its final level and its experiment don't. So the
 sign for L1 depends on the level.
 
@@ -77,6 +77,10 @@ apart. **Measured on 12-13, before this plan existed. The shipped plan runs it a
 |---|---|---|---|
 | V2 | −1.226 | −1.399 | −0.788 |
 | V3 | +5.474 | +4.966 | +4.280 |
+
+The shipped plan ran on 12-14 and gave the same three values: V1 = +3.492 (pass), V2 = −0.788 and
+V3 = +4.280 (`tests/fixtures/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/case_comparison.json`). TJ
+confirmed all four transition states on the release's review page (2026-12-14).
 
 Neither V2 nor V3 gates anything. Step 4 reports both beside V1.
 
@@ -277,6 +281,11 @@ there, and the best mode overlaps the reaction by only 0.347, below the 0.60 nee
   H97 goes along the line from C96 through H97 until C–H is 1.40 Å, where the scan had its top, and
   no other atom moves. At default settings it found the same saddle as 12-13 (0.00002 Å, 0.00005
   kcal/mol). **This start ships.**
+
+**The shipped plan's run (12-14)** found it a third time, from the start that ships: one imaginary
+mode at −244.2 cm⁻¹, signed overlap 0.4737, bond scores 0.478 (C–H) and 0.217 (Ir–H), 0.092 Å from
+the paper's geometry, with the paper's face
+(`tests/fixtures/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/ts_review/ts_review.json`).
 
 **How 0.40 was set.** The reaction mode's signed overlap at the saddle is 0.4738 (12-13) and 0.4737
 (12-14). The rule (ADR-0110) takes the lowest counted measurement minus 0.05, rounded down to a

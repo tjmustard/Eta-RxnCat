@@ -218,12 +218,17 @@ review page (2026-12-10).
 `plans/gfn2.plan.yaml` is the same case on GFN2-xTB in the gas phase. It is not part of this tutorial,
 and its row `K1g` is reported only.
 
-In v0.10.5 the GFN2 `ts` is refused `seed:face_undetermined`
-(`tests/fixtures/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/ts_review/ts_review.json`), so `K1g`
-reads `missing`. This is a defect, not chemistry: at GFN2's saddle both C–Cl are 2.211 Å, under the
-2.23 Å bond cutoff, and the face check reads the breaking partner as a collinear neighbour. The saddle
-itself is right (−432.0 cm⁻¹, confirmed by TJ). The fix is planned for v0.10.6, with the GFN2 barrier
-run again then.
+From v0.10.6 it gives a barrier: **GFN2-xTB ΔE‡ = 10.60 kcal/mol**, report only
+(`tests/fixtures/v0.10.6/sn2-cl-identity-parthiban2001.gfn2/`). Its `ts` has one imaginary mode,
+−432.0 cm⁻¹, with both C–Cl at 2.2111 Å, signed overlap 0.905 and per-bond scores 0.784
+(`ts_review/ts_review.json`). TJ confirmed the transition state on the release's review page
+(2026-12-14).
+
+v0.10.5 refused this `ts` as `seed:face_undetermined`, so `K1g` read `missing`
+(`tests/fixtures/v0.10.5/sn2-cl-identity-parthiban2001.gfn2/ts_review/ts_review.json`, kept as
+history). That was a defect, not chemistry: at GFN2's saddle both C–Cl are under the 2.23 Å bond
+cutoff, and the face check read the breaking partner as a collinear neighbour. The check now leaves a
+declared breaking partner out.
 
 ## Limits of this case
 

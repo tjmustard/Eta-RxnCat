@@ -2,6 +2,180 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.6] - 2026-12-14
+
+v0.10.6 adds an iridium case study: four cationic (+1), closed-shell migratory-insertion transition
+states from Faiges, J.; Borràs, C.; Pastor, I. M.; Pàmies, O.; Besora, M.; Diéguez, M.
+*Organometallics* **2021**, *40*, 3424-3435, DOI `10.1021/acs.organomet.1c00450`, run from seeds only
+on UMA with one gated value, V1. It also fixes the two things v0.10.5 promised: the TS face check that
+refused the correct GFN2 S_N2 saddle, and a dedup pre-filter that skipped no pair. One acceptance rule
+changes (ADR-0110) and one distance window changes (ADR-0111). Every ΔG‡ and ΔΔG‡ is quasi-RRHO:
+Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI `10.1002/chem.201200497`; no ΔG is compared
+with a paper. **The Ir structures are not shipped**: the numbers, the records and the
+[tutorial](docs/tutorials/ir-ps-hydrogenation-faiges2021.md) are. The records are
+`tests/fixtures/v0.10.6/` and [`docs/prd/v0.10.6/`](docs/prd/v0.10.6/); the Ir acceptance record's
+`bundle` entry names a `review/` folder that isn't in this repository, because it holds structures.
+
+ADR states at this release's commit (`lore/MAP.md`): ADR-0107 (the face reference), ADR-0108 (the
+exact RMSD bound), ADR-0110 (positive modes) and ADR-0111 (the C–H window) are CANON, approved by TJ
+on 2026-12-14. ADR-0109 is SUPERSEDED by ADR-0110.
+
+### Results (`engines.uma.rows` and `engines.gfn2.rows`, kcal/mol)
+
+| Row | Quantity | Eta | Compared with | Whose number | Gate | Verdict |
+|---|---|---|---|---|---|---|
+| Ir V1 | ΔΔE‡, `L2_R` minus `L2_S` | +3.492 | +4.248 | derived | [2.4, 4.6] | pass |
+| Ir V2 | ΔΔE‡, `L1_R` minus `L1_S` | −0.788 | −1.226 | derived | none | reported |
+| Ir V3 | V1 − V2 | +4.280 | +5.474 | derived | none | reported |
+| S_N2 K1 | UMA ΔE‡, `cpx` to `ts` | 14.202 | 13.61 | printed | sign | pass |
+| S_N2 K2 | UMA ΔE‡, `cpx` to `ts` | 14.202 | 13.61 | printed | [10.61, 16.61] | pass |
+| S_N2 K1g | GFN2-xTB ΔE‡, `cpx` to `ts` | 10.602 | 13.61 | printed | none | reported |
+
+"Derived" means our subtraction of two electronic energies printed in the Ir paper's supporting
+information. The paper prints none of V1, V2 or V3. Its own final free-energy figures are 0.9
+kcal/mol for the L2 pair and 0.1 for the L1 pair (article Table 1, p. 3425), both favouring S. The
+S_N2 value is Parthiban, S.; de Oliveira, G.; Martin, J. M. L. *J. Phys. Chem. A* **2001**, *105*,
+895-904, DOI `10.1021/jp0031000` (Table 4).
+
+### TJ's review (2026-12-14, Phase 3)
+
+TJ's answer to the review page, word for word: "1 confirm, 2 confirm, 3 confirm, 4 confirm, 5 confirm,
+6 confirm; P1 A, P2 A, P3 A". Lines 1 to 6 are Ir `L2_S`, `L2_R`, `L1_S`, `L1_R`, the S_N2 `ts` on
+UMA and the S_N2 `ts` on GFN2. Before marking line 4 TJ was shown `L1_R`'s weak points: it is checked
+at 0.40, an Ir–H stretch comes within 0.08 of its mode, and its margins are thin.
+
+- P1 A: the new GFN2 S_N2 output is promoted beside v0.10.5's GFN2 fixture, which stays.
+- P2 A: the S_N2 UMA candidates are not promoted; v0.10.5's fixtures already cover them.
+- P3 A: the Ir numbers only are promoted (no structure and no mode).
+
+30 files went to `tests/fixtures/v0.10.6/` (commit `b862a15`), each equal to its candidate.
+
+This is a separate answer from TJ's visual verdict of 2026-12-13 on an earlier page of the four Ir
+modes: "All 4 Ir TSs look great. Even L1_R".
+
+### Expected against actual
+
+- **The face check (slice 01, ADR-0107).** Expected: a declared breaking partner inside the bond
+  cutoff no longer counts as a face reference, and no shipped key moves. Actual: built, with the
+  partner kept when fewer than two other neighbours remain; 33 shipped plans (NHC included) and 305
+  stage keys are byte-equal before and after. **Warning:** a user plan that sets both `expected_face`
+  and breaking bonds can change the face's sign and be refused `face_mismatch_pathway`; it must be
+  declared again. No shipped plan does this.
+- **The dedup pre-filter (slice 02, ADR-0108).** Expected: a filter that skips pairs and is a proof,
+  with every merge unchanged. Actual: the principal-moment filter is replaced by an exact lower bound
+  on the RMSD from singular values (Mirsky, L. *Q. J. Math.* **1960**, *11*, 50-59, DOI
+  `10.1093/qmath/11.1.50`). Share of sampler pairs skipped, v0.10.5's filter → now: **CPA 0 → 57.8 %,
+  Ru 0 → 52.9 %, NHC 0 → 38.3 %**. No merge changed and no skipped pair was one the full pairing
+  merges. Sampler replay: CPA 4.07 → 1.74 min, Ru 3.32 → 1.2, NHC 4.86 → 2.92
+  (`docs/prd/v0.10.6/dedup_exact_bound.md`, with its coverage gaps).
+- **The Ir case (slices 03, 04, 06 and 07).** Expected: four transition states, one UMA gate on the
+  L2 pair, and V2 and V3 shown without a gate. Actual: each of the four gives one member with exactly
+  one imaginary mode and passes its checks; **V1 is +3.492 kcal/mol, inside its 2.4 to 4.6 window,
+  against +4.248**. V2 is −0.788 and V3 +4.280.
+  - **A correction to our own earlier statement.** During development we called +4.248 kcal/mol the
+    paper's value. It isn't. We derived it by subtracting two electronic energies in the paper's
+    supporting information. The paper's own final figure for this pair is a free-energy difference of
+    0.9 kcal/mol, which lies outside our 2.4 to 4.6 window. The window checks that eta still gives its
+    own earlier result.
+  - V1 covers one ligand pair, and its window comes from eta's own values.
+  - `L1_R` was found on UMA three searches in: the first failed, and two from different starts found
+    the same saddle. The shipped start is the paper's geometry with one hydrogen moved by a fixed
+    rule. It is checked at 0.40. Its paper geometry has no imaginary mode on UMA, and `L1_S`'s has
+    two. Both are exceptions to ADR-0040, by TJ.
+  - **The Ir structures aren't shipped,** because two records give the SI's coordinate file different
+    licences. To get them: download the SI of DOI `10.1021/acs.organomet.1c00450`, set
+    `ETA_RXNCAT_SI_DIR` to a directory of your own, and run the two commands of the tutorial's
+    "Obtaining the SI" (`tests/e2e/ir_si_to_xyz.py`, then `tests/e2e/build_case_graph.py`).
+  - V2 and V3 are reported and gate nothing. UMA's sign differs between L1 and L2; that is not a
+    tested gate, and the paper concludes S for both ligands. Beside V2 stands the paper's 0.1.
+- **The S_N2, run again (slice 04).** Expected: the GFN2 barrier that v0.10.5 could not give, and the
+  UMA plan unchanged. Actual: the GFN2 `ts` is no longer refused; its ΔE‡ is **10.60 kcal/mol**
+  (report only), with one imaginary mode at −432.0 cm⁻¹ and both C–Cl at 2.2111 Å. On a fresh store
+  the UMA plan gives 14.202 kcal/mol and −439.2 cm⁻¹, as in v0.10.5.
+- **Ru's structures (slice 07)** stay public, and the case's `SOURCES.md` now states both licence
+  records for them. The conflict between the records is not settled.
+
+### The rule change: positive modes no longer limit a check value (ADR-0110)
+
+- **Dropped:** the rule that a TS's identity overlap threshold and per-bond floor sit at least 0.03
+  above the highest overlap of any mode with a positive frequency. Such modes are still recorded.
+- **Why:** TJ's rule of 2026-12-08, to judge a TS by its imaginary mode only, moved into v0.10.6 on
+  2026-12-13. Only this part of it is in this release.
+- **No value already set and no stored result changed,** and no code, plan digest or stage key.
+- **What it costs:** no limit now says that the reaction mode must stand apart from the other modes. At
+  `L1_R`'s paper geometry an ordinary vibration would pass `L1_R`'s check.
+- **Which geometries set a value:** converged saddles and the paper's geometry, each with exactly one
+  imaginary mode. Scan points are left out by a definition written after their numbers were known; TJ
+  saw those numbers and kept it, and `L1_R`'s 0.40 depends on it.
+
+### The forming C–H window starts at 1.15 Å (ADR-0111)
+
+- The window for a forming C–H bond is now [1.15, 1.9] Å; it was [1.2, 1.9]. The paper's `L1_R`, with
+  its forming C–H at 1.2695 Å, cleared the old bound by less than the 0.10 Å that ADR-0077 asks.
+- **What it costs:** a geometry with the H almost on the carbon can now pass the distance check, so the
+  mode checks must catch it.
+- No plan digest, stage key or stored verdict changed. The `[0.10.0]` entry keeps 1.2, which was right
+  for that release.
+
+### C–N and C–O windows
+
+TJ confirmed [1.55, 2.55] Å for both on 2026-12-14, by approving ADR-0077. The values don't change.
+
+### Stop-and-report events and rulings
+
+- **`L1_R`'s first search failed (2026-12-12),** losing the reaction mode. TJ: try it properly. A
+  second attempt, with its pass rule written first, found the saddle on 2026-12-13.
+- **No valid check value for `L1_R` (2026-12-13).** The old rule's two limits left no usable number. TJ
+  first chose to report it without a gate, then the same day moved the 12-08 rule into v0.10.6
+  (ADR-0110).
+- **A test double in the scheduler tests (2026-12-13).** The lead ruled that it may take and ignore the
+  new argument; no pin, value or assertion changed.
+- **Slice 03's audit failed (2026-12-13)** on three statements about the paper: that it reports opposite
+  hands for L1 and L2, the olefin's substitution, and derived values presented as the paper's. The text
+  was rewritten and audited again.
+- **Two licence records for the Ir SI (2026-12-13).** TJ: keep the structures out. The unpushed history
+  was rewritten on 2026-12-14 so that no commit holds them
+  ([old shas to new](docs/history-rewrite-2026-12-14.md)); nothing had been published.
+- **The paper's `L1_R` and the C–H window (2026-12-13).** TJ chose a window from 1.15 Å over an
+  exception for one structure.
+- **`L1_R`'s start could not ship (2026-12-13),** because eta had made it. TJ: a start made from the
+  paper's geometry by a fixed rule. It passed on the first try (2026-12-14).
+
+### Known limits
+
+- **Planar centres (R-7, accepted by TJ 2026-12-13).** With the breaking partner left out, the two
+  remaining neighbours of a planar centre can lie in a plane with it and the forming partner; the face
+  is then refused (`face_undetermined`, `face_mismatch`). No shipped plan or Ir TS has such a centre.
+- **The orientation check (R-8, accepted by TJ 2026-12-13)** still reads a leaving atom inside the bond
+  cutoff, so a declared centre that holds one can be refused `seed:orientation_ambiguous`. No shipped
+  plan declares such a centre.
+- **Next:** a study of a better TS acceptance metric, for v0.10.7. It covers the parts of the 12-08
+  rule left out of v0.10.6.
+
+### Added
+
+- The case `tests/e2e/data/cases/ir-ps-hydrogenation-faiges2021/` (structures supplied by the user), its
+  UMA plan, the converter `tests/e2e/ir_si_to_xyz.py`, an E2E and the
+  [iridium tutorial](docs/tutorials/ir-ps-hydrogenation-faiges2021.md).
+- An optional `stretch` key in the case graph builder's skeleton, which moves one atom by a fixed rule.
+- `conformers.pairing.rmsd_lower_bound`, the exact bound behind the pre-filter.
+
+### Changed
+
+- **Version 0.10.6** in `pyproject.toml`, `src/eta_rxncat/__init__.py` and `uv.lock`.
+- The face descriptor and the frozen atoms leave out a declared breaking partner when at least two other
+  neighbours remain (ADR-0107).
+- The principal-moment pre-filter and its tolerance are removed; `prefilter_moment_tolerance_rel` is
+  still read in old records and no longer written (ADR-0108).
+- The forming C–H window in `FORMING_DISTANCE_WINDOWS_ANGSTROM` (ADR-0111).
+
+### Documentation
+
+- README: the status names v0.10.6; a Features section; the Roadmap moves v0.10.6 to Built.
+- Both tutorials are current. `docs/case-studies/POLICY.md` names Ir as an external-SI case, and the
+  licence inventory's Ir row is corrected.
+- `docs/prd/v0.10.6/`: the design documents (`design/`), the dedup report and the two acceptance records.
+
 ## [0.10.5] - 2026-12-11
 
 v0.10.5 adds no catalyst-family case study. It lets charged closed-shell species run end to end, with
