@@ -61,6 +61,8 @@ is a finding.
   and 05, ADR-0110 and this spec. No check value, window or gate changed.
 - The graft's alignment RMSD (12-14), after the release: slice 09, a test-only fix that TJ ordered because GitHub's tests fail on some of its
   machines (T-25). No architect or red-team stage. No product code, plan, digest or result changed, and the tag `v0.10.6` doesn't move.
+- The Paton 2011 structures (12-14), after the release: slice 10 takes them out of the current version, because no licence was found for their
+  source (T-26). No architect or red-team stage. No `src/` file, plan, digest or result changes, and no tag moves.
 
 ### TJ decisions (binding). Cite by date, never by queue id.
 
@@ -95,6 +97,7 @@ is a finding.
 | G: A (12-10) | The face fix is a committed v0.10.6 item; re-run the GFN2 barrier | Slices 01 and 04 |
 | 12-11 | "B: approve + revisit item (Rec)" | Slice 02: drop the pre-filter or tighten it; a tighter one stays a proof. Settled by Q-L2 |
 | 12-14 | "A: Yes, fix on main now (Rec)" | Slice 09: the tests allow 1e-9 Å on the graft's alignment RMSD, and on nothing else new. Main moves only after GitHub's tests pass on the branch |
+| SI structures (12-14) | "A: Replace with our own (Rec)"; "B: Plan the rewrite now"; "A: Stay public (Rec)" | Slice 10 removes only the Paton 2011 files. Our own structures and the history rewrite are planned separately |
 | Standing | One release per case. Cite every paper, verified DOIs only. Citations move from Planned to Built with the item. Phase 3 on a page, one confirm/reject line per TS. Licence before code or data | Every slice |
 
 ### L1_R: checked at 0.40
@@ -352,6 +355,7 @@ The lead accepted all fifteen. All are closed or in a compiled slice.
 | T-22 | The paper's L1_R clears the C–H window by less than 0.10 Å: an exception, or a wider window | A wider window, from 1.15 Å. The cost is in ADR-0111 | TJ (12-13) |
 | T-23 | When to rewrite the history | Once, right after slice 07's audit. The old and new tips then have the same tree, and no later slice builds on commits that go away | Lead (12-13) |
 | T-25 | GitHub's tests depend on the machine: leave it, round the number in the product, or allow 1e-9 Å in the tests | In the tests, for this one number. Rounding would change plans and digests, and leaving it makes a green run a matter of luck. The cost: these tests no longer see a change of the RMSD below 1e-9 Å | TJ (12-14) |
+| T-26 | The N4 case without its structures: keep it as an external-SI case, or take it out | Out. The record keeps its numbers, and a list the scrub reads refuses the files' return. The cost: the only Tier 3 case with an oxygen and with two unequal forming bonds is gone until our own structure replaces it, and the v0.5.0 acceptance can't be rerun in full | TJ (12-14) for the removal; resolve for its form |
 
 ### Slices
 
@@ -366,7 +370,8 @@ The lead accepted all fifteen. All are closed or in a compiled slice.
 | 06 | l1r-gated | no | 03, 07, 08 | audited |
 | 04 | e2e-phase3 (Ir, and the S_N2 case again) | yes | 01, 02, 03, 06, 07, 08 | audited |
 | 05 | verdict | no | 04 and TJ's Phase 3 | audited; released as `v0.10.6` |
-| 09 | graft-rmsd-tolerance | no | 05 | compiled; runs next |
+| 09 | graft-rmsd-tolerance | no | 05 | audited |
+| 10 | paton-structures-out | no | 09 | compiled; runs next |
 
 The table is the order of work. The lead releases each slice.
 
@@ -398,6 +403,9 @@ Slices 07 and 08 (`eae4f79`):
 - **Slice 08's node:** `eta_rxncat_core`, one line of `core/ts_models.py`. Reached: 20 of 22. No stage key or digest reads the window.
 
 Slice 09 (`147a9ea`): test files only. Nodes: `eta_rxncat_scaffold`, `eta_rxncat_species_runner`, `eta_rxncat_hw_probe`. Reached: 20 of 22.
+
+Slice 10 (`92ec3ff`): no `src/` file. Nodes: `eta_rxncat_scaffold`, `eta_rxncat_species_runner`. Reached: 9 of 22. Unmapped: the new
+`tests/withdrawn.sha256`, which the audit maps to `eta_rxncat_scaffold`.
 
 ### Slice rules (every slice SPEC carries these)
 
@@ -543,6 +551,7 @@ Two field notes on iridium are in `NOTES.md`. The push waits on TJ's approval of
 | 04 | V1's row reads `pass` inside [2.4, 4.6]. L2_S, L2_R, L1_S and L1_R each give exactly one TS, and V2 and V3 have values. The S_N2 GFN2 plan gives a barrier, and on a fresh store its UMA plan gives 14.202 kcal/mol and −439.2 cm⁻¹. Only numbers of the Ir run are committed, and the staging check exits 0 |
 | 05 | TJ has confirmed or rejected every TS on the page; version, CHANGELOG and README done; no C–N or C–O window is called pending in the code; `publish_scrub.py` exits 0 |
 | 09 | With the graft's RMSD moved by 3 ULP at its source, the 12 tests that failed on GitHub pass; moved by 2e-9 Å, they fail. Both suites exit 0. Then GitHub is green on the branch (the lead's gate) |
+| 10 | No tracked path has one of the four Paton blob ids. The scrub refuses each file at its old path and under a new name. The v0.5.0 record is byte-identical. Both suites exit 0. Then GitHub is green on the branch (the lead's gate) |
 
 ## Slices
 
@@ -558,6 +567,7 @@ Two field notes on iridium are in `NOTES.md`. The push waits on TJ's approval of
 | OPR.0.10.6.7 | slices/07-ir-external-si | No Ir structure stays in the repository: the case reads the user's copy of the SI (ADR-0099), a short script makes its four structures from the published file, the records and the tutorial stay, and the licence conflict is stated for Ir and for Ru. |
 | OPR.0.10.6.8 | slices/08-ch-window | The forming C-H distance window starts at 1.15 A instead of 1.2 (ADR-0111), so every reference structure clears it by at least 0.10 A; no plan digest, stage key or stored verdict changes. |
 | OPR.0.10.6.9 | slices/09-graft-rmsd-tolerance | The tests allow 1e-9 A on the graft's alignment RMSD and on no other new value (TJ, 2026-12-14), so GitHub's tests pass whichever machine runs them; no product code, plan, digest or stage key changes. |
+| OPR.0.10.6.10 | slices/10-paton-structures-out | The two Paton 2011 structures and every geometry computed from them leave the current version, because no licence was found for their source (TJ, 2026-12-14); the v0.5.0 record keeps its numbers, and the publish scrub refuses their return. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
