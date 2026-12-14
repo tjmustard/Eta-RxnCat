@@ -1,0 +1,180 @@
+{
+  "version": "0.10.6",
+  "derived_by": "tests/e2e/acceptance_record_case.py",
+  "case_id": "ir-ps-hydrogenation-faiges2021",
+  "case_sha256": "a5c514b253c4338493ce7ff2c201f6f7da52cfac99647bcc7854b2f8ab7b5185",
+  "citations": {
+    "faiges2021": "Faiges, J.; Borràs, C.; Pastor, I. M.; Pàmies, O.; Besora, M.; Diéguez, M. Density Functional Theory-Inspired Design of Ir/P,S-Catalysts for Asymmetric Hydrogenation of Olefins. Organometallics 2021, 40, 3424-3435. DOI 10.1021/acs.organomet.1c00450",
+    "grimme2012": "Grimme, S. Supramolecular binding thermodynamics by dispersion-corrected density functional theory. Chem. Eur. J. 2012, 18, 9955-9964. DOI 10.1002/chem.201200497",
+    "free_energies_quasi_rrho": "Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497",
+    "uma": "Wood et al., Adv. Neural Inf. Process. Syst. 2025, 38, 143528, DOI 10.52202/085713-4310",
+    "omol25": "Levine et al., The Open Molecules 2025 (OMol25) Dataset, arXiv:2505.08762 (preprint)",
+    "gfn2_xtb": "Bannwarth, Ehlert, Grimme, J. Chem. Theory Comput. 2019, 15, 1652, DOI 10.1021/acs.jctc.8b01176",
+    "alpb": "Ehlert, Stahn, Spicher, Grimme, J. Chem. Theory Comput. 2021, 17, 4250, DOI 10.1021/acs.jctc.1c00471"
+  },
+  "gates": {
+    "V1": {
+      "kind": "window",
+      "window_kcal_mol": [
+        2.4,
+        4.6
+      ],
+      "margin_kcal_mol": 1.0,
+      "basis": {
+        "path": "measurements/V1.json",
+        "sha256": "62628c4fcc9f6304db9e64927c2e9214f4e82129010dc68f644cb5302dede1d1"
+      }
+    }
+  },
+  "unconfirmed_literature_ids": [
+    "V2",
+    "V3"
+  ],
+  "engines": {
+    "uma": {
+      "plan_sha256": "1278623458e61801dccb8ccd6dd78585e8eee0659ca0482d47030fd0369b8851",
+      "eta_version": "0.10.5",
+      "nodes": {
+        "L1_R": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "L1_S": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "L2_R": {
+          "status": "computed",
+          "reason_code": null
+        },
+        "L2_S": {
+          "status": "computed",
+          "reason_code": null
+        }
+      },
+      "source": "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/scheduler_run.json",
+      "rows_by_verdict": {
+        "pass": 1,
+        "fail": 0,
+        "reported": 2,
+        "missing": 0
+      },
+      "rows": {
+        "V1": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -0.7563799848178863,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 3.491620015182114,
+          "gate_kind": "window",
+          "id": "V1",
+          "literature_unit": "kcal_mol",
+          "literature_value": "4.248",
+          "locator": "SI geometry list: E(L2_R) - E(L2_S)",
+          "quantity": "ddE_dagger",
+          "verdict": "pass",
+          "window_kcal_mol": [
+            2.4,
+            4.6
+          ]
+        },
+        "V2": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": 0.4378142231205575,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": -0.7881857768794425,
+          "gate_kind": null,
+          "id": "V2",
+          "literature_unit": "kcal_mol",
+          "literature_value": "-1.226",
+          "locator": "SI geometry list: E(L1_R) - E(L1_S)",
+          "quantity": "ddE_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        },
+        "V3": {
+          "class": "derived",
+          "code": null,
+          "delta_kcal_mol": -1.1941942079384438,
+          "engine_scope": "uma",
+          "eta_value_kcal_mol": 4.279805792061556,
+          "gate_kind": null,
+          "id": "V3",
+          "literature_unit": "kcal_mol",
+          "literature_value": "5.474",
+          "locator": "V1 - V2",
+          "quantity": "ddE_dagger",
+          "verdict": "reported",
+          "window_kcal_mol": null
+        }
+      },
+      "walls": {
+        "commands": [
+          {
+            "label": "block_1",
+            "wall_time_s": 0.3
+          },
+          {
+            "label": "block_2",
+            "wall_time_s": 433.0
+          },
+          {
+            "label": "block_3",
+            "wall_time_s": 0.4
+          },
+          {
+            "label": "block_4",
+            "wall_time_s": 0.4
+          },
+          {
+            "label": "block_5",
+            "wall_time_s": 9.5
+          }
+        ],
+        "total_wall_s": 443.6
+      },
+      "junit": {
+        "tests": 1,
+        "skips": 0,
+        "source": "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/junit.xml"
+      }
+    }
+  },
+  "stalls": {
+    "stall_count": 0,
+    "by_code": {
+      "pre_relax_failed:PreRelaxTimeout": 0,
+      "graft_pre_relax_timeout": 0,
+      "pre_relax_failed:OptimizerStallError": 0,
+      "graft_pre_relax_stall": 0,
+      "optimizer_worker_died": 0,
+      "optimizer_stall": 0
+    },
+    "by_run": {},
+    "n_runs_counted": 1
+  },
+  "bundle": {
+    "path": "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/review/",
+    "root_manifest_sha256": "0c00e3520552dc20d155715622831aee41763b7fef7deaf358e125fc59a29e84",
+    "files_listed": 7,
+    "source": "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/review/MANIFEST.sha256"
+  },
+  "inputs": {
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/case_comparison.json": "74a94043f83d6b9309195e8d4cc2da22928b5a36801058da206f5a8dca53e913",
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/comparison.csv": "2ffdbc505682544b449e119f88e09c8e19da0f2be580c8f6471c15ab682f4b42",
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/junit.xml": "df031e8336820b8763ea2c3ff059702c80363db8ebad301b1c727f8267dbd16c",
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/review/MANIFEST.sha256": "0c00e3520552dc20d155715622831aee41763b7fef7deaf358e125fc59a29e84",
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/review/run_data.json": "3b1b27c83358e24df85dae9f4ab540abf3a3ec5dee4565a7a9b67182c93fb6c5",
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/scheduler_run.json": "3670daa954e383fcdebd38479ebb2023cdaaf27a066d13c56f0fa6379403a421",
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/summary/candidates.csv": "7e4c8ebd92c794fdc124415a81612a8571e5ed8c11f339f85230ac87dc7b15c5",
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/summary/cycles.csv": "9e05f457ab54671b801f318774ac7f3c1fc91f0bae4d8e5a85f04f115536b23b",
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/summary/node_energies.csv": "378323fef8ca859eb5fcfb98b3106ed859372c6c06ff623bb6e2b7577b83729b",
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/summary/nodes.csv": "2af2f7ef3ccfadb2a0687a79f44091835916bd537f1bd4cc9073e1c0b68a4d36",
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/summary/samplers.csv": "68ffa7b3da5375f6b852a6b19b631cf68b4898821078e99e4f5c781896cdcb36",
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/summary/selectivity.csv": "17003b6822ac110db969882feb92287d10a6d3b044a1ea5950d67188931bef39",
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/summary/summary.json": "16e3ab8db5923a1a3ec7b7a9154b48edcdf25d7fdbe697eb5715e3b0afd47899",
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/summary/topology.csv": "a94d14e8f9bc84e8b523028535e70b6cf211e6de7bce6a976e37b1e386966d69",
+    "tests/candidate_outputs/v0.10.6/ir-ps-hydrogenation-faiges2021.uma/tutorial_blocks.json": "ee0e73ab3d27b2bc2ee6dc52eaf5f7eeebb1f9b75806a6308b8eb5e9cc4588a3"
+  }
+}
