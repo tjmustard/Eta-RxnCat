@@ -20,6 +20,7 @@
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: version 0.10.6, CHANGELOG, README, tutorials, design export; extras and no-extras suites exit 0, 0 Ir or NHC skips; scrub 0
+- proof/02-qa.md - qa PASS: Every release number traced to its record; 30 of 30 promoted blobs equal; 0 Ir structures in range; both suites exit 0, 0 Ir or NHC skips with the SI
 
 ## Residue / caveats
 
