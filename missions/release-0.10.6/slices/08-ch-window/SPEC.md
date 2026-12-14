@@ -10,7 +10,7 @@ intent: "The forming C-H distance window starts at 1.15 A instead of 1.2 (ADR-01
 depends_on: [OPR.0.10.6.7]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_core
 parent: null
 hacf_touches: [src/eta_rxncat/core/ts_models.py, tests/unit/core/test_ts_windows.py, tests/unit/thermo/test_ts_pair_windows.py, tests/unit/casestudy/test_ir_case.py]
@@ -86,8 +86,8 @@ Residual: members that an earlier sampling run refused and didn't store can't be
 - [x] Tests first: see them fail on the old value.
 - [x] The value and its comment.
 - [x] The suites with the SI and without it (through the line, 4096 MiB). Scrub.
-- [ ] Mutations: 1.2 and 1.17 as the lower bound must each fail a test.
-- [ ] Commit named files; updater once; proof; progress `executed`; hand back.
+- [x] Mutations: 1.2 and 1.17 as the lower bound must each fail a test.
+- [x] Commit named files; updater once; proof; progress `executed`; hand back.
 
 ## 4. The Negative Space (Constraints)
 
