@@ -1,0 +1,9 @@
+plan_sha256,node_id,status,template_id_used,level_id,g_hartree,reason_code,sigma_provisional_reason,charge,spin_multiplicity
+1278623458e61801dccb8ccd6dd78585e8eee0659ca0482d47030fd0369b8851,L1_R,computed,t1,gfn2_alpb_ch2cl2,-177.8811891144558,,automorphism_cap,1,1
+1278623458e61801dccb8ccd6dd78585e8eee0659ca0482d47030fd0369b8851,L1_R,computed,t1,uma,-3316.695069589915,,automorphism_cap,1,1
+1278623458e61801dccb8ccd6dd78585e8eee0659ca0482d47030fd0369b8851,L1_S,computed,t1,gfn2_alpb_ch2cl2,-177.8728766505224,,automorphism_cap,1,1
+1278623458e61801dccb8ccd6dd78585e8eee0659ca0482d47030fd0369b8851,L1_S,computed,t1,uma,-3316.6924427920144,,automorphism_cap,1,1
+1278623458e61801dccb8ccd6dd78585e8eee0659ca0482d47030fd0369b8851,L2_R,computed,t1,gfn2_alpb_ch2cl2,-177.88116879496624,,automorphism_cap,1,1
+1278623458e61801dccb8ccd6dd78585e8eee0659ca0482d47030fd0369b8851,L2_R,computed,t1,uma,-3316.7006760821027,,automorphism_cap,1,1
+1278623458e61801dccb8ccd6dd78585e8eee0659ca0482d47030fd0369b8851,L2_S,computed,t1,gfn2_alpb_ch2cl2,-177.88557662744492,,automorphism_cap,1,1
+1278623458e61801dccb8ccd6dd78585e8eee0659ca0482d47030fd0369b8851,L2_S,computed,t1,uma,-3316.7062292756773,,automorphism_cap,1,1
