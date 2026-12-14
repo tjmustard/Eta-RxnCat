@@ -38,5 +38,5 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 
 ## Lore capture
 
-- replans: <filled by the lead at mission close>
-- stories: <STORY ids proposed by the scribe, or none>
+- replans: 5
+- stories: STORY-0008, STORY-0009, STORY-0010, STORY-0011, STORY-0012

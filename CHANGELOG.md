@@ -177,8 +177,8 @@ TJ confirmed [1.55, 2.55] Å for both on 2026-12-14, by approving ADR-0077. The 
 - `docs/prd/v0.10.6/`: the design documents (`design/`), the dedup report and the two acceptance records.
   The two design documents, the draft PRD and the red-team report, are kept as they were written at
   planning (2026-12-12). Where they differ from this entry, this entry replaces them. Mainly:
-  - The draft puts +4.248, −1.226 and +5.474 under "Paper". We derived them; the paper prints none of
-    them.
+  - The draft puts +4.248, −1.226 and +5.474 under "Paper", and the red-team report (H-1) calls the
+    windows' values the paper's too. We derived them; the paper prints none of them.
   - The red-team report speaks of the paper's sign reversal between L1 and L2. The paper concludes S for
     both ligands.
   - The draft gives the SI's licence as CC BY 4.0 only. Two records give the SI's coordinate file

@@ -1,0 +1,5 @@
+**Planned.** Under ADR-0094, a transition state's check values carried an "at least 0.03 above" limit, and the iridium plan was built on it.
+
+**What forced the replan.** On 2026-12-13 TJ moved the first part of his 12-08 TS rule into v0.10.6: a mode with a positive frequency no longer limits a TS's check values. The slice plan depended on the old limit.
+
+**What changed (commit 1ad0738).** ADR-0110 (PROPOSED) drops the 0.03 limit, defines which geometries count, and makes an exception to ADR-0040 for L1_R and L1_S. It supersedes ADR-0109. Slice 06 (l1r-gated) was added between slices 03 and 04: L1_R becomes the plan's fourth transition state at 0.40 (bond score 0.15) from eta's start, with V2 and V3 as rows without a gate; V1 stays the only gate. Slice 04 runs four Ir transition states and six Phase 3 lines. Slice 05's release notes say that +4.248 was first called the paper's value and is not, and that the rule change has its own entry. TJ is asked to approve ADR-0110 after slice 04 has run.
