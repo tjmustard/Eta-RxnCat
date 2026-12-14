@@ -1,9 +1,9 @@
 """The TS validator's forming-distance window per element pair (v0.9.0 slice 08; ADR-0077).
 
 C-N and C-O take the table window [1.55, 2.55] Angstrom (pending TJ confirmation) and C-H takes
-[1.2, 1.9] (v0.10.0 slice 09, TJ Q-HC1 A); every other pair, C-C included, takes the global
-default [1.90, 2.90]. The window decides the distance check only; overlap, phase and mode count
-stay global.
+[1.15, 1.9] (TJ Q-HC1 A; lower bound TJ 2026-12-13, ADR-0111); every other pair, C-C included,
+takes the global default [1.90, 2.90]. The window decides the distance check only; overlap, phase
+and mode count stay global.
 """
 
 import json
@@ -96,15 +96,15 @@ def test_other_pairs_keep_the_global_window(pair: tuple[str, str]) -> None:
 
 @pytest.mark.parametrize("pair", [("C", "H"), ("H", "C")])
 def test_h_c_uses_its_table_window(pair: tuple[str, str]) -> None:
-    """1.15 and 1.95 A fail the distance check; 1.25, 1.578 and 1.85 A pass and are recorded."""
-    for outside in (1.15, 1.95):
+    """1.10 and 1.95 A fail the distance check; 1.17, 1.25, 1.578 and 1.85 A pass, recorded."""
+    for outside in (1.10, 1.95):
         verdict = judge(*pair, outside)
         assert verdict.reasons == ["forming_distance_out_of_window"], outside
         assert verdict.identity_passed_bool is False
-    for inside in (1.25, 1.578, 1.85):
+    for inside in (1.17, 1.25, 1.578, 1.85):
         verdict = judge(*pair, inside)
         assert verdict.passed_bool and verdict.reasons == [], inside
-        assert verdict.forming_windows_angstrom == {"0-1": (1.2, 1.9)}
+        assert verdict.forming_windows_angstrom == {"0-1": (1.15, 1.9)}
         assert verdict.forming_window_sources == {"0-1": "element_pair"}
 
 
@@ -118,7 +118,7 @@ def test_the_cu_plans_bonds_look_up_their_own_windows() -> None:
         for i, j in plan["ts"][0]["templates"][0]["forming_bonds"]
     }
     assert found == {
-        "79-81": (1.2, 1.9, "element_pair"),
+        "79-81": (1.15, 1.9, "element_pair"),
         "78-80": (1.90, 2.90, "default"),
     }
 

@@ -31,10 +31,15 @@ CONTAINMENT_ANGSTROM = 0.10
 PINNED_TABLE = {
     ("C", "N"): (1.55, 2.55),
     ("C", "O"): (1.55, 2.55),
-    ("C", "H"): (1.2, 1.9),  # TJ Q-HC1 A
+    ("C", "H"): (1.15, 1.9),  # TJ 2026-12-13 (ADR-0111); 1.9 is TJ Q-HC1 A
 }
 PINNED_GLOBAL = (1.90, 2.90)
 CU_PLAN = Path(__file__).parents[2] / "e2e" / "data" / "openconf_cu" / "cu_ts.uma.plan.yaml"
+IR_C_H_ANGSTROM = {"L2_S": 1.3585, "L2_R": 1.3851, "L1_S": 1.4129, "L1_R": 1.2695}
+"""The forming C-H distance in each Ir structure of Faiges et al. 2021 (DOI
+10.1021/acs.organomet.1c00450). The structures are outside the repository (ADR-0099), so the numbers
+are committed here; ``test_ir_case`` checks them against the structures (ADR-0111).
+"""
 
 
 def test_pinned_values_need_tjs_reapproval() -> None:
@@ -149,10 +154,11 @@ def test_the_cu_reference_is_the_measured_h_c_forming_bond() -> None:
 
 
 def test_each_entry_contains_every_reference_distance_by_a_margin() -> None:
-    """An entry clears every committed reference of its pair by >= 0.10 Angstrom on both sides."""
+    """An entry clears every reference distance of its pair by >= 0.10 Angstrom on both sides."""
     references: dict[tuple[str, str], list[float]] = {}
     for first, second, distance in [*forming_distances_by_template().values(), cu_h_c_reference()]:
         references.setdefault((min(first, second), max(first, second)), []).append(distance)
+    references[("C", "H")].extend(IR_C_H_ANGSTROM.values())
     assert set(references) == set(FORMING_DISTANCE_WINDOWS_ANGSTROM)
     for pair, (low, high) in FORMING_DISTANCE_WINDOWS_ANGSTROM.items():
         assert low <= min(references[pair]) - CONTAINMENT_ANGSTROM, pair
@@ -165,7 +171,7 @@ def test_the_window_lookup_uses_the_table_else_the_global_default() -> None:
     for pair in (("C", "N"), ("N", "C"), ("C", "O"), ("O", "C")):
         assert forming_window_for(*pair, options) == (1.55, 2.55, "element_pair")
     for pair in (("C", "H"), ("H", "C")):
-        assert forming_window_for(*pair, options) == (1.2, 1.9, "element_pair")
+        assert forming_window_for(*pair, options) == (1.15, 1.9, "element_pair")
     for pair in (("C", "C"), ("N", "O"), ("H", "N"), ("H", "O")):
         assert forming_window_for(*pair, options) == (1.90, 2.90, "default")
     wide = TSValidationOptions(forming_distance_min_angstrom=1.2, forming_distance_max_angstrom=3.0)
