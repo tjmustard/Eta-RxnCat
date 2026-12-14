@@ -1420,7 +1420,8 @@ def test_with_the_pure_graft_the_plans_are_the_committed_yaml(engine: str) -> No
     """Requirement 3: the relaxed start is the only difference from the committed plans."""
     commands = dict(ft.tier_commands("t4", engine, exo_start=plans.pure_graft_start()))
     paths = ft.committed_plan_paths("t4", engine)
-    # the graft's last bits differ across CPUs (slice 16): coordinates within 1e-9 Å, all else exact
+    # the graft's last bits differ across CPUs (slices 16, 09): coordinates and the alignment RMSD
+    # within 1e-9 Å, all else exact
     for label in ("pruned", "unmapped"):
         assert_json_close_coords(
             commands[label].model_dump(mode="json"),

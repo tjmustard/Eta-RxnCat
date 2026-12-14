@@ -34,7 +34,8 @@ def test_hf13_plan_without_starts_is_the_committed_plan() -> None:
     """No argument, and an empty one, give the committed pure-graft plan (R67)."""
     committed = load_run_plan(plans.E2E8 / "hf13_ts1b_x_graft.uma.plan.yaml")
     want = committed.model_dump(mode="json")
-    # the graft's last bits differ across CPUs (slice 16): coordinates within 1e-9 Å, all else exact
+    # the graft's last bits differ across CPUs (slices 16, 09): coordinates and the alignment RMSD
+    # within 1e-9 Å, all else exact
     assert_json_close_coords(plans.hf13_plan().model_dump(mode="json"), want)
     assert_json_close_coords(plans.hf13_plan(starts={}).model_dump(mode="json"), want)
     assert_json_close_coords(plans.hf13_plan(starts=None).model_dump(mode="json"), want)
