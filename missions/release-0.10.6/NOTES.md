@@ -30,6 +30,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
     design export reads them there, never `spec/archive/`. Slice 03's inputs are in `<planning>/slice03-inputs/`.
 - 2026-12-13 [field-note] (agent:hyper-execute, slice OPR.0.10.6.3) The Faiges 2021 SI prints its energies only in the header lines of its plain-text geometry file; its document file and the article print none. anchors: none
 - 2026-12-13 [field-note] (agent:hyper-execute, slice OPR.0.10.6.3) A new shipped plan needs a row in three pin tables: CASE_DUMP_SHA256, a PLAN_SHA256_V* dict inside LATER_PLAN_SHA256, and PINS in test_shipped_plan_keys_v0106.py. anchors: none
+- 2026-12-14 [field-note] (agent:hyper-execute, slice OPR.0.10.6.7) Every DOI cited in a case's SOURCES.md must also be in README References (test_references.py), including SI-record DOIs like .s001; plan the README line with the SOURCES.md edit. anchors: none
 
 ## Lore capture
 
