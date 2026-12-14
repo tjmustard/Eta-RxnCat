@@ -2,7 +2,7 @@
 id: OPR.0.10.6.6
 slice: 06-l1r-gated
 mission: release-0.10.6
-status: active
+status: done
 stage: wip
 verified: "2026-12-13 against scaffold (hyper_scope slice create)"
 created: "2026-12-13"
@@ -10,7 +10,7 @@ intent: "The shipped Ir plan holds all four TSs: L1_R starts from the paper's ge
 depends_on: [OPR.0.10.6.3, OPR.0.10.6.7, OPR.0.10.6.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/cases/ir-ps-hydrogenation-faiges2021/**", tests/e2e/build_case_graph.py, tests/unit/casestudy/test_build_case_graph.py, docs/tutorials/ir-ps-hydrogenation-faiges2021.md, docs/tutorials/ru-metathesis-martinez2022.md, tests/unit/casestudy/test_ir_case.py, tests/unit/casestudy/test_ir_tutorial.py, tests/unit/casestudy/test_case_dump_pins.py, tests/unit/test_dump_stability.py, tests/unit/orchestrator/test_shipped_plan_keys_v0106.py]

@@ -22,6 +22,7 @@
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: L1_R built equals the start that ran (0 differing numbers), case check exit 0, four suite states and gates exit 0, 0 Ir or NHC skips with SI
+- proof/02-qa.md - qa PASS: L1_R from the two documented commands equals the start that ran (0 differing numbers); all eight check values hold; four suite states exit 0, 0 Ir or NHC skips with the SI
 
 ## Residue / caveats
 
