@@ -10,7 +10,7 @@ intent: "The tests allow 1e-9 A on the graft's alignment RMSD and on no other ne
 depends_on: [OPR.0.10.6.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [tests/json_close.py, tests/unit/utils/test_json_close.py, tests/e2e/test_plans_e2e8.py, tests/e2e/test_v080_tier4_hf13.py, tests/unit/test_five_tier_harness.py]

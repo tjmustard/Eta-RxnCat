@@ -57,31 +57,46 @@ last bit of the result depends on the CPU's vector width (CI differs from the de
 No other float, and no relative slack, rides on this tolerance.
 """
 
+RMSD_ABS_TOL = 1e-9
+"""Å, absolute: the tolerance on the graft's alignment RMSD (v0.10.6 slice 09, TJ, 12-14).
+
+It reaches one float: ``alignment_rmsd_angstrom`` directly under a ``metadata`` key (JSON), or the
+whole line ``<indent>metadata: {alignment_rmsd_angstrom: <number>}`` (text). The same eigh and
+matmul rounding moves it by 3 ULP between machines. Every other float stays exact, and no relative
+slack rides on this tolerance. With ``COORD_ABS_TOL`` it is all the tolerance these helpers give.
+"""
+
+_RMSD_KEY = "alignment_rmsd_angstrom"
+
 _NUMBER = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
 _COORD_ROW = re.compile(rf"^(\s*)- \[({_NUMBER}), ({_NUMBER}), ({_NUMBER})\]$")
 _COORD_KEY = re.compile(r"^\s*coordinates:\s*$")
+_RMSD_LINE = re.compile(rf"^(\s*)metadata: \{{{_RMSD_KEY}: ({_NUMBER})\}}$")
 
 
 def assert_json_close_coords(actual: Any, expected: Any) -> None:
-    """Assert two JSON trees are equal, except a coordinate float may differ by ``COORD_ABS_TOL``.
+    """Assert two JSON trees are equal, except for two kinds of float.
 
     A coordinate float is a float inside an array under a key named ``coordinates``; it matches
-    within ``COORD_ABS_TOL`` absolute (relative tolerance 0). Structure, keys, list lengths and
+    within ``COORD_ABS_TOL`` absolute (relative tolerance 0). The graft's alignment RMSD is a float
+    whose key is ``alignment_rmsd_angstrom`` and whose direct parent key is ``metadata``; it matches
+    within ``RMSD_ABS_TOL`` absolute, and a NaN never matches. Structure, keys, list lengths and
     every other value, floats included (``conv_tol: 1e-10`` never equals ``0.0``), are exact.
 
     Raises:
         AssertionError: the trees differ; the message names the first differing JSON path.
     """
-    _compare_coords(actual, expected, "$", False)
+    _compare_coords(actual, expected, "$", False, None, None)
 
 
 def assert_plan_text_close(actual: str, expected: str) -> None:
-    """Assert two regenerated plan texts are equal, except the numbers of a coordinate row.
+    """Assert two regenerated plan texts are equal, except the numbers of two kinds of line.
 
     The line count is equal and each line is byte-equal, unless both lines are coordinate rows
     (a YAML flow row of exactly three numbers, ``<indent>- [x, y, z]``, in the block under a
-    ``coordinates:`` key). Such rows need the same indent, and each number within
-    ``COORD_ABS_TOL``.
+    ``coordinates:`` key) or both are the RMSD line (exactly
+    ``<indent>metadata: {alignment_rmsd_angstrom: <number>}``). Such lines need the same indent;
+    the coordinate numbers match within ``COORD_ABS_TOL`` and the RMSD within ``RMSD_ABS_TOL``.
 
     Raises:
         AssertionError: the texts differ; the message names the first differing line number.
@@ -92,7 +107,13 @@ def assert_plan_text_close(actual: str, expected: str) -> None:
     a_in = e_in = False
     for number, (a, e) in enumerate(zip(a_lines, e_lines, strict=True), start=1):
         a_row, e_row = _COORD_ROW.match(a), _COORD_ROW.match(e)
-        if a_in and e_in and a_row and e_row:
+        a_rmsd, e_rmsd = _RMSD_LINE.match(a), _RMSD_LINE.match(e)
+        if a_rmsd and e_rmsd:
+            if a_rmsd.group(1) != e_rmsd.group(1):
+                raise AssertionError(f"line {number}: indent differs: {a!r} against {e!r}")
+            if not abs(float(a_rmsd.group(2)) - float(e_rmsd.group(2))) <= RMSD_ABS_TOL:
+                raise AssertionError(f"line {number}: {a!r} differs from {e!r} beyond 1e-9")
+        elif a_in and e_in and a_row and e_row:
             if a_row.group(1) != e_row.group(1):
                 raise AssertionError(f"line {number}: indent differs: {a!r} against {e!r}")
             for got, want in zip(a_row.groups()[1:], e_row.groups()[1:], strict=True):
@@ -150,7 +171,10 @@ def first_string_key(tree: Any) -> tuple[Any, str]:
     return out, done
 
 
-def _compare_coords(actual: Any, expected: Any, path: str, in_coords: bool) -> None:
+def _compare_coords(
+    actual: Any, expected: Any, path: str, in_coords: bool, name: str | None, parent: str | None
+) -> None:
+    # ``name`` is this value's own key, ``parent`` the key of the object that holds it
     kinds = (_kind(actual), _kind(expected))
     if kinds[0] != kinds[1]:
         raise AssertionError(
@@ -162,14 +186,19 @@ def _compare_coords(actual: Any, expected: Any, path: str, in_coords: bool) -> N
         if missing or extra:
             raise AssertionError(f"{path}: keys differ (missing {missing}, extra {extra})")
         for key in expected:
-            _compare_coords(actual[key], expected[key], f"{path}.{key}", key == "coordinates")
+            _compare_coords(
+                actual[key], expected[key], f"{path}.{key}", key == "coordinates", key, name
+            )
     elif isinstance(actual, list):
         if len(actual) != len(expected):
             raise AssertionError(f"{path}: length {len(actual)} differs from {len(expected)}")
         for index, (a, e) in enumerate(zip(actual, expected, strict=True)):
-            _compare_coords(a, e, f"{path}[{index}]", in_coords)
+            _compare_coords(a, e, f"{path}[{index}]", in_coords, None, None)
     elif isinstance(actual, float) and in_coords:
         if abs(actual - expected) > COORD_ABS_TOL:
+            raise AssertionError(f"{path}: {actual!r} differs from {expected!r} beyond 1e-9 Å")
+    elif isinstance(actual, float) and name == _RMSD_KEY and parent == "metadata":
+        if not abs(actual - expected) <= RMSD_ABS_TOL:
             raise AssertionError(f"{path}: {actual!r} differs from {expected!r} beyond 1e-9 Å")
     elif actual != expected:
         raise AssertionError(f"{path}: {actual!r} differs from {expected!r}")

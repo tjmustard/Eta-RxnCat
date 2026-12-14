@@ -72,8 +72,8 @@ def test_the_directory_holds_exactly_the_six_plans() -> None:
 def test_regeneration_gives_the_committed_bytes(stem: str) -> None:
     """The builder renders the committed file: byte for byte, but for the graft's last bits.
 
-    The TS1b_x pure graft differs by 1-2 ULP across CPUs (v0.10.4 slice 16), so a coordinate row
-    matches within 1e-9 Å; every other line is exact.
+    The TS1b_x pure graft differs by 1-3 ULP across CPUs (v0.10.4 slice 16, v0.10.6 slice 09), so a
+    coordinate row and the alignment RMSD line match within 1e-9 Å; every other line is exact.
     """
     assert_plan_text_close(plans.plan_text(stem), _path(stem).read_text(encoding="utf-8"))
 
@@ -82,7 +82,8 @@ def test_regeneration_gives_the_committed_bytes(stem: str) -> None:
 def test_plan_loads_binds_and_round_trips(stem: str) -> None:
     """The file loads to the builder's plan, binds, passes pre-run checks and round-trips."""
     plan = _load(stem)
-    # the graft's last bits differ across CPUs (slice 16): coordinates within 1e-9 Å, all else exact
+    # the graft's last bits differ across CPUs (slices 16, 09): coordinates and the alignment RMSD
+    # within 1e-9 Å, all else exact
     assert_json_close_coords(
         plan.model_dump(mode="json"), plans.COMMITTED[stem][0]().model_dump(mode="json")
     )
@@ -209,7 +210,7 @@ def _mapped_starts(plan: RunPlan, name: str) -> dict[str, MolecularState]:
     """The harness's starts: endo from the fixture, exo read from the committed plan under test.
 
     A stage key hashes the exact start coordinates (ADR-0016), so a start one ULP away has another
-    key. The graft's last bits differ across CPUs (slice 16), so the exo start is the committed
+    key. The graft's last bits differ across CPUs (slices 16, 09), so the exo start is the committed
     plan's own, after a check that it is the pure graft within 1e-9 Å. The harness and the plan
     then get bit-identical inputs and every key assert stays exact.
     """

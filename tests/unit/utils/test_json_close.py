@@ -231,3 +231,141 @@ def test_text_a_different_indent_row_count_or_line_count_fails() -> None:
         assert_plan_text_close(PLAN_TEXT.replace(", 0.25]", "]"), PLAN_TEXT)
     with pytest.raises(AssertionError, match="line count"):
         assert_plan_text_close(PLAN_TEXT + "x: 1\n", PLAN_TEXT)
+
+
+# --- The RMSD tolerance (v0.10.6 slice 09) -------------------------------------------------------
+
+RMSD = 0.08982400052411212
+RMSD_KEY = "alignment_rmsd_angstrom"
+
+
+def ulps_down(value: float, count: int) -> float:
+    """``value`` moved ``count`` ULP down."""
+    for _ in range(count):
+        value = float(np.nextafter(value, -np.inf))
+    return value
+
+
+def rmsd_plan() -> dict[str, Any]:
+    """A plan dump with the graft's RMSD under ``state.metadata``, as the committed plans do."""
+    return {
+        "name": "p",
+        "conv_tol": 1e-10,
+        "state": {
+            "symbols": ["C", "H"],
+            "coordinates": [[X, -0.5, 0.25], [0.0, 1.0, 2.0]],
+            "metadata": {RMSD_KEY: RMSD, "other": 0.5},
+        },
+    }
+
+
+@pytest.mark.parametrize("count", [1, 2, 3])
+@pytest.mark.parametrize("move", [ulps, ulps_down])
+def test_rmsd_a_few_ulp_change_passes_in_a_plan_and_a_bare_state(move: Any, count: int) -> None:
+    """1 to 3 ULP up or down on the RMSD passes under ``state.metadata`` and under ``metadata``."""
+    moved_value = move(RMSD, count)
+    assert moved_value != RMSD
+    moved = rmsd_plan()
+    moved["state"]["metadata"][RMSD_KEY] = moved_value
+    assert_json_close_coords(moved, rmsd_plan())
+    assert_json_close_coords(rmsd_plan(), moved)
+    bare = {"metadata": {RMSD_KEY: moved_value}}
+    assert_json_close_coords(bare, {"metadata": {RMSD_KEY: RMSD}})
+
+
+@pytest.mark.parametrize("delta", [2e-9, -2e-9])
+def test_rmsd_a_2e9_change_fails_and_names_the_path(delta: float) -> None:
+    """2e-9 Å on the RMSD, up or down, is past the tolerance; the message names the path."""
+    moved = rmsd_plan()
+    moved["state"]["metadata"][RMSD_KEY] = RMSD + delta
+    with pytest.raises(AssertionError, match=r"\$\.state\.metadata\.alignment_rmsd_angstrom"):
+        assert_json_close_coords(moved, rmsd_plan())
+
+
+def test_rmsd_nan_fails() -> None:
+    """A NaN RMSD never matches, against a number or against NaN."""
+    moved = rmsd_plan()
+    moved["state"]["metadata"][RMSD_KEY] = float("nan")
+    with pytest.raises(AssertionError, match=RMSD_KEY):
+        assert_json_close_coords(moved, rmsd_plan())
+    with pytest.raises(AssertionError, match=RMSD_KEY):
+        assert_json_close_coords(rmsd_plan(), moved)
+    with pytest.raises(AssertionError, match=RMSD_KEY):
+        assert_json_close_coords(moved, moved)
+
+
+def test_rmsd_another_metadata_float_and_conv_tol_stay_exact() -> None:
+    """1 ULP on another float in ``metadata`` fails, and so does 1 ULP on ``conv_tol``."""
+    other = rmsd_plan()
+    other["state"]["metadata"]["other"] = ulps(0.5, 1)
+    with pytest.raises(AssertionError, match=r"\$\.state\.metadata\.other"):
+        assert_json_close_coords(other, rmsd_plan())
+    tol = rmsd_plan()
+    tol["conv_tol"] = ulps(1e-10, 1)
+    with pytest.raises(AssertionError, match=r"\$\.conv_tol"):
+        assert_json_close_coords(tol, rmsd_plan())
+
+
+def test_rmsd_the_key_outside_metadata_stays_exact() -> None:
+    """1 ULP on ``alignment_rmsd_angstrom`` at the top level, or under ``metadata.x``, fails."""
+    top = {RMSD_KEY: RMSD}
+    with pytest.raises(AssertionError, match=RMSD_KEY):
+        assert_json_close_coords({RMSD_KEY: ulps(RMSD, 1)}, top)
+    deeper = {"metadata": {"x": {RMSD_KEY: RMSD}}}
+    moved = {"metadata": {"x": {RMSD_KEY: ulps(RMSD, 1)}}}
+    with pytest.raises(AssertionError, match=r"\$\.metadata\.x\.alignment_rmsd_angstrom"):
+        assert_json_close_coords(moved, deeper)
+    listed = {"metadata": [{RMSD_KEY: RMSD}]}
+    with pytest.raises(AssertionError, match=RMSD_KEY):
+        assert_json_close_coords({"metadata": [{RMSD_KEY: ulps(RMSD, 1)}]}, listed)
+
+
+RMSD_LINE = f"          metadata: {{{RMSD_KEY}: {RMSD!r}}}\n"
+RMSD_TEXT = (
+    "levels:\n"
+    "  conv_tol: 1.0e-10\n"
+    "      - state:\n"
+    "          coordinates:\n"
+    f"          - [{X!r}, -0.5, 0.25]\n"
+    f"{RMSD_LINE}"
+    "          symbols: [C, H]\n"
+)
+
+
+@pytest.mark.parametrize("count", [1, 2, 3])
+@pytest.mark.parametrize("move", [ulps, ulps_down])
+def test_text_rmsd_a_few_ulp_change_passes(move: Any, count: int) -> None:
+    """1 to 3 ULP up or down on the RMSD line passes, both ways round."""
+    moved = RMSD_TEXT.replace(repr(RMSD), repr(move(RMSD, count)))
+    assert moved != RMSD_TEXT
+    assert_plan_text_close(moved, RMSD_TEXT)
+    assert_plan_text_close(RMSD_TEXT, moved)
+
+
+@pytest.mark.parametrize("delta", [2e-9, -2e-9])
+def test_text_rmsd_a_2e9_change_fails_and_names_the_line(delta: float) -> None:
+    """2e-9 Å on the RMSD line, up or down, fails, naming line 6."""
+    moved = RMSD_TEXT.replace(repr(RMSD), repr(RMSD + delta))
+    with pytest.raises(AssertionError, match="line 6"):
+        assert_plan_text_close(moved, RMSD_TEXT)
+
+
+def test_text_rmsd_with_a_second_key_or_another_indent_stays_exact() -> None:
+    """1 ULP in a ``metadata`` line with a second key fails; so does the RMSD line, re-indented."""
+    two = RMSD_TEXT.replace("}\n", ", other: 0.5}\n")
+    with pytest.raises(AssertionError, match="line 6"):
+        assert_plan_text_close(two.replace(repr(RMSD), repr(ulps(RMSD, 1))), two)
+    moved = RMSD_TEXT.replace(repr(RMSD), repr(ulps(RMSD, 1)))
+    with pytest.raises(AssertionError, match="line 6"):
+        assert_plan_text_close(
+            moved.replace("          metadata", "            metadata"), RMSD_TEXT
+        )
+
+
+def test_text_rmsd_nan_and_other_lines_stay_exact() -> None:
+    """A NaN RMSD line fails, and so does 1 ULP on another float line."""
+    with pytest.raises(AssertionError, match="line 6"):
+        assert_plan_text_close(RMSD_TEXT.replace(repr(RMSD), "nan"), RMSD_TEXT)
+    other = "  tol: 0.5\n"
+    with pytest.raises(AssertionError, match="line 1"):
+        assert_plan_text_close(other.replace("0.5", repr(ulps(0.5, 1))), other)
