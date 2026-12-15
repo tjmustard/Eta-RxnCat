@@ -2,7 +2,7 @@
 id: OPR.0.10.6.10
 slice: 10-paton-structures-out
 mission: release-0.10.6
-status: active
+status: done
 stage: wip
 verified: "2026-12-14 against scaffold (hyper_scope slice create)"
 created: "2026-12-14"
@@ -10,7 +10,7 @@ intent: "The two Paton 2011 structures and every geometry computed from them lea
 depends_on: [OPR.0.10.6.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [tools/publish_scrub.py, tests/withdrawn.sha256, tests/unit/test_publish_scrub.py, "tests/e2e/*.py", "tests/e2e/data/e2e5/**", "tests/fixtures/v0.5.0/t3_n4.*", "tests/candidate_outputs/v0.5.0/t3_n4.*", README.md, CHANGELOG.md, docs/licence-inventory.md]

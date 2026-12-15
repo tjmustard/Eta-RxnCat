@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: eight files gone, 0 removed blob ids in HEAD; guard exits 1 with external_si_path or external_si_content on six returns; no-extras suite 5930 passed, main suite 6014 passed, 0 Ir or NHC skips; scrub 0
+- proof/02-qa.md - qa PASS: Paton blobs 6->0 at 44d5fea; scrub refuses return; no-extras 5930p/84s exit 0; main+SI 6013p/1s exit 0; README says tags v0.5.0-v0.10.6 hold them
 
 ## Residue / caveats
 
