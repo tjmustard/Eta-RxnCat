@@ -10,7 +10,7 @@ intent: "The two Paton 2011 structures and every geometry computed from them lea
 depends_on: [OPR.0.10.6.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [tools/publish_scrub.py, tests/withdrawn.sha256, tests/unit/test_publish_scrub.py, "tests/e2e/*.py", "tests/e2e/data/e2e5/**", "tests/fixtures/v0.5.0/t3_n4.*", "tests/candidate_outputs/v0.5.0/t3_n4.*", README.md, CHANGELOG.md, docs/licence-inventory.md]
@@ -136,9 +136,9 @@ from reading the code, so the builder's suites are its first full check. A test 
 - [x] `git rm` the eight files. `git rm` doesn't read the candidates. If the permission rules refuse it for the candidates folder, stop and
   tell the lead: the operator removes those two. Don't reword the command to get past the rule.
 - [x] The edits in section 3.
-- [ ] The guard check under "Proof contract", in a throwaway worktree that is removed afterwards.
-- [ ] Stage named files, then the gates below. Suites go through the host line at 4096 MiB (SR-2).
-- [ ] Commit; updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
+- [x] The guard check under "Proof contract", in a throwaway worktree that is removed afterwards.
+- [x] Stage named files, then the gates below. Suites go through the host line at 4096 MiB (SR-2).
+- [x] Commit; updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 
 **For the audit:** `tests/withdrawn.sha256` maps to no ledger node. Map it to `eta_rxncat_scaffold`, beside the scrub.
 
@@ -156,15 +156,15 @@ from reading the code, so the builder's suites are its first full check. A test 
 
 ## Proof contract
 
-- [ ] The blob-id check before (six paths) and after (none).
-- [ ] `git diff --name-status <Start>..HEAD`: the eight deletions, the one new file, and the edits in section 3. Nothing under `src/`, `docs/prd/`
+- [x] The blob-id check before (six paths) and after (none).
+- [x] `git diff --name-status <Start>..HEAD`: the eight deletions, the one new file, and the edits in section 3. Nothing under `src/`, `docs/prd/`
   or `tests/e2e/data/*/*.plan.yaml`.
-- [ ] The guard, in a throwaway worktree: put one file back at its path, then the same file under another name. The scrub exits 1 each time, with
+- [x] The guard, in a throwaway worktree: put one file back at its path, then the same file under another name. The scrub exits 1 each time, with
   the category. The unit tests cover `--range` for both list names.
-- [ ] **The no-extras suite, as GitHub runs it** (`uv sync --frozen` into a scratch environment, `ETA_RXNCAT_SI_DIR` unset). Command, exit, totals.
-- [ ] **The main environment's suite,** with `ETA_RXNCAT_SI_DIR` set. Command, exit, totals, and 0 Ir and NHC skips.
-- [ ] The test count against the Start commit, explained by section 4 and the new tests.
-- [ ] ruff, the ruff format oracle, mypy and the scrub, each with command and exit. `hyper_lore.py validate`: ADR-0037 and ADR-0040 name two of the
+- [x] **The no-extras suite, as GitHub runs it** (`uv sync --frozen` into a scratch environment, `ETA_RXNCAT_SI_DIR` unset). Command, exit, totals.
+- [x] **The main environment's suite,** with `ETA_RXNCAT_SI_DIR` set. Command, exit, totals, and 0 Ir and NHC skips.
+- [x] The test count against the Start commit, explained by section 4 and the new tests.
+- [x] ruff, the ruff format oracle, mypy and the scrub, each with command and exit. `hyper_lore.py validate`: ADR-0037 and ADR-0040 name two of the
   removed files as anchors, and it still says ok.
 
 **The final gate is the lead's:** GitHub green on the branch, then main.

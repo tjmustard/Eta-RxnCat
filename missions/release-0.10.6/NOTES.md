@@ -36,6 +36,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
 - 2026-12-14 [field-note] (agent:hyper-execute, slice OPR.0.10.6.4) A pytest --basetemp holds both <test>0 and a <test>current symlink: a glob over basetemp/*/ matches twice; name the numbered dir. anchors: none
 - 2026-12-14 [field-note] (agent:hyper-execute, slice OPR.0.10.6.5) A derived number (our subtraction of two SI energies) was once written as the paper's value and only the slice 03 audit caught it: state whose number it is and its class (printed or derived) wherever a comparison value is first written, not at the verdict. anchors: none
 - 2026-12-14 [field-note] (agent:hyper-execute, slice OPR.0.10.6.9) The graft RMSD tolerance is keyed on metadata.alignment_rmsd_angstrom only; a 3 ULP move reproduces GitHub's value exactly (...216), and +-2e-9 fails all 12 tests on the RMSD, so no second float rides on it. anchors: none
+- 2026-12-15 [field-note] (agent:hyper-execute, slice OPR.0.10.6.10) A withdrawn-file guard needs its own list name: tests/withdrawn.sha256 reads like si.sha256, but si.sha256 also resolves the shipped plans files in e2e5/xyz, so the removed paths cannot live there. Run a suite job with TMPDIR exported in the job script itself; an unset TMPDIR fills the /tmp quota and fails hundreds of tests. anchors: none
 
 ## Lore capture
 
