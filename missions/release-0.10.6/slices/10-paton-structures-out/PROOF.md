@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: eight files gone, 0 removed blob ids in HEAD; guard exits 1 with external_si_path or external_si_content on six returns; no-extras suite 5930 passed, main suite 6014 passed, 0 Ir or NHC skips; scrub 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
