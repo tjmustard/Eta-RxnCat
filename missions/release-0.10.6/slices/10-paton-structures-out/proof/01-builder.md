@@ -84,3 +84,12 @@ The edits add tests: the refusal test (1), the four scrub tests now run for both
 ## 8. Not done
 
 No push. No history rewrite, tag move or `git gc`. `docs/prd/v0.9.0/E2E_FIVE_TIER.md` untouched (the lead's backlog note).
+
+## 9. Fix round 1
+
+The audit's one Unmet item (MR-5): the README Paton reference said the structures were "withdrawn from this repository" and did not say the old tags still hold them.
+
+- `README.md` (the Paton 2011 reference, "Used for"): now says the structures were withdrawn "from the current version" on 2026-12-14, and that "the tags v0.5.0 to v0.10.6 still hold them", as the CHANGELOG and `SOURCES.md` already do. Nothing else changed.
+- The CHANGELOG line stays as written (lead ruling; the auditor ruled it not a finding). The auditor's optional "replace them with structures of our own" wording was not adopted: the structures are removed, not replaced.
+- **Suites not rerun.** The change is one README sentence; no code, test or data file changed. The audit runs the full suites once, on the final sha, in the next host gap.
+- The three mission records (slice SPEC.md and PROGRESS.md, mission PROGRESS.md) left uncommitted by `progress --event audit_failed` are committed with this fix by explicit path. `progress --event executing` ran without refusal.

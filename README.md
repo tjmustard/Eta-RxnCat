@@ -1044,8 +1044,9 @@ Basis of the v0.8.0 energetic span analyzer.
   Reactivities of Cycloalkenones and Cyclic Dienes Explained through Transition-State Distortion
   Energies. *Angew. Chem. Int. Ed.* **2011**, *50*, 10366–10368. DOI:
   [`10.1002/anie.201103998`](https://doi.org/10.1002/anie.201103998). Used for: the printed
-  energies behind the N4 transition-state reference. Its two structures were withdrawn from this
-  repository on 2026-12-14, because no licence was found for the supporting information.
+  energies behind the N4 transition-state reference. Its two structures were withdrawn from the current version
+  on 2026-12-14, because no licence was found for the supporting information; the tags v0.5.0 to
+  v0.10.6 still hold them.
 - Cheong, P. H.-Y.; Houk, K. N. Origins of Selectivities in Proline-Catalyzed α-Aminoxylations. *J. Am. Chem. Soc.* **2004**, *126*, 13912–13913. DOI:
   [`10.1021/ja0464746`](https://doi.org/10.1021/ja0464746). Used for: the Tier 5 structures (the
   proline and dimethylamine enamines, nitrosobenzene and the O- and N-selective transition
