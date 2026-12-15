@@ -1,0 +1,9 @@
+# Files withdrawn from the repository on 2026-12-14: no licence was found for the supporting information
+# they come from (DOI 10.1002/anie.201103998; see e2e/data/e2e5/SOURCES.md). tools/publish_scrub.py
+# refuses these paths, and these contents under any name. Paths are relative to this folder.
+cf7e45014bdab5971b2c993da3f2d5125ce744a8def5bda64998e047dc3dc46f  e2e/data/e2e5/xyz/TS_N4.xyz
+c489e5124f42895bb0408f127aa10d51db70ccfbd72f4cf5c929c10052f4f30c  e2e/data/e2e5/xyz/cyclobutenone.xyz
+965f2ff96cd6555a332b86232b22ab37c1c3f4106e29861607eab38e63918412  fixtures/v0.5.0/t3_n4.uma.json
+5ccb927814bdb6d5cac6542464452487858d83b711b98cfc5669d599087a1837  fixtures/v0.5.0/t3_n4.xtb.json
+965f2ff96cd6555a332b86232b22ab37c1c3f4106e29861607eab38e63918412  candidate_outputs/v0.5.0/t3_n4.uma.json
+5ccb927814bdb6d5cac6542464452487858d83b711b98cfc5669d599087a1837  candidate_outputs/v0.5.0/t3_n4.xtb.json

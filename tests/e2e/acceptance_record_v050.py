@@ -49,6 +49,10 @@ HF1_SHA256 = {
     "4_bis_cf3_tetrazine.xyz": "174c23d2c794196f7d1fa5367529fe623e1529007bab76cb32b9139816e92f74",
 }
 """Mission HF-1: the six slice 07 transcriptions (the same values test_t3_inputs.py checks)."""
+WITHDRAWN = frozenset({"cyclobutenone.xyz", "TS_N4.xyz", "t3_n4.uma.json", "t3_n4.xtb.json"})
+"""Files of HF1_SHA256 and PROMOTED_FILES that left the repository on 2026-12-14, because no licence
+was found for the paper's supporting information (SOURCES.md). Their sha256s stay; one that is
+back is refused."""
 XYZ_DIR = REPO / "tests" / "e2e" / "data" / "e2e5" / "xyz"
 R9_BOUND_HARTREE = 1e-4
 R9_SOURCE = (
@@ -408,12 +412,16 @@ def cross_check_block(fragment: dict[str, Any]) -> dict[str, Any]:
 
 def transcriptions_block(xyz_dir: Path = XYZ_DIR) -> dict[str, Any]:
     """HF-1 sha256s recomputed from the committed files; R9 transcribed from slice 07's proof."""
-    files = {}
+    files: dict[str, dict[str, Any]] = {}
     for name, expected in sorted(HF1_SHA256.items()):
         path = xyz_dir / name
         observed = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
         files[name] = {"expected": expected, "observed": observed}
-    sha_ok = all(f["expected"] == f["observed"] for f in files.values())
+        if name in WITHDRAWN:
+            files[name]["withdrawn"] = True
+    sha_ok = all(
+        f["observed"] == (None if name in WITHDRAWN else f["expected"]) for name, f in files.items()
+    )
     rows = {
         name: {"E_pyscf_hartree": e, "delta_vs_literature_hartree": d}
         for name, (e, d) in sorted(R9_PROOF.items())
@@ -439,22 +447,27 @@ def git_blob_id(data: bytes) -> str:
 def promotion_evidence(promoted_dir: Path = PROMOTED_V050) -> dict[str, Any]:
     """TJ's promotion (R33): each promoted file's sha256 and blob id against R33's list.
 
-    ``absent`` when no promoted file exists (pre-promotion); ``verified`` when all eleven equal
-    R33; anything else raises, since a fixture that is not TJ's must never feed a verdict.
+    ``absent`` when no promoted file exists (pre-promotion); ``verified`` when the nine that are
+    still here equal R33 and the two of ``WITHDRAWN`` are gone; anything else raises, since a
+    fixture that is not TJ's must never feed a verdict.
     """
     present = sorted(p.name for p in promoted_dir.glob("*.json")) if promoted_dir.is_dir() else []
     if not present:
         return {"status": "absent", "directory": "tests/fixtures/v0.5.0/"}
-    files = {}
+    files: dict[str, dict[str, Any]] = {}
     for name, (sha, blob) in sorted(PROMOTED_FILES.items()):
+        if name in WITHDRAWN:
+            files[name] = {"sha256": sha, "blob_id": blob, "withdrawn": True}
+            continue
         path = promoted_dir / name
         data = path.read_bytes() if path.is_file() else b""
         observed = (hashlib.sha256(data).hexdigest(), git_blob_id(data)) if data else (None, None)
         if observed != (sha, blob):
             raise ValueError(f"promoted {name} is not R33's: {observed} != {(sha, blob)}")
         files[name] = {"sha256": sha, "blob_id": blob}
-    if present != sorted(PROMOTED_FILES):
-        raise ValueError(f"promoted files {present} are not R33's {sorted(PROMOTED_FILES)}")
+    expected = sorted(set(PROMOTED_FILES) - WITHDRAWN)
+    if present != expected:
+        raise ValueError(f"promoted files {present} are not R33's {expected}")
     return {
         "status": "verified",
         **PROMOTION,

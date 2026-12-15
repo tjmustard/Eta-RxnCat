@@ -1,6 +1,6 @@
 """Tier 3 inputs (v0.5.0 slice 07): transcriptions, provenance, provisional YAMLs, graft, energies.
 
-Tier D (default suite, no engine): sha256, formula and connectivity of the six new files; each
+Tier D (default suite, no engine): sha256, formula and connectivity of the four new files; each
 YAML's forming bonds, R16 active set, references and window; the TS4a dual graft and its map.
 R9 (``gpu`` + ``acceptance``): PySCF M06-2X/6-31G(d) single points against Liu's electronic
 energies, |dE| <= 1e-4 Eh on every Liu file (two of TJ's committed files are the controls).
@@ -17,6 +17,7 @@ from typing import Any
 import numpy as np
 import pytest
 import yaml
+from acceptance_record_v050 import HF1_SHA256, WITHDRAWN
 from fixtures import DATA, T3_YAMLS, TSFixture, load_ts_fixture, read_xyz, t3
 from m1 import _graph_mol, forming_core_rmsd_angstrom
 
@@ -28,16 +29,10 @@ from eta_rxncat.orchestrator import standard_state_shift_kcal_mol
 E2E5 = DATA / "e2e5"
 XYZ = E2E5 / "xyz"
 
-# Mission HF-1 sha256s and formulas of the six slice-07 files.
+# Mission HF-1 sha256s and formulas of the four slice-07 files that are still here.
 NEW_FILES = {
     "TS3a.xyz": ("6bf308b6846732718499d2370f355116a849a232f476c27a026dafb5ab1ea1b4", "C7H10N4", 2),
     "TS4a.xyz": ("b00f6a874efd2b30112e34d2cb16892923f73b756e7bdbca4a2f6583b4bf008c", "C7H4F6N4", 2),
-    "cyclobutenone.xyz": (
-        "c489e5124f42895bb0408f127aa10d51db70ccfbd72f4cf5c929c10052f4f30c",
-        "C4H4O",
-        1,
-    ),
-    "TS_N4.xyz": ("cf7e45014bdab5971b2c993da3f2d5125ce744a8def5bda64998e047dc3dc46f", "C9H10O", 2),
     "3_dimethyltetrazine.xyz": (
         "e42ed53adaa7bc3a9fe542d88cafb632d4351c3e419e9b2b3b3b961744a7662d",
         "C4H6N4",
@@ -56,7 +51,6 @@ HF2_DISTANCES = {
     "t3_ts1b_n_mapped.yaml": [2.241, 2.241],
     "t3_ts3a_unmapped.yaml": [2.274, 2.274],
     "t3_ts4a_mapped.yaml": [2.378, 2.378],
-    "t3_n4_unmapped.yaml": [2.166, 2.309],
 }
 
 
@@ -145,6 +139,27 @@ def test_formula_and_connectivity(name: str) -> None:
     assert all(degree[k] >= 3 for k, s in enumerate(state.symbols) if s == "C")
 
 
+@pytest.mark.parametrize("name", ["cyclobutenone.xyz", "TS_N4.xyz"])
+def test_a_withdrawn_structure_keeps_its_row(name: str) -> None:
+    """SOURCES.md still names the file with its sha256, and the file is not here."""
+    text = (E2E5 / "SOURCES.md").read_text(encoding="utf-8")
+    row = next(line for line in text.splitlines() if line.startswith(f"| `xyz/{name}`"))
+    assert HF1_SHA256[name] in row and "withdrawn" in row
+    assert name in WITHDRAWN and not (XYZ / name).exists()
+
+
+def test_the_n4_reference_follows_from_the_printed_energies() -> None:
+    """Paton's printed G values in SOURCES.md still give N4's reference barriers (1e-3)."""
+    text = (E2E5 / "SOURCES.md").read_text(encoding="utf-8").split("## References", 1)[1]
+    row = next(line for line in text.splitlines() if line.startswith("| N4 |"))
+    g_cp, g_enone, g_ts = (float(v) for v in re.findall(r"\u2212(\d+\.\d{6})", row))
+    dg_1atm = (g_cp + g_enone - g_ts) * HARTREE_KCAL_MOL
+    sources_1atm, sources_1m = references()["N4"]
+    assert dg_1atm == pytest.approx(sources_1atm, abs=1e-3)
+    shift = standard_state_shift_kcal_mol(ThermoConfig())
+    assert dg_1atm - shift == pytest.approx(sources_1m, abs=1e-3)
+
+
 # --- YAMLs ---------------------------------------------------------------------------------------
 
 
@@ -195,8 +210,7 @@ def test_reference_barrier_from_literature_g(fixture: TSFixture) -> None:
     dg_1atm = (g_ts - g_reactants) * HARTREE_KCAL_MOL
     shift = standard_state_shift_kcal_mol(ThermoConfig())
     dg_1m = dg_1atm + fixture.barrier.delta_n * shift
-    name = "N4" if fixture.ts_id == "TS_N4" else fixture.ts_id
-    sources_1atm, sources_1m = references()[name]
+    sources_1atm, sources_1m = references()[fixture.ts_id]
     assert dg_1atm == pytest.approx(sources_1atm, abs=1e-3)
     assert dg_1m == pytest.approx(sources_1m, abs=1e-3)
     assert fixture.literature["dG_dagger_1atm_kcal_mol"] == pytest.approx(dg_1atm, abs=1e-3)
@@ -223,7 +237,7 @@ def test_barrier_conserves_atoms_against_the_reference(fixture: TSFixture) -> No
 
 def test_unmapped_start_is_the_reference() -> None:
     """For the unmapped fixtures the start geometry is the reference and the map the identity."""
-    for name in ("t3_ts1a_n_unmapped.yaml", "t3_ts3a_unmapped.yaml", "t3_n4_unmapped.yaml"):
+    for name in ("t3_ts1a_n_unmapped.yaml", "t3_ts3a_unmapped.yaml"):
         f = t3(name)
         assert f.start.form == "start_xyz"
         assert f.start_state().coordinates == f.reference.coordinates

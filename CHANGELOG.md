@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+
+- **The two structures from Paton, R. S.; Kim, S.; Ross, A. G.; Danishefsky, S. J.; Houk, K. N. *Angew.
+  Chem. Int. Ed.* **2011**, *50*, 10366-10368, DOI `10.1002/anie.201103998`, and every geometry computed
+  from them.** No licence was found for the paper's supporting information, so TJ decided on 2026-12-14
+  to take them out. Gone are `TS_N4.xyz`, `cyclobutenone.xyz`, the v0.5.0 results `t3_n4.uma.json` and
+  `t3_n4.xtb.json` (and their candidate copies), the case file `t3_n4_unmapped.yaml` and its end-to-end
+  test. The v0.5.0 record keeps its energies, verdicts and sha256s, and nothing v0.5.0 reported changes.
+  The N4 case can't be run from this version. The tags v0.5.0 to v0.10.6 still hold the files.
+
 ## [0.10.6] - 2026-12-14
 
 v0.10.6 adds an iridium case study: four cationic (+1), closed-shell migratory-insertion transition

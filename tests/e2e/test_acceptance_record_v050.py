@@ -14,6 +14,8 @@ from acceptance_record_v050 import (
     RECIPES,
     REPORT_ONLY,
     TJ_BOUNDS,
+    WITHDRAWN,
+    XYZ_DIR,
     check,
     command_entry,
     git_blob_id,
@@ -22,6 +24,7 @@ from acceptance_record_v050 import (
     proposed_bounds,
     record_verdict,
     reproducibility_entry,
+    transcriptions_block,
 )
 from t3 import PROMOTED_V050, REGRESSION_BOUNDS
 
@@ -427,7 +430,7 @@ def test_promotion_evidence_verifies_r33() -> None:
 
 def test_promotion_evidence_refuses_a_changed_or_missing_file(tmp_path: Path) -> None:
     """A fixture that is not TJ's byte for byte, or a missing one, never feeds a verdict."""
-    for name in PROMOTED_FILES:
+    for name in set(PROMOTED_FILES) - WITHDRAWN:
         (tmp_path / name).write_bytes((PROMOTED_V050 / name).read_bytes())
     assert promotion_evidence(tmp_path)["status"] == "verified"
     first = sorted(PROMOTED_FILES)[0]
@@ -437,6 +440,19 @@ def test_promotion_evidence_refuses_a_changed_or_missing_file(tmp_path: Path) ->
     (tmp_path / first).unlink()
     with pytest.raises(ValueError, match="not R33's"):
         promotion_evidence(tmp_path)
+
+
+def test_a_withdrawn_file_that_is_back_is_refused(tmp_path: Path) -> None:
+    """The N4 fixtures and structures left the repository; their return never feeds a verdict."""
+    for name in set(PROMOTED_FILES) - WITHDRAWN:
+        (tmp_path / name).write_bytes((PROMOTED_V050 / name).read_bytes())
+    (tmp_path / "t3_n4.uma.json").write_text("{}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="not R33's"):
+        promotion_evidence(tmp_path)
+    assert transcriptions_block()["sha256"]["status"] == "pass"
+    for name in HF1_SHA256:
+        (tmp_path / name).write_bytes(b"x" if name in WITHDRAWN else (XYZ_DIR / name).read_bytes())
+    assert transcriptions_block(tmp_path)["sha256"]["status"] == "fail"
 
 
 def test_verdict_run_passes_with_regression_and_confirmation() -> None:

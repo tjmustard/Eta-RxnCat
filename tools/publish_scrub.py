@@ -520,16 +520,18 @@ def unrecorded_raises(
     ]
 
 
-_SI_MANIFEST = "si.sha256"
+_MANIFESTS = frozenset({"si.sha256", "withdrawn.sha256"})
+"""Lists of files that must stay out: a case's external SI, and files that were withdrawn."""
 _SI_LINE = re.compile(r"^([0-9a-f]{64}) [ *](\S.*)$")
 
 
 def external_pins(manifests: Sequence[tuple[str, bytes]]) -> tuple[frozenset[str], frozenset[str]]:
-    """Return ``(listed paths, listed sha256s)`` of the ``si.sha256`` manifests given.
+    """Return ``(listed paths, listed sha256s)`` of the ``_MANIFESTS`` files given.
 
     A manifest names files of a case that keep their bytes outside the repository
     (``ETA_RXNCAT_SI_DIR``, v0.10.4), relative to the manifest's own directory. A malformed line
     is skipped here: ``eta_rxncat.casestudy.si`` refuses it where the manifest is read.
+    ``withdrawn.sha256`` (v0.10.6) has the same form and may hold ``#`` comments.
     """
     paths: set[str] = set()
     shas: set[str] = set()
@@ -548,7 +550,7 @@ def external_violations(
     pins: tuple[frozenset[str], frozenset[str]],
     commit: str = "",
 ) -> list[Violation]:
-    """Return the files that are listed in a ``si.sha256``, or are a renamed copy of one.
+    """Return the files that are listed in a manifest, or are a renamed copy of one.
 
     ``external_si_path``: the path is listed. ``external_si_content``: the file's sha256 equals a
     listed pin (a copy under another name). Neither category is ever baselined.
@@ -564,9 +566,9 @@ def external_violations(
 
 
 def commit_manifests(root: Path, commit: str) -> list[tuple[str, bytes]]:
-    """Return ``(path, content)`` of every ``si.sha256`` in the tree of ``commit``."""
+    """Return ``(path, content)`` of every manifest in the tree of ``commit``."""
     names = git(root, "ls-tree", "-r", "-z", "--name-only", commit).split(b"\0")
-    paths = [os.fsdecode(n) for n in names if os.path.basename(n) == _SI_MANIFEST.encode()]
+    paths = [os.fsdecode(n) for n in names if os.path.basename(os.fsdecode(n)) in _MANIFESTS]
     return [(p, git(root, "cat-file", "blob", f"{commit}:{p}")) for p in paths]
 
 
@@ -617,7 +619,7 @@ def run_check(root: Path) -> int:
     files = tree_files(root)
     author = configured_email(root)
     found = [v for path, data in files for v in judge(path, data, baseline, author)]
-    manifests = [(p, d) for p, d in files if os.path.basename(p) == _SI_MANIFEST]
+    manifests = [(p, d) for p, d in files if os.path.basename(p) in _MANIFESTS]
     found += external_violations(files, external_pins(manifests))
     target = root / BASELINE
     if target.is_file() and (head := resolve(root, "HEAD")) is not None:
