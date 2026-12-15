@@ -54,10 +54,16 @@ Neither the SI PDFs nor any extracted SI text are committed.
 |---|---|---|---|---|---|
 | `xyz/TS3a.xyz` | Liu | S15 (17 atoms, left column, + 4, right) | E −491.366826, H −491.187576, G −491.232873 | `6bf308b6846732718499d2370f355116a849a232f476c27a026dafb5ab1ea1b4` | team (spec-resolve; slice 07 re-transcription) |
 | `xyz/TS4a.xyz` | Liu | S17 | E −1086.627595, H −1086.490471, G −1086.545437, Gsol −1086.883262 | `b00f6a874efd2b30112e34d2cb16892923f73b756e7bdbca4a2f6583b4bf008c` | team (spec-resolve; slice 07 re-transcription) |
-| `xyz/cyclobutenone.xyz` | Paton | S3 | E(thermal) −229.814586, H −229.813642, G −229.845861 | `c489e5124f42895bb0408f127aa10d51db70ccfbd72f4cf5c929c10052f4f30c` | team (spec-resolve; slice 07 re-transcription) |
-| `xyz/TS_N4.xyz` | Paton | S6 | E(thermal) −423.703397, H −423.702453, G −423.744120 | `cf7e45014bdab5971b2c993da3f2d5125ce744a8def5bda64998e047dc3dc46f` | team (spec-resolve; slice 07 re-transcription) |
+| `xyz/cyclobutenone.xyz` | Paton | S3 | E(thermal) −229.814586, H −229.813642, G −229.845861 | `c489e5124f42895bb0408f127aa10d51db70ccfbd72f4cf5c929c10052f4f30c` | team (spec-resolve; slice 07 re-transcription); **withdrawn 2026-12-14** |
+| `xyz/TS_N4.xyz` | Paton | S6 | E(thermal) −423.703397, H −423.702453, G −423.744120 | `cf7e45014bdab5971b2c993da3f2d5125ce744a8def5bda64998e047dc3dc46f` | team (spec-resolve; slice 07 re-transcription); **withdrawn 2026-12-14** |
 | `xyz/3_dimethyltetrazine.xyz` | Liu | S6 | E −374.809570, G −374.733585 | `e42ed53adaa7bc3a9fe542d88cafb632d4351c3e419e9b2b3b3b961744a7662d` | TJ (builder `XYZ_FILES`; slice 07 extraction) |
 | `xyz/4_bis_cf3_tetrazine.xyz` | Liu | S6 | E −970.056992, G −970.031351 | `174c23d2c794196f7d1fa5367529fe623e1529007bab76cb32b9139816e92f74` | TJ (builder `XYZ_FILES`; slice 07 extraction) |
+
+**Withdrawn on 2026-12-14: the two Paton structures.** No licence was found for the paper's supporting
+information, so `xyz/cyclobutenone.xyz`, `xyz/TS_N4.xyz`, the case file `t3_n4_unmapped.yaml` and the
+results computed from them (`t3_n4.uma.json`, `t3_n4.xtb.json`) are no longer in the current version.
+Their sha256s, the citation, the printed energies above and the v0.5.0 acceptance record stay. The
+release tags v0.5.0 to v0.10.6 still hold the files. `tests/withdrawn.sha256` refuses their return.
 
 The Paton energies of cyclopentadiene, used for the N4 reference below, are as printed on Paton SI
 S2: E(thermal) −193.906541, H −193.905597, G −193.937243. Paton's Cp G equals Liu's −193.937241

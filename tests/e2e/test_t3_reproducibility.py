@@ -28,7 +28,6 @@ CASES = {
     "ts1b_n": ("t3_ts1b_n_mapped.yaml", [1, 2, 3, 5]),
     "ts3a": ("t3_ts3a_unmapped.yaml", [0, 3, 6, 7]),
     "ts4a": ("t3_ts4a_mapped.yaml", [0, 3, 6, 7]),
-    "n4": ("t3_n4_unmapped.yaml", [1, 2, 9, 10]),
 }
 """Case: (fixture YAML, forming core) as in the slice 08-10 tests."""
 REPORT_ONLY = {("xtb", "ts4a")}

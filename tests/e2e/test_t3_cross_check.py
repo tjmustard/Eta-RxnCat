@@ -1,4 +1,4 @@
-"""geomeTRIC black-box TS cross-check of the five Tier 3 cases on both recipes (v0.5.0 slice 11).
+"""geomeTRIC black-box TS cross-check of four Tier 3 cases on both recipes (v0.5.0 slice 11).
 
 TJ A1 "Q1. A", mission R5: geomeTRIC's TS search runs only through its documented CLI
 (``geometric-optimize --help``) in a subprocess, on eta's engine through the ASE shim
@@ -41,7 +41,6 @@ CASES = {
     "ts1b_n": "t3_ts1b_n_mapped.yaml",
     "ts3a": "t3_ts3a_unmapped.yaml",
     "ts4a": "t3_ts4a_mapped.yaml",
-    "n4": "t3_n4_unmapped.yaml",
 }
 RECIPES = ("xtb", "uma")
 RECIPE_MARKS = {"xtb": pytest.mark.xtb, "uma": pytest.mark.mlip_uma}
@@ -49,7 +48,7 @@ XCHECK_DIR = Path(
     os.environ.get("ETA_RXNCAT_XCHECK_DIR", str(Path(tempfile.gettempdir()) / "eta-xcheck"))
 )
 """Per-run records (scratch, never a candidate). Runs are split per recipe and case to cut peak
-memory; ``test_t3_cross_check_fragment`` assembles the ten records into the fragment."""
+memory; ``test_t3_cross_check_fragment`` assembles the eight records into the fragment."""
 GEOMETRIC = REPO / ".venv-accept-uma" / "bin" / "geometric-optimize"
 HESSIAN_UNITS_ASSUMPTION = (
     "geometric-optimize --help documents --hessian file+last:<path> as 'NumPy format' but states "
@@ -228,7 +227,7 @@ def test_t3_cross_check_case(recipe: str, case: str, tmp_path: Path) -> None:
 
 
 def test_t3_cross_check_fragment(commit_sha: str) -> None:
-    """Assemble the ten per-run records into the cross_check fragment (reported only)."""
+    """Assemble the eight per-run records into the cross_check fragment (reported only)."""
     records = {
         f"{case}.{recipe}": json.loads(
             (XCHECK_DIR / f"{case}.{recipe}.json").read_text(encoding="utf-8")

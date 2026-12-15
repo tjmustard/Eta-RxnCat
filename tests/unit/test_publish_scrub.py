@@ -441,39 +441,71 @@ EXTERNAL_SHA = hashlib.sha256(EXTERNAL_BYTES).hexdigest()
 MANIFEST = f"{EXTERNAL_SHA}  xyz/A.xyz\n"
 
 
-def test_a_tracked_file_listed_in_a_si_manifest_is_refused_by_path(repo: Path) -> None:
+MANIFEST_NAMES = pytest.mark.parametrize("manifest", ["si.sha256", "withdrawn.sha256"])
+
+
+@MANIFEST_NAMES
+def test_a_tracked_file_listed_in_a_si_manifest_is_refused_by_path(
+    repo: Path, manifest: str
+) -> None:
     """v0.10.4 slice 13: a path a ``si.sha256`` lists must stay outside the repository."""
-    commit(repo, {"cases/toy/si.sha256": MANIFEST})
+    commit(repo, {f"cases/toy/{manifest}": MANIFEST})
     passes(repo)  # the manifest alone is published
     commit(repo, {"cases/toy/xyz/A.xyz": "different bytes, same path\n"})
     assert "FAIL cases/toy/xyz/A.xyz external_si_path 1 (baseline 0)" in fails(repo)
 
 
-def test_a_renamed_copy_of_a_listed_file_is_refused_by_content(repo: Path) -> None:
+@MANIFEST_NAMES
+def test_a_renamed_copy_of_a_listed_file_is_refused_by_content(repo: Path, manifest: str) -> None:
     """The same bytes under any other name are caught by the pinned sha256."""
-    commit(repo, {"cases/toy/si.sha256": MANIFEST, "docs/notes.txt": EXTERNAL_BYTES})
+    commit(repo, {f"cases/toy/{manifest}": MANIFEST, "docs/notes.txt": EXTERNAL_BYTES})
     assert "FAIL docs/notes.txt external_si_content 1 (baseline 0)" in fails(repo)
 
 
-def test_the_si_guard_is_not_baselined_and_clears_when_the_file_goes(repo: Path) -> None:
+@MANIFEST_NAMES
+def test_the_si_guard_is_not_baselined_and_clears_when_the_file_goes(
+    repo: Path, manifest: str
+) -> None:
     """``--allow-raise`` cannot excuse it, and removing the file clears the finding."""
-    commit(repo, {"cases/toy/si.sha256": MANIFEST, "cases/toy/xyz/A.xyz": "x\n"})
+    commit(repo, {f"cases/toy/{manifest}": MANIFEST, "cases/toy/xyz/A.xyz": "x\n"})
     fails(repo)
     git(repo, "rm", "-q", "--", "cases/toy/xyz/A.xyz")
     git(repo, "commit", "-q", "-m", "remove")
     passes(repo)
 
 
-def test_the_si_guard_checks_each_commit_of_a_range(repo: Path) -> None:
+@MANIFEST_NAMES
+def test_the_si_guard_checks_each_commit_of_a_range(repo: Path, manifest: str) -> None:
     """A range or push check judges the commits, not only the final tree."""
     base = git(repo, "rev-parse", "HEAD")
-    commit(repo, {"cases/toy/si.sha256": MANIFEST})
+    commit(repo, {f"cases/toy/{manifest}": MANIFEST})
     commit(repo, {"cases/toy/xyz/A.xyz": "x\n"}, "adds the external file")
     git(repo, "rm", "-q", "--", "cases/toy/xyz/A.xyz")
     git(repo, "commit", "-q", "-m", "removes it again")
     passes(repo)  # the tip's tree is clean
     out = fails(repo, "--range", f"{base}..HEAD")
     assert "external_si_path 1 (baseline 0) in " in out
+
+
+WITHDRAWN = {
+    "2026-12-14: DOI 10.1002/anie.201103998": {
+        "c489e5124f42895bb0408f127aa10d51db70ccfbd72f4cf5c929c10052f4f30c",
+        "cf7e45014bdab5971b2c993da3f2d5125ce744a8def5bda64998e047dc3dc46f",
+        "965f2ff96cd6555a332b86232b22ab37c1c3f4106e29861607eab38e63918412",
+        "5ccb927814bdb6d5cac6542464452487858d83b711b98cfc5669d599087a1837",
+    },
+}
+
+
+def test_the_withdrawn_files_are_listed_and_the_list_is_well_formed() -> None:
+    """The guard reads ``tests/withdrawn.sha256``; a line it can't read would guard nothing."""
+    lines = (REPO / "tests" / "withdrawn.sha256").read_text(encoding="utf-8").splitlines()
+    entries = [line.split("  ", 1) for line in lines if not line.startswith("#")]
+    assert {sha for sha, _ in entries} == set().union(*WITHDRAWN.values())
+    assert all(
+        len(sha) == 64 and (REPO / "tests" / path).parent.is_relative_to(REPO)
+        for sha, path in entries
+    )
 
 
 def test_binary_content_is_skipped(repo: Path) -> None:

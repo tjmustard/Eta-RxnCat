@@ -344,7 +344,6 @@ T3_YAMLS = (
     "t3_ts1b_n_mapped.yaml",
     "t3_ts3a_unmapped.yaml",
     "t3_ts4a_mapped.yaml",
-    "t3_n4_unmapped.yaml",
 )
 
 

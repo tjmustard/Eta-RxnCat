@@ -10,7 +10,7 @@ intent: "The two Paton 2011 structures and every geometry computed from them lea
 depends_on: [OPR.0.10.6.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [tools/publish_scrub.py, tests/withdrawn.sha256, tests/unit/test_publish_scrub.py, "tests/e2e/*.py", "tests/e2e/data/e2e5/**", "tests/fixtures/v0.5.0/t3_n4.*", "tests/candidate_outputs/v0.5.0/t3_n4.*", README.md, CHANGELOG.md, docs/licence-inventory.md]
@@ -131,11 +131,11 @@ from reading the code, so the builder's suites are its first full check. A test 
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; record the Start sha; check the patch's sha256.
-- [ ] Record the blob-id check before the removal: six paths.
-- [ ] `git rm` the eight files. `git rm` doesn't read the candidates. If the permission rules refuse it for the candidates folder, stop and
+- [x] `hyper_codegraph.py index`; progress `executing`; record the Start sha; check the patch's sha256.
+- [x] Record the blob-id check before the removal: six paths.
+- [x] `git rm` the eight files. `git rm` doesn't read the candidates. If the permission rules refuse it for the candidates folder, stop and
   tell the lead: the operator removes those two. Don't reword the command to get past the rule.
-- [ ] The edits in section 3.
+- [x] The edits in section 3.
 - [ ] The guard check under "Proof contract", in a throwaway worktree that is removed afterwards.
 - [ ] Stage named files, then the gates below. Suites go through the host line at 4096 MiB (SR-2).
 - [ ] Commit; updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**

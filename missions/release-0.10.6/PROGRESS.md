@@ -22,5 +22,5 @@
 | OPR.0.10.6.7 | 07-ir-external-si | audited | OPR.0.10.6.3 | 2026-12-14T03:18:21+00:00 audited |
 | OPR.0.10.6.8 | 08-ch-window | audited | OPR.0.10.6.7 | 2026-12-14T07:26:39+00:00 audited |
 | OPR.0.10.6.9 | 09-graft-rmsd-tolerance | audited | OPR.0.10.6.5 | 2026-12-14T21:52:05+00:00 audited |
-| OPR.0.10.6.10 | 10-paton-structures-out | compiled | OPR.0.10.6.9 | 2026-12-14T21:55:55+00:00 compiled |
+| OPR.0.10.6.10 | 10-paton-structures-out | executing | OPR.0.10.6.9 | 2026-12-14T21:58:51+00:00 executing |
 <!-- END HACF GENERATED: slice-table -->
