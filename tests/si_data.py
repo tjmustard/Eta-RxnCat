@@ -11,6 +11,9 @@ case that cannot be loaded never takes collection down. Files derived from the S
 (the v0.10.2 review fixtures, which are not in the repo) live under
 ``$ETA_RXNCAT_SI_DIR/<case>/local-fixtures/<path under tests/fixtures/>`` and are read through
 ``local_fixture``, which checks each file's sha256.
+
+The NHC, Ir and CPA (v0.10.7) cases are external-SI. CPA's pre-v0.10.7 review bundles and TS
+review structures are kept under the same ``local-fixtures`` layout; no test reads them.
 """
 
 import hashlib
@@ -22,6 +25,7 @@ import pytest
 from eta_rxncat.casestudy.si import SI_ENV, si_root, si_state
 
 CASES = Path(__file__).resolve().parent / "e2e" / "data" / "cases"
+CPA_CASE = CASES / "cpa-aza-cope-falcone2021"
 NHC_CASE = CASES / "nhc-michael-wang2020"
 IR_CASE = CASES / "ir-ps-hydrogenation-faiges2021"
 
@@ -37,6 +41,9 @@ def si_mark(case_dir: Path) -> pytest.MarkDecorator:
     reason = skip_reason(case_dir)
     return pytest.mark.skipif(reason is not None, reason=reason or "")
 
+
+requires_cpa = si_mark(CPA_CASE)
+"""Skips a test that reads the CPA case's structures (``load_case``, its plans, graph or xyz)."""
 
 requires_nhc = si_mark(NHC_CASE)
 """Skips a test that reads the NHC case (``load_case``, its plans, its graph or its xyz)."""
@@ -97,12 +104,14 @@ def local_fixture_mark(case_dir: Path, relative: str, sha256: str) -> pytest.Mar
 
 __all__ = [
     "CASES",
+    "CPA_CASE",
     "IR_CASE",
     "NHC_CASE",
     "case_param",
     "local_fixture",
     "local_fixture_mark",
     "named",
+    "requires_cpa",
     "requires_ir",
     "requires_nhc",
     "si_mark",

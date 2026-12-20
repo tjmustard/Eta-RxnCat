@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 from casestudy_helpers import DATA, Manifest, comparison, fake_run, mutated
-from si_data import named
+from si_data import named, requires_cpa
 
 from eta_rxncat.casestudy import compare_case, load_case, write_comparison
 from eta_rxncat.orchestrator.reporting import RunPair, summarize, summary_text
@@ -93,6 +93,7 @@ def tutorial_or_harness(case: Path) -> set[str]:
     return {p.id for p in load_case(case).plans if p.role in ("tutorial", "harness")}
 
 
+@requires_cpa
 @pytest.mark.parametrize("engine", ["uma", "gfn2"])
 def test_the_committed_comparison_re_derives_byte_equal(tmp_path: Path, engine: str) -> None:
     """v0.10.1's ``case_comparison.json`` from its summaries, but for ``eta_version``.

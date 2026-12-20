@@ -14,9 +14,50 @@ aza-Cope rearrangement. *Org. Biomol. Chem.* **2021**, *19*, 3656-3664, DOI
 - Supporting information: no licence of its own is stated; it carries the Royal Society of
   Chemistry's 2021 copyright footer, as the article does.
 
-Committed from the paper: the four structures' coordinates and the cited printed values with the one
-printed line holding each. No PDF, no prose, table or figure of the paper or its supporting
-information is committed.
+Committed from the paper: the cited printed values with the one printed line holding each. No PDF,
+no prose, table or figure of the paper or its supporting information is committed.
+
+**The four structures and the graph are not in the repository** (v0.10.7). TJ decided on 2026-12-14,
+under the rule for third-party data, to keep the structures out, and they left on 2026-12-20. The
+four `xyz/*.xyz` files and `graph/cpa.graph.yaml` (which holds all four geometries) are read from a
+directory you supply: `$ETA_RXNCAT_SI_DIR/cpa-aza-cope-falcone2021/<path in this directory>`.
+`si.sha256` (in `sha256sum` format) pins each of the five files. What is committed instead is
+`graph/cpa.graph.skeleton.yaml`, the graph without coordinates: each template names its SI file and
+the order of its rows, and `tests/e2e/build_case_graph.py` writes the graph from it and your four
+files. The tutorial's "Obtaining the SI" gives the steps.
+
+| File | sha256 (`si.sha256`) |
+|---|---|
+| `xyz/A-1.xyz` | `2efcbf9e957c665dbe08cea5b7cf7b87584ea3db206f3ff3027127291515c507` |
+| `xyz/TS-1-major.xyz` | `6966584a6cb7cbf373095738d8ba710aebcd12bf2253df35c002ab9e5216996c` |
+| `xyz/TS-1-minor.xyz` | `23cdfc2ab58b579bc6170e2aca7fe66b635c4a5e766b71a16c2e1642fc339f21` |
+| `xyz/B-1.xyz` | `2c78935a066d184936f9164321fefc5d2725aaa88ec4ab5a42133c59024323c2` |
+| `graph/cpa.graph.yaml` | `03d99fd84c942ea3a1241d63141332b680ec743a50d2a0d422852220bb6ca76b` |
+
+The review bundles of the v0.10.1 run and of the v0.10.4 ensemble run are derived from these
+structures: their `index.html` and `run_data.json` are not in the repository either. Each bundle's
+`MANIFEST.sha256` still lists them (it is not edited), so two of its entries name files that are
+absent; no test reads those two files. The ensemble run's `ts_review/` structures and mode files are
+not in the repository either; `ts_review.json` stays.
+
+## The four files
+
+Each file's sha256 is reached only with this exact layout:
+
+- line 1 is `123`;
+- line 2 is the title below;
+- then 123 rows, each the element symbol and three numbers with six decimals, one space between
+  them;
+- the file ends with a newline.
+
+The titles (their numbers are the printed energies that `case.yaml` cites):
+
+```text
+A-1 - Falcone & Grayson OBC 2021 SI p.S206-S208 - M06-2X/6-31G* E = -8271.56668124 G = -8270.684820 Hartree
+TS-1-major - Falcone & Grayson OBC 2021 SI p.S74-S76 - M06-2X/6-31G* E = -8271.53713845 G = -8270.650848 Hartree
+TS-1-minor - Falcone & Grayson OBC 2021 SI p.S138-S141 - M06-2X/6-31G* E = -8271.53796019 G = -8270.651163 Hartree
+B-1 - Falcone & Grayson OBC 2021 SI p.S335-S337 - M06-2X/6-31G* E = -8271.58987569 G = -8270.703401 Hartree
+```
 
 ## Where each item is printed
 
@@ -105,6 +146,7 @@ All of them are in README `### References`.
 
 ## Ensemble run (v0.10.4)
 
-- The ensemble run of this case is committed under `tests/fixtures/v0.10.4/cpa-aza-cope-falcone2021.uma-ens/` (promoted by TJ's Phase 3 answer of 2026-12-09, commit `6830230`; each file equals the candidate the run wrote), including the `ts_review/` structures.
+- The ensemble run of this case is committed under `tests/fixtures/v0.10.4/cpa-aza-cope-falcone2021.uma-ens/` (promoted by TJ's Phase 3 answer of 2026-12-09, commit `6830230`; each file equals the candidate the run wrote).
+- The files of that run that hold a structure left the repository on 2026-12-20 (decided 2026-12-14); the numbers stay.
 - TJ confirmed all nine kept members (`TS-1-major` 4, `TS-1-minor` 5).
 - The values, their coverage and the window are in the tutorial's "Ensemble (v0.10.4)" table; the identity re-run of the tutorial plan (`docs/prd/v0.10.4/identity/`) was not promoted.

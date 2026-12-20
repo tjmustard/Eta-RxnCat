@@ -14,5 +14,5 @@
 | id | slice | hacf_status | depends_on | last event |
 |---|---|---|---|---|
 | OPR.0.10.7.1 | 01-candidates-out | audited |  | 2026-12-20T10:01:01+00:00 audited |
-| OPR.0.10.7.2 | 02-cpa-external-si | compiled | OPR.0.10.7.1 | 2026-12-20T05:58:35+00:00 compiled |
+| OPR.0.10.7.2 | 02-cpa-external-si | executing | OPR.0.10.7.1 | 2026-12-20T10:04:28+00:00 executing |
 <!-- END HACF GENERATED: slice-table -->

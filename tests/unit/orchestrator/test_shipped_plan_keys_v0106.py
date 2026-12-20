@@ -29,7 +29,7 @@ from eta_rxncat.store import build_stage_key
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from si_data import requires_ir  # noqa: E402
+from si_data import requires_cpa, requires_ir  # noqa: E402
 
 DATA = Path(__file__).resolve().parents[2] / "e2e" / "data"
 H2 = MolecularState(
@@ -41,21 +41,6 @@ H2 = MolecularState(
 """Stands in for a species without a seed: its conformers come later, its stage is the point."""
 
 PINS = {
-    "cases/cpa-aza-cope-falcone2021/plans/gfn2.plan.yaml": (
-        "51a7f9580114201845be2b76a4459380ad6542a3f28836ac46433808699818fe",
-        "fa2b2a29c47cc3b569be479d8a3ff28ffcbac07995059a2d2d03a9ef1fdeaefa",
-        "5d3960cedd5046640c15b919b9fd73f33cc461f2465b9dfbe5599237fa62154b",
-    ),
-    "cases/cpa-aza-cope-falcone2021/plans/uma.ens.plan.yaml": (
-        "0b1693ce6aced9672e004187646a589b14a99fad06c2512a9e7c208a9cf8679c",
-        "fa2b2a29c47cc3b569be479d8a3ff28ffcbac07995059a2d2d03a9ef1fdeaefa",
-        "804f8b7c628d4c4e678e63f12e3cddc86954c7a0637a0196d25dd8e437d0b9de",
-    ),
-    "cases/cpa-aza-cope-falcone2021/plans/uma.plan.yaml": (
-        "71572a881a03935a6aeba44425c14d6706479a8405fab4258b19e6058ccd000c",
-        "fa2b2a29c47cc3b569be479d8a3ff28ffcbac07995059a2d2d03a9ef1fdeaefa",
-        "fde9307029ec4c09539dbaccb6c865fca49d1e45234f26799540624f85197cbe",
-    ),
     "cases/ru-metathesis-martinez2022/plans/gfn2.plan.yaml": (
         "52f8c79c99864814d696e6bc94baa611e963a51362b91ab3bab703d9161b75ec",
         "0dab57d42691ff17d2d52d1acf92314bf40057dccad6bcf28441a789eaa3bfae",
@@ -189,6 +174,28 @@ PINS = {
 }
 """Per plan: ``plan_sha256``, the digest of its frozen atoms, the digest of its keys."""
 
+CPA_PINS = {
+    "cases/cpa-aza-cope-falcone2021/plans/gfn2.plan.yaml": (
+        "51a7f9580114201845be2b76a4459380ad6542a3f28836ac46433808699818fe",
+        "fa2b2a29c47cc3b569be479d8a3ff28ffcbac07995059a2d2d03a9ef1fdeaefa",
+        "5d3960cedd5046640c15b919b9fd73f33cc461f2465b9dfbe5599237fa62154b",
+    ),
+    "cases/cpa-aza-cope-falcone2021/plans/uma.ens.plan.yaml": (
+        "0b1693ce6aced9672e004187646a589b14a99fad06c2512a9e7c208a9cf8679c",
+        "fa2b2a29c47cc3b569be479d8a3ff28ffcbac07995059a2d2d03a9ef1fdeaefa",
+        "804f8b7c628d4c4e678e63f12e3cddc86954c7a0637a0196d25dd8e437d0b9de",
+    ),
+    "cases/cpa-aza-cope-falcone2021/plans/uma.plan.yaml": (
+        "71572a881a03935a6aeba44425c14d6706479a8405fab4258b19e6058ccd000c",
+        "fa2b2a29c47cc3b569be479d8a3ff28ffcbac07995059a2d2d03a9ef1fdeaefa",
+        "fde9307029ec4c09539dbaccb6c865fca49d1e45234f26799540624f85197cbe",
+    ),
+}
+"""The CPA plans' rows, bound only with the supporting information.
+
+v0.10.7 slice 02 took the CPA structures out of the repository; the digests did not move.
+"""
+
 IR_PLAN = "cases/ir-ps-hydrogenation-faiges2021/plans/uma.plan.yaml"
 IR_PINS = (
     "1278623458e61801dccb8ccd6dd78585e8eee0659ca0482d47030fd0369b8851",
@@ -206,6 +213,7 @@ NOT_BOUND = [
         for n in ("gfn2", "uma.ens", "uma.gate", "uma")
     ),
     IR_PLAN,
+    *CPA_PINS,
 ]
 """These plans need supporting information, which is not in the repository."""
 
@@ -298,7 +306,17 @@ def test_the_ir_plan_keeps_its_frozen_atoms_and_keys() -> None:
     assert (row["plan_sha256"], _digest(row["frozen"]), row["keys_sha256"]) == IR_PINS
 
 
+@requires_cpa
+@pytest.mark.parametrize("name", sorted(CPA_PINS))
+def test_a_cpa_plan_keeps_its_frozen_atoms_and_keys(name: str) -> None:
+    """A CPA plan, with the user's SI files: the pinned digests."""
+    row = _plan_table(DATA / name)
+    found = (row["plan_sha256"], _digest(row["frozen"]), row["keys_sha256"])
+    assert found == CPA_PINS[name]
+
+
 def test_no_plan_left_unbound_declares_breaking_bonds() -> None:
     """The plans no test can cover declare none, so the rule cannot reach them."""
-    for name in sorted(set(NOT_BOUND) - {IR_PLAN}):  # the Ir plan has its own test
+    # the Ir and CPA plans have their own tests
+    for name in sorted(set(NOT_BOUND) - {IR_PLAN} - set(CPA_PINS)):
         assert "breaking_bonds" not in (DATA / name).read_text(encoding="utf-8")

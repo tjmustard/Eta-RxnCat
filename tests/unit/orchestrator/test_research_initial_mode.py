@@ -207,6 +207,16 @@ def test_only_cpas_ensemble_plan_declares_the_rule(name: str) -> None:
     assert plan.ensemble_options.research_initial_mode == expected
 
 
+def test_only_cpas_ensemble_plan_file_sets_the_rule() -> None:
+    """The plan files alone, so it holds without any supporting information."""
+    setting = [
+        path.relative_to(DATA).as_posix()
+        for path in sorted(DATA.rglob("*.plan.yaml"))
+        if "research_initial_mode" in path.read_text(encoding="utf-8")
+    ]
+    assert setting == [CPA_ENSEMBLE]
+
+
 def test_nothing_else_reads_the_setting() -> None:
     """The setting is read by the recipe swap alone: no other module of the package names it."""
     src = ROOT / "src" / "eta_rxncat"

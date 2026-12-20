@@ -18,10 +18,6 @@ licence:
   si: none stated
   verified_on: 2026-12-03
   committed:
-  - xyz/A-1.xyz
-  - xyz/TS-1-major.xyz
-  - xyz/TS-1-minor.xyz
-  - xyz/B-1.xyz
   - the cited printed energies and values in case.yaml
 structures:
 - id: A-1

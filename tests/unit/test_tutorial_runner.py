@@ -7,6 +7,7 @@ Grayson, DOI 10.1039/d0ob02458a; every free energy compared is quasi-RRHO (Grimm
 """
 
 import copy
+import hashlib
 import json
 import os
 import shutil
@@ -17,6 +18,7 @@ from typing import Any
 
 import pytest
 import yaml
+from si_data import requires_cpa
 
 TESTS = Path(__file__).resolve().parents[1]
 ROOT = TESTS.parent
@@ -24,10 +26,11 @@ sys.path.insert(0, str(TESTS / "e2e"))
 sys.path.insert(0, str(TESTS / "unit" / "orchestrator"))
 sys.path.insert(0, str(TESTS / "unit" / "mapping"))
 
+import build_case_graph  # noqa: E402
 import tutorial_runner  # noqa: E402
 from test_scheduler import toy_plan  # noqa: E402
 
-from eta_rxncat.casestudy import load_case  # noqa: E402
+from eta_rxncat.casestudy import CaseSpec  # noqa: E402
 
 CASES = TESTS / "e2e" / "data" / "cases"
 CASE_ID = "cpa-aza-cope-falcone2021"
@@ -65,18 +68,45 @@ def environment(tmp_path: Path, cases: Path) -> dict[str, str]:
     return {**os.environ, "ETA_CASES": str(cases), "PATH": path}
 
 
+def write_invented_structures(case_dir: Path, manifest: dict[str, Any]) -> None:
+    """The case's four structures and graph, at invented points: the SI isn't in git.
+
+    Each file holds the case's elements in the SI's row order, row ``i`` at ``(2 i, 0, 0)``. The
+    manifest's sha256s follow, and the graph is built from the skeleton. The toy plan never reads
+    them; ``load_case`` and the compare block do.
+    """
+    skeleton = case_dir / "graph" / "cpa.graph.skeleton.yaml"
+    symbols: dict[str, list[str]] = {}
+    for node in yaml.safe_load(skeleton.read_text(encoding="utf-8"))["nodes"]:
+        state = node["templates"][0]["components"][0]["state"]
+        by_row = dict(zip(state["si_source"]["order"], state["symbols"], strict=True))
+        symbols[node["id"]] = [by_row[i] for i in range(len(by_row))]
+    (case_dir / "xyz").mkdir()
+    for row in manifest["structures"]:
+        atoms = symbols[row["id"]]
+        lines = [f"{s} {2.0 * i:.1f} 0.0 0.0" for i, s in enumerate(atoms)]
+        body = "\n".join([str(len(atoms)), "invented points", *lines]) + "\n"
+        (case_dir / row["file"]).write_text(body, encoding="utf-8")
+        row["sha256"] = hashlib.sha256(body.encode()).hexdigest()
+    (case_dir / "graph" / "cpa.graph.yaml").write_text(
+        build_case_graph.render(case_dir, skeleton), encoding="utf-8"
+    )
+
+
 def toy_case(tmp_path: Path, *, window: tuple[float, float] | None = None) -> Path:
     """A cases directory whose CPA case runs the toy plan and compares one of its differences.
 
-    The manifest and structures are the real ones; the tutorial plan is the toy plan and the one
-    comparison reads it, ungated, or gated by ``window``.
+    The manifest is the real one; the structures are invented; the tutorial plan is the toy
+    plan and the one comparison reads it, ungated, or gated by ``window``.
     """
     cases = tmp_path / "cases"
     case_dir = cases / CASE_ID
     shutil.copytree(CASES / CASE_ID, case_dir)
+    (case_dir / "si.sha256").unlink()
     plan = toy_plan().model_dump(mode="json")
     (case_dir / "plans" / "uma.plan.yaml").write_text(yaml.safe_dump(plan), encoding="utf-8")
     manifest = yaml.safe_load((case_dir / "case.yaml").read_text(encoding="utf-8"))
+    write_invented_structures(case_dir, manifest)
     row = copy.deepcopy(next(c for c in manifest["comparisons"] if c["id"] == "K1"))
     row["selector"] = {
         "kind": "node_difference",
@@ -261,7 +291,8 @@ def test_the_setup_block_points_at_the_cases_from_the_repository_root() -> None:
 def test_the_tutorial_cites_every_paper() -> None:
     """Requirement 1: the case's DOI, the method papers and Grimme 2012."""
     text = TUTORIAL.read_text(encoding="utf-8")
-    spec = load_case(CASES / CASE_ID / "case.yaml")
+    manifest = yaml.safe_load((CASES / CASE_ID / "case.yaml").read_text(encoding="utf-8"))
+    spec = CaseSpec.model_validate(manifest)
     for doi in [
         *(c.doi for c in spec.citations),
         "10.52202/085713-4310",  # UMA
@@ -274,6 +305,7 @@ def test_the_tutorial_cites_every_paper() -> None:
     assert (CASES / CASE_ID / spec.tutorial).resolve() == TUTORIAL
 
 
+@requires_cpa
 def test_the_real_case_check_block_passes_offline(tmp_path: Path) -> None:
     """The first block, on the committed case."""
     (result,) = run_in(tmp_path, tutorial_blocks()[:1], CASES)
