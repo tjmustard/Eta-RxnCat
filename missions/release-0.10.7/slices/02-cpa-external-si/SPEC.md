@@ -10,7 +10,7 @@ intent: "No file in git holds a CPA geometry or anything that can rebuild one: t
 depends_on: [OPR.0.10.7.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: executing
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/cases/cpa-aza-cope-falcone2021/**", "tests/fixtures/v0.10.1/**", "tests/fixtures/v0.10.4/cpa-aza-cope-falcone2021.uma-ens/**", tests/e2e/build_case_graph.py, tests/si_data.py, tests/withdrawn.sha256, tools/publish_scrub.py, "tests/unit/**/*.py", "tests/e2e/*.py", docs/tutorials/cpa-aza-cope.md, docs/case-studies/POLICY.md, docs/licence-inventory.md, README.md, CHANGELOG.md]

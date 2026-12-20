@@ -7,7 +7,8 @@ c489e5124f42895bb0408f127aa10d51db70ccfbd72f4cf5c929c10052f4f30c  e2e/data/e2e5/
 5ccb927814bdb6d5cac6542464452487858d83b711b98cfc5669d599087a1837  fixtures/v0.5.0/t3_n4.xtb.json
 965f2ff96cd6555a332b86232b22ab37c1c3f4106e29861607eab38e63918412  candidate_outputs/v0.5.0/t3_n4.uma.json
 5ccb927814bdb6d5cac6542464452487858d83b711b98cfc5669d599087a1837  candidate_outputs/v0.5.0/t3_n4.xtb.json
-# Files withdrawn from the repository on 2026-12-20 (decided 2026-12-14): calculated files that hold the structures of
+# Files withdrawn from the repository on 2026-12-20 (decided 2026-12-14): the old bond graph and the calculated files
+# that hold the structures of
 # the supporting information of DOI 10.1039/d0ob02458a, which states no licence of its own (see
 # e2e/data/cases/cpa-aza-cope-falcone2021/SOURCES.md).
 2b0dc111b9636fa840cd4e4accabe1b2f7b5e6a0c3513dccec53fa842a298354  fixtures/v0.10.1/review/run_data.json
@@ -42,3 +43,4 @@ d9cbc4bc07dc6c25dbd7299285f848e44933171a32ab2d1aed9db27ff97d8e5d  fixtures/v0.10
 a7339af1e0e27da18b538e24ad07ebf2b6222f7a750b7d847ce39db8f26cf056  fixtures/v0.10.4/cpa-aza-cope-falcone2021.uma-ens/ts_review/TS-1-minor.t1.uma.m7.xyz
 eaf214031edb34457acac63a637ed6fabc6df8a11a26c2591a370cb0985131ee  fixtures/v0.10.4/cpa-aza-cope-falcone2021.uma-ens/ts_review/TS-1-minor.t1.uma.m8.mode.json
 997c7b8e03a99a1c81f20339b75b772dc0b5fd705d4f8f56557b7bd56bc9b330  fixtures/v0.10.4/cpa-aza-cope-falcone2021.uma-ens/ts_review/TS-1-minor.t1.uma.m8.xyz
+fe8754d3f651cae60b97463406e4799751c5d8db6b67ffca55a931ea66ea6478  e2e/data/cases/cpa-aza-cope-falcone2021/graph/cpa.graph.yaml

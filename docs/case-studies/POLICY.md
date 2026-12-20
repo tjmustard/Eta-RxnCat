@@ -63,8 +63,9 @@ the cited printed values. Each family's `SOURCES.md` records its licence facts (
 where it is printed, and the SI's, or that none is stated). Never commit a PDF, SI text or a PDF file
 name.
 
-A source whose licence does not allow redistribution is an **external-SI case** (v0.10.4: NHC;
-v0.10.6: Ir; v0.10.7: CPA). CPA's article is CC BY 3.0 and its SI states no licence of its own; TJ
+A case is an **external-SI case**, its source kept out of git, when the source's licence does not
+allow redistribution or when TJ decides to keep it out (v0.10.4: NHC; v0.10.6: Ir; v0.10.7: CPA).
+CPA's article is CC BY 3.0 and its SI states no licence of its own; TJ
 decided on 2026-12-14 to keep its structures out. Ir is one because two records give its SI's
 coordinate file different licences, and TJ decided to keep the structures out; its `SOURCES.md` states both.
 Neither its coordinates nor any geometry derived from them are committed: not the structure files,
