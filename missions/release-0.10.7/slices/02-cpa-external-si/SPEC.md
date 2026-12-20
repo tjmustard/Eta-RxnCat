@@ -10,7 +10,7 @@ intent: "No file in git holds a CPA geometry or anything that can rebuild one: t
 depends_on: [OPR.0.10.7.1]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/cases/cpa-aza-cope-falcone2021/**", "tests/fixtures/v0.10.1/**", "tests/fixtures/v0.10.4/cpa-aza-cope-falcone2021.uma-ens/**", tests/e2e/build_case_graph.py, tests/si_data.py, tests/withdrawn.sha256, tools/publish_scrub.py, "tests/unit/**/*.py", "tests/e2e/*.py", docs/tutorials/cpa-aza-cope.md, docs/case-studies/POLICY.md, docs/licence-inventory.md, README.md, CHANGELOG.md]
@@ -198,15 +198,15 @@ US1, US3, US4, US6
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; record the Start sha; check the inputs' sha256s.
-- [ ] Copy the 36 files outside (all but the old graph) and check them there. Skeleton, graph, `si.sha256`; `case check` and the three digests.
-- [ ] `git rm` the 37 files. `tests/withdrawn.sha256`.
-- [ ] `tests/si_data.py`, the tests of section 4, the three pins.
-- [ ] The breaks of section 4, through the host line.
-- [ ] The texts. Sweep the repository for links to the removed files.
-- [ ] Stage the new files, then both suites through the host line at 4096 MiB (SR-2). The gates below.
-- [ ] Commit named files; then the private guard on the commit and on the range.
-- [ ] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
+- [x] `hyper_codegraph.py index`; progress `executing`; record the Start sha; check the inputs' sha256s.
+- [x] Copy the 36 files outside (all but the old graph) and check them there. Skeleton, graph, `si.sha256`; `case check` and the three digests.
+- [x] `git rm` the 37 files. `tests/withdrawn.sha256`.
+- [x] `tests/si_data.py`, the tests of section 4, the three pins.
+- [x] The breaks of section 4, through the host line.
+- [x] The texts. Sweep the repository for links to the removed files.
+- [x] Stage the new files, then both suites through the host line at 4096 MiB (SR-2). The gates below.
+- [x] Commit named files; then the private guard on the commit and on the range.
+- [x] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 
 **For the audit.**
 - Make the four files yourself from the paper's SI by the tutorial's steps, if TJ's copy of the SI is at hand. It's the one way to show that the steps are enough. Otherwise say that it wasn't tried.
