@@ -6,10 +6,12 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+All in `proof/01-builder.md`: inputs (section 1), outside sha256s (2), graph, digests and case check (3), the diff (4), both suites (5), what GitHub no longer checks (6), the breaks (7), the three pins (8), the scrub refusals and the private guard (9), the gates (10).
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: 37 files out of git; digests unchanged; suites 6036p/1s with SI, 5896p/141s without (57 new skips, all CPA); guard and scrub 0 hits; one host-line overrun
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+Making the four files from the paper's SI by hand was not tried. Deviations and the host-line overrun: sections 12 and 13. GitHub green on the branch is the lead's gate.
