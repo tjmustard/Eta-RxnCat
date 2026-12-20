@@ -3,6 +3,10 @@
 Literature: Falcone, Grayson, Org. Biomol. Chem. 2021, 19, 3656 (DOI 10.1039/d0ob02458a); free
 energies are the quasi-RRHO values of Grimme, Chem. Eur. J. 2012, 18, 9955 (DOI
 10.1002/chem.201200497). Atom indices here are SI order, 0-based, unless a name says otherwise.
+
+The four structures and the graph are supporting information, not in the repository (v0.10.7).
+A test that reads one skips without ``ETA_RXNCAT_SI_DIR``; the rest read ``case.yaml`` alone or
+the graph skeleton's elements and run everywhere.
 """
 
 import hashlib
@@ -16,9 +20,11 @@ from typing import Any
 import pytest
 import yaml
 from rdkit import Chem
+from si_data import requires_cpa
 
 from eta_rxncat.casestudy.check import check_case
-from eta_rxncat.casestudy.models import load_case, read_xyz
+from eta_rxncat.casestudy.models import CaseSpec, read_xyz
+from eta_rxncat.casestudy.si import resolve_case_file
 from eta_rxncat.conformers.generate import generate
 from eta_rxncat.engines.units import HARTREE_KCAL_MOL
 from eta_rxncat.mapping import perceive_bonds
@@ -46,8 +52,30 @@ WINDOW = (1.55, 2.55)
 """The person's Q-V1 answer: the per-TS forming window (angstrom) of C5-C10."""
 
 
+def _xyz(name: str) -> Path:
+    """The structure file: supporting information, read from ``ETA_RXNCAT_SI_DIR``."""
+    return resolve_case_file(CASE / "xyz" / f"{name}.xyz")
+
+
+def _manifest() -> CaseSpec:
+    """``case.yaml`` validated alone: no structure file is read."""
+    text = (CASE / "case.yaml").read_text(encoding="utf-8")
+    return CaseSpec.model_validate(yaml.safe_load(text))
+
+
+def _skeleton_symbols(name: str) -> list[str]:
+    """The elements of ``name`` in SI order, from the coordinate-free graph skeleton."""
+    path = CASE / "graph" / "cpa.graph.skeleton.yaml"
+    nodes = yaml.safe_load(path.read_text(encoding="utf-8"))["nodes"]
+    node = next(n for n in nodes if n["id"] == name)
+    state = node["templates"][0]["components"][0]["state"]
+    order = state["si_source"]["order"]
+    by_row = dict(zip(order, state["symbols"], strict=True))
+    return [by_row[i] for i in range(len(order))]
+
+
 def _state(name: str) -> tuple[tuple[str, ...], list[list[float]]]:
-    lines = (CASE / "xyz" / f"{name}.xyz").read_text(encoding="utf-8").splitlines()
+    lines = _xyz(name).read_text(encoding="utf-8").splitlines()
     rows = [line.split() for line in lines[2:]]
     return tuple(r[0] for r in rows), [[float(v) for v in r[1:]] for r in rows]
 
@@ -56,20 +84,23 @@ def _distance(coords: list[list[float]], i: int, j: int) -> float:
     return math.dist(coords[i], coords[j])
 
 
+@requires_cpa
 def test_case_check_passes() -> None:
     """Every sha256, formula, transcription, derivation, gate and DOI of the case holds."""
     assert check_case(CASE / "case.yaml") == []
 
 
+@requires_cpa
 @pytest.mark.parametrize("name", sorted(PINNED_XYZ))
 def test_structures_match_the_pins(name: str) -> None:
     """Each XYZ file is byte-equal to its pinned sha256."""
-    data = (CASE / "xyz" / f"{name}.xyz").read_bytes()
+    data = _xyz(name).read_bytes()
     assert hashlib.sha256(data).hexdigest() == PINNED_XYZ[name]
-    xyz = read_xyz(CASE / "xyz" / f"{name}.xyz")
+    xyz = read_xyz(_xyz(name))
     assert len(xyz.symbols) == 123
 
 
+@requires_cpa
 def test_the_structures_share_one_element_order() -> None:
     """All four SI records list atoms alike."""
     assert len({_state(name)[0] for name in PINNED_XYZ}) == 1
@@ -77,7 +108,7 @@ def test_the_structures_share_one_element_order() -> None:
 
 def test_the_manifest_names_si_order_for_every_index_list() -> None:
     """TS indices are SI 0-based."""
-    spec = load_case(CASE / "case.yaml")
+    spec = _manifest()
     for structure in spec.structures:
         assert structure.index_order == "si"
         if structure.role != "ts":
@@ -85,13 +116,13 @@ def test_the_manifest_names_si_order_for_every_index_list() -> None:
         assert structure.active_atoms == ACTIVE
         assert structure.forming_bonds == FORMING
         assert structure.breaking_bonds == [(0, 1)]
-        symbols, _ = _state(structure.id)
+        symbols = _skeleton_symbols(structure.id)
         assert [symbols[i] for i in ACTIVE] == ACTIVE_SYMBOLS
 
 
 def test_transcription_hashes_are_of_the_quote_bytes() -> None:
     """Mission R6: both sha256 are of the quote's NFC UTF-8 bytes, recomputed here."""
-    spec = load_case(CASE / "case.yaml")
+    spec = _manifest()
     rows = [(r.source.quote, r.transcription) for r in spec.literature if r.transcription]
     rows += [(e.quote, e.transcription) for s in spec.structures for e in s.si_energies]
     assert len(rows) == 19
@@ -103,7 +134,7 @@ def test_transcription_hashes_are_of_the_quote_bytes() -> None:
 
 def test_every_value_is_confirmed_and_the_known_mismatch_keeps_its_own_item() -> None:
     """The person's E1 answer confirms every row; L3 stays the Q-S1 known mismatch."""
-    spec = load_case(CASE / "case.yaml")
+    spec = _manifest()
     assert len(spec.literature) == 16
     for row in spec.literature:
         confirmation = row.confirmation
@@ -113,6 +144,7 @@ def test_every_value_is_confirmed_and_the_known_mismatch_keeps_its_own_item() ->
     assert spec.literature_row("L3").check_status == "known_mismatch"
 
 
+@requires_cpa
 @pytest.mark.parametrize("name", ["uma", "gfn2"])
 def test_plan_binds_offline_with_seeds_only_and_the_window(name: str) -> None:
     """Both plans load and bind."""
@@ -146,6 +178,7 @@ def test_plan_binds_offline_with_seeds_only_and_the_window(name: str) -> None:
         assert levels == ["gfn2"]
 
 
+@requires_cpa
 @pytest.mark.parametrize("name", ["uma", "gfn2"])
 @pytest.mark.parametrize("node_id", ["A-1", "B-1"])
 def test_a_seeds_only_pool_is_exactly_the_seed(name: str, node_id: str) -> None:
@@ -163,6 +196,7 @@ def test_a_seeds_only_pool_is_exactly_the_seed(name: str, node_id: str) -> None:
     assert pool.failure_counts == {}
 
 
+@requires_cpa
 @pytest.mark.parametrize(
     ("node_id", "proton_on", "formal_o", "formal_n"),
     [("A-1", 31, 0, 0), ("B-1", 7, -1, 1)],
@@ -201,7 +235,7 @@ def test_m1_proton_position_and_minimum_templates(
 
 def test_gates_are_the_windows_of_the_pm_record() -> None:
     """K1 and K2 follow mission T11."""
-    spec = load_case(CASE / "case.yaml")
+    spec = _manifest()
     record = json.loads(PM_JSON.read_bytes())
     gated = {c.id: c.gate for c in spec.comparisons if c.gate is not None}
     assert sorted(gated) == ["K1", "K1e", "K2", "K2e"]  # v0.10.4 slice 05: K..e mirror K..
@@ -230,6 +264,7 @@ def test_gates_are_the_windows_of_the_pm_record() -> None:
     assert [c.id for c in spec.comparisons if c.plan == "uma-ens"] == ["K1e", "K2e"]
 
 
+@requires_cpa
 def test_pm_record_indices_are_si_zero_based() -> None:
     """The record's B-1 input distances are the SI geometry's at 0-based indices."""
     record = json.loads(PM_JSON.read_bytes())

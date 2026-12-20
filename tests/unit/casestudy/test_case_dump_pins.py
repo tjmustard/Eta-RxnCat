@@ -29,7 +29,7 @@ from eta_rxncat.orchestrator.scheduler import canonical_json
 CASES = Path(__file__).resolve().parents[2] / "e2e" / "data" / "cases"
 
 CASE_DUMP_SHA256 = {
-    "cpa-aza-cope-falcone2021": "ade85691bcf12e3ad018d0a29348e91ce1e93eda1e0ba08aab70575b61a89d10",
+    "cpa-aza-cope-falcone2021": "3fb6769473b6fd19e355049ef24220bd0f771c7a0eb3db71faaf74676e41320a",
     "ir-ps-hydrogenation-faiges2021": "5e6fb165da6a0105fa55da4c2c19f4ed836561c11a031e8cfe1eaab74e1afe16",  # noqa: E501
     "nhc-michael-wang2020": "e5eb8764f6cf5f741df8f6584976f17c0ac0ef7e9f1f97baee29801ec31e70ac",
     "ru-metathesis-martinez2022": "9ae46a8d56163af96cd0bb5fcc7f4abaf2edbab3bb325440f0cf07871256e7dc",  # noqa: E501
@@ -39,6 +39,10 @@ CASE_DUMP_SHA256 = {
 
 v0.10.5 slice 03 adds the charged S_N2 benchmark (schema 2, ``family: benchmark``); the three
 values above did not move. v0.10.6 slice 03 adds the Ir case; no earlier value moved.
+
+CPA's value moved again in v0.10.7 slice 02 (pre-ruled): the four ``xyz/`` lines left
+``licence.committed`` with the files. The old value was
+``ade85691bcf12e3ad018d0a29348e91ce1e93eda1e0ba08aab70575b61a89d10``.
 """
 
 

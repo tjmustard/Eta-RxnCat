@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from si_data import local_fixture, local_fixture_mark, requires_nhc
+from si_data import local_fixture, local_fixture_mark, requires_cpa, requires_nhc
 
 from eta_rxncat.casestudy.si import resolve_case_file
 from eta_rxncat.core import MolecularState
@@ -334,9 +334,25 @@ def test_ru_int4atrans_h_leaving_nitrogen_for_ruthenium_fails_h_count_differs() 
     assert verdict.h_moved == ((79, 75, 0),)
 
 
+def test_an_invented_breaking_pair_is_exempt_only_when_declared() -> None:
+    """An invented bond list: (0, 1) is the pair that breaks, (0, 2) a second heavy bond."""
+    symbols = ["C", "C", "C", "O", "H", "H"]
+    reference = [(0, 1), (0, 2), (1, 3), (2, 4), (2, 5)]
+    broken = [pair for pair in reference if pair != (0, 1)]
+    undeclared = identity_check(symbols, reference, broken)
+    assert (undeclared.passed, undeclared.reason) == (False, "heavy_bonds_differ")
+    declared = identity_check(symbols, reference, broken, breaking=[(0, 1)])
+    assert declared.passed and declared.reason is None
+    second = [pair for pair in broken if pair != (0, 2)]
+    still = identity_check(symbols, reference, second, breaking=[(0, 1)])
+    assert (still.passed, still.reason) == (False, "heavy_bonds_differ")
+
+
+@requires_cpa
 def test_the_cpa_ts_breaking_c0_c1_pair_is_exempt_only_when_declared() -> None:
     """The CPA aza-Cope TS (SI, v0.10.1 case): C0-C1 is the breaking sigma bond (mission R1)."""
-    ts = read_xyz(CASES / "cpa-aza-cope-falcone2021" / "xyz" / "TS-1-major.xyz")
+    path = CASES / "cpa-aza-cope-falcone2021" / "xyz" / "TS-1-major.xyz"
+    ts = read_xyz(resolve_case_file(path))
     reference = perceive_bonds(ts)
     assert (0, 1) in reference  # 1.68 A in the SI geometry
     broken = [pair for pair in reference if pair != (0, 1)]  # the product side of the coordinate

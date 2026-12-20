@@ -20,6 +20,15 @@ All notable changes to this project are documented here. The format follows [Kee
   five v0.7.0 and v0.8.0 slices. What was promoted to `tests/fixtures/` stays. The script for the
   v0.4.0 record lost its `merge` command, which looked up two old commits. As of 2026-12-20 the old
   tags still hold the removed files.
+- **The structures of the chiral-phosphoric-acid 2-aza-Cope case** (Falcone, B. N.; Grayson, M. N.
+  *Org. Biomol. Chem.* **2021**, *19*, 3656-3664, DOI `10.1039/d0ob02458a`), removed on 2026-12-20.
+  The paper's supporting information states no licence of its own, and TJ decided on 2026-12-14 to
+  keep its structures out. Gone are the four `xyz/` files, the graph that holds them, and 32
+  calculated files that hold geometries from them (the two review bundles' `index.html` and
+  `run_data.json`, and the ensemble run's `ts_review/` structures and mode files). Energies, records
+  and the tutorial stay. To run the case, write the four structures from the SI and build the graph
+  (the tutorial's "Obtaining the SI"); without them the CPA tests that need a structure skip. As of
+  2026-12-20 the old tags still hold the removed files.
 
 ## [0.10.6] - 2026-12-14
 

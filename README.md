@@ -466,6 +466,9 @@ the paper's own method.
 - **A case page** in the review bundle, with the comparison table, the citations and the licence
   facts, and a [tutorial](docs/tutorials/cpa-aza-cope.md) that one end-to-end test runs block by
   block.
+- **The structures are supplied by you** (since v0.10.7). The four structures of the paper's
+  supporting information are not in the repository; the tutorial's "Obtaining the SI" gives the
+  steps, and the tests that need one skip without them.
 
 ### Case studies (v0.10.2)
 
@@ -1053,8 +1056,9 @@ Basis of the v0.8.0 energetic span analyzer.
   structures), their printed energies, and the proline and dimethylamine selectivities the Tier 5 plans test.
 - Falcone, B. N.; Grayson, M. N. Understanding the mechanism of the chiral phosphoric
   acid-catalyzed aza-Cope rearrangement. *Org. Biomol. Chem.* **2021**, *19*, 3656–3664. DOI:
-  [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a). Used for: the structures, energies
-  and literature values of the chiral-phosphoric-acid 2-aza-Cope case study (v0.10.1), against
+  [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a). Used for: the structures (supplied by
+  the user, not in the repository), energies and literature values of the
+  chiral-phosphoric-acid 2-aza-Cope case study (v0.10.1), against
   which Eta-RxnCat's own UMA and GFN2 values are compared.
 - Wang, Y.; Qu, L.-B.; Wei, D.; Lan, Y. Unveiling the Chemo- and Stereoselectivities of
   NHC-Catalyzed Reactions of an Aliphatic Ester with Aminochalcone. *J. Org. Chem.* **2020**, *85*,

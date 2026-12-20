@@ -1,8 +1,10 @@
 """``min_rmsds`` is exact when it works in chunks (v0.10.4, slice 04, R13, lead F-5).
 
 The unchunked reference below is the v0.10.3 body of ``min_rmsds``, kept verbatim. The fixed sets
-are the committed case geometries read by path: CPA's TS-1-major (123 atoms, 65,536 automorphisms
-over all atoms) and Ru's TS_cis (50 heavy atoms, 32 automorphisms). Equality is byte equality.
+are case geometries read by path, CPA's TS-1-major (123 atoms, 65,536 automorphisms over all
+atoms) and Ru's TS_cis (50 heavy atoms, 32 automorphisms), and an invented graph with CPA's two
+numbers (``invented_graph``). CPA's structure is supporting information outside the repository,
+so its cases skip without it; the invented ones always run. Equality is byte equality.
 """
 
 import tracemalloc
@@ -10,8 +12,11 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from invented_graph import invented_graph, invented_state
 from numpy.typing import NDArray
+from si_data import requires_cpa
 
+from eta_rxncat.casestudy.si import resolve_case_file
 from eta_rxncat.conformers import _rmsd
 from eta_rxncat.conformers._rmsd import min_rmsds, permutations_and_atoms
 from eta_rxncat.core import MolecularState
@@ -23,6 +28,8 @@ CPA = CASES / "cpa-aza-cope-falcone2021" / "xyz" / "TS-1-major.xyz"
 RU = CASES / "ru-metathesis-martinez2022" / "xyz" / "TS_cis.xyz"
 Array = NDArray[np.float64]
 Index = NDArray[np.intp]
+LARGE = [pytest.param(CPA, marks=requires_cpa, id="cpa"), pytest.param(None, id="invented")]
+"""The 123-atom inputs: CPA's TS-1-major (a path), and the invented graph (``None``)."""
 
 
 def reference_min_rmsds(reference: Array, others: list[Array], perms: Index, atoms: Index) -> Array:
@@ -54,15 +61,23 @@ def read_state(path: Path) -> MolecularState:
     )
 
 
-def fixed_set(path: Path, count: int, seed: int) -> tuple[Array, list[Array], Index, Index]:
-    """Return ``(reference, others, perms, atoms)`` for a case geometry.
+def read_input(path: Path | None) -> tuple[MolecularState, list[tuple[int, int]]]:
+    """``(state, bonds)`` of a case geometry, or of the invented graph for ``None``."""
+    if path is None:
+        return invented_state(), invented_graph()[1]
+    state = read_state(resolve_case_file(path))
+    return state, perceive_bonds(state)
+
+
+def fixed_set(path: Path | None, count: int, seed: int) -> tuple[Array, list[Array], Index, Index]:
+    """Return ``(reference, others, perms, atoms)`` for an input.
 
     ``others`` are noisy, rigidly rotated copies of the reference; the first is also relabelled by
     one of the graph's automorphisms, so the least RMSD is reached at a permutation other than the
     identity and at a different one for each ``others`` member.
     """
-    state = read_state(path)
-    perms, atoms = permutations_and_atoms(state.symbols, perceive_bonds(state), 100_000)
+    state, bonds = read_input(path)
+    perms, atoms = permutations_and_atoms(state.symbols, bonds, 100_000)
     reference = np.asarray(state.coordinates, dtype=np.float64)
     rng = np.random.default_rng(seed)
     others: list[Array] = []
@@ -77,9 +92,10 @@ def fixed_set(path: Path, count: int, seed: int) -> tuple[Array, list[Array], In
     return reference, others, perms, atoms
 
 
-def test_the_cpa_set_has_the_expected_shape() -> None:
+@pytest.mark.parametrize("large", LARGE)
+def test_the_large_set_has_the_expected_shape(large: Path | None) -> None:
     """The premise: 65,536 automorphisms over all 123 atoms, as measured in resolve's M-5."""
-    _, _, perms, atoms = fixed_set(CPA, 1, 1)
+    _, _, perms, atoms = fixed_set(large, 1, 1)
     assert perms.shape == (65_536, 123) and len(atoms) == 123
 
 
@@ -89,9 +105,10 @@ def test_the_ru_set_has_the_expected_shape() -> None:
     assert perms.shape == (32, 100) and len(atoms) == 50
 
 
-def test_min_rmsds_matches_the_unchunked_reference_on_cpa() -> None:
-    """The default budget returns the unchunked reference's bytes on CPA's TS."""
-    reference, others, perms, atoms = fixed_set(CPA, 3, 20261207)
+@pytest.mark.parametrize("large", LARGE)
+def test_min_rmsds_matches_the_unchunked_reference_on_123_atoms(large: Path | None) -> None:
+    """The default budget returns the unchunked reference's bytes on the large graph."""
+    reference, others, perms, atoms = fixed_set(large, 3, 20261207)
     expected = reference_min_rmsds(reference, others, perms, atoms)
     got = min_rmsds(reference, others, perms, atoms)
     assert got.dtype == np.float64 and got.shape == (3,)
@@ -130,11 +147,14 @@ def test_every_chunk_shape_is_byte_identical_on_ru(count: int, pairs: int) -> No
     assert np.array_equal(min_rmsds(reference, others, perms, atoms, budget_bytes=budget), expected)
 
 
+@pytest.mark.parametrize("large", LARGE)
 @pytest.mark.parametrize("count", [1, 2])
 @pytest.mark.parametrize("pairs", [1, 2, 5_000, 65_535, 65_536, 65_537, 100_000])
-def test_every_chunk_shape_is_byte_identical_on_cpa(count: int, pairs: int) -> None:
-    """On the 65,536-automorphism graph, a chunk of one pair up to the whole table."""
-    reference, others, perms, atoms = fixed_set(CPA, count, 20261207)
+def test_every_chunk_shape_is_byte_identical_on_123_atoms(
+    large: Path | None, count: int, pairs: int
+) -> None:
+    """On a 65,536-automorphism graph, a chunk of one pair up to the whole table."""
+    reference, others, perms, atoms = fixed_set(large, count, 20261207)
     if pairs < 5_000:  # one SVD call per pair: an automorphism slice keeps the test short
         perms = perms[:97]
     expected = reference_min_rmsds(reference, others, perms, atoms)
@@ -160,20 +180,28 @@ def test_the_running_minimum_crosses_chunks() -> None:
     assert reference_min_rmsds(reference, others, perms[:4], atoms)[0] > 0.1
 
 
-@pytest.mark.parametrize("path", [RU, CPA], ids=["ru", "cpa97"])
-def test_a_trailing_one_pair_chunk_joins_the_one_before_it(path: Path) -> None:
+@pytest.mark.parametrize(
+    ("path", "seed"),
+    [
+        pytest.param(RU, 0, id="ru"),
+        pytest.param(CPA, 0, marks=requires_cpa, id="cpa97"),
+        # at seed 0 the invented graph gives the same bytes without the join; seed 1 doesn't
+        pytest.param(None, 1, id="invented97"),
+    ],
+)
+def test_a_trailing_one_pair_chunk_joins_the_one_before_it(path: Path | None, seed: int) -> None:
     """The ``_spans`` join: one other, best fit at the LAST automorphism, a budget of (m - 1) pairs.
 
     The budget leaves a trailing chunk of one pair. Without the join that chunk is laid out
     differently by numpy and the last bit moves (about 2e-12 on CPA); the test pins byte equality.
     """
-    state = read_state(path)
-    perms, atoms = permutations_and_atoms(state.symbols, perceive_bonds(state), 100_000)
-    if path == CPA:
+    state, bonds = read_input(path)
+    perms, atoms = permutations_and_atoms(state.symbols, bonds, 100_000)
+    if path != RU:
         perms = perms[:97]
     reference = np.asarray(state.coordinates, dtype=np.float64)
     m = len(perms)
-    rng = np.random.default_rng(0)  # a seed at which the join-free spans differ on both sets
+    rng = np.random.default_rng(seed)  # a seed at which the join-free spans differ on this set
     other = reference[np.argsort(perms[m - 1])] + rng.normal(scale=1e-3, size=reference.shape)
     expected = reference_min_rmsds(reference, [other], perms, atoms)
     budget = (m - 1) * pair_bytes(perms, atoms)
@@ -182,9 +210,10 @@ def test_a_trailing_one_pair_chunk_joins_the_one_before_it(path: Path) -> None:
     assert np.array_equal(got, expected)
 
 
-def test_the_working_set_stays_within_the_budget() -> None:
+@pytest.mark.parametrize("large", LARGE)
+def test_the_working_set_stays_within_the_budget(large: Path | None) -> None:
     """R13: 4 others against 65,536 automorphisms peak under 32 MiB, not at ~2.3 GiB."""
-    reference, others, perms, atoms = fixed_set(CPA, 4, 20261207)
+    reference, others, perms, atoms = fixed_set(large, 4, 20261207)
     budget = 32 * 2**20
     unchunked = len(others) * len(perms) * len(atoms) * 3 * 8  # one coordinate copy
     assert unchunked > 20 * budget

@@ -64,8 +64,9 @@ where it is printed, and the SI's, or that none is stated). Never commit a PDF, 
 name.
 
 A source whose licence does not allow redistribution is an **external-SI case** (v0.10.4: NHC;
-v0.10.6: Ir). Ir is one because two records give its SI's coordinate file different licences, and
-TJ decided to keep the structures out; its `SOURCES.md` states both.
+v0.10.6: Ir; v0.10.7: CPA). CPA's article is CC BY 3.0 and its SI states no licence of its own; TJ
+decided on 2026-12-14 to keep its structures out. Ir is one because two records give its SI's
+coordinate file different licences, and TJ decided to keep the structures out; its `SOURCES.md` states both.
 Neither its coordinates nor any geometry derived from them are committed: not the structure files,
 not a graph that holds them, not a fixture, a candidate or a review bundle that holds a geometry
 optimised from them. The case directory holds `si.sha256` instead, a `sha256sum` manifest of the

@@ -27,6 +27,62 @@ complex of this size is run **seeds only**: no conformer search and no embedding
 starting from its printed geometry. The case's files and where each is printed are listed in
 `tests/e2e/data/cases/cpa-aza-cope-falcone2021/SOURCES.md`.
 
+## Obtaining the SI
+
+The four structures are printed in the paper's supporting information (SI). They are not in this
+repository, and neither is the graph that is built from them. They live in a directory of your own,
+named by `ETA_RXNCAT_SI_DIR`, laid out as the case directory is
+(`cpa-aza-cope-falcone2021/xyz/A-1.xyz`, `cpa-aza-cope-falcone2021/graph/cpa.graph.yaml`). Every
+file there is checked against the sha256 that
+`tests/e2e/data/cases/cpa-aza-cope-falcone2021/si.sha256` pins, so a wrong or edited file is refused
+by name.
+
+1. Download the SI of Falcone and Grayson, *Org. Biomol. Chem.* **2021**, *19*, 3656-3664, DOI
+   [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a), from the publisher.
+2. Write the four structures as `xyz/A-1.xyz`, `xyz/TS-1-major.xyz`, `xyz/TS-1-minor.xyz` and
+   `xyz/B-1.xyz` under `$ETA_RXNCAT_SI_DIR/cpa-aza-cope-falcone2021/`, keeping the SI's atom order.
+   The transcription procedure (two independent extractions) is "Transcription" in
+   `docs/case-studies/POLICY.md`. The sha256s are reached only with this exact layout:
+
+   - line 1 is `123`;
+   - line 2 is the file's title below, as written;
+   - then 123 rows, each the element symbol and three numbers with six decimals, one space between
+     them;
+   - the file ends with a newline.
+
+   | File | SI pages |
+   |---|---|
+   | `xyz/A-1.xyz` | S206-S208 |
+   | `xyz/TS-1-major.xyz` | S74-S76 (the first TS-1-major record) |
+   | `xyz/TS-1-minor.xyz` | S138-S141 (the first TS-1-minor record) |
+   | `xyz/B-1.xyz` | S335-S337 |
+
+   ```text
+   A-1 - Falcone & Grayson OBC 2021 SI p.S206-S208 - M06-2X/6-31G* E = -8271.56668124 G = -8270.684820 Hartree
+   TS-1-major - Falcone & Grayson OBC 2021 SI p.S74-S76 - M06-2X/6-31G* E = -8271.53713845 G = -8270.650848 Hartree
+   TS-1-minor - Falcone & Grayson OBC 2021 SI p.S138-S141 - M06-2X/6-31G* E = -8271.53796019 G = -8270.651163 Hartree
+   B-1 - Falcone & Grayson OBC 2021 SI p.S335-S337 - M06-2X/6-31G* E = -8271.58987569 G = -8270.703401 Hartree
+   ```
+
+3. Check the four files against the pins (the graph is listed too, and does not exist until step 4):
+
+   ```sh
+   export ETA_RXNCAT_SI_DIR=~/eta-si
+   (cd "$ETA_RXNCAT_SI_DIR/cpa-aza-cope-falcone2021" &&
+     sha256sum -c --ignore-missing "$OLDPWD/tests/e2e/data/cases/cpa-aza-cope-falcone2021/si.sha256")
+   ```
+
+4. Build the graph once. It is filled from a committed skeleton (the graph without coordinates)
+   and your four files, and it is written only if its sha256 equals the pin:
+
+   ```sh
+   uv run --no-sync python tests/e2e/build_case_graph.py tests/e2e/data/cases/cpa-aza-cope-falcone2021
+   ```
+
+5. Keep `ETA_RXNCAT_SI_DIR` exported in the shell that runs the blocks below. Without it, `case
+   check` and every run stop with an error that names the variable, the missing file and this case's
+   `SOURCES.md`, and the case's tests that need a structure skip with the same reason.
+
 ## Before you start
 
 You need to run **from a source checkout**: the case data is not installed with the package. The

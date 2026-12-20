@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from casestudy_helpers import DATA
-from si_data import named
+from si_data import named, requires_cpa
 
 from eta_rxncat.casestudy import CaseSpec, check_case, load_case
 from eta_rxncat.casestudy.check import Finding, _plan_bonds_findings, load_plan
@@ -107,6 +107,7 @@ def test_case_check_is_clean_on_the_committed_cases(case: str) -> None:
     assert check_case(CASES / case / "case.yaml") == []
 
 
+@requires_cpa
 def test_the_cpa_mismatch_is_what_the_exemption_hides() -> None:
     """CPA's case lists breaking [[0, 1]]; its shipped plans declare none (DV-01)."""
     path = CASES / "cpa-aza-cope-falcone2021" / "case.yaml"

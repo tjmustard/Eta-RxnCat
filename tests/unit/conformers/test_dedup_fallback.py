@@ -13,7 +13,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from si_data import requires_nhc
+from invented_graph import invented_graph
+from si_data import requires_cpa, requires_nhc
 from test_ts_openconf import (
     PROLINE,
     PROLINE_BONDS,
@@ -90,9 +91,18 @@ def test_nhc_ts_is_past_the_table_cap_and_no_table_dedups_it(name: str) -> None:
         permutations_atoms_basis(state.symbols, bonds, CAP)
 
 
+def test_an_invented_graph_under_the_cap_keeps_its_hydrogens() -> None:
+    """65,536 automorphisms, as CPA's TS has: under the cap, so all atoms."""
+    symbols, bonds = invented_graph()
+    perms, atoms, basis = permutations_atoms_basis(symbols, bonds, CAP)
+    assert basis == "all_atoms" and perms.shape == (65_536, 123) and len(atoms) == 123
+
+
+@requires_cpa
 def test_a_graph_under_the_cap_keeps_its_hydrogens() -> None:
     """CPA's TS (65,536 automorphisms) is under the cap: all atoms, as the mirror check reads."""
-    state = read_state(CASES / "cpa-aza-cope-falcone2021" / "xyz" / "TS-1-major.xyz")
+    path = CASES / "cpa-aza-cope-falcone2021" / "xyz" / "TS-1-major.xyz"
+    state = read_state(resolve_case_file(path))
     bonds = perceive_bonds(state)
     perms, atoms, basis = permutations_atoms_basis(state.symbols, bonds, CAP)
     assert basis == "all_atoms" and perms.shape == (65_536, 123) and len(atoms) == 123
