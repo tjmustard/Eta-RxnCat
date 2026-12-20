@@ -82,6 +82,7 @@ This skill implements a spec precisely, minimally, and in full, adhering to exis
 
    - A non-empty `unmapped` list goes in the summary of step 10.
    - The audit depends on these flags, so skipping this step corrupts the state machine.
+   - **Change files** (`python3 .agents/scripts/hyper_ledger.py change-files status` says `on`): the same commands write files under `.agents/ledger/changes/` and leave the ledger alone. Stage the new ones by name with the slice. Never edit, rename or delete one that is committed: run the command again to correct it.
 
 8. **Record Progress**
    - v6: `<slice dir>` is the directory holding the slice's `SPEC.md`, not a dot-id:
@@ -95,6 +96,8 @@ This skill implements a spec precisely, minimally, and in full, adhering to exis
      ```bash legacy
      python3 .agents/scripts/hyper_spec.py progress --slice <spec> --event executed
      ```
+
+   - Name each lease run your hand-back claims: write `job=<name> rc=<n>` for it (add `at=<UTC time>` when the name has run more than once; `python3 .agents/scripts/hyper_spec.py jobs --name <name>` prints the line), and `run=manual rc=<n>` for a run outside the lease. A project that sets `HACF_PROOF_JOBS=check` (or `proofs.job_log: check` in `.agents/local/hacf.yml`) has its proof compared with the job log; the check finds a mismatch, it does not prove a run happened.
 
 9. **Write Field Notes**
    - Write each non-obvious discovery as one line, and never to `spec/process/`.
