@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
+- hacf_status: executing
 - status: active
-- last event: 2026-12-20T18:25:25+00:00 executed
+- last event: 2026-12-20T19:48:27+00:00 executing
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -16,3 +16,5 @@
 - 2026-12-20T05:58:35+00:00 compiled - created by hyper_scope.py slice create
 - 2026-12-20T10:04:28+00:00 executing - Slice 02 execute. Start 816c355f33517ec3c544b817fd45b7f72718af7e. escape_tracking: v1
 - 2026-12-20T18:25:25+00:00 executed
+- 2026-12-20T19:47:20+00:00 audit_failed
+- 2026-12-20T19:48:27+00:00 executing - Fix round 1: add the old CPA graph to the scrub's withdrawn list; reword the first sentence of the external-SI paragraph in POLICY.md.
