@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: 1,283 files removed by name, 284 candidates unchanged; suites 6014p/1s and 5931p/84s, equal to Start; scrub 0
+- proof/02-qa.md - qa PASS: 1,283 removed by name = rebuilt list; 284 kept blobs equal; suites 5930p/84s and 6013p/1s exit 0 (collection equal to Start); ledger 12 clean
 
 ## Residue / caveats
 
