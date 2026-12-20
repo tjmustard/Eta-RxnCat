@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: 1,283 files removed by name, 284 candidates unchanged; suites 6014p/1s and 5931p/84s, equal to Start; scrub 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

@@ -29,6 +29,7 @@ Context and observations that help the mission but do not change its `SPEC.md` c
   ```
 
   The lead's ruling (2026-12-20 06:00Z): a deviation from hyper-resolve Step 3b for this staged compile only. US2, US5, US7 and US8 belong to the held slices 03 to 06. The check must exit 0 once slices 03 to 06 are compiled, and the batch that brings in 06 doesn't hand back without that.
+- 2026-12-20 [field-note] (agent:hyper-execute, slice OPR.0.10.7.1) PROMOTED_FILES in acceptance_record_v040.py is read by check(), not only by merge; removing the v0.3.0 candidates left ADR-0027 with an anchor that matches no path. anchors: none
 
 ## Lore capture
 
