@@ -13,6 +13,13 @@ All notable changes to this project are documented here. The format follows [Kee
   `t3_n4.xtb.json` (and their candidate copies), the case file `t3_n4_unmapped.yaml` and its end-to-end
   test. The v0.5.0 record keeps its energies, verdicts and sha256s, and nothing v0.5.0 reported changes.
   The N4 case can't be run from this version. The tags v0.5.0 to v0.10.6 still hold the files.
+- **1,122 candidate files and 161 proof screenshots, removed unopened on 2026-12-20.** Some may
+  show structures that can't be shared, and telling which would mean opening them, so TJ decided on
+  2026-12-14 to remove them all by name. Gone are the files under `tests/candidate_outputs/` for
+  v0.3.0 to v0.10.1, the `cpa-*` candidates of v0.10.4, and the PNGs in the `proof/m12/` folders of
+  five v0.7.0 and v0.8.0 slices. What was promoted to `tests/fixtures/` stays. The script for the
+  v0.4.0 record lost its `merge` command, which looked up two old commits. As of 2026-12-20 the old
+  tags still hold the removed files.
 
 ## [0.10.6] - 2026-12-14
 

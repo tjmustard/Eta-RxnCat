@@ -20,3 +20,4 @@
 ## Residue / caveats
 
 The candidates are not promoted (TJ's re-review). No identity-failure banner occurs on the real bundle. No release Firefox or headed run.
+> 2026-12-14: the 22 screenshots in `proof/m12/` were removed unopened, because some may show structures that can't be shared. The drivers and the text results stay.

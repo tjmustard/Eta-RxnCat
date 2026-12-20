@@ -10,7 +10,7 @@ intent: "The 1,122 unopened candidate files and the 161 proof screenshots leave 
 depends_on: []
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: ["tests/candidate_outputs/**", "missions/release-0.7.0/slices/*/proof/m12/**", "missions/release-0.8.0/slices/12-network-view/proof/m12/**", missions/release-0.7.0/slices/09-view-components/PROOF.md, missions/release-0.7.0/slices/13-review-bundle-and-record/PROOF.md, missions/release-0.7.0/slices/16-review-dispositions/PROOF.md, missions/release-0.7.0/slices/18-rereview-bundle/PROOF.md, missions/release-0.8.0/slices/12-network-view/PROOF.md, tests/e2e/acceptance_record_v040.py, tests/e2e/test_accept_v040.py]
@@ -99,10 +99,10 @@ US1, US3
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; record the Start sha and the suite counts there.
-- [ ] Write both lists to your scratch folder and check the counts.
-- [ ] `git rm -q --pathspec-from-file=<candidate list>`, then the same for the screenshot list.
-- [ ] The five lines, `acceptance_record_v040.py`, the docstring, the CHANGELOG entry.
+- [x] `hyper_codegraph.py index`; progress `executing`; record the Start sha and the suite counts there.
+- [x] Write both lists to your scratch folder and check the counts.
+- [x] `git rm -q --pathspec-from-file=<candidate list>`, then the same for the screenshot list.
+- [x] The five lines, `acceptance_record_v040.py`, the docstring, the CHANGELOG entry.
 - [ ] Stage named files, then both suites through the host line at 4096 MiB (SR-2), and the gates below.
 - [ ] Commit; updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 

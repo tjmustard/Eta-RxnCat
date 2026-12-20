@@ -24,3 +24,4 @@
 - TJ's visual audit (Phase 3) is open; nothing is promoted.
 - Mozilla release Firefox, headed rendering, hardware WebGL and Safari are not proven.
 - Further limits: "Deviations and notes for the audit" in `proof/13-execute.md`.
+> 2026-12-14: the 52 screenshots in `proof/m12/` were removed unopened, because some may show structures that can't be shared. The drivers and the text results stay.

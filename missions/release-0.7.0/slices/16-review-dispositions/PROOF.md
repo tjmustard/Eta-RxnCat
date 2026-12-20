@@ -17,3 +17,4 @@
 ## Residue / caveats
 
 No engine run and no bundle in tests/candidate_outputs/ (slice 18).
+> 2026-12-14: the 46 screenshots in `proof/m12/` were removed unopened, because some may show structures that can't be shared. The drivers and the text results stay.

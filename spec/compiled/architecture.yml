@@ -51,6 +51,11 @@ nodes:
   - docs/tutorials/ir-ps-hydrogenation-faiges2021.md
   - tools/publish_scrub.py
   - tests/withdrawn.sha256
+  - missions/release-0.7.0/slices/09-view-components/PROOF.md
+  - missions/release-0.7.0/slices/13-review-bundle-and-record/PROOF.md
+  - missions/release-0.7.0/slices/16-review-dispositions/PROOF.md
+  - missions/release-0.7.0/slices/18-rereview-bundle/PROOF.md
+  - missions/release-0.8.0/slices/12-network-view/PROOF.md
   description: >-
     uv MIT pkg eta-rxncat 0.10.6 (hatchling, src, Py 3.12-3.13). Deps openconf==0.0.21,
     numpy, scipy, pydantic, pyyaml, rdkit, pyscf; extras gpu, mlip-mace, mlip-uma,

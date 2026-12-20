@@ -1,13 +1,10 @@
-r"""Merge the v0.4.0 M1 acceptance files into docs/prd/v0.4.0/ACCEPTANCE_RESULT.json (slice 07).
+r"""The v0.4.0 M1 acceptance record, docs/prd/v0.4.0/ACCEPTANCE_RESULT.json (slice 07).
 
 Usage::
 
     python3 tests/e2e/acceptance_record_v040.py suite <default_suite.log> <mapping.log> \\
         <default_suite.json>
-    python3 tests/e2e/acceptance_record_v040.py merge <acceptance_xtb.json> \\
-        <acceptance_uma.json> <commands.json> <default_suite.json> <out.json>
 
-``commands.json`` lists ``{"argv", "env", "exit_code", "wall_s", "log", "summary"}`` per run;
 ``suite`` derives the ``default_suite`` block from the pytest output logs (never typed by hand).
 The record follows v0.3.0's conventions (``record_schema`` 1). Its ``verdict`` is ``pass`` only
 when nothing is ``fail``, ``pending_*`` or ``missing`` (R56); before TJ's promotion it is
@@ -41,6 +38,7 @@ KNOWN_LIMITS = (
     "R-group/ligand enumeration stays at v0.7.0 (TJ roadmap B); the Rh(I) (5+2) complexes are v1.x "
     "(TJ Q2 (b))",
 )
+PROMOTED_FILES = ("m1_graft.json", "m1_relaxed.uma.json", "m1_relaxed.xtb.json")
 TOP_KEYS = (
     "record_schema",
     "commit_sha",
@@ -318,85 +316,16 @@ def merge_runs(
     return record
 
 
-PROMOTION_COMMIT = "174a783"
-CANDIDATES_COMMIT = "035e289"
-PROMOTED_FILES = ("m1_graft.json", "m1_relaxed.uma.json", "m1_relaxed.xtb.json")
-TJ_PROMOTION = {
-    "queue_row": "qitem-20261123222552-7f2f3da801c4ec2c",
-    "answering": "qitem-20261123214530-98591a612a38f5db",
-    "relayed_by": "advisor",
-    "verbatim": (
-        "1. PROMOTED: TJ copied m1_graft.json, m1_relaxed.xtb.json and m1_relaxed.uma.json from "
-        "tests/candidate_outputs/v0.4.0/ into tests/fixtures/v0.4.0/ himself … That CONFIRMS THE "
-        "ATOM MAP (his P2 A)."
-    ),
-    "mission_row": "R28",
-}
-"""TJ's Phase 3 answer as mission R28 quotes it (R27 e)."""
-
-
-def promotion_evidence(repo: Path) -> dict[str, Any]:
-    """R27 (e): TJ's answer, the promotion commit, and per file sha256 and git blob ids.
-
-    The candidates are compared by blob id (``git ls-tree``) only, never read.
-    """
-    import hashlib
-    import subprocess
-
-    def blobs(commit: str, directory: str) -> dict[str, str]:
-        out = subprocess.run(
-            ["git", "ls-tree", commit, directory + "/"],
-            cwd=repo,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout
-        return {line.split("\t")[1].rsplit("/", 1)[1]: line.split()[2] for line in out.splitlines()}
-
-    promoted = blobs(PROMOTION_COMMIT, "tests/fixtures/v0.4.0")
-    candidates = blobs(CANDIDATES_COMMIT, "tests/candidate_outputs/v0.4.0")
-    files = {}
-    for name in PROMOTED_FILES:
-        path = repo / "tests" / "fixtures" / "v0.4.0" / name
-        files[name] = {
-            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-            "blob_id": promoted.get(name),
-            "candidate_blob_id": candidates.get(name),
-            "equals_candidate": promoted.get(name) is not None
-            and promoted.get(name) == candidates.get(name),
-        }
-    return {
-        "tj_answer": TJ_PROMOTION,
-        "promotion_commit": PROMOTION_COMMIT,
-        "candidates_commit": CANDIDATES_COMMIT,
-        "files": files,
-    }
-
-
 def _dump(path: Path, data: Any) -> None:
     text = json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False)
     path.write_text(text + "\n", encoding="utf-8", newline="\n")
 
 
 def main(argv: list[str]) -> int:
-    """``suite <log> <mapping-log> <out>`` or ``merge <xtb> <uma> <commands> <suite> <out>``."""
+    """``suite <log> <mapping-log> <out>``."""
     if len(argv) == 4 and argv[0] == "suite":
         _dump(Path(argv[3]), suite_block(Path(argv[1]), Path(argv[2])))
         print(f"wrote {argv[3]}")
-        return 0
-    if len(argv) == 6 and argv[0] == "merge":
-        runs = {
-            "xtb": json.loads(Path(argv[1]).read_text(encoding="utf-8")),
-            "uma": json.loads(Path(argv[2]).read_text(encoding="utf-8")),
-        }
-        record = merge_runs(
-            runs,
-            json.loads(Path(argv[3]).read_text(encoding="utf-8")),
-            json.loads(Path(argv[4]).read_text(encoding="utf-8")),
-            promotion_evidence(Path(__file__).resolve().parents[2]),
-        )
-        _dump(Path(argv[5]), record)
-        print(f"wrote {argv[5]}: verdict {record['verdict']}")
         return 0
     print(__doc__)
     return 2
