@@ -18,3 +18,4 @@ Browser results, drivers and screenshots are in `proof/m12/`.
 
 Headed browsers, hardware WebGL, Safari and large graphs are not covered (Confidence Mandate).
 M12 is a recorded smoke, not a pytest. TJ judges the view at Phase 3 (slice 16).
+> 2026-12-14: the 3 screenshots in `proof/m12/` were removed unopened, because some may show structures that can't be shared. The drivers and the text results stay.

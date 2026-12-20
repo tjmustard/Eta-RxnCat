@@ -2,9 +2,8 @@
 
 Runs last (tests/e2e/conftest.py orders every ``test_accept_v*.py`` driver last) in the same session
 as ``test_m1_relax.py``. Needs ``ETA_RXNCAT_ACCEPTANCE_OUT`` (outside the repository) and writes
-``acceptance_<recipe>.json`` there; ``acceptance_record_v040.py`` merges both recipes into
-``docs/prd/v0.4.0/ACCEPTANCE_RESULT.json``. The xtb run also carries the recipe-independent graft
-fragment.
+``acceptance_<recipe>.json`` there. ``docs/prd/v0.4.0/ACCEPTANCE_RESULT.json`` holds both recipes
+merged. The xtb run also carries the recipe-independent graft fragment.
 """
 
 import hashlib
