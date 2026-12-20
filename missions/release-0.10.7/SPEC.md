@@ -1,0 +1,311 @@
+---
+id: OPR.0.10.7
+mission: release-0.10.7
+stage: wip
+verified: "2026-12-20 against scaffold (hyper_scope mission create)"
+created: "2026-12-20"
+intent: "eta v0.10.7 takes the Liu 2013, Cheong 2004 and Falcone 2021 (CPA) structures out of the current version: eta builds 23 structures of its own for Liu and Cheong, and the CPA case reads its structures from the user's copy of the paper's SI (ADR-0099)."
+depends_on: []
+hacf_schema: 1
+hacf_type: SuperPRD
+hacf_status: compiled
+node_id: null
+lore_refs: [ADR-0019, ADR-0027, ADR-0034, ADR-0035, ADR-0040, ADR-0042, ADR-0047, ADR-0077, ADR-0086, ADR-0087, ADR-0089, ADR-0090, ADR-0094, ADR-0099, ADR-0101, ADR-0110, ADR-0111]
+hacf_source: {draft: spec/active/Draft_PRD.md}
+---
+
+# SuperPRD: eta v0.10.7 — structures of our own
+
+## Intent
+
+eta v0.10.7 takes the Liu 2013, Cheong 2004 and Falcone 2021 (CPA) structures out of the current version:
+- **Liu and Cheong:** eta builds 23 structures itself, and the tests use those. The old results keep their numbers and lose their geometry.
+- **CPA:** the case stays, and its structures are read from the user's copy of the paper's SI (ADR-0099).
+
+It changes no `src/` file, check value or window.
+
+**Compiled in parts.** Slices 01 and 02 are compiled. **Slices 03 to 12 are held.** 03 to 11 wait for their own SPECs; 12 waits for the history rewrite. No one builds from a held row: it gets its own SPEC first.
+
+**Compiled from** (in `<planning>/`):
+- `v0.10.7-precompile/Draft_PRD.md`, sha256 `9d315e42995fb00ab08d367c6a8dceacfe5b0710ffb7f9816674721527b7b7fa`;
+- `v0.10.7-precompile-redteam/RedTeam_Report.md`, sha256 `200314dc6bfa29b47cbc5c1584a301d3d4ef32bf4585a0b78ec8c3004ac4064e`, and its two addenda, `Addendum_rewrite_approved.md`, sha256 `e88b0699ae2810403c441262a5162b8266ff687611a6db2972f1c2b007821511`, and `Addendum_appendix_b.md`, sha256 `62e5a3c9094415149982a75ce1d573cc5517e04bdfc36ad711e7bd6895a0fe3e`: 24 findings (2 blockers, 7 high, 10 medium, 5 low);
+- `v0.10.7-precompile/APPENDIX_B.md`, sha256 `fc846d631438808a780564f38122de722c9dde4a325f299ecc3c24c7410e8e34`, which replaces the draft's Appendix B.
+
+Code facts were read at `2d4e405`. If a builder finds the code differs, the code wins and the difference is a finding.
+
+### TJ decisions (binding). Cite by date, never by queue id.
+
+| Id | Verbatim, 2026-12-14 | Effect |
+|---|---|---|
+| D1 | "A: Yes, build as planned (Rec)" | 23 structures of our own replace Liu's 14 and Cheong's 9. TJ was told that they will be numerically the same as the eta results we delete, and that only their origin differs |
+| D2 | "A: Keep numbers, drop geometry (Rec)" | The old results keep energies, frequencies and verdicts, and lose their geometry |
+| D3 | "B: Move out of git (rule)" | The four CPA structures leave git, as NHC and Ir did |
+| SI | "A: Replace with our own (Rec)"; "B: Plan the rewrite now"; "A: Stay public (Rec)" | The repository stays public while this is built |
+| H1 | "A: Once, at the end (Rec)" | One history rewrite, after slice 11. **v0.10.7 is tagged after it** |
+| H2 | "A: Delete + recreate repo (Rec)" | How the rewritten history reaches GitHub |
+| H3 | "A: One translation table (Rec)" | Old commit ids are translated in one document |
+| H4 | "B: With the rewrite" | The public CI log goes then too |
+
+**H1 to H4 approve the rewrite's plan. They aren't the go.** TJ gives that separately, on a page with the rehearsal's results.
+
+## 1. Introduction & Goals
+
+The public repository holds structures from three papers whose licences don't let us share them under our rule:
+- Liu 2013 (DOI `10.1021/ja408437u`) and Cheong 2004 (DOI `10.1021/ja0464746`): their supporting files are CC BY-NC 4.0.
+- Falcone 2021 (DOI `10.1039/d0ob02458a`): the article is CC BY 3.0, and its supporting file states no licence.
+
+With everything calculated from them, that is 237 files for the first two and 37 for CPA, plus 1,122 candidate files that nobody opened.
+
+**For whom:** anyone who clones eta, TJ as the person responsible for what it publishes, and the developers whose tests run on GitHub.
+
+### Goals
+
+1. The current version holds no structure from these papers, and nothing calculated from one.
+2. GitHub keeps testing what it tests now, except a named list of CPA tests. That includes loading files written by older versions.
+3. Anyone can check that our structures didn't start from the papers' files.
+4. The current version is ready for the one history rewrite.
+
+## 2. Confidence Mandate
+
+**Score: 9/10 for slices 01 and 02.** Their counts, the CPA skeleton, the three plan digests and the private guard were checked on a private clone.
+
+**Slices 03 to 12 have no score yet.** What is open:
+- Appendix B is written, with rules for the 12 TSs, the graft and the 11 molecules. The red team rebuilt all 35 starts from its text and found no wrong sign, index or name. Revision 2 covers F21 to F24.
+- No search has run. Two of the twelve TSs are expected to fail, and others might.
+- How many tests change is known only as an upper bound from reading code. Slice 07 measures it.
+
+**Questions for TJ: none.**
+
+## 3. Scope
+
+### In scope
+
+| Item | Slice | State |
+|---|---|---|
+| The 1,122 candidate files and 161 proof screenshots leave | 01 | compiled |
+| CPA as an external-SI case, with its guards | 02 | compiled |
+| The recipe, the 23 starts, the scans and the private fingerprints for Liu, Cheong and Paton | 03 | held |
+| The searches, and our own graft for TS1b_n | 04 | held |
+| The 17 plans with our structures, 15 of them run, and one Phase 3 page | 05 | held |
+| The old results of v0.3.0 to v0.9.0 cut to numbers, and synthetic old-format files | 06 | held |
+| The tests, inputs, plans and fixtures switch to our structures | 07, 08, 09 | held |
+| The rest leaves, the withdrawn list is completed, and the end scans run | 10 | held |
+| Documents and the release record | 11 | held |
+| After the rewrite: the translation table, the header lines, the release text that depends on it | 12 | held |
+
+### Out of scope
+
+- **The history rewrite itself.** It has its own approved plan. No slice rewrites, force-pushes, moves a tag or deletes anything on GitHub.
+- The Ru, NHC, Ir, S_N2 and openconf Cu structures. A replacement for Paton 2011.
+- Pd, which moves to a later release.
+- Any change to `src/`, a window, a limit or a check. If a slice seems to need one, it stops.
+- The TS metric study's decision record, which goes to the next release (lead, 12-14).
+
+## 4. User Stories (Atomic)
+
+| ID | User Story | Acceptance Criteria | Slice |
+|---|---|---|---|
+| US1 | As TJ, I want these papers' structures off main | The end scans find nothing in the tree at slice 10's commit, with the expected fingerprint counts | 01, 02, 06 to 10 |
+| US2 | As TJ, I want one page to judge our own TSs | Every gated TS and both grafts, each with its mode, old and new energy, and confirm or reject | 05 |
+| US3 | As a contributor, I want GitHub to test a clone with no extra files | Green after each slice. The only new skips are the CPA tests named in slice 02's proof | all |
+| US4 | As a user, I want to run the CPA tutorial | With the paper's SI and the tutorial's steps, `case check` passes and the three plan digests are unchanged | 02 |
+| US5 | As a reader, I want to see where a structure came from | Each of the 23 has a record: SMILES, DOI, recipe values, start, settings and result, with sha256s | 03, 04 |
+| US6 | As a developer, I want a removed file refused if it comes back | `publish_scrub.py` refuses a withdrawn path or content. The private guard refuses it from an old branch too | 02, 10 |
+| US7 | As a reader of an old release record, I want its numbers | Every `ACCEPTANCE_RESULT.json` before v0.10.7 is byte-identical. Each numbers-only file names the original's sha256 | 06 |
+| US8 | As a user with old result files, I want eta to go on loading them | GitHub loads synthetic files in each old format | 06 |
+
+- US1 As TJ, I want these papers' structures off main. Acceptance: The end scans find nothing in the tree at slice 10's commit, with the expected fingerprint counts. Slice: 01, 02, 06 to 10.
+- US2 As TJ, I want one page to judge our own TSs. Acceptance: Every gated TS and both grafts, each with its mode, old and new energy, and confirm or reject. Slice: 05.
+- US3 As a contributor, I want GitHub to test a clone with no extra files. Acceptance: Green after each slice. The only new skips are the CPA tests named in slice 02's proof. Slice: all.
+- US4 As a user, I want to run the CPA tutorial. Acceptance: With the paper's SI and the tutorial's steps, `case check` passes and the three plan digests are unchanged. Slice: 02.
+- US5 As a reader, I want to see where a structure came from. Acceptance: Each of the 23 has a record: SMILES, DOI, recipe values, start, settings and result, with sha256s. Slice: 03, 04.
+- US6 As a developer, I want a removed file refused if it comes back. Acceptance: `publish_scrub.py` refuses a withdrawn path or content. The private guard refuses it from an old branch too. Slice: 02, 10.
+- US7 As a reader of an old release record, I want its numbers. Acceptance: Every `ACCEPTANCE_RESULT.json` before v0.10.7 is byte-identical. Each numbers-only file names the original's sha256. Slice: 06.
+- US8 As a user with old result files, I want eta to go on loading them. Acceptance: GitHub loads synthetic files in each old format. Slice: 06.
+
+## 5. Technical Specifications
+
+### Finding dispositions (red team 2B/7H/10M/5L)
+
+The lead ruled on all of them on 12-14. "Appendix B" is the architect's file named above. The red team checked it: it closes F1, F2, F10, F12 and F16, and F3 together with F22 and F23.
+
+| Id | Decision | Slice |
+|---|---|---|
+| F1 | We make our own graft for TS1b_n, on GFN2 and on UMA, before any plan is rendered. Both go on TJ's page. The tested route stays. New constraint in §6 | 04, 05 |
+| F2 | Appendix B gives numbered SMILES, held atoms, proton positions and torsions. Elements, bonds, atom order and the acid proton's place were read from the 23 old files by a script that prints no coordinate. The orientations are the architect's, from the words | 03 |
+| F3 | Appendix B gives a measurable rule per TS for the result, committed before the search | 03, 04 |
+| F4 | The saddle is the member with the lowest free energy among those that count. The record lists the others | 04 |
+| F5 | Slice 05 stops only when a gated row goes from pass to fail. Every other change goes on TJ's page | 05 |
+| F6 | The guarantee that old files load stays: a few files per old format, with invented coordinates, made by a script and labelled synthetic | 06, 10 |
+| F7 | The promotion commit isn't pushed alone. The first slice after it updates the counts. The counts may move in 06 to 10, each change explained | 06 to 10 |
+| F8 | After TJ's confirm, the plans need equal digests and stage keys, not equal bytes, because the file paths in them change | 08, 09 |
+| F9 | A rejected TS gets a small new slice, after 06 is audited | after 05 |
+| F10 | Appendix B gives four conditions for the 11 molecules | 03, 04 |
+| F11 | CPA's guards come with its removal. Liu's, Cheong's and Paton's fingerprints come in 03. The private guard must catch a known file | 02, 03 |
+| F12 | The starts are built from an exported tree, without `.git` and without any of the 237 files. Its file list is recorded | 03 |
+| F13 | The ADR is proposed when 03 is compiled and approved before 04. It says correctly what ADR-0027 decides | before 04 |
+| F14 | CPA's three plan pins skip without the SI, and the breaking-bonds test leaves CPA out as it does Ir | 02 |
+| F15 | The v0.4.0 rebuild route goes because the rewrite would break it, not slice 01 | 01 |
+| F16 | Appendix B names three atoms per molecule for its frame | 03 |
+| F17 | Files that get new contents at the same path aren't put on the withdrawn list. Slice 06's files are listed only in 10, because 22 of them equal v0.10.0 files that stay until then | 06, 09, 10 |
+| F18 | The private guard matches removed candidates by path, and by blob id only where nothing that stays has that id. It is tested against HEAD, main and all 17 tags before it counts. The list for the rewrite marks each entry "by path" or "by content" | 02, 03, 10 |
+| F19 | Slice 11 writes nothing that the rewrite makes false. Text about old releases and old commit ids, the table and the v0.10.7 badge wait for 12 | 11, 12 |
+| F20 | The commit after the rewrite is slice 12: built by the builder, audited by the auditor, on the rewritten history, before the tag. Slice 11 is on main and green on GitHub before the rewrite | 11, 12 |
+| F21 | The starts are rounded to 6 decimals after steps 2 and 3 of the recipe. GitHub's test rebuilds them and checks rules, bonds and stereochemistry, and the sha256 of the committed files. It never compares regenerated coordinates: the 0.001 Å comparison is a local check that builder and auditor record | 03 |
+| F22 | The three proline searches declare `allowed_h_moves` for the acid proton (`[4, 3, 11]`, `[18, 20, 17]`, `[20, 19, 17]`) and leave `seed_checks` off. The proline rows of the three Tier 5 plans declare the same moves. **Read in the code at `2d4e405`:** these plans have no candidate, so the scheduler runs them without `seed_checks`, and their active atoms already hold every atom the binder asks for. eta doesn't check the 2.2 Å limit, so slice 05's record script does: a row over it doesn't count, whatever eta's gate says, and a test covers that check. The record and TJ's page name each row that passes only because of the declaration | 04, 05 |
+| F23 | A proline result counts only if the acid proton is bonded to one of its two atoms and at most 2.2 Å from the other. O_13 counts with any rotamer on the named face. Mirror images of O_13, N_14_prime and N_14 are the same TS | 04 |
+| F24 | The graft relaxes for 200 steps, once 200 more, then stops and the lead is told | 04 |
+
+### Corrections to the Draft PRD
+
+| Draft, line | Now |
+|---|---|
+| 24: H1 to H3 are open | Answered on 12-14 (table above) |
+| 46, 374: "if TJ says go"; the rewrite needs a separate go | The plan is approved. The go is still separate |
+| 105: the ADR is needed before 07; slice 11 is the release | The ADR is needed before 04. Slice 11 goes to main, and the tag waits for the rewrite |
+| 148 (R7): twins on Ru or S_N2 | Invented stand-ins, which need no other case. Ru's 32 automorphisms can't replace CPA's 65,536 |
+| 278, 378: the tag depends on H1 | The tag comes after the rewrite and slice 12. **Without a go, the lead asks TJ whether to tag without it** |
+| Appendix A: "ADR-0027 keeps candidate files in git" | It says how candidates are committed and who may read them. It doesn't say they must be kept |
+| Appendix C: the CPA plan pins aren't affected | They skip. `test_acceptance_record_case.py` was missing from the list; it keeps running |
+
+### Resolved trade-off log
+
+| # | Trade-off | Decision | By |
+|---|---|---|---|
+| T-1 | Rebuild CPA too, or external SI | External SI. The case reproduces that paper, so it needs the paper's structures | TJ, D3 |
+| T-2 | One slice for all removals, or 01 and 02 first | First. They take the most files off main and need nothing else | Draft; lead |
+| T-3 | Borrowed CPA structures in tests: skip, use Ru, or invent | Invent. GitHub keeps every one of those tests, and no licence question can come back | Resolve |
+| T-4 | TS1b_n: our own graft, or start it from our saddle | Our own graft. The other way retires a tested route | Lead, F1 |
+| T-5 | Old-format files: accept the loss, or keep synthetic ones | Synthetic. They test the format, not the chemistry | Lead, F6 |
+| T-6 | Guard candidates by id or by path | By path. 688 files that stay share an id with one (red team's count) | Lead, F18 |
+| T-7 | How the private guard finds a returning file | It reads the tip's whole tree and every file added in the range. A list of new objects can leave out a file that the old history already has | Resolve |
+| T-8 | N_14: drop it, or keep it as our own rotamer | Keep it, report-only, and drop it only if its search fails. The record says that it's our rotamer, doesn't claim that it's the paper's N-14, and doesn't compare the two energies as if they were one structure | Lead, 12-14 |
+
+### Slices
+
+| # | Slice | Heavy | Depends on | To main | State |
+|---|---|---|---|---|---|
+| 01 | candidates-out | no | v0.10.6 slice 10 on main | at once | compiled |
+| 02 | cpa-external-si | no | 01 | at once | compiled |
+| 03 | recipe and starts | no | 02 | not needed | **held** |
+| 04 | searches and grafts | GPU | 03, TJ's approval of the ADR | waits for TJ's look | **held** |
+| 05 | plans and runs, then the Phase 3 page | GPU | 04 | the same | **held** |
+| 06 | old results to numbers | no | 05 built; it can run while TJ looks | after TJ's look | **held** |
+| 07 | unit and integration tests switch | no | TJ's confirm, 06 | yes | **held** |
+| 08 | Liu: e2e, inputs, 14 plans, fixtures | by-hand modules | 07 | yes | **held** |
+| 09 | Cheong: tests, 3 plans, fixtures | by-hand modules | 08 | yes | **held** |
+| 10 | the rest out, guards, end scans | no | 09 | at once | **held** |
+| 11 | documents and release record | no | 10 | yes, green before the rewrite | **held** |
+| – | The history rewrite (not a slice) | no | 11 on main, TJ's go | its own plan | – |
+| 12 | after the rewrite | no | the rewrite | with it; then the tag | **held** |
+
+The table is the order of work, one slice at a time. The lead releases each one.
+
+### Blast radius
+
+The red team measured it with `hyper_ledger.py impact --files` (five paths, `2d4e405`).
+- **Touched:** `eta_rxncat_scaffold` and `eta_rxncat_species_runner`.
+- **Reached:** nine of 22 nodes: those two and casestudy, cli, integration, reporting, review, scheduler, selectivity.
+- No `src/` file changes, so the radius is about tests.
+
+### Slice rules (every slice SPEC carries these)
+
+- **SR-1 Publish.**
+  - `python3 tools/publish_scrub.py` exits 0 before each commit, and again after the proof is written. No baseline raise without a lead ruling.
+  - From slice 02 on, the private guard is clean on the commit and on the range.
+  - Proofs use `<home>`, `<seat>`, `<queue-item>`, `<scratch>` and `<planning>`. No queue ids, seat addresses or home paths in tracked files or commits.
+  - No PDF, SI file name, SI prose, figure or download stamp.
+- **SR-2 Heavy runs, suites included.**
+  - The line: `python3 <rig spec>/bin/hacf-host.py job run --job <name> --rig eta-rxncat-hacf --ram-mb <N> --wait-s 3600 -- bash -c '<host check> && <command>'`, with the host check first and blocking in the slot.
+  - **Reservations:** 14336 for UMA; 4096 for GFN2 alone, CREST and CPU suites. No `--gpu`.
+  - **Exit 75 or 3 means resubmit, never a verdict.** Never lower a reservation to get in. A timeout, cap kill or OOM is stop-and-report.
+  - Environment: `TMPDIR` on disk, `PYTHONFAULTHANDLER=1` for UMA, `ETA_RXNCAT_XTB` set (else the xtb E2E silently skips), `-m e2e` in every E2E pytest command, `uv run --no-sync` in the main checkout.
+  - Record each `job run` line, its exit, its wall and its peak RSS.
+- **SR-3 Candidates.** Never read `spec/archive/` or `tests/candidate_outputs/`; verify candidates by sha. Candidates are committed alone. Only TJ promotes.
+- **SR-4 Pins.**
+  - A pin or an existing test that moves and isn't pre-ruled in the slice SPEC is a stop, not a re-pin.
+  - Each suite result gives passed, skipped and deselected, against the slice before. A new skip is a failure, except the CPA tests of slice 02.
+  - 0-based indices everywhere. Doc claims are derived from records.
+- **SR-5 Process.**
+  - `hyper_codegraph.py index` first; the updater once, after the commit. Never edit `architecture.yml` by hand, and never list it in `hacf_touches`.
+  - The ruff format oracle uses `--extend-exclude spec/archive --extend-exclude spec/process`.
+  - Stage named files only (never `tests/test_hacf_readme.py` or `docs/ROADMAP.md` unless the slice names it).
+  - No push, tag or promote. Never touch `PRDs/` or an older mission, except the lines a slice names. No new dependency.
+  - Commits under this machine's git identity, ending with exactly the two footer lines (`Agentic-Assistant`, `Agentic-Framework` from `.agents/hacf-manifest.json`). No co-author trailer. Never skip a hook, never `--amend`.
+- **SR-6 Citations.** Every ΔG, ΔG‡ or ΔΔG‡ shown cites Grimme 2012. Every paper relied on is in README References and cited again in the tutorials. Verified DOIs only. `test_references.py` green.
+- **SR-7 Clean room.** Never open, clone, fetch or search Eta_Scripts or nMap. Read the licence before any third-party code or data, and record the check in the proof.
+- **SR-8 Never re-run for a better result.** A run with no value because of a bug may run again after the fix, under the same stop rules.
+
+### Contracts
+
+No field, code, outcome or plan key is added. The contracts are files:
+
+| Contract | Slice |
+|---|---|
+| `si.sha256` for CPA; its 32 calculated files in `tests/withdrawn.sha256` | 02 |
+| `<name>.numbers.json`, which names the original file and its sha256. The old name isn't reused | 06 |
+| `tests/fixtures/v0.10.7/structures/`, filled only by TJ's promotion | after 05 |
+
+### Lore (proposed by resolve; only TJ approves)
+
+One ADR: "A structure whose source doesn't allow sharing is replaced by one eta builds, or read from the user's copy". Resolve proposes it when slice 03 is compiled, and TJ approves it before slice 04, because the searches run under its points 2 and 4. Slices 01 and 02 don't need it: 01 contradicts no ADR, and 02 follows ADR-0099.
+
+**Binding lore this mission obeys:** ADR-0019, 0027, 0034, 0035, 0040, 0042, 0047, 0077, 0086, 0087, 0089, 0090, 0094, 0099, 0101, 0110 and 0111.
+
+### Dependencies
+
+- Runtime unchanged; no new dependency. Engines: UMA, GFN2 and CREST as they are, from slice 04 on.
+- Citations: the three papers above; Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955–9964, DOI 10.1002/chem.201200497.
+
+## 6. Negative Constraints
+
+- **DO NOT** build from a held slice.
+- **DO NOT** open, print, log or commit a coordinate of these papers. `git show` and `git diff` of a removal print the old contents: use `--stat` or `--name-status`.
+- **DO NOT** read `tests/candidate_outputs/` or `spec/archive/`.
+- **DO NOT** use a paper's geometry, or an old eta result, as a start, a fallback, an alignment target or a hint.
+- **DO NOT** render or run a plan that holds a structure made from one of the 23 files.
+- **DO NOT** call our `N_14` the paper's N-14.
+- **DO NOT** let an old energy accept or refuse a TS.
+- **DO NOT** change `src/`, a limit, a window, a tolerance or an existing `ACCEPTANCE_RESULT.json`.
+- **DO NOT** reuse the path of a file on the withdrawn list.
+- **DO NOT** skip, xfail or deselect a test, except the CPA tests of slice 02.
+- **DO NOT** promote a fixture or approve lore. Only TJ does.
+- **DO NOT** push, rewrite history, move a tag, run `git gc`, expire a reflog, or delete anything on GitHub.
+- **DO NOT** tag v0.10.7 before the rewrite and slice 12, unless TJ says so.
+- **DO NOT** write that our structures are different from the old results, or that a licence question is settled.
+- **DO NOT** touch the Ru, NHC, Ir, S_N2 or openconf Cu structures.
+
+## 7. Risks & Mitigation
+
+| # | Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|---|
+| R-1 | A search doesn't find its TS | Two expected | A test loses its structure | Two tries, then stop, or the outcome named beforehand. The lead asks TJ |
+| R-2 | Tests check less and the counts don't show it | Medium | Goal 2 | 02, 06 and 08 to 09 each list by name what is no longer checked |
+| R-3 | An old branch brings the files back | Low | The structures are public again | The private guard, from slice 02 |
+| R-4 | The guard refuses a file that stays | Found by the red team (F18) | Ordinary pushes blocked | Candidates by path. Tested on HEAD, main and 17 tags |
+| R-5 | Liu's geometry hides inside one of our plans | Found by the red team (F1) | A third rewrite | Our own graft, the constraint in §6, and the end scans |
+| R-6 | A broken SI folder only skips tests, so a suite looks green | Medium | A false pass | Each proof gives the number of CPA, NHC and Ir skips with the SI, and it is 0 |
+| R-7 | Someone doubts that the starts are ours | Medium | Trust | The table committed first, an exported tree, the sha256 chain |
+| R-8 | Everything stays public in the old tags | Certain until the rewrite | Accepted by TJ ("Stay public") | The CHANGELOG says so with a date |
+| R-9 | TJ doesn't give the go | Unknown | No tag | The lead asks TJ whether to tag without the rewrite |
+
+## 8. Success Metrics
+
+| Slice | Gate |
+|---|---|
+| 01 | None of the 1,283 files is tracked, and the other candidates are unchanged. The suite's counts are unchanged. GitHub green |
+| 02 | None of the 37 files is tracked. With the SI, `case check` exits 0 and the three digests hold. New skips on GitHub: CPA tests only. The private guard finds nothing. GitHub green |
+| 03 to 12 (held) | The end scans find nothing for the four papers at slice 10's commit, with the expected fingerprint counts. 17 plan digests move and no other plan's. TJ got one Phase 3 page and one ADR, unless he rejected a TS |
+
+## Slices
+
+<!-- BEGIN HACF GENERATED: slices -->
+| id | slice | intent |
+|---|---|---|
+| OPR.0.10.7.1 | slices/01-candidates-out | The 1,122 unopened candidate files and the 161 proof screenshots leave the current version by name, the five proofs that named the screenshots say so in one line each, and the v0.4.0 record script loses its route to the old candidate commits. |
+| OPR.0.10.7.2 | slices/02-cpa-external-si | No file in git holds a CPA geometry or anything that can rebuild one: the case reads its four structures from the user's copy of the paper's SI, the CPA tests that need one skip without it and say why, and the scrub and a private guard refuse the files' return. |
+<!-- END HACF GENERATED: slices -->
+
+## Status
+
+- compiled
