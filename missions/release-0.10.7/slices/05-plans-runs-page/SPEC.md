@@ -62,7 +62,10 @@ The 14 files in `tests/data/` that come from Cheong's TSs get replacements made 
 | is gated and goes from pass to fail | **Stop.** No window moves |
 | changes in any other way: not computable to a value, a value to not computable, reported numbers, a row that disappears with N_14 | On TJ's page, with old and new |
 
-A wiring row that could not be computed before and now **fails** isn't a pass that was lost, so it doesn't stop the slice. Tell the lead before the page goes out: Tier 5 expects `O_Anti_10` as the rate-determining TS, and a run that finds O_Syn_11 first would fail there.
+A wiring row that could not be computed before and now **fails** isn't a pass that was lost, so it doesn't stop the slice. Example: Tier 5 expects `O_Anti_10` as the rate-determining TS, and a run that finds O_Syn_11 first would fail there. Such a row (lead, 2026-12-21):
+- goes on TJ's page under "Changed results", with old "not computable", new "fail" and the paper's number, marked **new fail**;
+- is listed in the builder's hand-back to the lead **before** the advisor builds the page. The lead decides whether the page goes out or the run is looked at first;
+- moves no window, and nothing is rerun for a better result (SR-8).
 
 ### 5. The page for TJ
 
