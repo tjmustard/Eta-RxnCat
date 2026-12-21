@@ -16,4 +16,13 @@ composition:
     - ref: slices/02-cpa-external-si/slice.yaml
       order: 20
       active: true
+    - ref: slices/03-recipe-starts/slice.yaml
+      order: 30
+      active: true
+    - ref: slices/04-searches/slice.yaml
+      order: 40
+      active: true
+    - ref: slices/05-plans-runs-page/slice.yaml
+      order: 50
+      active: true
 # Optional team and SDLC sections are added here.

@@ -24,7 +24,7 @@ eta v0.10.7 takes the Liu 2013, Cheong 2004 and Falcone 2021 (CPA) structures ou
 
 It changes no `src/` file, check value or window.
 
-**Compiled in parts.** Slices 01 and 02 are compiled. **Slices 03 to 12 are held.** 03 to 11 wait for their own SPECs; 12 waits for the history rewrite. No one builds from a held row: it gets its own SPEC first.
+**Compiled in parts.** Slices 01 to 05 are compiled (03 to 05 on 2026-12-21). **Slices 06 to 12 are held.** 06 to 11 wait for their own SPECs; 12 waits for the history rewrite. No one builds from a held row: it gets its own SPEC first.
 
 **Compiled from** (in `<planning>/`):
 - `v0.10.7-precompile/Draft_PRD.md`, sha256 `9d315e42995fb00ab08d367c6a8dceacfe5b0710ffb7f9816674721527b7b7fa`;
@@ -84,9 +84,9 @@ With everything calculated from them, that is 237 files for the first two and 37
 |---|---|---|
 | The 1,122 candidate files and 161 proof screenshots leave | 01 | compiled |
 | CPA as an external-SI case, with its guards | 02 | compiled |
-| The recipe, the 23 starts, the scans and the private fingerprints for Liu, Cheong and Paton | 03 | held |
-| The searches, and our own graft for TS1b_n | 04 | held |
-| The 17 plans with our structures, 15 of them run, and one Phase 3 page | 05 | held |
+| The recipe, the 23 starts, the scans and the private fingerprints for Liu, Cheong and Paton | 03 | compiled |
+| The searches, and our own graft for TS1b_n | 04 | compiled |
+| The 17 plans with our structures, 15 of them run, and one Phase 3 page | 05 | compiled |
 | The old results of v0.3.0 to v0.9.0 cut to numbers, and synthetic old-format files | 06 | held |
 | The tests, inputs, plans and fixtures switch to our structures | 07, 08, 09 | held |
 | The rest leaves, the withdrawn list is completed, and the end scans run | 10 | held |
@@ -187,9 +187,9 @@ The lead ruled on all of them on 12-14. "Appendix B" is the architect's file nam
 |---|---|---|---|---|---|
 | 01 | candidates-out | no | v0.10.6 slice 10 on main | at once | compiled |
 | 02 | cpa-external-si | no | 01 | at once | compiled |
-| 03 | recipe and starts | no | 02 | not needed | **held** |
-| 04 | searches and grafts | GPU | 03, TJ's approval of the ADR | waits for TJ's look | **held** |
-| 05 | plans and runs, then the Phase 3 page | GPU | 04 | the same | **held** |
+| 03 | recipe and starts | no | 02 | not needed | compiled |
+| 04 | searches and grafts | GPU | 03, TJ's approval of the ADR | waits for TJ's look | compiled |
+| 05 | plans and runs, then the Phase 3 page | GPU | 04 | the same | compiled |
 | 06 | old results to numbers | no | 05 built; it can run while TJ looks | after TJ's look | **held** |
 | 07 | unit and integration tests switch | no | TJ's confirm, 06 | yes | **held** |
 | 08 | Liu: e2e, inputs, 14 plans, fixtures | by-hand modules | 07 | yes | **held** |
@@ -304,6 +304,9 @@ One ADR: "A structure whose source doesn't allow sharing is replaced by one eta 
 |---|---|---|
 | OPR.0.10.7.1 | slices/01-candidates-out | The 1,122 unopened candidate files and the 161 proof screenshots leave the current version by name, the five proofs that named the screenshots say so in one line each, and the v0.4.0 record script loses its route to the old candidate commits. |
 | OPR.0.10.7.2 | slices/02-cpa-external-si | No file in git holds a CPA geometry or anything that can rebuild one: the case reads its four structures from the user's copy of the paper's SI, the CPA tests that need one skip without it and say why, and the scrub and a private guard refuse the files' return. |
+| OPR.0.10.7.3 | slices/03-recipe-starts | eta gets its own start structures for 12 transition states and 11 molecules, made by a committed script from a SMILES and a table of round numbers before any search runs, and private scans show that no paper geometry is in them. |
+| OPR.0.10.7.4 | slices/04-searches | eta finds its own 12 transition states and 11 molecules from slice 03's starts and grafts TS1b_n's start, by rules written before the first search, with a sha256 chain from start to result and every result kept as a candidate. |
+| OPR.0.10.7.5 | slices/05-plans-runs-page | The 17 run plans get our structures, 15 of them run, and TJ sees one page with every transition state, its mode and every changed result, while no committed plan or fixture is replaced. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
