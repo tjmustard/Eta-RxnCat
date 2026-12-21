@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-builder.md - guard CLEAR: 35 starts from the committed recipe; 195 tests, 13 of 13 mutants caught; private scans 0 hits
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
