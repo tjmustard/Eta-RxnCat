@@ -604,3 +604,28 @@ def test_the_script_refuses_a_run_folder_inside_the_repository() -> None:
     """The run folder is outside the repository (nothing durable in git by accident)."""
     with pytest.raises(AssertionError):
         os_.main(["records", "--run", str(os_.REPO / "docs")])
+
+
+def test_the_other_methyl_is_the_one_the_first_remedy_did_not_turn() -> None:
+    """Lead ruling 12-21 07:16Z (option B): turn the methyl that has not moved, by 60 degrees."""
+    symbols, start = os_.read_start("dimethyltetrazine", "start")
+    mode = [[0.0, 0.0, 0.0] for _ in symbols]
+    mol = seeds.parse(RECIPE["starts"]["dimethyltetrazine"]["smiles"])
+    methyls = [a.GetIdx() for a in mol.GetAtoms() if a.GetSymbol() == "C" and not a.GetIsAromatic()]
+    assert len(methyls) == 2
+    for first in methyls:
+        group = [first] + [
+            n.GetIdx() for n in mol.GetAtomWithIdx(first).GetNeighbors() if n.GetSymbol() == "H"
+        ]
+        for i in group:
+            mode[i] = [1.0, 0.0, 0.0]
+        current = os_.rotate_group("dimethyltetrazine", start, mode, 60.0)
+        again, root, moved = os_.turn_other_methyl("dimethyltetrazine", start, current)
+        other = next(m for m in methyls if m != first)
+        assert root == other and sorted(moved)[0] == pytest.approx(0.0, abs=1e-6)
+        turned = [i for i in range(len(symbols)) if seeds.dist(current[i], again[i]) > 1e-6]
+        assert set(turned) <= {
+            other,
+            *(n.GetIdx() for n in mol.GetAtomWithIdx(other).GetNeighbors() if n.GetSymbol() == "H"),
+        }
+        mode = [[0.0, 0.0, 0.0] for _ in symbols]

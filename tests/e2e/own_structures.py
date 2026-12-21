@@ -955,6 +955,95 @@ def relax_molecule(name: str, run: Path, cfg: Settings) -> dict[str, Any]:
     }
 
 
+def turn_other_methyl(
+    name: str, start: Coords, current: Coords, degrees: float = 60.0
+) -> tuple[Coords, int, list[float]]:
+    """Turn the methyl that the first remedy did not turn (lead ruling 12-21 07:16Z, option B).
+
+    The first remedy turned the methyl that moves in the mode; the other one is found by how far
+    each methyl's first H has moved about its C-ring bond from ``start`` to ``current``: the group
+    that moved less is turned by ``degrees``. Returns the new coordinates, the methyl carbon that
+    was turned and the two measured turns (degrees, in the order of the groups found).
+    """
+    mol = seeds.parse(RECIPE["starts"][name]["smiles"])
+    groups: list[tuple[int, int, int, list[int]]] = []
+    for bond in mol.GetBonds():
+        if bond.GetBondTypeAsDouble() != 1.0 or bond.IsInRing():
+            continue
+        for a, b in (
+            (bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()),
+            (bond.GetEndAtomIdx(), bond.GetBeginAtomIdx()),
+        ):
+            far = _far_side(mol, a, b)
+            if far is not None and mol.GetAtomWithIdx(b).GetSymbol() == "C" and len(far) == 4:
+                q = next(
+                    n.GetIdx() for n in mol.GetAtomWithIdx(a).GetNeighbors() if n.GetIdx() != b
+                )
+                groups.append((a, b, q, far))
+    if len(groups) != 2:
+        raise ValueError(f"{name}: expected two methyl groups, found {len(groups)}")
+    moved = []
+    for a, b, q, far in groups:
+        h = next(i for i in far if i != b)
+        moved.append(
+            abs(seeds.wrap(seeds.torsion(current, q, a, b, h) - seeds.torsion(start, q, a, b, h)))
+        )
+    a, b, _, far = groups[0] if moved[0] <= moved[1] else groups[1]
+    axis = seeds.unit(seeds.sub(current[b], current[a]))
+    out = list(current)
+    for i in far:
+        out[i] = seeds.rotate(current[i], current[b], axis, math.radians(degrees))
+    return out, b, moved
+
+
+def relax_other_methyl(name: str, run: Path, cfg: Settings) -> dict[str, Any]:
+    """The lead's extra remedy for a molecule with an imaginary mode left: turn the other methyl.
+
+    Runs after ``relax_molecule`` stopped (record and relaxed file exist). One more optimisation,
+    frequencies and the four conditions, same settings; the attempt is appended to the record.
+    """
+    from eta_rxncat.core import ThermoAnalysisOptions
+    from eta_rxncat.optimize import GeometricOptimizer
+    from eta_rxncat.thermo.modes import normal_modes
+
+    record = json.loads((run / "molecules" / f"{name}.json").read_text())
+    symbols, start = read_start(name, "start")
+    _, current_raw = seeds.read_xyz(run / "molecules" / f"{name}.relaxed.xyz")
+    turned, root, moved = turn_other_methyl(name, start, _as_coords(current_raw))
+    engine = _engine(_uma_level(cfg))
+    analysis = ThermoAnalysisOptions()
+    started = time.monotonic()
+    result = GeometricOptimizer().minimize(_state(symbols, turned), engine)
+    final = _as_coords(result.final_state.coordinates)
+    hessian = engine.evaluate(result.final_state, forces=False, hessian=True)
+    modes = normal_modes(symbols, final, hessian.hessian_hartree_per_bohr2, analysis=analysis)
+    freqs = [float(f) for f in modes.frequencies_cm1]
+    problems = molecule_problems(name, final, freqs, analysis.imag_tol_cm1)
+    record["attempts"].append(
+        {
+            "attempt": len(record["attempts"]) + 1,
+            "n_steps": result.n_steps,
+            "energy_hartree": float(result.final_energy_hartree),
+            "lowest_frequency_cm1": min(freqs),
+            "n_imaginary": sum(1 for f in freqs if f < -analysis.imag_tol_cm1),
+            "problems": problems,
+            "turned_other_methyl_60_degrees": True,
+            "methyl_carbon_turned": root,
+            "first_h_turn_of_each_methyl_degrees": moved,
+            "lead_ruling": "12-21 07:16Z, option B, after the failure",
+            "wall_s": time.monotonic() - started,
+        }
+    )
+    record["counts"] = not problems
+    record["relaxed_sha256"] = write_xyz(
+        run / "molecules" / f"{name}.relaxed.xyz",
+        symbols,
+        final,
+        f"{name} relaxed on UMA by own_structures.py",
+    )
+    return record
+
+
 def relax_start(name: str, label: str, run: Path, cfg: Settings) -> dict[str, Any]:
     """Step 2: relax one TS start on GFN2 with the held atoms frozen."""
     from eta_rxncat.mapping import relax_constrained_core
@@ -1354,6 +1443,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--ts")
     parser.add_argument("--try", dest="try_", type=int, choices=[1, 2], default=1)
     parser.add_argument("--only")
+    parser.add_argument(
+        "--other-methyl",
+        action="store_true",
+        help="molecules: the lead's extra remedy, turn the methyl the first remedy did not turn",
+    )
     parser.add_argument("--engine", choices=["gfn2", "uma"])
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
@@ -1383,7 +1477,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         for n in MOLECULE_NAMES:
             if args.only and n != args.only:
                 continue
-            report = relax_molecule(n, run, cfg)
+            report = (
+                relax_other_methyl(n, run, cfg)
+                if args.other_methyl
+                else relax_molecule(n, run, cfg)
+            )
             (run / "molecules" / f"{n}.json").write_text(
                 json.dumps(report, sort_keys=True, indent=1) + "\n"
             )
