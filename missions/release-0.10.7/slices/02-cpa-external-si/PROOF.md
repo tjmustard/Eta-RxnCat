@@ -12,6 +12,7 @@ All in `proof/01-builder.md`: inputs (section 1), outside sha256s (2), graph, di
 
 - proof/01-builder.md - guard CLEAR: 37 files out of git; digests unchanged; suites 6036p/1s with SI, 5896p/141s without (57 new skips, all CPA); guard and scrub 0 hits; one host-line overrun
 - proof/02-builder.md - guard CLEAR: old CPA graph on the withdrawn list (33 entries); scrub refuses 37 of 37 under new names; suites 6036p/1s and 5896p/141s; guard 0 hits
+- proof/03-qa.md - qa PASS: fix 59f26b8: scrub refuses 37/37 at old paths and 37/37 renamed; scrub tests 149p both envs, mutant caught; guard 0 hits; 21 nodes reconciled
 
 ## Residue / caveats
 
