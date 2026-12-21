@@ -1,0 +1,31 @@
+{
+ "attempts": [
+  {
+   "attempt": 1,
+   "energy_hartree": -310.76229689188966,
+   "lowest_frequency_cm1": 307.39866255156795,
+   "n_imaginary": 0,
+   "n_steps": 8,
+   "problems": [],
+   "wall_s": 15.155791153025348
+  }
+ ],
+ "counts": true,
+ "engine": {
+  "level": "uma",
+  "versions": {
+   "eta-rxncat": "0.10.3",
+   "fairchem-core": "2.26.0",
+   "geometric": "1.1.1",
+   "numpy": "2.4.6",
+   "python": "3.12.16",
+   "rdkit": "2026.9.2",
+   "torch": "2.13.0+cu129"
+  }
+ },
+ "kind": "molecule",
+ "name": "P1a_n",
+ "outcome": "found",
+ "relaxed_sha256": "449cb05b3ef7ba59cb8e6779f770cf225c1e43c9f55a88f2f45f8a44bbc1b400",
+ "start_sha256": "6e9f2ee0c43e290c610e5e0664552069e3e13be0af25cb01980fe3a8b854290d"
+}

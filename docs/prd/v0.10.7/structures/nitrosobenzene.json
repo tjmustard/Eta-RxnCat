@@ -1,0 +1,31 @@
+{
+ "attempts": [
+  {
+   "attempt": 1,
+   "energy_hartree": -361.5520057433299,
+   "lowest_frequency_cm1": 98.40671334703745,
+   "n_imaginary": 0,
+   "n_steps": 8,
+   "problems": [],
+   "wall_s": 14.845104670035653
+  }
+ ],
+ "counts": true,
+ "engine": {
+  "level": "uma",
+  "versions": {
+   "eta-rxncat": "0.10.3",
+   "fairchem-core": "2.26.0",
+   "geometric": "1.1.1",
+   "numpy": "2.4.6",
+   "python": "3.12.16",
+   "rdkit": "2026.9.2",
+   "torch": "2.13.0+cu129"
+  }
+ },
+ "kind": "molecule",
+ "name": "nitrosobenzene",
+ "outcome": "found",
+ "relaxed_sha256": "77cbc5bab2e2331900c91b0b73b10f0d4962d7ff52c0b6758cf8507b246b13a7",
+ "start_sha256": "581cc56db47d0d906d60352d04f04e1abe1058f70eea07d989f25497413c9f1e"
+}

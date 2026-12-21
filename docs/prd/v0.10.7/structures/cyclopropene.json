@@ -1,0 +1,31 @@
+{
+ "attempts": [
+  {
+   "attempt": 1,
+   "energy_hartree": -116.60397282776822,
+   "lowest_frequency_cm1": 602.2784762306997,
+   "n_imaginary": 0,
+   "n_steps": 7,
+   "problems": [],
+   "wall_s": 14.351501817000099
+  }
+ ],
+ "counts": true,
+ "engine": {
+  "level": "uma",
+  "versions": {
+   "eta-rxncat": "0.10.3",
+   "fairchem-core": "2.26.0",
+   "geometric": "1.1.1",
+   "numpy": "2.4.6",
+   "python": "3.12.16",
+   "rdkit": "2026.9.2",
+   "torch": "2.13.0+cu129"
+  }
+ },
+ "kind": "molecule",
+ "name": "cyclopropene",
+ "outcome": "found",
+ "relaxed_sha256": "add13b71cb21aebad028e64cf01caedfcecd33abadf03c1aa4b2c1a66667d654",
+ "start_sha256": "dd504a3c603f9690349a648aff92db831632bf5fe92075567195a767557a1486"
+}

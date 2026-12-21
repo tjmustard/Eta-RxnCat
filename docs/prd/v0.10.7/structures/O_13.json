@@ -1,0 +1,179 @@
+{
+ "kind": "ts",
+ "name": "O_13",
+ "outcome": "stop",
+ "tries": [
+  {
+   "label": "start1",
+   "relax": {
+    "energy_hartree": -41.47609632596,
+    "engine": {
+     "level": "gfn2",
+     "versions": {
+      "eta-rxncat": "0.10.3",
+      "fairchem-core": "2.26.0",
+      "geometric": "1.1.1",
+      "numpy": "2.4.6",
+      "python": "3.12.16",
+      "rdkit": "2026.9.2",
+      "torch": "2.13.0+cu129"
+     }
+    },
+    "held_atoms": [
+     0,
+     9,
+     11,
+     13,
+     14
+    ],
+    "label": "start1",
+    "n_steps": 37,
+    "name": "O_13",
+    "relaxed_start_sha256": "055de69232a01c8fe406a33edadb61661238d54b528b9c8b6ce909e29821884b",
+    "start_sha256": "05533b9eaed7f7ffd54149d89a7a720cc5577b3c318f63435be7605f015662bf",
+    "wall_s": 5.109801465994678
+   },
+   "search": {
+    "chosen_member": null,
+    "dG_dagger_1M_kcal_mol": null,
+    "engine": {
+     "eta_version": "0.10.6",
+     "level": "uma",
+     "versions": {
+      "eta-rxncat": "0.10.3",
+      "fairchem-core": "2.26.0",
+      "geometric": "1.1.1",
+      "numpy": "2.4.6",
+      "python": "3.12.16",
+      "rdkit": "2026.9.2",
+      "torch": "2.13.0+cu129"
+     }
+    },
+    "label": "start1",
+    "members": [],
+    "name": "O_13",
+    "outcome": "miss",
+    "plan_digest": "e22c76d1eca9336914c7198f698a7036e031af01ba91cd8c2185e21642c095ee",
+    "plan_sha256": "e22c76d1eca9336914c7198f698a7036e031af01ba91cd8c2185e21642c095ee",
+    "reactant_g_hartree": {
+     "dimethylamine_enamine": -251.70626988111994,
+     "nitrosobenzene": -361.481515758747
+    },
+    "relaxed_start_sha256": "055de69232a01c8fe406a33edadb61661238d54b528b9c8b6ce909e29821884b",
+    "result_files": {},
+    "settings": {
+     "ensemble_options": {
+      "energy_window_kcal_mol": 3.0,
+      "flag_dG_kcal_mol": 0.05,
+      "max_automorphisms": 100000,
+      "max_research": 10,
+      "n_embed": 10,
+      "n_perturb": 10,
+      "perturb_sigma_angstrom": 0.3,
+      "pre_dedup_rmsd_angstrom": 0.125,
+      "random_seed": 42,
+      "rmsd_dedup_angstrom": 0.125
+     },
+     "ts_fallback_bool": true
+    },
+    "stage_keys": [
+     {
+      "frequency_key": null,
+      "index": 0,
+      "pre_relax_key": null,
+      "source": "seed",
+      "ts_opt_key": "cf34493aad53dd4bd4339cb0eef98557fdb93e1369bdebba9f13f9c87aa2ac2e"
+     }
+    ],
+    "ts_node_g_hartree": null,
+    "wall_s": 36.989210807019845
+   }
+  },
+  {
+   "label": "start2",
+   "relax": {
+    "energy_hartree": -41.45167076514,
+    "engine": {
+     "level": "gfn2",
+     "versions": {
+      "eta-rxncat": "0.10.3",
+      "fairchem-core": "2.26.0",
+      "geometric": "1.1.1",
+      "numpy": "2.4.6",
+      "python": "3.12.16",
+      "rdkit": "2026.9.2",
+      "torch": "2.13.0+cu129"
+     }
+    },
+    "held_atoms": [
+     0,
+     9,
+     11,
+     13,
+     14
+    ],
+    "label": "start2",
+    "n_steps": 50,
+    "name": "O_13",
+    "relaxed_start_sha256": "ec64e95c79e64b10e6465e2c48dcd0879b1ab8b9e522348faf81263d3e5695a4",
+    "start_sha256": "db5cd57af84c061cc2b4d4a1f82fd6d70f783c89d70e03071743d18ac6121fde",
+    "wall_s": 7.567204790015239
+   },
+   "search": {
+    "chosen_member": null,
+    "dG_dagger_1M_kcal_mol": null,
+    "engine": {
+     "eta_version": "0.10.6",
+     "level": "uma",
+     "versions": {
+      "eta-rxncat": "0.10.3",
+      "fairchem-core": "2.26.0",
+      "geometric": "1.1.1",
+      "numpy": "2.4.6",
+      "python": "3.12.16",
+      "rdkit": "2026.9.2",
+      "torch": "2.13.0+cu129"
+     }
+    },
+    "label": "start2",
+    "members": [],
+    "name": "O_13",
+    "outcome": "miss",
+    "plan_digest": "49b34de95abe0851b7b9d7d44188147c2eab1eca4322dc547538ebf42cf048a6",
+    "plan_sha256": "49b34de95abe0851b7b9d7d44188147c2eab1eca4322dc547538ebf42cf048a6",
+    "reactant_g_hartree": {
+     "dimethylamine_enamine": -251.70626970473106,
+     "nitrosobenzene": -361.4815155392294
+    },
+    "relaxed_start_sha256": "ec64e95c79e64b10e6465e2c48dcd0879b1ab8b9e522348faf81263d3e5695a4",
+    "result_files": {},
+    "settings": {
+     "ensemble_options": {
+      "energy_window_kcal_mol": 3.0,
+      "flag_dG_kcal_mol": 0.05,
+      "max_automorphisms": 100000,
+      "max_research": 10,
+      "n_embed": 10,
+      "n_perturb": 10,
+      "perturb_sigma_angstrom": 0.3,
+      "pre_dedup_rmsd_angstrom": 0.125,
+      "random_seed": 42,
+      "rmsd_dedup_angstrom": 0.125
+     },
+     "ts_fallback_bool": true
+    },
+    "stage_keys": [
+     {
+      "frequency_key": null,
+      "index": 0,
+      "pre_relax_key": null,
+      "source": "seed",
+      "ts_opt_key": "961d980a8fb9d6e47811982333e24d267a3a3caccb5e4122cf34a113641ec41a"
+     }
+    ],
+    "ts_node_g_hartree": null,
+    "wall_s": 32.712202156020794
+   }
+  }
+ ]
+}

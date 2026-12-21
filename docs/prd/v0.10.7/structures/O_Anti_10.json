@@ -1,0 +1,143 @@
+{
+ "kind": "ts",
+ "name": "O_Anti_10",
+ "outcome": "engine failure, no verdict",
+ "tries": [
+  {
+   "label": "start1",
+   "relax": {
+    "energy_hartree": -57.05359528413,
+    "engine": {
+     "level": "gfn2",
+     "versions": {
+      "eta-rxncat": "0.10.3",
+      "fairchem-core": "2.26.0",
+      "geometric": "1.1.1",
+      "numpy": "2.4.6",
+      "python": "3.12.16",
+      "rdkit": "2026.9.2",
+      "torch": "2.13.0+cu129"
+     }
+    },
+    "held_atoms": [
+     1,
+     2,
+     3,
+     17,
+     18,
+     19,
+     20
+    ],
+    "label": "start1",
+    "n_steps": 147,
+    "name": "O_Anti_10",
+    "relaxed_start_sha256": "f59e3d75a7de780d1562d3066266e8bce5796f0bd28ed2ba00bca5891a8d749e",
+    "start_sha256": "1c800008971f9f25b49d13ca71afa7ffbc4d9845bf66026b025d3aace79afffc",
+    "wall_s": 62.70596755197039
+   },
+   "search": {
+    "chosen_member": null,
+    "dG_dagger_1M_kcal_mol": null,
+    "engine": {
+     "eta_version": "0.10.6",
+     "level": "uma",
+     "versions": {
+      "eta-rxncat": "0.10.3",
+      "fairchem-core": "2.26.0",
+      "geometric": "1.1.1",
+      "numpy": "2.4.6",
+      "python": "3.12.16",
+      "rdkit": "2026.9.2",
+      "torch": "2.13.0+cu129"
+     }
+    },
+    "label": "start1",
+    "members": [],
+    "name": "O_Anti_10",
+    "outcome": "miss",
+    "plan_digest": "e232366d0eacc8ab4bac7a5a87f7a72333a08ea49adb6a3dc28be576ef698972",
+    "plan_sha256": "e232366d0eacc8ab4bac7a5a87f7a72333a08ea49adb6a3dc28be576ef698972",
+    "reactant_g_hartree": {
+     "nitrosobenzene": -361.4815157774957,
+     "proline_enamine": -517.7010510285577
+    },
+    "relaxed_start_sha256": "f59e3d75a7de780d1562d3066266e8bce5796f0bd28ed2ba00bca5891a8d749e",
+    "result_files": {},
+    "settings": {
+     "ensemble_options": {
+      "energy_window_kcal_mol": 3.0,
+      "flag_dG_kcal_mol": 0.05,
+      "max_automorphisms": 100000,
+      "max_research": 10,
+      "n_embed": 10,
+      "n_perturb": 10,
+      "perturb_sigma_angstrom": 0.3,
+      "pre_dedup_rmsd_angstrom": 0.125,
+      "random_seed": 42,
+      "rmsd_dedup_angstrom": 0.125
+     },
+     "ts_fallback_bool": true
+    },
+    "stage_keys": [
+     {
+      "frequency_key": null,
+      "index": 0,
+      "pre_relax_key": null,
+      "source": "seed",
+      "ts_opt_key": "31b529cc36d4d2225abc6e3b795679c1a4746e3a19542e4acf50f2d720694a1a"
+     }
+    ],
+    "ts_node_g_hartree": null,
+    "wall_s": 94.64517967798747
+   }
+  },
+  {
+   "label": "start2",
+   "not_judged": {
+    "attempts": [
+     {
+      "ended_by": "SIGABRT sent by the builder",
+      "wall_s": 2920
+     },
+     {
+      "ended_by": "timeout SIGABRT at 48 min, exit 124",
+      "wall_s": 2880
+     }
+    ],
+    "kind": "engine_failure",
+    "reason": "UMA search stalled twice in the optimizer worker (relax_constrained_core inside the ts ensemble): 48 min at 0% GPU each time, no verdict, no third run (lead ruling 12-21)"
+   },
+   "relax": {
+    "energy_hartree": -57.0588631501,
+    "engine": {
+     "level": "gfn2",
+     "versions": {
+      "eta-rxncat": "0.10.3",
+      "fairchem-core": "2.26.0",
+      "geometric": "1.1.1",
+      "numpy": "2.4.6",
+      "python": "3.12.16",
+      "rdkit": "2026.9.2",
+      "torch": "2.13.0+cu129"
+     }
+    },
+    "held_atoms": [
+     1,
+     2,
+     3,
+     17,
+     18,
+     19,
+     20
+    ],
+    "label": "start2",
+    "n_steps": 69,
+    "name": "O_Anti_10",
+    "relaxed_start_sha256": "625d0047118ff6f5b86f06ed4e2c4abab0cfa8d32ebf8bff1a4af5708d993497",
+    "start_sha256": "dc9239661800e76add68771152388778f27c8de9b177f72bb8df670f1955993b",
+    "wall_s": 28.914967235992663
+   },
+   "search": null
+  }
+ ]
+}

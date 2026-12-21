@@ -1,0 +1,63 @@
+{
+ "attempts": [
+  {
+   "attempt": 1,
+   "energy_hartree": -374.9820572910481,
+   "lowest_frequency_cm1": -31.90556450313598,
+   "n_imaginary": 1,
+   "n_steps": 7,
+   "problems": [
+    "imaginary_mode"
+   ],
+   "turned_group_60_degrees": true,
+   "wall_s": 2.713027532969136
+  },
+  {
+   "attempt": 2,
+   "energy_hartree": -374.9820570922605,
+   "lowest_frequency_cm1": -30.74983004265738,
+   "n_imaginary": 1,
+   "n_steps": 6,
+   "problems": [
+    "imaginary_mode"
+   ],
+   "wall_s": 1.1226005339995027
+  },
+  {
+   "attempt": 3,
+   "energy_hartree": -374.9820572800247,
+   "first_h_turn_of_each_methyl_degrees": [
+    1.2309558054669196,
+    60.95212198794758
+   ],
+   "lead_ruling": "12-21 07:16Z, option B, after the failure",
+   "lowest_frequency_cm1": -31.792660899711322,
+   "methyl_carbon_turned": 10,
+   "n_imaginary": 1,
+   "n_steps": 6,
+   "problems": [
+    "imaginary_mode"
+   ],
+   "turned_other_methyl_60_degrees": true,
+   "wall_s": 15.092458432016429
+  }
+ ],
+ "counts": false,
+ "engine": {
+  "level": "uma",
+  "versions": {
+   "eta-rxncat": "0.10.3",
+   "fairchem-core": "2.26.0",
+   "geometric": "1.1.1",
+   "numpy": "2.4.6",
+   "python": "3.12.16",
+   "rdkit": "2026.9.2",
+   "torch": "2.13.0+cu129"
+  }
+ },
+ "kind": "molecule",
+ "name": "dimethyltetrazine",
+ "outcome": "stop",
+ "relaxed_sha256": "e40c25f07c97bde9a0afa3288c17032d843f59f4832e02c3288b58132a65c17a",
+ "start_sha256": "bacd85785664d042bd44f519ab9989ba3601cdcfb6d39c31a5f6ea68f08db748"
+}
