@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executing
+- hacf_status: executed
 - status: active
-- last event: 2026-12-20T19:48:27+00:00 executing
+- last event: 2026-12-21T01:11:17+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -18,3 +18,4 @@
 - 2026-12-20T18:25:25+00:00 executed
 - 2026-12-20T19:47:20+00:00 audit_failed
 - 2026-12-20T19:48:27+00:00 executing - Fix round 1: add the old CPA graph to the scrub's withdrawn list; reword the first sentence of the external-SI paragraph in POLICY.md.
+- 2026-12-21T01:11:17+00:00 executed - Fix round 1: the old CPA graph is on the withdrawn list (33 entries, a SPEC count defect); POLICY first sentence reworded; scrub refuses 37 of 37 under new names.
