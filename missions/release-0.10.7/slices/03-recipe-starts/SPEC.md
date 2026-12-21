@@ -10,7 +10,7 @@ intent: "eta gets its own start structures for 12 transition states and 11 molec
 depends_on: [OPR.0.10.7.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/structures/**", tests/unit/test_own_structures.py]
@@ -120,11 +120,11 @@ US3, US5
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; Start sha; the inputs' sha256s.
-- [ ] `RECIPE.md`, `recipe.json`, `seeds.py`. Commit (the recipe's commit).
-- [ ] The clean folder, two runs, the opened files. The starts, seeds and `starts.sha256`.
-- [ ] `test_own_structures.py`, with its two tests that must fail.
-- [ ] The scans, their planted files, the counts, the run on HEAD, main and the tags.
+- [x] `hyper_codegraph.py index`; progress `executing`; Start sha; the inputs' sha256s.
+- [x] `RECIPE.md`, `recipe.json`, `seeds.py`. Commit (the recipe's commit).
+- [x] The clean folder, two runs, the opened files. The starts, seeds and `starts.sha256`.
+- [x] `test_own_structures.py`, with its two tests that must fail.
+- [x] The scans, their planted files, the counts, the run on HEAD, main and the tags.
 - [ ] Scan the new files **before** they're staged. Both suites through the host line at 4096 MiB (SR-2). The gates below. Commit.
 - [ ] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 

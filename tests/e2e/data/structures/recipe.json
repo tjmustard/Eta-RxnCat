@@ -252,5 +252,30 @@
       "chiral": false,
       "ch2": [[5, 6], [14, 15], [17, 18]]
     }
+  },
+  "seeds": {
+    "TS1a_n": {"start1": 2, "start2": 3},
+    "TS1a_x": {"start1": 4, "start2": 2},
+    "TS1b_n": {"start1": 4, "start2": 7},
+    "TS1b_x": {"start1": 2, "start2": 5},
+    "TS3a": {"start1": 1, "start2": 2},
+    "TS4a": {"start1": 1, "start2": 2},
+    "N_Anti_12": {"start1": 2, "start2": 2},
+    "O_Anti_10": {"start1": 2, "start2": 1},
+    "O_Syn_11": {"start1": 1, "start2": 1},
+    "O_13": {"start1": 4, "start2": 2},
+    "N_14_prime": {"start1": 1, "start2": 1},
+    "N_14": {"start1": 1, "start2": 1},
+    "cyclopentadiene": {"start": 1},
+    "dimethoxybutadiene": {"start": 1},
+    "dimethyltetrazine": {"start": 1},
+    "bis_cf3_tetrazine": {"start": 1},
+    "cyclopropene": {"start": 1},
+    "cyclobutene": {"start": 1},
+    "proline_enamine": {"start": 3},
+    "dimethylamine_enamine": {"start": 1},
+    "nitrosobenzene": {"start": 1},
+    "P1a_n": {"start": 1},
+    "P1b_x": {"start": 1}
   }
 }

@@ -636,6 +636,7 @@ nodes:
   - tests/e2e/data/cases/ru-metathesis-martinez2022/SOURCES.md
   - tests/e2e/ir_si_to_xyz.py
   - tests/e2e/build_case_graph.py
+  - tests/unit/test_own_structures.py
   description: >-
     species.py: run_species caches conformers..SPs; kept|superseded_by_push|dropped;
     mirror on the pairing (ADR-0104): degeneracy_check+mirror_partners, SpeciesResult
