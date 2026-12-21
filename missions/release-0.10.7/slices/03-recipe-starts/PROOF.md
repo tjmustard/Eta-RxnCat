@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-builder.md - guard CLEAR: 35 starts from the committed recipe; 195 tests, 13 of 13 mutants caught; private scans 0 hits
+- proof/02-qa.md - qa PASS: 35 starts rebuilt clean from the recipe commit byte-identical; --check 0.000000 A; suites +195, 0 new skips; private scans 0 unexpected on HEAD, main, 17 tags
 
 ## Residue / caveats
 

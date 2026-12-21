@@ -2,7 +2,7 @@
 id: OPR.0.10.7.3
 slice: 03-recipe-starts
 mission: release-0.10.7
-status: active
+status: done
 stage: wip
 verified: "2026-12-21 against scaffold (hyper_scope slice create)"
 created: "2026-12-21"
@@ -10,7 +10,7 @@ intent: "eta gets its own start structures for 12 transition states and 11 molec
 depends_on: [OPR.0.10.7.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/structures/**", tests/unit/test_own_structures.py]
