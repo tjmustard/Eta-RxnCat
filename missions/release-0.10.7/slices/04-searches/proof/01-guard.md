@@ -164,6 +164,13 @@ promoted.
 - Decided 2026-12-21 (TJ, via the lead): **O_13 is dropped from this release's tests.** Reason, TJ's words:
   "It likely needs DFT level of theory to capture this TS." The Phase 3 page says: not found from our
   own starts; likely needs DFT-level theory. No more O_13 searches.
+- Lead deviation, 2026-12-21 (ruled after the stall): O_Anti_10's try 2 had converged two stationary
+  points and cached their Hessians before it hung. Judged on the CPU with no engine call, by eta's
+  `validate_transition_state` (defaults) and the slice's `judge_member`: both are the same saddle
+  (one imaginary mode, -343.5 cm-1, forming overlap 0.755, forming bond 1-19 at 1.984 A, in phase),
+  both pass the eta gate, the SMILES bond check, the proton rule (H 18 bonded to atom 20, 1.67 A from
+  atom 17) and the recipe's rule; the private scan found 0 hits. **Not counted as found**: the SPEC
+  has no rule for a point recovered from a hung run, so TJ decides. dG not computed.
 - Held for TJ via the lead: dimethyltetrazine/TS3a, O_Anti_10, the GPU limit. A decision page with the
   structures, modes and trajectories was built outside git on 2026-12-21.
 - Step 3 for TS3a, the 23 table rows for it, and the full suites are open.
