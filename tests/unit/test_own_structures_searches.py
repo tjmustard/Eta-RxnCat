@@ -516,6 +516,25 @@ def test_the_records_follow_the_run_folder_and_hold_no_geometry(tmp_path: Path) 
         os_.assert_no_geometry(record)
 
 
+def test_an_unjudged_try_is_recorded_as_an_engine_failure_or_a_hold(tmp_path: Path) -> None:
+    """A try with no verdict says why: the engine stalled twice, or the lead held the search."""
+    run = _fake_run(tmp_path)
+    for name, kind in (("TS3a", "held"), ("N_14", "engine_failure")):
+        folder = run / "ts" / name / "start1"
+        symbols, coords = os_.read_start(name, "start1")
+        os_.write_xyz(folder / "relaxed_start.xyz", symbols, coords, "relaxed")
+        (folder / "relax.json").write_text(json.dumps({"name": name, "n_steps": 3}))
+        (folder / "not_judged.json").write_text(json.dumps({"kind": kind, "reason": "test"}))
+    out = tmp_path / "records"
+    os_.build_records(run, out)
+    data = {n: json.loads((out / f"{n}.json").read_text()) for n in ("TS3a", "N_14")}
+    assert data["TS3a"]["outcome"] == "held for TJ"
+    assert data["N_14"]["outcome"] == "engine failure, no verdict"
+    assert data["TS3a"]["tries"][0]["search"] is None
+    for record in data.values():
+        os_.assert_no_geometry(record)
+
+
 def test_the_candidates_are_copied_with_a_sha256_list_in_the_run_folder(tmp_path: Path) -> None:
     """Chosen files and relaxed starts are copied byte for byte; SHA256SUMS stays in the run."""
     run = _fake_run(tmp_path)

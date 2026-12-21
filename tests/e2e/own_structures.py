@@ -1370,6 +1370,16 @@ def build_records(run: Path, out: Path) -> list[Path]:
         for label in ("start1", "start2"):
             folder = run / "ts" / name / label
             if not (folder / "judge.json").exists():
+                unjudged = folder / "not_judged.json"
+                if unjudged.exists() and (folder / "relax.json").exists():
+                    tries.append(
+                        {
+                            "label": label,
+                            "relax": json.loads((folder / "relax.json").read_text()),
+                            "search": None,
+                            "not_judged": json.loads(unjudged.read_text()),
+                        }
+                    )
                 continue
             judge = json.loads((folder / "judge.json").read_text())
             relax = json.loads((folder / "relax.json").read_text())
@@ -1381,9 +1391,14 @@ def build_records(run: Path, out: Path) -> list[Path]:
             "dropped": "dropped",
             "stop": "stop",
         }.get(next_step(name, statuses), "incomplete")
+        reasons = [t["not_judged"]["kind"] for t in tries if t.get("not_judged")]
+        if outcome == "incomplete" and reasons:
+            outcome = {"engine_failure": "engine failure, no verdict", "held": "held for TJ"}.get(
+                reasons[-1], "incomplete"
+            )
         record: dict[str, Any] = {"name": name, "kind": "ts", "outcome": outcome, "tries": tries}
         if outcome == "found":
-            found = next(t for t in tries if t["search"]["outcome"] == "found")
+            found = next(t for t in tries if t["search"] and t["search"]["outcome"] == "found")
             record["chosen"] = {
                 "label": found["label"],
                 "member": found["search"]["chosen_member"],
