@@ -161,6 +161,10 @@ promoted.
 
 ## Residue
 
-- Held for TJ via the lead: O_13, dimethyltetrazine/TS3a, O_Anti_10, the GPU limit.
+- Decided 2026-12-21 (TJ, via the lead): **O_13 is dropped from this release's tests.** Reason, TJ's words:
+  "It likely needs DFT level of theory to capture this TS." The Phase 3 page says: not found from our
+  own starts; likely needs DFT-level theory. No more O_13 searches.
+- Held for TJ via the lead: dimethyltetrazine/TS3a, O_Anti_10, the GPU limit. A decision page with the
+  structures, modes and trajectories was built outside git on 2026-12-21.
 - Step 3 for TS3a, the 23 table rows for it, and the full suites are open.
 - RECIPE.md "See section 8" dangles (unchanged by ruling).
