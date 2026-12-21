@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: compiled
 node_id: eta_rxncat_species_runner
 parent: null
-hacf_touches: [tests/e2e/own_structures.py, "tests/unit/**/*.py", "docs/prd/v0.10.7/structures/**", "tests/candidate_outputs/v0.10.7/structures/**"]
+hacf_touches: [tests/e2e/own_structures.py, "tests/e2e/own_structures_*.py", "tests/unit/**/*.py", "docs/prd/v0.10.7/structures/**", "tests/candidate_outputs/v0.10.7/structures/**"]
 hacf_oracle: [[uv, run, "--no-sync", ruff, check, .], [uv, run, "--no-sync", ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, "--no-sync", mypy], [uv, run, "--no-sync", pytest], [python3, tools/publish_scrub.py]]
 lore_refs: []
 hacf_legacy_source: null
@@ -51,6 +51,12 @@ Everything found here is a **candidate**. Slice 05 uses the same bytes, and only
 - `N_14` and `N_14_prime` each get a plan of their own.
 
 **The tooling** is one script, `tests/e2e/own_structures.py`, with a unit test on the fake engine. It renders the plans, judges the results and writes the records. It's committed **before the first engine run.**
+
+**The result rules have one implementation** (lead, 2026-12-21). Slice 03 wrote them twice: as prose in RECIPE.md §3, "What a search result must meet", and as code in `RESULT_RULES` in `tests/unit/test_own_structures.py`.
+- `RESULT_RULES` moves into `tests/e2e/own_structures.py`, or into a module beside it named `tests/e2e/own_structures_*.py`. The judge uses that one.
+- `test_own_structures.py` imports it from there. Its tests stay as they are, and must pass unchanged.
+- A new test checks that every TS named in RECIPE.md §3 has exactly one rule in the code, and that the code has no rule for a TS that §3 doesn't name.
+- **RECIPE.md isn't edited.** It is the record committed before any start. Its line "See section 8" points at a section that doesn't exist; the proof notes this, and nothing else is done about it.
 
 ### 2. When a TS counts (R15)
 
@@ -126,6 +132,7 @@ US3, US5
 5. No scan hit, with the fingerprint counts fixed in slice 03.
 6. No existing plan, fixture, pin or test changes.
 7. The unit test shows that the judge refuses: a proton at 2.3 Å; the wrong face; the wrong rotamer of N_14; a lower-energy member that doesn't count.
+8. The result rules exist once in code, in `tests/e2e/`. `test_own_structures.py` imports them, and its tests pass unchanged. A test matches them one to one with the TSs that RECIPE.md §3 names. RECIPE.md is unchanged.
 
 ## 3. Implementation Plan (Task List)
 
