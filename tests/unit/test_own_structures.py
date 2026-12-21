@@ -57,37 +57,11 @@ def _symbols(name: str) -> list[str]:
 
 
 # --- the result rules of the recipe ("What a search result must meet") -----------------------
+# They are written once, in tests/e2e/own_structures.py (slice 04), and imported here.
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "e2e"))
+from own_structures import RESULT_RULES  # noqa: E402
 
-def _closer(
-    c: list[tuple[float, float, float]], atoms: list[int], near: list[int], far: list[int]
-) -> bool:
-    here = seeds.centroid(c, atoms)
-    return bool(
-        seeds.dist(here, seeds.centroid(c, near)) < seeds.dist(here, seeds.centroid(c, far))
-    )
-
-
-def _t(c: list[tuple[float, float, float]], *atoms: int) -> float:
-    return float(seeds.torsion(c, *atoms))
-
-
-RESULT_RULES = {
-    "TS1a_n": lambda c: _closer(c, [7], [0, 4], [6]),
-    "TS1a_x": lambda c: _closer(c, [7], [6], [0, 4]),
-    "TS1b_n": lambda c: _closer(c, [7, 8], [0, 4], [6]),
-    "TS1b_x": lambda c: _closer(c, [7, 8], [6], [0, 4]),
-    "TS3a": lambda c: _closer(c, [8], [4, 5], [1, 2]),
-    "TS4a": lambda c: _closer(c, [8], [4, 5], [1, 2]),
-    "O_13": lambda c: _t(c, 0, 9, 11, 13) > 0,
-    "N_14_prime": lambda c: (
-        _t(c, 0, 1, 2, 4) > 0 and abs(_t(c, 1, 2, 4, 5)) < abs(_t(c, 1, 2, 4, 11))
-    ),
-    "N_14": lambda c: _t(c, 0, 1, 2, 4) > 0 and abs(_t(c, 1, 2, 4, 5)) > abs(_t(c, 1, 2, 4, 11)),
-    "N_Anti_12": lambda c: abs(_t(c, 0, 6, 7, 8)) > 90 and _t(c, 6, 7, 8, 10) < 0,
-    "O_Anti_10": lambda c: abs(_t(c, 4, 3, 2, 1)) > 90 and _t(c, 3, 2, 1, 19) < 0,
-    "O_Syn_11": lambda c: abs(_t(c, 7, 3, 2, 1)) < 90 and _t(c, 3, 2, 1, 18) > 0,
-}
 COUNTERPARTS = [
     ("TS1a_n", "TS1a_x"),
     ("TS1a_x", "TS1a_n"),
