@@ -10,7 +10,7 @@ intent: "eta gets its own start structures for 12 transition states and 11 molec
 depends_on: [OPR.0.10.7.2]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/data/structures/**", tests/unit/test_own_structures.py]
@@ -125,8 +125,8 @@ US3, US5
 - [x] The clean folder, two runs, the opened files. The starts, seeds and `starts.sha256`.
 - [x] `test_own_structures.py`, with its two tests that must fail.
 - [x] The scans, their planted files, the counts, the run on HEAD, main and the tags.
-- [ ] Scan the new files **before** they're staged. Both suites through the host line at 4096 MiB (SR-2). The gates below. Commit.
-- [ ] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
+- [x] Scan the new files **before** they're staged. Both suites through the host line at 4096 MiB (SR-2). The gates below. Commit.
+- [x] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 
 **For the audit:** build the starts yourself in a clean folder from the recipe's commit, run `--check`, and compare `RECIPE.md` with Appendix B, value by value. Map the new files to `eta_rxncat_species_runner`.
 
@@ -144,15 +144,15 @@ US3, US5
 
 ## Proof contract
 
-- [ ] The inputs' sha256s; both commits' shas, in order.
-- [ ] The clean folder: how it was made, the check that none of the 237 paths is in it, and the list of opened files.
-- [ ] The table of 35 starts: seed, forming distances, rules met, sha256. No coordinate.
-- [ ] `--check`: command, exit, largest difference.
-- [ ] The two tests that must fail, and how they failed.
-- [ ] The fingerprint counts per paper, the four planted files, and the results at HEAD, main and the 17 tags (counts and path groups).
-- [ ] The scan of every file this slice adds: no hit.
-- [ ] Both suites (without any SI folder in a no-extras environment; with it in the main one): command, exit, totals against slice 02.
-- [ ] ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
+- [x] The inputs' sha256s; both commits' shas, in order.
+- [x] The clean folder: how it was made, the check that none of the 237 paths is in it, and the list of opened files.
+- [x] The table of 35 starts: seed, forming distances, rules met, sha256. No coordinate.
+- [x] `--check`: command, exit, largest difference.
+- [x] The two tests that must fail, and how they failed.
+- [x] The fingerprint counts per paper, the four planted files, and the results at HEAD, main and the 17 tags (counts and path groups).
+- [x] The scan of every file this slice adds: no hit.
+- [x] Both suites (without any SI folder in a no-extras environment; with it in the main one): command, exit, totals against slice 02.
+- [x] ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
 
 ## Source material
 
