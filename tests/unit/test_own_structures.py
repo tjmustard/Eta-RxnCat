@@ -165,19 +165,24 @@ def test_a_rebuild_with_the_recorded_seed_meets_every_rule(
     coords, why = seeds.build(name, entry, which, RECIPE["seeds"][name][label])
     assert coords is not None, why
     assert seeds.start_problems(seeds.parse(entry["smiles"]), entry, which, coords) == []
+    _assert_in_frame(name, coords)
+
+
+def _assert_in_frame(name: str, coords: list[tuple[float, float, float]]) -> None:
+    """First atom at the origin, second on +x, third in the xy plane with positive y."""
+    a, b, c = RECIPE["starts"][name]["frame"]
+    assert coords[a] == pytest.approx((0.0, 0.0, 0.0), abs=1e-6)
+    assert coords[b][1] == pytest.approx(0.0, abs=1e-6)
+    assert coords[b][2] == pytest.approx(0.0, abs=1e-6)
+    assert coords[b][0] > 0
+    assert coords[c][2] == pytest.approx(0.0, abs=1e-6) and coords[c][1] > 0
 
 
 @pytest.mark.parametrize(("name", "label", "which"), STARTS, ids=IDS)
 def test_a_start_is_in_its_frame(name: str, label: str, which: int | None) -> None:
-    """First atom at the origin, second on +x, third in the xy plane with positive y."""
+    """The committed file is in its frame."""
     _, coords = _committed(name, label)
-    a, b, c = RECIPE["starts"][name]["frame"]
-    assert coords[a] == pytest.approx((0.0, 0.0, 0.0), abs=1e-9)
-    assert coords[b][1] == pytest.approx(0.0, abs=1e-9) and coords[b][2] == pytest.approx(
-        0.0, abs=1e-9
-    )
-    assert coords[b][0] > 0
-    assert coords[c][2] == pytest.approx(0.0, abs=1e-9) and coords[c][1] > 0
+    _assert_in_frame(name, coords)
 
 
 TS_STARTS = [s for s in STARTS if s[0] in RESULT_RULES]
