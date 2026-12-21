@@ -1,0 +1,31 @@
+{
+ "attempts": [
+  {
+   "attempt": 1,
+   "energy_hartree": -517.8717346641682,
+   "lowest_frequency_cm1": 43.12822429074624,
+   "n_imaginary": 0,
+   "n_steps": 35,
+   "problems": [],
+   "wall_s": 16.366024071001448
+  }
+ ],
+ "counts": true,
+ "engine": {
+  "level": "uma",
+  "versions": {
+   "eta-rxncat": "0.10.3",
+   "fairchem-core": "2.26.0",
+   "geometric": "1.1.1",
+   "numpy": "2.4.6",
+   "python": "3.12.16",
+   "rdkit": "2026.9.2",
+   "torch": "2.13.0+cu129"
+  }
+ },
+ "kind": "molecule",
+ "name": "proline_enamine",
+ "outcome": "found",
+ "relaxed_sha256": "397a222cc02f7e02d57f5170180ca6bac536eeb0c75e9514e3bd495f01c6a15b",
+ "start_sha256": "3fe6676446be00abdab0c133d11b168180ca31aff703ad15df88f429e611d096"
+}

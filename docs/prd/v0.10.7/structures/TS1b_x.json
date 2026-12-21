@@ -1,0 +1,138 @@
+{
+ "chosen": {
+  "files": {
+   "result.mode.json": "1c2e7bd36471d54a100acc95170c8b82b5ea4a52161f5c5ea96ce865f2216201",
+   "result.xyz": "9574897113886da53f780ad864ca330d79708f68b90e7f3db6162ba6db18246d"
+  },
+  "label": "start1",
+  "member": 0
+ },
+ "energy_vs_old_result": {
+  "compared": true,
+  "difference_kcal_mol": 0.0002345972792821618,
+  "marked": false,
+  "old": -349.8444406053801,
+  "ours": -349.84444023152554,
+  "quantity": "G_hartree",
+  "source": "v0.10.0 t4.uma"
+ },
+ "kind": "ts",
+ "name": "TS1b_x",
+ "outcome": "found",
+ "tries": [
+  {
+   "label": "start1",
+   "relax": {
+    "energy_hartree": -25.26070064119,
+    "engine": {
+     "level": "gfn2",
+     "versions": {
+      "eta-rxncat": "0.10.3",
+      "fairchem-core": "2.26.0",
+      "geometric": "1.1.1",
+      "numpy": "2.4.6",
+      "python": "3.12.16",
+      "rdkit": "2026.9.2",
+      "torch": "2.13.0+cu129"
+     }
+    },
+    "held_atoms": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "label": "start1",
+    "n_steps": 8,
+    "name": "TS1b_x",
+    "relaxed_start_sha256": "e6c572cea62754acd4bd7aaba047a167c1a35ec9722a8a6607d5be1d4c5da899",
+    "start_sha256": "f847cbd9f56d06ea0b6b250dc5eb7f8b9e0306d5d37825d068e6d3080b52a365",
+    "wall_s": 1.0905690760118887
+   },
+   "search": {
+    "chosen_member": 0,
+    "dG_dagger_1M_kcal_mol": 28.610359030034328,
+    "engine": {
+     "eta_version": "0.10.6",
+     "level": "uma",
+     "versions": {
+      "eta-rxncat": "0.10.3",
+      "fairchem-core": "2.26.0",
+      "geometric": "1.1.1",
+      "numpy": "2.4.6",
+      "python": "3.12.16",
+      "rdkit": "2026.9.2",
+      "torch": "2.13.0+cu129"
+     }
+    },
+    "label": "start1",
+    "members": [
+     {
+      "G_hartree": -349.84444023152554,
+      "counts": true,
+      "failed": [],
+      "forming_distances_angstrom": [
+       2.2063621786778342,
+       2.2601831689489233
+      ],
+      "forming_stretch_overlap": null,
+      "frequency_cm1": -553.374793354278,
+      "index": 0,
+      "n_imaginary": 1,
+      "proton": null,
+      "reflected_through_xy": false,
+      "renamed_h_pairs": [],
+      "source": "seed"
+     }
+    ],
+    "name": "TS1b_x",
+    "outcome": "found",
+    "plan_digest": "e119a86108380f94add5beec9fa9e6b9d7dc84dec3e3a9f932a9d7da75d6dddd",
+    "plan_sha256": "e119a86108380f94add5beec9fa9e6b9d7dc84dec3e3a9f932a9d7da75d6dddd",
+    "reactant_g_hartree": {
+     "cyclobutene": -155.8824143349353,
+     "cyclopentadiene": -194.01063800183996
+    },
+    "relaxed_start_sha256": "e6c572cea62754acd4bd7aaba047a167c1a35ec9722a8a6607d5be1d4c5da899",
+    "result_files": {
+     "result.mode.json": "1c2e7bd36471d54a100acc95170c8b82b5ea4a52161f5c5ea96ce865f2216201",
+     "result.xyz": "9574897113886da53f780ad864ca330d79708f68b90e7f3db6162ba6db18246d"
+    },
+    "settings": {
+     "ensemble_options": {
+      "energy_window_kcal_mol": 3.0,
+      "flag_dG_kcal_mol": 0.05,
+      "max_automorphisms": 100000,
+      "max_research": 10,
+      "n_embed": 10,
+      "n_perturb": 10,
+      "perturb_sigma_angstrom": 0.3,
+      "pre_dedup_rmsd_angstrom": 0.125,
+      "random_seed": 42,
+      "rmsd_dedup_angstrom": 0.125
+     },
+     "ts_fallback_bool": true
+    },
+    "stage_keys": [
+     {
+      "frequency_key": "32d9a5200fd7dd89db4871809c0eaf34456027d33d9a874c76c9f2fece03325e",
+      "index": 0,
+      "pre_relax_key": null,
+      "source": "seed",
+      "ts_opt_key": "150873be178ed01eab546ee4dc7893c9af0433206878d4e9b4c10d925ca64de3"
+     },
+     {
+      "ff_energy_kcal_mol": 28.976104292985884,
+      "frequency_key": null,
+      "index": 1,
+      "pre_relax_key": "0ef500276a3ee444b5262c3d4045e8996e4b2220e68f4e90e9eb11dc431f5804",
+      "source": "openconf:0",
+      "ts_opt_key": "6529ccbec67735e1c1cf20cf1ed2e41cb34a922315896c49178f63945248c9b8"
+     }
+    ],
+    "ts_node_g_hartree": -349.84444023152554,
+    "wall_s": 35.36862686701352
+   }
+  }
+ ]
+}

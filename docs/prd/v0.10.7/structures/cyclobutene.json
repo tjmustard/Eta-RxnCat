@@ -1,0 +1,31 @@
+{
+ "attempts": [
+  {
+   "attempt": 1,
+   "energy_hartree": -155.94727063184942,
+   "lowest_frequency_cm1": 316.19573437250875,
+   "n_imaginary": 0,
+   "n_steps": 5,
+   "problems": [],
+   "wall_s": 14.757964144984726
+  }
+ ],
+ "counts": true,
+ "engine": {
+  "level": "uma",
+  "versions": {
+   "eta-rxncat": "0.10.3",
+   "fairchem-core": "2.26.0",
+   "geometric": "1.1.1",
+   "numpy": "2.4.6",
+   "python": "3.12.16",
+   "rdkit": "2026.9.2",
+   "torch": "2.13.0+cu129"
+  }
+ },
+ "kind": "molecule",
+ "name": "cyclobutene",
+ "outcome": "found",
+ "relaxed_sha256": "b7324ab6bd12576da11e7de9acde37d7177ea66d9e5e911c01dce0d9c77b0fa1",
+ "start_sha256": "e31bf6f17baf871b03e5c0bda07d4570ce3e45e1e03dca46b283a9a4fe0ec80d"
+}

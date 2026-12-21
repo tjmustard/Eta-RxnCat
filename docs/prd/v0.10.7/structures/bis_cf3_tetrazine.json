@@ -1,0 +1,43 @@
+{
+ "attempts": [
+  {
+   "attempt": 1,
+   "energy_hartree": -970.6009030682927,
+   "lowest_frequency_cm1": -24.46955628145068,
+   "n_imaginary": 1,
+   "n_steps": 6,
+   "problems": [
+    "imaginary_mode"
+   ],
+   "turned_group_60_degrees": true,
+   "wall_s": 14.256184248020872
+  },
+  {
+   "attempt": 2,
+   "energy_hartree": -970.6008922101187,
+   "lowest_frequency_cm1": -19.107682717731517,
+   "n_imaginary": 0,
+   "n_steps": 6,
+   "problems": [],
+   "wall_s": 0.9272365299984813
+  }
+ ],
+ "counts": true,
+ "engine": {
+  "level": "uma",
+  "versions": {
+   "eta-rxncat": "0.10.3",
+   "fairchem-core": "2.26.0",
+   "geometric": "1.1.1",
+   "numpy": "2.4.6",
+   "python": "3.12.16",
+   "rdkit": "2026.9.2",
+   "torch": "2.13.0+cu129"
+  }
+ },
+ "kind": "molecule",
+ "name": "bis_cf3_tetrazine",
+ "outcome": "found",
+ "relaxed_sha256": "0f5b6d927834b1fd00f74afe5f7c6666a04c93f6ba104c5b59b9df61d87deaa1",
+ "start_sha256": "a83bf070e48ad1cfa5dbd425306769b28e0f29e520d67e4fe9328255d8bdd523"
+}

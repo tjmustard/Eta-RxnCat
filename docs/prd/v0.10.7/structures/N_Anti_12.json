@@ -1,0 +1,156 @@
+{
+ "chosen": {
+  "files": {
+   "result.mode.json": "610f438ec70962a5ac033ff708227deb0e8a7d9264c404d1765918fa9b424b09",
+   "result.xyz": "851ca83676db99e8718047b6cd4479050afa4df42cda164a4b7c1a1e189963cf"
+  },
+  "label": "start1",
+  "member": 0
+ },
+ "energy_vs_old_result": {
+  "compared": true,
+  "difference_kcal_mol": 4.165559298758283,
+  "marked": true,
+  "old": -879.1484362488866,
+  "ours": -879.1417980075995,
+  "quantity": "G_hartree",
+  "source": "v0.10.0 t5.uma"
+ },
+ "kind": "ts",
+ "name": "N_Anti_12",
+ "outcome": "found",
+ "tries": [
+  {
+   "label": "start1",
+   "relax": {
+    "energy_hartree": -57.08778952609,
+    "engine": {
+     "level": "gfn2",
+     "versions": {
+      "eta-rxncat": "0.10.3",
+      "fairchem-core": "2.26.0",
+      "geometric": "1.1.1",
+      "numpy": "2.4.6",
+      "python": "3.12.16",
+      "rdkit": "2026.9.2",
+      "torch": "2.13.0+cu129"
+     }
+    },
+    "held_atoms": [
+     3,
+     4,
+     6,
+     7,
+     8,
+     10,
+     11
+    ],
+    "label": "start1",
+    "n_steps": 43,
+    "name": "N_Anti_12",
+    "relaxed_start_sha256": "cf7f9a094af2c7c00b5354799dd2c2aa5da53c46134adfd02a3ad6dcbb83996d",
+    "start_sha256": "4db3d220d650b7aae9665a6365fdd83d9f1a5ec557f0ae67a8c8ea90e40c2308",
+    "wall_s": 9.222570637008175
+   },
+   "search": {
+    "chosen_member": 0,
+    "dG_dagger_1M_kcal_mol": 23.68848419688673,
+    "engine": {
+     "eta_version": "0.10.6",
+     "level": "uma",
+     "versions": {
+      "eta-rxncat": "0.10.3",
+      "fairchem-core": "2.26.0",
+      "geometric": "1.1.1",
+      "numpy": "2.4.6",
+      "python": "3.12.16",
+      "rdkit": "2026.9.2",
+      "torch": "2.13.0+cu129"
+     }
+    },
+    "label": "start1",
+    "members": [
+     {
+      "G_hartree": -879.1417980075995,
+      "counts": true,
+      "failed": [],
+      "forming_distances_angstrom": [
+       1.8587814534796714
+      ],
+      "forming_stretch_overlap": null,
+      "frequency_cm1": -396.27759827482043,
+      "index": 0,
+      "n_imaginary": 1,
+      "proton": {
+       "bonded_to": 3,
+       "distance_to_other_angstrom": 1.5175590006652127,
+       "h": 4,
+       "limit_angstrom": 2.2,
+       "may_move_to": 11,
+       "other": 11,
+       "starts_on": 3
+      },
+      "reflected_through_xy": false,
+      "renamed_h_pairs": [],
+      "source": "seed"
+     }
+    ],
+    "name": "N_Anti_12",
+    "outcome": "found",
+    "plan_digest": "39a7c7580ea5b7c5dcb861a854d92da921c2ac3efb1c01d6476c98b71bd39bac",
+    "plan_sha256": "39a7c7580ea5b7c5dcb861a854d92da921c2ac3efb1c01d6476c98b71bd39bac",
+    "reactant_g_hartree": {
+     "nitrosobenzene": -361.48151530207747,
+     "proline_enamine": -517.7010513039618
+    },
+    "relaxed_start_sha256": "cf7f9a094af2c7c00b5354799dd2c2aa5da53c46134adfd02a3ad6dcbb83996d",
+    "result_files": {
+     "result.mode.json": "610f438ec70962a5ac033ff708227deb0e8a7d9264c404d1765918fa9b424b09",
+     "result.xyz": "851ca83676db99e8718047b6cd4479050afa4df42cda164a4b7c1a1e189963cf"
+    },
+    "settings": {
+     "ensemble_options": {
+      "energy_window_kcal_mol": 3.0,
+      "flag_dG_kcal_mol": 0.05,
+      "max_automorphisms": 100000,
+      "max_research": 10,
+      "n_embed": 10,
+      "n_perturb": 10,
+      "perturb_sigma_angstrom": 0.3,
+      "pre_dedup_rmsd_angstrom": 0.125,
+      "random_seed": 42,
+      "rmsd_dedup_angstrom": 0.125
+     },
+     "ts_fallback_bool": true
+    },
+    "stage_keys": [
+     {
+      "frequency_key": "e3539186a83b54384d8ae48e578d17a385b152a0ea29d2f928e74007557df52d",
+      "index": 0,
+      "pre_relax_key": null,
+      "source": "seed",
+      "ts_opt_key": "5d1e5a8e1eeda4bf80c9ac5f67f79168e817341369f32f6ed5a857d23ae67b92"
+     },
+     {
+      "ff_energy_kcal_mol": 75.73718953551767,
+      "frequency_key": "39a1e762826abb68bb6a8c91d41e123069fd6aa967b2a046edbbc7b52022c429",
+      "index": 1,
+      "pre_relax_key": "a94f31a86e5717450c8f7b251261699259c6507c90e72c08385d4cc24ae5a893",
+      "source": "openconf:1",
+      "ts_opt_key": "cbd779a56c11bb5090e6af0cd6384b0c96de5e831b935ee6283b2086095e6ae5"
+     },
+     {
+      "ff_energy_kcal_mol": 61.62112587369032,
+      "frequency_key": "ec69e0a8825ec4697650b5b94fb969d0b7f7d1bc0b816073d47528f406484b01",
+      "index": 2,
+      "pre_relax_key": "9839d7e8ba7ab3a478bddfc87a8d63cf0304df243d8f9b3fafc2debf25572f0f",
+      "source": "openconf:2",
+      "ts_opt_key": "5359ecfe502dd01c03f7804139e524120b0f722b055b205fd86dd97bc43c6fea"
+     }
+    ],
+    "ts_node_g_hartree": -879.1417980075995,
+    "wall_s": 98.40673233999405
+   }
+  }
+ ]
+}

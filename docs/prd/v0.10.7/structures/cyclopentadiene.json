@@ -1,0 +1,31 @@
+{
+ "attempts": [
+  {
+   "attempt": 1,
+   "energy_hartree": -194.08068156588627,
+   "lowest_frequency_cm1": 341.1890737927932,
+   "n_imaginary": 0,
+   "n_steps": 5,
+   "problems": [],
+   "wall_s": 17.317735574033577
+  }
+ ],
+ "counts": true,
+ "engine": {
+  "level": "uma",
+  "versions": {
+   "eta-rxncat": "0.10.3",
+   "fairchem-core": "2.26.0",
+   "geometric": "1.1.1",
+   "numpy": "2.4.6",
+   "python": "3.12.16",
+   "rdkit": "2026.9.2",
+   "torch": "2.13.0+cu129"
+  }
+ },
+ "kind": "molecule",
+ "name": "cyclopentadiene",
+ "outcome": "found",
+ "relaxed_sha256": "1ccd2ea75ea21098baf300efc8b882875a60a769a49a4dbb648d0933c7b5528c",
+ "start_sha256": "2740fb7d83e6c8eb2ed189a54e09710dfb7befff9f23cb8fb362b51ba836c5ec"
+}

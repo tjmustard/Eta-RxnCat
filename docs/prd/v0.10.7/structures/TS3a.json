@@ -1,0 +1,42 @@
+{
+ "kind": "ts",
+ "name": "TS3a",
+ "outcome": "held for TJ",
+ "tries": [
+  {
+   "label": "start1",
+   "not_judged": {
+    "kind": "held",
+    "reason": "not searched: its reactant dimethyltetrazine kept an imaginary mode after all allowed remedies; the choice is TJ's (lead ruling 12-21)"
+   },
+   "relax": {
+    "energy_hartree": -31.59491810641,
+    "engine": {
+     "level": "gfn2",
+     "versions": {
+      "eta-rxncat": "0.10.3",
+      "fairchem-core": "2.26.0",
+      "geometric": "1.1.1",
+      "numpy": "2.4.6",
+      "python": "3.12.16",
+      "rdkit": "2026.9.2",
+      "torch": "2.13.0+cu129"
+     }
+    },
+    "held_atoms": [
+     0,
+     3,
+     6,
+     7
+    ],
+    "label": "start1",
+    "n_steps": 17,
+    "name": "TS3a",
+    "relaxed_start_sha256": "e5b60cb121598bb644d79f67da09e5b94a0050e4d749771a7dbc6ba61f521a11",
+    "start_sha256": "8e9bdd22f1b312bfbfda13b6cd453b5b29bf1329b37dc68794499d76f3fa5a0a",
+    "wall_s": 1.7423896079999395
+   },
+   "search": null
+  }
+ ]
+}

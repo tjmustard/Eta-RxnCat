@@ -1,0 +1,62 @@
+{
+ "converged": true,
+ "energy_hartree": -25.26109153914,
+ "engine": {
+  "level": "gfn2",
+  "versions": {
+   "eta-rxncat": "0.10.3",
+   "fairchem-core": "2.26.0",
+   "geometric": "1.1.1",
+   "numpy": "2.4.6",
+   "python": "3.12.16",
+   "rdkit": "2026.9.2",
+   "torch": "2.13.0+cu129"
+  }
+ },
+ "fragment": {
+  "name": "cyclobutene",
+  "sha256": "b7324ab6bd12576da11e7de9acde37d7177ea66d9e5e911c01dce0d9c77b0fa1"
+ },
+ "graft_to_ts1b_n_map": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  7,
+  8,
+  17,
+  18,
+  19,
+  20
+ ],
+ "held_atoms": [
+  1,
+  2,
+  3,
+  5
+ ],
+ "kind": "graft",
+ "lists_sha256": "b08d7960651ce04bc1dc4f40673f3a08e2e8da3ec2591da9ffd30a31f0c3661d",
+ "max_steps": 200,
+ "n_steps": 20,
+ "name": "graft_ts1b_n.gfn2",
+ "pure_graft_sha256": "97cfc21b2b8a5c2f37d355eee063c3cfe856e0b4faf8c5d6582fafc9aaf131e8",
+ "relaxed_sha256": "b43c161407defd373ceec7b7a34a76e506b1125bc03a3ae548bde8b30c196ece",
+ "settings_sha256": "ff76a6248515d84338e5c46dbfaccd79d025b592659fd545f436bcd16622c7bb",
+ "template": {
+  "name": "TS1a_n",
+  "sha256": "21731032eadd6e5edf9a1fc96a5b9f8341103d3426b498a6d1c336f1b74c84b6"
+ },
+ "wall_s": 3.402469421038404
+}

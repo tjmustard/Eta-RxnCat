@@ -1,0 +1,31 @@
+{
+ "attempts": [
+  {
+   "attempt": 1,
+   "energy_hartree": -251.83149267467275,
+   "lowest_frequency_cm1": 131.66451035138155,
+   "n_imaginary": 0,
+   "n_steps": 43,
+   "problems": [],
+   "wall_s": 16.079318384989165
+  }
+ ],
+ "counts": true,
+ "engine": {
+  "level": "uma",
+  "versions": {
+   "eta-rxncat": "0.10.3",
+   "fairchem-core": "2.26.0",
+   "geometric": "1.1.1",
+   "numpy": "2.4.6",
+   "python": "3.12.16",
+   "rdkit": "2026.9.2",
+   "torch": "2.13.0+cu129"
+  }
+ },
+ "kind": "molecule",
+ "name": "dimethylamine_enamine",
+ "outcome": "found",
+ "relaxed_sha256": "8455e2492665e75d3aa64f4d3c0748ad336c4155441e16aec31b7876ed77fbc6",
+ "start_sha256": "2287d621fd9a8814dd35364994f8ada33072be6737b31e0eccfcaf36d0bed6d3"
+}
