@@ -24,7 +24,7 @@ eta v0.10.7 takes the Liu 2013, Cheong 2004 and Falcone 2021 (CPA) structures ou
 
 It changes no `src/` file, check value or window.
 
-**Compiled in parts.** Slices 01 to 05 are compiled (03 to 05 on 2026-12-21). **Slices 06 to 12 are held.** 06 to 11 wait for their own SPECs; 12 waits for the history rewrite. No one builds from a held row: it gets its own SPEC first.
+**Compiled in parts.** Slices 01 to 10 are compiled (03 to 10 on 2026-12-21). **Slices 11 and 12 are held.** 11 waits for its own SPEC; 12 waits for the history rewrite. No one builds from a held row: it gets its own SPEC first.
 
 **Compiled from** (in `<planning>/`):
 - `v0.10.7-precompile/Draft_PRD.md`, sha256 `9d315e42995fb00ab08d367c6a8dceacfe5b0710ffb7f9816674721527b7b7fa`;
@@ -87,9 +87,9 @@ With everything calculated from them, that is 237 files for the first two and 37
 | The recipe, the 23 starts, the scans and the private fingerprints for Liu, Cheong and Paton | 03 | compiled |
 | The searches, and our own graft for TS1b_n | 04 | compiled |
 | The 17 plans with our structures, 15 of them run, and one Phase 3 page | 05 | compiled |
-| The old results of v0.3.0 to v0.9.0 cut to numbers, and synthetic old-format files | 06 | held |
-| The tests, inputs, plans and fixtures switch to our structures | 07, 08, 09 | held |
-| The rest leaves, the withdrawn list is completed, and the end scans run | 10 | held |
+| The old results of v0.3.0 to v0.9.0 cut to numbers, and synthetic old-format files | 06 | compiled |
+| The tests, inputs, plans and fixtures switch to our structures | 07, 08, 09 | compiled |
+| The rest leaves, the withdrawn list is completed, and the end scans run | 10 | compiled |
 | Documents and the release record | 11 | held |
 | After the rewrite: the translation table, the header lines, the release text that depends on it | 12 | held |
 
@@ -190,11 +190,11 @@ The lead ruled on all of them on 12-14. "Appendix B" is the architect's file nam
 | 03 | recipe and starts | no | 02 | not needed | compiled |
 | 04 | searches and grafts | GPU | 03, TJ's approval of the ADR | waits for TJ's look | compiled |
 | 05 | plans and runs, then the Phase 3 page | GPU | 04 | the same | compiled |
-| 06 | old results to numbers | no | 05 built; it can run while TJ looks | after TJ's look | **held** |
-| 07 | unit and integration tests switch | no | TJ's confirm, 06 | yes | **held** |
-| 08 | Liu: e2e, inputs, 14 plans, fixtures | by-hand modules | 07 | yes | **held** |
-| 09 | Cheong: tests, 3 plans, fixtures | by-hand modules | 08 | yes | **held** |
-| 10 | the rest out, guards, end scans | no | 09 | at once | **held** |
+| 06 | old results to numbers | no | 05 built; it can run while TJ looks | after TJ's look | compiled |
+| 07 | unit and integration tests switch | no | TJ's confirm, 06 | yes | compiled |
+| 08 | Liu: e2e, inputs, 14 plans, fixtures | by-hand modules | 07 | yes | compiled |
+| 09 | Cheong: tests, 3 plans, fixtures | by-hand modules | 08 | yes | compiled |
+| 10 | the rest out, guards, end scans | no | 09 | at once | compiled |
 | 11 | documents and release record | no | 10 | yes, green before the rewrite | **held** |
 | – | The history rewrite (not a slice) | no | 11 on main, TJ's go | its own plan | – |
 | 12 | after the rewrite | no | the rewrite | with it; then the tag | **held** |
@@ -307,6 +307,11 @@ One ADR: "A structure whose source doesn't allow sharing is replaced by one eta 
 | OPR.0.10.7.3 | slices/03-recipe-starts | eta gets its own start structures for 12 transition states and 11 molecules, made by a committed script from a SMILES and a table of round numbers before any search runs, and private scans show that no paper geometry is in them. |
 | OPR.0.10.7.4 | slices/04-searches | eta finds its own 12 transition states and 11 molecules from slice 03's starts and grafts TS1b_n's start, by rules written before the first search, with a sha256 chain from start to result and every result kept as a candidate. |
 | OPR.0.10.7.5 | slices/05-plans-runs-page | The 17 run plans get our structures, 15 of them run, and TJ sees one page with every transition state, its mode and every changed result, while no committed plan or fixture is replaced. |
+| OPR.0.10.7.6 | slices/06-old-results | The 97 fixtures of v0.3.0 to v0.9.0 stop holding geometry from Liu 2013 or Cheong 2004 while what they proved stays readable as numbers, and every test that read one still checks what it checked or the proof names what it no longer recomputes. |
+| OPR.0.10.7.7 | slices/07-unit-switch | Every unit and integration test that reads one of the 23 old structures reads ours instead, so hiding the 23 files breaks no test outside tests/e2e/. |
+| OPR.0.10.7.8 | slices/08-liu-e2e | The committed plans and fixtures for Liu 2013 become ours (the e2e5 inputs, the 14 Tier 1 to 4 plans and v0.10.7's Tier 1 to 4 fixtures), so hiding Liu 2013's files breaks no test. |
+| OPR.0.10.7.9 | slices/09-cheong-e2e | The committed plans and fixtures for Cheong 2004 become ours (the three Tier 5 plans and the 14 files in tests/data/), so hiding Cheong 2004's files breaks no test. |
+| OPR.0.10.7.10 | slices/10-rest-out-guards | The current version holds no structure from Liu 2013, Cheong 2004, Paton 2011 or Falcone 2021 and nothing calculated from one, a whole-tree scan shows it, and the scrub and the private guard refuse a return. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status
