@@ -10,7 +10,7 @@ intent: "eta finds its own 12 transition states and 11 molecules from slice 03's
 depends_on: [OPR.0.10.7.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: blocked
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: [tests/e2e/own_structures.py, "tests/e2e/own_structures_*.py", "tests/unit/**/*.py", "docs/prd/v0.10.7/structures/**", "tests/candidate_outputs/v0.10.7/structures/**"]
@@ -136,10 +136,10 @@ US3, US5
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] Check that TJ approved the ADR. `hyper_codegraph.py index`; progress `executing`; Start sha.
+- [x] Check that TJ approved the ADR. `hyper_codegraph.py index`; progress `executing`; Start sha.
 - [ ] `own_structures.py`, its unit test, the rendered plans bound offline. Both suites. Commit (C1).
 - [ ] Through the host line at 14336 MiB for UMA and 4096 MiB for GFN2 alone (SR-2): steps 1 to 4 of section 1, on a fresh store in scratch.
-- [ ] The scans, then the records (commit), then the candidates (commit, alone).
+- [x] The scans, then the records (commit), then the candidates (commit, alone).
 - [ ] Scrub, the private guard on the range, the gates below. Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 
 **Stop and tell the lead if:** one of the nine TSs misses twice; a molecule or a graft fails; a scan hits; the GPU time passes 2 hours.
