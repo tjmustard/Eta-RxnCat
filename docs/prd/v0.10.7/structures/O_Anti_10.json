@@ -1,7 +1,19 @@
 {
+ "chosen": {
+  "files": {
+   "result.mode.json": "07e21166422ed9578af522a08f98ea3d178e49d3dab6c95d55cd01d8a5d5aef7",
+   "result.xyz": "1d94f5fe7567e2d2e33ca6d7acffb320e5b92e04c204ac4b9f1d98b9325407af"
+  },
+  "label": "start2",
+  "member": 1
+ },
+ "energy_vs_old_result": {
+  "compared": false,
+  "reason": "no stored node energy for this TS (failed node)"
+ },
  "kind": "ts",
  "name": "O_Anti_10",
- "outcome": "engine failure, no verdict",
+ "outcome": "found",
  "tries": [
   {
    "label": "start1",
@@ -93,20 +105,6 @@
   },
   {
    "label": "start2",
-   "not_judged": {
-    "attempts": [
-     {
-      "ended_by": "SIGABRT sent by the builder",
-      "wall_s": 2920
-     },
-     {
-      "ended_by": "timeout SIGABRT at 48 min, exit 124",
-      "wall_s": 2880
-     }
-    ],
-    "kind": "engine_failure",
-    "reason": "UMA search stalled twice in the optimizer worker (relax_constrained_core inside the ts ensemble): 48 min at 0% GPU each time, no verdict, no third run (lead ruling 12-21)"
-   },
    "relax": {
     "energy_hartree": -57.0588631501,
     "engine": {
@@ -137,7 +135,91 @@
     "start_sha256": "dc9239661800e76add68771152388778f27c8de9b177f72bb8df670f1955993b",
     "wall_s": 28.914967235992663
    },
-   "search": null
+   "search": {
+    "chosen_member": 1,
+    "dG_dagger_1M_kcal_mol": 29.14201132444459,
+    "label": "start2",
+    "members": [
+     {
+      "G_hartree": -879.1331068564239,
+      "counts": true,
+      "failed": [],
+      "forming_distances_angstrom": [
+       1.983972116717582
+      ],
+      "forming_stretch_overlap": 0.7552871138346327,
+      "frequency_cm1": -343.4504938863541,
+      "index": 0,
+      "n_imaginary": 1,
+      "proton": {
+       "bonded_to": 20,
+       "distance_to_other_angstrom": 1.666871415792582,
+       "h": 18,
+       "limit_angstrom": 2.2,
+       "may_move_to": 17,
+       "other": 17,
+       "starts_on": 20
+      },
+      "reflected_through_xy": false,
+      "renamed_h_pairs": [],
+      "source": "seed"
+     },
+     {
+      "G_hartree": -879.1331072589288,
+      "counts": true,
+      "failed": [],
+      "forming_distances_angstrom": [
+       1.983971036896477
+      ],
+      "forming_stretch_overlap": 0.7553327779218539,
+      "frequency_cm1": -343.4786705989803,
+      "index": 1,
+      "n_imaginary": 1,
+      "proton": {
+       "bonded_to": 20,
+       "distance_to_other_angstrom": 1.6668751270399917,
+       "h": 18,
+       "limit_angstrom": 2.2,
+       "may_move_to": 17,
+       "other": 17,
+       "starts_on": 20
+      },
+      "reflected_through_xy": false,
+      "renamed_h_pairs": [],
+      "source": "second_ts_opt"
+     }
+    ],
+    "name": "O_Anti_10",
+    "outcome": "found",
+    "reactant_g_hartree": {
+     "nitrosobenzene": -361.48151530207747,
+     "proline_enamine": -517.7010513039618
+    },
+    "recovered": {
+     "counted_by": "TJ, 2026-12-22: 'A meant count the recovered saddle'",
+     "engine_failure_before": {
+      "attempts": [
+       {
+        "ended_by": "SIGABRT sent by the builder",
+        "wall_s": 2920
+       },
+       {
+        "ended_by": "timeout SIGABRT at 48 min, exit 124",
+        "wall_s": 2880
+       }
+      ],
+      "kind": "engine_failure",
+      "reason": "UMA search stalled twice in the optimizer worker (relax_constrained_core inside the ts ensemble): 48 min at 0% GPU each time, no verdict, no third run (lead ruling 12-21)"
+     },
+     "what": "the two converged stationary points the second try stored before it stalled, judged on the CPU with no engine call; the free energy is eta's ts_thermochemistry replayed on the stored Hessian; reactant free energies are those of the same two molecules in the N_Anti_12 run"
+    },
+    "relaxed_start_sha256": "625d0047118ff6f5b86f06ed4e2c4abab0cfa8d32ebf8bff1a4af5708d993497",
+    "result_files": {
+     "result.mode.json": "07e21166422ed9578af522a08f98ea3d178e49d3dab6c95d55cd01d8a5d5aef7",
+     "result.xyz": "1d94f5fe7567e2d2e33ca6d7acffb320e5b92e04c204ac4b9f1d98b9325407af"
+    },
+    "ts_node_g_hartree": -879.1331072589288
+   }
   }
  ]
 }
