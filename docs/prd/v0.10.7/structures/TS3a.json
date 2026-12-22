@@ -1,14 +1,22 @@
 {
+ "chosen": {
+  "files": {
+   "result.mode.json": "637e32ff7e3cac053ecb03def2cabf1ffd5c8d83353b5082b1c60b4991619f66",
+   "result.xyz": "45cbbf4732ec593f015fc4245927c0e8bcada143acf4177e9900b08cbf74b443"
+  },
+  "label": "start1",
+  "member": 0
+ },
+ "energy_vs_old_result": {
+  "compared": false,
+  "reason": "no barrier in our run"
+ },
  "kind": "ts",
  "name": "TS3a",
- "outcome": "held for TJ",
+ "outcome": "found",
  "tries": [
   {
    "label": "start1",
-   "not_judged": {
-    "kind": "held",
-    "reason": "not searched: its reactant dimethyltetrazine kept an imaginary mode after all allowed remedies; the choice is TJ's (lead ruling 12-21)"
-   },
    "relax": {
     "energy_hartree": -31.59491810641,
     "engine": {
@@ -36,7 +44,90 @@
     "start_sha256": "8e9bdd22f1b312bfbfda13b6cd453b5b29bf1329b37dc68794499d76f3fa5a0a",
     "wall_s": 1.7423896079999395
    },
-   "search": null
+   "search": {
+    "chosen_member": 0,
+    "dG_dagger_1M_kcal_mol": null,
+    "engine": {
+     "eta_version": "0.10.6",
+     "level": "uma",
+     "versions": {
+      "eta-rxncat": "0.10.3",
+      "fairchem-core": "2.26.0",
+      "geometric": "1.1.1",
+      "numpy": "2.4.6",
+      "python": "3.12.16",
+      "rdkit": "2026.9.2",
+      "torch": "2.13.0+cu129"
+     }
+    },
+    "label": "start1",
+    "members": [
+     {
+      "G_hartree": -491.43897684295655,
+      "counts": true,
+      "failed": [],
+      "forming_distances_angstrom": [
+       2.1946759012209522,
+       2.215399589126079
+      ],
+      "forming_stretch_overlap": null,
+      "frequency_cm1": -461.0584126800719,
+      "index": 0,
+      "n_imaginary": 1,
+      "proton": null,
+      "reflected_through_xy": false,
+      "renamed_h_pairs": [],
+      "source": "seed"
+     }
+    ],
+    "name": "TS3a",
+    "outcome": "found",
+    "plan_digest": "99e8346a7a028c534bb89f9a2dcf6960d368cd112bff7b627afc50d883bf8eb3",
+    "plan_sha256": "99e8346a7a028c534bb89f9a2dcf6960d368cd112bff7b627afc50d883bf8eb3",
+    "reactant_g_hartree": {
+     "cyclopropene": -116.5679674864145,
+     "dimethyltetrazine": null
+    },
+    "relaxed_start_sha256": "e5b60cb121598bb644d79f67da09e5b94a0050e4d749771a7dbc6ba61f521a11",
+    "result_files": {
+     "result.mode.json": "637e32ff7e3cac053ecb03def2cabf1ffd5c8d83353b5082b1c60b4991619f66",
+     "result.xyz": "45cbbf4732ec593f015fc4245927c0e8bcada143acf4177e9900b08cbf74b443"
+    },
+    "settings": {
+     "ensemble_options": {
+      "energy_window_kcal_mol": 3.0,
+      "flag_dG_kcal_mol": 0.05,
+      "max_automorphisms": 100000,
+      "max_research": 10,
+      "n_embed": 10,
+      "n_perturb": 10,
+      "perturb_sigma_angstrom": 0.3,
+      "pre_dedup_rmsd_angstrom": 0.125,
+      "random_seed": 42,
+      "rmsd_dedup_angstrom": 0.125
+     },
+     "ts_fallback_bool": true
+    },
+    "stage_keys": [
+     {
+      "frequency_key": "6308b3d3fc4804078f2b08acf8bda16bbd9820371f99f02b95f4e70bace5ccfc",
+      "index": 0,
+      "pre_relax_key": null,
+      "source": "seed",
+      "ts_opt_key": "e7407618afe9b18c99f94860f57df73e54a7df8f97b8517d4bebd6fe96f97927"
+     },
+     {
+      "ff_energy_kcal_mol": 66.99574526028223,
+      "frequency_key": "e6c55ad8d395ba192b7098889365582096489a88212751fb36eb3f3edaf698d2",
+      "index": 1,
+      "pre_relax_key": "ed35bdca09d13cb6b15132dc48a320cab131f6ef45760a6d1be8d451b2e3c1c6",
+      "source": "openconf:1",
+      "ts_opt_key": "919c5e049b6091d8fb3728556a7e705b85e610120b9c94626b76f42600d065c5"
+     }
+    ],
+    "ts_node_g_hartree": -491.43897684295655,
+    "wall_s": 38.178964299033396
+   }
   }
  ]
 }
