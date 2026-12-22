@@ -1,0 +1,24 @@
+{
+ "commands": [
+  {
+   "label": "gas",
+   "phase_a_wall_time_s": 7.948564089951105,
+   "scheduler_wall_time_s": 8.044452086905949,
+   "stall_cap_reached_node_ids": [],
+   "stall_count": 0,
+   "wall_time_s": 8.045625575934537
+  },
+  {
+   "label": "main",
+   "phase_a_wall_time_s": 0.4506784559926018,
+   "scheduler_wall_time_s": 1.1353370039723814,
+   "stall_cap_reached_node_ids": [],
+   "stall_count": 0,
+   "wall_time_s": 1.1364744049496949
+  }
+ ],
+ "engine": "gfn2",
+ "nodes": {},
+ "stall_count": 0,
+ "tier": "t2"
+}

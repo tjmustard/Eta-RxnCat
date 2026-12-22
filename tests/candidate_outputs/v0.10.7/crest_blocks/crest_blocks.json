@@ -1,0 +1,78 @@
+{
+ "blocks": {
+  "proline_N": {
+   "argv": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryMax=256M",
+    "-p",
+    "MemorySwapMax=0",
+    "crest",
+    "seed.xyz",
+    "--gfnff",
+    "--cinp",
+    "constr.inp",
+    "--subrmsd",
+    "--chrg",
+    "0",
+    "--uhf",
+    "0",
+    "-T",
+    "8"
+   ],
+   "frozen_0_based": [
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "n_conformers": 128,
+   "sha256": "05fd0f0e20a7d9db3b6f4016571094820897115bcc4ac564cec73fb3c0fa07c8",
+   "wall_time_s": 14.138245548005216
+  },
+  "proline_N_loose": {
+   "argv": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--quiet",
+    "-p",
+    "MemoryMax=256M",
+    "-p",
+    "MemorySwapMax=0",
+    "crest",
+    "seed.xyz",
+    "--gfnff",
+    "--cinp",
+    "constr.inp",
+    "--subrmsd",
+    "--chrg",
+    "0",
+    "--uhf",
+    "0",
+    "-T",
+    "8"
+   ],
+   "frozen_0_based": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "n_conformers": 45,
+   "sha256": "9c4c68486dbe639a0b15b429edd53697e6000fc2fd4b6090c9996fe41598dabe",
+   "wall_time_s": 14.79052032600157
+  }
+ },
+ "seed_sha256": "a1a1ab34e4b4da562befcb0886689d593a31e28de20218be594c8fcdf68587a9"
+}

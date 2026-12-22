@@ -1,0 +1,12 @@
+plan_sha256,node_id,template_id,component_index,level_id,stage_kind,member_index,check,role,intact_bool,n_changes,change_kinds,disposition,reason_code
+4f55d9f8183d2a2838bdb0cd2a5bb6ed854c7a3f9d795852333cbb65225d8270,TS1b_n,TS1b_n,,uma,ts_opt,1,ts_sample,ts_sample,true,0,,recorded,
+4f55d9f8183d2a2838bdb0cd2a5bb6ed854c7a3f9d795852333cbb65225d8270,TS1b_n,TS1b_n,,uma,ts_opt,2,ts_sample,ts_sample,true,0,,recorded,
+4f55d9f8183d2a2838bdb0cd2a5bb6ed854c7a3f9d795852333cbb65225d8270,TS1b_x,TS1b_x,,uma,ts_opt,1,ts_sample,ts_sample,true,0,,recorded,
+4f55d9f8183d2a2838bdb0cd2a5bb6ed854c7a3f9d795852333cbb65225d8270,TS1b_x,TS1b_x,,uma,ts_opt,2,ts_sample,ts_sample,true,0,,recorded,
+4f55d9f8183d2a2838bdb0cd2a5bb6ed854c7a3f9d795852333cbb65225d8270,cyclobutene,t1,0,uma,geometry_opt,1,after_optimize,species_member,true,0,,kept,
+4f55d9f8183d2a2838bdb0cd2a5bb6ed854c7a3f9d795852333cbb65225d8270,cyclopentadiene,t1,0,uma,geometry_opt,1,after_optimize,species_member,true,0,,kept,
+4f55d9f8183d2a2838bdb0cd2a5bb6ed854c7a3f9d795852333cbb65225d8270,downstream_exo_minor,t1,0,uma,geometry_opt,1,after_optimize,species_member,true,0,,kept,
+ef3e79bce39d9445823cf377db641127d9025c50d571f654451fe34c108af652,TS1a_n,TS1a_n,,uma,ts_opt,1,ts_sample,ts_sample,true,0,,recorded,
+ef3e79bce39d9445823cf377db641127d9025c50d571f654451fe34c108af652,TS1a_x,TS1a_x,,uma,ts_opt,1,ts_sample,ts_sample,true,0,,recorded,
+ef3e79bce39d9445823cf377db641127d9025c50d571f654451fe34c108af652,cyclopentadiene,t1,0,uma,geometry_opt,1,after_optimize,species_member,true,0,,kept,
+ef3e79bce39d9445823cf377db641127d9025c50d571f654451fe34c108af652,cyclopropene,t1,0,uma,geometry_opt,1,after_optimize,species_member,true,0,,kept,

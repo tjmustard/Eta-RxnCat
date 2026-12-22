@@ -31,6 +31,7 @@ import argparse
 import copy
 import json
 import sys
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -705,6 +706,172 @@ def link_o_anti_10(run: Path, store: Path) -> dict[str, Any]:
     }
 
 
+# --- the runs (engine) ----------------------------------------------------------------------------
+
+T5_NODES = ("TS_proline_N", "TS_dma_N", "TS_dma_N14", "TS_proline_O")
+"""The Tier 5 commands that run: today's five without ``TS_dma_O``, one command per node."""
+
+
+def load_plan(plans: Path, stem: str) -> Any:
+    """One rendered plan, loaded as a user would."""
+    from eta_rxncat.orchestrator.run_plan import load_run_plan
+
+    return load_run_plan(plans / "plans" / f"{stem}.plan.yaml")
+
+
+def node_plan(plan: Any, ts_node: str) -> Any:
+    """The per-node Tier 5 plan: one TS node and its reactants (the primary also the cycle).
+
+    The same rule as ``five_tier.t5_node_plan``, on a plan that is passed in.
+    """
+    from eta_rxncat.core import ReactionGraph, RunPlan
+
+    binding = next(b for b in plan.ts if b.node_id == ts_node)
+    keep = {ts_node, *binding.reactant_node_ids}
+    cycles = []
+    if ts_node == "TS_proline_O":
+        cycles = list(plan.cycles)
+        for cycle in cycles:
+            keep |= {s.node_id for s in cycle.states}
+            keep |= {f.node_id for s in cycle.states for f in s.free_species}
+            keep |= {f.node_id for f in (*cycle.overall_reactants, *cycle.overall_products)}
+    graph = ReactionGraph.model_validate(
+        {
+            "schema_version": plan.graph.schema_version,
+            "name": f"{plan.graph.name}__{ts_node}",
+            "nodes": [n for n in plan.graph.nodes if n.id in keep],
+            "thermo": plan.graph.thermo,
+        }
+    )
+    return RunPlan.model_validate(
+        {
+            **dict(plan),
+            "graph": graph,
+            "species": [b for b in plan.species if b.node_id in keep],
+            "ts": [b for b in plan.ts if b.node_id in keep],
+            "cycles": cycles,
+            "selectivity_kind": None,
+        }
+    )
+
+
+def relax_exo(plan: Any, engine: str, out: Path) -> Any:
+    """Relax our pure TS1b_x graft once on ``engine`` at run time and write ``exo_start.json``.
+
+    Held atoms and ``maxiter`` are the exo graft's own (``exo_lists``); the start in the written
+    pruned plan is the relaxed state with the template's active atoms.
+    """
+    import time
+
+    import five_tier as ft
+    from e2e_env import recipe_for
+
+    from eta_rxncat.core import MolecularState
+    from eta_rxncat.mapping import relax_constrained_core
+    from eta_rxncat.optimize import GeometricOptimizer
+    from eta_rxncat.orchestrator import build_engine
+
+    node = next(n for n in plan.graph.nodes if n.id == "TS1b_x")
+    start = node.templates[0].components[0].state
+    _, pre = exo_lists()
+    recipe = recipe_for(ft.ENGINE_NAMES[engine])
+    started = time.monotonic()
+    with ft.scratch_cwd(f"t4.{engine}.exo_start"):
+        relaxed = relax_constrained_core(
+            start,
+            build_engine(recipe.engine_stage, recipe.engine_runtime),
+            GeometricOptimizer(),
+            list(pre["core"]),
+            options={"maxiter": int(pre["maxiter"])},
+        )
+    state = MolecularState.model_validate(
+        {
+            **relaxed.final_state.model_dump(),
+            "active_atom_indices": list(start.active_atom_indices),
+        }
+    )
+    summary = {
+        "pre_relax": {
+            "core": list(pre["core"]),
+            "maxiter": int(pre["maxiter"]),
+            "n_steps": relaxed.n_steps,
+            "n_engine_calls": relaxed.n_engine_calls,
+            "final_energy_hartree": relaxed.final_energy_hartree,
+        },
+        "graft": "our TS1a_x and our cyclobutene (own_plans.pure_graft_x)",
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    record = {
+        "state": state.model_dump(mode="json"),
+        "summary": summary,
+        "wall_time_s": time.monotonic() - started,
+    }
+    (out / "exo_start.json").write_text(
+        json.dumps(record, sort_keys=True, indent=1, default=str) + "\n", encoding="utf-8"
+    )
+    return state
+
+
+def with_exo_start(plan: Any, state: Any) -> Any:
+    """The pruned plan with TS1b_x's template state replaced by the relaxed start."""
+    from eta_rxncat.core import RunPlan
+
+    data = plan.model_dump(mode="json")
+    for node in data["graph"]["nodes"]:
+        if node["id"] == "TS1b_x":
+            node["templates"][0]["components"][0]["state"] = state.model_dump(mode="json")
+    return RunPlan.model_validate(data)
+
+
+def run_own_tier(plans: Path, tier: str, engine: str, out: Path) -> Any:
+    """Run one tier on one engine from the rendered plans; write the files and the rows.
+
+    The caller has checked the host (SR-2) and set ``ETA_RXNCAT_V090_STATE`` outside the
+    repository. A row that fails is written, never raised: a gated row's change is for the table.
+    """
+    import five_tier as ft
+    import v080
+
+    environment = v080.check_environment()
+    stem = {"t1": "e2e9/t1.{e}", "t3": "e2e9/t3.{e}"}
+    if tier in stem:
+        commands = [("main", load_plan(plans, stem[tier].format(e=engine)))]
+        evidence = ft.run_tier(tier, engine, out=out, commands=commands)
+    elif tier == "t2":
+        commands = [
+            ("gas", load_plan(plans, f"e2e9/t2.{engine}.gas")),
+            ("main", load_plan(plans, f"e2e9/t2.{engine}")),
+        ]
+        evidence = ft.run_tier(tier, engine, out=out, commands=commands)
+    elif tier == "t4":
+        unmapped = load_plan(plans, f"e2e8/t4_endo_exo_unmapped.{engine}")
+        pruned = load_plan(plans, f"e2e8/t4_mapped_selectivity_pruned.{engine}")
+        started = relax_exo(pruned, engine, out)
+        commands = [("unmapped", unmapped), ("pruned", with_exo_start(pruned, started))]
+        evidence = ft.run_tier(tier, engine, out=out, commands=commands)
+    elif tier == "t5":
+        whole = load_plan(plans, f"e2e9/t5.{engine}")
+        for node in T5_NODES:
+            order = ft.T5_TS_NODES.index(node)
+            evidence = ft.run_tier(
+                tier, engine, out=out, commands=[(node, node_plan(whole, node))], start_order=order
+            )
+    else:
+        raise ValueError(f"unknown tier {tier!r}")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "environment.json").write_text(
+        json.dumps(environment, sort_keys=True, indent=1, default=str) + "\n", encoding="utf-8"
+    )
+    results = ft.evaluate(ft.case_for(tier), evidence)
+    ft.write_assertions(out, results)
+    if tier == "t5":
+        rows = proline_members(out)
+        (out / "proline_members.json").write_text(json.dumps(rows, sort_keys=True, indent=1) + "\n")
+    counts = Counter(r.status for r in results)
+    print(f"{tier}.{engine}: rows {dict(counts)}")
+    return evidence
+
+
 # --- the command line ---------------------------------------------------------------------------
 
 
@@ -728,6 +895,11 @@ def _link_command(args: argparse.Namespace) -> int:
     return 0 if all(v for k, v in record["checks"].items() if isinstance(v, bool)) else 1
 
 
+def _tier_command(args: argparse.Namespace) -> int:
+    run_own_tier(Path(args.plans), args.tier, args.engine, Path(args.out))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run one step; see the module docstring."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -739,7 +911,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     link.add_argument("--run", required=True)
     link.add_argument("--store", required=True)
     link.add_argument("--out", required=True)
+    tier = sub.add_parser("tier")
+    tier.add_argument("--plans", required=True)
+    tier.add_argument("--tier", required=True)
+    tier.add_argument("--engine", required=True)
+    tier.add_argument("--out", required=True)
     args = parser.parse_args(argv)
+    if args.command == "tier":
+        return _tier_command(args)
     if args.command == "plans":
         return _plans_command(args)
     return _link_command(args)
