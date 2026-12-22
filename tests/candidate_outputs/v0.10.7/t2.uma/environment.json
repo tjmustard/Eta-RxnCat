@@ -1,0 +1,17 @@
+{
+ "load_average": [
+  3.12744140625,
+  4.48291015625,
+  5.2685546875
+ ],
+ "os_cpu_count": 20,
+ "parent_thread_variables": {
+  "MKL_NUM_THREADS": "unset",
+  "OMP_NUM_THREADS": "unset",
+  "OPENBLAS_NUM_THREADS": "unset"
+ },
+ "pythonfaulthandler": "1",
+ "tmpdir": "/home/tjmustard/.cache/eta-rxncat-tmp",
+ "worker_blas_threads": 4,
+ "xtb": "/home/tjmustard/.local/share/eta-rxncat/xtb/6.8.0/stage/bin/xtb"
+}

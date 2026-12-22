@@ -1,0 +1,1536 @@
+{
+ "counts": {
+  "pre_ruled": 2,
+  "same": 59,
+  "status_changed": 9,
+  "value_changed": 18
+ },
+ "no_gated_row_went_from_pass_to_fail_except": [
+  "t5.dma_O13_ts_gate",
+  "t5.dma_gap_negative"
+ ],
+ "rows": [
+  {
+   "bound": 1e-12,
+   "class": "value_changed",
+   "id": "t1.boltzmann_g_not_above_lowest",
+   "new": {
+    "status": "pass",
+    "value": -0.00025796937320876623
+   },
+   "old": {
+    "status": "pass",
+    "value": -0.00025808173579378035
+   },
+   "run": "t1.gfn2",
+   "unit": "hartree"
+  },
+  {
+   "bound": 2,
+   "class": "same",
+   "id": "t1.conformers",
+   "new": {
+    "status": "pass",
+    "value": 5
+   },
+   "old": {
+    "status": "pass",
+    "value": 5
+   },
+   "run": "t1.gfn2",
+   "unit": "count"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t1.kept_members_topology_intact",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t1.gfn2",
+   "unit": "bool"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t1.lowest_has_no_imaginary_mode",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t1.gfn2",
+   "unit": "bool"
+  },
+  {
+   "bound": null,
+   "class": "same",
+   "id": "t1.scis_supplement_reported",
+   "new": {
+    "status": "reported",
+    "value": {
+     "engine_members": [
+      {
+       "label": "main",
+       "level_id": "gfn2",
+       "node_id": "dimethoxybutadiene",
+       "s_cis": 3,
+       "total": 5,
+       "without_geometry": 0
+      }
+     ],
+     "openconf": {
+      "diene_v1": {
+       "s_cis": 8,
+       "total": 10
+      },
+      "none": {
+       "s_cis": 0,
+       "total": 2
+      }
+     },
+     "random_seed": 42,
+     "smiles": "C=C(/C=C/OC)OC"
+    }
+   },
+   "old": {
+    "status": "reported",
+    "value": {
+     "engine_members": [
+      {
+       "label": "main",
+       "level_id": "gfn2",
+       "node_id": "dimethoxybutadiene",
+       "s_cis": 3,
+       "total": 5,
+       "without_geometry": 0
+      }
+     ],
+     "openconf": {
+      "diene_v1": {
+       "s_cis": 8,
+       "total": 10
+      },
+      "none": {
+       "s_cis": 0,
+       "total": 2
+      }
+     },
+     "random_seed": 42,
+     "smiles": "C=C(/C=C/OC)OC"
+    }
+   },
+   "run": "t1.gfn2",
+   "unit": "count"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t1.summary_written",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t1.gfn2",
+   "unit": "bool"
+  },
+  {
+   "bound": 1e-12,
+   "class": "value_changed",
+   "id": "t1.weights_sum_to_one",
+   "new": {
+    "status": "pass",
+    "value": 0.0
+   },
+   "old": {
+    "status": "pass",
+    "value": 1.1102230246251565e-16
+   },
+   "run": "t1.gfn2",
+   "unit": "dimensionless"
+  },
+  {
+   "bound": 1e-12,
+   "class": "value_changed",
+   "id": "t1.boltzmann_g_not_above_lowest",
+   "new": {
+    "status": "pass",
+    "value": -0.00035619842094547494
+   },
+   "old": {
+    "status": "pass",
+    "value": -0.00035644661329570226
+   },
+   "run": "t1.uma",
+   "unit": "hartree"
+  },
+  {
+   "bound": 2,
+   "class": "same",
+   "id": "t1.conformers",
+   "new": {
+    "status": "pass",
+    "value": 5
+   },
+   "old": {
+    "status": "pass",
+    "value": 5
+   },
+   "run": "t1.uma",
+   "unit": "count"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t1.kept_members_topology_intact",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t1.uma",
+   "unit": "bool"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t1.lowest_has_no_imaginary_mode",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t1.uma",
+   "unit": "bool"
+  },
+  {
+   "bound": null,
+   "class": "same",
+   "id": "t1.scis_supplement_reported",
+   "new": {
+    "status": "reported",
+    "value": {
+     "engine_members": [
+      {
+       "label": "main",
+       "level_id": "uma",
+       "node_id": "dimethoxybutadiene",
+       "s_cis": 3,
+       "total": 5,
+       "without_geometry": 0
+      }
+     ],
+     "openconf": {
+      "diene_v1": {
+       "s_cis": 8,
+       "total": 10
+      },
+      "none": {
+       "s_cis": 0,
+       "total": 2
+      }
+     },
+     "random_seed": 42,
+     "smiles": "C=C(/C=C/OC)OC"
+    }
+   },
+   "old": {
+    "status": "reported",
+    "value": {
+     "engine_members": [
+      {
+       "label": "main",
+       "level_id": "uma",
+       "node_id": "dimethoxybutadiene",
+       "s_cis": 3,
+       "total": 5,
+       "without_geometry": 0
+      }
+     ],
+     "openconf": {
+      "diene_v1": {
+       "s_cis": 8,
+       "total": 10
+      },
+      "none": {
+       "s_cis": 0,
+       "total": 2
+      }
+     },
+     "random_seed": 42,
+     "smiles": "C=C(/C=C/OC)OC"
+    }
+   },
+   "run": "t1.uma",
+   "unit": "count"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t1.summary_written",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t1.uma",
+   "unit": "bool"
+  },
+  {
+   "bound": 1e-12,
+   "class": "same",
+   "id": "t1.weights_sum_to_one",
+   "new": {
+    "status": "pass",
+    "value": 0.0
+   },
+   "old": {
+    "status": "pass",
+    "value": 0.0
+   },
+   "run": "t1.uma",
+   "unit": "dimensionless"
+  },
+  {
+   "bound": null,
+   "class": "value_changed",
+   "id": "t2.dG_r_gas_present",
+   "new": {
+    "status": "pass",
+    "value": -52.35986243237574
+   },
+   "old": {
+    "status": "pass",
+    "value": -52.360179246085764
+   },
+   "run": "t2.gfn2",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": [
+    -42.0,
+    -20.0
+   ],
+   "class": "value_changed",
+   "id": "t2.dG_r_gas_window",
+   "new": {
+    "status": "reported",
+    "value": -52.35986243237574
+   },
+   "old": {
+    "status": "reported",
+    "value": -52.360179246085764
+   },
+   "run": "t2.gfn2",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": -34.17,
+   "class": "value_changed",
+   "id": "t2.dG_r_solvated_reported",
+   "new": {
+    "status": "reported",
+    "value": -49.80438999503333
+   },
+   "old": {
+    "status": "reported",
+    "value": -49.794278642951205
+   },
+   "run": "t2.gfn2",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": null,
+   "class": "same",
+   "id": "t2.second_run_gas_cache_hits_reported",
+   "new": {
+    "status": "reported",
+    "value": {
+     "A:1:0:gfn2:cyclopentadiene:t1:0:conformer_search": 1,
+     "A:1:0:gfn2:cyclopentadiene:t1:0:frequency": 1,
+     "A:1:0:gfn2:cyclopentadiene:t1:0:geometry_opt": 1,
+     "A:1:0:gfn2:cyclopropene:t1:0:conformer_search": 1,
+     "A:1:0:gfn2:cyclopropene:t1:0:frequency": 1,
+     "A:1:0:gfn2:cyclopropene:t1:0:geometry_opt": 1,
+     "A:2:0:gfn2:P1a_n:t1:0:conformer_search": 1,
+     "A:2:0:gfn2:P1a_n:t1:0:frequency": 1,
+     "A:2:0:gfn2:P1a_n:t1:0:geometry_opt": 1
+    }
+   },
+   "old": {
+    "status": "reported",
+    "value": {
+     "A:1:0:gfn2:cyclopentadiene:t1:0:conformer_search": 1,
+     "A:1:0:gfn2:cyclopentadiene:t1:0:frequency": 1,
+     "A:1:0:gfn2:cyclopentadiene:t1:0:geometry_opt": 1,
+     "A:1:0:gfn2:cyclopropene:t1:0:conformer_search": 1,
+     "A:1:0:gfn2:cyclopropene:t1:0:frequency": 1,
+     "A:1:0:gfn2:cyclopropene:t1:0:geometry_opt": 1,
+     "A:2:0:gfn2:P1a_n:t1:0:conformer_search": 1,
+     "A:2:0:gfn2:P1a_n:t1:0:frequency": 1,
+     "A:2:0:gfn2:P1a_n:t1:0:geometry_opt": 1
+    }
+   },
+   "run": "t2.gfn2",
+   "unit": "count"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t2.second_run_gas_tasks_cached",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t2.gfn2",
+   "unit": "bool"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t2.second_run_sp_tasks_computed",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t2.gfn2",
+   "unit": "bool"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t2.summary_written",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t2.gfn2",
+   "unit": "bool"
+  },
+  {
+   "bound": null,
+   "class": "value_changed",
+   "id": "t2.dG_r_gas_present",
+   "new": {
+    "status": "pass",
+    "value": -32.00464276122107
+   },
+   "old": {
+    "status": "pass",
+    "value": -32.0018265340669
+   },
+   "run": "t2.uma",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": [
+    -42.0,
+    -20.0
+   ],
+   "class": "value_changed",
+   "id": "t2.dG_r_gas_window",
+   "new": {
+    "status": "pass",
+    "value": -32.00464276122107
+   },
+   "old": {
+    "status": "pass",
+    "value": -32.0018265340669
+   },
+   "run": "t2.uma",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": -34.17,
+   "class": "value_changed",
+   "id": "t2.dG_r_solvated_reported",
+   "new": {
+    "status": "reported",
+    "value": -50.140448055859835
+   },
+   "old": {
+    "status": "reported",
+    "value": -50.13269375503802
+   },
+   "run": "t2.uma",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": null,
+   "class": "same",
+   "id": "t2.second_run_gas_cache_hits_reported",
+   "new": {
+    "status": "reported",
+    "value": {
+     "A:1:0:uma:cyclopentadiene:t1:0:conformer_search": 1,
+     "A:1:0:uma:cyclopentadiene:t1:0:frequency": 1,
+     "A:1:0:uma:cyclopentadiene:t1:0:geometry_opt": 1,
+     "A:1:0:uma:cyclopropene:t1:0:conformer_search": 1,
+     "A:1:0:uma:cyclopropene:t1:0:frequency": 1,
+     "A:1:0:uma:cyclopropene:t1:0:geometry_opt": 1,
+     "A:2:0:uma:P1a_n:t1:0:conformer_search": 1,
+     "A:2:0:uma:P1a_n:t1:0:frequency": 1,
+     "A:2:0:uma:P1a_n:t1:0:geometry_opt": 1
+    }
+   },
+   "old": {
+    "status": "reported",
+    "value": {
+     "A:1:0:uma:cyclopentadiene:t1:0:conformer_search": 1,
+     "A:1:0:uma:cyclopentadiene:t1:0:frequency": 1,
+     "A:1:0:uma:cyclopentadiene:t1:0:geometry_opt": 1,
+     "A:1:0:uma:cyclopropene:t1:0:conformer_search": 1,
+     "A:1:0:uma:cyclopropene:t1:0:frequency": 1,
+     "A:1:0:uma:cyclopropene:t1:0:geometry_opt": 1,
+     "A:2:0:uma:P1a_n:t1:0:conformer_search": 1,
+     "A:2:0:uma:P1a_n:t1:0:frequency": 1,
+     "A:2:0:uma:P1a_n:t1:0:geometry_opt": 1
+    }
+   },
+   "run": "t2.uma",
+   "unit": "count"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t2.second_run_gas_tasks_cached",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t2.uma",
+   "unit": "bool"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t2.second_run_sp_tasks_computed",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t2.uma",
+   "unit": "bool"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t2.summary_written",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t2.uma",
+   "unit": "bool"
+  },
+  {
+   "bound": [
+    10.7,
+    24.7
+   ],
+   "class": "value_changed",
+   "id": "t3.TS1a_n_dG_dagger_window",
+   "new": {
+    "status": "reported",
+    "value": 12.932795069490552
+   },
+   "old": {
+    "status": "reported",
+    "value": 12.934187908347687
+   },
+   "run": "t3.gfn2",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": [
+    20.0,
+    34.0
+   ],
+   "class": "value_changed",
+   "id": "t3.TS1b_n_dG_dagger_window",
+   "new": {
+    "status": "reported",
+    "value": 18.443438077631072
+   },
+   "old": {
+    "status": "reported",
+    "value": 18.444022118038948
+   },
+   "run": "t3.gfn2",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t3.summary_written",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t3.gfn2",
+   "unit": "bool"
+  },
+  {
+   "bound": {
+    "TS1a_n": "computed",
+    "TS1b_n": "computed"
+   },
+   "class": "same",
+   "id": "t3.ts_gates_pass",
+   "new": {
+    "status": "pass",
+    "value": {
+     "TS1a_n": "computed",
+     "TS1b_n": "computed"
+    }
+   },
+   "old": {
+    "status": "pass",
+    "value": {
+     "TS1a_n": "computed",
+     "TS1b_n": "computed"
+    }
+   },
+   "run": "t3.gfn2",
+   "unit": "status"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t3.ts_topology_records_allowed_forming",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t3.gfn2",
+   "unit": "bool"
+  },
+  {
+   "bound": null,
+   "class": "same",
+   "id": "t3.ts_topology_seed_only_nodes",
+   "new": {
+    "status": "reported",
+    "value": {
+     "main": [
+      "TS1a_n"
+     ]
+    }
+   },
+   "old": {
+    "status": "reported",
+    "value": {
+     "main": [
+      "TS1a_n"
+     ]
+    }
+   },
+   "run": "t3.gfn2",
+   "unit": "count"
+  },
+  {
+   "bound": [
+    10.7,
+    24.7
+   ],
+   "class": "value_changed",
+   "id": "t3.TS1a_n_dG_dagger_window",
+   "new": {
+    "status": "pass",
+    "value": 19.582244922994086
+   },
+   "old": {
+    "status": "pass",
+    "value": 19.585613262490227
+   },
+   "run": "t3.uma",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": [
+    20.0,
+    34.0
+   ],
+   "class": "value_changed",
+   "id": "t3.TS1b_n_dG_dagger_window",
+   "new": {
+    "status": "pass",
+    "value": 29.093874864893106
+   },
+   "old": {
+    "status": "pass",
+    "value": 29.09791386802233
+   },
+   "run": "t3.uma",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t3.summary_written",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t3.uma",
+   "unit": "bool"
+  },
+  {
+   "bound": {
+    "TS1a_n": "computed",
+    "TS1b_n": "computed"
+   },
+   "class": "same",
+   "id": "t3.ts_gates_pass",
+   "new": {
+    "status": "pass",
+    "value": {
+     "TS1a_n": "computed",
+     "TS1b_n": "computed"
+    }
+   },
+   "old": {
+    "status": "pass",
+    "value": {
+     "TS1a_n": "computed",
+     "TS1b_n": "computed"
+    }
+   },
+   "run": "t3.uma",
+   "unit": "status"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t3.ts_topology_records_allowed_forming",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t3.uma",
+   "unit": "bool"
+  },
+  {
+   "bound": null,
+   "class": "same",
+   "id": "t3.ts_topology_seed_only_nodes",
+   "new": {
+    "status": "reported",
+    "value": {}
+   },
+   "old": {
+    "status": "reported",
+    "value": {}
+   },
+   "run": "t3.uma",
+   "unit": "count"
+  },
+  {
+   "bound": 0.5,
+   "class": "value_changed",
+   "id": "t4.ddG_dagger_above_half",
+   "new": {
+    "status": "reported",
+    "value": 3.9780302132416727
+   },
+   "old": {
+    "status": "reported",
+    "value": 3.977290283944499
+   },
+   "run": "t4.gfn2",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": "endo",
+   "class": "same",
+   "id": "t4.major_is_endo",
+   "new": {
+    "status": "reported",
+    "value": "endo"
+   },
+   "old": {
+    "status": "reported",
+    "value": "endo"
+   },
+   "run": "t4.gfn2",
+   "unit": "pathway"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t4.pruning_consistent",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t4.gfn2",
+   "unit": "bool"
+  },
+  {
+   "bound": null,
+   "class": "same",
+   "id": "t4.pruning_fired_reported",
+   "new": {
+    "status": "reported",
+    "value": {
+     "endo_exo_ddG": [
+      "downstream_exo_minor"
+     ]
+    }
+   },
+   "old": {
+    "status": "reported",
+    "value": {
+     "endo_exo_ddG": [
+      "downstream_exo_minor"
+     ]
+    }
+   },
+   "run": "t4.gfn2",
+   "unit": "count"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t4.summary_written",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t4.gfn2",
+   "unit": "bool"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t4.ts_gates_pass",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t4.gfn2",
+   "unit": "bool"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t4.ts_topology_records_allowed_forming",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t4.gfn2",
+   "unit": "bool"
+  },
+  {
+   "bound": null,
+   "class": "same",
+   "id": "t4.ts_topology_seed_only_nodes",
+   "new": {
+    "status": "reported",
+    "value": {
+     "unmapped": [
+      "TS1a_n"
+     ]
+    }
+   },
+   "old": {
+    "status": "reported",
+    "value": {
+     "unmapped": [
+      "TS1a_n"
+     ]
+    }
+   },
+   "run": "t4.gfn2",
+   "unit": "count"
+  },
+  {
+   "bound": 0.5,
+   "class": "value_changed",
+   "id": "t4.ddG_dagger_above_half",
+   "new": {
+    "status": "pass",
+    "value": 4.601954293723477
+   },
+   "old": {
+    "status": "pass",
+    "value": 4.602164457949871
+   },
+   "run": "t4.uma",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": "endo",
+   "class": "same",
+   "id": "t4.major_is_endo",
+   "new": {
+    "status": "pass",
+    "value": "endo"
+   },
+   "old": {
+    "status": "pass",
+    "value": "endo"
+   },
+   "run": "t4.uma",
+   "unit": "pathway"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t4.pruning_consistent",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t4.uma",
+   "unit": "bool"
+  },
+  {
+   "bound": null,
+   "class": "same",
+   "id": "t4.pruning_fired_reported",
+   "new": {
+    "status": "reported",
+    "value": {}
+   },
+   "old": {
+    "status": "reported",
+    "value": {}
+   },
+   "run": "t4.uma",
+   "unit": "count"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t4.summary_written",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t4.uma",
+   "unit": "bool"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t4.ts_gates_pass",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t4.uma",
+   "unit": "bool"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t4.ts_topology_records_allowed_forming",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t4.uma",
+   "unit": "bool"
+  },
+  {
+   "bound": null,
+   "class": "same",
+   "id": "t4.ts_topology_seed_only_nodes",
+   "new": {
+    "status": "reported",
+    "value": {}
+   },
+   "old": {
+    "status": "reported",
+    "value": {}
+   },
+   "run": "t4.uma",
+   "unit": "count"
+  },
+  {
+   "bound": null,
+   "class": "value_changed",
+   "id": "t5.N14_outcome_reported",
+   "new": {
+    "status": "reported",
+    "value": "failed:all_templates_failed (seed:ts_search_failed:max_steps)"
+   },
+   "old": {
+    "status": "reported",
+    "value": "failed:all_templates_failed (seed:gate_failed:forming_overlap)"
+   },
+   "run": "t5.gfn2",
+   "unit": "status"
+  },
+  {
+   "bound": "computed",
+   "class": "same",
+   "id": "t5.dma_N14p_ts_gate",
+   "new": {
+    "status": "reported",
+    "value": "failed"
+   },
+   "old": {
+    "status": "reported",
+    "value": "failed"
+   },
+   "run": "t5.gfn2",
+   "unit": "status"
+  },
+  {
+   "bound": "computed",
+   "class": "status_changed",
+   "id": "t5.dma_O13_ts_gate",
+   "new": {
+    "status": "not_computable",
+    "value": null
+   },
+   "old": {
+    "status": "reported",
+    "value": "failed"
+   },
+   "run": "t5.gfn2",
+   "unit": "status"
+  },
+  {
+   "bound": -3.7,
+   "class": "same",
+   "id": "t5.dma_gap_literature",
+   "new": {
+    "status": "not_computable",
+    "value": null
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.gfn2",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": 0.0,
+   "class": "same",
+   "id": "t5.dma_gap_negative",
+   "new": {
+    "status": "not_computable",
+    "value": null
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.gfn2",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": null,
+   "class": "value_changed",
+   "id": "t5.proline_N_outcome_reported",
+   "new": {
+    "status": "reported",
+    "value": "failed:all_templates_failed (seed:ts_validation_failed)"
+   },
+   "old": {
+    "status": "reported",
+    "value": "failed:all_templates_failed (seed:ts_search_failed:max_steps)"
+   },
+   "run": "t5.gfn2",
+   "unit": "status"
+  },
+  {
+   "bound": null,
+   "class": "same",
+   "id": "t5.proline_O_outcome_reported",
+   "new": {
+    "status": "reported",
+    "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)"
+   },
+   "old": {
+    "status": "reported",
+    "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)"
+   },
+   "run": "t5.gfn2",
+   "unit": "status"
+  },
+  {
+   "bound": 2.5,
+   "class": "same",
+   "id": "t5.proline_gap_reported",
+   "new": {
+    "status": "not_computable",
+    "value": null
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.gfn2",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": 22.2,
+   "class": "same",
+   "id": "t5.proline_span_reported",
+   "new": {
+    "status": "not_computable",
+    "value": null
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.gfn2",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t5.spectator_rings_intact",
+   "new": {
+    "status": "reported",
+    "value": true
+   },
+   "old": {
+    "status": "reported",
+    "value": true
+   },
+   "run": "t5.gfn2",
+   "unit": "bool"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t5.summary_written",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t5.gfn2",
+   "unit": "bool"
+  },
+  {
+   "bound": null,
+   "class": "same",
+   "id": "t5.wiring_dG_rxn_finite",
+   "new": {
+    "status": "not_computable",
+    "value": null
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.gfn2",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": "proline_enamine",
+   "class": "same",
+   "id": "t5.wiring_tdi_is_enamine",
+   "new": {
+    "status": "not_computable",
+    "value": null
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.gfn2",
+   "unit": "node_id"
+  },
+  {
+   "bound": [
+    "TS_proline_O",
+    "O_Anti_10"
+   ],
+   "class": "same",
+   "id": "t5.wiring_tdts_is_O_Anti_10",
+   "new": {
+    "status": "not_computable",
+    "value": null
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.gfn2",
+   "unit": "node_id,template_id"
+  },
+  {
+   "bound": 0.0,
+   "class": "same",
+   "id": "t5.wiring_tof_sos_positive",
+   "new": {
+    "status": "not_computable",
+    "value": null
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.gfn2",
+   "unit": "per_s"
+  },
+  {
+   "bound": 0.0,
+   "class": "same",
+   "id": "t5.wiring_tof_span_positive",
+   "new": {
+    "status": "not_computable",
+    "value": null
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.gfn2",
+   "unit": "per_s"
+  },
+  {
+   "bound": null,
+   "class": "same",
+   "id": "t5.N14_outcome_reported",
+   "new": {
+    "status": "reported",
+    "value": "computed@N_14"
+   },
+   "old": {
+    "status": "reported",
+    "value": "computed@N_14"
+   },
+   "run": "t5.uma",
+   "unit": "status"
+  },
+  {
+   "bound": "computed",
+   "class": "same",
+   "id": "t5.dma_N14p_ts_gate",
+   "new": {
+    "status": "pass",
+    "value": "computed"
+   },
+   "old": {
+    "status": "pass",
+    "value": "computed"
+   },
+   "run": "t5.uma",
+   "unit": "status"
+  },
+  {
+   "bound": "computed",
+   "class": "pre_ruled",
+   "id": "t5.dma_O13_ts_gate",
+   "new": {
+    "status": "fail",
+    "value": null
+   },
+   "old": {
+    "status": "pass",
+    "value": "computed"
+   },
+   "run": "t5.uma",
+   "unit": "status"
+  },
+  {
+   "bound": -3.7,
+   "class": "status_changed",
+   "id": "t5.dma_gap_literature",
+   "new": {
+    "status": "not_computable",
+    "value": null
+   },
+   "old": {
+    "status": "reported",
+    "value": -6.852792633122294
+   },
+   "run": "t5.uma",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": 0.0,
+   "class": "pre_ruled",
+   "id": "t5.dma_gap_negative",
+   "new": {
+    "status": "fail",
+    "value": null
+   },
+   "old": {
+    "status": "pass",
+    "value": -6.852792633122294
+   },
+   "run": "t5.uma",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": null,
+   "class": "same",
+   "id": "t5.proline_N_outcome_reported",
+   "new": {
+    "status": "reported",
+    "value": "computed@N_Anti_12"
+   },
+   "old": {
+    "status": "reported",
+    "value": "computed@N_Anti_12"
+   },
+   "run": "t5.uma",
+   "unit": "status"
+  },
+  {
+   "bound": null,
+   "class": "value_changed",
+   "id": "t5.proline_O_outcome_reported",
+   "new": {
+    "status": "reported",
+    "value": "computed@O_Anti_10"
+   },
+   "old": {
+    "status": "reported",
+    "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)"
+   },
+   "run": "t5.uma",
+   "unit": "status"
+  },
+  {
+   "bound": 2.5,
+   "class": "status_changed",
+   "id": "t5.proline_gap_reported",
+   "new": {
+    "status": "reported",
+    "value": -5.453717885638336
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.uma",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": 22.2,
+   "class": "status_changed",
+   "id": "t5.proline_span_reported",
+   "new": {
+    "status": "reported",
+    "value": 31.036288606603286
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.uma",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t5.spectator_rings_intact",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t5.uma",
+   "unit": "bool"
+  },
+  {
+   "bound": true,
+   "class": "same",
+   "id": "t5.summary_written",
+   "new": {
+    "status": "pass",
+    "value": true
+   },
+   "old": {
+    "status": "pass",
+    "value": true
+   },
+   "run": "t5.uma",
+   "unit": "bool"
+  },
+  {
+   "bound": null,
+   "class": "status_changed",
+   "id": "t5.wiring_dG_rxn_finite",
+   "new": {
+    "status": "pass",
+    "value": -5.430265780342551
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.uma",
+   "unit": "kcal_mol"
+  },
+  {
+   "bound": "proline_enamine",
+   "class": "status_changed",
+   "id": "t5.wiring_tdi_is_enamine",
+   "new": {
+    "status": "pass",
+    "value": "proline_enamine"
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.uma",
+   "unit": "node_id"
+  },
+  {
+   "bound": [
+    "TS_proline_O",
+    "O_Anti_10"
+   ],
+   "class": "status_changed",
+   "id": "t5.wiring_tdts_is_O_Anti_10",
+   "new": {
+    "status": "pass",
+    "value": [
+     "TS_proline_O",
+     "O_Anti_10"
+    ]
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.uma",
+   "unit": "node_id,template_id"
+  },
+  {
+   "bound": 0.0,
+   "class": "status_changed",
+   "id": "t5.wiring_tof_sos_positive",
+   "new": {
+    "status": "pass",
+    "value": 1.1052466625187024e-10
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.uma",
+   "unit": "per_s"
+  },
+  {
+   "bound": 0.0,
+   "class": "status_changed",
+   "id": "t5.wiring_tof_span_positive",
+   "new": {
+    "status": "pass",
+    "value": 1.1053622982919168e-10
+   },
+   "old": {
+    "status": "not_computable",
+    "value": null
+   },
+   "run": "t5.uma",
+   "unit": "per_s"
+  }
+ ],
+ "stop": []
+}

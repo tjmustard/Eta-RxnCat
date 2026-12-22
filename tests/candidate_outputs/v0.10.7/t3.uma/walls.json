@@ -1,0 +1,25 @@
+{
+ "commands": [
+  {
+   "label": "main",
+   "phase_a_wall_time_s": 82.55772631405853,
+   "scheduler_wall_time_s": 83.03428650903516,
+   "stall_cap_reached_node_ids": [],
+   "stall_count": 0,
+   "wall_time_s": 83.0359979569912
+  }
+ ],
+ "engine": "uma",
+ "nodes": {
+  "TS1a_n": {
+   "basis": "not_measured_whole_run",
+   "wall_time_s": null
+  },
+  "TS1b_n": {
+   "basis": "not_measured_whole_run",
+   "wall_time_s": null
+  }
+ },
+ "stall_count": 0,
+ "tier": "t3"
+}
