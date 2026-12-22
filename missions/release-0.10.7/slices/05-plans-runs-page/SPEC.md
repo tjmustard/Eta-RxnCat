@@ -10,7 +10,7 @@ intent: "The 17 run plans get our structures, 15 of them run, and TJ sees one pa
 depends_on: [OPR.0.10.7.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/*.py", "tests/unit/**/*.py", "docs/prd/v0.10.7/**", "tests/candidate_outputs/v0.10.7/**"]

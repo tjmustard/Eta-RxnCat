@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-guard.md - guard PASS: 15 runs on our structures, no gated row pass to fail, 3 CREST inputs replaced, relabel examples missing, suites +11, 86.0 of 90 GPU min
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
