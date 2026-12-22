@@ -180,6 +180,12 @@ The lead ruled on all of them on 12-14. "Appendix B" is the architect's file nam
 | T-6 | Guard candidates by id or by path | By path. 688 files that stay share an id with one (red team's count) | Lead, F18 |
 | T-7 | How the private guard finds a returning file | It reads the tip's whole tree and every file added in the range. A list of new objects can leave out a file that the old history already has | Resolve |
 | T-8 | N_14: drop it, or keep it as our own rotamer | Keep it, report-only, and drop it only if its search fails. The record says that it's our rotamer, doesn't claim that it's the paper's N-14, and doesn't compare the two energies as if they were one structure | Lead, 12-14 |
+| T-9 | Phase 3 page: "numerically the same as the old results", or what slice 04 measured | What was measured: same method, new origin, and slice 04's three marked differences (TS4a -3.05, N_14_prime +5.78, N_Anti_12 +4.17 kcal/mol). D1's effect says TJ was told the structures would be numerically the same; that is now known wrong. D1 is TJ's row and isn't edited here; the lead tells TJ | Lead, 12-22 |
+| T-10 | O_13 dropped: what the three Tier 5 plans do | Node `TS_dma_O` (O_13 its only template) is removed; no O_13 search runs. Its two UMA-gated rows read fail by that decision, ruled in advance in slice 05 and shown to TJ; they're not a stop | TJ 12-21 (drop); resolve (consequence) |
+| T-11 | dimethyltetrazine a flagged exception; TS3a found without a barrier | No plan of slice 05 holds TS3a or a tetrazine; the flags reach only the page | TJ, 12-22 |
+| T-12 | O_Anti_10 and O_Syn_11 found, not missed | The plans take the found TSs; O_Anti_10 marked recovered on the page | TJ, 12-22 |
+| T-13 | O_Anti_10 try-2 record has no plan digest or stage keys | Slice 05 writes a link file beside the audited record, from the store, CPU only; the record isn't edited | Resolve, 12-22 |
+| T-14 | Slice 05's GPU limit | 1.5 h of engine GPU-lane time, a 48-minute abort timer per engine job, no third run after a stall, stop and report. UMA jobs `--gpu` and 16384 MiB (slice 04's lead rulings) | Lead, 12-22 |
 
 ### Slices
 
