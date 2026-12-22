@@ -1,0 +1,45 @@
+{
+ "checks": {
+  "max_difference_angstrom": 4.960599999992432e-06,
+  "preopt_output_hashes_to_the_ts_opt_input": true,
+  "result_equals_the_frequency_geometry_within_1e-5_angstrom": true,
+  "ts_opt_final_state_hashes_to_the_frequency_geometry": true
+ },
+ "chosen_member": 1,
+ "info": {
+  "note": "the ensemble seed is placed before its pre-optimisation, so equality is not expected",
+  "relaxed_start_hashes_to_the_preopt_input": false
+ },
+ "name": "O_Anti_10",
+ "plan": {
+  "plan_digest": "5df0b60855e3a5bb0cf42ce8e88953bd6daa318cd4991052ea53126be039e11c",
+  "plan_sha256": "5df0b60855e3a5bb0cf42ce8e88953bd6daa318cd4991052ea53126be039e11c",
+  "relaxed_start_sha256": "625d0047118ff6f5b86f06ed4e2c4abab0cfa8d32ebf8bff1a4af5708d993497",
+  "rendered_by": "own_structures.render_plan, offline, from the try's relaxed start"
+ },
+ "recovered": true,
+ "result_sha256": "1d94f5fe7567e2d2e33ca6d7acffb320e5b92e04c204ac4b9f1d98b9325407af",
+ "rows": [
+  {
+   "key": "496482f9a36084eaf48d26b21d1ce8d506504c61ad656ee5aa88afcd270b4095",
+   "payload_sha256": "b9753f8265243db32c8aec3372d79ac36c4bd7165ab7c369c7032d8ea2628e8c",
+   "stage_kind": "constrained_preopt"
+  },
+  {
+   "key": "050f626f6d5cbe4d155bc82258fa0442932fcb3ae74cae20f82deed01d3349da",
+   "payload_sha256": "caf7ec5536969ce271a9eca95c8f753a43aecb7cc7af8971a7874d563735560c",
+   "stage_kind": "ts_opt"
+  },
+  {
+   "key": "7b8ea5bab1c8da129891fccef654248a3c1b2aead95af70c407f69172044eff3",
+   "payload_sha256": "519b3cc6dfef20f480b089e06df1ac4e25e4011e5bd9338c1ef6838f4aee821b",
+   "stage_kind": "frequency"
+  }
+ ],
+ "store": {
+  "main_sha256": "a99376558ec636b2d67b6672d7c1ec2dbeb659a858b12a996c59d0791c9a2128",
+  "rows_in_store": 7,
+  "wal_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "try": "start2"
+}
