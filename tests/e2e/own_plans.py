@@ -29,7 +29,9 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
+import os
 import sys
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -543,14 +545,19 @@ def proton_status(name: str, coords: Coords) -> dict[str, Any]:
     }
 
 
-def proline_members(tier_dir: Path) -> list[dict[str, Any]]:
+def proline_members(tier_dir: Path, *, flat: bool = False) -> list[dict[str, Any]]:
     """The proton status of every gated member of the proline TSs in one Tier 5 run folder.
 
     Reads each ``runs/<node>/ts_review.json`` and the member's ``.mode.json`` (its labelled
     geometry). A member whose geometry is missing is listed, never skipped.
     """
     rows: list[dict[str, Any]] = []
-    for review in sorted((tier_dir / "runs").glob("*/ts_review.json")):
+    reviews = (
+        [tier_dir / "ts_review.json"]
+        if flat
+        else sorted((tier_dir / "runs").glob("*/ts_review.json"))
+    )
+    for review in reviews:
         for entry in json.loads(review.read_text()):
             name = entry["template_id"]
             if name not in OS.PROLINE_PROTON:
@@ -823,7 +830,7 @@ def with_exo_start(plan: Any, state: Any) -> Any:
     return RunPlan.model_validate(data)
 
 
-def run_own_tier(plans: Path, tier: str, engine: str, out: Path) -> Any:
+def run_own_tier(plans: Path, tier: str, engine: str, out: Path, nodes: Sequence[str] = ()) -> Any:
     """Run one tier on one engine from the rendered plans; write the files and the rows.
 
     The caller has checked the host (SR-2) and set ``ETA_RXNCAT_V090_STATE`` outside the
@@ -851,7 +858,7 @@ def run_own_tier(plans: Path, tier: str, engine: str, out: Path) -> Any:
         evidence = ft.run_tier(tier, engine, out=out, commands=commands)
     elif tier == "t5":
         whole = load_plan(plans, f"e2e9/t5.{engine}")
-        for node in T5_NODES:
+        for node in nodes or T5_NODES:
             order = ft.T5_TS_NODES.index(node)
             evidence = ft.run_tier(
                 tier, engine, out=out, commands=[(node, node_plan(whole, node))], start_order=order
@@ -870,6 +877,171 @@ def run_own_tier(plans: Path, tier: str, engine: str, out: Path) -> Any:
     counts = Counter(r.status for r in results)
     print(f"{tier}.{engine}: rows {dict(counts)}")
     return evidence
+
+
+def run_own_crest(plans: Path, out: Path) -> None:
+    """Run the Tier 5 CREST plan once (``eta-rxncat run``), then ``ts_review`` and the proton check.
+
+    The caller sets ``ETA_RXNCAT_CREST`` and ``ETA_RXNCAT_CREST_MEMORY_MAX_MB`` and has checked the
+    host. The plan is the rendered ``t5.crest.uma``, whole, as v0.10.0 ran it.
+    """
+    import os
+    import time
+
+    import five_tier as ft
+
+    from eta_rxncat.cli import main as cli_main
+    from eta_rxncat.core import SchedulerRun
+
+    plan = load_plan(plans, "e2e9/t5.crest.uma")
+    state = ft.state_dir() / "stores" / "t5.crest.uma"
+    state.mkdir(parents=True, exist_ok=True)
+    store = state / "store.sqlite"
+    out.mkdir(parents=True, exist_ok=True)
+    started = time.monotonic()
+    with ft.scratch_cwd("t5.crest.uma"):
+        code = cli_main(
+            ["run", str(plans / "plans" / "e2e9" / "t5.crest.uma.plan.yaml"), "--store", str(store)]
+            + ["--out", str(out)]
+        )
+    wall = time.monotonic() - started
+    (out / "command.json").write_text(
+        json.dumps({"label": "crest_t5.uma", "order": 0, "wall_time_s": wall, "exit": code})
+    )
+    if code != 0:
+        raise SystemExit(code)
+    record = SchedulerRun.model_validate_json((out / "scheduler_run.json").read_bytes())
+    ft.ts_review(out, plan, record, store)
+    rows = proline_members(out, flat=True)
+    (out / "proline_members.json").write_text(json.dumps(rows, sort_keys=True, indent=1) + "\n")
+    print(
+        f"crest_t5.uma: exit {code}, wall {wall:.0f} s, binary {os.environ.get('ETA_RXNCAT_CREST')}"
+    )
+
+
+# --- the CREST mechanism inputs (R20) -------------------------------------------------------------
+
+CREST_FROZEN = {
+    "proline_N": (3, 4, 6, 7, 8, 9, 10, 11, 12),
+    "proline_N_loose": (7, 8, 9, 10, 11, 12),
+}
+"""The two frozen lists of ``tests/data/crest/SOURCES.md`` (0-based): the N_Anti_12 TS blocks."""
+
+
+def block_text(
+    coordinates: Sequence[Any], energies: Sequence[float], symbols: Sequence[str]
+) -> str:
+    """A ``crest_conformers.xyz`` text (count line, energy line, one row per atom)."""
+    out: list[str] = []
+    for xyz, energy in zip(coordinates, energies, strict=True):
+        out += [str(len(symbols)), f"{energy:18.8f}"]
+        out += [f"{s:<2}{x:20.10f}{y:20.10f}{z:20.10f}" for s, (x, y, z) in zip(symbols, xyz)]
+    return "\n".join(out) + "\n"
+
+
+def run_crest_blocks(run: Path, records: Path, out: Path, names: Sequence[str]) -> dict[str, Any]:
+    """Run CREST (GFN-FF, ``--cinp``) on our N_Anti_12 TS for each named frozen list.
+
+    The seed is our chosen TS (matched by sha256 to its structure record); each block is written
+    as ``<name>.gfnff.crest_conformers.xyz`` beside the seed, and a record with the command, the
+    wall time and the file sha256s. The caller set ``ETA_RXNCAT_CREST`` and the memory cap.
+    """
+    from eta_rxncat.conformers.crest_sampler import CrestRuntime, check_crest, run_crest, write_cinp
+    from eta_rxncat.core import MolecularState
+
+    ours = load_ours(run, records)
+    symbols, coordinates = ours.ts["N_Anti_12"]
+    seed = MolecularState(symbols=symbols, coordinates=coordinates, charge=0, spin_multiplicity=1)
+    binary = check_crest(os.environ["ETA_RXNCAT_CREST"])
+    runtime = CrestRuntime.from_env()
+    out.mkdir(parents=True, exist_ok=True)
+    seed_file = out / "TS_proline_N.N_Anti_12.m1.xyz"
+    rows = [
+        f"{a} {x:.10f} {y:.10f} {z:.10f}" for a, (x, y, z) in zip(seed.symbols, seed.coordinates)
+    ]
+    seed_file.write_text("\n".join([str(len(rows)), "N_Anti_12 chosen TS", *rows]) + "\n")
+    record: dict[str, Any] = {"seed_sha256": _sha(seed_file), "blocks": {}}
+    for name in names:
+        cinp = write_cinp(CREST_FROZEN[name], len(seed.symbols))
+        found = run_crest(binary, seed, cinp, "gfnff", runtime)
+        path = out / f"{name}.gfnff.crest_conformers.xyz"
+        path.write_text(block_text(found.coordinates, found.energies_hartree, seed.symbols))
+        record["blocks"][name] = {
+            "frozen_0_based": list(CREST_FROZEN[name]),
+            "n_conformers": len(found.coordinates),
+            "argv": found.argv,
+            "wall_time_s": found.wall_time_s,
+            "sha256": _sha(path),
+        }
+    (out / "crest_blocks.json").write_text(json.dumps(record, sort_keys=True, indent=1) + "\n")
+    return record
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+# --- the table of changed rows (SPEC 4) ---------------------------------------------------------
+
+OLD_FIXTURES = HERE.parents[0] / "fixtures" / "v0.10.0"
+PRE_RULED_UMA_ROWS = ("t5.dma_O13_ts_gate", "t5.dma_gap_negative")
+"""Fail on UMA because O_13 was dropped (TJ, 2026-12-21): on the page, never a stop (SPEC 1)."""
+TIER_ENGINES = tuple(f"t{n}.{e}" for n in range(1, 6) for e in ("gfn2", "uma"))
+
+
+def classify_row(old: Mapping[str, Any] | None, new: Mapping[str, Any] | None) -> str:
+    """How one row changed: ``same``, ``stop`` (gated pass to fail), ``pre_ruled``, ``new_fail``...
+
+    ``old`` and ``new`` are rows of the two ``assertions.json`` files, or ``None`` when a side has
+    no such row. A gated row has status ``pass`` or ``fail``.
+    """
+    if old is None or new is None:
+        return "row_missing"
+    a, b = old["status"], new["status"]
+    if a == "pass" and b == "fail":
+        return (
+            "pre_ruled" if (new["id"] in PRE_RULED_UMA_ROWS and new["engine"] == "uma") else "stop"
+        )
+    if a == "not_computable" and b == "fail":
+        return "new_fail"
+    if a != b:
+        return "status_changed"
+    return "same" if old["value"] == new["value"] else "value_changed"
+
+
+def changed_rows(old_root: Path, new_root: Path) -> dict[str, Any]:
+    """Every row of both ``assertions.json`` files, joined by id, with its class.
+
+    Built from the files of all ten tier x engine runs; a row in only one of them is listed.
+    """
+    table = []
+    for label in TIER_ENGINES:
+        old_file, new_file = (
+            old_root / label / "assertions.json",
+            new_root / label / "assertions.json",
+        )
+        old = {r["id"]: r for r in json.loads(old_file.read_text())}
+        new = {r["id"]: r for r in json.loads(new_file.read_text())} if new_file.exists() else {}
+        for row_id in sorted(set(old) | set(new)):
+            o, n = old.get(row_id), new.get(row_id)
+            table.append(
+                {
+                    "run": label,
+                    "id": row_id,
+                    "class": classify_row(o, n),
+                    "old": None if o is None else {"status": o["status"], "value": o["value"]},
+                    "new": None if n is None else {"status": n["status"], "value": n["value"]},
+                    "bound": (n or o or {}).get("bound"),
+                    "unit": (n or o or {}).get("unit"),
+                }
+            )
+    counts = Counter(r["class"] for r in table)
+    return {
+        "rows": table,
+        "counts": dict(counts),
+        "stop": [r for r in table if r["class"] == "stop"],
+        "no_gated_row_went_from_pass_to_fail_except": list(PRE_RULED_UMA_ROWS),
+    }
 
 
 # --- the command line ---------------------------------------------------------------------------
@@ -895,8 +1067,26 @@ def _link_command(args: argparse.Namespace) -> int:
     return 0 if all(v for k, v in record["checks"].items() if isinstance(v, bool)) else 1
 
 
+def _crest_command(args: argparse.Namespace) -> int:
+    run_own_crest(Path(args.plans), Path(args.out))
+    return 0
+
+
+def _blocks_command(args: argparse.Namespace) -> int:
+    record = run_crest_blocks(Path(args.run), Path(args.records), Path(args.out), args.names)
+    print({k: (v["n_conformers"], round(v["wall_time_s"])) for k, v in record["blocks"].items()})
+    return 0
+
+
+def _rows_command(args: argparse.Namespace) -> int:
+    record = changed_rows(OLD_FIXTURES, Path(args.new))
+    Path(args.out).write_text(json.dumps(record, sort_keys=True, indent=1) + "\n")
+    print(f"rows {record['counts']}; stop rows: {[r['id'] for r in record['stop']]}")
+    return 1 if record["stop"] else 0
+
+
 def _tier_command(args: argparse.Namespace) -> int:
-    run_own_tier(Path(args.plans), args.tier, args.engine, Path(args.out))
+    run_own_tier(Path(args.plans), args.tier, args.engine, Path(args.out), args.nodes)
     return 0
 
 
@@ -916,7 +1106,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     tier.add_argument("--tier", required=True)
     tier.add_argument("--engine", required=True)
     tier.add_argument("--out", required=True)
+    tier.add_argument("--nodes", nargs="*", default=[])
+    crest = sub.add_parser("crest")
+    crest.add_argument("--plans", required=True)
+    crest.add_argument("--out", required=True)
+    blocks = sub.add_parser("crest-blocks")
+    blocks.add_argument("--run", required=True)
+    blocks.add_argument("--records", required=True)
+    blocks.add_argument("--out", required=True)
+    blocks.add_argument("--names", nargs="+", required=True)
+    rows = sub.add_parser("rows")
+    rows.add_argument("--new", required=True)
+    rows.add_argument("--out", required=True)
     args = parser.parse_args(argv)
+    if args.command == "crest-blocks":
+        return _blocks_command(args)
+    if args.command == "rows":
+        return _rows_command(args)
+    if args.command == "crest":
+        return _crest_command(args)
     if args.command == "tier":
         return _tier_command(args)
     if args.command == "plans":
