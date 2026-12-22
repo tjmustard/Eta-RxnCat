@@ -10,7 +10,7 @@
 
 ## Artifacts
 
-- proof/01-guard.md - guard NOT-CLEAR: 9 TSs found, 2 grafts converged, 43 candidates sha-equal; O_13 missed twice, dimethyltetrazine failed, O_Anti_10 stalled twice, 2.60 h GPU lane: blocked on TJ
+- proof/01-guard.md - guard CLEAR: 11 TSs found (TS3a and the recovered O_Anti_10 after TJ's answers), 2 grafts converged, 49 candidates sha-equal; O_13 dropped by TJ, dimethyltetrazine a flagged exception; both suite states pass against slice 03 plus 88 new tests
 
 ## Residue / caveats
 

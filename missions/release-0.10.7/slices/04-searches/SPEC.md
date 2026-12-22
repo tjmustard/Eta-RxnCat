@@ -10,7 +10,7 @@ intent: "eta finds its own 12 transition states and 11 molecules from slice 03's
 depends_on: [OPR.0.10.7.3]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: blocked
+hacf_status: executed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: [tests/e2e/own_structures.py, "tests/e2e/own_structures_*.py", "tests/unit/**/*.py", "docs/prd/v0.10.7/structures/**", "tests/candidate_outputs/v0.10.7/structures/**"]
