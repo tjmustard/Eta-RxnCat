@@ -2,7 +2,7 @@
 id: OPR.0.10.7.5
 slice: 05-plans-runs-page
 mission: release-0.10.7
-status: active
+status: done
 stage: wip
 verified: "2026-12-22 against d0fbb13 (replan after slice 04's results)"
 created: "2026-12-21"
@@ -10,7 +10,7 @@ intent: "The 17 run plans get our structures, 15 of them run, and TJ sees one pa
 depends_on: [OPR.0.10.7.4]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/*.py", "tests/unit/**/*.py", "docs/prd/v0.10.7/**", "tests/candidate_outputs/v0.10.7/**"]
