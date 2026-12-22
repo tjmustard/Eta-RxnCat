@@ -867,7 +867,11 @@ def run_own_tier(plans: Path, tier: str, engine: str, out: Path, nodes: Sequence
         raise ValueError(f"unknown tier {tier!r}")
     out.mkdir(parents=True, exist_ok=True)
     (out / "environment.json").write_text(
-        json.dumps(environment, sort_keys=True, indent=1, default=str) + "\n", encoding="utf-8"
+        json.dumps(environment, sort_keys=True, indent=1, default=str).replace(
+            str(Path.home()), "<home>"
+        )
+        + "\n",
+        encoding="utf-8",
     )
     results = ft.evaluate(ft.case_for(tier), evidence)
     ft.write_assertions(out, results)
