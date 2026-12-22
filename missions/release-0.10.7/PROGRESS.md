@@ -16,7 +16,7 @@
 | OPR.0.10.7.1 | 01-candidates-out | audited |  | 2026-12-20T10:01:01+00:00 audited |
 | OPR.0.10.7.2 | 02-cpa-external-si | audited | OPR.0.10.7.1 | 2026-12-21T01:38:07+00:00 audited |
 | OPR.0.10.7.3 | 03-recipe-starts | audited | OPR.0.10.7.2 | 2026-12-21T06:07:06+00:00 audited |
-| OPR.0.10.7.4 | 04-searches | executed | OPR.0.10.7.3 | 2026-12-22T18:32:50+00:00 executed |
+| OPR.0.10.7.4 | 04-searches | audited | OPR.0.10.7.3 | 2026-12-22T19:42:27+00:00 audited |
 | OPR.0.10.7.5 | 05-plans-runs-page | compiled | OPR.0.10.7.4 | 2026-12-21T01:43:33+00:00 compiled |
 | OPR.0.10.7.6 | 06-old-results | compiled | OPR.0.10.7.5 | 2026-12-21T06:10:42+00:00 compiled |
 | OPR.0.10.7.7 | 07-unit-switch | compiled | OPR.0.10.7.6 | 2026-12-21T06:10:43+00:00 compiled |
