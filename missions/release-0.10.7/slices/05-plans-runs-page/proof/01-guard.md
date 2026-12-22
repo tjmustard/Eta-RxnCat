@@ -9,7 +9,7 @@ money_evidence: "15 runs on our structures, no gated row pass to fail, 3 CREST i
 # Slice 05 (OPR.0.10.7.5): the 17 run plans on our structures, 15 runs, for TJ's page
 
 Start `9641d31`. HACF v0.6.18. Commits: C1 `c0e2243` (renderer, proton check, 11 tests), `2dced28`
-(candidates, 260 files), `d535e13` (link file, CREST block driver), `cf1f5c9` (environment records),
+(candidates, 309 files), `d535e13` (link file, CREST block driver), `cf1f5c9` (environment records),
 `58775f1` (CREST inputs, two re-pinned numbers) and the close-out commit. `git diff 9641d31..HEAD -- src` is empty.
 No coordinate is printed here or in any row. Nothing is pushed.
 
@@ -23,7 +23,7 @@ No coordinate is printed here or in any row. Nothing is pushed.
 | 4 | No gated row pass to fail | `own_plans rows` over all ten tier runs: no `stop` row. Two pre-ruled rows fail on UMA: `t5.dma_O13_ts_gate` and `t5.dma_gap_negative` (O_13 dropped, TJ 2026-12-21). New-fail wiring rows: none (the UMA t5 wiring and proline rows went not_computable to pass or reported) |
 | 5 | Changed-row table from both assertions.json with none missing | `changed_rows.json` in the candidates: 88 rows over ten runs, none missing on either side; classes same 59, value_changed 18, status_changed 9, pre_ruled 2 |
 | 6 | Proton limit checked and tested | `proton_status` and 3 tests; every counted proline member is within 2.2 A with no H moved (N_Anti_12 member at 1.52 A, O_Anti_10 member at 1.67 A, in t5.uma and in the CREST run). No row passes only by the declaration |
-| 7 | Candidates committed alone | Committed in `2dced28` (260 files, `tests/candidate_outputs/v0.10.7/`). Deviation: `tests/e2e/own_plans.py` rode in that commit (accepted by the lead). The ten `environment.json` files were rewritten with `<home>` in `cf1f5c9` after the scrub refused them |
+| 7 | Candidates committed alone | Committed in `2dced28` (309 files, `tests/candidate_outputs/v0.10.7/`). Deviation: `tests/e2e/own_plans.py` rode in that commit (accepted by the lead). The ten `environment.json` files were rewritten with `<home>` in `cf1f5c9` after the scrub refused them |
 | 8 | Page inputs | Below |
 | 9 | Link file | `docs/prd/v0.10.7/structures/O_Anti_10.try2_link.json`: plan sha256 and digest re-rendered offline equal, 3 stage rows (constrained_preopt, ts_opt, frequency), max geometry difference 4.96e-6 A, CPU only, no engine |
 | 10 | GPU at most 1.5 h | 86.0 min engine-job lane time (below) |
@@ -90,7 +90,7 @@ stopped the slice; none occurred.
 
 ## Scans (private guard; Liu2013, Cheong2004, Paton2011, CPA)
 
-- 17 plans: 0 hits (after the own embed). Candidates folder (260 files): 0 hits. CREST blocks: 0 hits (the proline_N block holds one Liu2013 row, below the threshold of 3).
+- 17 plans: 0 hits (after the own embed). Candidates folder (309 files): 0 hits. CREST blocks: 0 hits (the proline_N block holds one Liu2013 row, below the threshold of 3).
 - One hit found and kept out: the CREST run's `run_data.json` (`trajectories` 7190 and `frequencies` 278 Cheong2004 rows). Trace, counts and indices only: 9 of 70 trajectory entries and 8 of 40 frequency entries hit, all cycle species (dimethylamine_enamine, proline_enamine, product, propanal); every frame hits, frame 0 included; the entries started from our seeds (2 frames each) and every TS entry do not hit. Test, CPU, no engine: raw ETKDGv3 does not hit; eta `generate` (default sampler openconf, seed 42, n_embed 10) reproduces the rows (proline_enamine 8 of 8 pool members, 35 to 43 rows; dimethylamine_enamine 2 of 2); propanal's pool does not hit. Reading (lead 2026-12-22): a false match, the fingerprint set holds eta's own earlier output; the propanal and product frequency hits are relaxed outputs not explained by the pool test. The file stays out of git; no other candidate holds trajectories or frequencies of these species.
 - The pre-push scan on the final sha is the lead's, before any push.
 
