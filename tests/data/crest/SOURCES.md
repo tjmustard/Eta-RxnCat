@@ -13,8 +13,14 @@ result.
   [`10.1039/C9CP06869D`](https://doi.org/10.1039/C9CP06869D).
 - Command, in a directory holding `seed.xyz` and `constr.inp`:
   `crest seed.xyz --gfnff --cinp constr.inp --subrmsd --chrg 0 --uhf 0 -T 8`
-- Copied byte for byte from the spec-architect's probe scratch
-  `<home>/.cache/eta-rxncat-tmp/crest-probe/` (v0.10.0 CREST probe P0).
+- The three proline_N files (the seed and the two blocks) were replaced in v0.10.7 (slice 05,
+  2026-12-22) by eta-rxncat's own: the seed is our chosen N_Anti_12 TS (slice 04), and each block
+  is the output of `crest-blocks` in `tests/e2e/own_plans.py` (CREST 3.0.2, GFN-FF, the same frozen
+  lists, a fresh run). The seed now sits in the other ring pucker than the v0.10.0 seed (its ring
+  torsions have the opposite sign): that is the data, not a bug, and two pinned numbers in
+  `test_loose_pucker_diagnostic.py` follow it. The Cu files are unchanged, copied byte for byte
+  from the spec-architect's probe scratch `<home>/.cache/eta-rxncat-tmp/crest-probe/` (v0.10.0
+  CREST probe P0).
 
 ## Frozen lists (`$fix`; `$metadyn` is every other atom)
 
@@ -28,10 +34,10 @@ result.
 
 | File | From (under the probe scratch) | sha256 |
 |---|---|---|
-| `proline_N.gfnff.crest_conformers.xyz` | `runs/proline_N/gfnff_a/crest_conformers.xyz` | `eb12b91802122da2de0cf26b9e74b0629c38a8fc4921ee05a2cd5a85e0875f0e` |
-| `proline_N_loose.gfnff.crest_conformers.xyz` | `runs/proline_N_loose/gfnff/crest_conformers.xyz` | `641a85b51a1aa7eaa7d8a416633db3ee5383cd2c3a4c1688954e0df95ab6759e` |
+| `proline_N.gfnff.crest_conformers.xyz` | `runs/proline_N/gfnff_a/crest_conformers.xyz` | `05fd0f0e20a7d9db3b6f4016571094820897115bcc4ac564cec73fb3c0fa07c8` |
+| `proline_N_loose.gfnff.crest_conformers.xyz` | `runs/proline_N_loose/gfnff/crest_conformers.xyz` | `9c4c68486dbe639a0b15b429edd53697e6000fc2fd4b6090c9996fe41598dabe` |
 | `cu_ts.gfnff.crest_conformers.xyz` | `runs/cu_ts/gfnff_a/crest_conformers.xyz` | `cb14c5447e1054d69e0da715218f7842caebd456e88836b796469533a4595689` |
-| `TS_proline_N.N_Anti_12.uma.m1.xyz` (seed of both proline_N blocks) | `seeds/TS_proline_N.N_Anti_12.uma.m1.xyz` | `639e2605b0a259c9b31e6bdb79e6533f0ac0aef7a7e0af428d364fe6c349caac` |
+| `TS_proline_N.N_Anti_12.uma.m1.xyz` (seed of both proline_N blocks) | `seeds/TS_proline_N.N_Anti_12.uma.m1.xyz` | `a1a1ab34e4b4da562befcb0886689d593a31e28de20218be594c8fcdf68587a9` |
 | `cu_ts.cu_ts.gfn2.m0.xyz` (seed of the Cu block) | `seeds/cu_ts.cu_ts.gfn2.m0.xyz` | `4ec7f3dc3d71111e8f3f97163d5d6da3b7df058404e1d14d610825c19683bbc2` |
 
 Charge 0, multiplicity 1 for all.

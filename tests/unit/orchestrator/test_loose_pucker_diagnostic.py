@@ -49,19 +49,28 @@ def test_the_loose_set_is_the_forming_atoms_and_the_face_closure() -> None:
 
 
 def test_the_seed_has_the_recorded_pucker() -> None:
-    """The three ring torsions of the seed: about +2, +23 and -39 degrees."""
+    """The three ring torsions of the seed: about +3, -26 and +39 degrees.
+
+    v0.10.7: the seed is our own chosen N_Anti_12 TS and it sits in the other pucker of the same
+    ring than the v0.10.0 seed (+2.4, +23.0, -38.7), so the torsions have the opposite sign; the
+    flip is the data, not a bug. Read by ``torsion`` over ``RING_TORSIONS`` on the seed file.
+    """
     seed = proline_seed()
     first, second, third = (
         diagnostic.torsion(seed.coordinates, q) for q in diagnostic.RING_TORSIONS
     )
-    assert np.allclose([first, second, third], [2.4, 23.0, -38.7], atol=0.1)
+    assert np.allclose([first, second, third], [3.2, -26.0, 38.8], atol=0.1)
     assert not diagnostic.other_pucker(seed.coordinates, seed.coordinates)
     mirrored = np.asarray(seed.coordinates) * np.array([1.0, 1.0, -1.0])
     assert diagnostic.other_pucker(seed.coordinates, mirrored)
 
 
 def test_the_furthest_other_pucker_start_is_chosen() -> None:
-    """5 distinct starts, 2 in the other pucker, the larger of the two at 0.51 A heavy-atom."""
+    """4 distinct starts, 2 in the other pucker, the larger of the two at 0.31 A heavy-atom.
+
+    v0.10.7: values read from our own block (0.304 and 0.307 A for the two other-pucker starts, so
+    the choice is real); the v0.10.0 block gave 5 starts and 0.51 A.
+    """
     seed = proline_seed()
     bonds = seed_bonds(seed)
     frozen = diagnostic.loose_frozen(len(seed.symbols), FORMING, bonds)
@@ -82,14 +91,14 @@ def test_the_furthest_other_pucker_start_is_chosen() -> None:
         seed, sampling.samples, bonds, OPTIONS.max_automorphisms
     )
     others = [row for row in selection.rows if row["other_pucker_bool"]]
-    assert (len(selection.rows), len(others)) == (5, 2)
+    assert (len(selection.rows), len(others)) == (4, 2)
     assert selection.chosen is not None
     chosen = selection.rows[selection.chosen]
     assert chosen["other_pucker_bool"]
     assert chosen["heavy_rmsd_to_seed_angstrom"] == max(
         row["heavy_rmsd_to_seed_angstrom"] for row in others
     )
-    assert abs(chosen["heavy_rmsd_to_seed_angstrom"] - 0.51) < 0.02
+    assert abs(chosen["heavy_rmsd_to_seed_angstrom"] - 0.307) < 0.01
 
 
 def test_no_other_pucker_start_chooses_none() -> None:
