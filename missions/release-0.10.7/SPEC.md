@@ -191,6 +191,7 @@ The lead ruled on all of them on 12-14. "Appendix B" is the architect's file nam
 | T-15 | The 11 relabelling examples ours can't replace: drop them, a later targeted run, or TJ's own | Drop them now in slice 06 and name the coverage each test loses. An `exact` case may use our promoted N_Anti_12 geometries. The sha256s go to slice 10's list (F17) | TJ, 12-22 ("D2 H-relabel examples: a") |
 | T-16 | Slice 05's proof errors, found after its audit | Corrected in words by slice 06, in a new `proof/03-corrections.md`; the audited proof files aren't edited. The CREST `SOURCES.md` column and the link file's note are corrected in place | Lead, 12-23; resolve (the separate file) |
 | T-17 | Real hydrogen-swap examples for the relabelling code | A backlog item for a later release (Out of scope) | Lead, 12-23 |
+| T-18 | Slices 08 and 09 after 05, 06 and TJ's answers | Facts only. 09 no longer replaces the 14 `tests/data/` files and has no swap stop. `TS_dma_O`'s two UMA rows read fail as ruled in 05 (TJ: "DMA test without gate: FINE"). 08 states that our TS3a has no barrier, so `test_t3_tetrazine`'s UMA TS3a window and ordering can't pass; its stop rule stands until the lead rules | Lead, 12-23 |
 
 ### Slices
 
@@ -321,7 +322,7 @@ One ADR: "A structure whose source doesn't allow sharing is replaced by one eta 
 | OPR.0.10.7.6 | slices/06-old-results | The 97 fixtures of v0.3.0 to v0.9.0 stop holding geometry from Liu 2013 or Cheong 2004 while what they proved stays readable as numbers, and every test that read one still checks what it checked or the proof names what it no longer recomputes. |
 | OPR.0.10.7.7 | slices/07-unit-switch | Every unit and integration test that reads one of the 23 old structures reads ours instead, so hiding the 23 files breaks no test outside tests/e2e/. |
 | OPR.0.10.7.8 | slices/08-liu-e2e | The committed plans and fixtures for Liu 2013 become ours (the e2e5 inputs, the 14 Tier 1 to 4 plans and v0.10.7's Tier 1 to 4 fixtures), so hiding Liu 2013's files breaks no test. |
-| OPR.0.10.7.9 | slices/09-cheong-e2e | The committed plans and fixtures for Cheong 2004 become ours (the three Tier 5 plans and the 14 files in tests/data/), so hiding Cheong 2004's files breaks no test. |
+| OPR.0.10.7.9 | slices/09-cheong-e2e | The committed plans and fixtures for Cheong 2004 become ours (the three Tier 5 plans and their fixtures), so hiding Cheong 2004's files breaks no test. |
 | OPR.0.10.7.10 | slices/10-rest-out-guards | The current version holds no structure from Liu 2013, Cheong 2004, Paton 2011 or Falcone 2021 and nothing calculated from one, a whole-tree scan shows it, and the scrub and the private guard refuse a return. |
 <!-- END HACF GENERATED: slices -->
 
