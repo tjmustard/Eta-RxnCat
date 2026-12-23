@@ -192,6 +192,8 @@ The lead ruled on all of them on 12-14. "Appendix B" is the architect's file nam
 | T-16 | Slice 05's proof errors, found after its audit | Corrected in words by slice 06, in a new `proof/03-corrections.md`; the audited proof files aren't edited. The CREST `SOURCES.md` column and the link file's note are corrected in place | Lead, 12-23; resolve (the separate file) |
 | T-17 | Real hydrogen-swap examples for the relabelling code | A backlog item for a later release (Out of scope) | Lead, 12-23 |
 | T-18 | Slices 08 and 09 after 05, 06 and TJ's answers | Facts only. 09 no longer replaces the 14 `tests/data/` files and has no swap stop. `TS_dma_O`'s two UMA rows read fail as ruled in 05 (TJ: "DMA test without gate: FINE"). 08 states that our TS3a has no barrier, so `test_t3_tetrazine`'s UMA TS3a window and ordering can't pass; its stop rule stands until the lead rules | Lead, 12-23 |
+| T-19 | The three old files slice 06 kept as inputs, which neither 07 nor 08 named | Each leaves with the slice that reads it: the v0.7.0 run record with 07 (two of its three readers are unit modules; 07 may change `test_v070_stalls` for it), the two `m1_relaxed` files with 08 (start of TS1b_n in its e2e5 plans; 8 of 10 readers are its modules, and 08 changes the two unit readers). Removed, listed in `removed_originals.py`, checked against slice 06's numbers files; each done-check runs with them hidden | Lead, 12-23 (after slice 06's audit) |
+| T-20 | `test_t3_tetrazine`'s two UMA TS3a rows (window [10.0, 24.0], ordering TS4a < TS3a) | Recorded as a known fail, "no TS3a barrier: dimethyltetrazine is a flagged exception (TJ 12-22)"; kept with their evidence, not a stop | TJ, 12-23 ("A") |
 
 ### Slices
 
