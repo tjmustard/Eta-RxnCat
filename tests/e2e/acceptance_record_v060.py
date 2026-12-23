@@ -32,6 +32,7 @@ from typing import Any
 
 from acceptance_record_v040 import pytest_counts
 from acceptance_record_v050 import command_entry, git_blob_id, heavy_rmsd_angstrom
+from removed_originals import refuse_returned
 
 from eta_rxncat.engines import HARTREE_KCAL_MOL
 
@@ -657,6 +658,7 @@ def promotion_evidence(promoted_dir: Path = PROMOTED_V060) -> dict[str, Any]:
     (each as a file or as the numbers file that stands for it); anything else raises, since a
     fixture that is not TJ's must never feed a verdict.
     """
+    refuse_returned(promoted_dir, "v0.6.0")  # slice 06's removed originals never verify again
     present = (
         sorted(
             {

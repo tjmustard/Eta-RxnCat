@@ -8,6 +8,7 @@ from typing import Any
 
 import acceptance_record_v060 as rec
 import pytest
+import removed_originals
 from acceptance_record_v050 import git_blob_id
 from acceptance_record_v060 import (
     FLEX,
@@ -678,6 +679,29 @@ def test_promotion_is_absent_without_fixtures_and_refuses_a_foreign_one(
     promote(tmp_path, runs)
     (tmp_path / "extra.json").write_text("{}", encoding="utf-8")
     with pytest.raises(ValueError, match="are not R31's"):
+        promotion_evidence(tmp_path)
+
+
+def test_a_removed_original_that_is_back_is_refused_not_verified(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """v0.10.7 slice 06 removed the old ``t4_*`` files; one with its own bytes back is refused.
+
+    Without this check a returning original would verify, since the numbers file stands for it.
+    Both ways: the same name with other bytes is not the removed file and fails as foreign.
+    """
+    name = "t4_mapped.uma.json"
+    assert name in removed_originals.REMOVED["v0.6.0"]
+    monkeypatch.setattr(rec, "PROMOTED_FILES", promote(tmp_path, {r: run_file(r) for r in RECIPES}))
+    assert promotion_evidence(tmp_path)["status"] == "verified"
+    monkeypatch.setitem(
+        removed_originals.REMOVED["v0.6.0"], name, hashlib.sha256(b"its own bytes").hexdigest()
+    )
+    (tmp_path / name).write_bytes(b"its own bytes")
+    with pytest.raises(ValueError, match="withdrawn original is back"):
+        promotion_evidence(tmp_path)
+    (tmp_path / name).write_bytes(b"other bytes")
+    with pytest.raises(ValueError, match="is not R31's"):
         promotion_evidence(tmp_path)
 
 

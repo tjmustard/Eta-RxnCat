@@ -163,6 +163,48 @@ def test_the_files_and_the_contract_columns(tmp_path: Path) -> None:
     assert text_ends_with_newline_once(tmp_path / "out" / "summary.json")
 
 
+def without_samplers(pairs: list[RunPair]) -> list[RunPair]:
+    """The same pairs as a run before v0.10.0 recorded them: no sampler on any conformer record.
+
+    v0.8.0's pairs, which this stands in for, had no species conformer record and no TS ensemble
+    that stated a sampler (v0.10.7 slice 06 replaced them by v0.10.7's pairs).
+    """
+    out: list[RunPair] = []
+    for pair in pairs:
+        units = [
+            unit.model_copy(
+                update={"ensemble": unit.ensemble.model_copy(update={"sampler_used": None})}
+            )
+            if unit.ensemble is not None
+            else unit
+            for unit in pair.run.ts_units
+        ]
+        run = pair.run.model_copy(update={"species_conformers": [], "ts_units": units})
+        out.append(RunPair(run, pair.plan, pair.run_file_sha256))
+    return out
+
+
+def test_a_run_without_samplers_omits_the_table_and_keeps_the_file(tmp_path: Path) -> None:
+    """An older run (the v0.10.7 pairs with the samplers removed): no ``samplers`` key per run."""
+    pairs = without_samplers(real_pairs())
+    assert all(not p.run.species_conformers for p in pairs)
+    assert all(
+        u.ensemble is None or u.ensemble.sampler_used is None for p in pairs for u in p.run.ts_units
+    )
+    report = summarize(pairs)
+    assert all(not run.samplers for run in report.runs)
+    body = json.loads(summary_text(report))
+    assert all("samplers" not in run for run in body["runs"])
+    assert "samplers" in body["csv_columns"]  # the contract still lists the table
+    names = [p.name for p in write_summary(report, tmp_path)]
+    assert "samplers.csv" in names  # an empty table is still a file: its header only
+    assert (tmp_path / "samplers.csv").read_text(encoding="utf-8") == (
+        ",".join(CSV_COLUMNS["samplers"]) + "\n"
+    )
+    full = summarize(real_pairs())
+    assert any(run.samplers for run in full.runs)  # and the unchanged pairs do state them
+
+
 def text_ends_with_newline_once(path: Path) -> bool:
     """One trailing newline, after the closing brace."""
     text = path.read_text(encoding="utf-8")

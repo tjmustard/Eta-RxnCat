@@ -1,43 +1,152 @@
 {
-  "ensemble": {
-    "G_pathway_hartree": null,
-    "excluded": [
-      {
-        "index": 1,
-        "pre_relax_wall_time_s": 0.0,
-        "reason": "seed_clash",
-        "source": "perturb:0"
-      }
-    ],
-    "failed_reason": "seed:bond_changed:ts",
-    "flagged_merges": [],
-    "members": [],
-    "merges": [],
-    "options": {
-      "energy_window_kcal_mol": 3.0,
-      "flag_dG_kcal_mol": 0.05,
-      "max_automorphisms": 100000,
-      "max_research": 10,
-      "n_embed": 10,
-      "n_perturb": 10,
-      "perturb_sigma_angstrom": 0.3,
-      "pre_dedup_rmsd_angstrom": 0.125,
-      "random_seed": 42,
-      "rmsd_dedup_angstrom": 0.125
+  "ensembles": {
+    "endo": {
+      "G_pathway_hartree": -10.0009,
+      "excluded": [
+        {
+          "index": 3,
+          "pre_relax_wall_time_s": null,
+          "reason": "seed_clash",
+          "source": "perturb:1"
+        }
+      ],
+      "failed_reason": null,
+      "flagged_merges": [],
+      "members": [
+        {
+          "G_hartree": -10.001,
+          "degeneracy": 1,
+          "face": [
+            1,
+            -1
+          ],
+          "index": 0,
+          "pre_relax_wall_time_s": null,
+          "rmsd_to_seed_angstrom": 0.0,
+          "source": "seed",
+          "start_sha256": "cd06ed67bf1de7eaa56fd3b17a14f006799f278f72755e7803089fa6aac2c615",
+          "validation_passed_bool": true,
+          "weight": 0.5
+        },
+        {
+          "G_hartree": -10.0008,
+          "degeneracy": 2,
+          "face": [
+            1,
+            -1
+          ],
+          "index": 1,
+          "pre_relax_wall_time_s": 0.5,
+          "rmsd_to_seed_angstrom": 0.06,
+          "source": "perturb:0",
+          "start_sha256": "69695c84da41117c557db2524fbabc50aa809e22c9471540aef878c37cd8bd38",
+          "validation_passed_bool": true,
+          "weight": 0.3
+        },
+        {
+          "G_hartree": -10.0006,
+          "degeneracy": 1,
+          "face": [
+            1,
+            -1
+          ],
+          "index": 2,
+          "pre_relax_wall_time_s": 1.0,
+          "rmsd_to_seed_angstrom": 0.12,
+          "source": "fragment_embed:0",
+          "start_sha256": "b990d60e0adc8e2bb86f582294ff5c34b942a4a13321b3eb82b9f2df11355fd0",
+          "validation_passed_bool": true,
+          "weight": 0.2
+        }
+      ],
+      "merges": [
+        {
+          "dG_kcal_mol": 0.2,
+          "kept_index": 0,
+          "merged_index": 4,
+          "rmsd_angstrom": 0.04
+        }
+      ],
+      "options": {
+        "energy_window_kcal_mol": 3.0,
+        "flag_dG_kcal_mol": 0.5,
+        "max_automorphisms": 1000,
+        "max_research": 2,
+        "n_embed": 4,
+        "n_perturb": 4,
+        "perturb_sigma_angstrom": 0.1,
+        "pre_dedup_rmsd_angstrom": 0.05,
+        "random_seed": 7,
+        "rmsd_dedup_angstrom": 0.25
+      },
+      "pathway": "endo",
+      "reactant_key": [
+        [
+          "C=C",
+          1
+        ],
+        [
+          "C=CC=C",
+          1
+        ]
+      ],
+      "recipe_identity": {
+        "model": "invented-model",
+        "name": "xtb_subprocess",
+        "version": "6.8.0"
+      },
+      "temperature_k": 298.15
     },
-    "pathway": "endo",
-    "reactant_key": [
-      [
-        "C=C",
-        1
-      ]
-    ],
-    "recipe_identity": {
-      "model": null,
-      "name": "xtb_subprocess",
-      "version": "6.8.0"
-    },
-    "temperature_k": 298.15
+    "exo": {
+      "G_pathway_hartree": null,
+      "excluded": [
+        {
+          "index": 3,
+          "pre_relax_wall_time_s": null,
+          "reason": "seed_clash",
+          "source": "perturb:1"
+        }
+      ],
+      "failed_reason": "seed:bond_changed:ts",
+      "flagged_merges": [],
+      "members": [],
+      "merges": [],
+      "options": {
+        "energy_window_kcal_mol": 3.0,
+        "flag_dG_kcal_mol": 0.5,
+        "max_automorphisms": 1000,
+        "max_research": 2,
+        "n_embed": 4,
+        "n_perturb": 4,
+        "perturb_sigma_angstrom": 0.1,
+        "pre_dedup_rmsd_angstrom": 0.05,
+        "random_seed": 7,
+        "rmsd_dedup_angstrom": 0.25
+      },
+      "pathway": "exo",
+      "reactant_key": [
+        [
+          "C=C",
+          1
+        ],
+        [
+          "C=CC=C",
+          1
+        ]
+      ],
+      "recipe_identity": {
+        "model": "invented-model",
+        "name": "xtb_subprocess",
+        "version": "6.8.0"
+      },
+      "temperature_k": 298.15
+    }
+  },
+  "exclusion": {
+    "index": 3,
+    "pre_relax_wall_time_s": null,
+    "reason": "seed_clash",
+    "source": "perturb:1"
   },
   "invented": "invented by tests/data/old_format/make_synthetic.py; no paper, no reaction"
 }

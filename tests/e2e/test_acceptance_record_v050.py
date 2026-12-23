@@ -1,11 +1,13 @@
 """The v0.5.0 acceptance record: merge, schema check, verdict and bounds rules (slices 12-13)."""
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
 
 import pytest
+import removed_originals
 from acceptance_record_v050 import (
     CASES,
     HF1_SHA256,
@@ -472,6 +474,30 @@ def test_a_withdrawn_file_that_is_back_is_refused(tmp_path: Path) -> None:
     for name in HF1_SHA256:
         (tmp_path / name).write_bytes(b"x" if name in WITHDRAWN else (XYZ_DIR / name).read_bytes())
     assert transcriptions_block(tmp_path)["sha256"]["status"] == "fail"
+
+
+def test_a_removed_original_that_is_back_is_refused_not_verified(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """v0.10.7 slice 06 removed the old ``t3_*`` files; one with its own bytes back is refused.
+
+    The numbers file stands for the original, so without this check a returning original would
+    verify. Both ways: other bytes under the same name are not the removed file (a foreign
+    fixture, still refused, by R33), and the numbers file alone still verifies.
+    """
+    name = "t3_ts3a.uma.json"
+    copy_promoted(tmp_path)
+    assert promotion_evidence(tmp_path)["status"] == "verified"  # the numbers file alone
+    assert name in removed_originals.REMOVED["v0.5.0"]
+    monkeypatch.setitem(
+        removed_originals.REMOVED["v0.5.0"], name, hashlib.sha256(b"its own bytes").hexdigest()
+    )
+    (tmp_path / name).write_bytes(b"its own bytes")
+    with pytest.raises(ValueError, match="withdrawn original is back"):
+        promotion_evidence(tmp_path)
+    (tmp_path / name).write_bytes(b"other bytes")
+    with pytest.raises(ValueError, match="not R33's"):
+        promotion_evidence(tmp_path)
 
 
 def test_verdict_run_passes_with_regression_and_confirmation() -> None:

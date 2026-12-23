@@ -2,8 +2,11 @@
 
 Every file here is **invented**. None comes from a paper, a supplementary file or any reaction.
 
-`make_synthetic.py` writes them from three- and four-atom toy molecules whose coordinates are made
-up on the spot. v0.10.7 slice 06 took the geometry of Liu 2013 and Cheong 2004 out of the old
+`make_synthetic.py` writes them as plain dictionaries in the old layout (ensemble `members[]`,
+`merges[]`, `excluded[]`; run record `species[]`, `candidates[].records[]`, `gates[]`, `runs[]`,
+`selectivity[]`), with none of the later optional fields, from four-atom toy molecules whose
+coordinates and numbers are made up on the spot. The script refuses a dictionary the model would
+change when it writes it back. v0.10.7 slice 06 took the geometry of Liu 2013 and Cheong 2004 out of the old
 fixtures of v0.6.0 and v0.7.0; these files keep the same checks (an old record still reads, and
 re-serialises to the same bytes) on data that holds no published structure.
 
