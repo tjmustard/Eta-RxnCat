@@ -1312,7 +1312,10 @@ def old_energy(name: str) -> dict[str, Any]:
     if name == "N_14":
         return {"compared": False, "reason": "our own rotamer, not claimed to be the same"}
     if name in OLD_V050:
-        data = json.loads((REPO / "tests" / "fixtures" / "v0.5.0" / OLD_V050[name]).read_text())
+        # The old file's geometry left in v0.10.7 slice 06; its numbers stay in the
+        # ``.numbers.json`` beside it (compare, not recompute), and this is read from there.
+        numbers = OLD_V050[name].removesuffix(".json") + ".numbers.json"
+        data = json.loads((REPO / "tests" / "fixtures" / "v0.5.0" / numbers).read_text())
         return {
             "compared": True,
             "quantity": "dG_dagger_1M_kcal_mol",

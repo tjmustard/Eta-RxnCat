@@ -444,14 +444,44 @@ def git_blob_id(data: bytes) -> str:
     return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
 
 
+def stood_for(promoted_dir: Path, name: str) -> tuple[str | None, str | None]:
+    """The sha256 and blob id of a promoted file: of the file itself, or of what it was.
+
+    v0.10.7 slice 06 replaced the old fixtures that held geometry from the papers by
+    ``<name>.numbers.json`` (``tests/e2e/old_numbers.py``), which records the original's sha256 and
+    blob id. The numbers file stands for its original, so the record stays byte-identical.
+    """
+    path = promoted_dir / name
+    if path.is_file():
+        data = path.read_bytes()
+        return hashlib.sha256(data).hexdigest(), git_blob_id(data)
+    numbers = promoted_dir / (name.removesuffix(".json") + ".numbers.json")
+    if numbers.is_file():
+        block = json.loads(numbers.read_text(encoding="utf-8")).get("numbers_of", {})
+        if block.get("original") == name:
+            return block.get("original_sha256"), block.get("original_blob_id")
+    return None, None
+
+
 def promotion_evidence(promoted_dir: Path = PROMOTED_V050) -> dict[str, Any]:
     """TJ's promotion (R33): each promoted file's sha256 and blob id against R33's list.
 
     ``absent`` when no promoted file exists (pre-promotion); ``verified`` when the nine that are
-    still here equal R33 and the two of ``WITHDRAWN`` are gone; anything else raises, since a
-    fixture that is not TJ's must never feed a verdict.
+    still here (a file or its numbers file, see ``stood_for``) equal R33 and the two of
+    ``WITHDRAWN`` are gone; anything else raises, since a fixture that is not TJ's must never feed
+    a verdict.
     """
-    present = sorted(p.name for p in promoted_dir.glob("*.json")) if promoted_dir.is_dir() else []
+    names = (
+        {
+            p.name.removesuffix(".numbers.json") + ".json"
+            if p.name.endswith(".numbers.json")
+            else p.name
+            for p in promoted_dir.glob("*.json")
+        }
+        if promoted_dir.is_dir()
+        else set()
+    )
+    present = sorted(names)
     if not present:
         return {"status": "absent", "directory": "tests/fixtures/v0.5.0/"}
     files: dict[str, dict[str, Any]] = {}
@@ -459,9 +489,7 @@ def promotion_evidence(promoted_dir: Path = PROMOTED_V050) -> dict[str, Any]:
         if name in WITHDRAWN:
             files[name] = {"sha256": sha, "blob_id": blob, "withdrawn": True}
             continue
-        path = promoted_dir / name
-        data = path.read_bytes() if path.is_file() else b""
-        observed = (hashlib.sha256(data).hexdigest(), git_blob_id(data)) if data else (None, None)
+        observed = stood_for(promoted_dir, name)
         if observed != (sha, blob):
             raise ValueError(f"promoted {name} is not R33's: {observed} != {(sha, blob)}")
         files[name] = {"sha256": sha, "blob_id": blob}

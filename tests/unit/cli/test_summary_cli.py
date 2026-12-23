@@ -1,4 +1,7 @@
-"""``eta-rxncat summary`` on real records: the promoted v0.8.0 fixtures (v0.9.0 slice 03, G2)."""
+"""``eta-rxncat summary`` on real records: the promoted pruned Tier 4 runs of v0.10.7 (G2).
+
+v0.9.0 slice 03 used the v0.8.0 pairs; they left in v0.10.7 slice 06 with their geometry.
+"""
 
 import hashlib
 import json
@@ -10,9 +13,9 @@ from eta_rxncat import cli
 from eta_rxncat.orchestrator.reporting import TABLES, plan_digest
 from eta_rxncat.orchestrator.run_plan import load_run_plan
 
-FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "v0.8.0"
-PAIRS = ("t4_pruned.uma", "t4_pruned.xtb")
-FILES = ["summary.json", *[f"{t}.csv" for t in TABLES]]
+FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "v0.10.7"
+PAIRS = ("t4.uma/runs/pruned", "t4.gfn2/runs/pruned")
+FILES = ["summary.json", *[f"{t}.csv" for t in TABLES], "node_energies.csv"]  # the runs carry E
 
 
 def argv(out: Path, *, runs: tuple[str, ...] = PAIRS, plans: tuple[str, ...] = PAIRS) -> list[str]:

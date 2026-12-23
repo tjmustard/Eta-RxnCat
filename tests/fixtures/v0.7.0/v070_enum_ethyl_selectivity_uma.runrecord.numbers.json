@@ -1,0 +1,1665 @@
+{
+ "candidates": [
+  {
+   "candidate_id": "ethyl",
+   "entry_ids_by_site": {
+    "c7": "ethyl"
+   },
+   "records": [
+    {
+     "alignment_rmsd_angstrom": 0.03541681731105909,
+     "chosen_order_index": 0,
+     "close_contact_count": 0,
+     "constrained_core_product_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "entry_id": "ethyl",
+     "index_map": [
+      [
+       "template",
+       0
+      ],
+      [
+       "template",
+       1
+      ],
+      [
+       "template",
+       2
+      ],
+      [
+       "template",
+       3
+      ],
+      [
+       "template",
+       4
+      ],
+      [
+       "template",
+       5
+      ],
+      [
+       "template",
+       6
+      ],
+      [
+       "template",
+       7
+      ],
+      [
+       "template",
+       8
+      ],
+      [
+       "template",
+       9
+      ],
+      [
+       "template",
+       10
+      ],
+      [
+       "template",
+       11
+      ],
+      [
+       "template",
+       12
+      ],
+      [
+       "template",
+       13
+      ],
+      [
+       "template",
+       14
+      ],
+      [
+       "template",
+       15
+      ],
+      [
+       "template",
+       17
+      ],
+      [
+       "fragment",
+       0
+      ],
+      [
+       "fragment",
+       1
+      ],
+      [
+       "fragment",
+       5
+      ],
+      [
+       "fragment",
+       6
+      ],
+      [
+       "fragment",
+       7
+      ],
+      [
+       "fragment",
+       8
+      ],
+      [
+       "fragment",
+       9
+      ]
+     ],
+     "mapped_forming_bonds": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       5
+      ]
+     ],
+     "min_interatomic_distance_angstrom": 1.0782109932462198,
+     "node_id": "TS1a_n",
+     "order_rmsds_angstrom": [
+      0.03541681731105909,
+      0.4940270358994327
+     ],
+     "product_charge": 0,
+     "product_multiplicity": 1,
+     "reason": null,
+     "site_id": "c7",
+     "status": "ok",
+     "template_id": "TS1a_n",
+     "whole_input_charge_sum_holds_bool": true
+    },
+    {
+     "alignment_rmsd_angstrom": 0.04859394580007897,
+     "chosen_order_index": 1,
+     "close_contact_count": 0,
+     "constrained_core_product_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "entry_id": "ethyl",
+     "index_map": [
+      [
+       "template",
+       0
+      ],
+      [
+       "template",
+       1
+      ],
+      [
+       "template",
+       2
+      ],
+      [
+       "template",
+       3
+      ],
+      [
+       "template",
+       4
+      ],
+      [
+       "template",
+       5
+      ],
+      [
+       "template",
+       6
+      ],
+      [
+       "template",
+       7
+      ],
+      [
+       "template",
+       8
+      ],
+      [
+       "template",
+       9
+      ],
+      [
+       "template",
+       10
+      ],
+      [
+       "template",
+       11
+      ],
+      [
+       "template",
+       12
+      ],
+      [
+       "template",
+       13
+      ],
+      [
+       "template",
+       14
+      ],
+      [
+       "template",
+       15
+      ],
+      [
+       "template",
+       17
+      ],
+      [
+       "fragment",
+       0
+      ],
+      [
+       "fragment",
+       1
+      ],
+      [
+       "fragment",
+       5
+      ],
+      [
+       "fragment",
+       6
+      ],
+      [
+       "fragment",
+       7
+      ],
+      [
+       "fragment",
+       8
+      ],
+      [
+       "fragment",
+       9
+      ]
+     ],
+     "mapped_forming_bonds": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       5
+      ]
+     ],
+     "min_interatomic_distance_angstrom": 1.0779675951094263,
+     "node_id": "TS1a_x",
+     "order_rmsds_angstrom": [
+      "graft_clash",
+      0.04859394580007897
+     ],
+     "product_charge": 0,
+     "product_multiplicity": 1,
+     "reason": null,
+     "site_id": "c7",
+     "status": "ok",
+     "template_id": "TS1a_x",
+     "whole_input_charge_sum_holds_bool": true
+    },
+    {
+     "alignment_rmsd_angstrom": 0.052481804506829856,
+     "chosen_order_index": 0,
+     "close_contact_count": 0,
+     "constrained_core_product_indices": [],
+     "entry_id": "ethyl",
+     "index_map": [
+      [
+       "template",
+       0
+      ],
+      [
+       "template",
+       1
+      ],
+      [
+       "template",
+       2
+      ],
+      [
+       "template",
+       3
+      ],
+      [
+       "template",
+       5
+      ],
+      [
+       "template",
+       6
+      ],
+      [
+       "fragment",
+       0
+      ],
+      [
+       "fragment",
+       1
+      ],
+      [
+       "fragment",
+       5
+      ],
+      [
+       "fragment",
+       6
+      ],
+      [
+       "fragment",
+       7
+      ],
+      [
+       "fragment",
+       8
+      ],
+      [
+       "fragment",
+       9
+      ]
+     ],
+     "mapped_forming_bonds": [],
+     "min_interatomic_distance_angstrom": 1.0783571989628482,
+     "node_id": "cyclopropene",
+     "order_rmsds_angstrom": [
+      0.052481804506829856,
+      0.4888410707095693
+     ],
+     "product_charge": 0,
+     "product_multiplicity": 1,
+     "reason": null,
+     "site_id": "c7",
+     "status": "ok",
+     "template_id": "cyclopropene",
+     "whole_input_charge_sum_holds_bool": true
+    }
+   ]
+  }
+ ],
+ "gates": [
+  {
+   "detail_code": null,
+   "gate_id": "G7.candidate_ok",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "endo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.charge_0_multiplicity_1",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "endo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.chosen_at_rank_1",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "endo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.every_member_face_expected",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "endo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.g3_invariant",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "endo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.graft_rmsd_and_contacts",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "endo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.no_engine_error_or_face_mismatch",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "endo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.second_pass_all_hits",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "endo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.weights_sum_to_one",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "endo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.candidate_ok",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.charge_0_multiplicity_1",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.chosen_at_rank_1",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.every_member_face_expected",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.g3_invariant",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.graft_rmsd_and_contacts",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.no_engine_error_or_face_mismatch",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.second_pass_all_hits",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.weights_sum_to_one",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "ethyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  }
+ ],
+ "numbers_of": {
+  "geometry_removed_at": {
+   "/species[]/state/coordinates": 4
+  },
+  "original": "v070_enum_ethyl_selectivity_uma.runrecord.json",
+  "original_blob_id": "484aa8669102ac0f061b46077a6867b116d85daf",
+  "original_sha256": "dc0715dafe2020230ba9f0490d559c9e1565eb607996fd331ad0a12272073f4a",
+  "script": "tests/e2e/old_numbers.py"
+ },
+ "record_version": 1,
+ "runs": [
+  {
+   "analysis": {
+    "imag_tol_cm1": 20.0,
+    "linear_tol_angstrom": 0.001,
+    "max_automorphisms": 100000,
+    "sym_tol_angstrom": 0.05
+   },
+   "candidate_id": "ethyl",
+   "dG_dagger_kcal_mol": 20.235660364919468,
+   "endpoints": [
+    {
+     "frequency_dispositions": [
+      {
+       "frequency_key": "ea8df6ab937d5f62ab2862972dc284a425ab7a99fe164abaae71674a0e92868a",
+       "kind": "kept",
+       "reason": null,
+       "superseded_by_key": null
+      }
+     ],
+     "frequency_keys": [
+      "ea8df6ab937d5f62ab2862972dc284a425ab7a99fe164abaae71674a0e92868a"
+     ],
+     "opt_keys": [
+      "71006909df57d332352ef3ed5269b085cf5e48d7bf4619b2d8f9774a09209ef8",
+      "afeffd47e64f1fc3ff33850dd2f31856e152745c8d3e51e36f9549a29826a474",
+      "def29c4a5db29a0b67f61d3abb652826262dbecfcb0bcc7fb6f3cfef33652bce"
+     ],
+     "species_id": "cyclopentadiene__ethyl"
+    },
+    {
+     "frequency_dispositions": [
+      {
+       "frequency_key": "4f44d28f716a001a950f2ef9f92883956347d02457ec8ab01eaec6dcdfc9ddbb",
+       "kind": "kept",
+       "reason": null,
+       "superseded_by_key": null
+      },
+      {
+       "frequency_key": "37738fa0e1b3eaed222eca6383ef5fb27d878cf098c0fc2af9c68fb495155b01",
+       "kind": "dropped",
+       "reason": "mirror_partner",
+       "superseded_by_key": null
+      },
+      {
+       "frequency_key": "74e2fabf2d01998da064ee702d9ecf98fde0fa8838dca13ee030767d0c0254ea",
+       "kind": "kept",
+       "reason": null,
+       "superseded_by_key": null
+      }
+     ],
+     "frequency_keys": [
+      "4f44d28f716a001a950f2ef9f92883956347d02457ec8ab01eaec6dcdfc9ddbb",
+      "37738fa0e1b3eaed222eca6383ef5fb27d878cf098c0fc2af9c68fb495155b01",
+      "74e2fabf2d01998da064ee702d9ecf98fde0fa8838dca13ee030767d0c0254ea"
+     ],
+     "opt_keys": [
+      "7d97062ba80753e67b4679852e16570448deaca5de97ca029bfa4f9f7ba78270",
+      "dc2f36cab52434427c231b1afdf85ab1d776f2f955fc99cb227e74b4428cff78",
+      "097c7e033e5147ec34a83eeb1e54f0d18a26ee6199f8883166ea4ed86226074f",
+      "bf44998af352051263b7a98b7ef84535d2ae78b8a15f39705dda0d3a203493c3",
+      "2bbd3e0402073bb4c48a4df06f7b904d15a7b031c161399b565cde8b7ec50307",
+      "f2603ccbe72eac997369f9ee5967f5d6c9fbd75abf2c25dca22130e6a94ba405",
+      "1118f5528dd2f732cbe646b42d5d1ded8fdba8624f9d771cf4d101d7b37118a2",
+      "9a505a0565b59576c8a6084d69544d3001766f751b9e6b9f2f61779ac23e5f66",
+      "ec770b61560a75887fed5079de42117b3ac9578e1c483d2566d9c92970e28731",
+      "4a7fb322a203419b0ede0ebdd219fd7938d82a5103f458b32139aa31557125f8",
+      "b41e7c9429f1330515b14ce93c672c4d005976eaef17e523de493c931fcc9a8c",
+      "1fadb015703f74b18c483d82d27edfe2252cfb369dd115c2d500681101ee05ae",
+      "d5fcb57b2e0de4b90bb71d6a260539110ccac5290014c62c60448c7b682cb630",
+      "da66f59b50b04403206d2408b71b97c8c39e61edd783868f5aa26998d70fcadf",
+      "a28be4e6c81e8ea2127b8f499410cfcd940e7d3061ff4e046f490dca2f3ba514"
+     ],
+     "species_id": "cyclopropene__ethyl"
+    }
+   ],
+   "engine": {
+    "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+    "name": "uma_direct",
+    "version": "2.26.0"
+   },
+   "ensemble": {
+    "G_pathway_hartree": -389.10761435694513,
+    "excluded": [
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 1.3001530799685124,
+       "pair": [
+        4,
+        22
+       ],
+       "ratio_to_covalent_sum": 1.2150963364191705
+      },
+      "index": 3,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:2"
+     },
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 1.2791106224910305,
+       "pair": [
+        4,
+        23
+       ],
+       "ratio_to_covalent_sum": 1.1954304883093743
+      },
+      "index": 4,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:3"
+     },
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 0.47073801030310364,
+       "pair": [
+        4,
+        21
+       ],
+       "ratio_to_covalent_sum": 0.43994206570383515
+      },
+      "index": 6,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:6"
+     },
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 1.227594664582584,
+       "pair": [
+        4,
+        22
+       ],
+       "ratio_to_covalent_sum": 1.1472847332547513
+      },
+      "index": 7,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:7"
+     },
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 1.3710946709480432,
+       "pair": [
+        4,
+        23
+       ],
+       "ratio_to_covalent_sum": 1.2813968887364888
+      },
+      "index": 8,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:8"
+     }
+    ],
+    "failed_reason": null,
+    "flagged_merges": [],
+    "members": [
+     {
+      "G_hartree": -389.1059108367561,
+      "degeneracy": 1,
+      "face": [
+       1,
+       1
+      ],
+      "index": 0,
+      "pre_relax_wall_time_s": null,
+      "rmsd_to_seed_angstrom": 0.0,
+      "source": "seed",
+      "start_sha256": "cb63dffb8a99886f50f91341c8930e86e845c423680c96d9d0177a7fe304e245",
+      "validation_passed_bool": true,
+      "weight": 0.16460227942948327
+     },
+     {
+      "G_hartree": -389.10678359857917,
+      "degeneracy": 1,
+      "face": [
+       1,
+       1
+      ],
+      "index": 5,
+      "pre_relax_wall_time_s": 3.448014640947804,
+      "rmsd_to_seed_angstrom": 1.0750572273658106,
+      "source": "fragment_embed:4",
+      "start_sha256": "4e3cc23ad4b885b868785c54dc2821185a3db959240548918f8e6f468d9741fe",
+      "validation_passed_bool": true,
+      "weight": 0.41483752831151244
+     },
+     {
+      "G_hartree": -389.1067965345427,
+      "degeneracy": 1,
+      "face": [
+       1,
+       1
+      ],
+      "index": 9,
+      "pre_relax_wall_time_s": 3.219338897964917,
+      "rmsd_to_seed_angstrom": 1.0754951697715958,
+      "source": "fragment_embed:9",
+      "start_sha256": "21ddf5f2859f1d6b9c2d112ff8e0b2d1d791a8a1834664378bed6fa1b02e0660",
+      "validation_passed_bool": true,
+      "weight": 0.42056019225900426
+     }
+    ],
+    "merges": [
+     {
+      "dG_kcal_mol": 0.0002439670181099987,
+      "kept_index": 9,
+      "merged_index": 2,
+      "rmsd_angstrom": 1.8189999100759187e-06
+     },
+     {
+      "dG_kcal_mol": 0.00041897214492683517,
+      "kept_index": 0,
+      "merged_index": 10,
+      "rmsd_angstrom": 0.00019319885497559442
+     },
+     {
+      "dG_kcal_mol": 0.0005159848255975237,
+      "kept_index": 0,
+      "merged_index": 1,
+      "rmsd_angstrom": 0.0001922353259956578
+     }
+    ],
+    "options": {
+     "energy_window_kcal_mol": 3.0,
+     "flag_dG_kcal_mol": 0.05,
+     "max_automorphisms": 100000,
+     "max_research": 10,
+     "n_embed": 10,
+     "n_perturb": 10,
+     "perturb_sigma_angstrom": 0.3,
+     "pre_dedup_rmsd_angstrom": 0.125,
+     "random_seed": 42,
+     "rmsd_dedup_angstrom": 0.125
+    },
+    "pathway": "endo",
+    "reactant_key": [
+     [
+      "C1=CCC=C1",
+      1
+     ],
+     [
+      "CCC1C=C1",
+      1
+     ]
+    ],
+    "recipe_identity": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "temperature_k": 298.15
+   },
+   "fallback": {
+    "attempts": [
+     {
+      "outcome": "chosen",
+      "rank": 1,
+      "reason": null,
+      "template_id": "TS1a_n__ethyl",
+      "wall_time_s": 30.975337742944248
+     }
+    ],
+    "chosen_template_id": "TS1a_n__ethyl",
+    "node_id": "TS1a_n",
+    "stop_reason": null
+   },
+   "optimizers": [
+    {
+     "name": "geometric",
+     "version": "1.1.1"
+    },
+    {
+     "name": "prfo",
+     "version": "src-897c4e19cb4e738a"
+    }
+   ],
+   "pathway": "endo",
+   "samples": [
+    {
+     "frequency_key": "9a61f98a39812224724e6d258e48b2c37fcee0468a6716a3fb3d4ec1fa854493",
+     "pre_relax_key": "077d32f66dfbda336c397f5be657feecbafe7403582f7251224b40672ec60045",
+     "sample_index": 0,
+     "source": "seed",
+     "species_id": "TS1a_n__ethyl",
+     "template_id": "TS1a_n__ethyl",
+     "ts_opt_key": "99794fededdc03cd14d0bb7530f470a8c42ca5a9e37cbde20af1e847a16250dd"
+    },
+    {
+     "frequency_key": "3f23d6c94f6f79613b3a7e054552265a5ca7ff81c16ccdcc92353d38999be8ce",
+     "pre_relax_key": "04872f730ba8838b21b42aea1877ecb54fe1d4acdac789c8e08b179061efa098",
+     "sample_index": 1,
+     "source": "fragment_embed:0",
+     "species_id": "TS1a_n__ethyl",
+     "template_id": "TS1a_n__ethyl",
+     "ts_opt_key": "3ba7184643de30209180ecec355fbbf5c2e83684a8ad048cc4d3ef940abeb7b9"
+    },
+    {
+     "frequency_key": "3e383f1067fe8a909b04d4e14d846e5907e8eb7a5d9ce31a7fc530ab4246d406",
+     "pre_relax_key": "2b9fd6959d0ee1fb7a5737cb682b80cdcc717e791614bd41134f85a26803b4b0",
+     "sample_index": 2,
+     "source": "fragment_embed:1",
+     "species_id": "TS1a_n__ethyl",
+     "template_id": "TS1a_n__ethyl",
+     "ts_opt_key": "a2d09fcf9f133ad4215267a94e550432e6e70156ab1e137b5be42c6e26bc8acf"
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 3,
+     "source": "fragment_embed:2",
+     "species_id": "TS1a_n__ethyl",
+     "template_id": "TS1a_n__ethyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 4,
+     "source": "fragment_embed:3",
+     "species_id": "TS1a_n__ethyl",
+     "template_id": "TS1a_n__ethyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": "04394f835cd364de8102a48b55f6ee349bd71d3a262af31582576700e5e3ba6a",
+     "pre_relax_key": "a155dc7b71072fe02f74d1665d76b74dac000aa12e1d6a2719f387df953bb121",
+     "sample_index": 5,
+     "source": "fragment_embed:4",
+     "species_id": "TS1a_n__ethyl",
+     "template_id": "TS1a_n__ethyl",
+     "ts_opt_key": "e2e347af0e57ea9e5b34408fc5d40b1cc15db1c42223b6c6d4c43c5458d30ffb"
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 6,
+     "source": "fragment_embed:6",
+     "species_id": "TS1a_n__ethyl",
+     "template_id": "TS1a_n__ethyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 7,
+     "source": "fragment_embed:7",
+     "species_id": "TS1a_n__ethyl",
+     "template_id": "TS1a_n__ethyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 8,
+     "source": "fragment_embed:8",
+     "species_id": "TS1a_n__ethyl",
+     "template_id": "TS1a_n__ethyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": "8818a951ddcb14de0f12e7a161c4734b496d93b8742fa1f2f05b4fe3121f22ac",
+     "pre_relax_key": "497fd88e07109515b5156e324a210769a14a549c740f31781ef82f124ae4ae01",
+     "sample_index": 9,
+     "source": "fragment_embed:9",
+     "species_id": "TS1a_n__ethyl",
+     "template_id": "TS1a_n__ethyl",
+     "ts_opt_key": "27d28bff63ea001801d464d6efeb4f4d4583c0dab3858ee189fadf57b535d0ef"
+    },
+    {
+     "frequency_key": "5a4973fe7aaa25ede6a0788648bba36f08d00751d37860cf9cf58c8118f660b7",
+     "pre_relax_key": "b64d563d0923ccf33175d28bb72c770c30106ab048e9845b95a700b229a89d03",
+     "sample_index": 10,
+     "source": "perturb:0",
+     "species_id": "TS1a_n__ethyl",
+     "template_id": "TS1a_n__ethyl",
+     "ts_opt_key": "2f5e069cb94ead0ddea33307932df094c9b5586406e806c2be6ed2421cfdc075"
+    }
+   ],
+   "species_id": "TS1a_n__ethyl",
+   "stall_cap_reached_bool": false,
+   "validation": {
+    "cutoff_cm1": -50.0,
+    "forming_distance_max_angstrom": 2.9,
+    "forming_distance_min_angstrom": 1.9,
+    "imag_tol_cm1": 20.0,
+    "min_active_core_ke_fraction": 0.6,
+    "min_forming_stretch_overlap": 0.5
+   }
+  },
+  {
+   "analysis": {
+    "imag_tol_cm1": 20.0,
+    "linear_tol_angstrom": 0.001,
+    "max_automorphisms": 100000,
+    "sym_tol_angstrom": 0.05
+   },
+   "candidate_id": "ethyl",
+   "dG_dagger_kcal_mol": 24.808196296814334,
+   "endpoints": [
+    {
+     "frequency_dispositions": [
+      {
+       "frequency_key": "ea8df6ab937d5f62ab2862972dc284a425ab7a99fe164abaae71674a0e92868a",
+       "kind": "kept",
+       "reason": null,
+       "superseded_by_key": null
+      }
+     ],
+     "frequency_keys": [
+      "ea8df6ab937d5f62ab2862972dc284a425ab7a99fe164abaae71674a0e92868a"
+     ],
+     "opt_keys": [
+      "71006909df57d332352ef3ed5269b085cf5e48d7bf4619b2d8f9774a09209ef8",
+      "afeffd47e64f1fc3ff33850dd2f31856e152745c8d3e51e36f9549a29826a474",
+      "def29c4a5db29a0b67f61d3abb652826262dbecfcb0bcc7fb6f3cfef33652bce"
+     ],
+     "species_id": "cyclopentadiene__ethyl"
+    },
+    {
+     "frequency_dispositions": [
+      {
+       "frequency_key": "4f44d28f716a001a950f2ef9f92883956347d02457ec8ab01eaec6dcdfc9ddbb",
+       "kind": "kept",
+       "reason": null,
+       "superseded_by_key": null
+      },
+      {
+       "frequency_key": "37738fa0e1b3eaed222eca6383ef5fb27d878cf098c0fc2af9c68fb495155b01",
+       "kind": "dropped",
+       "reason": "mirror_partner",
+       "superseded_by_key": null
+      },
+      {
+       "frequency_key": "74e2fabf2d01998da064ee702d9ecf98fde0fa8838dca13ee030767d0c0254ea",
+       "kind": "kept",
+       "reason": null,
+       "superseded_by_key": null
+      }
+     ],
+     "frequency_keys": [
+      "4f44d28f716a001a950f2ef9f92883956347d02457ec8ab01eaec6dcdfc9ddbb",
+      "37738fa0e1b3eaed222eca6383ef5fb27d878cf098c0fc2af9c68fb495155b01",
+      "74e2fabf2d01998da064ee702d9ecf98fde0fa8838dca13ee030767d0c0254ea"
+     ],
+     "opt_keys": [
+      "7d97062ba80753e67b4679852e16570448deaca5de97ca029bfa4f9f7ba78270",
+      "dc2f36cab52434427c231b1afdf85ab1d776f2f955fc99cb227e74b4428cff78",
+      "097c7e033e5147ec34a83eeb1e54f0d18a26ee6199f8883166ea4ed86226074f",
+      "bf44998af352051263b7a98b7ef84535d2ae78b8a15f39705dda0d3a203493c3",
+      "2bbd3e0402073bb4c48a4df06f7b904d15a7b031c161399b565cde8b7ec50307",
+      "f2603ccbe72eac997369f9ee5967f5d6c9fbd75abf2c25dca22130e6a94ba405",
+      "1118f5528dd2f732cbe646b42d5d1ded8fdba8624f9d771cf4d101d7b37118a2",
+      "9a505a0565b59576c8a6084d69544d3001766f751b9e6b9f2f61779ac23e5f66",
+      "ec770b61560a75887fed5079de42117b3ac9578e1c483d2566d9c92970e28731",
+      "4a7fb322a203419b0ede0ebdd219fd7938d82a5103f458b32139aa31557125f8",
+      "b41e7c9429f1330515b14ce93c672c4d005976eaef17e523de493c931fcc9a8c",
+      "1fadb015703f74b18c483d82d27edfe2252cfb369dd115c2d500681101ee05ae",
+      "d5fcb57b2e0de4b90bb71d6a260539110ccac5290014c62c60448c7b682cb630",
+      "da66f59b50b04403206d2408b71b97c8c39e61edd783868f5aa26998d70fcadf",
+      "a28be4e6c81e8ea2127b8f499410cfcd940e7d3061ff4e046f490dca2f3ba514"
+     ],
+     "species_id": "cyclopropene__ethyl"
+    }
+   ],
+   "engine": {
+    "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+    "name": "uma_direct",
+    "version": "2.26.0"
+   },
+   "ensemble": {
+    "G_pathway_hartree": -389.1003275571104,
+    "excluded": [
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 1.6320379549078434,
+       "pair": [
+        6,
+        17
+       ],
+       "ratio_to_covalent_sum": 1.0737091808604233
+      },
+      "index": 1,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:0"
+     },
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 1.254589248092586,
+       "pair": [
+        14,
+        18
+       ],
+       "ratio_to_covalent_sum": 1.1725133159743795
+      },
+      "index": 2,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:1"
+     },
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 1.3357310917386562,
+       "pair": [
+        15,
+        18
+       ],
+       "ratio_to_covalent_sum": 1.2483468147090244
+      },
+      "index": 5,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:4"
+     },
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 1.238448792417803,
+       "pair": [
+        15,
+        18
+       ],
+       "ratio_to_covalent_sum": 1.1574287779605634
+      },
+      "index": 9,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:9"
+     }
+    ],
+    "failed_reason": null,
+    "flagged_merges": [],
+    "members": [
+     {
+      "G_hartree": -389.099475087696,
+      "degeneracy": 1,
+      "face": [
+       -1,
+       -1
+      ],
+      "index": 4,
+      "pre_relax_wall_time_s": 2.389833508990705,
+      "rmsd_to_seed_angstrom": 1.0742333484746887,
+      "source": "fragment_embed:3",
+      "start_sha256": "3da40480457f6c45f1d705763b6143bea5d22f9bd5562edebda67fa887decc41",
+      "validation_passed_bool": true,
+      "weight": 0.4054073875423248
+     },
+     {
+      "G_hartree": -389.0985767748052,
+      "degeneracy": 1,
+      "face": [
+       -1,
+       -1
+      ],
+      "index": 6,
+      "pre_relax_wall_time_s": 2.114444611943327,
+      "rmsd_to_seed_angstrom": 2.4538781752476685e-05,
+      "source": "fragment_embed:6",
+      "start_sha256": "5d9a52f87fc16cc27f7978969485603e2a2b5842e08911c0697fa30ded003a71",
+      "validation_passed_bool": true,
+      "weight": 0.1565657638733793
+     },
+     {
+      "G_hartree": -389.09954815603845,
+      "degeneracy": 1,
+      "face": [
+       -1,
+       -1
+      ],
+      "index": 7,
+      "pre_relax_wall_time_s": 2.830314432969317,
+      "rmsd_to_seed_angstrom": 1.0780511091599692,
+      "source": "fragment_embed:7",
+      "start_sha256": "3f40805cb505dff7406d4ef95c2cdc68afb5c7736ad546ea4dde9e1ac678fbf1",
+      "validation_passed_bool": true,
+      "weight": 0.4380268485842959
+     }
+    ],
+    "merges": [
+     {
+      "dG_kcal_mol": 0.0004792819377739073,
+      "kept_index": 7,
+      "merged_index": 3,
+      "rmsd_angstrom": 5.286588150521148e-07
+     },
+     {
+      "dG_kcal_mol": 0.0006383033987673369,
+      "kept_index": 7,
+      "merged_index": 8,
+      "rmsd_angstrom": 1.0312350012748226e-06
+     },
+     {
+      "dG_kcal_mol": 3.7369449074856604e-06,
+      "kept_index": 6,
+      "merged_index": 10,
+      "rmsd_angstrom": 4.337200828575556e-05
+     },
+     {
+      "dG_kcal_mol": 0.00021413730527114353,
+      "kept_index": 6,
+      "merged_index": 0,
+      "rmsd_angstrom": 2.4538781752476685e-05
+     }
+    ],
+    "options": {
+     "energy_window_kcal_mol": 3.0,
+     "flag_dG_kcal_mol": 0.05,
+     "max_automorphisms": 100000,
+     "max_research": 10,
+     "n_embed": 10,
+     "n_perturb": 10,
+     "perturb_sigma_angstrom": 0.3,
+     "pre_dedup_rmsd_angstrom": 0.125,
+     "random_seed": 42,
+     "rmsd_dedup_angstrom": 0.125
+    },
+    "pathway": "exo",
+    "reactant_key": [
+     [
+      "C1=CCC=C1",
+      1
+     ],
+     [
+      "CCC1C=C1",
+      1
+     ]
+    ],
+    "recipe_identity": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "temperature_k": 298.15
+   },
+   "fallback": {
+    "attempts": [
+     {
+      "outcome": "chosen",
+      "rank": 1,
+      "reason": null,
+      "template_id": "TS1a_x__ethyl",
+      "wall_time_s": 34.955437495955266
+     }
+    ],
+    "chosen_template_id": "TS1a_x__ethyl",
+    "node_id": "TS1a_x",
+    "stop_reason": null
+   },
+   "optimizers": [
+    {
+     "name": "geometric",
+     "version": "1.1.1"
+    },
+    {
+     "name": "prfo",
+     "version": "src-897c4e19cb4e738a"
+    }
+   ],
+   "pathway": "exo",
+   "samples": [
+    {
+     "frequency_key": "ab88fb2a197861d38cce05b3d902c9be60dd65ba74c97b6d6323452d23456c66",
+     "pre_relax_key": "61096ec93c2e3ac5d08e269d36c534302ccc93dbe9d8d514e52f67cd03a73829",
+     "sample_index": 0,
+     "source": "seed",
+     "species_id": "TS1a_x__ethyl",
+     "template_id": "TS1a_x__ethyl",
+     "ts_opt_key": "c48b01c522d83012a4539d513c17ce5b65889563c920f294d66fdea115d42611"
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 1,
+     "source": "fragment_embed:0",
+     "species_id": "TS1a_x__ethyl",
+     "template_id": "TS1a_x__ethyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 2,
+     "source": "fragment_embed:1",
+     "species_id": "TS1a_x__ethyl",
+     "template_id": "TS1a_x__ethyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": "4bf0ea76d561ebba6431560d952af8a47e8211283ccd9974772005e25f824840",
+     "pre_relax_key": "50e8e89917f95192b35b84c0520d4fd386740c4cd87ad282bae4b1b4c36c235a",
+     "sample_index": 3,
+     "source": "fragment_embed:2",
+     "species_id": "TS1a_x__ethyl",
+     "template_id": "TS1a_x__ethyl",
+     "ts_opt_key": "4c46c98fbd5da0bce266a836f1c93300b165e6d2229f67c45fb979717bd80e9a"
+    },
+    {
+     "frequency_key": "7df23478253cd05574a6dc82044eed9864371fc7897ddbe6c43a7402c852738c",
+     "pre_relax_key": "18ed332020b95606e404e03ae736d79e663432a97bd5a867d97d324b9b7b8b67",
+     "sample_index": 4,
+     "source": "fragment_embed:3",
+     "species_id": "TS1a_x__ethyl",
+     "template_id": "TS1a_x__ethyl",
+     "ts_opt_key": "763546c1a6910a5e4430fe331ba48d7962d6ffa0a43edf4b410db1b403c14ff9"
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 5,
+     "source": "fragment_embed:4",
+     "species_id": "TS1a_x__ethyl",
+     "template_id": "TS1a_x__ethyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": "8e043c33d1131340b3674dab59afab95b55cb7935891d3be39be60ad85fe1f56",
+     "pre_relax_key": "00b09fd18351945a10b2801acf9245440ea3ec235457265e936a4bc4971ca91e",
+     "sample_index": 6,
+     "source": "fragment_embed:6",
+     "species_id": "TS1a_x__ethyl",
+     "template_id": "TS1a_x__ethyl",
+     "ts_opt_key": "bf254108fe7b676a72dd3245b639d89a7a977221655f9d08934dc282bff1c957"
+    },
+    {
+     "frequency_key": "515ca83de96bacda6905de4be3c7c90932c6acd078b1cf3b76fd74cd376fb31b",
+     "pre_relax_key": "5c087eb5068e1f1cbcb95770f29fa6eb9ebd88264c8a2bbecef0c138cd8f0318",
+     "sample_index": 7,
+     "source": "fragment_embed:7",
+     "species_id": "TS1a_x__ethyl",
+     "template_id": "TS1a_x__ethyl",
+     "ts_opt_key": "332887ca71dbd2aff58dff033550680c9f4cefb4ff9e4d00cad50fbc4f0c2cc5"
+    },
+    {
+     "frequency_key": "86da13ad61b1bbe402342f54d8c5ee4f8a249878a8c0e709e264c96651bd8524",
+     "pre_relax_key": "f38d29ba3f49b932ec6a72f8ec24159704bf83710c0ddcf018e843b6c6d85442",
+     "sample_index": 8,
+     "source": "fragment_embed:8",
+     "species_id": "TS1a_x__ethyl",
+     "template_id": "TS1a_x__ethyl",
+     "ts_opt_key": "f317b3e806e061c10b080a90a2fae33167e0b505aafd835c449e9f420c425176"
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 9,
+     "source": "fragment_embed:9",
+     "species_id": "TS1a_x__ethyl",
+     "template_id": "TS1a_x__ethyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": "0c5ea8f7f9dadac237b0b550fb916d14a5a6016d0ba57c00f5cf013d7a18de73",
+     "pre_relax_key": "50c8dc59a0d5ed79e1deef8f7bb03e9088358c084c44d65dfae5761fb67294e1",
+     "sample_index": 10,
+     "source": "perturb:0",
+     "species_id": "TS1a_x__ethyl",
+     "template_id": "TS1a_x__ethyl",
+     "ts_opt_key": "ee272754711ce0359a03a1bcf38ec65e5d62f4329273e8843a95abb592b95de7"
+    }
+   ],
+   "species_id": "TS1a_x__ethyl",
+   "stall_cap_reached_bool": false,
+   "validation": {
+    "cutoff_cm1": -50.0,
+    "forming_distance_max_angstrom": 2.9,
+    "forming_distance_min_angstrom": 1.9,
+    "imag_tol_cm1": 20.0,
+    "min_active_core_ke_fraction": 0.6,
+    "min_forming_stretch_overlap": 0.5
+   }
+  }
+ ],
+ "selectivity": [
+  {
+   "candidate_id": "ethyl",
+   "engine": {
+    "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+    "name": "uma_direct",
+    "version": "2.26.0"
+   },
+   "result": {
+    "ddG_dagger_kcal_mol": 4.5725359318948655,
+    "kind": "de",
+    "major_pathway": "endo",
+    "per_pathway": {
+     "endo": {
+      "G_pathway_hartree": -389.10761435694513,
+      "fraction": 0.9995552512786587,
+      "n_excluded": 5,
+      "n_members": 3
+     },
+     "exo": {
+      "G_pathway_hartree": -389.1003275571104,
+      "fraction": 0.0004447487213411832,
+      "n_excluded": 4,
+      "n_members": 3
+     }
+    },
+    "pruning": null,
+    "ratio": 2247.4606520832763,
+    "selectivity_percent": 99.91105025573177,
+    "signed_ddG_dagger_kcal_mol": {
+     "exo_vs_endo": 4.5725359318948655
+    },
+    "temperature_k": 298.15
+   }
+  }
+ ],
+ "species": [
+  {
+   "label": "TS1a_n__ethyl",
+   "species_id": "TS1a_n__ethyl",
+   "state": {
+    "active_atom_indices": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "charge": 0,
+    "coordinates": "<geometry removed: 24 rows>",
+    "metadata": {
+     "alignment_rmsd_angstrom": 0.03541681731105909
+    },
+    "spin_multiplicity": 1,
+    "symbols": [
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "C",
+     "C",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H"
+    ]
+   }
+  },
+  {
+   "label": "cyclopentadiene__ethyl",
+   "species_id": "cyclopentadiene__ethyl",
+   "state": {
+    "active_atom_indices": [],
+    "charge": 0,
+    "coordinates": "<geometry removed: 11 rows>",
+    "metadata": {},
+    "spin_multiplicity": 1,
+    "symbols": [
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H"
+    ]
+   }
+  },
+  {
+   "label": "cyclopropene__ethyl",
+   "species_id": "cyclopropene__ethyl",
+   "state": {
+    "active_atom_indices": [],
+    "charge": 0,
+    "coordinates": "<geometry removed: 13 rows>",
+    "metadata": {},
+    "spin_multiplicity": 1,
+    "symbols": [
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H"
+    ]
+   }
+  },
+  {
+   "label": "TS1a_x__ethyl",
+   "species_id": "TS1a_x__ethyl",
+   "state": {
+    "active_atom_indices": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "charge": 0,
+    "coordinates": "<geometry removed: 24 rows>",
+    "metadata": {
+     "alignment_rmsd_angstrom": 0.04859394580007897
+    },
+    "spin_multiplicity": 1,
+    "symbols": [
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "C",
+     "C",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H"
+    ]
+   }
+  }
+ ]
+}

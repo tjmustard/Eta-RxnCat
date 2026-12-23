@@ -40,7 +40,24 @@ from eta_rxncat.review.export import _conformers, _plan_species  # noqa: E402
 from eta_rxncat.store import ArtifactStore  # noqa: E402
 
 FIXTURES = Path(__file__).parents[2] / "fixtures"
-V080 = sorted((FIXTURES / "v0.8.0").glob("*/run_data.json"))
+
+
+def v080_shaped(tmp_path: Path) -> tuple[SchedulerRun, RunPlan, bytes]:
+    """A synthetic v0.8.0-shaped run: the toy run (invented coordinates) without the new parts.
+
+    v0.10.7 slice 06 removed the 19 committed v0.8.0 ``run_data.json`` files (they held geometry
+    from the papers). A v0.8.0 document has neither new section and its record has no
+    ``species_conformers``; this is the same, made here from the toy plan.
+    """
+    record, plan, data = exported(tmp_path)
+    bare = data.model_copy(update={"topology": None, "conformers": None})
+    return (
+        record.model_copy(update={"species_conformers": []}),
+        plan,
+        canonical_run_data_json(bare),
+    )
+
+
 ASSETS = Path(__file__).parents[3] / "src" / "eta_rxncat" / "review" / "assets"
 CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -88,10 +105,9 @@ def page(data: RunData, tmp_path: Path) -> str:
 # --- Requirement 1: the sections are optional and the version stays 1 -------------------------
 
 
-@pytest.mark.parametrize("path", V080, ids=lambda p: p.parent.name)
-def test_a_committed_v080_document_reads_unchanged(path: Path) -> None:
+def test_a_v080_shaped_document_reads_unchanged(tmp_path: Path) -> None:
     """Requirement 1: the lenient reader loads it, without the new sections, to the same bytes."""
-    raw = path.read_bytes()
+    _, _, raw = v080_shaped(tmp_path)
     data = read_run_data(raw)
     assert data.schema_version == 1
     assert data.topology is None and data.conformers is None
@@ -222,18 +238,14 @@ def test_a_v080_style_record_shows_weights_not_recorded(tmp_path: Path) -> None:
     assert "lowest member" not in text
 
 
-def test_a_committed_v080_fixture_renders_weights_not_recorded(tmp_path: Path) -> None:
-    """Requirement 5: the v0.8.0 fixture's own run and plan give "weights not recorded"."""
-    folder = FIXTURES / "v0.8.0" / "t4_unmapped.uma"
-    record = SchedulerRun.model_validate_json((folder / "scheduler_run.json").read_bytes())
+def test_a_v080_shaped_run_renders_weights_not_recorded(tmp_path: Path) -> None:
+    """Requirement 5: a v0.8.0-shaped run and plan give "weights not recorded"."""
+    record, plan, raw = v080_shaped(tmp_path)
     assert record.species_conformers == []
-    plan = RunPlan.model_validate_json((folder / "plan.json").read_bytes())
     ids, _ = _plan_species(plan)
     sets, _ = _conformers(record, ids)
     assert sets and all(not s.weights_recorded_bool for s in sets)
-    data = read_run_data((folder / "run_data.json").read_bytes()).model_copy(
-        update={"conformers": sets}
-    )
+    data = read_run_data(raw).model_copy(update={"conformers": sets})
     text = page(data, tmp_path)
     assert "weights not recorded" in text
     assert GRIMME_DOI in text
@@ -241,7 +253,7 @@ def test_a_committed_v080_fixture_renders_weights_not_recorded(tmp_path: Path) -
 
 def test_a_document_without_the_sections_renders_no_new_table(tmp_path: Path) -> None:
     """Older documents keep their page: no new heading appears."""
-    raw = (FIXTURES / "v0.8.0" / "t4_unmapped.uma" / "run_data.json").read_bytes()
+    _, _, raw = v080_shaped(tmp_path)
     text = page(read_run_data(raw), tmp_path)
     for heading in ("Topology", "Conformers", "Frequency modes"):
         assert f"<h2>{heading}</h2>" not in text
@@ -288,10 +300,9 @@ def test_the_new_sections_stay_inside_the_bundle_budget(tmp_path: Path) -> None:
     out = write_review_bundle(data, tmp_path / "budget")
     total = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     assert total < BUNDLE_BYTE_LIMIT
-    for path in V080:
-        fixture = read_run_data(path.read_bytes())
-        size = len(canonical_run_data_json(fixture))
-        assert size + 2 * added < BUNDLE_BYTE_LIMIT
+    (tmp_path / "v080").mkdir()
+    _, _, raw = v080_shaped(tmp_path / "v080")
+    assert len(raw) + 2 * added < BUNDLE_BYTE_LIMIT
 
 
 # --- Fix round (T15, requirement 6): mode rows are chosen by key ---------------------------------

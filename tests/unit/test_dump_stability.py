@@ -41,7 +41,7 @@ WRITERS: dict[str, tuple[Any, Callable[[Any], bytes]]] = {
     "run_data.json": (RunData, canonical_run_data_json),
     "summary.json": (SummaryReport, lambda m: summary_text(m).encode("utf-8")),
 }
-COUNTS = {"plan.json": 74, "run_data.json": 27, "scheduler_run.json": 89, "summary.json": 31}
+COUNTS = {"plan.json": 66, "run_data.json": 8, "scheduler_run.json": 120, "summary.json": 41}
 """Committed files of each kind; a new one is covered by name and counted here.
 
 v0.10.4's promotion (commit 6830230, TJ's Phase 3) adds, under ``tests/fixtures/v0.10.4/``:
@@ -62,7 +62,16 @@ v0.10.6's promotion (commit b862a15, TJ's Phase 3) adds, under ``tests/fixtures/
 ``run_data.json`` (29) are unchanged. Counted from the tree.
 
 v0.10.7 slice 02 moved the two CPA review bundles' ``run_data.json`` out of the repository with
-the structures they hold (``run_data.json`` -2, now 27); the other counts are unchanged."""
+the structures they hold (``run_data.json`` -2, now 27); the other counts are unchanged.
+
+v0.10.7's promotion (the commit after slice 05, TJ's Phase 3) brought ``plan.json`` 74 to 104,
+``scheduler_run.json`` 89 to 120 and ``summary.json`` 31 to 41; ``run_data.json`` stayed 27.
+
+v0.10.7 slice 06 removed the old results that held Liu 2013 or Cheong 2004 geometry: 38 old
+``plan.json`` (18 in v0.8.0, 20 in v0.9.0) and 19 old ``run_data.json`` (v0.8.0). Now ``plan.json``
+66 (104 - 38), ``run_data.json`` 8 (27 - 19), ``scheduler_run.json`` 120 and ``summary.json`` 41
+(no old record or summary left the tree). ``<name>.numbers.json`` files are not counted: the
+counted names are exact basenames. Counted from the tree."""
 
 PLAN_SHA256 = {
     "e2e8/hf13_ts1b_x_graft.uma.plan.yaml": "ac534e5893f5c53d",

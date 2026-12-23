@@ -418,6 +418,16 @@ PRIOR = {
 }
 
 
+def copy_promoted(target: Path) -> None:
+    """The nine promoted fixtures still in R33, as files or as the numbers files for them."""
+    for name in set(PROMOTED_FILES) - WITHDRAWN:
+        source = PROMOTED_V050 / name
+        if not source.is_file():
+            name = name.removesuffix(".json") + ".numbers.json"
+            source = PROMOTED_V050 / name
+        (target / name).write_bytes(source.read_bytes())
+
+
 def test_promotion_evidence_verifies_r33() -> None:
     """The committed fixtures equal R33's sha256s and blob ids; absent before the promotion."""
     evidence = promotion_evidence(PROMOTED_V050)
@@ -430,8 +440,7 @@ def test_promotion_evidence_verifies_r33() -> None:
 
 def test_promotion_evidence_refuses_a_changed_or_missing_file(tmp_path: Path) -> None:
     """A fixture that is not TJ's byte for byte, or a missing one, never feeds a verdict."""
-    for name in set(PROMOTED_FILES) - WITHDRAWN:
-        (tmp_path / name).write_bytes((PROMOTED_V050 / name).read_bytes())
+    copy_promoted(tmp_path)
     assert promotion_evidence(tmp_path)["status"] == "verified"
     first = sorted(PROMOTED_FILES)[0]
     (tmp_path / first).write_bytes((PROMOTED_V050 / first).read_bytes() + b" ")
@@ -442,10 +451,20 @@ def test_promotion_evidence_refuses_a_changed_or_missing_file(tmp_path: Path) ->
         promotion_evidence(tmp_path)
 
 
+def test_a_numbers_file_that_names_another_sha256_is_refused(tmp_path: Path) -> None:
+    """A numbers file stands for its original only with the original's sha256 and blob id."""
+    copy_promoted(tmp_path)
+    stand_in = sorted(tmp_path.glob("*.numbers.json"))[0]
+    document = json.loads(stand_in.read_text(encoding="utf-8"))
+    document["numbers_of"]["original_sha256"] = "0" * 64
+    stand_in.write_text(json.dumps(document), encoding="utf-8")
+    with pytest.raises(ValueError, match="not R33's"):
+        promotion_evidence(tmp_path)
+
+
 def test_a_withdrawn_file_that_is_back_is_refused(tmp_path: Path) -> None:
     """The N4 fixtures and structures left the repository; their return never feeds a verdict."""
-    for name in set(PROMOTED_FILES) - WITHDRAWN:
-        (tmp_path / name).write_bytes((PROMOTED_V050 / name).read_bytes())
+    copy_promoted(tmp_path)
     (tmp_path / "t3_n4.uma.json").write_text("{}\n", encoding="utf-8")
     with pytest.raises(ValueError, match="not R33's"):
         promotion_evidence(tmp_path)

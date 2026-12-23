@@ -298,13 +298,23 @@ def test_a_nan_anywhere_in_a_record_is_refused(bad: float | str) -> None:
 
 
 RECORDS_V070 = sorted(
-    (Path(__file__).resolve().parents[2] / "fixtures" / "v0.7.0").glob("*.runrecord.json")
+    [
+        *(Path(__file__).resolve().parents[2] / "fixtures" / "v0.7.0").glob("*.runrecord.json"),
+        # two synthetic v0.7.0-shaped records (invented coordinates; slice 06 of v0.10.7)
+        *(Path(__file__).resolve().parents[2] / "data" / "old_format" / "v0.7.0").glob(
+            "*.runrecord.json"
+        ),
+    ]
 )
 
 
 def test_the_committed_records_are_found() -> None:
-    """The byte test below reads all 15 committed v0.7.0 records."""
-    assert len(RECORDS_V070) == 15
+    """The byte test below reads the three v0.7.0-shaped records: one real, two synthetic.
+
+    The other 14 real ones left with their geometry (v0.10.7 slice 06); the real one stays until
+    slice 07 gives ``test_ts_fallback_seed_checks`` its own structure.
+    """
+    assert len(RECORDS_V070) == 3
 
 
 @pytest.mark.parametrize("fixture", RECORDS_V070, ids=lambda p: p.name)

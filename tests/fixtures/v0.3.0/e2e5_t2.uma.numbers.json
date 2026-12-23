@@ -1,0 +1,248 @@
+{
+ "checks": {
+  "accuracy": {
+   "deltas": [],
+   "note": "no reference_values entries for this fixture",
+   "status": "reported"
+  },
+  "regression": {
+   "status": "pending_promotion"
+  }
+ },
+ "commit_sha": "e0ccae0062132bacebbcbad260ac9e8a0e222bf3",
+ "derived": {
+  "ensemble": {
+   "dE_kcal_mol": -48.72155276036083,
+   "dG_1M_kcal_mol": -32.005121000941266,
+   "dG_1atm_kcal_mol": -30.110792555446988,
+   "dH_kcal_mol": -44.59899208700395,
+   "delta_n": -1
+  },
+  "incremental": {
+   "plain_rerun": {
+    "expected_calls": 0,
+    "observed_calls": 0
+   }
+  },
+  "inside_window": true,
+  "literature": {
+   "dE_r_kcal_mol": -51.42,
+   "dG_r_1M_kcal_mol": -34.17,
+   "delta_dG_r_1M_kcal_mol": 2.164878999058736,
+   "source": "Liu, Paton, Kim, Liang, Houk, J. Am. Chem. Soc. 2013, 135, 15642, M06-2X/6-31G(d), 1 atm (TJ's headers)"
+  },
+  "window_dG_r_1M_kcal_mol": [
+   -42.0,
+   -20.0
+  ],
+  "window_deviation_kcal_mol": 0.0,
+  "window_gated": true
+ },
+ "environment": {
+  "device": "cuda",
+  "engine": {
+   "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+   "name": "uma_direct",
+   "version": "2.26.0"
+  },
+  "versions": {
+   "fairchem-core": "2.26.0",
+   "geometric": "1.1.1",
+   "python": "3.12.16",
+   "rdkit": "2026.9.2",
+   "torch": "2.13.0+cu129"
+  }
+ },
+ "fixture": "e2e5_t2",
+ "numbers_of": {
+  "frequency_lists_dropped": "private scan: frequency triples match the fingerprint set",
+  "geometry_removed_at": {
+   "/species/P1a_n/records[]/lowest_frequencies_cm1": 1,
+   "/species/P1a_n/records[]/xyz_angstrom": 1,
+   "/species/cyclopentadiene/records[]/lowest_frequencies_cm1": 1,
+   "/species/cyclopentadiene/records[]/xyz_angstrom": 1,
+   "/species/cyclopropene/records[]/lowest_frequencies_cm1": 1,
+   "/species/cyclopropene/records[]/xyz_angstrom": 1
+  },
+  "original": "e2e5_t2.uma.json",
+  "original_blob_id": "0a8b2a7c1e642296b307f40bd9d754119003874b",
+  "original_sha256": "74d689f65f628fc421a7a847b8a6886409e1ac4320e554f69a99d0db58375126",
+  "script": "tests/e2e/old_numbers.py"
+ },
+ "recipe": "uma",
+ "schema": 1,
+ "species": {
+  "P1a_n": {
+   "charge": 0,
+   "dropped": [],
+   "ensemble_gibbs_hartree": -310.62960824564385,
+   "failures": [],
+   "lowest_index": 0,
+   "multiplicity": 1,
+   "n_kept": 1,
+   "n_pool": 21,
+   "records": [
+    {
+     "boltzmann_weight": 1.0,
+     "degeneracy": 1,
+     "electronic_energy_hartree": -310.7622969865066,
+     "entropy_components_hartree_per_k": {
+      "electronic": 0.0,
+      "rotational": 4.3172967483780846e-05,
+      "translational": 6.357496710292277e-05,
+      "vibrational": 1.2233718605409584e-05
+     },
+     "gibbs_free_energy_hartree": -310.62960824564385,
+     "index": 0,
+     "lowest_frequencies_cm1_dropped": "private scan: frequency triples match the fingerprint set",
+     "lowest_frequency_cm1": 307.3791224177124,
+     "recovery_steps": [
+      "tric"
+     ],
+     "rotational_symmetry_number": 1,
+     "source_ids": [
+      0,
+      3,
+      20
+     ],
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "C",
+      "C",
+      "C",
+      "C",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H"
+     ],
+     "xyz_angstrom": "<geometry removed: 18 rows>",
+     "zpe_hartree": 0.158706278977879
+    }
+   ],
+   "smiles": "C1=C[C@H]2C[C@@H]1[C@H]1C[C@H]12",
+   "species_id": "P1a_n",
+   "temperature_k": 298.15
+  },
+  "cyclopentadiene": {
+   "charge": 0,
+   "dropped": [],
+   "ensemble_gibbs_hartree": -194.0106381316864,
+   "failures": [],
+   "lowest_index": 0,
+   "multiplicity": 1,
+   "n_kept": 1,
+   "n_pool": 21,
+   "records": [
+    {
+     "boltzmann_weight": 1.0,
+     "degeneracy": 1,
+     "electronic_energy_hartree": -194.0806815480652,
+     "entropy_components_hartree_per_k": {
+      "electronic": 0.0,
+      "rotational": 3.679737422604806e-05,
+      "translational": 6.13242610331913e-05,
+      "vibrational": 5.926577270200019e-06
+     },
+     "gibbs_free_energy_hartree": -194.0106381316864,
+     "index": 0,
+     "lowest_frequencies_cm1_dropped": "private scan: frequency triples match the fingerprint set",
+     "lowest_frequency_cm1": 341.1544688185369,
+     "recovery_steps": [
+      "tric"
+     ],
+     "rotational_symmetry_number": 2,
+     "source_ids": [
+      10,
+      18,
+      20
+     ],
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "C",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H"
+     ],
+     "xyz_angstrom": "<geometry removed: 11 rows>",
+     "zpe_hartree": 0.09295971841690966
+    }
+   ],
+   "smiles": "C1=CCC=C1",
+   "species_id": "cyclopentadiene",
+   "temperature_k": 298.15
+  },
+  "cyclopropene": {
+   "charge": 0,
+   "dropped": [],
+   "ensemble_gibbs_hartree": -116.56796670711852,
+   "failures": [],
+   "lowest_index": 0,
+   "multiplicity": 1,
+   "n_kept": 1,
+   "n_pool": 21,
+   "records": [
+    {
+     "boltzmann_weight": 1.0,
+     "degeneracy": 1,
+     "electronic_energy_hartree": -116.60397270191842,
+     "entropy_components_hartree_per_k": {
+      "electronic": 0.0,
+      "rotational": 3.1377011368624305e-05,
+      "translational": 5.894580723686883e-05,
+      "vibrational": 2.04954743803715e-06
+     },
+     "gibbs_free_energy_hartree": -116.56796670711852,
+     "index": 0,
+     "lowest_frequencies_cm1_dropped": "private scan: frequency triples match the fingerprint set",
+     "lowest_frequency_cm1": 602.4582111805022,
+     "recovery_steps": [
+      "tric"
+     ],
+     "rotational_symmetry_number": 2,
+     "source_ids": [
+      20
+     ],
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H"
+     ],
+     "xyz_angstrom": "<geometry removed: 7 rows>",
+     "zpe_hartree": 0.0562650757567483
+    }
+   ],
+   "smiles": "C1=CC1",
+   "species_id": "cyclopropene",
+   "temperature_k": 298.15
+  }
+ },
+ "thermo_config": {
+  "entropy_model": "grimme_qrrho",
+  "pressure_atm": 1.0,
+  "qrrho_alpha": 4.0,
+  "qrrho_cutoff_cm1": 100.0,
+  "qrrho_rotor_moment_kg_m2": 1e-44,
+  "standard_state_mol_l": 1.0,
+  "temperature_k": 298.15
+ }
+}

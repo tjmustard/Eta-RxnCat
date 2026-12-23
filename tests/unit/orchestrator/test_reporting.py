@@ -34,8 +34,9 @@ from eta_rxncat.orchestrator.reporting import (
 )
 from eta_rxncat.orchestrator.run_plan import load_run_plan
 
-FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "v0.8.0"
-PRUNED = ("t4_pruned.uma", "t4_pruned.xtb")  # two real pairs, each with a selectivity result
+FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "v0.10.7"
+# two real pairs of v0.10.7 (the pruned Tier 4 runs on UMA and GFN2), each with a selectivity result
+PRUNED = ("t4.uma/runs/pruned", "t4.gfn2/runs/pruned")
 EXPECTED_FILES = [
     "summary.json",
     "nodes.csv",
@@ -44,6 +45,7 @@ EXPECTED_FILES = [
     "topology.csv",
     "candidates.csv",
     "samplers.csv",
+    "node_energies.csv",  # last; written because the v0.10.7 runs carry E
 ]
 
 
@@ -69,8 +71,8 @@ def digests(directory: Path) -> dict[str, str]:
 def synthetic(
     value: float | None, candidate_id: str, tag: str, *, ratio: float | None = None
 ) -> RunPair:
-    """A run of ``t4_pruned.uma`` made to carry a candidate and the ΔΔG‡ ``value``."""
-    base = real_pairs(("t4_pruned.uma",))[0]
+    """A run of the pruned UMA pair made to carry a candidate and the ΔΔG‡ ``value``."""
+    base = real_pairs((PRUNED[0],))[0]
     selectivity = base.run.selectivity
     assert selectivity is not None
     update: dict[str, Any] = {"ddG_dagger_kcal_mol": value}
@@ -138,7 +140,9 @@ def test_the_files_and_the_contract_columns(tmp_path: Path) -> None:
         "runs",
     }
     assert body["schema_version"] == reporting.SUMMARY_SCHEMA == 1
-    assert body["csv_columns"] == {t: list(c) for t, c in CSV_COLUMNS.items()}
+    contract = {t: list(c) for t, c in CSV_COLUMNS.items()}
+    contract[reporting.ENERGY_TABLE] = list(reporting.ENERGY_COLUMNS)  # the v0.10.7 runs carry E
+    assert body["csv_columns"] == contract
     assert body["ranking_key"] == "ddG_dagger_kcal_mol"
     assert body["ranking_direction"] == "descending"
     assert all(
@@ -151,6 +155,8 @@ def test_the_files_and_the_contract_columns(tmp_path: Path) -> None:
             "selectivity",
             "topology",
             "candidates",
+            "samplers",  # the v0.10.7 runs carry samplers and E; v0.8.0 had neither
+            reporting.ENERGY_TABLE,
         }
         for run in body["runs"]
     )
@@ -164,7 +170,7 @@ def text_ends_with_newline_once(path: Path) -> bool:
 
 
 def test_real_records_fill_the_tables(tmp_path: Path) -> None:
-    """Both pairs appear; selectivity has one row per run; cycles and topology are empty tables."""
+    """Both pairs appear; selectivity has one row per run; every table has its contract columns."""
     report = summarize(real_pairs())
     assert len(report.runs) == 2
     selectivity = list(csv.reader(io.StringIO(csv_text(report, "selectivity"))))
@@ -173,8 +179,10 @@ def test_real_records_fill_the_tables(tmp_path: Path) -> None:
     assert row["kind"] == "de" and row["major_pathway"] == "endo"
     assert float(row["ddG_dagger_kcal_mol"]) > 0.0
     assert row["signed_ddG_dagger_kcal_mol"].count("=") == 1  # ``<b>_vs_<a>=<value>``
-    assert csv_text(report, "topology") == ",".join(CSV_COLUMNS["topology"]) + "\n"
-    assert csv_text(report, "candidates") == ",".join(CSV_COLUMNS["candidates"]) + "\n"
+    for table in ("topology", "candidates"):  # v0.10.7 runs fill them; they had none in v0.8.0
+        rows = list(csv.reader(io.StringIO(csv_text(report, table))))
+        assert rows[0] == list(CSV_COLUMNS[table])
+        assert all(len(r) == len(CSV_COLUMNS[table]) for r in rows)
     nodes = list(csv.reader(io.StringIO(csv_text(report, "nodes"))))
     assert len(nodes) > 3 and all(len(r) == len(CSV_COLUMNS["nodes"]) for r in nodes)
 
@@ -197,7 +205,7 @@ def test_runs_are_sorted_by_plan_version_and_file_digest() -> None:
     report = summarize(real_pairs())
     keys = [(r.plan_sha256, r.run_file_sha256) for r in report.runs]
     assert keys == sorted(keys)
-    base = real_pairs(("t4_pruned.uma",))[0]
+    base = real_pairs((PRUNED[0],))[0]
     twin_a = RunPair(base.run.model_copy(update={"eta_version": "0.9.9"}), base.plan, "bb" * 32)
     twin_b = RunPair(base.run.model_copy(update={"eta_version": "0.1.0"}), base.plan, "cc" * 32)
     for order in ([twin_a, twin_b], [twin_b, twin_a]):
@@ -282,7 +290,7 @@ def test_runs_without_a_candidate_contribute_no_row() -> None:
 
 def test_nan_is_refused_and_nothing_is_written(tmp_path: Path) -> None:
     """Requirement 5: a NaN anywhere stops the writer before any file exists."""
-    report = summarize(real_pairs(("t4_pruned.uma",)))
+    report = summarize(real_pairs((PRUNED[0],)))
     node = {**report.runs[0].nodes[0], "g_hartree": math.nan}
     bad_run = RunSummary(
         plan_sha256=report.runs[0].plan_sha256,
@@ -329,7 +337,7 @@ def test_references_cite_grimme_2012() -> None:
 
 def test_floats_follow_the_report_text_rule() -> None:
     """The residual risk: a CSV cell, a JSON number and ``report_text`` write a float alike."""
-    report = summarize(real_pairs(("t4_pruned.uma",)))
+    report = summarize(real_pairs((PRUNED[0],)))
     row = report.runs[0].selectivity
     assert row is not None
     for column in ("ddG_dagger_kcal_mol", "selectivity_percent", "temperature_k", "ratio"):
@@ -356,7 +364,7 @@ def test_cell_rules() -> None:
 
 def test_topology_rows_come_from_the_record(tmp_path: Path) -> None:
     """The topology table reads ``topology_audits``; kinds sorted, unique, ``;``-joined."""
-    base = real_pairs(("t4_pruned.uma",))[0]
+    base = real_pairs((PRUNED[0],))[0]
     node_id = sorted(base.run.nodes)[0]
     audit = TopologyAudit.model_validate(
         {

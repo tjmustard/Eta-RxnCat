@@ -1,0 +1,522 @@
+{
+ "candidate": null,
+ "cycles": [],
+ "energy_level_id": null,
+ "ensemble_options": {
+  "energy_window_kcal_mol": 3.0,
+  "flag_dG_kcal_mol": 0.05,
+  "max_automorphisms": 100000,
+  "max_research": 10,
+  "n_embed": 10,
+  "n_perturb": 10,
+  "perturb_sigma_angstrom": 0.3,
+  "pre_dedup_rmsd_angstrom": 0.125,
+  "random_seed": 42,
+  "rmsd_dedup_angstrom": 0.125
+ },
+ "gate_level_id": null,
+ "graph": {
+  "default_stages": [],
+  "edges": [],
+  "name": "e2e5_t4_mapped_selectivity_pruned",
+  "nodes": [
+   {
+    "id": "cyclopentadiene",
+    "kind": "reactant",
+    "label": "cyclopentadiene",
+    "pathway": null,
+    "priority": 1,
+    "pruning_rules": [],
+    "stages": null,
+    "templates": [
+     {
+      "components": [
+       {
+        "count": 1,
+        "label": "cyclopentadiene",
+        "state": {
+         "active_atom_indices": [],
+         "charge": 0,
+         "coordinates": "<geometry removed: 11 rows>",
+         "metadata": {},
+         "spin_multiplicity": 1,
+         "symbols": [
+          "C",
+          "C",
+          "C",
+          "C",
+          "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H"
+         ]
+        }
+       }
+      ],
+      "id": "t1",
+      "mapping": null,
+      "rank": 1
+     }
+    ]
+   },
+   {
+    "id": "cyclobutene",
+    "kind": "reactant",
+    "label": "cyclobutene",
+    "pathway": null,
+    "priority": 1,
+    "pruning_rules": [],
+    "stages": null,
+    "templates": [
+     {
+      "components": [
+       {
+        "count": 1,
+        "label": "cyclobutene",
+        "state": {
+         "active_atom_indices": [],
+         "charge": 0,
+         "coordinates": "<geometry removed: 10 rows>",
+         "metadata": {},
+         "spin_multiplicity": 1,
+         "symbols": [
+          "C",
+          "C",
+          "C",
+          "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H"
+         ]
+        }
+       }
+      ],
+      "id": "t1",
+      "mapping": null,
+      "rank": 1
+     }
+    ]
+   },
+   {
+    "id": "TS1b_n",
+    "kind": "transition_state",
+    "label": "TS1b_n",
+    "pathway": "endo",
+    "priority": 1,
+    "pruning_rules": [],
+    "stages": null,
+    "templates": [
+     {
+      "components": [
+       {
+        "count": 1,
+        "label": null,
+        "state": {
+         "active_atom_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ],
+         "charge": 0,
+         "coordinates": "<geometry removed: 21 rows>",
+         "metadata": {},
+         "spin_multiplicity": 1,
+         "symbols": [
+          "C",
+          "C",
+          "C",
+          "C",
+          "C",
+          "C",
+          "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "C",
+          "C",
+          "H",
+          "H",
+          "H",
+          "H"
+         ]
+        }
+       }
+      ],
+      "id": "TS1b_n",
+      "mapping": null,
+      "rank": 1
+     }
+    ]
+   },
+   {
+    "id": "TS1b_x",
+    "kind": "transition_state",
+    "label": "TS1b_x",
+    "pathway": "exo",
+    "priority": 1,
+    "pruning_rules": [],
+    "stages": null,
+    "templates": [
+     {
+      "components": [
+       {
+        "count": 1,
+        "label": null,
+        "state": {
+         "active_atom_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ],
+         "charge": 0,
+         "coordinates": "<geometry removed: 21 rows>",
+         "metadata": {
+          "alignment_rmsd_angstrom": 0.08982400052411212
+         },
+         "spin_multiplicity": 1,
+         "symbols": [
+          "C",
+          "C",
+          "C",
+          "C",
+          "C",
+          "C",
+          "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "C",
+          "C",
+          "H",
+          "H",
+          "H",
+          "H"
+         ]
+        }
+       }
+      ],
+      "id": "TS1b_x",
+      "mapping": null,
+      "rank": 1
+     }
+    ]
+   },
+   {
+    "id": "downstream_exo_minor",
+    "kind": "product",
+    "label": "P1b_x",
+    "pathway": "exo",
+    "priority": 2,
+    "pruning_rules": [],
+    "stages": null,
+    "templates": [
+     {
+      "components": [
+       {
+        "count": 1,
+        "label": "P1b_x",
+        "state": {
+         "active_atom_indices": [],
+         "charge": 0,
+         "coordinates": "<geometry removed: 21 rows>",
+         "metadata": {},
+         "spin_multiplicity": 1,
+         "symbols": [
+          "C",
+          "C",
+          "C",
+          "C",
+          "C",
+          "C",
+          "C",
+          "C",
+          "C",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H",
+          "H"
+         ]
+        }
+       }
+      ],
+      "id": "t1",
+      "mapping": null,
+      "rank": 1
+     }
+    ]
+   }
+  ],
+  "pathway_pruning_rules": [
+   {
+    "id": "endo_exo_ddG",
+    "metric": "ddG_dagger_kcal_mol",
+    "pathways": [
+     "endo",
+     "exo"
+    ],
+    "prune": "minor_pathway_priority_ge_2",
+    "threshold_kcal_mol": 1.5
+   }
+  ],
+  "pruning_rules": [],
+  "schema_version": 1,
+  "thermo": {
+   "entropy_model": "grimme_qrrho",
+   "pressure_atm": 1.0,
+   "qrrho_alpha": 4.0,
+   "qrrho_cutoff_cm1": 100.0,
+   "qrrho_rotor_moment_kg_m2": 1e-44,
+   "standard_state_mol_l": 1.0,
+   "temperature_k": 298.15
+  }
+ },
+ "levels": [
+  {
+   "engine_runtime": {},
+   "engine_stage": {
+    "basis": null,
+    "engine": "xtb_subprocess",
+    "frozen_atom_indices": [],
+    "kind": "geometry_opt",
+    "method": "gfn2",
+    "options": {
+     "alpb_state": "gsolv"
+    },
+    "solvation": {
+     "dielectric": null,
+     "model": "none",
+     "solvent": null
+    }
+   },
+   "id": "gfn2",
+   "optimizer": "geometric",
+   "optimizer_options": {}
+  }
+ ],
+ "numbers_of": {
+  "geometry_removed_at": {
+   "/graph/nodes[]/templates[]/components[]/state/coordinates": 5,
+   "/species[]/seed_geometries[]/coordinates": 3
+  },
+  "original": "plan.json",
+  "original_blob_id": "55b4e45ddc804665a80d4030163aae16d2dd8818",
+  "original_sha256": "79e574beaad64603f3f9462eb4ff3e312bbd4f15c5a36041bd9a02b25ecd80bb",
+  "script": "tests/e2e/old_numbers.py"
+ },
+ "opt_level_ids": [
+  "gfn2"
+ ],
+ "refine_levels": [],
+ "schema_version": 1,
+ "selectivity_kind": "de",
+ "species": [
+  {
+   "component_index": 0,
+   "conformer_options": {
+    "n_embed": 10,
+    "seed": 42
+   },
+   "node_id": "cyclopentadiene",
+   "seed_geometries": [
+    {
+     "active_atom_indices": [],
+     "charge": 0,
+     "coordinates": "<geometry removed: 11 rows>",
+     "metadata": {},
+     "spin_multiplicity": 1,
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "C",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H"
+     ]
+    }
+   ],
+   "smiles": "C1=CCC=C1",
+   "template_id": "t1"
+  },
+  {
+   "component_index": 0,
+   "conformer_options": {
+    "n_embed": 10,
+    "seed": 42
+   },
+   "node_id": "cyclobutene",
+   "seed_geometries": [
+    {
+     "active_atom_indices": [],
+     "charge": 0,
+     "coordinates": "<geometry removed: 10 rows>",
+     "metadata": {},
+     "spin_multiplicity": 1,
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H"
+     ]
+    }
+   ],
+   "smiles": "C1=CCC1",
+   "template_id": "t1"
+  },
+  {
+   "component_index": 0,
+   "conformer_options": {
+    "energy_window_kcal_mol": 6.0,
+    "include_h_in_rmsd": true,
+    "max_automorphisms": 100000,
+    "n_embed": 10,
+    "pre_dedup_rmsd_angstrom": 0.125,
+    "rmsd_dedup_angstrom": 0.125,
+    "seed": 42,
+    "torsion_free_pass": true
+   },
+   "node_id": "downstream_exo_minor",
+   "seed_geometries": [
+    {
+     "active_atom_indices": [],
+     "charge": 0,
+     "coordinates": "<geometry removed: 21 rows>",
+     "metadata": {},
+     "spin_multiplicity": 1,
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "C",
+      "C",
+      "H",
+      "H",
+      "C",
+      "H",
+      "C",
+      "H",
+      "H",
+      "H",
+      "C",
+      "H",
+      "H",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H"
+     ]
+    }
+   ],
+   "smiles": "C1=C[C@H]2C[C@@H]1[C@@H]1CC[C@@H]12",
+   "template_id": "t1"
+  }
+ ],
+ "ts": [
+  {
+   "node_id": "TS1b_n",
+   "reactant_node_ids": [
+    "cyclopentadiene",
+    "cyclobutene"
+   ],
+   "templates": [
+    {
+     "constrained_core": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "expected_face": null,
+     "forming_bonds": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       5
+      ]
+     ],
+     "orientation_centers": [],
+     "template_id": "TS1b_n"
+    }
+   ]
+  },
+  {
+   "node_id": "TS1b_x",
+   "reactant_node_ids": [
+    "cyclopentadiene",
+    "cyclobutene"
+   ],
+   "templates": [
+    {
+     "constrained_core": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "expected_face": null,
+     "forming_bonds": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       5
+      ]
+     ],
+     "orientation_centers": [],
+     "template_id": "TS1b_x"
+    }
+   ]
+  }
+ ],
+ "ts_fallback_bool": true
+}

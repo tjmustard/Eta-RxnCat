@@ -1,0 +1,128 @@
+{
+ "record_version": 1,
+ "species": [
+  {
+   "species_id": "a",
+   "label": "invented species a",
+   "state": {
+    "symbols": [
+     "C",
+     "C",
+     "H",
+     "H"
+    ],
+    "coordinates": [
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      1.5,
+      0.25,
+      0.0
+     ],
+     [
+      -0.5,
+      1.0,
+      0.5
+     ],
+     [
+      2.0,
+      -0.75,
+      0.5
+     ]
+    ],
+    "charge": 0,
+    "spin_multiplicity": 1,
+    "active_atom_indices": [],
+    "metadata": {}
+   }
+  },
+  {
+   "species_id": "b",
+   "label": "invented species b",
+   "state": {
+    "symbols": [
+     "C",
+     "C",
+     "H",
+     "H"
+    ],
+    "coordinates": [
+     [
+      5.0,
+      0.0,
+      0.0
+     ],
+     [
+      6.5,
+      0.25,
+      0.0
+     ],
+     [
+      4.5,
+      1.0,
+      0.5
+     ],
+     [
+      7.0,
+      -0.75,
+      0.5
+     ]
+    ],
+    "charge": 0,
+    "spin_multiplicity": 1,
+    "active_atom_indices": [],
+    "metadata": {}
+   }
+  }
+ ],
+ "candidates": [
+  {
+   "candidate_id": "invented",
+   "entry_ids_by_site": {
+    "s": "e"
+   },
+   "records": []
+  }
+ ],
+ "runs": [],
+ "selectivity": [
+  {
+   "candidate_id": "invented",
+   "engine": {
+    "name": "xtb_subprocess",
+    "version": "6.8.0",
+    "model": null
+   },
+   "result": {
+    "ddG_dagger_kcal_mol": 1.0,
+    "signed_ddG_dagger_kcal_mol": {
+     "exo_vs_endo": 1.0
+    },
+    "ratio": 2.5,
+    "selectivity_percent": 42.857142857142854,
+    "kind": "de",
+    "major_pathway": "endo",
+    "temperature_k": 298.15,
+    "per_pathway": {
+     "endo": {
+      "G_pathway_hartree": -1.0,
+      "n_members": 3,
+      "n_excluded": 0,
+      "fraction": 0.5
+     },
+     "exo": {
+      "G_pathway_hartree": -0.998,
+      "n_members": 3,
+      "n_excluded": 0,
+      "fraction": 0.5
+     }
+    },
+    "pruning": null
+   }
+  }
+ ],
+ "gates": []
+}
