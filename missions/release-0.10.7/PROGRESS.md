@@ -18,7 +18,7 @@
 | OPR.0.10.7.3 | 03-recipe-starts | audited | OPR.0.10.7.2 | 2026-12-21T06:07:06+00:00 audited |
 | OPR.0.10.7.4 | 04-searches | audited | OPR.0.10.7.3 | 2026-12-22T19:42:27+00:00 audited |
 | OPR.0.10.7.5 | 05-plans-runs-page | audited | OPR.0.10.7.4 | 2026-12-22T23:27:01+00:00 audited |
-| OPR.0.10.7.6 | 06-old-results | executed | OPR.0.10.7.5 | 2026-12-23T14:51:49+00:00 executed |
+| OPR.0.10.7.6 | 06-old-results | executed | OPR.0.10.7.5 | 2026-12-23T18:56:42+00:00 executed |
 | OPR.0.10.7.7 | 07-unit-switch | compiled | OPR.0.10.7.6 | 2026-12-21T06:10:43+00:00 compiled |
 | OPR.0.10.7.8 | 08-liu-e2e | compiled | OPR.0.10.7.7 | 2026-12-21T06:10:43+00:00 compiled |
 | OPR.0.10.7.9 | 09-cheong-e2e | compiled | OPR.0.10.7.8 | 2026-12-21T06:10:44+00:00 compiled |
