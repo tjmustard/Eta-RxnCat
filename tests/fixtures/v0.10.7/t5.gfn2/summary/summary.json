@@ -1,0 +1,1099 @@
+{
+  "csv_columns": {
+    "candidates": [
+      "rank",
+      "plan_sha256",
+      "candidate_id",
+      "ranking_value_kcal_mol",
+      "status"
+    ],
+    "cycles": [
+      "plan_sha256",
+      "cycle_id",
+      "energy_level_id",
+      "temperature_k",
+      "delta_g_rxn_kcal_mol",
+      "energetic_span_kcal_mol",
+      "tdi_node_id",
+      "tdts_node_id",
+      "tdts_before_tdi_bool",
+      "tof_span_per_s",
+      "tof_sos_per_s",
+      "refused_reason"
+    ],
+    "node_energies": [
+      "plan_sha256",
+      "node_id",
+      "level_id",
+      "e_hartree"
+    ],
+    "nodes": [
+      "plan_sha256",
+      "node_id",
+      "status",
+      "template_id_used",
+      "level_id",
+      "g_hartree",
+      "reason_code"
+    ],
+    "samplers": [
+      "plan_sha256",
+      "node_id",
+      "level_id",
+      "kind",
+      "sampler_used",
+      "sampler_fallback_reason"
+    ],
+    "selectivity": [
+      "plan_sha256",
+      "kind",
+      "major_pathway",
+      "ddG_dagger_kcal_mol",
+      "signed_ddG_dagger_kcal_mol",
+      "ratio",
+      "selectivity_percent",
+      "temperature_k"
+    ],
+    "topology": [
+      "plan_sha256",
+      "node_id",
+      "template_id",
+      "component_index",
+      "level_id",
+      "stage_kind",
+      "member_index",
+      "check",
+      "role",
+      "intact_bool",
+      "n_changes",
+      "change_kinds",
+      "disposition",
+      "reason_code"
+    ]
+  },
+  "eta_version": "0.10.6",
+  "ranking_direction": "descending",
+  "ranking_key": "ddG_dagger_kcal_mol",
+  "references": [
+    {
+      "citation": "Grimme, S. Supramolecular binding thermodynamics by dispersion-corrected density functional theory. Chem. Eur. J. 2012, 18, 9955-9964.",
+      "doi": "10.1002/chem.201200497"
+    }
+  ],
+  "runs": [
+    {
+      "candidates": [],
+      "cycles": [],
+      "node_energies": [
+        {
+          "e_hartree": -19.21027362492,
+          "level_id": "gfn2",
+          "node_id": "dimethylamine_enamine",
+          "plan_sha256": "0996c63ae9a3b55fe4530920c63eec1e723ff53d150c731000667f9a7213203c"
+        },
+        {
+          "e_hartree": -22.2624213805,
+          "level_id": "gfn2",
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "0996c63ae9a3b55fe4530920c63eec1e723ff53d150c731000667f9a7213203c"
+        }
+      ],
+      "nodes": [
+        {
+          "g_hartree": null,
+          "level_id": null,
+          "node_id": "TS_dma_N14",
+          "plan_sha256": "0996c63ae9a3b55fe4530920c63eec1e723ff53d150c731000667f9a7213203c",
+          "reason_code": "all_templates_failed",
+          "status": "failed",
+          "template_id_used": null
+        },
+        {
+          "g_hartree": -19.08956208781548,
+          "level_id": "gfn2",
+          "node_id": "dimethylamine_enamine",
+          "plan_sha256": "0996c63ae9a3b55fe4530920c63eec1e723ff53d150c731000667f9a7213203c",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -22.196710818151406,
+          "level_id": "gfn2",
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "0996c63ae9a3b55fe4530920c63eec1e723ff53d150c731000667f9a7213203c",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        }
+      ],
+      "plan_sha256": "0996c63ae9a3b55fe4530920c63eec1e723ff53d150c731000667f9a7213203c",
+      "run_file_sha256": "aac89f89f960c8fb406a6414104c42abacecb85406ecc5dfedabfca2acc70960",
+      "samplers": [
+        {
+          "kind": "species",
+          "level_id": "gfn2",
+          "node_id": "dimethylamine_enamine",
+          "plan_sha256": "0996c63ae9a3b55fe4530920c63eec1e723ff53d150c731000667f9a7213203c",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        },
+        {
+          "kind": "species",
+          "level_id": "gfn2",
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "0996c63ae9a3b55fe4530920c63eec1e723ff53d150c731000667f9a7213203c",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        }
+      ],
+      "selectivity": null,
+      "topology": [
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "n_changes": 0,
+          "node_id": "dimethylamine_enamine",
+          "plan_sha256": "0996c63ae9a3b55fe4530920c63eec1e723ff53d150c731000667f9a7213203c",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 2,
+          "n_changes": 0,
+          "node_id": "dimethylamine_enamine",
+          "plan_sha256": "0996c63ae9a3b55fe4530920c63eec1e723ff53d150c731000667f9a7213203c",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 2,
+          "n_changes": 0,
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "0996c63ae9a3b55fe4530920c63eec1e723ff53d150c731000667f9a7213203c",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        }
+      ]
+    },
+    {
+      "candidates": [],
+      "cycles": [],
+      "node_energies": [
+        {
+          "e_hartree": -19.21027362492,
+          "level_id": "gfn2",
+          "node_id": "dimethylamine_enamine",
+          "plan_sha256": "3c104730e6cb398f2c9720699458e3f1e608c69ac90c6f62ac101e9aeab108f3"
+        },
+        {
+          "e_hartree": -22.2624213805,
+          "level_id": "gfn2",
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "3c104730e6cb398f2c9720699458e3f1e608c69ac90c6f62ac101e9aeab108f3"
+        }
+      ],
+      "nodes": [
+        {
+          "g_hartree": null,
+          "level_id": null,
+          "node_id": "TS_dma_N",
+          "plan_sha256": "3c104730e6cb398f2c9720699458e3f1e608c69ac90c6f62ac101e9aeab108f3",
+          "reason_code": "all_templates_failed",
+          "status": "failed",
+          "template_id_used": null
+        },
+        {
+          "g_hartree": -19.08956208781548,
+          "level_id": "gfn2",
+          "node_id": "dimethylamine_enamine",
+          "plan_sha256": "3c104730e6cb398f2c9720699458e3f1e608c69ac90c6f62ac101e9aeab108f3",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -22.196710818151406,
+          "level_id": "gfn2",
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "3c104730e6cb398f2c9720699458e3f1e608c69ac90c6f62ac101e9aeab108f3",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        }
+      ],
+      "plan_sha256": "3c104730e6cb398f2c9720699458e3f1e608c69ac90c6f62ac101e9aeab108f3",
+      "run_file_sha256": "78225a8aee98b8ea7f0a10a40c119844382ffe4e60072fbe9a6fce10c5066175",
+      "samplers": [
+        {
+          "kind": "species",
+          "level_id": "gfn2",
+          "node_id": "dimethylamine_enamine",
+          "plan_sha256": "3c104730e6cb398f2c9720699458e3f1e608c69ac90c6f62ac101e9aeab108f3",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        },
+        {
+          "kind": "species",
+          "level_id": "gfn2",
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "3c104730e6cb398f2c9720699458e3f1e608c69ac90c6f62ac101e9aeab108f3",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        }
+      ],
+      "selectivity": null,
+      "topology": [
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "n_changes": 0,
+          "node_id": "dimethylamine_enamine",
+          "plan_sha256": "3c104730e6cb398f2c9720699458e3f1e608c69ac90c6f62ac101e9aeab108f3",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 2,
+          "n_changes": 0,
+          "node_id": "dimethylamine_enamine",
+          "plan_sha256": "3c104730e6cb398f2c9720699458e3f1e608c69ac90c6f62ac101e9aeab108f3",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 2,
+          "n_changes": 0,
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "3c104730e6cb398f2c9720699458e3f1e608c69ac90c6f62ac101e9aeab108f3",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        }
+      ]
+    },
+    {
+      "candidates": [],
+      "cycles": [
+        {
+          "cycle_id": "minimal_one_pair_cycle",
+          "delta_g_rxn_kcal_mol": null,
+          "energetic_span_kcal_mol": null,
+          "energy_level_id": "gfn2",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "refused_reason": "missing_state:TS_proline_O",
+          "tdi_node_id": null,
+          "tdts_before_tdi_bool": null,
+          "tdts_node_id": null,
+          "temperature_k": 298.15,
+          "tof_sos_per_s": null,
+          "tof_span_per_s": null
+        }
+      ],
+      "node_energies": [
+        {
+          "e_hartree": -22.2624213805,
+          "level_id": "gfn2",
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54"
+        },
+        {
+          "e_hartree": -35.84971116745,
+          "level_id": "gfn2",
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54"
+        },
+        {
+          "e_hartree": -34.81934684973,
+          "level_id": "gfn2",
+          "node_id": "proline_enamine",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54"
+        },
+        {
+          "e_hartree": -13.52029935445,
+          "level_id": "gfn2",
+          "node_id": "propanal",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54"
+        }
+      ],
+      "nodes": [
+        {
+          "g_hartree": null,
+          "level_id": null,
+          "node_id": "TS_proline_O",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": "all_templates_failed",
+          "status": "failed",
+          "template_id_used": null
+        },
+        {
+          "g_hartree": -22.196710818151406,
+          "level_id": "gfn2",
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -35.704800602051264,
+          "level_id": "gfn2",
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -34.65504035663488,
+          "level_id": "gfn2",
+          "node_id": "proline_enamine",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -13.463033620953897,
+          "level_id": "gfn2",
+          "node_id": "propanal",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        }
+      ],
+      "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+      "run_file_sha256": "611593297d109b5569d4358ae75bb88378b74c2c032e4741d3e56df5af99907a",
+      "samplers": [
+        {
+          "kind": "species",
+          "level_id": "gfn2",
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        },
+        {
+          "kind": "species",
+          "level_id": "gfn2",
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        },
+        {
+          "kind": "species",
+          "level_id": "gfn2",
+          "node_id": "proline_enamine",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        },
+        {
+          "kind": "species",
+          "level_id": "gfn2",
+          "node_id": "propanal",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        }
+      ],
+      "selectivity": null,
+      "topology": [
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 2,
+          "n_changes": 0,
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "n_changes": 0,
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 2,
+          "n_changes": 0,
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 4,
+          "n_changes": 0,
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 6,
+          "n_changes": 0,
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 8,
+          "n_changes": 0,
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 10,
+          "n_changes": 0,
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 11,
+          "n_changes": 0,
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 12,
+          "n_changes": 0,
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 14,
+          "n_changes": 0,
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 15,
+          "n_changes": 0,
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 16,
+          "n_changes": 0,
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 18,
+          "n_changes": 0,
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 20,
+          "n_changes": 0,
+          "node_id": "product",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 1,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 2,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 3,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 4,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 5,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 6,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 7,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 8,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "n_changes": 0,
+          "node_id": "propanal",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 1,
+          "n_changes": 0,
+          "node_id": "propanal",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 2,
+          "n_changes": 0,
+          "node_id": "propanal",
+          "plan_sha256": "53d9deab1b1c0cc481755ec0d268601059156e05235b4fedb5dcee7c026b1d54",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        }
+      ]
+    },
+    {
+      "candidates": [],
+      "cycles": [],
+      "node_energies": [
+        {
+          "e_hartree": -22.2624213805,
+          "level_id": "gfn2",
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5"
+        },
+        {
+          "e_hartree": -34.81934684973,
+          "level_id": "gfn2",
+          "node_id": "proline_enamine",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5"
+        }
+      ],
+      "nodes": [
+        {
+          "g_hartree": null,
+          "level_id": null,
+          "node_id": "TS_proline_N",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "reason_code": "all_templates_failed",
+          "status": "failed",
+          "template_id_used": null
+        },
+        {
+          "g_hartree": -22.196710818151406,
+          "level_id": "gfn2",
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        },
+        {
+          "g_hartree": -34.65504035663488,
+          "level_id": "gfn2",
+          "node_id": "proline_enamine",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "reason_code": null,
+          "status": "computed",
+          "template_id_used": "t1"
+        }
+      ],
+      "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+      "run_file_sha256": "cfbf03800eda19420b779bb30d89dd592db32bf119c1dd84f529c74af84745da",
+      "samplers": [
+        {
+          "kind": "species",
+          "level_id": "gfn2",
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        },
+        {
+          "kind": "species",
+          "level_id": "gfn2",
+          "node_id": "proline_enamine",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "sampler_fallback_reason": null,
+          "sampler_used": "openconf"
+        }
+      ],
+      "selectivity": null,
+      "topology": [
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 2,
+          "n_changes": 0,
+          "node_id": "nitrosobenzene",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 1,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 2,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 3,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 4,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 5,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 6,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 7,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        },
+        {
+          "change_kinds": [],
+          "check": "after_optimize",
+          "component_index": 0,
+          "disposition": "kept",
+          "intact_bool": true,
+          "level_id": "gfn2",
+          "member_index": 8,
+          "n_changes": 0,
+          "node_id": "proline_enamine",
+          "plan_sha256": "c81ee3d42352a9b6220a2016d42c9fc594bc76acf55e8cd928ca42a25b4affa5",
+          "reason_code": null,
+          "role": "species_member",
+          "stage_kind": "geometry_opt",
+          "template_id": "t1"
+        }
+      ]
+    }
+  ],
+  "schema_version": 1
+}

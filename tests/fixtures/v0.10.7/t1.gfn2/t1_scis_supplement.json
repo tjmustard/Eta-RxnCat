@@ -1,0 +1,24 @@
+{
+ "engine_members": [
+  {
+   "label": "main",
+   "level_id": "gfn2",
+   "node_id": "dimethoxybutadiene",
+   "s_cis": 3,
+   "total": 5,
+   "without_geometry": 0
+  }
+ ],
+ "openconf": {
+  "diene_v1": {
+   "s_cis": 8,
+   "total": 10
+  },
+  "none": {
+   "s_cis": 0,
+   "total": 2
+  }
+ },
+ "random_seed": 42,
+ "smiles": "C=C(/C=C/OC)OC"
+}

@@ -1,0 +1,162 @@
+[
+ {
+  "bundle_id": "plan|endo|xtb_subprocess|xtb 6.8.0|none",
+  "h_relabel": [],
+  "identity_rule": "exact",
+  "imaginary_frequency_cm1": -290.28406115753216,
+  "level_id": "gfn2",
+  "member_index": 0,
+  "mode_file": "TS1a_n.TS1a_n.gfn2.m0.mode.json",
+  "n_imaginary": 1,
+  "node_id": "TS1a_n",
+  "pairs": [
+   {
+    "d_minus_angstrom": 2.308399950117185,
+    "d_plus_angstrom": 2.501738595187295,
+    "d_ts_angstrom": 2.405046138018978,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 1,
+    "j": 2,
+    "role": "forming"
+   },
+   {
+    "d_minus_angstrom": 2.308439602504739,
+    "d_plus_angstrom": 2.501766802189022,
+    "d_ts_angstrom": 2.405080054239359,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 3,
+    "j": 5,
+    "role": "forming"
+   },
+   {
+    "d_minus_angstrom": 2.7502570832362694,
+    "d_plus_angstrom": 2.9014215209038943,
+    "d_ts_angstrom": 2.825562046053846,
+    "elements": [
+     "C",
+     "H"
+    ],
+    "i": 2,
+    "j": 9,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.7502908274300584,
+    "d_plus_angstrom": 2.901440079146712,
+    "d_ts_angstrom": 2.8255882284048393,
+    "elements": [
+     "C",
+     "H"
+    ],
+    "i": 3,
+    "j": 13,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.897503721101938,
+    "d_plus_angstrom": 3.0483723241775573,
+    "d_ts_angstrom": 2.9723193846725153,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 1,
+    "j": 3,
+    "role": "other"
+   }
+  ],
+  "source": "seed",
+  "status": "ok",
+  "template_id": "TS1a_n",
+  "tj_note": "",
+  "tj_verdict": "",
+  "ts_id": "TS1a_n.TS1a_n.gfn2.m0",
+  "xyz": "TS1a_n.TS1a_n.gfn2.m0.xyz"
+ },
+ {
+  "bundle_id": "plan|exo|xtb_subprocess|xtb 6.8.0|none",
+  "h_relabel": [],
+  "identity_rule": "exact",
+  "imaginary_frequency_cm1": -369.99059311685926,
+  "level_id": "gfn2",
+  "member_index": 0,
+  "mode_file": "TS1a_x.TS1a_x.gfn2.m0.mode.json",
+  "n_imaginary": 1,
+  "node_id": "TS1a_x",
+  "pairs": [
+   {
+    "d_minus_angstrom": 2.277132382048904,
+    "d_plus_angstrom": 2.473049966174946,
+    "d_ts_angstrom": 2.375074872861906,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 1,
+    "j": 2,
+    "role": "forming"
+   },
+   {
+    "d_minus_angstrom": 2.2771125429114965,
+    "d_plus_angstrom": 2.473076194251477,
+    "d_ts_angstrom": 2.3750781136838426,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 3,
+    "j": 5,
+    "role": "forming"
+   },
+   {
+    "d_minus_angstrom": 2.8753220844774474,
+    "d_plus_angstrom": 3.0251542444614388,
+    "d_ts_angstrom": 2.949571669683583,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 2,
+    "j": 5,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.8753178829882904,
+    "d_plus_angstrom": 3.025138102286568,
+    "d_ts_angstrom": 2.9495610732107242,
+    "elements": [
+     "C",
+     "C"
+    ],
+    "i": 1,
+    "j": 3,
+    "role": "other"
+   },
+   {
+    "d_minus_angstrom": 2.738451113496637,
+    "d_plus_angstrom": 2.885356196600441,
+    "d_ts_angstrom": 2.8116728374048074,
+    "elements": [
+     "C",
+     "H"
+    ],
+    "i": 3,
+    "j": 13,
+    "role": "other"
+   }
+  ],
+  "source": "seed",
+  "status": "ok",
+  "template_id": "TS1a_x",
+  "tj_note": "",
+  "tj_verdict": "",
+  "ts_id": "TS1a_x.TS1a_x.gfn2.m0",
+  "xyz": "TS1a_x.TS1a_x.gfn2.m0.xyz"
+ }
+]
