@@ -2,7 +2,7 @@
 id: OPR.0.10.7.6
 slice: 06-old-results
 mission: release-0.10.7
-status: active
+status: done
 stage: wip
 verified: "2026-12-23 against e765d17 (replan after slice 05 and TJ's Phase 3 answers)"
 created: "2026-12-21"
@@ -10,7 +10,7 @@ intent: "The 97 fixtures of v0.3.0 to v0.9.0 stop holding geometry from Liu 2013
 depends_on: [OPR.0.10.7.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/fixtures/v0.3.0/**", "tests/fixtures/v0.4.0/**", "tests/fixtures/v0.5.0/**", "tests/fixtures/v0.6.0/**", "tests/fixtures/v0.7.0/**", "tests/fixtures/v0.8.0/**", "tests/fixtures/v0.9.0/**", "tests/data/**", "tests/e2e/*.py", "tests/unit/**/*.py", "missions/release-0.10.7/slices/05-plans-runs-page/proof/**", missions/release-0.10.7/slices/05-plans-runs-page/PROOF.md, docs/prd/v0.10.7/structures/O_Anti_10.try2_link.json]
