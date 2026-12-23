@@ -4,9 +4,9 @@ slice: 09-cheong-e2e
 mission: release-0.10.7
 status: active
 stage: wip
-verified: "2026-12-21 against scaffold (hyper_scope slice create)"
+verified: "2026-12-23 against 919f65e (facts-only replan after slices 05 and 06)"
 created: "2026-12-21"
-intent: "The committed plans and fixtures for Cheong 2004 become ours (the three Tier 5 plans and the 14 files in tests/data/), so hiding Cheong 2004's files breaks no test."
+intent: "The committed plans and fixtures for Cheong 2004 become ours (the three Tier 5 plans and their fixtures), so hiding Cheong 2004's files breaks no test."
 depends_on: [OPR.0.10.7.8]
 hacf_schema: 1
 hacf_type: MiniPRD
@@ -26,13 +26,26 @@ hacf_legacy_order: null
 
 ## Intent
 
-The committed plans and fixtures for Cheong 2004 become ours: the three Tier 5 plans and the 14 files in `tests/data/` (three CREST, 11 relabelling), replaced by slice 05's. After this slice, hiding Cheong 2004's files breaks no test.
+The committed plans and fixtures for Cheong 2004 become ours: the three Tier 5 plans and their fixtures, from slice 05's runs and TJ's promotion. After this slice, hiding Cheong 2004's files breaks no test.
+
+**Replanned 2026-12-23, facts only** (mission T-18). Since this slice was compiled, three facts have changed:
+- slice 05 replaced the three CREST inputs in `tests/data/crest/`;
+- slice 06 removes the 11 relabelling examples (TJ's D2 answer "a");
+- TJ dropped O_13 (2026-12-21), so `TS_dma_O` is gone from the Tier 5 plans.
+
+TJ confirmed all 11 gated TSs on 2026-12-22, and the promotion commit lands before slice 06 is built.
 
 ### 1. Scope (measured, R28)
 
 Of the 104 modules that fail without the 23 files, 23 are in `tests/e2e/`. This slice takes `test_e2e9_tier5_data` and any module slice 08 moved here with its reason. The proof maps every one of the 23 to slice 08 or 09, and none is left.
 
-**The modules that read the 14 files in `tests/data/`** are a second list, outside the 104 (the hidden-23 run kept those files). Resolve's collection at 529e666 with the 23 and the 14 hidden shows one more import failure, `tests/unit/conformers/test_ts_frozen_drift.py`. Reading code adds `test_crest_wiring`, `test_h_relabel`, `test_loose_pucker_diagnostic` and the e2e `test_crest_stage`, which read them at run time. The builder hides the 14 at the Start sha, runs the suite, and takes every module that fails; a module that isn't on this list goes to the lead.
+**The 14 files in `tests/data/` that came from Cheong's TSs aren't this slice's work any more.** The three CREST inputs have been ours since slice 05. The 11 relabelling examples leave in slice 06, which changes `test_h_relabel`. This slice only checks by sha256 that none of the 14 old files is in the tree at its Start sha. If one is, stop and tell the lead.
+
+### 1a. `TS_dma_O` and the two UMA rows (T-10)
+
+O_13 was the only template of `TS_dma_O`, so slice 05 removed that node from the three Tier 5 plans. In the promoted UMA runs, `dma_O13_ts_gate` and `dma_gap_negative` read **fail** (`no_node:TS_dma_O`). That was ruled in advance in slice 05 as not a stop, and TJ said on 2026-12-22: "DMA test without gate: FINE".
+- A test that expects those two rows to pass, or that reads `TS_dma_O` or O_13, takes the recorded outcome or goes, by name, with that reason. Each such test is on the R30 list.
+- This isn't a lost pass. No window moves, and no other row is treated this way.
 
 ### 2. The plans (R31, F8)
 
@@ -44,7 +57,7 @@ Of the 104 modules that fail without the 23 files, 23 are in `tests/e2e/`. This 
 
 - Numbers measured on the old geometry (R30): listed with old value, new value and reason. **A limit, window or tolerance doesn't move;** if a test passes only with a looser one, stop.
 - Printed energies come from the table of cited numbers that slice 07 made (R29).
-- **The relabelling inputs:** each replacement shows the hydrogen swap that slice 05's record names. A test whose swap isn't shown by ours stops the slice; none is made by hand.
+- **The relabelling examples** aren't replaced here: slice 06 removes them and names the coverage lost. None is made by hand.
 
 ### 4. The modules GitHub never runs (R32)
 
@@ -64,7 +77,7 @@ US1, US3
 
 ## Mini-requirements
 
-1. With Cheong 2004's files hidden (its xyz files and the 14 in `tests/data/`), the suite passes.
+1. With Cheong 2004's xyz files hidden, the suite passes. None of the 14 old `tests/data/` files is in the tree, by sha256.
 2. Plan digests and stage keys equal slice 05's; other plan pins hold.
 3. Every by-hand module switched here has a result line.
 4. No limit, window or tolerance moved.
@@ -87,7 +100,8 @@ US1, US3
 
 ## Proof contract
 
-- [ ] The hidden-14 run at the Start sha: command, exit, failing modules against the list above.
+- [ ] The sha256 check of the 14 old `tests/data/` files at the Start sha: none present.
+- [ ] Each test changed or removed for `TS_dma_O` (§1a), by name, with its old and new outcome.
 - [ ] The module map: each e2e module, its slice, tests before and after.
 - [ ] Digests and stage keys, old, new and slice 05's.
 - [ ] The R30 list.
@@ -97,6 +111,7 @@ US1, US3
 ## Source material
 
 - Slice 05's records and `SHA256SUMS`; TJ's promotion commit; Cheong 2004, DOI `10.1021/ja0464746`.
+- Slice 05's proof (the two pre-ruled rows) and slice 06's SPEC §4; TJ's answers of 2026-12-21 and 2026-12-22 in the mission NOTES.
 
 ## Intent visual
 

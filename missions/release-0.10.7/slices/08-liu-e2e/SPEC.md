@@ -4,7 +4,7 @@ slice: 08-liu-e2e
 mission: release-0.10.7
 status: active
 stage: wip
-verified: "2026-12-21 against scaffold (hyper_scope slice create)"
+verified: "2026-12-23 against 919f65e (facts-only replan after slices 05 and 06)"
 created: "2026-12-21"
 intent: "The committed plans and fixtures for Liu 2013 become ours (the e2e5 inputs, the 14 Tier 1 to 4 plans and v0.10.7's Tier 1 to 4 fixtures), so hiding Liu 2013's files breaks no test."
 depends_on: [OPR.0.10.7.7]
@@ -27,6 +27,15 @@ hacf_legacy_order: null
 ## Intent
 
 The committed plans and fixtures for Liu 2013 become ours: the `e2e5` inputs, the 14 Tier 1 to 4 plans in `e2e8` and `e2e9`, and v0.10.7's fixtures for Tiers 1 to 4. After this slice, hiding Liu 2013's files breaks no test.
+
+**Replanned 2026-12-23, facts only** (mission T-18). TJ confirmed all 11 gated TSs on 2026-12-22, and the promotion commit lands before slice 06 is built.
+
+**Dimethyltetrazine and TS3a** (TJ, 2026-12-22; slice 04's records):
+- Our dimethyltetrazine doesn't count: UMA's lowest mode is -31.8 cm-1, a methyl twist, past eta's -20 cut-off. TJ accepted it as a flagged exception, and it is the `e2e5` input that this slice gives the tetrazine pair. eta gives our TS3a (found, -461.1 cm-1) no barrier, because that reactant has no free energy.
+- So in `test_t3_tetrazine` on UMA, two gated results can't pass on our structures: the TS3a ΔG‡ window [10.0, 24.0], and the ordering ΔG‡(TS4a) < ΔG‡(TS3a). Both need a TS3a barrier.
+- TS4a's own window [0.7, 14.7] holds on slice 04's number: 11.55 kcal/mol (it was 14.60).
+- The other TS3a checks (convergence, mode count, identity) aren't affected by this.
+- **The stop rule of §4 stands:** a by-hand module that fails because of our structures stops the slice. These two rows are known in advance, so the lead rules on them before this slice is built. Without a ruling, the builder stops at them and reports. A test run by default that pins a TS3a barrier, or the ordering, is treated the same way.
 
 ### 1. Scope (measured, R28)
 
@@ -105,6 +114,7 @@ US1, US3
 ## Source material
 
 - Slice 05's records and `SHA256SUMS`; TJ's promotion commit; Liu 2013, DOI `10.1021/ja408437u`.
+- Slice 04's records of dimethyltetrazine, TS3a and TS4a (`docs/prd/v0.10.7/structures/`); TJ's decision of 2026-12-22 in the mission NOTES.
 
 ## Intent visual
 
