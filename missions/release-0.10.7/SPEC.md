@@ -100,6 +100,8 @@ With everything calculated from them, that is 237 files for the first two and 37
 - Pd, which moves to a later release.
 - Any change to `src/`, a window, a limit or a check. If a slice seems to need one, it stops.
 - The TS metric study's decision record, which goes to the next release (lead, 12-14).
+- **Backlog (T-17):** a targeted run of ours that finds real hydrogen-swap examples (`h_relabel`, `h_count_differs`, `heavy_bonds_differ`), so that the relabelling code has real-data tests again after slice 06 drops the 11 old examples (TJ's page option b, 2026-12-22).
+- **Backlog:** the optimizer worker that waits inside `relax_constrained_core` (slice 04's two O_Anti_10 stalls; TJ, 2026-12-22).
 
 ## 4. User Stories (Atomic)
 
@@ -186,6 +188,9 @@ The lead ruled on all of them on 12-14. "Appendix B" is the architect's file nam
 | T-12 | O_Anti_10 and O_Syn_11 found, not missed | The plans take the found TSs; O_Anti_10 marked recovered on the page | TJ, 12-22 |
 | T-13 | O_Anti_10 try-2 record has no plan digest or stage keys | Slice 05 writes a link file beside the audited record, from the store, CPU only; the record isn't edited | Resolve, 12-22 |
 | T-14 | Slice 05's GPU limit | 1.5 h of engine GPU-lane time, a 48-minute abort timer per engine job, no third run after a stall, stop and report. UMA jobs `--gpu` and 16384 MiB (slice 04's lead rulings) | Lead, 12-22 |
+| T-15 | The 11 relabelling examples ours can't replace: drop them, a later targeted run, or TJ's own | Drop them now in slice 06 and name the coverage each test loses. An `exact` case may use our promoted N_Anti_12 geometries. The sha256s go to slice 10's list (F17) | TJ, 12-22 ("D2 H-relabel examples: a") |
+| T-16 | Slice 05's proof errors, found after its audit | Corrected in words by slice 06, in a new `proof/03-corrections.md`; the audited proof files aren't edited. The CREST `SOURCES.md` column and the link file's note are corrected in place | Lead, 12-23; resolve (the separate file) |
+| T-17 | Real hydrogen-swap examples for the relabelling code | A backlog item for a later release (Out of scope) | Lead, 12-23 |
 
 ### Slices
 
