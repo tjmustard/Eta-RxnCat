@@ -1,0 +1,40 @@
+[
+ {
+  "counts": true,
+  "distance_to_holder_angstrom": 1.0272488182519364,
+  "distance_to_other_angstrom": 1.5175569016020456,
+  "h": 4,
+  "held_by": 3,
+  "limit_angstrom": 2.2,
+  "may_move_to": 11,
+  "member_index": 2,
+  "moved": false,
+  "named": null,
+  "node_id": "TS_proline_N",
+  "other": 11,
+  "reason": null,
+  "starts_on": 3,
+  "template_id": "N_Anti_12",
+  "ts": "N_Anti_12",
+  "ts_id": "TS_proline_N.N_Anti_12.uma.m2"
+ },
+ {
+  "counts": true,
+  "distance_to_holder_angstrom": 1.0510914561540305,
+  "distance_to_other_angstrom": 1.666883350147814,
+  "h": 18,
+  "held_by": 20,
+  "limit_angstrom": 2.2,
+  "may_move_to": 17,
+  "member_index": 10,
+  "moved": false,
+  "named": null,
+  "node_id": "TS_proline_O",
+  "other": 17,
+  "reason": null,
+  "starts_on": 20,
+  "template_id": "O_Anti_10",
+  "ts": "O_Anti_10",
+  "ts_id": "TS_proline_O.O_Anti_10.uma.m10"
+ }
+]
