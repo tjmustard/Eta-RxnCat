@@ -7,7 +7,7 @@
  },
  "chosen_member": 1,
  "info": {
-  "note": "the ensemble seed is placed before its pre-optimisation, so equality is not expected",
+  "note": "the ensemble seed is placed before its pre-optimisation: not equal",
   "relaxed_start_hashes_to_the_preopt_input": false
  },
  "name": "O_Anti_10",

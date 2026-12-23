@@ -42,7 +42,7 @@ from eta_rxncat.review.export import (  # noqa: E402
 from eta_rxncat.store import ArtifactStore  # noqa: E402
 
 OUT_OF_WINDOW = "forming_distance_out_of_window"
-FIXTURES = TESTS / "fixtures" / "v0.9.0"
+FIXTURES = TESTS / "fixtures" / "v0.10.7"
 
 
 def digest(plan: RunPlan) -> str:
@@ -197,17 +197,20 @@ def test_the_substitution_is_the_one_the_run_makes() -> None:
 
 
 V090_SHA256 = {
-    "t1.gfn2": "b009bc21b58782e5d5a3713f8b17ca6c43ef9b65dfee37aa1c9af34a678a5de7",
-    "t1.uma": "b247a28be2987c19d23658d556555f3b6cf40b6eecffcce552f8069716e90701",
-    "t2.gfn2": "78552cfedc094855d70856fda804036c9d442baa535e50525ddc6257acdfcbe0",
-    "t2.uma": "c2259dff3ba0dc79c0954962030b3c48db154e28a80a84b383a4c93b923bfa94",
-    "t3.gfn2": "57183e37cbc965945a6e52188a03ae017294aed30cf631f256bda97504a281b3",
-    "t3.uma": "70cb3e6d0cb4f4dbb1db3d44fe18ef4c35c2404ce9ac09700e51b439edc33751",
-    "t4.gfn2": "2dc05f8ab28ebbcea18cc4b92f946b2ab7e9f1bb985f9f0486f10f8104e6277a",
-    "t4.uma": "94fd8cbc88f1c6c617b2a488fffceaa1b596da93b114b48cf559a219d19fbfd0",
+    "t1.gfn2": "8f687e8542ee2784b7470f301aaa9ec2623000d0f5d9236db562290625c2cc4e",
+    "t1.uma": "34ba667d88ec3a69d12348807c037438a4bfad578f7097ca45caede50563ebfd",
+    "t2.gfn2": "f7b7f985c12ace33ea745bbed9cde1f6ebe72271ad8f82181d66cc915942ed27",
+    "t2.uma": "d7d2b6f29c1eca413dfa589e9a8629f47d6c5638af27f9a21fb4ea6d472f5bd6",
+    "t3.gfn2": "619f46aefae12cbc8cfdb0264befb12b0b8cf341897050e2b22f1b6a7705e116",
+    "t3.uma": "c62056ed4017db68345e38a6b86e3b5ce20b25ea9e1eccca2bc500e5637446a0",
+    "t4.gfn2": "36170ed3aad108c0eb844752fe3292da5a3c128115d4806698ad626704c4927b",
+    "t4.uma": "bee754cfc65ad41dee437706fde5565e14b74106c8824f57ebefb1a5a210cfd3",
 }
-"""sha256 of each v0.9.0 fixture run exported over an empty ``s.sqlite`` by released v0.10.0
-(``fbf1462``), which has no window."""
+"""sha256 of each v0.10.7 fixture run (the same eight names as v0.9.0 had) exported over an
+empty ``s.sqlite`` with ``__version__`` set to 0.9.0, by the code of v0.10.7 slice 06.
+
+The v0.9.0 runs held geometry from the papers and left in that slice. Their pins came from released
+v0.10.0 (``fbf1462``, no window) and are no longer recomputed; these keep the export stable."""
 
 
 @pytest.mark.parametrize("name", sorted(V090_SHA256))

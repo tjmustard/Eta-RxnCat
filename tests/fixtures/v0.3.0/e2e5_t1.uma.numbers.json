@@ -1,0 +1,477 @@
+{
+ "checks": {
+  "accuracy": {
+   "deltas": [],
+   "note": "no reference_values entries for this fixture",
+   "status": "reported"
+  },
+  "regression": {
+   "status": "pending_promotion"
+  }
+ },
+ "commit_sha": "09c7a0317dcd1f5e65470216563ab4504bac701b",
+ "derived": {
+  "class_counts": {
+   "s-cis-side": 3,
+   "s-trans": 3
+  },
+  "dE_planar_scis_strans_kcal_mol": 2.62097588520655,
+  "dE_scis_strans_kcal_mol": 1.7447600260901275,
+  "dG_scis_strans_kcal_mol": 1.5795087162086412,
+  "literature": {
+   "delta_kcal_mol": 0.4209758852065497,
+   "label": "planar s-cis (diene dihedral constrained to 0°)",
+   "quantity": "dE_planar_scis_strans",
+   "source": "Liu, Paton, Kim, Liang, Houk, J. Am. Chem. Soc. 2013, 135, 15642 (SI p. S6), M06-2X/6-31G(d)",
+   "value_kcal_mol": 2.2
+  },
+  "planar_point_energy_hartree": -385.0290355260175,
+  "population_scis_side_percent": 10.793398978997743,
+  "population_strans_percent": 89.20660102100226,
+  "reperceived_smiles_unique": [
+   "C=C(/C=C/OC)OC"
+  ]
+ },
+ "environment": {
+  "device": "cuda",
+  "engine": {
+   "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+   "name": "uma_direct",
+   "version": "2.26.0"
+  },
+  "versions": {
+   "fairchem-core": "2.26.0",
+   "geometric": "1.1.1",
+   "python": "3.12.16",
+   "rdkit": "2026.9.2",
+   "torch": "2.13.0+cu129"
+  }
+ },
+ "fixture": "e2e5_t1",
+ "numbers_of": {
+  "frequency_lists_dropped": "private scan: frequency triples match the fingerprint set",
+  "geometry_removed_at": {
+   "/planar_point/xyz_angstrom": 1,
+   "/species/dimethoxybutadiene/records[]/lowest_frequencies_cm1": 6,
+   "/species/dimethoxybutadiene/records[]/xyz_angstrom": 6
+  },
+  "original": "e2e5_t1.uma.json",
+  "original_blob_id": "824ed86e9310e36433777fed6f6d0f9988ff7e36",
+  "original_sha256": "2687fb17dfd0927192a8c86320c7438d780129784baf0cfb5f7522c80afe4b6a",
+  "script": "tests/e2e/old_numbers.py"
+ },
+ "planar_point": {
+  "cache_hit": false,
+  "dihedral_atoms": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "label": "planar s-cis (diene dihedral constrained to 0°)",
+  "phi_deg": 0.008082070202727496,
+  "recovery_steps": [
+   "tric"
+  ],
+  "symbols": [
+   "C",
+   "C",
+   "C",
+   "C",
+   "O",
+   "C",
+   "O",
+   "C",
+   "H",
+   "H",
+   "H",
+   "H",
+   "H",
+   "H",
+   "H",
+   "H",
+   "H",
+   "H"
+  ],
+  "xyz_angstrom": "<geometry removed: 18 rows>"
+ },
+ "recipe": "uma",
+ "schema": 1,
+ "species": {
+  "dimethoxybutadiene": {
+   "charge": 0,
+   "dropped": [
+    {
+     "reason": "energy_window",
+     "source_id": 4
+    },
+    {
+     "reason": "mirror_partner",
+     "source_id": 5
+    },
+    {
+     "reason": "energy_window",
+     "source_id": 45
+    },
+    {
+     "reason": "mirror_partner",
+     "source_id": 54
+    },
+    {
+     "reason": "energy_window",
+     "source_id": 58
+    },
+    {
+     "reason": "mirror_partner",
+     "source_id": 60
+    },
+    {
+     "reason": "energy_window",
+     "source_id": 65
+    }
+   ],
+   "ensemble_gibbs_hartree": -384.91129080680565,
+   "failures": [],
+   "lowest_index": 0,
+   "multiplicity": 1,
+   "n_kept": 6,
+   "n_pool": 81,
+   "records": [
+    {
+     "boltzmann_weight": 0.6844427256565534,
+     "class": "s-trans",
+     "degeneracy": 1,
+     "electronic_energy_hartree": -385.03321231695617,
+     "entropy_components_hartree_per_k": {
+      "electronic": 0.0,
+      "rotational": 4.575792422576022e-05,
+      "translational": 6.391992041413472e-05,
+      "vibrational": 3.57347486617922e-05
+     },
+     "gibbs_free_energy_hartree": -384.91093281881945,
+     "index": 0,
+     "lowest_frequencies_cm1_dropped": "private scan: frequency triples match the fingerprint set",
+     "lowest_frequency_cm1": 73.66448320631355,
+     "recovery_steps": [
+      "tric"
+     ],
+     "reperceived_smiles": "C=C(/C=C/OC)OC",
+     "rotational_symmetry_number": 1,
+     "source_ids": [
+      7,
+      8,
+      12,
+      16,
+      23,
+      31,
+      34,
+      38,
+      43,
+      48,
+      59,
+      67,
+      69,
+      80
+     ],
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "C",
+      "O",
+      "C",
+      "O",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H"
+     ],
+     "xyz_angstrom": "<geometry removed: 18 rows>",
+     "zpe_hartree": 0.1526248622095653
+    },
+    {
+     "boltzmann_weight": 0.09518733862268204,
+     "class": "s-cis-side",
+     "degeneracy": 2,
+     "electronic_energy_hartree": -385.03043186487025,
+     "entropy_components_hartree_per_k": {
+      "electronic": 0.0,
+      "rotational": 4.5796892511506575e-05,
+      "translational": 6.391992041413472e-05,
+      "vibrational": 3.593731750104394e-05
+     },
+     "gibbs_free_energy_hartree": -384.90841571145853,
+     "index": 1,
+     "lowest_frequencies_cm1_dropped": "private scan: frequency triples match the fingerprint set",
+     "lowest_frequency_cm1": 71.34361367183995,
+     "recovery_steps": [
+      "tric"
+     ],
+     "reperceived_smiles": "C=C(/C=C/OC)OC",
+     "rotational_symmetry_number": 1,
+     "source_ids": [
+      49,
+      61,
+      62,
+      70,
+      73
+     ],
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "C",
+      "O",
+      "C",
+      "O",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H"
+     ],
+     "xyz_angstrom": "<geometry removed: 18 rows>",
+     "zpe_hartree": 0.15240183004115093
+    },
+    {
+     "boltzmann_weight": 0.2055314778445317,
+     "class": "s-trans",
+     "degeneracy": 1,
+     "electronic_energy_hartree": -385.030276795038,
+     "entropy_components_hartree_per_k": {
+      "electronic": 0.0,
+      "rotational": 4.601221470064871e-05,
+      "translational": 6.391992041413472e-05,
+      "vibrational": 4.005522622287847e-05
+     },
+     "gibbs_free_energy_hartree": -384.90979695897676,
+     "index": 2,
+     "lowest_frequencies_cm1_dropped": "private scan: frequency triples match the fingerprint set",
+     "lowest_frequency_cm1": 32.866002727535026,
+     "recovery_steps": [
+      "tric"
+     ],
+     "reperceived_smiles": "C=C(/C=C/OC)OC",
+     "rotational_symmetry_number": 1,
+     "source_ids": [
+      2,
+      3,
+      6,
+      9,
+      13,
+      14,
+      17,
+      21,
+      24,
+      29,
+      32,
+      33,
+      35,
+      40,
+      44,
+      46,
+      50,
+      56,
+      74,
+      77
+     ],
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "C",
+      "O",
+      "C",
+      "O",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H"
+     ],
+     "xyz_angstrom": "<geometry removed: 18 rows>",
+     "zpe_hartree": 0.15170398970577048
+    },
+    {
+     "boltzmann_weight": 0.011920906288476711,
+     "class": "s-cis-side",
+     "degeneracy": 2,
+     "electronic_energy_hartree": -385.02699405452034,
+     "entropy_components_hartree_per_k": {
+      "electronic": 0.0,
+      "rotational": 4.579288940599678e-05,
+      "translational": 6.391992041413472e-05,
+      "vibrational": 3.9412755069586e-05
+     },
+     "gibbs_free_energy_hartree": -384.9064541171223,
+     "index": 3,
+     "lowest_frequencies_cm1_dropped": "private scan: frequency triples match the fingerprint set",
+     "lowest_frequency_cm1": 48.63947744346638,
+     "recovery_steps": [
+      "tric"
+     ],
+     "reperceived_smiles": "C=C(/C=C/OC)OC",
+     "rotational_symmetry_number": 1,
+     "source_ids": [
+      42,
+      47,
+      53,
+      63,
+      66,
+      68,
+      71
+     ],
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "C",
+      "O",
+      "C",
+      "O",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H"
+     ],
+     "xyz_angstrom": "<geometry removed: 18 rows>",
+     "zpe_hartree": 0.1515460273544275
+    },
+    {
+     "boltzmann_weight": 0.002091806708937464,
+     "class": "s-trans",
+     "degeneracy": 2,
+     "electronic_energy_hartree": -385.02583408061525,
+     "entropy_components_hartree_per_k": {
+      "electronic": 0.0,
+      "rotational": 4.582948500796989e-05,
+      "translational": 6.391992041413472e-05,
+      "vibrational": 3.8294271390931615e-05
+     },
+     "gibbs_free_energy_hartree": -384.90481098473083,
+     "index": 4,
+     "lowest_frequencies_cm1_dropped": "private scan: frequency triples match the fingerprint set",
+     "lowest_frequency_cm1": 53.83011333149302,
+     "recovery_steps": [
+      "tric"
+     ],
+     "reperceived_smiles": "C=C(/C=C/OC)OC",
+     "rotational_symmetry_number": 1,
+     "source_ids": [
+      1,
+      11,
+      26,
+      27,
+      30
+     ],
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "C",
+      "O",
+      "C",
+      "O",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H"
+     ],
+     "xyz_angstrom": "<geometry removed: 18 rows>",
+     "zpe_hartree": 0.15184813006418646
+    },
+    {
+     "boltzmann_weight": 0.0008257448788186834,
+     "class": "s-cis-side",
+     "degeneracy": 2,
+     "electronic_energy_hartree": -385.02486665479785,
+     "entropy_components_hartree_per_k": {
+      "electronic": 0.0,
+      "rotational": 4.595521104488947e-05,
+      "translational": 6.391992041413472e-05,
+      "vibrational": 3.84151179252331e-05
+     },
+     "gibbs_free_energy_hartree": -384.90393336719717,
+     "index": 5,
+     "lowest_frequencies_cm1_dropped": "private scan: frequency triples match the fingerprint set",
+     "lowest_frequency_cm1": 67.81107620006199,
+     "recovery_steps": [
+      "tric"
+     ],
+     "reperceived_smiles": "C=C(/C=C/OC)OC",
+     "rotational_symmetry_number": 1,
+     "source_ids": [
+      41
+     ],
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "C",
+      "O",
+      "C",
+      "O",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H"
+     ],
+     "xyz_angstrom": "<geometry removed: 18 rows>",
+     "zpe_hartree": 0.15181549301346248
+    }
+   ],
+   "smiles": "C=C(/C=C/OC)OC",
+   "species_id": "dimethoxybutadiene",
+   "temperature_k": 298.15
+  }
+ },
+ "thermo_config": {
+  "entropy_model": "grimme_qrrho",
+  "pressure_atm": 1.0,
+  "qrrho_alpha": 4.0,
+  "qrrho_cutoff_cm1": 100.0,
+  "qrrho_rotor_moment_kg_m2": 1e-44,
+  "standard_state_mol_l": 1.0,
+  "temperature_k": 298.15
+ }
+}

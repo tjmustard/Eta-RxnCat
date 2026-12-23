@@ -1,0 +1,4592 @@
+{
+ "candidates": [
+  {
+   "candidate_entry_id": "plan|exo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+   "candidate_id": "plan",
+   "charge": 0,
+   "chosen_template_id": "TS1b_x",
+   "dG_dagger_kcal_mol": null,
+   "ddG_dagger_kcal_mol": null,
+   "endpoint_dispositions": [
+    {
+     "frequency_id": "frequency:cyclopentadiene:db257024f01185a325791ba57bd6b42f3981a5a0678014f532709997038edd9a:thermo:20.0:0.05:0.001:100000",
+     "kind": "kept",
+     "reason_code": null,
+     "superseded_by_frequency_id": null
+    },
+    {
+     "frequency_id": "frequency:cyclobutene:2dbcb35acdd5b3bac7480d77a6b4b7b06fa3e9f91534e5578176a5a8c683f951:thermo:20.0:0.05:0.001:100000",
+     "kind": "kept",
+     "reason_code": null,
+     "superseded_by_frequency_id": null
+    }
+   ],
+   "endpoint_frequency_ids": [
+    "frequency:cyclopentadiene:db257024f01185a325791ba57bd6b42f3981a5a0678014f532709997038edd9a:thermo:20.0:0.05:0.001:100000",
+    "frequency:cyclobutene:2dbcb35acdd5b3bac7480d77a6b4b7b06fa3e9f91534e5578176a5a8c683f951:thermo:20.0:0.05:0.001:100000"
+   ],
+   "endpoint_trajectory_ids": [
+    "endpoint_opt:cyclopentadiene:8c1ccc3c959b111c5e100144ee46b43bacf0586ae0acdc89c035b214f852d543",
+    "endpoint_opt:cyclopentadiene:afeffd47e64f1fc3ff33850dd2f31856e152745c8d3e51e36f9549a29826a474",
+    "endpoint_opt:cyclopentadiene:def29c4a5db29a0b67f61d3abb652826262dbecfcb0bcc7fb6f3cfef33652bce",
+    "endpoint_opt:cyclobutene:95346820f33ba8613d90f2ea68f2e94434acf985066600ac93b9006c1454647e",
+    "endpoint_opt:cyclobutene:255fd94e47a31e701c73bb205619ef8b0a4f294875939c380217405b173f95fb",
+    "endpoint_opt:cyclobutene:4cdb710d61b59dc67d6686fc73e3f9d8c8005633885474ab08ccc934d99e3628"
+   ],
+   "engine_id": "uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+   "entry_ids_by_site": {},
+   "fallback_attempts": [
+    {
+     "outcome": "chosen",
+     "rank": 1,
+     "reason_code": null,
+     "template_id": "TS1b_x"
+    }
+   ],
+   "frequency_ids": [
+    "frequency:TS1b_x:2f1bdfbb5cd8e66a2ce7b3409876657be7bb33deebcf775496b0330f83ff3b94:thermo:20.0:0.05:0.001:100000",
+    "frequency:TS1b_x:6c55985d5be505686d541db43c808814d84b12d7e5791b2fe9eeaaf2273b7309:thermo:20.0:0.05:0.001:100000",
+    "frequency:TS1b_x:01bf4f6c8c9db1df40d423ec968acbebcc43afe6794ce71529386267830e9577:thermo:20.0:0.05:0.001:100000",
+    "frequency:TS1b_x:f53686e1ff142c94d0f3317ed82bd9084597c844e6967acedb5e4e8813857046:thermo:20.0:0.05:0.001:100000",
+    "frequency:TS1b_x:4c35c79a9cb5471a883e3b3d2df9a7ca0f2cdd20113c497537df3819ad2e50ab:thermo:20.0:0.05:0.001:100000",
+    "frequency:TS1b_x:478f2266801274d08503d883ded5f1c2d97d8aa76147c542f75a4207be71c1ce:thermo:20.0:0.05:0.001:100000",
+    "frequency:TS1b_x:3b1c8a80f1e4337f0236c7ec27adbd8b89efdbfd9f558fa4e14297a00e70c36d:thermo:20.0:0.05:0.001:100000",
+    "frequency:TS1b_x:1812c5c21277324be7d4a92a03dd70bcb9265bcb8a8923f0237ff0d1a4ed5104:thermo:20.0:0.05:0.001:100000",
+    "frequency:TS1b_x:3635bd08b5fb75bcac8acaa71bf756ab946fb133300320e1b293edc11a692e60:thermo:20.0:0.05:0.001:100000",
+    "frequency:TS1b_x:76e289770198f76b5b7dd797b2646a59a62d070fdb1b039ddaae77c24ce86425:thermo:20.0:0.05:0.001:100000",
+    "frequency:TS1b_x:dcd67a953b6fa58617c1e1183b4e937fb3255a3f45a24875a477647920622546:thermo:20.0:0.05:0.001:100000"
+   ],
+   "graft_refusals": [],
+   "graft_rmsd_angstrom": null,
+   "members": [
+    {
+     "degeneracy": 1,
+     "frequency_id": "frequency:TS1b_x:2f1bdfbb5cd8e66a2ce7b3409876657be7bb33deebcf775496b0330f83ff3b94:thermo:20.0:0.05:0.001:100000",
+     "gibbs_free_energy_hartree": -349.84444096,
+     "member_index": 0,
+     "rmsd_to_seed_angstrom": 0.0,
+     "source": "seed",
+     "trajectory_ids": [
+      "ts_search:TS1b_x:e5945ec0b87c19cec096e95e16b4cde0a6a38c3e8ca04e8b92d7c9470469b120"
+     ],
+     "weight_fraction": 1.0
+    }
+   ],
+   "node_id": "TS1b_x",
+   "pathway": "exo",
+   "sample_dispositions": [
+    {
+     "bonds_broken": null,
+     "bonds_formed": null,
+     "clash": null,
+     "frequency_id": "frequency:TS1b_x:2f1bdfbb5cd8e66a2ce7b3409876657be7bb33deebcf775496b0330f83ff3b94:thermo:20.0:0.05:0.001:100000",
+     "identity": {
+      "active_core_ke_fraction": 0.953194811547,
+      "forming_distances": [
+       {
+        "distance_angstrom": 2.206373587,
+        "i": 1,
+        "j": 2
+       },
+       {
+        "distance_angstrom": 2.260183337,
+        "i": 3,
+        "j": 5
+       }
+      ],
+      "forming_overlap": 0.803970102181,
+      "imaginary_frequency_cm1": -553.37952,
+      "in_phase_bool": true,
+      "n_imaginary": 1,
+      "passed_bool": true,
+      "reason_codes": []
+     },
+     "kind": "member",
+     "merged_into_index": null,
+     "reason_code": null,
+     "sample_index": 0,
+     "source": "seed",
+     "template_id": "TS1b_x",
+     "weight_fraction": 1.0
+    },
+    {
+     "bonds_broken": null,
+     "bonds_formed": null,
+     "clash": null,
+     "frequency_id": "frequency:TS1b_x:6c55985d5be505686d541db43c808814d84b12d7e5791b2fe9eeaaf2273b7309:thermo:20.0:0.05:0.001:100000",
+     "identity": {
+      "active_core_ke_fraction": 0.95319800155,
+      "forming_distances": [
+       {
+        "distance_angstrom": 2.206373384,
+        "i": 1,
+        "j": 2
+       },
+       {
+        "distance_angstrom": 2.260183492,
+        "i": 3,
+        "j": 5
+       }
+      ],
+      "forming_overlap": 0.803982526086,
+      "imaginary_frequency_cm1": -553.37108,
+      "in_phase_bool": true,
+      "n_imaginary": 1,
+      "passed_bool": true,
+      "reason_codes": []
+     },
+     "kind": "merged",
+     "merged_into_index": 0,
+     "reason_code": null,
+     "sample_index": 1,
+     "source": "fragment_embed:0",
+     "template_id": "TS1b_x",
+     "weight_fraction": null
+    },
+    {
+     "bonds_broken": null,
+     "bonds_formed": null,
+     "clash": null,
+     "frequency_id": "frequency:TS1b_x:01bf4f6c8c9db1df40d423ec968acbebcc43afe6794ce71529386267830e9577:thermo:20.0:0.05:0.001:100000",
+     "identity": {
+      "active_core_ke_fraction": 0.953202219799,
+      "forming_distances": [
+       {
+        "distance_angstrom": 2.206372502,
+        "i": 1,
+        "j": 2
+       },
+       {
+        "distance_angstrom": 2.260185099,
+        "i": 3,
+        "j": 5
+       }
+      ],
+      "forming_overlap": 0.803996008683,
+      "imaginary_frequency_cm1": -553.3751,
+      "in_phase_bool": true,
+      "n_imaginary": 1,
+      "passed_bool": true,
+      "reason_codes": []
+     },
+     "kind": "merged",
+     "merged_into_index": 0,
+     "reason_code": null,
+     "sample_index": 2,
+     "source": "perturb:0",
+     "template_id": "TS1b_x",
+     "weight_fraction": null
+    },
+    {
+     "bonds_broken": null,
+     "bonds_formed": null,
+     "clash": null,
+     "frequency_id": "frequency:TS1b_x:f53686e1ff142c94d0f3317ed82bd9084597c844e6967acedb5e4e8813857046:thermo:20.0:0.05:0.001:100000",
+     "identity": {
+      "active_core_ke_fraction": 0.953198767675,
+      "forming_distances": [
+       {
+        "distance_angstrom": 2.20637332,
+        "i": 1,
+        "j": 2
+       },
+       {
+        "distance_angstrom": 2.260183545,
+        "i": 3,
+        "j": 5
+       }
+      ],
+      "forming_overlap": 0.803988699407,
+      "imaginary_frequency_cm1": -553.36581,
+      "in_phase_bool": true,
+      "n_imaginary": 1,
+      "passed_bool": true,
+      "reason_codes": []
+     },
+     "kind": "merged",
+     "merged_into_index": 0,
+     "reason_code": null,
+     "sample_index": 3,
+     "source": "perturb:1",
+     "template_id": "TS1b_x",
+     "weight_fraction": null
+    },
+    {
+     "bonds_broken": null,
+     "bonds_formed": null,
+     "clash": null,
+     "frequency_id": "frequency:TS1b_x:4c35c79a9cb5471a883e3b3d2df9a7ca0f2cdd20113c497537df3819ad2e50ab:thermo:20.0:0.05:0.001:100000",
+     "identity": {
+      "active_core_ke_fraction": 0.953194053617,
+      "forming_distances": [
+       {
+        "distance_angstrom": 2.206373507,
+        "i": 1,
+        "j": 2
+       },
+       {
+        "distance_angstrom": 2.260183934,
+        "i": 3,
+        "j": 5
+       }
+      ],
+      "forming_overlap": 0.803969582074,
+      "imaginary_frequency_cm1": -553.37509,
+      "in_phase_bool": true,
+      "n_imaginary": 1,
+      "passed_bool": true,
+      "reason_codes": []
+     },
+     "kind": "merged",
+     "merged_into_index": 0,
+     "reason_code": null,
+     "sample_index": 4,
+     "source": "perturb:2",
+     "template_id": "TS1b_x",
+     "weight_fraction": null
+    },
+    {
+     "bonds_broken": null,
+     "bonds_formed": null,
+     "clash": null,
+     "frequency_id": "frequency:TS1b_x:478f2266801274d08503d883ded5f1c2d97d8aa76147c542f75a4207be71c1ce:thermo:20.0:0.05:0.001:100000",
+     "identity": {
+      "active_core_ke_fraction": 0.953197502771,
+      "forming_distances": [
+       {
+        "distance_angstrom": 2.206373676,
+        "i": 1,
+        "j": 2
+       },
+       {
+        "distance_angstrom": 2.260183688,
+        "i": 3,
+        "j": 5
+       }
+      ],
+      "forming_overlap": 0.803978911142,
+      "imaginary_frequency_cm1": -553.36892,
+      "in_phase_bool": true,
+      "n_imaginary": 1,
+      "passed_bool": true,
+      "reason_codes": []
+     },
+     "kind": "merged",
+     "merged_into_index": 0,
+     "reason_code": null,
+     "sample_index": 5,
+     "source": "perturb:3",
+     "template_id": "TS1b_x",
+     "weight_fraction": null
+    },
+    {
+     "bonds_broken": null,
+     "bonds_formed": null,
+     "clash": null,
+     "frequency_id": "frequency:TS1b_x:3b1c8a80f1e4337f0236c7ec27adbd8b89efdbfd9f558fa4e14297a00e70c36d:thermo:20.0:0.05:0.001:100000",
+     "identity": {
+      "active_core_ke_fraction": 0.953197397321,
+      "forming_distances": [
+       {
+        "distance_angstrom": 2.2063736,
+        "i": 1,
+        "j": 2
+       },
+       {
+        "distance_angstrom": 2.260183591,
+        "i": 3,
+        "j": 5
+       }
+      ],
+      "forming_overlap": 0.803981857025,
+      "imaginary_frequency_cm1": -553.36482,
+      "in_phase_bool": true,
+      "n_imaginary": 1,
+      "passed_bool": true,
+      "reason_codes": []
+     },
+     "kind": "merged",
+     "merged_into_index": 0,
+     "reason_code": null,
+     "sample_index": 6,
+     "source": "perturb:4",
+     "template_id": "TS1b_x",
+     "weight_fraction": null
+    },
+    {
+     "bonds_broken": null,
+     "bonds_formed": null,
+     "clash": null,
+     "frequency_id": "frequency:TS1b_x:1812c5c21277324be7d4a92a03dd70bcb9265bcb8a8923f0237ff0d1a4ed5104:thermo:20.0:0.05:0.001:100000",
+     "identity": {
+      "active_core_ke_fraction": 0.953194288365,
+      "forming_distances": [
+       {
+        "distance_angstrom": 2.206373698,
+        "i": 1,
+        "j": 2
+       },
+       {
+        "distance_angstrom": 2.26018356,
+        "i": 3,
+        "j": 5
+       }
+      ],
+      "forming_overlap": 0.803969769579,
+      "imaginary_frequency_cm1": -553.37122,
+      "in_phase_bool": true,
+      "n_imaginary": 1,
+      "passed_bool": true,
+      "reason_codes": []
+     },
+     "kind": "merged",
+     "merged_into_index": 0,
+     "reason_code": null,
+     "sample_index": 7,
+     "source": "perturb:5",
+     "template_id": "TS1b_x",
+     "weight_fraction": null
+    },
+    {
+     "bonds_broken": null,
+     "bonds_formed": null,
+     "clash": null,
+     "frequency_id": "frequency:TS1b_x:3635bd08b5fb75bcac8acaa71bf756ab946fb133300320e1b293edc11a692e60:thermo:20.0:0.05:0.001:100000",
+     "identity": {
+      "active_core_ke_fraction": 0.953197243266,
+      "forming_distances": [
+       {
+        "distance_angstrom": 2.206373555,
+        "i": 1,
+        "j": 2
+       },
+       {
+        "distance_angstrom": 2.260183926,
+        "i": 3,
+        "j": 5
+       }
+      ],
+      "forming_overlap": 0.803976120656,
+      "imaginary_frequency_cm1": -553.37117,
+      "in_phase_bool": true,
+      "n_imaginary": 1,
+      "passed_bool": true,
+      "reason_codes": []
+     },
+     "kind": "merged",
+     "merged_into_index": 0,
+     "reason_code": null,
+     "sample_index": 8,
+     "source": "perturb:6",
+     "template_id": "TS1b_x",
+     "weight_fraction": null
+    },
+    {
+     "bonds_broken": null,
+     "bonds_formed": null,
+     "clash": null,
+     "frequency_id": "frequency:TS1b_x:76e289770198f76b5b7dd797b2646a59a62d070fdb1b039ddaae77c24ce86425:thermo:20.0:0.05:0.001:100000",
+     "identity": {
+      "active_core_ke_fraction": 0.953197247074,
+      "forming_distances": [
+       {
+        "distance_angstrom": 2.206373446,
+        "i": 1,
+        "j": 2
+       },
+       {
+        "distance_angstrom": 2.260183499,
+        "i": 3,
+        "j": 5
+       }
+      ],
+      "forming_overlap": 0.803980501132,
+      "imaginary_frequency_cm1": -553.3728,
+      "in_phase_bool": true,
+      "n_imaginary": 1,
+      "passed_bool": true,
+      "reason_codes": []
+     },
+     "kind": "merged",
+     "merged_into_index": 0,
+     "reason_code": null,
+     "sample_index": 9,
+     "source": "perturb:7",
+     "template_id": "TS1b_x",
+     "weight_fraction": null
+    },
+    {
+     "bonds_broken": null,
+     "bonds_formed": null,
+     "clash": null,
+     "frequency_id": "frequency:TS1b_x:dcd67a953b6fa58617c1e1183b4e937fb3255a3f45a24875a477647920622546:thermo:20.0:0.05:0.001:100000",
+     "identity": {
+      "active_core_ke_fraction": 0.9531988115,
+      "forming_distances": [
+       {
+        "distance_angstrom": 2.206373245,
+        "i": 1,
+        "j": 2
+       },
+       {
+        "distance_angstrom": 2.260185172,
+        "i": 3,
+        "j": 5
+       }
+      ],
+      "forming_overlap": 0.803983658156,
+      "imaginary_frequency_cm1": -553.37324,
+      "in_phase_bool": true,
+      "n_imaginary": 1,
+      "passed_bool": true,
+      "reason_codes": []
+     },
+     "kind": "merged",
+     "merged_into_index": 0,
+     "reason_code": null,
+     "sample_index": 10,
+     "source": "perturb:8",
+     "template_id": "TS1b_x",
+     "weight_fraction": null
+    }
+   ],
+   "species_id": "TS1b_x",
+   "spin_multiplicity": 1,
+   "stall_cap_reached_bool": false,
+   "stop_reason_code": null,
+   "template_rank_used": 1,
+   "thermo_options_id": "thermo:20.0:0.05:0.001:100000",
+   "trajectory_ids": [
+    "ts_search:TS1b_x:e5945ec0b87c19cec096e95e16b4cde0a6a38c3e8ca04e8b92d7c9470469b120",
+    "pre_relax:TS1b_x:ca1933a0ae39f04f504b8d915292b50a065aaa7eca8335587134329c1e596cdc",
+    "ts_search:TS1b_x:eb7427c267f69348c466281da8db7b812c167369a961332b34f793fbfc13fcc2",
+    "pre_relax:TS1b_x:b9805c01aae6fad9cf688190f5dd358bfe287a33cfb57872a31c3e3da12a1895",
+    "ts_search:TS1b_x:298d56547f9166a0612132f9ddb02c1dcbf71a3b7e530ae1ecd561bb5fbc7ad6",
+    "pre_relax:TS1b_x:fadf52d1230fc23edd2c8cde0843e3636d3a762ede7e06b292a4d506f9f38a60",
+    "ts_search:TS1b_x:2d4cc4b3c963cb07324cb58b957dffab78d9342e1da7803d76638c7d39cf8242",
+    "pre_relax:TS1b_x:12443f014bc3341e9a398857cdc18507398f4bb6fbac7a1ae2a02432f217344e",
+    "ts_search:TS1b_x:e5ae152e4d9b68b8dca3f5e9099da39ea1484e076902d51b0f007debf549b205",
+    "pre_relax:TS1b_x:b000a6d01603d49a29981098db7314800223fef9f013d367e62ed3a7a05c4e1c",
+    "ts_search:TS1b_x:495cb453be9d992667510432831c8b9f454ae5e49d4f3799aaf6f933299c5e1d",
+    "pre_relax:TS1b_x:eedde568561943304ed63b12cb73cd4bd0e228bfd91b541df0132d86c88f9418",
+    "ts_search:TS1b_x:69b0e7f4966611e624001e0c9adf95b2757533556344923e90b82637044f93dd",
+    "pre_relax:TS1b_x:447f73559fe797f9128eaac58f5f08b4fcdf5eb7a0a6287fcdcf808660de09cc",
+    "ts_search:TS1b_x:ca2e5dc2ee2d88d8042d3dea6b1bc47154095aec183d77807f8eef56f01648c1",
+    "pre_relax:TS1b_x:cc07eecf969befbf445744356003a3bb8caa6293a690b62f2985f5024735ef5a",
+    "ts_search:TS1b_x:7e39ab92adefb9599c8209e2dc01bef95c35db9d9bb2261a9d640804e27be470",
+    "pre_relax:TS1b_x:ed24e4e3f2454931928508d44e7a82be438560df9a498f945a04d26a389a0f1b",
+    "ts_search:TS1b_x:8b3911056862ed9bfbf814cd7f1adce485e83b3d69083c65260936ecaf2b01ae",
+    "pre_relax:TS1b_x:04458dad5e749c884e39227fd2f2a9ccfe0221c88a9662164328f077a218212b",
+    "ts_search:TS1b_x:35c43453d2db86daf3eccb334bf14e18e8e7825d44852ecd17e332be6e8664a9"
+   ]
+  }
+ ],
+ "cycles": [],
+ "frequencies": [
+  {
+   "coordinates_angstrom": "<geometry removed: 21 rows>",
+   "frequencies_cm1": [
+    -553.3751,
+    146.53877,
+    205.74847,
+    233.78053,
+    288.03264,
+    292.06642,
+    481.00318,
+    485.18723,
+    575.07116,
+    755.23628,
+    770.1979,
+    779.53935,
+    784.79548,
+    818.18406,
+    835.2021,
+    841.48157,
+    904.67749,
+    916.78975,
+    927.03243,
+    953.32705,
+    964.52807,
+    972.9281,
+    976.9467,
+    986.2667,
+    998.44143,
+    1047.6363,
+    1080.1923,
+    1083.6577,
+    1094.3604,
+    1114.3502,
+    1123.0258,
+    1140.1136,
+    1191.8081,
+    1224.6781,
+    1240.1444,
+    1279.0092,
+    1303.1299,
+    1320.0858,
+    1392.9575,
+    1441.6552,
+    1456.064,
+    1473.7318,
+    1482.9868,
+    1501.9534,
+    1536.7678,
+    3038.951,
+    3051.3765,
+    3058.7803,
+    3091.5861,
+    3109.0353,
+    3168.6782,
+    3195.4433,
+    3197.426,
+    3207.5059,
+    3216.755,
+    3220.6361,
+    3229.0066
+   ],
+   "frequency_id": "frequency:TS1b_x:01bf4f6c8c9db1df40d423ec968acbebcc43afe6794ce71529386267830e9577:thermo:20.0:0.05:0.001:100000",
+   "imag_tol_cm1": 20.0,
+   "imaginary_modes": [
+    {
+     "displacements_angstrom": "<geometry removed: 21 rows>",
+     "frequency_cm1": -553.3751
+    }
+   ],
+   "n_imaginary": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "01bf4f6c8c9db1df40d423ec968acbebcc43afe6794ce71529386267830e9577",
+   "status": "completed"
+  },
+  {
+   "coordinates_angstrom": "<geometry removed: 21 rows>",
+   "frequencies_cm1": [
+    -553.37122,
+    146.5296,
+    205.74615,
+    233.78545,
+    288.03338,
+    292.06287,
+    480.99685,
+    485.18835,
+    575.07029,
+    755.2459,
+    770.19772,
+    779.53655,
+    784.79013,
+    818.18454,
+    835.20132,
+    841.48191,
+    904.68013,
+    916.7928,
+    927.02966,
+    953.32794,
+    964.51982,
+    972.91403,
+    976.93937,
+    986.26617,
+    998.44202,
+    1047.6251,
+    1080.1861,
+    1083.6605,
+    1094.3689,
+    1114.341,
+    1123.0134,
+    1140.1121,
+    1191.8217,
+    1224.6833,
+    1240.1413,
+    1278.998,
+    1303.1268,
+    1320.0939,
+    1392.946,
+    1441.6692,
+    1456.0614,
+    1473.7218,
+    1482.9759,
+    1501.9363,
+    1536.7628,
+    3038.93,
+    3051.359,
+    3058.7608,
+    3091.5843,
+    3109.0236,
+    3168.6753,
+    3195.4523,
+    3197.3904,
+    3207.4627,
+    3216.7177,
+    3220.6344,
+    3228.9759
+   ],
+   "frequency_id": "frequency:TS1b_x:1812c5c21277324be7d4a92a03dd70bcb9265bcb8a8923f0237ff0d1a4ed5104:thermo:20.0:0.05:0.001:100000",
+   "imag_tol_cm1": 20.0,
+   "imaginary_modes": [
+    {
+     "displacements_angstrom": "<geometry removed: 21 rows>",
+     "frequency_cm1": -553.37122
+    }
+   ],
+   "n_imaginary": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "1812c5c21277324be7d4a92a03dd70bcb9265bcb8a8923f0237ff0d1a4ed5104",
+   "status": "completed"
+  },
+  {
+   "coordinates_angstrom": "<geometry removed: 21 rows>",
+   "frequencies_cm1": [
+    -553.37952,
+    146.53997,
+    205.74106,
+    233.78392,
+    288.03696,
+    292.06502,
+    480.99765,
+    485.19096,
+    575.07117,
+    755.24346,
+    770.20213,
+    779.53248,
+    784.79182,
+    818.18239,
+    835.18771,
+    841.48684,
+    904.67793,
+    916.78723,
+    927.0287,
+    953.32817,
+    964.52302,
+    972.91309,
+    976.94424,
+    986.25394,
+    998.44231,
+    1047.6192,
+    1080.1805,
+    1083.6479,
+    1094.3617,
+    1114.3505,
+    1123.0183,
+    1140.1216,
+    1191.7984,
+    1224.6821,
+    1240.121,
+    1278.9997,
+    1303.1229,
+    1320.0846,
+    1392.9553,
+    1441.6809,
+    1456.0593,
+    1473.726,
+    1482.9843,
+    1501.9585,
+    1536.7613,
+    3038.9364,
+    3051.3454,
+    3058.7511,
+    3091.5641,
+    3109.0066,
+    3168.7245,
+    3195.4282,
+    3197.3902,
+    3207.4744,
+    3216.7244,
+    3220.6189,
+    3228.9761
+   ],
+   "frequency_id": "frequency:TS1b_x:2f1bdfbb5cd8e66a2ce7b3409876657be7bb33deebcf775496b0330f83ff3b94:thermo:20.0:0.05:0.001:100000",
+   "imag_tol_cm1": 20.0,
+   "imaginary_modes": [
+    {
+     "displacements_angstrom": "<geometry removed: 21 rows>",
+     "frequency_cm1": -553.37952
+    }
+   ],
+   "n_imaginary": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "2f1bdfbb5cd8e66a2ce7b3409876657be7bb33deebcf775496b0330f83ff3b94",
+   "status": "completed"
+  },
+  {
+   "coordinates_angstrom": "<geometry removed: 21 rows>",
+   "frequencies_cm1": [
+    -553.37117,
+    146.5392,
+    205.74742,
+    233.78469,
+    288.04367,
+    292.06508,
+    480.99917,
+    485.17931,
+    575.06777,
+    755.24393,
+    770.2056,
+    779.53755,
+    784.79382,
+    818.1895,
+    835.19873,
+    841.48728,
+    904.66359,
+    916.79505,
+    927.02806,
+    953.32603,
+    964.52125,
+    972.91973,
+    976.94887,
+    986.26179,
+    998.44568,
+    1047.6277,
+    1080.1902,
+    1083.6568,
+    1094.3622,
+    1114.3485,
+    1123.0049,
+    1140.1115,
+    1191.8132,
+    1224.6704,
+    1240.1324,
+    1278.9872,
+    1303.1318,
+    1320.076,
+    1392.9531,
+    1441.6676,
+    1456.0611,
+    1473.7268,
+    1482.9865,
+    1501.9451,
+    1536.7703,
+    3038.9336,
+    3051.3707,
+    3058.7758,
+    3091.586,
+    3109.0297,
+    3168.7084,
+    3195.4662,
+    3197.4051,
+    3207.4682,
+    3216.7455,
+    3220.6363,
+    3228.9665
+   ],
+   "frequency_id": "frequency:TS1b_x:3635bd08b5fb75bcac8acaa71bf756ab946fb133300320e1b293edc11a692e60:thermo:20.0:0.05:0.001:100000",
+   "imag_tol_cm1": 20.0,
+   "imaginary_modes": [
+    {
+     "displacements_angstrom": "<geometry removed: 21 rows>",
+     "frequency_cm1": -553.37117
+    }
+   ],
+   "n_imaginary": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "3635bd08b5fb75bcac8acaa71bf756ab946fb133300320e1b293edc11a692e60",
+   "status": "completed"
+  },
+  {
+   "coordinates_angstrom": "<geometry removed: 21 rows>",
+   "frequencies_cm1": [
+    -553.36482,
+    146.55059,
+    205.74305,
+    233.78796,
+    288.03912,
+    292.06216,
+    480.99563,
+    485.18417,
+    575.06823,
+    755.24453,
+    770.20321,
+    779.54023,
+    784.7946,
+    818.18734,
+    835.20247,
+    841.48543,
+    904.68061,
+    916.79343,
+    927.02557,
+    953.32409,
+    964.52582,
+    972.91192,
+    976.93935,
+    986.25373,
+    998.43895,
+    1047.6322,
+    1080.1796,
+    1083.6543,
+    1094.3628,
+    1114.3517,
+    1123.0139,
+    1140.1157,
+    1191.817,
+    1224.6733,
+    1240.1328,
+    1278.9832,
+    1303.1218,
+    1320.0824,
+    1392.9523,
+    1441.6812,
+    1456.0526,
+    1473.7385,
+    1482.9874,
+    1501.9548,
+    1536.7697,
+    3038.9969,
+    3051.3521,
+    3058.7586,
+    3091.6066,
+    3109.0483,
+    3168.6759,
+    3195.4221,
+    3197.4025,
+    3207.4833,
+    3216.7502,
+    3220.6464,
+    3228.9929
+   ],
+   "frequency_id": "frequency:TS1b_x:3b1c8a80f1e4337f0236c7ec27adbd8b89efdbfd9f558fa4e14297a00e70c36d:thermo:20.0:0.05:0.001:100000",
+   "imag_tol_cm1": 20.0,
+   "imaginary_modes": [
+    {
+     "displacements_angstrom": "<geometry removed: 21 rows>",
+     "frequency_cm1": -553.36482
+    }
+   ],
+   "n_imaginary": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "3b1c8a80f1e4337f0236c7ec27adbd8b89efdbfd9f558fa4e14297a00e70c36d",
+   "status": "completed"
+  },
+  {
+   "coordinates_angstrom": "<geometry removed: 21 rows>",
+   "frequencies_cm1": [
+    -553.36892,
+    146.547,
+    205.74762,
+    233.78571,
+    288.04261,
+    292.06321,
+    481.00174,
+    485.19046,
+    575.07236,
+    755.24109,
+    770.198,
+    779.54141,
+    784.78983,
+    818.17988,
+    835.20445,
+    841.48416,
+    904.67047,
+    916.78674,
+    927.03034,
+    953.32833,
+    964.52157,
+    972.91352,
+    976.93317,
+    986.25623,
+    998.44305,
+    1047.6289,
+    1080.1822,
+    1083.6514,
+    1094.3735,
+    1114.3503,
+    1123.0127,
+    1140.1149,
+    1191.803,
+    1224.6822,
+    1240.1442,
+    1278.9904,
+    1303.1263,
+    1320.0781,
+    1392.9483,
+    1441.6596,
+    1456.0611,
+    1473.7381,
+    1482.993,
+    1501.9594,
+    1536.7601,
+    3038.9175,
+    3051.3544,
+    3058.7616,
+    3091.5618,
+    3109.009,
+    3168.6956,
+    3195.4391,
+    3197.3975,
+    3207.4569,
+    3216.7231,
+    3220.6475,
+    3228.9629
+   ],
+   "frequency_id": "frequency:TS1b_x:478f2266801274d08503d883ded5f1c2d97d8aa76147c542f75a4207be71c1ce:thermo:20.0:0.05:0.001:100000",
+   "imag_tol_cm1": 20.0,
+   "imaginary_modes": [
+    {
+     "displacements_angstrom": "<geometry removed: 21 rows>",
+     "frequency_cm1": -553.36892
+    }
+   ],
+   "n_imaginary": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "478f2266801274d08503d883ded5f1c2d97d8aa76147c542f75a4207be71c1ce",
+   "status": "completed"
+  },
+  {
+   "coordinates_angstrom": "<geometry removed: 21 rows>",
+   "frequencies_cm1": [
+    -553.37509,
+    146.54193,
+    205.74748,
+    233.78302,
+    288.04088,
+    292.06078,
+    481.00141,
+    485.19274,
+    575.06307,
+    755.24274,
+    770.19753,
+    779.53452,
+    784.78721,
+    818.18774,
+    835.19908,
+    841.4847,
+    904.67813,
+    916.78884,
+    927.02618,
+    953.33067,
+    964.52213,
+    972.91645,
+    976.94301,
+    986.25733,
+    998.44733,
+    1047.6299,
+    1080.182,
+    1083.6531,
+    1094.3723,
+    1114.3441,
+    1123.0117,
+    1140.1166,
+    1191.8231,
+    1224.6801,
+    1240.1332,
+    1278.9934,
+    1303.1302,
+    1320.0863,
+    1392.9537,
+    1441.6672,
+    1456.0551,
+    1473.7415,
+    1482.9862,
+    1501.9521,
+    1536.7718,
+    3038.9553,
+    3051.3576,
+    3058.7618,
+    3091.5801,
+    3109.0216,
+    3168.711,
+    3195.4598,
+    3197.3969,
+    3207.4603,
+    3216.7435,
+    3220.6552,
+    3228.9521
+   ],
+   "frequency_id": "frequency:TS1b_x:4c35c79a9cb5471a883e3b3d2df9a7ca0f2cdd20113c497537df3819ad2e50ab:thermo:20.0:0.05:0.001:100000",
+   "imag_tol_cm1": 20.0,
+   "imaginary_modes": [
+    {
+     "displacements_angstrom": "<geometry removed: 21 rows>",
+     "frequency_cm1": -553.37509
+    }
+   ],
+   "n_imaginary": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "4c35c79a9cb5471a883e3b3d2df9a7ca0f2cdd20113c497537df3819ad2e50ab",
+   "status": "completed"
+  },
+  {
+   "coordinates_angstrom": "<geometry removed: 21 rows>",
+   "frequencies_cm1": [
+    -553.37108,
+    146.53688,
+    205.74969,
+    233.78762,
+    288.0408,
+    292.0653,
+    480.99053,
+    485.19262,
+    575.06861,
+    755.24203,
+    770.2039,
+    779.54215,
+    784.79263,
+    818.17516,
+    835.20227,
+    841.47546,
+    904.67934,
+    916.79006,
+    927.02811,
+    953.31851,
+    964.52432,
+    972.92238,
+    976.95102,
+    986.2539,
+    998.44154,
+    1047.627,
+    1080.1829,
+    1083.6588,
+    1094.3707,
+    1114.3605,
+    1123.0187,
+    1140.1165,
+    1191.8224,
+    1224.6775,
+    1240.1426,
+    1278.9889,
+    1303.1303,
+    1320.0847,
+    1392.9515,
+    1441.6654,
+    1456.0643,
+    1473.7323,
+    1482.9858,
+    1501.952,
+    1536.7619,
+    3038.9126,
+    3051.3351,
+    3058.7432,
+    3091.5771,
+    3109.0298,
+    3168.7071,
+    3195.4318,
+    3197.4149,
+    3207.5092,
+    3216.7757,
+    3220.6015,
+    3228.9836
+   ],
+   "frequency_id": "frequency:TS1b_x:6c55985d5be505686d541db43c808814d84b12d7e5791b2fe9eeaaf2273b7309:thermo:20.0:0.05:0.001:100000",
+   "imag_tol_cm1": 20.0,
+   "imaginary_modes": [
+    {
+     "displacements_angstrom": "<geometry removed: 21 rows>",
+     "frequency_cm1": -553.37108
+    }
+   ],
+   "n_imaginary": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "6c55985d5be505686d541db43c808814d84b12d7e5791b2fe9eeaaf2273b7309",
+   "status": "completed"
+  },
+  {
+   "coordinates_angstrom": "<geometry removed: 21 rows>",
+   "frequencies_cm1": [
+    -553.3728,
+    146.53466,
+    205.7505,
+    233.78451,
+    288.03975,
+    292.069,
+    480.99493,
+    485.1842,
+    575.06651,
+    755.23965,
+    770.20347,
+    779.54303,
+    784.79427,
+    818.17791,
+    835.20598,
+    841.47914,
+    904.66478,
+    916.78873,
+    927.03552,
+    953.32911,
+    964.52917,
+    972.92417,
+    976.93775,
+    986.2505,
+    998.45452,
+    1047.6372,
+    1080.18,
+    1083.6539,
+    1094.3768,
+    1114.35,
+    1123.0137,
+    1140.1113,
+    1191.8158,
+    1224.6757,
+    1240.1356,
+    1278.9898,
+    1303.1331,
+    1320.0755,
+    1392.9473,
+    1441.6609,
+    1456.0575,
+    1473.7278,
+    1482.9851,
+    1501.959,
+    1536.7625,
+    3038.9398,
+    3051.3463,
+    3058.7517,
+    3091.5661,
+    3109.0109,
+    3168.7044,
+    3195.4585,
+    3197.4152,
+    3207.4802,
+    3216.7525,
+    3220.6446,
+    3228.9875
+   ],
+   "frequency_id": "frequency:TS1b_x:76e289770198f76b5b7dd797b2646a59a62d070fdb1b039ddaae77c24ce86425:thermo:20.0:0.05:0.001:100000",
+   "imag_tol_cm1": 20.0,
+   "imaginary_modes": [
+    {
+     "displacements_angstrom": "<geometry removed: 21 rows>",
+     "frequency_cm1": -553.3728
+    }
+   ],
+   "n_imaginary": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "76e289770198f76b5b7dd797b2646a59a62d070fdb1b039ddaae77c24ce86425",
+   "status": "completed"
+  },
+  {
+   "coordinates_angstrom": "<geometry removed: 21 rows>",
+   "frequencies_cm1": [
+    -553.37324,
+    146.54563,
+    205.74705,
+    233.79513,
+    288.04273,
+    292.06346,
+    480.99971,
+    485.18489,
+    575.06996,
+    755.23998,
+    770.19501,
+    779.53784,
+    784.78354,
+    818.18131,
+    835.20221,
+    841.47961,
+    904.67807,
+    916.79659,
+    927.03484,
+    953.32391,
+    964.52213,
+    972.92301,
+    976.94317,
+    986.26138,
+    998.44464,
+    1047.6233,
+    1080.1921,
+    1083.6673,
+    1094.3819,
+    1114.3608,
+    1123.0147,
+    1140.1163,
+    1191.8204,
+    1224.6848,
+    1240.1358,
+    1278.9906,
+    1303.1298,
+    1320.0849,
+    1392.9487,
+    1441.6637,
+    1456.0596,
+    1473.7315,
+    1482.9879,
+    1501.955,
+    1536.7629,
+    3038.9731,
+    3051.3712,
+    3058.7739,
+    3091.5972,
+    3109.0443,
+    3168.6945,
+    3195.4569,
+    3197.4283,
+    3207.4856,
+    3216.7604,
+    3220.6389,
+    3228.9943
+   ],
+   "frequency_id": "frequency:TS1b_x:dcd67a953b6fa58617c1e1183b4e937fb3255a3f45a24875a477647920622546:thermo:20.0:0.05:0.001:100000",
+   "imag_tol_cm1": 20.0,
+   "imaginary_modes": [
+    {
+     "displacements_angstrom": "<geometry removed: 21 rows>",
+     "frequency_cm1": -553.37324
+    }
+   ],
+   "n_imaginary": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "dcd67a953b6fa58617c1e1183b4e937fb3255a3f45a24875a477647920622546",
+   "status": "completed"
+  },
+  {
+   "coordinates_angstrom": "<geometry removed: 21 rows>",
+   "frequencies_cm1": [
+    -553.36581,
+    146.54106,
+    205.74918,
+    233.78406,
+    288.03152,
+    292.06299,
+    480.9966,
+    485.18313,
+    575.06814,
+    755.23852,
+    770.20012,
+    779.53591,
+    784.78907,
+    818.18041,
+    835.19622,
+    841.4798,
+    904.6751,
+    916.78877,
+    927.03931,
+    953.32892,
+    964.52195,
+    972.91144,
+    976.9498,
+    986.25606,
+    998.445,
+    1047.6178,
+    1080.176,
+    1083.6655,
+    1094.3649,
+    1114.3492,
+    1123.0143,
+    1140.1141,
+    1191.8188,
+    1224.6742,
+    1240.1351,
+    1278.9887,
+    1303.1301,
+    1320.0831,
+    1392.9523,
+    1441.659,
+    1456.0584,
+    1473.7311,
+    1482.9941,
+    1501.9505,
+    1536.7644,
+    3038.9072,
+    3051.3416,
+    3058.7474,
+    3091.5577,
+    3109.0058,
+    3168.6788,
+    3195.4536,
+    3197.4082,
+    3207.4976,
+    3216.7507,
+    3220.6585,
+    3228.9893
+   ],
+   "frequency_id": "frequency:TS1b_x:f53686e1ff142c94d0f3317ed82bd9084597c844e6967acedb5e4e8813857046:thermo:20.0:0.05:0.001:100000",
+   "imag_tol_cm1": 20.0,
+   "imaginary_modes": [
+    {
+     "displacements_angstrom": "<geometry removed: 21 rows>",
+     "frequency_cm1": -553.36581
+    }
+   ],
+   "n_imaginary": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "f53686e1ff142c94d0f3317ed82bd9084597c844e6967acedb5e4e8813857046",
+   "status": "completed"
+  },
+  {
+   "coordinates_angstrom": "<geometry removed: 10 rows>",
+   "frequencies_cm1": [
+    316.14281,
+    649.2898,
+    861.53035,
+    863.97069,
+    909.44091,
+    910.44911,
+    952.93734,
+    1004.0452,
+    1040.01,
+    1098.5221,
+    1140.8982,
+    1174.4297,
+    1222.8699,
+    1236.9714,
+    1331.1301,
+    1459.0708,
+    1482.5461,
+    1663.232,
+    3065.1106,
+    3071.7033,
+    3103.8389,
+    3119.0981,
+    3195.7429,
+    3225.6397
+   ],
+   "frequency_id": "frequency:cyclobutene:2dbcb35acdd5b3bac7480d77a6b4b7b06fa3e9f91534e5578176a5a8c683f951:thermo:20.0:0.05:0.001:100000",
+   "imag_tol_cm1": 20.0,
+   "imaginary_modes": [],
+   "n_imaginary": 0,
+   "species_id": "cyclobutene",
+   "stage_key": "2dbcb35acdd5b3bac7480d77a6b4b7b06fa3e9f91534e5578176a5a8c683f951",
+   "status": "completed"
+  },
+  {
+   "coordinates_angstrom": "<geometry removed: 11 rows>",
+   "frequencies_cm1": [
+    341.15189,
+    526.96527,
+    681.73601,
+    727.9877,
+    813.80465,
+    816.45287,
+    916.03895,
+    937.77235,
+    974.39028,
+    975.50372,
+    980.99629,
+    1018.0223,
+    1111.3476,
+    1129.4759,
+    1131.8336,
+    1271.8504,
+    1327.0563,
+    1397.5452,
+    1415.931,
+    1589.7874,
+    1670.0682,
+    3046.5358,
+    3072.9529,
+    3214.8078,
+    3224.4333,
+    3241.4795,
+    3248.4646
+   ],
+   "frequency_id": "frequency:cyclopentadiene:db257024f01185a325791ba57bd6b42f3981a5a0678014f532709997038edd9a:thermo:20.0:0.05:0.001:100000",
+   "imag_tol_cm1": 20.0,
+   "imaginary_modes": [],
+   "n_imaginary": 0,
+   "species_id": "cyclopentadiene",
+   "stage_key": "db257024f01185a325791ba57bd6b42f3981a5a0678014f532709997038edd9a",
+   "status": "completed"
+  }
+ ],
+ "gates": [],
+ "network": {
+  "edges": [],
+  "nodes": [
+   {
+    "g_hartree_by_level": {
+     "uma": -349.84444096
+    },
+    "id": "TS1b_x",
+    "kind": "transition_state",
+    "pathway": "exo",
+    "status": "computed",
+    "template_id_used": "TS1b_x",
+    "tier": 1
+   },
+   {
+    "g_hartree_by_level": {
+     "uma": -155.882414639
+    },
+    "id": "cyclobutene",
+    "kind": "reactant",
+    "pathway": null,
+    "status": "computed",
+    "template_id_used": "t1",
+    "tier": 1
+   },
+   {
+    "g_hartree_by_level": {
+     "uma": -194.010638631
+    },
+    "id": "cyclopentadiene",
+    "kind": "reactant",
+    "pathway": null,
+    "status": "computed",
+    "template_id_used": "t1",
+    "tier": 1
+   }
+  ],
+  "pruning": [],
+  "tiers": [
+   {
+    "node_ids": [
+     "TS1b_x",
+     "cyclobutene",
+     "cyclopentadiene"
+    ],
+    "tier": 1
+   }
+  ]
+ },
+ "numbers_of": {
+  "geometry_removed_at": {
+   "/frequencies[]/coordinates_angstrom": 13,
+   "/frequencies[]/imaginary_modes[]/displacements_angstrom": 11,
+   "/species[]/coordinates_angstrom": 3,
+   "/trajectories[]/frames[]/coordinates_angstrom": 324
+  },
+  "original": "run_data.json",
+  "original_blob_id": "6a3f46b796f2dd533727649b745911bc8208a9c9",
+  "original_sha256": "df0bd6661fc11afda36b9c74a0a9da653922ab376d3dc185841aa185ff098f66",
+  "script": "tests/e2e/old_numbers.py"
+ },
+ "provenance": {
+  "engines": [
+   {
+    "engine_id": "uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+    "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+    "name": "uma_direct",
+    "version": "2.26.0"
+   }
+  ],
+  "eta_version": "0.7.1",
+  "optimizers": [
+   {
+    "name": "geometric",
+    "version": "1.1.1"
+   },
+   {
+    "name": "prfo",
+    "version": "src-897c4e19cb4e738a"
+   }
+  ],
+  "stage_keys": [
+   {
+    "stage_key": "04458dad5e749c884e39227fd2f2a9ccfe0221c88a9662164328f077a218212b",
+    "stage_kind": "constrained_preopt"
+   },
+   {
+    "stage_key": "12443f014bc3341e9a398857cdc18507398f4bb6fbac7a1ae2a02432f217344e",
+    "stage_kind": "constrained_preopt"
+   },
+   {
+    "stage_key": "447f73559fe797f9128eaac58f5f08b4fcdf5eb7a0a6287fcdcf808660de09cc",
+    "stage_kind": "constrained_preopt"
+   },
+   {
+    "stage_key": "b000a6d01603d49a29981098db7314800223fef9f013d367e62ed3a7a05c4e1c",
+    "stage_kind": "constrained_preopt"
+   },
+   {
+    "stage_key": "b9805c01aae6fad9cf688190f5dd358bfe287a33cfb57872a31c3e3da12a1895",
+    "stage_kind": "constrained_preopt"
+   },
+   {
+    "stage_key": "ca1933a0ae39f04f504b8d915292b50a065aaa7eca8335587134329c1e596cdc",
+    "stage_kind": "constrained_preopt"
+   },
+   {
+    "stage_key": "cc07eecf969befbf445744356003a3bb8caa6293a690b62f2985f5024735ef5a",
+    "stage_kind": "constrained_preopt"
+   },
+   {
+    "stage_key": "ed24e4e3f2454931928508d44e7a82be438560df9a498f945a04d26a389a0f1b",
+    "stage_kind": "constrained_preopt"
+   },
+   {
+    "stage_key": "eedde568561943304ed63b12cb73cd4bd0e228bfd91b541df0132d86c88f9418",
+    "stage_kind": "constrained_preopt"
+   },
+   {
+    "stage_key": "fadf52d1230fc23edd2c8cde0843e3636d3a762ede7e06b292a4d506f9f38a60",
+    "stage_kind": "constrained_preopt"
+   },
+   {
+    "stage_key": "01bf4f6c8c9db1df40d423ec968acbebcc43afe6794ce71529386267830e9577",
+    "stage_kind": "frequency"
+   },
+   {
+    "stage_key": "1812c5c21277324be7d4a92a03dd70bcb9265bcb8a8923f0237ff0d1a4ed5104",
+    "stage_kind": "frequency"
+   },
+   {
+    "stage_key": "2dbcb35acdd5b3bac7480d77a6b4b7b06fa3e9f91534e5578176a5a8c683f951",
+    "stage_kind": "frequency"
+   },
+   {
+    "stage_key": "2f1bdfbb5cd8e66a2ce7b3409876657be7bb33deebcf775496b0330f83ff3b94",
+    "stage_kind": "frequency"
+   },
+   {
+    "stage_key": "3635bd08b5fb75bcac8acaa71bf756ab946fb133300320e1b293edc11a692e60",
+    "stage_kind": "frequency"
+   },
+   {
+    "stage_key": "3b1c8a80f1e4337f0236c7ec27adbd8b89efdbfd9f558fa4e14297a00e70c36d",
+    "stage_kind": "frequency"
+   },
+   {
+    "stage_key": "478f2266801274d08503d883ded5f1c2d97d8aa76147c542f75a4207be71c1ce",
+    "stage_kind": "frequency"
+   },
+   {
+    "stage_key": "4c35c79a9cb5471a883e3b3d2df9a7ca0f2cdd20113c497537df3819ad2e50ab",
+    "stage_kind": "frequency"
+   },
+   {
+    "stage_key": "6c55985d5be505686d541db43c808814d84b12d7e5791b2fe9eeaaf2273b7309",
+    "stage_kind": "frequency"
+   },
+   {
+    "stage_key": "76e289770198f76b5b7dd797b2646a59a62d070fdb1b039ddaae77c24ce86425",
+    "stage_kind": "frequency"
+   },
+   {
+    "stage_key": "db257024f01185a325791ba57bd6b42f3981a5a0678014f532709997038edd9a",
+    "stage_kind": "frequency"
+   },
+   {
+    "stage_key": "dcd67a953b6fa58617c1e1183b4e937fb3255a3f45a24875a477647920622546",
+    "stage_kind": "frequency"
+   },
+   {
+    "stage_key": "f53686e1ff142c94d0f3317ed82bd9084597c844e6967acedb5e4e8813857046",
+    "stage_kind": "frequency"
+   },
+   {
+    "stage_key": "255fd94e47a31e701c73bb205619ef8b0a4f294875939c380217405b173f95fb",
+    "stage_kind": "geometry_opt"
+   },
+   {
+    "stage_key": "4cdb710d61b59dc67d6686fc73e3f9d8c8005633885474ab08ccc934d99e3628",
+    "stage_kind": "geometry_opt"
+   },
+   {
+    "stage_key": "8c1ccc3c959b111c5e100144ee46b43bacf0586ae0acdc89c035b214f852d543",
+    "stage_kind": "geometry_opt"
+   },
+   {
+    "stage_key": "95346820f33ba8613d90f2ea68f2e94434acf985066600ac93b9006c1454647e",
+    "stage_kind": "geometry_opt"
+   },
+   {
+    "stage_key": "afeffd47e64f1fc3ff33850dd2f31856e152745c8d3e51e36f9549a29826a474",
+    "stage_kind": "geometry_opt"
+   },
+   {
+    "stage_key": "def29c4a5db29a0b67f61d3abb652826262dbecfcb0bcc7fb6f3cfef33652bce",
+    "stage_kind": "geometry_opt"
+   },
+   {
+    "stage_key": "298d56547f9166a0612132f9ddb02c1dcbf71a3b7e530ae1ecd561bb5fbc7ad6",
+    "stage_kind": "ts_opt"
+   },
+   {
+    "stage_key": "2d4cc4b3c963cb07324cb58b957dffab78d9342e1da7803d76638c7d39cf8242",
+    "stage_kind": "ts_opt"
+   },
+   {
+    "stage_key": "35c43453d2db86daf3eccb334bf14e18e8e7825d44852ecd17e332be6e8664a9",
+    "stage_kind": "ts_opt"
+   },
+   {
+    "stage_key": "495cb453be9d992667510432831c8b9f454ae5e49d4f3799aaf6f933299c5e1d",
+    "stage_kind": "ts_opt"
+   },
+   {
+    "stage_key": "69b0e7f4966611e624001e0c9adf95b2757533556344923e90b82637044f93dd",
+    "stage_kind": "ts_opt"
+   },
+   {
+    "stage_key": "7e39ab92adefb9599c8209e2dc01bef95c35db9d9bb2261a9d640804e27be470",
+    "stage_kind": "ts_opt"
+   },
+   {
+    "stage_key": "8b3911056862ed9bfbf814cd7f1adce485e83b3d69083c65260936ecaf2b01ae",
+    "stage_kind": "ts_opt"
+   },
+   {
+    "stage_key": "ca2e5dc2ee2d88d8042d3dea6b1bc47154095aec183d77807f8eef56f01648c1",
+    "stage_kind": "ts_opt"
+   },
+   {
+    "stage_key": "e5945ec0b87c19cec096e95e16b4cde0a6a38c3e8ca04e8b92d7c9470469b120",
+    "stage_kind": "ts_opt"
+   },
+   {
+    "stage_key": "e5ae152e4d9b68b8dca3f5e9099da39ea1484e076902d51b0f007debf549b205",
+    "stage_kind": "ts_opt"
+   },
+   {
+    "stage_key": "eb7427c267f69348c466281da8db7b812c167369a961332b34f793fbfc13fcc2",
+    "stage_kind": "ts_opt"
+   }
+  ],
+  "store_file_name": "store.sqlite",
+  "thermo_options": [
+   {
+    "imag_tol_cm1": 20.0,
+    "linear_tol_angstrom": 0.001,
+    "max_automorphisms": 100000,
+    "sym_tol_angstrom": 0.05,
+    "thermo_options_id": "thermo:20.0:0.05:0.001:100000"
+   }
+  ]
+ },
+ "run_summary": {
+  "cache_hits": 0,
+  "engine_calls": 350,
+  "inert_pruning_rule_ids": [],
+  "rows_created": 42,
+  "stalls": [],
+  "task_counts": {
+   "computed": 9
+  }
+ },
+ "schema_version": 1,
+ "species": [
+  {
+   "active_atom_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "charge": 0,
+   "coordinates_angstrom": "<geometry removed: 21 rows>",
+   "label": "TS1b_x",
+   "species_id": "TS1b_x",
+   "spin_multiplicity": 1,
+   "symbols": [
+    "C",
+    "C",
+    "C",
+    "C",
+    "C",
+    "C",
+    "C",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "C",
+    "C",
+    "H",
+    "H",
+    "H",
+    "H"
+   ]
+  },
+  {
+   "active_atom_indices": [],
+   "charge": 0,
+   "coordinates_angstrom": "<geometry removed: 10 rows>",
+   "label": "cyclobutene",
+   "species_id": "cyclobutene",
+   "spin_multiplicity": 1,
+   "symbols": [
+    "C",
+    "C",
+    "C",
+    "C",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H"
+   ]
+  },
+  {
+   "active_atom_indices": [],
+   "charge": 0,
+   "coordinates_angstrom": "<geometry removed: 11 rows>",
+   "label": "cyclopentadiene",
+   "species_id": "cyclopentadiene",
+   "spin_multiplicity": 1,
+   "symbols": [
+    "C",
+    "C",
+    "C",
+    "C",
+    "C",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H"
+   ]
+  }
+ ],
+ "trajectories": [
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -155.947270651,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 11,
+    "n_steps": 10,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.891588271,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.058287716
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.923242204,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.024886442
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.938365636,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0091240025
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.943105959,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.018201231
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.945742757,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.014475774
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.946905043,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0048959404
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.947194457,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0025994506
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.947256517,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0012717375
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.947268839,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00034128347
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.947270574,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 9.4784424e-05
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.947270651,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 4.0162663e-05
+    }
+   ],
+   "kind": "endpoint_opt",
+   "label": "cyclobutene",
+   "n_frames_total": 11,
+   "species_id": "cyclobutene",
+   "stage_key": "255fd94e47a31e701c73bb205619ef8b0a4f294875939c380217405b173f95fb",
+   "status": "stored",
+   "trajectory_id": "endpoint_opt:cyclobutene:255fd94e47a31e701c73bb205619ef8b0a4f294875939c380217405b173f95fb"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -155.947270539,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 10,
+    "n_steps": 9,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.883756005,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.055017669
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.917463998,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.02472152
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.935620566,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.009810828
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.941357171,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.021576971
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.94472932,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.019427306
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.94653774,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0071381343
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.947135551,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0037688259
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.947222935,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0025167527
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.947269925,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00027155919
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.947270539,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00013275737
+    }
+   ],
+   "kind": "endpoint_opt",
+   "label": "cyclobutene",
+   "n_frames_total": 10,
+   "species_id": "cyclobutene",
+   "stage_key": "4cdb710d61b59dc67d6686fc73e3f9d8c8005633885474ab08ccc934d99e3628",
+   "status": "stored",
+   "trajectory_id": "endpoint_opt:cyclobutene:4cdb710d61b59dc67d6686fc73e3f9d8c8005633885474ab08ccc934d99e3628"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -155.947270651,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 4,
+    "n_steps": 3,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.947192354,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0023248356
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.947269272,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00039614645
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.947270476,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 8.8324335e-05
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 10 rows>",
+     "energy_hartree": -155.947270651,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 1.2195487e-05
+    }
+   ],
+   "kind": "endpoint_opt",
+   "label": "cyclobutene",
+   "n_frames_total": 4,
+   "species_id": "cyclobutene",
+   "stage_key": "95346820f33ba8613d90f2ea68f2e94434acf985066600ac93b9006c1454647e",
+   "status": "stored",
+   "trajectory_id": "endpoint_opt:cyclobutene:95346820f33ba8613d90f2ea68f2e94434acf985066600ac93b9006c1454647e"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -194.080681366,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 4,
+    "n_steps": 3,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.080556107,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0029195336
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.080679812,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0005155405
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.080681264,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0002038303
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.080681366,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00020315598
+    }
+   ],
+   "kind": "endpoint_opt",
+   "label": "cyclopentadiene",
+   "n_frames_total": 4,
+   "species_id": "cyclopentadiene",
+   "stage_key": "8c1ccc3c959b111c5e100144ee46b43bacf0586ae0acdc89c035b214f852d543",
+   "status": "stored",
+   "trajectory_id": "endpoint_opt:cyclopentadiene:8c1ccc3c959b111c5e100144ee46b43bacf0586ae0acdc89c035b214f852d543"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -194.080681528,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 13,
+    "n_steps": 12,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.02185072,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.052057086
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.0521409,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.03214292
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.069097997,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.022946474
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.047894964,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.066332735
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.066098427,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.037606459
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.074813412,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.022253235
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.076542235,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.017712665
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.079441395,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.012571507
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.080396531,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0036258304
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.080618415,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0022940815
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.080677728,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00075523899
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.080681214,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00019181404
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.080681528,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 4.7823755e-05
+    }
+   ],
+   "kind": "endpoint_opt",
+   "label": "cyclopentadiene",
+   "n_frames_total": 13,
+   "species_id": "cyclopentadiene",
+   "stage_key": "afeffd47e64f1fc3ff33850dd2f31856e152745c8d3e51e36f9549a29826a474",
+   "status": "stored",
+   "trajectory_id": "endpoint_opt:cyclopentadiene:afeffd47e64f1fc3ff33850dd2f31856e152745c8d3e51e36f9549a29826a474"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -194.080681568,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 12,
+    "n_steps": 11,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.06013701,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.042114749
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.071783231,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.028224848
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.069767213,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.050274545
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.078100787,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.013827206
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.07852686,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.013936455
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.079711387,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.003975292
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.080185714,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0045663091
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.080577639,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0025315145
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.080671751,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00073903021
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.080680685,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00019414158
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.08068154,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 3.4169238e-05
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 11 rows>",
+     "energy_hartree": -194.080681568,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 1.044783e-05
+    }
+   ],
+   "kind": "endpoint_opt",
+   "label": "cyclopentadiene",
+   "n_frames_total": 12,
+   "species_id": "cyclopentadiene",
+   "stage_key": "def29c4a5db29a0b67f61d3abb652826262dbecfcb0bcc7fb6f3cfef33652bce",
+   "status": "stored",
+   "trajectory_id": "endpoint_opt:cyclopentadiene:def29c4a5db29a0b67f61d3abb652826262dbecfcb0bcc7fb6f3cfef33652bce"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873661,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 22,
+    "n_steps": 21,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -348.572521238,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 1.0158768
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.336232768,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.4476773
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.640280245,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.25744853
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.842325919,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.15935801
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.864432152,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.1771377
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.945164405,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.053413931
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.971071051,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.079568116
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.989110324,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.032741852
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.992814215,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.033003608
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.997027953,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.015556582
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.996606641,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.016887948
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998403045,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0079991723
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.99847303,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0073887854
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998796469,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0028838198
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998839653,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0015156843
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998853863,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0014709328
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998861132,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0015972398
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998867525,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00103266
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998871334,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00061304722
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998872724,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00049471054
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873345,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00035026909
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873661,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00023127403
+    }
+   ],
+   "kind": "pre_relax",
+   "label": "TS1b_x:perturb:8",
+   "n_frames_total": 22,
+   "species_id": "TS1b_x",
+   "stage_key": "04458dad5e749c884e39227fd2f2a9ccfe0221c88a9662164328f077a218212b",
+   "status": "stored",
+   "trajectory_id": "pre_relax:TS1b_x:04458dad5e749c884e39227fd2f2a9ccfe0221c88a9662164328f077a218212b"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873663,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 20,
+    "n_steps": 19,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -348.765797889,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.93010672
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.444530334,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.4550377
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.83452372,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.20740874
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.653793087,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.64303944
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.959495452,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.067352502
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.941894564,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.074488344
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.98699015,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.035256659
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.974647179,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.13375511
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.996664461,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.012028069
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.994841945,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.025840593
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998284903,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.010515579
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998276411,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.010254672
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998752494,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0052184985
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998779546,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0042368299
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998841921,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0028597566
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998856188,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0021205876
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998867092,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0014386272
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998871659,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00061034602
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873065,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00027099182
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873663,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00019929511
+    }
+   ],
+   "kind": "pre_relax",
+   "label": "TS1b_x:perturb:2",
+   "n_frames_total": 20,
+   "species_id": "TS1b_x",
+   "stage_key": "12443f014bc3341e9a398857cdc18507398f4bb6fbac7a1ae2a02432f217344e",
+   "status": "stored",
+   "trajectory_id": "pre_relax:TS1b_x:12443f014bc3341e9a398857cdc18507398f4bb6fbac7a1ae2a02432f217344e"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873703,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 25,
+    "n_steps": 24,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.02847953,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.53911267
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.359958153,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.21383234
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.587069542,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.14439709
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.794431405,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.15825099
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.788018417,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.19949911
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.94990161,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.072818517
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.972945332,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.055634083
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.985611169,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.029399499
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.9800239,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.044520074
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.993528838,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.02235178
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.993702649,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.02447276
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.997182602,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.012846714
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.997448548,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.015014518
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998256772,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0084781752
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998361618,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0061177135
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998655851,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0030432885
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998633267,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0063171029
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998820433,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0013626493
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998823877,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0031145435
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.99885782,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00052402407
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998865196,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00068091736
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998871141,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00056405003
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.99887232,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00039360138
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873741,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00015937433
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873703,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00014330202
+    }
+   ],
+   "kind": "pre_relax",
+   "label": "TS1b_x:perturb:5",
+   "n_frames_total": 25,
+   "species_id": "TS1b_x",
+   "stage_key": "447f73559fe797f9128eaac58f5f08b4fcdf5eb7a0a6287fcdcf808660de09cc",
+   "status": "stored",
+   "trajectory_id": "pre_relax:TS1b_x:447f73559fe797f9128eaac58f5f08b4fcdf5eb7a0a6287fcdcf808660de09cc"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873405,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 25,
+    "n_steps": 24,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -348.539413224,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 1.0186156
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.283472577,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.43391078
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.657212262,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.22956026
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.846419958,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.19310737
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.885945548,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.18421304
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.914743058,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.083219993
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.940213779,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.076840141
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.979860811,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.027365409
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.980539013,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.030885526
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.988587139,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.023936437
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.991480567,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.026420907
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.996264623,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.017994473
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.994784017,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.028657767
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.99846574,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0068270631
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998297539,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0085127178
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998783607,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0036394066
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998772947,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0031063418
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998844372,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0020768052
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998850416,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0016579462
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998863591,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0011299543
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.9988656,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00080357758
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.99887153,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00072331898
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998871883,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00052790106
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873361,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00046486157
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873405,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00032065049
+    }
+   ],
+   "kind": "pre_relax",
+   "label": "TS1b_x:perturb:3",
+   "n_frames_total": 25,
+   "species_id": "TS1b_x",
+   "stage_key": "b000a6d01603d49a29981098db7314800223fef9f013d367e62ed3a7a05c4e1c",
+   "status": "stored",
+   "trajectory_id": "pre_relax:TS1b_x:b000a6d01603d49a29981098db7314800223fef9f013d367e62ed3a7a05c4e1c"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873442,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 30,
+    "n_steps": 29,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -348.765535878,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 1.0613557
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.34514101,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.42661604
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.662004526,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.18460998
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.814089554,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.10670941
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.890771215,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.11033378
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.870800877,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.18554149
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.50946736,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.64111912
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.520377702,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.62694633
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.952149808,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.058423209
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.8696652,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.30185737
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.952930972,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.12127879
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.977136546,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.025915834
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.988040738,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.021396653
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.992617817,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.026047993
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.99311262,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.027495994
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.996908954,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.016220569
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.994681751,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.031933222
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.997571602,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.011124196
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998244136,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0068151421
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998413215,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.011716251
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998780964,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0022672448
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998650288,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.005543223
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998836173,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0020217837
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998832492,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0011947851
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998855152,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0016896617
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998852603,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0015502169
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.99887044,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00068940274
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998872287,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0005655587
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998872751,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00040807494
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873442,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00030536474
+    }
+   ],
+   "kind": "pre_relax",
+   "label": "TS1b_x:perturb:0",
+   "n_frames_total": 30,
+   "species_id": "TS1b_x",
+   "stage_key": "b9805c01aae6fad9cf688190f5dd358bfe287a33cfb57872a31c3e3da12a1895",
+   "status": "stored",
+   "trajectory_id": "pre_relax:TS1b_x:b9805c01aae6fad9cf688190f5dd358bfe287a33cfb57872a31c3e3da12a1895"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873764,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 10,
+    "n_steps": 9,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.889909302,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.07439726
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.947336465,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.042351485
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.990353664,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.018129789
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.997720822,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0062434891
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998670909,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0048453148
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998848521,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0010024134
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998870783,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00041221603
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998872585,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00022675712
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873427,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 9.3191015e-05
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873764,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 6.7648252e-05
+    }
+   ],
+   "kind": "pre_relax",
+   "label": "TS1b_x:fragment_embed:0",
+   "n_frames_total": 10,
+   "species_id": "TS1b_x",
+   "stage_key": "ca1933a0ae39f04f504b8d915292b50a065aaa7eca8335587134329c1e596cdc",
+   "status": "stored",
+   "trajectory_id": "pre_relax:TS1b_x:ca1933a0ae39f04f504b8d915292b50a065aaa7eca8335587134329c1e596cdc"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873824,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 27,
+    "n_steps": 26,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -348.752591484,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 1.0868232
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.360857693,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.39626572
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.65227715,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.21381609
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.865243735,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.12045336
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.79386744,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.38680013
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.795360691,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.3836989
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.931650928,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.09561407
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.938134762,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.066285202
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.973387394,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.031211827
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.976875426,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.031269857
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.98728658,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.020369902
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.990319443,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.030309538
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.994017587,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.025336053
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.995554543,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.015751016
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.996689215,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.013637274
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.997779641,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.015836845
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998082823,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.012361531
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998543589,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0073577121
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998695302,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0034927361
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998810043,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0023220224
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.99885353,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0021211699
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998859989,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0016678942
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998868656,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00085667481
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998872407,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00039801917
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998872657,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00034117227
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873671,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00014694901
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873824,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00011778192
+    }
+   ],
+   "kind": "pre_relax",
+   "label": "TS1b_x:perturb:6",
+   "n_frames_total": 27,
+   "species_id": "TS1b_x",
+   "stage_key": "cc07eecf969befbf445744356003a3bb8caa6293a690b62f2985f5024735ef5a",
+   "status": "stored",
+   "trajectory_id": "pre_relax:TS1b_x:cc07eecf969befbf445744356003a3bb8caa6293a690b62f2985f5024735ef5a"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873844,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 36,
+    "n_steps": 35,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.246971869,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.25912992
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.470264184,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.21050765
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.735161623,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.17946719
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.838554455,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.2833281
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.846325788,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.14784158
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.902569009,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.081833113
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.93804655,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.081572875
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.951168815,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.085518502
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.96982307,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.066202144
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.968630489,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.054750514
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.97981337,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.053801111
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.979134177,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.044607704
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.98676853,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.024034272
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.987616692,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.042596584
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.987623479,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.042582424
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.990984571,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.027121084
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.99386782,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.033760698
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.995717293,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.022943295
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.980784638,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.060122297
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.993478105,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.032204833
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.993555253,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.031962692
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.99701113,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.015639725
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.996577222,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.014691795
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998123698,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.007346679
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.997841479,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.011777824
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998649442,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0052610031
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998701257,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0030651131
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998831689,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0020195285
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998804766,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0040476739
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998825899,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0040461135
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998850147,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0021506562
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998867665,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00085143013
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998871636,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00059059719
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873418,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00037214237
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998872929,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00040033282
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873844,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 9.962966e-05
+    }
+   ],
+   "kind": "pre_relax",
+   "label": "TS1b_x:perturb:7",
+   "n_frames_total": 36,
+   "species_id": "TS1b_x",
+   "stage_key": "ed24e4e3f2454931928508d44e7a82be438560df9a498f945a04d26a389a0f1b",
+   "status": "stored",
+   "trajectory_id": "pre_relax:TS1b_x:ed24e4e3f2454931928508d44e7a82be438560df9a498f945a04d26a389a0f1b"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873872,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 33,
+    "n_steps": 32,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -347.981445363,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 1.4461743
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -348.720048889,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 1.3846133
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.429424599,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 1.0765694
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.691794718,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.40545638
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.773378187,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.087529956
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.817544474,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.10761017
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.894986984,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.11380878
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.90538064,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.195117
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.948835721,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.092023173
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.962145841,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.072403485
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.970994262,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.056895263
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.969399594,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.061417935
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.980449493,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.050459333
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.986828264,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.038705072
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.988589077,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.037744963
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.992587452,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.033216238
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.995647844,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.031575683
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.997225975,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.013410659
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.993070448,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.017158264
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.997222133,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.012778856
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.997264893,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.012687847
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998329437,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0096169161
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998508076,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0096833902
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998671988,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0068993225
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998764198,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0035988804
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998817447,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0033197653
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.99883712,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0027969746
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998862324,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0016460276
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.99886729,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0011782335
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998871507,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00055782842
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998872682,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00045966235
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873801,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 8.5215288e-05
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873872,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 5.4175416e-05
+    }
+   ],
+   "kind": "pre_relax",
+   "label": "TS1b_x:perturb:4",
+   "n_frames_total": 33,
+   "species_id": "TS1b_x",
+   "stage_key": "eedde568561943304ed63b12cb73cd4bd0e228bfd91b541df0132d86c88f9418",
+   "status": "stored",
+   "trajectory_id": "pre_relax:TS1b_x:eedde568561943304ed63b12cb73cd4bd0e228bfd91b541df0132d86c88f9418"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873838,
+    "final_max_gradient_hartree_per_bohr": null,
+    "n_engine_calls": 20,
+    "n_steps": 19,
+    "recovery_steps": [
+     "tric"
+    ]
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.283300503,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.63194314
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.664714897,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.14625866
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.884008828,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.10476323
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.84813576,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.4121486
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.963286476,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.049305507
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.980210947,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.050834088
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.991153496,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.03872722
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.993655857,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.033320529
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.997393998,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.010792584
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.997638636,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.010856488
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998570325,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0037678424
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998675524,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0032550979
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998768915,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.002782873
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998835502,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0017473106
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998865892,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00069670415
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998862703,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.0010722437
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998872634,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00044819037
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998871784,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00060429183
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873742,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00014688815
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873838,
+     "ladder_step": "tric",
+     "max_gradient_hartree_per_bohr": 0.00010553209
+    }
+   ],
+   "kind": "pre_relax",
+   "label": "TS1b_x:perturb:1",
+   "n_frames_total": 20,
+   "species_id": "TS1b_x",
+   "stage_key": "fadf52d1230fc23edd2c8cde0843e3636d3a762ede7e06b292a4d506f9f38a60",
+   "status": "stored",
+   "trajectory_id": "pre_relax:TS1b_x:fadf52d1230fc23edd2c8cde0843e3636d3a762ede7e06b292a4d506f9f38a60"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873949,
+    "final_max_gradient_hartree_per_bohr": 5.6573294e-07,
+    "n_engine_calls": null,
+    "n_steps": 1,
+    "recovery_steps": []
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873949,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 5.6573294e-07
+    }
+   ],
+   "kind": "ts_search",
+   "label": "TS1b_x:perturb:0",
+   "n_frames_total": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "298d56547f9166a0612132f9ddb02c1dcbf71a3b7e530ae1ecd561bb5fbc7ad6",
+   "status": "stored",
+   "trajectory_id": "ts_search:TS1b_x:298d56547f9166a0612132f9ddb02c1dcbf71a3b7e530ae1ecd561bb5fbc7ad6"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873956,
+    "final_max_gradient_hartree_per_bohr": 2.076655e-07,
+    "n_engine_calls": null,
+    "n_steps": 1,
+    "recovery_steps": []
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873956,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 2.076655e-07
+    }
+   ],
+   "kind": "ts_search",
+   "label": "TS1b_x:perturb:1",
+   "n_frames_total": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "2d4cc4b3c963cb07324cb58b957dffab78d9342e1da7803d76638c7d39cf8242",
+   "status": "stored",
+   "trajectory_id": "ts_search:TS1b_x:2d4cc4b3c963cb07324cb58b957dffab78d9342e1da7803d76638c7d39cf8242"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873975,
+    "final_max_gradient_hartree_per_bohr": 3.489772e-07,
+    "n_engine_calls": null,
+    "n_steps": 1,
+    "recovery_steps": []
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873975,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 3.489772e-07
+    }
+   ],
+   "kind": "ts_search",
+   "label": "TS1b_x:perturb:8",
+   "n_frames_total": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "35c43453d2db86daf3eccb334bf14e18e8e7825d44852ecd17e332be6e8664a9",
+   "status": "stored",
+   "trajectory_id": "ts_search:TS1b_x:35c43453d2db86daf3eccb334bf14e18e8e7825d44852ecd17e332be6e8664a9"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873965,
+    "final_max_gradient_hartree_per_bohr": 2.1699878e-07,
+    "n_engine_calls": null,
+    "n_steps": 2,
+    "recovery_steps": []
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873969,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 4.7376122e-07
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873965,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 2.1699878e-07
+    }
+   ],
+   "kind": "ts_search",
+   "label": "TS1b_x:perturb:3",
+   "n_frames_total": 2,
+   "species_id": "TS1b_x",
+   "stage_key": "495cb453be9d992667510432831c8b9f454ae5e49d4f3799aaf6f933299c5e1d",
+   "status": "stored",
+   "trajectory_id": "ts_search:TS1b_x:495cb453be9d992667510432831c8b9f454ae5e49d4f3799aaf6f933299c5e1d"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.99887391,
+    "final_max_gradient_hartree_per_bohr": 1.7101294e-07,
+    "n_engine_calls": null,
+    "n_steps": 2,
+    "recovery_steps": []
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873944,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 2.7027626e-07
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.99887391,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 1.7101294e-07
+    }
+   ],
+   "kind": "ts_search",
+   "label": "TS1b_x:perturb:4",
+   "n_frames_total": 2,
+   "species_id": "TS1b_x",
+   "stage_key": "69b0e7f4966611e624001e0c9adf95b2757533556344923e90b82637044f93dd",
+   "status": "stored",
+   "trajectory_id": "ts_search:TS1b_x:69b0e7f4966611e624001e0c9adf95b2757533556344923e90b82637044f93dd"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873927,
+    "final_max_gradient_hartree_per_bohr": 1.6877682e-07,
+    "n_engine_calls": null,
+    "n_steps": 1,
+    "recovery_steps": []
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873927,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 1.6877682e-07
+    }
+   ],
+   "kind": "ts_search",
+   "label": "TS1b_x:perturb:6",
+   "n_frames_total": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "7e39ab92adefb9599c8209e2dc01bef95c35db9d9bb2261a9d640804e27be470",
+   "status": "stored",
+   "trajectory_id": "ts_search:TS1b_x:7e39ab92adefb9599c8209e2dc01bef95c35db9d9bb2261a9d640804e27be470"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873938,
+    "final_max_gradient_hartree_per_bohr": 1.6333242e-07,
+    "n_engine_calls": null,
+    "n_steps": 1,
+    "recovery_steps": []
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873938,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 1.6333242e-07
+    }
+   ],
+   "kind": "ts_search",
+   "label": "TS1b_x:perturb:7",
+   "n_frames_total": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "8b3911056862ed9bfbf814cd7f1adce485e83b3d69083c65260936ecaf2b01ae",
+   "status": "stored",
+   "trajectory_id": "ts_search:TS1b_x:8b3911056862ed9bfbf814cd7f1adce485e83b3d69083c65260936ecaf2b01ae"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873927,
+    "final_max_gradient_hartree_per_bohr": 1.3066593e-07,
+    "n_engine_calls": null,
+    "n_steps": 1,
+    "recovery_steps": []
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873927,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 1.3066593e-07
+    }
+   ],
+   "kind": "ts_search",
+   "label": "TS1b_x:perturb:5",
+   "n_frames_total": 1,
+   "species_id": "TS1b_x",
+   "stage_key": "ca2e5dc2ee2d88d8042d3dea6b1bc47154095aec183d77807f8eef56f01648c1",
+   "status": "stored",
+   "trajectory_id": "ts_search:TS1b_x:ca2e5dc2ee2d88d8042d3dea6b1bc47154095aec183d77807f8eef56f01648c1"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873964,
+    "final_max_gradient_hartree_per_bohr": 1.9969332e-07,
+    "n_engine_calls": null,
+    "n_steps": 8,
+    "recovery_steps": []
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.999883816,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 0.024516635
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998499254,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 0.018469583
+    },
+    {
+     "accepted_bool": false,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998892467,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 0.0071417525
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998783225,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 0.007774798
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873472,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 0.000824952
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873889,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 6.3398254e-05
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873921,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 2.6560962e-07
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873964,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 1.9969332e-07
+    }
+   ],
+   "kind": "ts_search",
+   "label": "TS1b_x:seed",
+   "n_frames_total": 8,
+   "species_id": "TS1b_x",
+   "stage_key": "e5945ec0b87c19cec096e95e16b4cde0a6a38c3e8ca04e8b92d7c9470469b120",
+   "status": "stored",
+   "trajectory_id": "ts_search:TS1b_x:e5945ec0b87c19cec096e95e16b4cde0a6a38c3e8ca04e8b92d7c9470469b120"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873986,
+    "final_max_gradient_hartree_per_bohr": 2.0188082e-07,
+    "n_engine_calls": null,
+    "n_steps": 2,
+    "recovery_steps": []
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873949,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 2.9477613e-07
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873986,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 2.0188082e-07
+    }
+   ],
+   "kind": "ts_search",
+   "label": "TS1b_x:perturb:2",
+   "n_frames_total": 2,
+   "species_id": "TS1b_x",
+   "stage_key": "e5ae152e4d9b68b8dca3f5e9099da39ea1484e076902d51b0f007debf549b205",
+   "status": "stored",
+   "trajectory_id": "ts_search:TS1b_x:e5ae152e4d9b68b8dca3f5e9099da39ea1484e076902d51b0f007debf549b205"
+  },
+  {
+   "convergence": {
+    "converged_bool": true,
+    "failed_code": null,
+    "final_energy_hartree": -349.998873935,
+    "final_max_gradient_hartree_per_bohr": 1.7256848e-07,
+    "n_engine_calls": null,
+    "n_steps": 2,
+    "recovery_steps": []
+   },
+   "decimation_stride": 1,
+   "frames": [
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873923,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 6.5780184e-07
+    },
+    {
+     "accepted_bool": true,
+     "coordinates_angstrom": "<geometry removed: 21 rows>",
+     "energy_hartree": -349.998873935,
+     "ladder_step": null,
+     "max_gradient_hartree_per_bohr": 1.7256848e-07
+    }
+   ],
+   "kind": "ts_search",
+   "label": "TS1b_x:fragment_embed:0",
+   "n_frames_total": 2,
+   "species_id": "TS1b_x",
+   "stage_key": "eb7427c267f69348c466281da8db7b812c167369a961332b34f793fbfc13fcc2",
+   "status": "stored",
+   "trajectory_id": "ts_search:TS1b_x:eb7427c267f69348c466281da8db7b812c167369a961332b34f793fbfc13fcc2"
+  }
+ ]
+}

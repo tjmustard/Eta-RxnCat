@@ -435,8 +435,19 @@ def _timeouts(ensemble: dict[str, Any]) -> int:
     return sum(1 for e in ensemble.get("excluded", []) if e.get("reason") == TIMEOUT_REASON)
 
 
+def geometry_left(state: dict[str, Any] | None) -> bool:
+    """Whether a stored state's coordinates left with the old fixture (a marker in its place)."""
+    return state is not None and isinstance(state.get("coordinates"), str)
+
+
 def _heavy_rmsd(a: dict[str, Any] | None, b: dict[str, Any] | None) -> float | None:
-    if a is None or b is None or a["symbols"] != b["symbols"]:
+    if (
+        a is None
+        or b is None
+        or a["symbols"] != b["symbols"]
+        or geometry_left(a)
+        or geometry_left(b)
+    ):
         return None
     return heavy_rmsd_angstrom(a, b)
 
@@ -466,6 +477,7 @@ def compare_pair(
     problems: list[str] = []
     energies: list[float | None] = []
     rmsds: list[float | None] = []
+    not_recomputed = False  # the old geometry left (slice 06): the RMSD is not recomputed
     for pathway in sorted(set(fragment.get("pathways", {})) | set(fixture.get("pathways", {}))):
         new = fragment.get("pathways", {}).get(pathway, {})
         old = fixture.get("pathways", {}).get(pathway, {})
@@ -474,6 +486,7 @@ def compare_pair(
         e_old = (ts_old.get("thermo") or {}).get("electronic_energy_hartree")
         d_e = None if e_new is None or e_old is None else abs(float(e_new) - float(e_old))
         d_rmsd = _heavy_rmsd(ts_new.get("state"), ts_old.get("state"))
+        not_recomputed = not_recomputed or geometry_left(ts_old.get("state"))
         counts = [
             len(new.get("ensemble", {}).get("members", [])),
             len(old.get("ensemble", {}).get("members", [])),
@@ -500,7 +513,10 @@ def compare_pair(
             None if ddg_new is None or ddg_old is None else abs(float(ddg_new) - float(ddg_old))
         ),
     }
-    problems += _judge(values, bounds)
+    judged = {
+        k: v for k, v in values.items() if not (not_recomputed and k == "heavy_rmsd_angstrom")
+    }
+    problems += _judge(judged, bounds)
     result: dict[str, Any] = {
         "status": "fail" if problems else "pass",
         "fixture": f"tests/fixtures/v0.6.0/{name}",
@@ -509,6 +525,8 @@ def compare_pair(
         "bounds": dict(bounds),
         "mismatches": problems,
     }
+    if not_recomputed:
+        result["heavy_rmsd_status"] = "not_recomputed: the old geometry left (v0.10.7 slice 06)"
     gate_new = fragment.get("checks", {}).get("tier_gates", {}).get("pruning_g6", {})
     gate_old = fixture.get("checks", {}).get("tier_gates", {}).get("pruning_g6", {})
     if gate_new or gate_old:
@@ -601,26 +619,61 @@ def compare_flexible(
     }
 
 
+def numbers_path(promoted_dir: Path, name: str) -> Path:
+    """The numbers file that stands for a promoted file that left in v0.10.7 slice 06."""
+    return promoted_dir / (name.removesuffix(".json") + ".numbers.json")
+
+
 def load_promoted(promoted_dir: Path, name: str) -> dict[str, Any] | None:
-    """A promoted fixture's JSON (a test fixture, readable), or ``None`` when absent."""
+    """A promoted fixture's JSON (a test fixture, readable), or its numbers file, or ``None``."""
+    for path in (promoted_dir / name, numbers_path(promoted_dir, name)):
+        if path.is_file():
+            return dict(json.loads(path.read_text(encoding="utf-8")))
+    return None
+
+
+def stood_for(promoted_dir: Path, name: str) -> tuple[str, str]:
+    """The sha256 and blob id of a promoted file, or of the original its numbers file names.
+
+    The numbers file (``tests/e2e/old_numbers.py``) records the original's sha256 and blob id, so
+    the record stays byte-identical after the geometry left.
+    """
     path = promoted_dir / name
-    return dict(json.loads(path.read_text(encoding="utf-8"))) if path.is_file() else None
+    if path.is_file():
+        data = path.read_bytes()
+        return hashlib.sha256(data).hexdigest(), git_blob_id(data)
+    numbers = numbers_path(promoted_dir, name)
+    if numbers.is_file():
+        block = json.loads(numbers.read_text(encoding="utf-8")).get("numbers_of", {})
+        if block.get("original") == name:
+            return str(block.get("original_sha256", "")), str(block.get("original_blob_id", ""))
+    return "", ""
 
 
 def promotion_evidence(promoted_dir: Path = PROMOTED_V060) -> dict[str, Any]:
     """TJ's promotion (R31): each promoted file's sha256 and blob id against R31's prefixes.
 
-    ``absent`` when no promoted file exists (pre-promotion); ``verified`` when all ten equal R31;
-    anything else raises, since a fixture that is not TJ's must never feed a verdict.
+    ``absent`` when no promoted file exists (pre-promotion); ``verified`` when all ten equal R31
+    (each as a file or as the numbers file that stands for it); anything else raises, since a
+    fixture that is not TJ's must never feed a verdict.
     """
-    present = sorted(p.name for p in promoted_dir.glob("*.json")) if promoted_dir.is_dir() else []
+    present = (
+        sorted(
+            {
+                p.name.removesuffix(".numbers.json") + ".json"
+                if p.name.endswith(".numbers.json")
+                else p.name
+                for p in promoted_dir.glob("*.json")
+            }
+        )
+        if promoted_dir.is_dir()
+        else []
+    )
     if not present:
         return {"status": "absent", "directory": "tests/fixtures/v0.6.0/"}
     files = {}
     for name, (sha, blob) in sorted(PROMOTED_FILES.items()):
-        path = promoted_dir / name
-        data = path.read_bytes() if path.is_file() else b""
-        observed = (hashlib.sha256(data).hexdigest(), git_blob_id(data)) if data else ("", "")
+        observed = stood_for(promoted_dir, name)
         if not (observed[0].startswith(sha) and observed[1].startswith(blob)):
             raise ValueError(f"promoted {name} is not R31's: {observed} vs {(sha, blob)}")
         files[name] = {

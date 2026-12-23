@@ -225,6 +225,8 @@ def test_promoted_fixture_optimizer_blocks_validate(version: str, expected_count
     blocks = [
         block
         for path in sorted((FIXTURES / version).glob("*.json"))
+        if ".numbers."
+        not in path.name  # a numbers file stands for an original that left (slice 06)
         for block in _optimizer_blocks(json.loads(path.read_text(encoding="utf-8")))
     ]
     assert len(blocks) == expected_count

@@ -102,17 +102,36 @@ def test_a_fresh_run_carries_e_at_the_opt_and_refinement_levels(
     assert SummaryReport.model_validate_json(summary_text(report)) == report
 
 
+def without_e(pairs: list[Any]) -> list[Any]:
+    """The same pairs as an older release recorded them: no ``e_hartree_by_level`` on any node."""
+    return [
+        type(pair)(
+            pair.run.model_copy(
+                update={
+                    "nodes": {
+                        key: node.model_copy(update={"e_hartree_by_level": {}})
+                        for key, node in pair.run.nodes.items()
+                    }
+                }
+            ),
+            pair.plan,
+            pair.run_file_sha256,
+        )
+        for pair in pairs
+    ]
+
+
 def test_a_record_without_e_has_no_energy_table(tmp_path: Path) -> None:
-    """A committed (older) run: no key, no column list entry, no CSV."""
-    report = summarize(real_pairs())
+    """An older run (the v0.10.7 pairs with E removed): no key, no column list entry, no CSV."""
+    pairs = without_e(real_pairs())
+    assert all(not n.e_hartree_by_level for p in pairs for n in p.run.nodes.values())
+    report = summarize(pairs)
     body = json.loads(summary_text(report))
     assert all(ENERGY_TABLE not in r for r in body["runs"])
     assert ENERGY_TABLE not in body["csv_columns"]
     names = [p.name for p in write_summary(report, tmp_path)]
     assert "node_energies.csv" not in names and "nodes.csv" in names
-    assert all(
-        "e_hartree_by_level" not in n.model_dump() for n in real_pairs()[0].run.nodes.values()
-    )
+    assert all("e_hartree_by_level" not in n.model_dump() for n in pairs[0].run.nodes.values())
 
 
 # --- Two members: E is the lowest-G member's, not an average ------------------------------------

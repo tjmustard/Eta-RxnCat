@@ -48,6 +48,7 @@ from eta_rxncat.review.run_data import RecordSelectivity, RunRecord
 from eta_rxncat.store import ArtifactStatus, ArtifactStore, build_stage_key
 
 V070 = REPO / "tests" / "fixtures" / "v0.7.0"
+SYNTHETIC_V070 = REPO / "tests" / "data" / "old_format" / "v0.7.0"  # invented coordinates
 STALL = PreRelaxStall(
     index=1, budget_kind="inactivity", budget_s=90.0, last_gap_s=91.5, wall_time_s=97.25
 )
@@ -192,8 +193,8 @@ def test_a_timeout_or_stall_attempt_is_counted(reason: str) -> None:
 
 
 def _scored() -> RunRecord:
-    """A promoted v0.7.0 selectivity record (read in place, never written)."""
-    text = (V070 / "v070_enum_ethyl_selectivity_xtb.runrecord.json").read_text(encoding="utf-8")
+    """A synthetic v0.7.0-shaped selectivity record (read in place, never written)."""
+    text = (SYNTHETIC_V070 / "synthetic_v070_a.runrecord.json").read_text(encoding="utf-8")
     record = RunRecord.model_validate_json(text)
     assert record.selectivity
     return record
@@ -224,9 +225,12 @@ def test_a_nan_ratio_is_refused() -> None:
 
 
 def test_the_finite_v070_records_reserialise_byte_identically() -> None:
-    """Every promoted v0.7.0 record (all finite, no stall) writes back to its own bytes."""
-    paths = sorted(V070.glob("*.runrecord.json"))
-    assert len(paths) == 15
+    """Every v0.7.0-shaped record (all finite, no stall) writes back to its own bytes.
+
+    One real record stays until slice 07; two synthetic ones stand for the other 14 that left.
+    """
+    paths = sorted([*V070.glob("*.runrecord.json"), *SYNTHETIC_V070.glob("*.runrecord.json")])
+    assert len(paths) == 3
     for path in paths:
         data = path.read_bytes()
         record = RunRecord.model_validate_json(data)

@@ -553,8 +553,11 @@ def _compare_pruning(
 
 
 def load_fixture(name: str) -> dict[str, Any]:
-    """One of TJ's promoted v0.6.0 files (read only)."""
-    return dict(json.loads((PROMOTED_V060 / name).read_text(encoding="utf-8")))
+    """One of TJ's promoted v0.6.0 files (read only), or its numbers file once it left."""
+    path = PROMOTED_V060 / name
+    if not path.is_file():
+        path = path.with_name(name.removesuffix(".json") + ".numbers.json")
+    return dict(json.loads(path.read_text(encoding="utf-8")))
 
 
 # --- One engine unit -----------------------------------------------------------------------------

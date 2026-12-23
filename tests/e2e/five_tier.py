@@ -967,6 +967,38 @@ def read_runs(out: Path) -> list[TierRun]:
     return sorted(runs, key=lambda r: (r.order, r.label))
 
 
+@dataclass(frozen=True)
+class RecordRun:
+    """One command of an old tier x engine run, from its record alone (no plan)."""
+
+    label: str
+    order: int
+    record: SchedulerRun
+    wall_time_s: float | None
+
+
+def read_records(out: Path) -> list[RecordRun]:
+    """Every command's record of ``out`` in run order, without reading a plan.
+
+    The v0.9.0 fixtures' plans left in v0.10.7 slice 06 (they held geometry from the papers); their
+    ``scheduler_run.json`` files stay, and a member summary needs only those.
+    """
+    runs = []
+    for run_dir in sorted((out / "runs").iterdir()):
+        command = json.loads((run_dir / "command.json").read_text(encoding="utf-8"))
+        runs.append(
+            RecordRun(
+                label=str(command["label"]),
+                order=int(command["order"]),
+                record=SchedulerRun.model_validate_json(
+                    (run_dir / "scheduler_run.json").read_bytes()
+                ),
+                wall_time_s=command["wall_time_s"],
+            )
+        )
+    return sorted(runs, key=lambda r: (r.order, r.label))
+
+
 def run_summary(out: Path, runs: Sequence[TierRun]) -> int:
     """Run ``eta-rxncat summary`` on the written files (R20); return its exit code."""
     from eta_rxncat.cli import main
@@ -1768,7 +1800,7 @@ V090_FIXTURES = REPO / "tests" / "fixtures" / "v0.9.0"
 """The promoted v0.9.0 acceptance records the delta reads; candidates are never read."""
 
 
-def _member_summary(runs: Sequence[TierRun]) -> dict[str, Any]:
+def _member_summary(runs: Sequence[TierRun | RecordRun]) -> dict[str, Any]:
     """Member counts (TS ones by origin), samplers per node and TS ensemble sizes per template."""
     species: dict[str, int] = {}
     origins: dict[str, dict[str, int]] = {}
@@ -1833,7 +1865,7 @@ def write_tier_delta(
         "engine": engine,
         "rows": rows,
         "changed_row_ids": [r["id"] for r in rows if r["v0.9.0"] != r["v0.10.0"]],
-        "v0.9.0": _member_summary(read_runs(old)) if (old / "runs").is_dir() else None,
+        "v0.9.0": _member_summary(read_records(old)) if (old / "runs").is_dir() else None,
         "v0.10.0": _member_summary(read_runs(out)),
     }
     path = out / "tier_delta.json"

@@ -495,8 +495,9 @@ def test_every_e2e9_plan_keeps_its_digest() -> None:
 
 
 def test_every_v090_fixture_plan_keeps_its_recorded_digest() -> None:
-    paths = sorted((TESTS / "fixtures" / "v0.9.0").glob("*/plan.json"))
-    assert len(paths) == 8
+    """The ten v0.10.7 tier runs (the v0.9.0 plans left in slice 06 with their geometry)."""
+    paths = sorted((TESTS / "fixtures" / "v0.10.7").glob("t[1-5].*/plan.json"))
+    assert len(paths) == 10
     for path in paths:
         recorded = json.loads((path.parent / "scheduler_run.json").read_text())["plan_sha256"]
         assert digest(RunPlan.model_validate_json(path.read_text())) == recorded, path

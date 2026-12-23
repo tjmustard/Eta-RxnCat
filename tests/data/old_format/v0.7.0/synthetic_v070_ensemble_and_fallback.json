@@ -1,0 +1,57 @@
+{
+  "ensemble": {
+    "G_pathway_hartree": null,
+    "excluded": [
+      {
+        "index": 1,
+        "pre_relax_wall_time_s": 0.0,
+        "reason": "seed_clash",
+        "source": "perturb:0"
+      }
+    ],
+    "failed_reason": "seed:bond_changed:ts",
+    "flagged_merges": [],
+    "members": [],
+    "merges": [],
+    "options": {
+      "energy_window_kcal_mol": 3.0,
+      "flag_dG_kcal_mol": 0.05,
+      "max_automorphisms": 100000,
+      "max_research": 10,
+      "n_embed": 10,
+      "n_perturb": 10,
+      "perturb_sigma_angstrom": 0.3,
+      "pre_dedup_rmsd_angstrom": 0.125,
+      "random_seed": 42,
+      "rmsd_dedup_angstrom": 0.125
+    },
+    "pathway": "endo",
+    "reactant_key": [
+      [
+        "C=C",
+        1
+      ]
+    ],
+    "recipe_identity": {
+      "model": null,
+      "name": "xtb_subprocess",
+      "version": "6.8.0"
+    },
+    "temperature_k": 298.15
+  },
+  "fallback": {
+    "attempts": [
+      {
+        "outcome": "fell_through",
+        "rank": 1,
+        "reason": null,
+        "template_id": "t",
+        "wall_time_s": 0.0
+      }
+    ],
+    "chosen_template_id": null,
+    "node_id": "invented_ts",
+    "stop_reason": "invented"
+  },
+  "invented": "invented by tests/data/old_format/make_synthetic.py; no paper, no reaction"
+}

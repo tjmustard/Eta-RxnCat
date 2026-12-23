@@ -32,12 +32,12 @@ result.
 
 ## Files
 
-| File | From (under the probe scratch) | sha256 |
+| File | From | sha256 |
 |---|---|---|
-| `proline_N.gfnff.crest_conformers.xyz` | `runs/proline_N/gfnff_a/crest_conformers.xyz` | `05fd0f0e20a7d9db3b6f4016571094820897115bcc4ac564cec73fb3c0fa07c8` |
-| `proline_N_loose.gfnff.crest_conformers.xyz` | `runs/proline_N_loose/gfnff/crest_conformers.xyz` | `9c4c68486dbe639a0b15b429edd53697e6000fc2fd4b6090c9996fe41598dabe` |
-| `cu_ts.gfnff.crest_conformers.xyz` | `runs/cu_ts/gfnff_a/crest_conformers.xyz` | `cb14c5447e1054d69e0da715218f7842caebd456e88836b796469533a4595689` |
-| `TS_proline_N.N_Anti_12.uma.m1.xyz` (seed of both proline_N blocks) | `seeds/TS_proline_N.N_Anti_12.uma.m1.xyz` | `a1a1ab34e4b4da562befcb0886689d593a31e28de20218be594c8fcdf68587a9` |
-| `cu_ts.cu_ts.gfn2.m0.xyz` (seed of the Cu block) | `seeds/cu_ts.cu_ts.gfn2.m0.xyz` | `4ec7f3dc3d71111e8f3f97163d5d6da3b7df058404e1d14d610825c19683bbc2` |
+| `proline_N.gfnff.crest_conformers.xyz` | slice 05, job `s0107-05-crest-blocks2`: `<scratch>/crest_blocks/proline_N.gfnff.crest_conformers.xyz` (our N_Anti_12 TS, `crest-blocks` of `own_plans.py`) | `05fd0f0e20a7d9db3b6f4016571094820897115bcc4ac564cec73fb3c0fa07c8` |
+| `proline_N_loose.gfnff.crest_conformers.xyz` | slice 05, job `s0107-05-crest-blocks2`: `<scratch>/crest_blocks/proline_N_loose.gfnff.crest_conformers.xyz` (the loose block of the same run) | `9c4c68486dbe639a0b15b429edd53697e6000fc2fd4b6090c9996fe41598dabe` |
+| `cu_ts.gfnff.crest_conformers.xyz` | the probe scratch `<home>/.cache/eta-rxncat-tmp/crest-probe/runs/cu_ts/gfnff_a/crest_conformers.xyz` | `cb14c5447e1054d69e0da715218f7842caebd456e88836b796469533a4595689` |
+| `TS_proline_N.N_Anti_12.uma.m1.xyz` (seed of both proline_N blocks) | slice 05, job `s0107-05-crest-blocks2`: `<scratch>/crest_blocks/TS_proline_N.N_Anti_12.m1.xyz` (slice 04's N_Anti_12 TS, the seed of both blocks) | `a1a1ab34e4b4da562befcb0886689d593a31e28de20218be594c8fcdf68587a9` |
+| `cu_ts.cu_ts.gfn2.m0.xyz` (seed of the Cu block) | the probe scratch `<home>/.cache/eta-rxncat-tmp/crest-probe/seeds/cu_ts.cu_ts.gfn2.m0.xyz` | `4ec7f3dc3d71111e8f3f97163d5d6da3b7df058404e1d14d610825c19683bbc2` |
 
 Charge 0, multiplicity 1 for all.

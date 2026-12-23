@@ -1,0 +1,1141 @@
+{
+ "candidates": [
+  {
+   "candidate_id": "npropyl",
+   "entry_ids_by_site": {
+    "c7": "npropyl"
+   },
+   "records": [
+    {
+     "alignment_rmsd_angstrom": 0.03328304843205721,
+     "chosen_order_index": 1,
+     "close_contact_count": 0,
+     "constrained_core_product_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "entry_id": "npropyl",
+     "index_map": [
+      [
+       "template",
+       0
+      ],
+      [
+       "template",
+       1
+      ],
+      [
+       "template",
+       2
+      ],
+      [
+       "template",
+       3
+      ],
+      [
+       "template",
+       4
+      ],
+      [
+       "template",
+       5
+      ],
+      [
+       "template",
+       6
+      ],
+      [
+       "template",
+       7
+      ],
+      [
+       "template",
+       8
+      ],
+      [
+       "template",
+       9
+      ],
+      [
+       "template",
+       10
+      ],
+      [
+       "template",
+       11
+      ],
+      [
+       "template",
+       12
+      ],
+      [
+       "template",
+       13
+      ],
+      [
+       "template",
+       14
+      ],
+      [
+       "template",
+       15
+      ],
+      [
+       "template",
+       17
+      ],
+      [
+       "fragment",
+       0
+      ],
+      [
+       "fragment",
+       1
+      ],
+      [
+       "fragment",
+       2
+      ],
+      [
+       "fragment",
+       6
+      ],
+      [
+       "fragment",
+       7
+      ],
+      [
+       "fragment",
+       8
+      ],
+      [
+       "fragment",
+       9
+      ],
+      [
+       "fragment",
+       10
+      ],
+      [
+       "fragment",
+       11
+      ],
+      [
+       "fragment",
+       12
+      ]
+     ],
+     "mapped_forming_bonds": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       5
+      ]
+     ],
+     "min_interatomic_distance_angstrom": 1.0782109932462198,
+     "node_id": "TS1a_n",
+     "order_rmsds_angstrom": [
+      0.4912030009751042,
+      0.03328304843205721
+     ],
+     "product_charge": 0,
+     "product_multiplicity": 1,
+     "reason": null,
+     "site_id": "c7",
+     "status": "ok",
+     "template_id": "TS1a_n",
+     "whole_input_charge_sum_holds_bool": true
+    },
+    {
+     "alignment_rmsd_angstrom": 0.0456987123352801,
+     "chosen_order_index": 0,
+     "close_contact_count": 0,
+     "constrained_core_product_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "entry_id": "npropyl",
+     "index_map": [
+      [
+       "template",
+       0
+      ],
+      [
+       "template",
+       1
+      ],
+      [
+       "template",
+       2
+      ],
+      [
+       "template",
+       3
+      ],
+      [
+       "template",
+       4
+      ],
+      [
+       "template",
+       5
+      ],
+      [
+       "template",
+       6
+      ],
+      [
+       "template",
+       7
+      ],
+      [
+       "template",
+       8
+      ],
+      [
+       "template",
+       9
+      ],
+      [
+       "template",
+       10
+      ],
+      [
+       "template",
+       11
+      ],
+      [
+       "template",
+       12
+      ],
+      [
+       "template",
+       13
+      ],
+      [
+       "template",
+       14
+      ],
+      [
+       "template",
+       15
+      ],
+      [
+       "template",
+       17
+      ],
+      [
+       "fragment",
+       0
+      ],
+      [
+       "fragment",
+       1
+      ],
+      [
+       "fragment",
+       2
+      ],
+      [
+       "fragment",
+       6
+      ],
+      [
+       "fragment",
+       7
+      ],
+      [
+       "fragment",
+       8
+      ],
+      [
+       "fragment",
+       9
+      ],
+      [
+       "fragment",
+       10
+      ],
+      [
+       "fragment",
+       11
+      ],
+      [
+       "fragment",
+       12
+      ]
+     ],
+     "mapped_forming_bonds": [
+      [
+       1,
+       2
+      ],
+      [
+       3,
+       5
+      ]
+     ],
+     "min_interatomic_distance_angstrom": 1.0779675951094263,
+     "node_id": "TS1a_x",
+     "order_rmsds_angstrom": [
+      0.0456987123352801,
+      "graft_clash"
+     ],
+     "product_charge": 0,
+     "product_multiplicity": 1,
+     "reason": null,
+     "site_id": "c7",
+     "status": "ok",
+     "template_id": "TS1a_x",
+     "whole_input_charge_sum_holds_bool": true
+    },
+    {
+     "alignment_rmsd_angstrom": 0.04960653605131587,
+     "chosen_order_index": 1,
+     "close_contact_count": 0,
+     "constrained_core_product_indices": [],
+     "entry_id": "npropyl",
+     "index_map": [
+      [
+       "template",
+       0
+      ],
+      [
+       "template",
+       1
+      ],
+      [
+       "template",
+       2
+      ],
+      [
+       "template",
+       3
+      ],
+      [
+       "template",
+       5
+      ],
+      [
+       "template",
+       6
+      ],
+      [
+       "fragment",
+       0
+      ],
+      [
+       "fragment",
+       1
+      ],
+      [
+       "fragment",
+       2
+      ],
+      [
+       "fragment",
+       6
+      ],
+      [
+       "fragment",
+       7
+      ],
+      [
+       "fragment",
+       8
+      ],
+      [
+       "fragment",
+       9
+      ],
+      [
+       "fragment",
+       10
+      ],
+      [
+       "fragment",
+       11
+      ],
+      [
+       "fragment",
+       12
+      ]
+     ],
+     "mapped_forming_bonds": [],
+     "min_interatomic_distance_angstrom": 1.0783571989628482,
+     "node_id": "cyclopropene",
+     "order_rmsds_angstrom": [
+      0.4859098574873644,
+      0.04960653605131587
+     ],
+     "product_charge": 0,
+     "product_multiplicity": 1,
+     "reason": null,
+     "site_id": "c7",
+     "status": "ok",
+     "template_id": "cyclopropene",
+     "whole_input_charge_sum_holds_bool": true
+    }
+   ]
+  }
+ ],
+ "gates": [
+  {
+   "detail_code": null,
+   "gate_id": "G7.candidate_ok",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "npropyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.charge_0_multiplicity_1",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "npropyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.chosen_at_rank_1",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "npropyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.every_member_face_expected",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "npropyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.g3_invariant",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "npropyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.graft_rmsd_and_contacts",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "npropyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.no_engine_error_or_face_mismatch",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "npropyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.second_pass_all_hits",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "npropyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  },
+  {
+   "detail_code": null,
+   "gate_id": "G7.weights_sum_to_one",
+   "pass_bool": true,
+   "threshold": null,
+   "unit": null,
+   "unit_ref": {
+    "candidate_id": "npropyl",
+    "engine": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "pathway": "exo"
+   },
+   "value": null
+  }
+ ],
+ "numbers_of": {
+  "geometry_removed_at": {
+   "/species[]/state/coordinates": 3
+  },
+  "original": "v070_enum_npropyl_exo_uma.runrecord.json",
+  "original_blob_id": "5823045bcb752a130b8b5f392ac7c90732ecb9ef",
+  "original_sha256": "e9a9da9ce6d41575c0f39b2d58450b8d04c6eb1ace39b3a6783155671d6d5596",
+  "script": "tests/e2e/old_numbers.py"
+ },
+ "record_version": 1,
+ "runs": [
+  {
+   "analysis": {
+    "imag_tol_cm1": 20.0,
+    "linear_tol_angstrom": 0.001,
+    "max_automorphisms": 100000,
+    "sym_tol_angstrom": 0.05
+   },
+   "candidate_id": "npropyl",
+   "dG_dagger_kcal_mol": 25.410415988871044,
+   "endpoints": [
+    {
+     "frequency_dispositions": [
+      {
+       "frequency_key": "ea8df6ab937d5f62ab2862972dc284a425ab7a99fe164abaae71674a0e92868a",
+       "kind": "kept",
+       "reason": null,
+       "superseded_by_key": null
+      }
+     ],
+     "frequency_keys": [
+      "ea8df6ab937d5f62ab2862972dc284a425ab7a99fe164abaae71674a0e92868a"
+     ],
+     "opt_keys": [
+      "71006909df57d332352ef3ed5269b085cf5e48d7bf4619b2d8f9774a09209ef8",
+      "afeffd47e64f1fc3ff33850dd2f31856e152745c8d3e51e36f9549a29826a474",
+      "def29c4a5db29a0b67f61d3abb652826262dbecfcb0bcc7fb6f3cfef33652bce"
+     ],
+     "species_id": "cyclopentadiene__npropyl"
+    },
+    {
+     "frequency_dispositions": [
+      {
+       "frequency_key": "78c2c9876b89393ab9bfb0ed3b06c2cae5ef4ea157138eb1f7a244620d2bc7fa",
+       "kind": "kept",
+       "reason": null,
+       "superseded_by_key": null
+      },
+      {
+       "frequency_key": "edea8d156eca28623bb00423a6afa16770eff2862004043c0c710626595f0fb4",
+       "kind": "dropped",
+       "reason": "mirror_partner",
+       "superseded_by_key": null
+      },
+      {
+       "frequency_key": "eff482560785d04310c49f2ccb0fb353c2cc4cc6badd691f0076903924cdc02c",
+       "kind": "kept",
+       "reason": null,
+       "superseded_by_key": null
+      },
+      {
+       "frequency_key": "5ebb886afc5eec0f3406bdd9de3308049d9c63c7bc4c9b6819d749b148271183",
+       "kind": "kept",
+       "reason": null,
+       "superseded_by_key": null
+      },
+      {
+       "frequency_key": "fe6df08746a60e9438c9ea6f9cd6264800f128d476e2962b866fad162f675a29",
+       "kind": "kept",
+       "reason": null,
+       "superseded_by_key": null
+      },
+      {
+       "frequency_key": "62caef43e33f7c04cea093d6ad20ee153f2ffa84b240681b52462a777e182e26",
+       "kind": "dropped",
+       "reason": "mirror_partner",
+       "superseded_by_key": null
+      },
+      {
+       "frequency_key": "071c077d750aa0ec48abf43a2abcdf87c6c900a7531739352b9fd911aaee6be7",
+       "kind": "superseded_by_push",
+       "reason": null,
+       "superseded_by_key": "ee86975197d14e7e4a2896eae0573fe77299d2f1f1d5f882928453e605ab5a60"
+      },
+      {
+       "frequency_key": "ee86975197d14e7e4a2896eae0573fe77299d2f1f1d5f882928453e605ab5a60",
+       "kind": "dropped",
+       "reason": "duplicate_after_push",
+       "superseded_by_key": null
+      }
+     ],
+     "frequency_keys": [
+      "78c2c9876b89393ab9bfb0ed3b06c2cae5ef4ea157138eb1f7a244620d2bc7fa",
+      "edea8d156eca28623bb00423a6afa16770eff2862004043c0c710626595f0fb4",
+      "eff482560785d04310c49f2ccb0fb353c2cc4cc6badd691f0076903924cdc02c",
+      "5ebb886afc5eec0f3406bdd9de3308049d9c63c7bc4c9b6819d749b148271183",
+      "fe6df08746a60e9438c9ea6f9cd6264800f128d476e2962b866fad162f675a29",
+      "62caef43e33f7c04cea093d6ad20ee153f2ffa84b240681b52462a777e182e26",
+      "071c077d750aa0ec48abf43a2abcdf87c6c900a7531739352b9fd911aaee6be7",
+      "ee86975197d14e7e4a2896eae0573fe77299d2f1f1d5f882928453e605ab5a60"
+     ],
+     "opt_keys": [
+      "4c339a8a67ea193eed5bf7b285b455367ef76b6e0217428b4a8d05cfdb53fa99",
+      "bdda11825cad2a74a1f8472839bc6c88a5ce8dbacc85908854d031b3c7036e4f",
+      "72efc063649662293418b33fd38eed74f8f80e4998a1a87138a5e5c44a36eff5",
+      "2488a0d671cd6d65cda1674d26b1fea7c9b7026e14087457d6f408161c5c4261",
+      "b71a2da9d7a20f5ba8516164615db8d003ec0f57d3bc8be8d7402338f22b838a",
+      "783148ffa2bafd7576f2f66eff19704921762c47209ec2331a069f27b4b397ad",
+      "96760097ba7aae4586e001c97b397a9707a7feccc52ac668083c0d91c2106254",
+      "bcb5b651f8d5966f0677bde98771a3d8c464599890be9d7936f0cb01b6051282",
+      "7bca706883d6f82a5de2d8b1d1ae2cf19e8c31faf49001f59c5e576753ea193d",
+      "73f35a84389e8962c24dda172d8d0aafa9b7e74b9d694e6c1d8c6bd21a891e0d",
+      "2cd95934280bff50a8acf92e1a16cb7d41b2dba8496c4b9ecc6074bd580c3ce7",
+      "415e8cde61e82f9f9bfbb8b8c82f5ab6454026ef543d26e4a69344dc4319b827",
+      "321bdd20a60e5a3c7ceebe084f93887be77e02d1ed33284ba7b077835b4bdea7",
+      "bd1987adecfd498a2d4e4247eab3493fda87cd7a1475a2d3987c26ff7eba8937",
+      "1b89a82e65a1ff795425b419ba92f4ae87a6f3384ef35f6ca77009af8644892f",
+      "b841b6e0142891201ff67e30b6f4b375b7e3e23b7a761a0fb26c292989f842dc",
+      "9ee533eb96b30c2f512c16b6818dacd6a35b11b0b5dc648286b36953333730a7",
+      "a59ca7fae09fa5d469ec908a65c8a608186c989063a87ec5dc12218c15071038",
+      "64d8ad8428d9d5887eb1b057dde8d8b22642e61990fe49e61d833ff618806c53",
+      "54e3f6b66db84bc0352e068441f04d5159adb6c97db7a301a827e280e477bf5a",
+      "99e4e2fad51517398a670b1a0098d255e10991b010abe79a785d638ea2db4c66",
+      "6aba51b6fae957a48e28b9a362468bfa5207882b3159f71db1e532f06d416744"
+     ],
+     "species_id": "cyclopropene__npropyl"
+    }
+   ],
+   "engine": {
+    "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+    "name": "uma_direct",
+    "version": "2.26.0"
+   },
+   "ensemble": {
+    "G_pathway_hartree": -428.37765294967033,
+    "excluded": [
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 1.2827844447235868,
+       "pair": [
+        14,
+        19
+       ],
+       "ratio_to_covalent_sum": 1.1988639670313894
+      },
+      "index": 1,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:0"
+     },
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 1.3520533669598478,
+       "pair": [
+        14,
+        19
+       ],
+       "ratio_to_covalent_sum": 1.263601277532568
+      },
+      "index": 2,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:1"
+     },
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 1.2569937989059219,
+       "pair": [
+        14,
+        19
+       ],
+       "ratio_to_covalent_sum": 1.1747605597251605
+      },
+      "index": 3,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:2"
+     },
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 1.1626098899395383,
+       "pair": [
+        14,
+        19
+       ],
+       "ratio_to_covalent_sum": 1.0865512990089141
+      },
+      "index": 4,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:3"
+     },
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 1.270815235865668,
+       "pair": [
+        15,
+        19
+       ],
+       "ratio_to_covalent_sum": 1.1876777905286615
+      },
+      "index": 5,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:4"
+     },
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 1.3302468701214165,
+       "pair": [
+        15,
+        19
+       ],
+       "ratio_to_covalent_sum": 1.243221373945249
+      },
+      "index": 6,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:5"
+     },
+     {
+      "detail": {
+       "bonds_broken": null,
+       "bonds_formed": null,
+       "check": "clash",
+       "close_contact_count": null,
+       "distance_angstrom": 0.678987426907025,
+       "pair": [
+        14,
+        26
+       ],
+       "ratio_to_covalent_sum": 1.0951410111403628
+      },
+      "index": 9,
+      "pre_relax_wall_time_s": null,
+      "reason": "seed_clash",
+      "source": "fragment_embed:8"
+     }
+    ],
+    "failed_reason": null,
+    "flagged_merges": [],
+    "members": [
+     {
+      "G_hartree": -428.3761134715088,
+      "degeneracy": 1,
+      "face": [
+       -1,
+       -1
+      ],
+      "index": 0,
+      "pre_relax_wall_time_s": null,
+      "rmsd_to_seed_angstrom": 0.0,
+      "source": "seed",
+      "start_sha256": "7ae2f0e2d31b17654f44b84a0d8a3cd99638eb93a68c640fca928516becf34aa",
+      "validation_passed_bool": true,
+      "weight": 0.19583479996686023
+     },
+     {
+      "G_hartree": -428.3761517123997,
+      "degeneracy": 1,
+      "face": [
+       -1,
+       -1
+      ],
+      "index": 7,
+      "pre_relax_wall_time_s": 3.9549802721012384,
+      "rmsd_to_seed_angstrom": 1.407352031182803,
+      "source": "fragment_embed:6",
+      "start_sha256": "b0e36a162dc7d0aa4e101450502c0ba3397fcec854dd12ec31ef5c96e0597535",
+      "validation_passed_bool": true,
+      "weight": 0.20392921192229502
+     },
+     {
+      "G_hartree": -428.37717100713405,
+      "degeneracy": 1,
+      "face": [
+       -1,
+       -1
+      ],
+      "index": 10,
+      "pre_relax_wall_time_s": 3.3253026789752766,
+      "rmsd_to_seed_angstrom": 1.0260557048380368,
+      "source": "fragment_embed:9",
+      "start_sha256": "35975ff8050eb459d544b928355e8487a3663cc8797a713054e33c63fdb45244",
+      "validation_passed_bool": true,
+      "weight": 0.6002359881108448
+     }
+    ],
+    "merges": [
+     {
+      "dG_kcal_mol": 0.0001790767256366214,
+      "kept_index": 10,
+      "merged_index": 8,
+      "rmsd_angstrom": 1.2139679842408075e-06
+     }
+    ],
+    "options": {
+     "energy_window_kcal_mol": 3.0,
+     "flag_dG_kcal_mol": 0.05,
+     "max_automorphisms": 100000,
+     "max_research": 10,
+     "n_embed": 10,
+     "n_perturb": 10,
+     "perturb_sigma_angstrom": 0.3,
+     "pre_dedup_rmsd_angstrom": 0.125,
+     "random_seed": 42,
+     "rmsd_dedup_angstrom": 0.125
+    },
+    "pathway": "exo",
+    "reactant_key": [
+     [
+      "C1=CCC=C1",
+      1
+     ],
+     [
+      "CCCC1C=C1",
+      1
+     ]
+    ],
+    "recipe_identity": {
+     "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+     "name": "uma_direct",
+     "version": "2.26.0"
+    },
+    "temperature_k": 298.15
+   },
+   "fallback": {
+    "attempts": [
+     {
+      "outcome": "chosen",
+      "rank": 1,
+      "reason": null,
+      "template_id": "TS1a_x__npropyl",
+      "wall_time_s": 28.76434718410019
+     }
+    ],
+    "chosen_template_id": "TS1a_x__npropyl",
+    "node_id": "TS1a_x",
+    "stop_reason": null
+   },
+   "optimizers": [
+    {
+     "name": "geometric",
+     "version": "1.1.1"
+    },
+    {
+     "name": "prfo",
+     "version": "src-897c4e19cb4e738a"
+    }
+   ],
+   "pathway": "exo",
+   "samples": [
+    {
+     "frequency_key": "cd2ba258e6fbeed9013da93bd0190ec03e1d48827022f9dd0a6e68480f4acc3f",
+     "pre_relax_key": "dde210760de2d627985f1bb430d5a900f79528fcffb7c55bc2267b4714bbfdc8",
+     "sample_index": 0,
+     "source": "seed",
+     "species_id": "TS1a_x__npropyl",
+     "template_id": "TS1a_x__npropyl",
+     "ts_opt_key": "4dfb934cef8c07ecd5de1fa8a7cf7c67c95bf18fb775301c12ea4f8b8f00de67"
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 1,
+     "source": "fragment_embed:0",
+     "species_id": "TS1a_x__npropyl",
+     "template_id": "TS1a_x__npropyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 2,
+     "source": "fragment_embed:1",
+     "species_id": "TS1a_x__npropyl",
+     "template_id": "TS1a_x__npropyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 3,
+     "source": "fragment_embed:2",
+     "species_id": "TS1a_x__npropyl",
+     "template_id": "TS1a_x__npropyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 4,
+     "source": "fragment_embed:3",
+     "species_id": "TS1a_x__npropyl",
+     "template_id": "TS1a_x__npropyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 5,
+     "source": "fragment_embed:4",
+     "species_id": "TS1a_x__npropyl",
+     "template_id": "TS1a_x__npropyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 6,
+     "source": "fragment_embed:5",
+     "species_id": "TS1a_x__npropyl",
+     "template_id": "TS1a_x__npropyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": "5a38e3b274f4361df6b79abb2a06c331f57980a8f6647e20acae6a237feaea2b",
+     "pre_relax_key": "d4e84aa5086e3ca41c753c5befedeeaf6da779a28470918111ba56b98bd22a0c",
+     "sample_index": 7,
+     "source": "fragment_embed:6",
+     "species_id": "TS1a_x__npropyl",
+     "template_id": "TS1a_x__npropyl",
+     "ts_opt_key": "0f68c679bce811b0d10d813c6885713fe0e90fb38bfe3a2fda806ea14e2812fb"
+    },
+    {
+     "frequency_key": "711657caeed5b7bebfb6d0244c446561ce60267c275293902d58c5ea65a25cde",
+     "pre_relax_key": "d8b8fd1e0d454cd0e92aff68266ff5a30bbfba3ca1091f961fd4acf3871edb1a",
+     "sample_index": 8,
+     "source": "fragment_embed:7",
+     "species_id": "TS1a_x__npropyl",
+     "template_id": "TS1a_x__npropyl",
+     "ts_opt_key": "3cf9db93f2bc79418dff2e65ba10ddcdc4639fe0c464671d9e41101611ed37e8"
+    },
+    {
+     "frequency_key": null,
+     "pre_relax_key": null,
+     "sample_index": 9,
+     "source": "fragment_embed:8",
+     "species_id": "TS1a_x__npropyl",
+     "template_id": "TS1a_x__npropyl",
+     "ts_opt_key": null
+    },
+    {
+     "frequency_key": "fbc6552fb58ec40544b341bf7aca982d3116b23d6a63ca82a675a9affe1ddf54",
+     "pre_relax_key": "2fb2cc3d18b03be63b4fe03076726550f687dfceb77728e26f2da188237564cf",
+     "sample_index": 10,
+     "source": "fragment_embed:9",
+     "species_id": "TS1a_x__npropyl",
+     "template_id": "TS1a_x__npropyl",
+     "ts_opt_key": "6599daa82d9c02c9c536e2846af911856369218f5bd1844036f8bd21d854dffe"
+    }
+   ],
+   "species_id": "TS1a_x__npropyl",
+   "stall_cap_reached_bool": false,
+   "validation": {
+    "cutoff_cm1": -50.0,
+    "forming_distance_max_angstrom": 2.9,
+    "forming_distance_min_angstrom": 1.9,
+    "imag_tol_cm1": 20.0,
+    "min_active_core_ke_fraction": 0.6,
+    "min_forming_stretch_overlap": 0.5
+   }
+  }
+ ],
+ "selectivity": [],
+ "species": [
+  {
+   "label": "TS1a_x__npropyl",
+   "species_id": "TS1a_x__npropyl",
+   "state": {
+    "active_atom_indices": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "charge": 0,
+    "coordinates": "<geometry removed: 27 rows>",
+    "metadata": {
+     "alignment_rmsd_angstrom": 0.0456987123352801
+    },
+    "spin_multiplicity": 1,
+    "symbols": [
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "C",
+     "C",
+     "C",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H"
+    ]
+   }
+  },
+  {
+   "label": "cyclopentadiene__npropyl",
+   "species_id": "cyclopentadiene__npropyl",
+   "state": {
+    "active_atom_indices": [],
+    "charge": 0,
+    "coordinates": "<geometry removed: 11 rows>",
+    "metadata": {},
+    "spin_multiplicity": 1,
+    "symbols": [
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H"
+    ]
+   }
+  },
+  {
+   "label": "cyclopropene__npropyl",
+   "species_id": "cyclopropene__npropyl",
+   "state": {
+    "active_atom_indices": [],
+    "charge": 0,
+    "coordinates": "<geometry removed: 16 rows>",
+    "metadata": {},
+    "spin_multiplicity": 1,
+    "symbols": [
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H"
+    ]
+   }
+  }
+ ]
+}

@@ -2,10 +2,9 @@
 
 Same chemistry: the same heavy-atom bonds by index and the same number of H on each heavy atom,
 with H labels free to permute. Engine-free: tiny graphs, the stub surface of ``test_ts_ensemble``
-and the eleven committed v0.9.0 UMA geometries of ``tests/data/ts_h_relabel``.
+and two of our own N_Anti_12 geometries from ``tests/fixtures/v0.10.7``.
 """
 
-import hashlib
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from pathlib import Path
@@ -32,7 +31,6 @@ from test_ts_fallback import candidate
 from test_ts_fallback import pathway as fallback_pathway
 
 import eta_rxncat.orchestrator.refine as refine_module
-from eta_rxncat.conformers._rmsd import min_rmsds, permutations_and_atoms
 from eta_rxncat.conformers.ts_sampler import forming_bond_configuration
 from eta_rxncat.core import (
     EngineIdentity,
@@ -590,14 +588,14 @@ def test_an_exact_pre_relax_leaves_the_record_and_the_seed_start_as_they_were(
     assert ran is not None and ran.samples[0].pre_relax_key is not None
 
 
-# --- PM11 on the committed fixtures (tests/data/ts_h_relabel/SOURCES.md) -------------------------
+# --- PM11 on two of our own N_Anti_12 geometries (v0.10.7, slice 06) ------------------------------
 
-DATA = Path(__file__).resolve().parents[2] / "data" / "ts_h_relabel"
-FAMILIES = {"O_13": ("s7", (11, 13)), "N_Anti_12": ("s8", (8, 10))}
+FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "v0.10.7"
+N_ANTI_12_FORMING = (8, 10)  # the C-N forming bond of N_Anti_12 (slice 05's ts_review pairs)
 
 
-def fixture_state(name: str) -> MolecularState:
-    lines = (DATA / f"{name}.xyz").read_text(encoding="utf-8").splitlines()
+def fixture_state(path: Path) -> MolecularState:
+    lines = path.read_text(encoding="utf-8").splitlines()
     rows = [line.split() for line in lines[2 : 2 + int(lines[0])]]
     return MolecularState(
         symbols=[r[0] for r in rows],
@@ -607,72 +605,25 @@ def fixture_state(name: str) -> MolecularState:
     )
 
 
-def test_the_fixtures_are_the_recorded_files() -> None:
-    """Each XYZ has the sha256 its SOURCES.md row states."""
-    sources = (DATA / "SOURCES.md").read_text(encoding="utf-8")
-    files = sorted(DATA.glob("*.xyz"))
-    assert len(files) == 11
-    for path in files:
-        (row,) = [line for line in sources.splitlines() if line.startswith(f"| `{path.name}`")]
-        assert f"`{hashlib.sha256(path.read_bytes()).hexdigest()}`" in row
+def test_two_of_our_n_anti_12_geometries_are_exact() -> None:
+    """Slice 04's N_Anti_12 TS and a gated member of the t5.uma run have the same chemistry.
 
-
-@pytest.mark.parametrize(
-    ("name", "rule", "pairs"),
-    [
-        ("O_13_s2", "h_relabel", [(3, 23), (23, 3)]),
-        ("O_13_s6", "h_relabel", [(2, 23), (23, 2)]),
-        ("O_13_s10", "h_relabel", [(4, 24), (24, 4)]),
-        ("O_13_s7", "exact", []),
-        ("N_Anti_12_s8", "exact", []),
-        ("O_13_s4", "h_count_differs", []),
-        ("O_13_s8", "heavy_bonds_differ", []),
-        ("N_Anti_12_s3", "h_count_differs", []),
-        ("N_Anti_12_s4", "heavy_bonds_differ", []),
-        ("N_Anti_12_s7", "heavy_bonds_differ", []),
-        ("N_Anti_12_s9", "heavy_bonds_differ", []),
-    ],
-)
-def test_pm11_accepts_and_rejects(name: str, rule: str, pairs: list[tuple[int, int]]) -> None:
-    family = name.rsplit("_", 1)[0]
-    reference_name, forming = FAMILIES[family]
-    reference = fixture_state(f"{family}_{reference_name}")
-    state = fixture_state(name)
+    Both are runs of eta's own: the same forming bond is ignored and protected, no H moves.
+    """
+    reference = fixture_state(FIXTURES / "structures" / "N_Anti_12.result.xyz")
+    member = fixture_state(
+        FIXTURES / "t5.uma" / "runs" / "TS_proline_N" / "TS_proline_N.N_Anti_12.uma.m1.xyz"
+    )
+    assert member.coordinates != reference.coordinates  # two geometries, not one file twice
     found = same_chemistry(
-        state.symbols,
-        perceive_bonds(state),
+        member.symbols,
+        perceive_bonds(member),
         perceive_bonds(reference),
-        ignored_pairs=[forming],
-        protected_atoms=forming,
+        ignored_pairs=[N_ANTI_12_FORMING],
+        protected_atoms=N_ANTI_12_FORMING,
     )
-    assert (found.rule or found.reason) == rule
-    assert found.moved == pairs
-
-
-@pytest.mark.parametrize(
-    ("name", "rmsd", "merges"),
-    [("O_13_s2", 0.0, True), ("O_13_s10", 4e-5, True), ("O_13_s6", 1.875, False)],
-)
-def test_pm11_dedup_and_face_after_relabelling(name: str, rmsd: float, merges: bool) -> None:
-    """s2 and s10 merge onto s7 only after relabelling; s6 stays a distinct member."""
-    forming = [FAMILIES["O_13"][1]]
-    reference = fixture_state("O_13_s7")
-    bonds = perceive_bonds(reference)
-    state = fixture_state(name)
-    found = same_chemistry(state.symbols, perceive_bonds(state), bonds, ignored_pairs=forming)
-    assert found.rule == "h_relabel"
-    after = relabelled(state, found.perm)
-    options = TSEnsembleOptions()
-    perms, atoms = permutations_and_atoms(reference.symbols, bonds, options.max_automorphisms)
-    xyz = np.asarray(reference.coordinates)
-    distance = float(min_rmsds(xyz, [np.asarray(after.coordinates)], perms, atoms)[0])
-    unrelabelled = float(min_rmsds(xyz, [np.asarray(state.coordinates)], perms, atoms)[0])
-    assert distance == pytest.approx(rmsd, abs=1e-3)
-    assert (distance < options.rmsd_dedup_angstrom) is merges
-    assert unrelabelled > options.rmsd_dedup_angstrom
-    assert forming_bond_configuration(after, forming, bonds) == forming_bond_configuration(
-        reference, forming, bonds
-    )
+    assert (found.rule or found.reason) == "exact"
+    assert found.moved == []
 
 
 # --- a failed seed search records what its last frame was (v0.10.4, RT-03) -----------------------

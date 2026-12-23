@@ -144,7 +144,9 @@ def reserialised(value: Any, seen: dict[type[Any], int]) -> Any:
 def test_old_records_reserialise_byte_equal(version: str) -> None:
     """Every stored ensemble, exclusion and fallback record loads and dumps unchanged."""
     seen = dict.fromkeys(KINDS, 0)
-    for path in sorted((FIXTURES / version).rglob("*.json")):
+    # the real records that stay, then the synthetic ones that stand for those that left (slice 06)
+    folders = [FIXTURES / version, FIXTURES.parent / "data" / "old_format" / version]
+    for path in sorted(p for f in folders for p in f.rglob("*.json") if ".numbers." not in p.name):
         text = path.read_text(encoding="utf-8")
         if path.name.endswith(".runrecord.json"):
             # The records' own writer: ``RunRecord.model_dump_json(indent=1)``.

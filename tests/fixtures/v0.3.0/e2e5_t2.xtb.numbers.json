@@ -1,0 +1,272 @@
+{
+ "checks": {
+  "accuracy": {
+   "deltas": [],
+   "note": "no reference_values entries for this fixture",
+   "status": "reported"
+  },
+  "regression": {
+   "status": "pending_promotion"
+  }
+ },
+ "commit_sha": "e0ccae0062132bacebbcbad260ac9e8a0e222bf3",
+ "derived": {
+  "ensemble": {
+   "dE_kcal_mol": -69.42552270397549,
+   "dG_1M_kcal_mol": -52.35785495937119,
+   "dG_1atm_kcal_mol": -50.46352651387691,
+   "dH_kcal_mol": -64.97252249084414,
+   "delta_n": -1
+  },
+  "incremental": {
+   "alpb_dioxane": {
+    "dG_r_1M_solvated_kcal_mol": -49.82253007538803,
+    "dG_solv_kcal_mol": {
+     "P1a_n": -5.496282127461491,
+     "cyclopentadiene": -4.63252735321987,
+     "cyclopropene": -3.399079658223664
+    },
+    "dG_solv_sign": {
+     "P1a_n": "negative",
+     "cyclopentadiene": "negative",
+     "cyclopropene": "negative"
+    },
+    "expected_calls": 3,
+    "observed_calls": 3,
+    "species_stage_cache": {
+     "frequency": {
+      "hits": 3,
+      "misses": 0
+     },
+     "geometry_opt": {
+      "hits": 3,
+      "misses": 0
+     },
+     "single_point": {
+      "hits": 0,
+      "misses": 3
+     }
+    },
+    "upstream_calls": 0
+   }
+  },
+  "inside_window": false,
+  "literature": {
+   "dE_r_kcal_mol": -51.42,
+   "dG_r_1M_kcal_mol": -34.17,
+   "delta_dG_r_1M_kcal_mol": -18.187854959371187,
+   "source": "Liu, Paton, Kim, Liang, Houk, J. Am. Chem. Soc. 2013, 135, 15642, M06-2X/6-31G(d), 1 atm (TJ's headers)"
+  },
+  "window_dG_r_1M_kcal_mol": [
+   -42.0,
+   -20.0
+  ],
+  "window_deviation_kcal_mol": -10.357854959371188,
+  "window_gated": false
+ },
+ "environment": {
+  "device": "cpu",
+  "engine": {
+   "model": null,
+   "name": "xtb_subprocess",
+   "version": "xtb 6.8.0"
+  },
+  "versions": {
+   "geometric": "1.1.1",
+   "python": "3.12.16",
+   "rdkit": "2026.9.2"
+  }
+ },
+ "fixture": "e2e5_t2",
+ "numbers_of": {
+  "frequency_lists_dropped": "private scan: frequency triples match the fingerprint set",
+  "geometry_removed_at": {
+   "/species/P1a_n/records[]/lowest_frequencies_cm1": 1,
+   "/species/P1a_n/records[]/xyz_angstrom": 1,
+   "/species/cyclopentadiene/records[]/lowest_frequencies_cm1": 1,
+   "/species/cyclopentadiene/records[]/xyz_angstrom": 1,
+   "/species/cyclopropene/records[]/lowest_frequencies_cm1": 1,
+   "/species/cyclopropene/records[]/xyz_angstrom": 1
+  },
+  "original": "e2e5_t2.xtb.json",
+  "original_blob_id": "a0291caeb56319d21229421f501508fffe5cc957",
+  "original_sha256": "4598ff660c7b75a682f952d004b1e3a90ae5b3d7930debc36127feaac16b4fa1",
+  "script": "tests/e2e/old_numbers.py"
+ },
+ "recipe": "xtb",
+ "schema": 1,
+ "species": {
+  "P1a_n": {
+   "charge": 0,
+   "dropped": [],
+   "ensemble_gibbs_hartree": -22.04303664678856,
+   "failures": [],
+   "lowest_index": 0,
+   "multiplicity": 1,
+   "n_kept": 1,
+   "n_pool": 21,
+   "records": [
+    {
+     "boltzmann_weight": 1.0,
+     "degeneracy": 1,
+     "electronic_energy_hartree": -22.17280543214,
+     "entropy_components_hartree_per_k": {
+      "electronic": 0.0,
+      "rotational": 4.311135119650386e-05,
+      "translational": 6.357496710292277e-05,
+      "vibrational": 1.2520238861838768e-05
+     },
+     "gibbs_free_energy_hartree": -22.04303664678856,
+     "index": 0,
+     "lowest_frequencies_cm1_dropped": "private scan: frequency triples match the fingerprint set",
+     "lowest_frequency_cm1": 286.37973468342295,
+     "recovery_steps": [
+      "tric"
+     ],
+     "rotational_symmetry_number": 1,
+     "source_ids": [
+      0,
+      3,
+      20
+     ],
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "C",
+      "C",
+      "C",
+      "C",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H"
+     ],
+     "xyz_angstrom": "<geometry removed: 18 rows>",
+     "zpe_hartree": 0.155810960982598
+    }
+   ],
+   "smiles": "C1=C[C@H]2C[C@@H]1[C@H]1C[C@H]12",
+   "species_id": "P1a_n",
+   "temperature_k": 298.15
+  },
+  "cyclopentadiene": {
+   "charge": 0,
+   "dropped": [],
+   "ensemble_gibbs_hartree": -13.646768935732661,
+   "failures": [],
+   "lowest_index": 0,
+   "multiplicity": 1,
+   "n_kept": 1,
+   "n_pool": 21,
+   "records": [
+    {
+     "boltzmann_weight": 1.0,
+     "degeneracy": 1,
+     "electronic_energy_hartree": -13.71437837802,
+     "entropy_components_hartree_per_k": {
+      "electronic": 0.0,
+      "rotational": 3.675432716848249e-05,
+      "translational": 6.13242610331913e-05,
+      "vibrational": 6.264098707219885e-06
+     },
+     "gibbs_free_energy_hartree": -13.646768935732661,
+     "index": 0,
+     "lowest_frequencies_cm1_dropped": "private scan: frequency triples match the fingerprint set",
+     "lowest_frequency_cm1": 328.12567791007774,
+     "recovery_steps": [
+      "tric"
+     ],
+     "rotational_symmetry_number": 2,
+     "source_ids": [
+      10,
+      18,
+      20
+     ],
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "C",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H",
+      "H"
+     ],
+     "xyz_angstrom": "<geometry removed: 11 rows>",
+     "zpe_hartree": 0.09054568724317233
+    }
+   ],
+   "smiles": "C1=CCC=C1",
+   "species_id": "cyclopentadiene",
+   "temperature_k": 298.15
+  },
+  "cyclopropene": {
+   "charge": 0,
+   "dropped": [],
+   "ensemble_gibbs_hartree": -8.312830158120875,
+   "failures": [],
+   "lowest_index": 0,
+   "multiplicity": 1,
+   "n_kept": 1,
+   "n_pool": 21,
+   "records": [
+    {
+     "boltzmann_weight": 1.0,
+     "degeneracy": 1,
+     "electronic_energy_hartree": -8.34779044133,
+     "entropy_components_hartree_per_k": {
+      "electronic": 0.0,
+      "rotational": 3.1370694337242154e-05,
+      "translational": 5.894580723686883e-05,
+      "vibrational": 2.097450340573367e-06
+     },
+     "gibbs_free_energy_hartree": -8.312830158120875,
+     "index": 0,
+     "lowest_frequencies_cm1_dropped": "private scan: frequency triples match the fingerprint set",
+     "lowest_frequency_cm1": 668.2804745617982,
+     "recovery_steps": [
+      "tric"
+     ],
+     "rotational_symmetry_number": 2,
+     "source_ids": [
+      20
+     ],
+     "symbols": [
+      "C",
+      "C",
+      "C",
+      "H",
+      "H",
+      "H",
+      "H"
+     ],
+     "xyz_angstrom": "<geometry removed: 7 rows>",
+     "zpe_hartree": 0.055217467175511105
+    }
+   ],
+   "smiles": "C1=CC1",
+   "species_id": "cyclopropene",
+   "temperature_k": 298.15
+  }
+ },
+ "thermo_config": {
+  "entropy_model": "grimme_qrrho",
+  "pressure_atm": 1.0,
+  "qrrho_alpha": 4.0,
+  "qrrho_cutoff_cm1": 100.0,
+  "qrrho_rotor_moment_kg_m2": 1e-44,
+  "standard_state_mol_l": 1.0,
+  "temperature_k": 298.15
+ }
+}

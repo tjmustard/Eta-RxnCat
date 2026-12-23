@@ -1,0 +1,446 @@
+{
+ "barrier": {
+  "dE_dagger_kcal_mol": 7.7298176186604906,
+  "dG_dagger_1M_kcal_mol": 19.582068226477457,
+  "dG_dagger_1atm_kcal_mol": 21.476396671971735,
+  "dH_dagger_kcal_mol": 8.440876218129208,
+  "delta_n": -1
+ },
+ "case": "ts1a_n",
+ "checks": {
+  "tier_gates": {
+   "active_core": {
+    "status": "pass"
+   },
+   "barrier_conservation": {
+    "status": "pass"
+   },
+   "energy_source_consistent": {
+    "status": "pass"
+   },
+   "identity": {
+    "status": "pass"
+   },
+   "mode_count": {
+    "status": "pass"
+   },
+   "search_converged": {
+    "status": "pass"
+   },
+   "second_run_equal_payload": {
+    "status": "pass"
+   },
+   "second_run_reactants_all_hits": {
+    "status": "pass"
+   },
+   "second_run_ts_all_hits": {
+    "status": "pass"
+   },
+   "window_dG_dagger_1M": {
+    "status": "pass",
+    "value_kcal_mol": 19.582068226477457
+   }
+  }
+ },
+ "commit_sha": "83b2168da335aca375e21af227356c9409eeb7d2",
+ "environment": {
+  "device": "cuda",
+  "engine": {
+   "model": "uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+   "name": "uma_direct",
+   "version": "2.26.0"
+  },
+  "versions": {
+   "fairchem-core": "2.26.0",
+   "geometric": "1.1.1",
+   "python": "3.12.16",
+   "rdkit": "2026.9.2",
+   "torch": "2.13.0+cu129"
+  }
+ },
+ "failed_checks": [],
+ "fixture": "e2e5_t3_ts1a_n_unmapped",
+ "numbers_of": {
+  "frequency_lists_dropped": "private scan: frequency triples match the fingerprint set",
+  "geometry_removed_at": {
+   "/ts/search/final_state/coordinates": 1,
+   "/ts/state/coordinates": 1,
+   "/ts/thermo/frequencies_cm1": 1
+  },
+  "original": "t3_ts1a_n.uma.json",
+  "original_blob_id": "daa72d93980e9140df75834f0bb4487f7e8ddca2",
+  "original_sha256": "00ed79b684cf016b949c426b632f72fea467090c0875527a0c12983cd339237e",
+  "script": "tests/e2e/old_numbers.py"
+ },
+ "reactants": {
+  "cyclopentadiene": {
+   "dropped": [],
+   "ensemble_gibbs_hartree": -194.01063833687854,
+   "lowest_gibbs_hartree": -194.01063833687854,
+   "n_kept": 1
+  },
+  "cyclopropene": {
+   "dropped": [],
+   "ensemble_gibbs_hartree": -116.56796683145315,
+   "lowest_gibbs_hartree": -116.56796683145315,
+   "n_kept": 1
+  }
+ },
+ "recipe": "uma",
+ "reported": {
+  "connectivity_equal_bool": true,
+  "dG_dagger_1atm_kcal_mol": 21.476396671971735,
+  "delta_dG_dagger_1M_vs_literature_kcal_mol": 1.840068226477456,
+  "energy_source": {
+   "bound_kcal_mol": 0.01,
+   "delta_hartree": 8.72682903718669e-09,
+   "delta_kcal_mol": 5.476167899363609e-06,
+   "frequency_run_energy_hartree": -310.672336005372,
+   "gradient_run_energy_hartree": -310.67233601409885,
+   "within_bound_bool": true
+  },
+  "failed_reason": null,
+  "gated_on": "all (UMA, Q-TJ3)",
+  "hessian_method": "finite_difference",
+  "literature_dG_dagger_1M_kcal_mol": 17.742,
+  "literature_dG_dagger_1atm_kcal_mol": 19.637,
+  "literature_source": "Liu, Paton, Kim, Liang, Houk, J. Am. Chem. Soc. 2013, 135, 15642, DOI 10.1021/ja408437u, SI; M06-2X/6-31G(d)",
+  "rmsd_to_literature_ts": {
+   "active_rmsd_angstrom": 0.020963539156874537,
+   "forming_core_rmsd_angstrom": 0.024852704126608498,
+   "full_rmsd_angstrom": 0.022722026943070663
+  },
+  "search_counts": {
+   "n_gradient_calls": 5,
+   "n_hessian_calls": 1,
+   "n_hessian_refreshes": 0,
+   "n_rejected_steps": 0,
+   "n_steps": 4
+  },
+  "validation_numbers": {
+   "active_core_ke_fraction": 0.9018055090809145,
+   "forming_bonds_in_phase_bool": true,
+   "forming_distances_angstrom": {
+    "1-2": 2.2935224102837295,
+    "3-5": 2.2813782958949935
+   },
+   "forming_stretch_overlap": 0.7003870787395092,
+   "imaginary_frequency_cm1": -453.22367815953993
+  }
+ },
+ "schema": 1,
+ "second_run_cache": {
+  "reactants": {
+   "cyclopentadiene": {
+    "conformer_search": {
+     "cache_hits": 1,
+     "rows_created": 0
+    },
+    "frequency": {
+     "cache_hits": 1,
+     "rows_created": 0
+    },
+    "geometry_opt": {
+     "cache_hits": 3,
+     "rows_created": 0
+    }
+   },
+   "cyclopropene": {
+    "conformer_search": {
+     "cache_hits": 1,
+     "rows_created": 0
+    },
+    "frequency": {
+     "cache_hits": 1,
+     "rows_created": 0
+    },
+    "geometry_opt": {
+     "cache_hits": 1,
+     "rows_created": 0
+    }
+   }
+  },
+  "ts": {
+   "frequency": {
+    "cache_hits": 1,
+    "engine_calls": 0,
+    "rows_created": 0
+   },
+   "ts_opt": {
+    "cache_hits": 1,
+    "engine_calls": 0,
+    "rows_created": 0
+   }
+  }
+ },
+ "test_outcome": "passed",
+ "thermo_config": {
+  "entropy_model": "grimme_qrrho",
+  "pressure_atm": 1.0,
+  "qrrho_alpha": 4.0,
+  "qrrho_cutoff_cm1": 100.0,
+  "qrrho_rotor_moment_kg_m2": 1e-44,
+  "standard_state_mol_l": 1.0,
+  "temperature_k": 298.15
+ },
+ "ts": {
+  "connectivity_equal_bool": true,
+  "degeneracy": 1,
+  "failed_reason": null,
+  "keys": {
+   "frequency": "b2057dcf610e76163658cd36fdb548147c6e7254484b5c2dbdfb88276d5c57c8",
+   "ts_opt": "ee49ff59c60d3b53b421c8d41deee3a7214ae64521159443e32a0dee56b8a9a7"
+  },
+  "metrics": {
+   "frequency": {
+    "cache_hits": 0,
+    "engine_calls": 1,
+    "rows_created": 1,
+    "wall_time_s": 0.8994981279829517
+   },
+   "ts_opt": {
+    "cache_hits": 0,
+    "engine_calls": 5,
+    "rows_created": 1,
+    "wall_time_s": 1.2026330429362133
+   }
+  },
+  "search": {
+   "converged": true,
+   "final_energy_hartree": -310.67233601409885,
+   "final_max_gradient_hartree_per_bohr": 6.362769749474133e-06,
+   "final_rigid_gradient_norm_hartree_per_bohr": 2.0754371852207697e-09,
+   "final_rms_gradient_hartree_per_bohr": 1.8314599436491496e-06,
+   "final_state": {
+    "active_atom_indices": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "charge": 0,
+    "coordinates": "<geometry removed: 18 rows>",
+    "metadata": {},
+    "spin_multiplicity": 1,
+    "symbols": [
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H"
+    ]
+   },
+   "followed_eigenvalue_hartree_per_bohr2": -0.06792970330124047,
+   "forming_bonds": [
+    {
+     "i": 1,
+     "j": 2
+    },
+    {
+     "i": 3,
+     "j": 5
+    }
+   ],
+   "hessian_method": "finite_difference",
+   "n_gradient_calls": 5,
+   "n_hessian_calls": 1,
+   "n_hessian_refreshes": 0,
+   "n_rejected_steps": 0,
+   "n_steps": 4,
+   "optimizer": {
+    "name": "prfo",
+    "version": "src-897c4e19cb4e738a"
+   },
+   "options": {
+    "hessian_refresh_steps": 5,
+    "max_consecutive_rejections": 5,
+    "max_gradient_hartree_per_bohr": 0.00045,
+    "max_step_bohr": 0.0018,
+    "max_steps": 100,
+    "max_wall_time_s": 1800.0,
+    "min_initial_overlap": 0.6,
+    "min_mode_overlap": 0.5,
+    "ratio_floor_hartree": 1e-08,
+    "rms_gradient_hartree_per_bohr": 0.0003,
+    "rms_step_bohr": 0.0012,
+    "trust_max_bohr": 0.3,
+    "trust_min_bohr": 0.001,
+    "trust_radius_bohr": 0.1
+   }
+  },
+  "search_history": [
+   {
+    "accepted_bool": true,
+    "energy_hartree": -310.67232185599585,
+    "followed_eigenvalue_hartree_per_bohr2": -0.05030727161784257,
+    "hessian_source": "exact",
+    "max_gradient_hartree_per_bohr": 0.0028510831686650636,
+    "mode_overlap": null,
+    "ratio": 0.8835840395397215,
+    "step": 0,
+    "trust_radius_bohr": 0.1
+   },
+   {
+    "accepted_bool": true,
+    "energy_hartree": -310.6723370511196,
+    "followed_eigenvalue_hartree_per_bohr2": -0.054327362260602884,
+    "hessian_source": "bofill",
+    "max_gradient_hartree_per_bohr": 0.0005143582675573264,
+    "mode_overlap": 0.9999198717128976,
+    "ratio": 2.9705356435004635,
+    "step": 1,
+    "trust_radius_bohr": 0.2
+   },
+   {
+    "accepted_bool": true,
+    "energy_hartree": -310.6723360223664,
+    "followed_eigenvalue_hartree_per_bohr2": -0.06116696944663058,
+    "hessian_source": "bofill",
+    "max_gradient_hartree_per_bohr": 5.268636954070269e-05,
+    "mode_overlap": 0.999717010583282,
+    "ratio": 0.9049246721293173,
+    "step": 2,
+    "trust_radius_bohr": 0.1
+   },
+   {
+    "accepted_bool": true,
+    "energy_hartree": -310.67233601409885,
+    "followed_eigenvalue_hartree_per_bohr2": -0.06792970330124047,
+    "hessian_source": "bofill",
+    "max_gradient_hartree_per_bohr": 6.362769749474133e-06,
+    "mode_overlap": 0.9993952842849626,
+    "ratio": 1.0,
+    "step": 3,
+    "trust_radius_bohr": 0.1
+   }
+  ],
+  "state": {
+   "active_atom_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "charge": 0,
+   "coordinates": "<geometry removed: 18 rows>",
+   "metadata": {},
+   "spin_multiplicity": 1,
+   "symbols": [
+    "C",
+    "C",
+    "C",
+    "C",
+    "C",
+    "C",
+    "C",
+    "C",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H"
+   ]
+  },
+  "thermo": {
+   "analysis": {
+    "imag_tol_cm1": 20.0,
+    "linear_tol_angstrom": 0.001,
+    "max_automorphisms": 100000,
+    "sym_tol_angstrom": 0.05
+   },
+   "config": {
+    "entropy_model": "grimme_qrrho",
+    "pressure_atm": 1.0,
+    "qrrho_alpha": 4.0,
+    "qrrho_cutoff_cm1": 100.0,
+    "qrrho_rotor_moment_kg_m2": 1e-44,
+    "standard_state_mol_l": 1.0,
+    "temperature_k": 298.15
+   },
+   "electronic_energy_hartree": -310.672336005372,
+   "energy_source": "optimization",
+   "entropy_components_hartree_per_k": {
+    "electronic": 0.0,
+    "rotational": 4.3813532410270475e-05,
+    "translational": 6.357496710292277e-05,
+    "vibrational": 1.9357720980540902e-05
+   },
+   "entropy_hartree_per_k": 0.00012674622049373415,
+   "frequencies_cm1_dropped": "private scan: frequency triples match the fingerprint set",
+   "gibbs_free_energy_hartree": -310.547399156254,
+   "imaginary_frequencies_cm1": [
+    -453.22367815953993
+   ],
+   "is_linear": false,
+   "lowest_frequency_cm1": -453.22367815953993,
+   "masses_source": "rdkit 2026.09.2 most-common-isotope",
+   "n_atoms": 18,
+   "n_imaginary": 1,
+   "rotational_symmetry_number": 1,
+   "soft_modes_cm1": [],
+   "standard_state_correction_hartree": 0.0030188045341030057,
+   "thermal_correction_enthalpy_hartree": 0.15970743022411024,
+   "thermal_correction_gibbs_hartree": 0.12493684911800639,
+   "zpe_hartree": 0.15213118075660748
+  },
+  "ts_id": "TS1a_n",
+  "validation": {
+   "active_atom_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "active_core_ke_fraction": 0.9018055090809145,
+   "active_core_passed_bool": true,
+   "forming_bonds_in_phase_bool": true,
+   "forming_distances_angstrom": {
+    "1-2": 2.2935224102837295,
+    "3-5": 2.2813782958949935
+   },
+   "forming_stretch_overlap": 0.7003870787395092,
+   "identity_passed_bool": true,
+   "imaginary_frequency_cm1": -453.22367815953993,
+   "mode_count_passed_bool": true,
+   "n_imaginary": 1,
+   "options": {
+    "cutoff_cm1": -50.0,
+    "forming_distance_max_angstrom": 2.9,
+    "forming_distance_min_angstrom": 1.9,
+    "imag_tol_cm1": 20.0,
+    "min_active_core_ke_fraction": 0.6,
+    "min_forming_stretch_overlap": 0.5
+   },
+   "passed_bool": true,
+   "reasons": []
+  }
+ },
+ "window_dG_dagger_1M_kcal_mol": [
+  10.7,
+  24.7
+ ]
+}

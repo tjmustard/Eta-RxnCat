@@ -1,0 +1,65 @@
+{
+ "completed_turns": 308,
+ "max_gap_s_by_budget_kind": {
+  "inactivity": 4.6076,
+  "startup": 0.2733
+ },
+ "measured_by": "tests/e2e/v080.py WorkerObserver (harness; no product record)",
+ "numbers_of": {
+  "geometry_removed_at": {
+   "/stalls[]/request/coordinates_angstrom": 1,
+   "/stalls[]/request/start_coordinates_angstrom": 1
+  },
+  "original": "worker_turns.json",
+  "original_blob_id": "a97105ff4347dabfe1686dc347d5fd661738af6a",
+  "original_sha256": "9c40ee07131da952ef49526342d6f2d4afd4c37707a2e7e6c3a25b247c5c7fda",
+  "script": "tests/e2e/old_numbers.py"
+ },
+ "stalls": [
+  {
+   "budget_kind": "inactivity",
+   "budget_s": 90.0,
+   "last_gap_s": 90.08967795106582,
+   "request": {
+    "constraint_text": "$freeze\nxyz 1,2,3,4,5,6\n",
+    "coordinates_angstrom": "<geometry removed: 21 rows>",
+    "eta_version": "0.7.1",
+    "options": {
+     "convergence_set": "GAU",
+     "coordsys": "tric",
+     "hessian": "never",
+     "maxiter": 200,
+     "trust": 0.1
+    },
+    "start_coordinates_angstrom": "<geometry removed: 21 rows>",
+    "symbols": [
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "C",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "H",
+     "C",
+     "C",
+     "H",
+     "H",
+     "H",
+     "H"
+    ]
+   }
+  }
+ ],
+ "turns_by_budget_kind": {
+  "inactivity": 306,
+  "startup": 2
+ }
+}
