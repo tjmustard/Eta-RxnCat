@@ -27,6 +27,7 @@ from typing import Any
 
 import numpy as np
 from acceptance_record_v040 import pytest_counts
+from removed_originals import refuse_returned
 from t3 import PROMOTED_V050, REGRESSION_BOUNDS
 
 REPO = Path(__file__).resolve().parents[2]
@@ -481,6 +482,7 @@ def promotion_evidence(promoted_dir: Path = PROMOTED_V050) -> dict[str, Any]:
         if promoted_dir.is_dir()
         else set()
     )
+    refuse_returned(promoted_dir, "v0.5.0")  # slice 06's removed originals never verify again
     present = sorted(names)
     if not present:
         return {"status": "absent", "directory": "tests/fixtures/v0.5.0/"}

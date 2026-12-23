@@ -18,6 +18,7 @@ import pytest
 TESTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TESTS / "e2e"))
 import old_numbers  # noqa: E402
+import removed_originals  # noqa: E402
 
 FIXTURES = TESTS / "fixtures"
 SYNTHETIC = TESTS / "data" / "old_format"
@@ -82,6 +83,37 @@ def test_a_numbers_file_holds_no_geometry_and_names_its_original(path: Path) -> 
     assert original.name != path.name
     if original.exists():
         assert hashlib.sha256(original.read_bytes()).hexdigest() == info["original_sha256"]
+
+
+def test_the_94_removed_originals_are_gone_and_their_numbers_name_their_sha256() -> None:
+    """Each removed original is absent; its numbers file records the sha256 listed for it."""
+    assert sum(len(names) for names in removed_originals.REMOVED.values()) == 94
+    assert removed_originals.returned(FIXTURES) == []
+    for release, names in removed_originals.REMOVED.items():
+        for name, sha in names.items():
+            assert not (FIXTURES / release / name).exists(), f"{release}/{name} is back"
+            if not name.endswith(".json"):
+                continue  # the one XYZ left with no numbers file
+            numbers = old_numbers.numbers_name(FIXTURES / release / name)
+            info = json.loads(numbers.read_text(encoding="utf-8"))["numbers_of"]
+            assert info["original"] == Path(name).name and info["original_sha256"] == sha
+
+
+def test_a_removed_original_with_its_own_bytes_is_found_and_other_bytes_are_not(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``returned`` and ``refuse_returned`` go by the recorded sha256, not by the name alone."""
+    release, name = "v0.5.0", "t3_ts3a.uma.json"
+    (tmp_path / release).mkdir()
+    (tmp_path / release / name).write_bytes(b"other bytes")
+    assert removed_originals.returned(tmp_path) == []
+    removed_originals.refuse_returned(tmp_path / release, release)  # not the file: no refusal
+    monkeypatch.setitem(
+        removed_originals.REMOVED[release], name, hashlib.sha256(b"other bytes").hexdigest()
+    )
+    assert removed_originals.returned(tmp_path) == [f"{release}/{name}"]
+    with pytest.raises(ValueError, match="withdrawn original is back"):
+        removed_originals.refuse_returned(tmp_path / release, release)
 
 
 def test_the_synthetic_files_regenerate_byte_for_byte(tmp_path: Path) -> None:
