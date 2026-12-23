@@ -10,7 +10,7 @@ intent: "The 97 fixtures of v0.3.0 to v0.9.0 stop holding geometry from Liu 2013
 depends_on: [OPR.0.10.7.5]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/fixtures/v0.3.0/**", "tests/fixtures/v0.4.0/**", "tests/fixtures/v0.5.0/**", "tests/fixtures/v0.6.0/**", "tests/fixtures/v0.7.0/**", "tests/fixtures/v0.8.0/**", "tests/fixtures/v0.9.0/**", "tests/data/**", "tests/e2e/*.py", "tests/unit/**/*.py", "missions/release-0.10.7/slices/05-plans-runs-page/proof/**", missions/release-0.10.7/slices/05-plans-runs-page/PROOF.md, docs/prd/v0.10.7/structures/O_Anti_10.try2_link.json]
@@ -117,14 +117,14 @@ US1, US3, US7, US8
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; Start sha. The sha256s of the 97 before any change. The hidden-97 run at the Start sha, in a throwaway clone through the host line: its module list against the 25.
-- [ ] The synthetic files and their script. The `.numbers.json` files. The removals.
-- [ ] The 25 modules, route by route. The counts.
-- [ ] The relabelling examples out, `test_h_relabel` changed (§4).
-- [ ] Slice 05's corrections file, the CREST `SOURCES.md` column, the link file's note (§5).
-- [ ] Hide the files kept for 07 to 09 in a throwaway clone and run the suite: only the modules on slice 07 to 09's lists may fail.
-- [ ] Both suites through the host line at 4096 MiB (SR-2). The gates below. Commit named files.
-- [ ] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
+- [x] `hyper_codegraph.py index`; progress `executing`; Start sha. The sha256s of the 97 before any change. The hidden-97 run at the Start sha, in a throwaway clone through the host line: its module list against the 25.
+- [x] The synthetic files and their script. The `.numbers.json` files. The removals.
+- [x] The 25 modules, route by route. The counts.
+- [x] The relabelling examples out, `test_h_relabel` changed (§4).
+- [x] Slice 05's corrections file, the CREST `SOURCES.md` column, the link file's note (§5).
+- [x] Hide the files kept for 07 to 09 in a throwaway clone and run the suite: only the modules on slice 07 to 09's lists may fail.
+- [x] Both suites through the host line at 4096 MiB (SR-2). The gates below. Commit named files.
+- [x] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 
 ## 4. The Negative Space (Constraints)
 
@@ -138,15 +138,15 @@ US1, US3, US7, US8
 
 ## Proof contract
 
-- [ ] The hidden-97 run at the Start sha: command, exit, totals, and its module list against the 25.
-- [ ] The account of the 97 files.
-- [ ] The 25 modules: route, tests before and after.
-- [ ] The "no longer recomputed" list, per release.
-- [ ] The synthetic files: names, script, sha256s.
-- [ ] Each count that moved, old and new, with its reason.
-- [ ] The relabelling examples: the 11 files and their sha256s, the commit before their removal, `test_h_relabel` tests and cases before and after, and the coverage lost per case, with what still checks it.
-- [ ] Slice 05's corrections file, with its lint exit; the `SOURCES.md` and link-file diffs.
-- [ ] The hidden-file run. Both suites against slice 05. ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
+- [x] The hidden-97 run at the Start sha: command, exit, totals, and its module list against the 25.
+- [x] The account of the 97 files.
+- [x] The 25 modules: route, tests before and after.
+- [x] The "no longer recomputed" list, per release.
+- [x] The synthetic files: names, script, sha256s.
+- [x] Each count that moved, old and new, with its reason.
+- [x] The relabelling examples: the 11 files and their sha256s, the commit before their removal, `test_h_relabel` tests and cases before and after, and the coverage lost per case, with what still checks it.
+- [x] Slice 05's corrections file, with its lint exit; the `SOURCES.md` and link-file diffs.
+- [x] The hidden-file run. Both suites against slice 05. ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
 
 ## Source material
 

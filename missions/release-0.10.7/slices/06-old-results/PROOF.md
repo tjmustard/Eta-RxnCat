@@ -10,6 +10,9 @@
 
 ## Artifacts
 
+- proof/01-guard.md - guard PASS: 97 old fixtures: 94 removed, 96 numbers files, 0 scan hits; suites +54 on slice 05 (6384/6247/6244 passed); 3 files kept with their slices
+- proof/01-guard.md - guard PASS: 97 old fixtures: 94 removed, 96 numbers files, 0 scan hits; suites +54 on slice 05 (6384/6247/6244 passed); 3 files kept with their slices
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
