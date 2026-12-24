@@ -96,6 +96,58 @@ def test_mirror_image_is_not_matched() -> None:
     assert P.pair_rmsd(graph_of(mol), ref, mirror).rmsd > 0.2
 
 
+# --- moved_atom of a round-off pair (OPR.0.10.7.7, T-21) ----------------------------------------
+
+
+def _noise_residuals(n: int, atom: int) -> np.ndarray:
+    """Residuals that are all round-off, with the largest on ``atom`` (a numpy-build accident)."""
+    resid = np.full((n, 3), 1e-16)
+    resid[atom] = 1.3e-15
+    return resid
+
+
+@pytest.mark.parametrize("atom", [0, 5, 11, 17])
+def test_moved_atom_of_a_round_off_pair_is_atom_zero_whatever_the_noise(atom: int) -> None:
+    """An exact duplicate pair reports atom 0, wherever the round-off peak falls (both sites)."""
+    moves = np.linalg.norm(_noise_residuals(18, atom), axis=1)
+    assert P._moved_atom(moves) == 0
+
+
+def test_moved_atom_keeps_a_clear_leader_and_the_floor_decides_close_ones() -> None:
+    """A leader clear of the floor keeps its atom; displacements inside it take the lowest."""
+    floor = P.MOVED_ATOM_FLOOR_ANGSTROM
+    assert floor == 1e-9
+    assert P._moved_atom(np.array([0.1, 0.1, 0.5, 0.2])) == 2
+    assert P._moved_atom(np.array([0.1, 1.0, 1.0 - 0.5 * floor, 0.2])) == 1
+    assert P._moved_atom(np.array([0.1, 1.0, 1.0 + 2.0 * floor, 0.2])) == 2
+    assert P._moved_atom(np.array([0.1, 1.0 - 2.0 * floor, 1.0, 0.2])) == 2
+
+
+@pytest.mark.parametrize("atom", [5, 11])
+def test_pair_rmsd_of_a_duplicate_reports_atom_zero_at_the_main_site(
+    atom: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``pair_rmsd`` on an exact duplicate: ``moved_atom`` 0, ``max_displacement`` the largest."""
+    mol = embedded("CC(C)(C)O")
+    n = len(mol.symbols)
+    monkeypatch.setattr(P, "_fit", lambda ref, other, perm: (0.0, _noise_residuals(n, atom)))
+    result = P.pair_rmsd(graph_of(mol), mol.xyz[0], mol.xyz[0])
+    assert result.moved_atom == 0
+    assert result.max_displacement == pytest.approx(1.3e-15 * np.sqrt(3.0), rel=1e-9)
+
+
+@pytest.mark.parametrize("atom", [2, 3])
+def test_refused_pair_of_a_duplicate_reports_atom_zero_at_the_second_site(
+    atom: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The refused-pair fit takes the same rule."""
+    ref = np.arange(12.0).reshape(4, 3) + np.eye(4, 3)
+    monkeypatch.setattr(P, "_fit", lambda ref, other, perm: (0.0, _noise_residuals(4, atom)))
+    result = P._refused_pair(ref, ref.copy())
+    assert result.moved_atom == 0
+    assert result.max_displacement > 0.0
+
+
 # --- symmetric groups --------------------------------------------------------------------------
 
 
