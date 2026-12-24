@@ -642,6 +642,7 @@ nodes:
   - tests/e2e/own_plans.py
   - tests/unit/test_own_plans.py
   - missions/release-0.10.7/slices/05-plans-runs-page/PROOF.md
+  - tests/fixtures/v0.7.0/v070_enum_ethyl_endo_xtb.runrecord.json
   description: >-
     species.py: run_species caches conformers..SPs; kept|superseded_by_push|dropped;
     mirror on the pairing (ADR-0104): degeneracy_check, mirror_partners, mirror_method/mirror_outcome.

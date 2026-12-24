@@ -16,6 +16,7 @@ import numpy as np
 import yaml
 from e2e_env import REPO
 from fixtures import read_xyz
+from our_structures import resolve_path
 
 from eta_rxncat.core import AtomMappingSpec, GraftResult, GraftSpec, MolecularState
 from eta_rxncat.mapping import core_rmsd_angstrom, junction_volumes, perceive_bonds, superpose
@@ -69,7 +70,7 @@ def load_m1() -> M1:
         product_multiplicity=config["product_multiplicity"],
     )
     sha = {
-        name: hashlib.sha256((DATA / config[name]).read_bytes()).hexdigest()
+        name: hashlib.sha256(resolve_path(DATA / config[name]).read_bytes()).hexdigest()
         for name in ("template", "fragment", "reference")
     }
     sha["yaml"] = hashlib.sha256(YAML_PATH.read_bytes()).hexdigest()

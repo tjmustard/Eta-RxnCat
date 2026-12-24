@@ -2,7 +2,7 @@
 
 The fallback loop runs on the stub surface of ``test_ts_ensemble`` with a hand-built candidate
 whose TS templates are TS1a_n shifted by a few mÅ (distinct cache keys, same chemistry). The
-R32 composition tests run the real enumerator on the e2e5 XYZ files.
+R32 composition tests run the real enumerator on our structures.
 """
 
 import sys

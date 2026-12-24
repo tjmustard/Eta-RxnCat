@@ -317,6 +317,7 @@ def test_plan_loader_parity() -> None:
     """
     script = (
         "import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); import v070; "
+        "import our_structures; our_structures.redirect_on = True; "
         "sys.stdout.write(v070.load_enumeration(Path(sys.argv[2])).plan.model_dump_json())"
     )
     done = subprocess.run(

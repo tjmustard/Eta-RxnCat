@@ -10,7 +10,7 @@ intent: "Every unit and integration test that reads one of the 23 old structures
 depends_on: [OPR.0.10.7.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/unit/**/*.py", "tests/integration/**/*.py", tests/conftest.py, "tests/e2e/*.py", "tests/e2e/data/**", tests/fixtures/v0.7.0/v070_enum_ethyl_endo_xtb.runrecord.json]
@@ -77,11 +77,11 @@ US1, US3
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; Start sha.
-- [ ] The helper; the constant; the 81 modules; the yaml; the table of cited numbers.
-- [ ] The hidden-file run in a throwaway clone, through the host line.
-- [ ] The three never-run modules, one host-line job each, candidates to a scratch folder.
-- [ ] Both suites through the host line at 4096 MiB (SR-2). The gates below. Commit named files.
+- [x] `hyper_codegraph.py index`; progress `executing`; Start sha.
+- [x] The helper; the constant; the 81 modules; the yaml; the table of cited numbers.
+- [x] The hidden-file run in a throwaway clone, through the host line.
+- [x] The three never-run modules, one host-line job each, candidates to a scratch folder.
+- [x] Both suites through the host line at 4096 MiB (SR-2). The gates below. Commit named files.
 - [ ] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 
 ## 4. The Negative Space (Constraints)

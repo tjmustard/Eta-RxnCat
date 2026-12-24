@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from numpy.typing import NDArray
+from our_structures import our_xyz
 
 from eta_rxncat.conformers.errors import ConformerInputError
 from eta_rxncat.conformers.pairing import EnsemblePairing
@@ -21,7 +22,6 @@ from eta_rxncat.conformers.ts_sampler import (
 from eta_rxncat.core import MolecularState, TSEnsembleOptions
 from eta_rxncat.mapping import perceive_bonds
 
-XYZ = Path(__file__).resolve().parents[2] / "e2e" / "data" / "e2e5" / "xyz"
 FORMING = [(1, 2), (3, 5)]
 CORE = [0, 1, 2, 3, 4, 5]
 OPTIONS = TSEnsembleOptions(sampler="etkdg")  # v0.9.0's sampler; openconf: test_ts_openconf.py
@@ -29,8 +29,8 @@ Array = NDArray[np.float64]
 
 
 def load(name: str, drop: tuple[int, ...] = ()) -> MolecularState:
-    """Read a Tier 4 xyz file (Liu atom order), optionally dropping atoms."""
-    lines = (XYZ / f"{name}.xyz").read_text(encoding="utf-8").split("\n")
+    """Read one of our Tier 4 structures (Liu atom order), optionally dropping atoms."""
+    lines = our_xyz(name).read_text(encoding="utf-8").split("\n")
     count = int(lines[0])
     rows = [line.split() for line in lines[2 : 2 + count]]
     kept = [r for k, r in enumerate(rows) if k not in drop]

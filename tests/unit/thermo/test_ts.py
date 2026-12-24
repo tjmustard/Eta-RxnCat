@@ -13,6 +13,7 @@ import pytest
 import thermo_geometries as g
 from json_close import assert_json_close, first_string_key, scale_first_float, snapshot_bytes
 from numpy.typing import NDArray
+from our_structures import our_xyz
 from rdkit import Chem
 
 from eta_rxncat.core import (
@@ -37,7 +38,7 @@ from eta_rxncat.thermo.rrho import _thermochemistry
 Array = NDArray[np.float64]
 ANALYSIS = ThermoAnalysisOptions()
 REPO = Path(__file__).parents[3]
-TS1A_N = REPO / "tests" / "e2e" / "data" / "e2e5" / "xyz" / "TS1a_n.xyz"
+TS1A_N = our_xyz("TS1a_n")
 THERMO_SRC = REPO / "src" / "eta_rxncat" / "thermo"
 
 # --- A hand-built 4-atom TS with unequal masses -------------------------------------------------

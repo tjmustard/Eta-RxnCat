@@ -96,8 +96,8 @@ def unit(record: SchedulerRun, node_id: str, level_id: str = "low") -> TSUnitRec
 def check_recorded(member: Any) -> None:
     """The threshold used, the reaction overlap and the highest non-reaction overlap."""
     assert member.min_forming_stretch_overlap == THRESHOLD
-    assert member.forming_stretch_overlap == pytest.approx(0.427, abs=1e-2)
-    assert member.max_non_reaction_overlap == pytest.approx(0.389, abs=1e-2)
+    assert member.forming_stretch_overlap == pytest.approx(0.4375, abs=1e-2)
+    assert member.max_non_reaction_overlap == pytest.approx(0.531, abs=1e-2)
 
 
 @pytest.mark.parametrize(
@@ -298,11 +298,11 @@ def test_a_ts_passing_at_its_threshold_exports_as_passing(
     for passing in found["TSn"]:
         assert passing.passed_bool and passing.reason_codes == []
         assert passing.min_forming_stretch_overlap == THRESHOLD
-        assert passing.forming_overlap == pytest.approx(0.427, abs=1e-2)
-        assert passing.max_non_reaction_overlap == pytest.approx(0.389, abs=1e-2)
+        assert passing.forming_overlap == pytest.approx(0.4375, abs=1e-2)
+        assert passing.max_non_reaction_overlap == pytest.approx(0.531, abs=1e-2)
     passing = found["TSn"][0]
     text = _identity_text(passing, surface.SEED_STATE.symbols)
-    assert "per-TS overlap threshold 0.350, highest non-reaction overlap 0.389" in text
+    assert "per-TS overlap threshold 0.350, highest non-reaction overlap 0.531" in text
 
     entries = ts_review(tmp_path / "review", plan, record, path)
     (entry,) = [e for e in entries if e["node_id"] == "TSn"]

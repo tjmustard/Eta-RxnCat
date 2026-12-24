@@ -210,13 +210,13 @@ WALL_KEYS = ("phase_a_wall_time_s", "wall_time_s")
 PINS = {
     "default": (
         {},
-        "62c6d69ab95adf7df167c90b49215ae58e6876a6d94befa15220e833921233f8",
-        "498fd67a4b9afac94ace9a8fe2146e197cbf531c71bf83a3030499c3ceb06951",
+        "1fcb1ab25bd204df1cf648832b93f3af04abaa90a6e62549ac31ce7355db6bb1",
+        "5412d86c6f1acb5474def311f87ac8ac66d37a4780454bb8e6559ef109dade0b",
     ),
     "fallback": (
         {"endo": ("two_imag", "seed")},
-        "f1e4456243eee036b71d7c30a92e37ca5b61c29bf10ea26a2eabb7d05f7c6983",
-        "d65b06ef83a39aded1f17d3c45b35190602ed22f098afc76673045af6ddde3c6",
+        "c49beff71e396e2eab17961510d741e1e57da5fff64f29606fb07cbb1e59430d",
+        "a918f768187ae8225bce024a81e8049f493f018dda47cf42043064322f641efc",
     ),
 }
 """``(plan arguments, scheduler_run.json sha256 with wall times zeroed, projection sha256)``, each
@@ -324,7 +324,10 @@ def test_a_run_whose_embedding_succeeds_is_byte_equal_to_the_start_sha(
     assert_record_matches_start(dumped, json.loads(record_snapshot))
     # ADR-0108: two sampler records of each run skip 5 and 4 pairs; with their amounts added back
     # the records equal the pins unmoved
-    assert moved == [(5, 25, 202), (4, 26, 210)]
+    # v0.10.7 slice 07 (R30): on our TS1a_n the two records skip 13 and 13 pairs (old 5 and 4; the
+    # moment pre-filter reads the geometry); the amounts are (pairs_prefiltered, pairs_compared,
+    # starts), old (5, 25, 202) and (4, 26, 210), now (13, 17, 138) twice
+    assert moved == [(13, 17, 138), (13, 17, 138)]
     projection = result_projection(record)
     pop_node_energies(projection["nodes"])
     assert_json_close(projection, json.loads(projection_snapshot))

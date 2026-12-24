@@ -227,10 +227,11 @@ def test_a_nan_ratio_is_refused() -> None:
 def test_the_finite_v070_records_reserialise_byte_identically() -> None:
     """Every v0.7.0-shaped record (all finite, no stall) writes back to its own bytes.
 
-    One real record stays until slice 07; two synthetic ones stand for the other 14 that left.
+    The last real record left in v0.10.7 (slice 07, R30: the count was 3, one real and two
+    synthetic); two synthetic ones stand for the 15 that left.
     """
     paths = sorted([*V070.glob("*.runrecord.json"), *SYNTHETIC_V070.glob("*.runrecord.json")])
-    assert len(paths) == 3
+    assert len(paths) == 2
     for path in paths:
         data = path.read_bytes()
         record = RunRecord.model_validate_json(data)

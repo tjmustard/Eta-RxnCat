@@ -309,12 +309,12 @@ RECORDS_V070 = sorted(
 
 
 def test_the_committed_records_are_found() -> None:
-    """The byte test below reads the three v0.7.0-shaped records: one real, two synthetic.
+    """The byte test below reads the two v0.7.0-shaped records: both synthetic.
 
-    The other 14 real ones left with their geometry (v0.10.7 slice 06); the real one stays until
-    slice 07 gives ``test_ts_fallback_seed_checks`` its own structure.
+    The 15 real ones left with their geometry (v0.10.7: 14 in slice 06, the last in slice 07, R30:
+    the count was 3, one real and two synthetic).
     """
-    assert len(RECORDS_V070) == 3
+    assert len(RECORDS_V070) == 2
 
 
 @pytest.mark.parametrize("fixture", RECORDS_V070, ids=lambda p: p.name)

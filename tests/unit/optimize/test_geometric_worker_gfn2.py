@@ -17,10 +17,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from our_structures import our_xyz
 
 from eta_rxncat import _geometric_worker
-
-DATA = Path(__file__).resolve().parents[2] / "e2e" / "data" / "e2e5" / "xyz"
 
 SCRIPT = """
 import hashlib, json, os, sys
@@ -61,12 +60,12 @@ class Recording:
         return self.engine.evaluate(state, forces=forces)
 
 
-data = Path(sys.argv[1])
+ts1a_n, cyclopentadiene = Path(sys.argv[1]), Path(sys.argv[2])
 core = tuple(range(6))
 cases = {
-    "ts1a_n_core_frozen": (read(data / "TS1a_n.xyz", core), core, dict(PRE_RELAX_OPTIONS)),
-    "cyclopentadiene": (read(data / "1_cyclopentadiene.xyz"), (), {}),
-    "ladder": (read(data / "TS1a_n.xyz", core), core, {"maxiter": 3}),
+    "ts1a_n_core_frozen": (read(ts1a_n, core), core, dict(PRE_RELAX_OPTIONS)),
+    "cyclopentadiene": (read(cyclopentadiene), (), {}),
+    "ladder": (read(ts1a_n, core), core, {"maxiter": 3}),
 }
 stage = StageConfig(kind="geometry_opt", engine="xtb_subprocess", method="gfn2",
                     options={"alpb_state": "gsolv"})
@@ -120,7 +119,7 @@ def test_worker_equals_inline_on_gfn2(tmp_path: Path) -> None:
     script.write_text(SCRIPT, encoding="utf-8")
     threads = str(_geometric_worker.WORKER_BLAS_THREADS)
     done = subprocess.run(
-        [sys.executable, str(script), str(DATA)],
+        [sys.executable, str(script), str(our_xyz("TS1a_n")), str(our_xyz("cyclopentadiene"))],
         capture_output=True,
         text=True,
         check=False,

@@ -64,15 +64,16 @@ def test_ok_records_and_chosen_orders_of_hf1() -> None:
     ]
     endo, exo = record(candidate, "ts_endo"), record(candidate, "ts_exo")
     assert (endo.chosen_order_index, exo.chosen_order_index) == (0, 1)
-    assert endo.alignment_rmsd_angstrom == pytest.approx(0.0354, abs=1e-3)
+    # v0.10.7 slice 07 (R30): measured on our structures; old 0.0354, mirror 0.4940, min 1.078
+    assert endo.alignment_rmsd_angstrom == pytest.approx(0.0331, abs=1e-3)
     assert exo.alignment_rmsd_angstrom == pytest.approx(0.0486, abs=1e-3)
     mirror = endo.order_rmsds_angstrom[1]
     assert isinstance(mirror, float)
-    assert mirror == pytest.approx(0.4940, abs=1e-3)
+    assert mirror == pytest.approx(0.4953, abs=1e-3)
     assert exo.order_rmsds_angstrom[0] == "graft_clash"
     for r in (endo, exo):
         assert r.close_contact_count == 0
-        assert r.min_interatomic_distance_angstrom == pytest.approx(1.078, abs=1e-3)
+        assert r.min_interatomic_distance_angstrom == pytest.approx(1.0742, abs=1e-3)
         assert r.index_map is not None and len(r.index_map) == 24
         assert (r.product_charge, r.product_multiplicity) == (0, 1)
         assert r.constrained_core_product_indices == [0, 1, 2, 3, 4, 5]
@@ -123,7 +124,7 @@ def test_mirror_order_grafts_but_is_refused_by_rmsd() -> None:
     """HF-1: the endo mirror order grafts (17 contacts); only the RMSD gate refuses it."""
     found = refused_endo(only_endo(library=[entry(fragment_orders=[EXO_ORDER])]), "alignment_rmsd")
     assert found.close_contact_count == 17
-    assert found.alignment_rmsd_angstrom == pytest.approx(0.4940, abs=1e-3)
+    assert found.alignment_rmsd_angstrom == pytest.approx(0.4953, abs=1e-3)
     assert found.chosen_order_index == 0
     assert found.whole_input_charge_sum_holds_bool is not None
 
