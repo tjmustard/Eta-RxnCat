@@ -37,7 +37,7 @@ The committed plans and fixtures for Liu 2013 become ours: the `e2e5` inputs, th
 - So in `test_t3_tetrazine` on UMA, two gated results can't pass on our structures: the TS3a ΔG‡ window [10.0, 24.0], and the ordering ΔG‡(TS4a) < ΔG‡(TS3a). Both need a TS3a barrier.
 - TS4a's own window [0.7, 14.7] holds on slice 04's number: 11.55 kcal/mol (it was 14.60).
 - The other TS3a checks (convergence, mode count, identity) aren't affected by this.
-- **TJ's ruling (2026-12-23, about 12:20 PM Pacific, "A"; T-20):** the two rows are recorded as a **known fail**, with the reason "no TS3a barrier: dimethyltetrazine is a flagged exception (TJ 12-22)". They are not a stop. The rows stay, with their evidence: the test isn't deleted, skipped or marked to pass, and what each row tests doesn't change. The proof gives each row's outcome and the reason; a strict `xfail` carrying that reason is allowed, a skip is not.
+- **TJ's ruling (2026-12-23, about 12:20 PM Pacific, "A"; T-20):** the two rows are recorded as a **known fail**, with the reason "no TS3a barrier: dimethyltetrazine is a flagged exception (TJ 12-22)". They are not a stop. The rows stay, with their evidence: the test isn't deleted, skipped or marked to pass, and what each row tests doesn't change. The proof gives each row's outcome and the reason; the rows carry no skip or `xfail` marker (slice rules).
 - **§4's stop rule stands for everything else** in `test_t3_tetrazine`, including TS4a's window and the other TS3a checks. A test run by default that pins a TS3a barrier, or the ordering, is recorded the same way and named in the proof; any other new failure from our structures stops the slice.
 
 ### 1. Scope (measured, R28)
