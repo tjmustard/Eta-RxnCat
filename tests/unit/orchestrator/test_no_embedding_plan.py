@@ -210,12 +210,12 @@ WALL_KEYS = ("phase_a_wall_time_s", "wall_time_s")
 PINS = {
     "default": (
         {},
-        "1fcb1ab25bd204df1cf648832b93f3af04abaa90a6e62549ac31ce7355db6bb1",
+        "835e30d1b26c6bfbeb1313a9173b177c941996cbaa74a8d8d5e42ce5d2c3c6b1",
         "5412d86c6f1acb5474def311f87ac8ac66d37a4780454bb8e6559ef109dade0b",
     ),
     "fallback": (
         {"endo": ("two_imag", "seed")},
-        "c49beff71e396e2eab17961510d741e1e57da5fff64f29606fb07cbb1e59430d",
+        "d3a1d44af6b22b122c3c6d1d7730b3d8ff1509159a1db48bc2e0939428db0621",
         "a918f768187ae8225bce024a81e8049f493f018dda47cf42043064322f641efc",
     ),
 }

@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: audit_failed
 node_id: eta_rxncat_species_runner
 parent: null
-hacf_touches: ["tests/unit/**/*.py", "tests/integration/**/*.py", tests/conftest.py, src/eta_rxncat/conformers/pairing.py, "tests/e2e/*.py", "tests/e2e/data/**", tests/fixtures/v0.7.0/v070_enum_ethyl_endo_xtb.runrecord.json]
+hacf_touches: ["tests/unit/**/*.py", "tests/integration/**/*.py", tests/conftest.py, tests/our_structures.py, "tests/unit/orchestrator/data/*.json", src/eta_rxncat/conformers/pairing.py, "tests/e2e/*.py", "tests/e2e/data/**", tests/fixtures/v0.7.0/v070_enum_ethyl_endo_xtb.runrecord.json]
 hacf_oracle: [[uv, run, "--no-sync", ruff, check, .], [uv, run, "--no-sync", ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, "--no-sync", mypy], [uv, run, "--no-sync", pytest], [python3, tools/publish_scrub.py]]
 lore_refs: []
 hacf_legacy_source: null
@@ -127,8 +127,8 @@ US1, US3
 - [x] The three never-run modules: job line, exit, result.
 - [x] The kept run record: sha256 at the Start sha against its numbers file, the `REMOVED` entry, a returning-copy refusal, and its readers before and after.
 - [x] Both suites against slice 06. ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
-- [ ] The `pairing.py` fix: the diff, the floor and its reason, the fork run of the duplicate pair before and after, the tests and both mutations, the committed merges below the floor, and the list of other sites with a verdict each.
-- [ ] From fix round 1 on, the no-extras suite on numpy 2.5.5 is part of the close-out, beside the two suites above.
+- [x] The `pairing.py` fix: the diff, the floor and its reason, the fork run of the duplicate pair before and after, the tests and both mutations, the committed merges below the floor, and the list of other sites with a verdict each.
+- [x] From fix round 1 on, the no-extras suite on numpy 2.5.5 is part of the close-out, beside the two suites above.
 - [ ] Ledger: `hypergraph_updater.py` once after the fix (it reaches `eta_rxncat_conformers`), then `apply-review` at audit.
 
 ## Source material

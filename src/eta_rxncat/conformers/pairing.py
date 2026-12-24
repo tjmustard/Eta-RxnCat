@@ -694,6 +694,26 @@ def _fit(ref: FloatArray, other: FloatArray, perm: IntArray) -> tuple[float, Flo
     return float(np.sqrt((resid**2).sum() / len(ref))), resid
 
 
+MOVED_ATOM_FLOOR_ANGSTROM = 1e-9
+"""Displacements closer than this are equal for ``moved_atom``.
+
+Round-off in a fit is about 1e-15 Angstrom; the smallest distance the pipeline acts on is
+0.125 Angstrom (``rmsd_dedup_angstrom``). Two displacements within 1e-9 Angstrom of each other
+cannot be told apart by anything eta reports, so the choice between them must not depend on the
+last bits of a float (they differ between numpy builds).
+"""
+
+
+def _moved_atom(moves: FloatArray) -> int:
+    """Return the lowest index whose displacement is within the floor of the largest.
+
+    For an exact duplicate pair every displacement is round-off, so this is atom 0 in every
+    numpy build; a pair whose largest displacement leads by more than the floor keeps its atom.
+    """
+    top = float(moves.max())
+    return int(np.flatnonzero(moves >= top - MOVED_ATOM_FLOOR_ANGSTROM)[0])
+
+
 def _best_for_start(
     graph: PairingGraph, ref: FloatArray, other: FloatArray, rotation: FloatArray
 ) -> tuple[IntArray, float, int, bool]:
@@ -764,10 +784,10 @@ def pair_rmsd(graph: PairingGraph, reference_xyz: FloatArray, other_xyz: FloatAr
         raise PairingError("the pairing is not a graph automorphism")
     rmsd, resid = _fit(ref, other, best_perm)
     moves = np.linalg.norm(resid, axis=1)
-    moved = int(np.argmax(moves))
+    moved = _moved_atom(moves)
     return PairResult(
         rmsd=rmsd,
-        max_displacement=float(moves[moved]),
+        max_displacement=float(moves.max()),
         moved_atom=moved,
         mapping=tuple(int(i) for i in best_perm),
         start=best_start,
@@ -1209,10 +1229,10 @@ def _refused_pair(
     if shaped and np.isfinite(ref).all() and np.isfinite(other).all():
         rmsd, resid = _fit(_centred(ref), _centred(other), np.arange(len(ref), dtype=np.intp))
         moves = np.linalg.norm(resid, axis=1)
-        moved = int(np.argmax(moves))
+        moved = _moved_atom(moves)
     return PairResult(
         rmsd=rmsd,
-        max_displacement=float(moves[moved]),
+        max_displacement=float(moves.max()),
         moved_atom=moved,
         mapping=identity,
         start=start,
