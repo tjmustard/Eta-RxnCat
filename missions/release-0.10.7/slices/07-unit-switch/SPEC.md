@@ -10,7 +10,7 @@ intent: "Every unit and integration test that reads one of the 23 old structures
 depends_on: [OPR.0.10.7.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audit_failed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/unit/**/*.py", "tests/integration/**/*.py", tests/conftest.py, "tests/e2e/*.py", "tests/e2e/data/**", tests/fixtures/v0.7.0/v070_enum_ethyl_endo_xtb.runrecord.json]
