@@ -22,7 +22,7 @@ eta v0.10.7 takes the Liu 2013, Cheong 2004 and Falcone 2021 (CPA) structures ou
 - **Liu and Cheong:** eta builds 23 structures itself, and the tests use those. The old results keep their numbers and lose their geometry.
 - **CPA:** the case stays, and its structures are read from the user's copy of the paper's SI (ADR-0099).
 
-It changes no `src/` file, check value or window.
+It changes no check value or window, and one `src/` file: a tie-break in `conformers/pairing.py` (slice 07, T-21).
 
 **Compiled in parts.** Slices 01 to 10 are compiled (03 to 10 on 2026-12-21). **Slices 11 and 12 are held.** 11 waits for its own SPEC; 12 waits for the history rewrite. No one builds from a held row: it gets its own SPEC first.
 
@@ -98,7 +98,7 @@ With everything calculated from them, that is 237 files for the first two and 37
 - **The history rewrite itself.** It has its own approved plan. No slice rewrites, force-pushes, moves a tag or deletes anything on GitHub.
 - The Ru, NHC, Ir, S_N2 and openconf Cu structures. A replacement for Paton 2011.
 - Pd, which moves to a later release.
-- Any change to `src/`, a window, a limit or a check. If a slice seems to need one, it stops.
+- Any change to `src/`, a window, a limit or a check, except slice 07's one fix in `pairing.py` (T-21). If a slice seems to need one, it stops.
 - The TS metric study's decision record, which goes to the next release (lead, 12-14).
 - **Backlog (T-17):** a targeted run of ours that finds real hydrogen-swap examples (`h_relabel`, `h_count_differs`, `heavy_bonds_differ`), so that the relabelling code has real-data tests again after slice 06 drops the 11 old examples (TJ's page option b, 2026-12-22).
 - **Backlog:** the optimizer worker that waits inside `relax_constrained_core` (slice 04's two O_Anti_10 stalls; TJ, 2026-12-22).
@@ -194,6 +194,7 @@ The lead ruled on all of them on 12-14. "Appendix B" is the architect's file nam
 | T-18 | Slices 08 and 09 after 05, 06 and TJ's answers | Facts only. 09 no longer replaces the 14 `tests/data/` files and has no swap stop. `TS_dma_O`'s two UMA rows read fail as ruled in 05 (TJ: "DMA test without gate: FINE"). 08 states that our TS3a has no barrier, so `test_t3_tetrazine`'s UMA TS3a window and ordering can't pass; its stop rule stands until the lead rules | Lead, 12-23 |
 | T-19 | The three old files slice 06 kept as inputs, which neither 07 nor 08 named | Each leaves with the slice that reads it: the v0.7.0 run record with 07 (two of its three readers are unit modules; 07 may change `test_v070_stalls` for it), the two `m1_relaxed` files with 08 (start of TS1b_n in its e2e5 plans; 8 of 10 readers are its modules, and 08 changes the two unit readers). Removed, listed in `removed_originals.py`, checked against slice 06's numbers files; each done-check runs with them hidden | Lead, 12-23 (after slice 06's audit) |
 | T-20 | `test_t3_tetrazine`'s two UMA TS3a rows (window [10.0, 24.0], ordering TS4a < TS3a) | Recorded as a known fail, "no TS3a barrier: dimethyltetrazine is a flagged exception (TJ 12-22)"; kept with their evidence, not a stop | TJ, 12-23 ("A") |
+| T-21 | `moved_atom` of an exact duplicate pair is the argmax of round-off and differs between the two numpy forks (slice 07, fix round 1) | One `src/` fix inside slice 07, not a new slice: in `pairing.py`, at both sites, the lowest index within 1e-9 Å of the largest displacement (atom 0 when all are below it); `max_displacement` unchanged; every pair clear of the floor keeps its `moved_atom`. Other tie sites are listed and go to the lead | Lead, 12-24 |
 
 ### Slices
 
@@ -220,7 +221,7 @@ The table is the order of work, one slice at a time. The lead releases each one.
 The red team measured it with `hyper_ledger.py impact --files` (five paths, `2d4e405`).
 - **Touched:** `eta_rxncat_scaffold` and `eta_rxncat_species_runner`.
 - **Reached:** nine of 22 nodes: those two and casestudy, cli, integration, reporting, review, scheduler, selectivity.
-- No `src/` file changes, so the radius is about tests.
+- One `src/` file changes (`conformers/pairing.py`, slice 07, T-21), which adds `eta_rxncat_conformers`; otherwise the radius is about tests.
 
 ### Slice rules (every slice SPEC carries these)
 
@@ -280,7 +281,7 @@ One ADR: "A structure whose source doesn't allow sharing is replaced by one eta 
 - **DO NOT** render or run a plan that holds a structure made from one of the 23 files.
 - **DO NOT** call our `N_14` the paper's N-14.
 - **DO NOT** let an old energy accept or refuse a TS.
-- **DO NOT** change `src/`, a limit, a window, a tolerance or an existing `ACCEPTANCE_RESULT.json`.
+- **DO NOT** change `src/`, a limit, a window, a tolerance or an existing `ACCEPTANCE_RESULT.json`. The one exception is slice 07's fix in `pairing.py` (T-21).
 - **DO NOT** reuse the path of a file on the withdrawn list.
 - **DO NOT** skip, xfail or deselect a test, except the CPA tests of slice 02.
 - **DO NOT** promote a fixture or approve lore. Only TJ does.
