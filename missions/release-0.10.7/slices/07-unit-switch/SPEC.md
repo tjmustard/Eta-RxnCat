@@ -4,7 +4,7 @@ slice: 07-unit-switch
 mission: release-0.10.7
 status: active
 stage: wip
-verified: "2026-12-23 against 370e6ff (facts-only replan after slice 06's audit)"
+verified: "2026-12-24 against 021178b (replan in fix round 1: one src fix in pairing.py)"
 created: "2026-12-21"
 intent: "Every unit and integration test that reads one of the 23 old structures reads ours instead, so hiding the 23 files breaks no test outside tests/e2e/."
 depends_on: [OPR.0.10.7.6]
@@ -13,7 +13,7 @@ hacf_type: MiniPRD
 hacf_status: audit_failed
 node_id: eta_rxncat_species_runner
 parent: null
-hacf_touches: ["tests/unit/**/*.py", "tests/integration/**/*.py", tests/conftest.py, "tests/e2e/*.py", "tests/e2e/data/**", tests/fixtures/v0.7.0/v070_enum_ethyl_endo_xtb.runrecord.json]
+hacf_touches: ["tests/unit/**/*.py", "tests/integration/**/*.py", tests/conftest.py, src/eta_rxncat/conformers/pairing.py, "tests/e2e/*.py", "tests/e2e/data/**", tests/fixtures/v0.7.0/v070_enum_ethyl_endo_xtb.runrecord.json]
 hacf_oracle: [[uv, run, "--no-sync", ruff, check, .], [uv, run, "--no-sync", ruff, format, "--check", ., "--extend-exclude", spec/archive, "--extend-exclude", spec/process], [uv, run, "--no-sync", mypy], [uv, run, "--no-sync", pytest], [python3, tools/publish_scrub.py]]
 lore_refs: []
 hacf_legacy_source: null
@@ -22,13 +22,15 @@ hacf_legacy_order: null
 
 # MiniPRD: the unit and integration tests switch to our structures
 
-`depends_on`: slice 06 (OPR.0.10.7.6), audited. Node: `eta_rxncat_species_runner`. No `src/` change. CPU only.
+`depends_on`: slice 06 (OPR.0.10.7.6), audited. Node: `eta_rxncat_species_runner`; the one `src/` change (§5) is in `eta_rxncat_conformers`. CPU only.
 
 ## Intent
 
 Every unit and integration test that reads one of the 23 old structures reads ours instead. After this slice, hiding the 23 files breaks no test outside `tests/e2e/`.
 
 **Replanned 2026-12-23, facts only** (mission T-19): this slice also removes one of the three old files that slice 06 kept as inputs (§4).
+
+**Replanned 2026-12-24 in fix round 1** (mission T-21, lead's decision): this slice takes one `src/` fix, in `pairing.py`, because it can't pass without it (§5).
 
 ### 1. What was measured (resolve, 12-15; R27)
 
@@ -56,6 +58,29 @@ Slice 06 removed 94 old files and kept three because tests still read them (slic
 - **Its readers.** `test_ts_fallback_seed_checks` reads its species from our structures or from one of slice 06's synthetic old-format files (`tests/data/old_format/v0.7.0/`, invented coordinates), which it doesn't change. The count tests count what remains. **`test_v070_stalls` is an e2e module that this file forces to change**: the one exception to the Negative Space rule on e2e modules, listed in the proof.
 - **Done-check.** The hidden-file run (§3) hides this file too, and none of its failures come from it. Of the hidden-kept measure at slice 06 (61 failed, 17 errors in 13 modules), the modules above go to 0; the other 10 read `m1_relaxed` and stay for slice 08.
 
+### 5. One src fix: `moved_atom` of a round-off pair (T-21)
+
+**The defect** (builder's job `s0107-07-pair`, both numpy forks). `pair_rmsd` in `src/eta_rxncat/conformers/pairing.py` ends with `moved = int(np.argmax(moves))` over the per-atom displacements. For an exact duplicate pair (RMSD about 6e-16 Å) every displacement is round-off, so `moved_atom` is the argmax of noise: atom 13 under numpy 2.4.6, atom 8 under 2.5.5. It lands in `ensemble.merges[].moved_atom`, so a run record isn't the same across the two locked forks. Our TS1a_n stub makes the openconf sampler return a member identical to the seed, which exposed it; Liu's structure never did. The refused-pair fit in the same file (`moved = int(np.argmax(moves))` after `_fit`) is the second site.
+
+**The fix, at both sites:**
+- `MOVED_ATOM_FLOOR_ANGSTROM = 1e-9`, a module constant.
+- `moved_atom` is the **lowest index** whose displacement is within the floor of the largest: `min(i for i in range(n) if moves[i] >= moves.max() - floor)`.
+- When every displacement is below the floor (an exact duplicate), that rule gives **atom 0**, the fixed value; no second branch is needed.
+- `max_displacement` stays `moves.max()`, the value it reports today. Only the index changes, and only within the floor.
+- Why 1e-9 Å: the round-off seen is about 6e-16 Å, six orders below it. The smallest distance eta acts on in deduplication is 0.125 Å (`rmsd_dedup_angstrom`, `pre_dedup_rmsd_angstrom`), eight orders above. Two displacements closer than 1e-9 Å are equal for anything eta reports.
+
+**Unchanged elsewhere.** A pair whose largest displacement leads the next by more than the floor gets the same `moved_atom` as before. The proof shows it in two ways:
+- Every committed record and snapshot that holds `moved_atom` passes its Start pins unchanged, on both forks (the Start suite's own pins).
+- The proof counts the committed merges whose `max_displacement` is below the floor (the only ones the new rule can record as 0) and lists each with its record; a committed record whose `moved_atom` would change goes to the lead.
+
+**If the two forks still differ** for the duplicate pair after the fix, in `rmsd` or `max_displacement` (noise in the value, not the index), stop and report: that fix isn't in this slice.
+
+**Tests** (in `tests/unit/`): an exact duplicate pair gives the same `moved_atom` (0) under two different noise orderings; a pair with one clear largest displacement still names that atom; the same two for the refused-pair fit. **Mutation both ways:** putting back `argmax` fails the duplicate test, and a floor large enough to swallow a real displacement (or a constant 0) fails the clear-largest test.
+
+**Other sites.** The builder lists every other `argmax`, `argmin` or sort over a displacement or an RMSD in `src/eta_rxncat/conformers/` that can see an exact tie, with a verdict each. A fix beyond the two sites above goes to the lead, not into this slice.
+
+**Decision record.** None proposed: the floor is a tie-break inside ADR-0098's pair result, recorded here and in T-21. If the site list finds more ties, the lead decides whether a record is needed.
+
 ## Covers
 
 US1, US3
@@ -74,6 +99,7 @@ US1, US3
 4. Plan pins outside R31 hold.
 5. The three never-run modules each have a result line; one that fails because of our structures stops the slice.
 6. The kept run record is removed, listed in `REMOVED`, and refused if it returns; its numbers file's `original_sha256` matches; with it hidden, none of its readers fails.
+7. `moved_atom` is the same on both numpy forks for an exact duplicate pair, at both sites; every pair clear of the floor keeps its `moved_atom`; the tests catch both mutations.
 
 ## 3. Implementation Plan (Task List)
 
@@ -90,7 +116,7 @@ US1, US3
 - **DO NOT** change an e2e module beyond what a shared helper forces, or what removing the kept run record forces (`test_v070_stalls`, Intent §4); list any such change.
 - **DO NOT** remove `m1_relaxed.{xtb,uma}.json` (slice 08).
 - **DO NOT** print a coordinate, or read `tests/candidate_outputs/`.
-- **DO NOT** change `src/`.
+- **DO NOT** change `src/` beyond the one fix in `pairing.py` (§5, T-21): no other file in `src/`, and no other behaviour in that one.
 
 ## Proof contract
 
@@ -101,6 +127,9 @@ US1, US3
 - [x] The three never-run modules: job line, exit, result.
 - [x] The kept run record: sha256 at the Start sha against its numbers file, the `REMOVED` entry, a returning-copy refusal, and its readers before and after.
 - [x] Both suites against slice 06. ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
+- [ ] The `pairing.py` fix: the diff, the floor and its reason, the fork run of the duplicate pair before and after, the tests and both mutations, the committed merges below the floor, and the list of other sites with a verdict each.
+- [ ] From fix round 1 on, the no-extras suite on numpy 2.5.5 is part of the close-out, beside the two suites above.
+- [ ] Ledger: `hypergraph_updater.py` once after the fix (it reaches `eta_rxncat_conformers`), then `apply-review` at audit.
 
 ## Source material
 
