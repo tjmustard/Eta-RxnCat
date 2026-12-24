@@ -10,7 +10,7 @@ intent: "Every unit and integration test that reads one of the 23 old structures
 depends_on: [OPR.0.10.7.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/unit/**/*.py", "tests/integration/**/*.py", tests/conftest.py, "tests/e2e/*.py", "tests/e2e/data/**", tests/fixtures/v0.7.0/v070_enum_ethyl_endo_xtb.runrecord.json]
@@ -82,7 +82,7 @@ US1, US3
 - [x] The hidden-file run in a throwaway clone, through the host line.
 - [x] The three never-run modules, one host-line job each, candidates to a scratch folder.
 - [x] Both suites through the host line at 4096 MiB (SR-2). The gates below. Commit named files.
-- [ ] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
+- [x] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 
 ## 4. The Negative Space (Constraints)
 
@@ -94,13 +94,13 @@ US1, US3
 
 ## Proof contract
 
-- [ ] The 81 modules: tests before and after.
-- [ ] The R30 list: value, old, new, reason.
-- [ ] The hidden-23 run at the Start sha: its module list against the 81.
-- [ ] The hidden-file run: command, exit, the failing modules (e2e only).
-- [ ] The three never-run modules: job line, exit, result.
-- [ ] The kept run record: sha256 at the Start sha against its numbers file, the `REMOVED` entry, a returning-copy refusal, and its readers before and after.
-- [ ] Both suites against slice 06. ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
+- [x] The 81 modules: tests before and after.
+- [x] The R30 list: value, old, new, reason.
+- [x] The hidden-23 run at the Start sha: its module list against the 81.
+- [x] The hidden-file run: command, exit, the failing modules (e2e only).
+- [x] The three never-run modules: job line, exit, result.
+- [x] The kept run record: sha256 at the Start sha against its numbers file, the `REMOVED` entry, a returning-copy refusal, and its readers before and after.
+- [x] Both suites against slice 06. ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
 
 ## Source material
 
