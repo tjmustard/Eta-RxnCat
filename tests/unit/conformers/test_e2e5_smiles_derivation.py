@@ -1,13 +1,15 @@
-"""H10: TJ's T1/T2 XYZ re-derive to the input SMILES (v0.3.0 slice 08; tier D, writes nothing).
+"""H10: the T1/T2 structures re-derive to the input SMILES (v0.3.0 slice 08; tier D).
 
-The SMILES in the T1/T2 inputs were derived from TJ's XYZ; this re-derives them with the running
-RDKit and compares molecules (both canonicalised), never strings as written (R30).
+The T1/T2 inputs name four structures; since v0.10.7 (slice 07) each is read as our own structure
+of that role, not the old file. This re-derives their SMILES with the running RDKit and compares
+molecules (both canonicalised), never strings as written (R30).
 """
 
 from pathlib import Path
 
 import pytest
 import yaml
+from our_structures import our_xyz
 from rdkit import Chem
 from rdkit.Chem import rdDetermineBonds
 
@@ -53,4 +55,4 @@ def test_four_tj_structures_present() -> None:
 @pytest.mark.parametrize(("xyz", "smiles"), inputs(), ids=[x for x, _ in inputs()])
 def test_xyz_rederives_to_input_smiles(xyz: str, smiles: str) -> None:
     """The XYZ re-derives to the same molecule as the input SMILES (stereo included)."""
-    assert canonical(derive(E2E5 / xyz)) == canonical(smiles)
+    assert canonical(derive(our_xyz(xyz))) == canonical(smiles)

@@ -1,13 +1,13 @@
-"""Plan builders for the enumerator tests (no tests here): HF-1's lists on the e2e5 XYZ files.
+"""Plan builders for the enumerator tests (no tests here): HF-1's lists on our structures.
 
 The fixtures are read only. Fragment orders are ``[ring sp3 C, sp2 C, sp2 C, ring H]``, paired with
 the TS alignment ``[7, 2, 3, 17]``; the roles come from ``t4_flexible_alkyl.yaml``.
 """
 
-from pathlib import Path
 from typing import Any
 
 from cleanroom import read_xyz
+from our_structures import our_xyz
 
 from eta_rxncat.core import (
     AtomMappingSpec,
@@ -27,7 +27,6 @@ from eta_rxncat.core import (
     TemplateGeometry,
 )
 
-XYZ = Path(__file__).parents[2] / "e2e" / "data" / "e2e5" / "xyz"
 MAX_RMSD = 0.15
 ACTIVE = [0, 1, 2, 3, 4, 5]
 FORMING = [(1, 2), (3, 5)]
@@ -38,8 +37,8 @@ EXO_ORDER = [2, 4, 3, 10]  # sp2 order [4, 3]
 
 
 def xyz_state(name: str, **overrides: Any) -> MolecularState:
-    """Read one e2e5 XYZ file as a neutral singlet, with overrides applied."""
-    xyz = read_xyz(XYZ / f"{name}.xyz")
+    """Read one of our structures (by role or old file name) as a neutral singlet."""
+    xyz = read_xyz(our_xyz(name))
     data: dict[str, Any] = {
         "symbols": xyz.symbols,
         "coordinates": xyz.coordinates.tolist(),

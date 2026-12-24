@@ -19,6 +19,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
+from our_structures import our_xyz
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "e2e"))
 import own_plans as op  # noqa: E402
@@ -112,9 +114,24 @@ def test_the_comparison_names_each_kind_and_leaves_other_empty_for_a_clean_diff(
     assert {r["kind"] for r in op.compare(plan(0.0, False, False), changed)} == {"other"}
 
 
-def _tier5_data(seed: int) -> dict[str, Any]:
+def _plan_with_our_seeds(folder: Path) -> Path:
+    """A copy of the committed Tier 5 UMA plan whose ``seed_xyz`` name our structures.
+
+    The committed plan still names the old Cheong files for its three seeded species (slice 09
+    changes the plan itself); the copy lets this unit test read ours instead (v0.10.7, slice 07).
+    """
+    data = yaml.safe_load(op.committed_path("e2e9/t5.uma").read_text(encoding="utf-8"))
+    for binding in data["species"]:
+        if "seed_xyz" in binding:
+            binding["seed_xyz"] = [str(our_xyz(name)) for name in binding["seed_xyz"]]
+    path = folder / "t5.uma.plan.yaml"
+    path.write_text(yaml.safe_dump(data), encoding="utf-8")
+    return path
+
+
+def _tier5_data(seed: int, folder: Path) -> dict[str, Any]:
     """The committed Tier 5 UMA plan as data, the two SMILES-bound states from an own embed."""
-    data = load_run_plan(op.committed_path("e2e9/t5.uma")).model_dump(mode="json")
+    data = load_run_plan(_plan_with_our_seeds(folder)).model_dump(mode="json")
     smiles = {b["node_id"]: b["smiles"] for b in data["species"]}
     for node in data["graph"]["nodes"]:
         if node["id"] in op.UNSEEDED_NODES:
@@ -133,14 +150,16 @@ def _unseeded_coords(data: dict[str, Any]) -> list[Any]:
     ]
 
 
-def test_an_own_embed_feeds_only_symbols_charge_and_the_atom_order_check() -> None:
+def test_an_own_embed_feeds_only_symbols_charge_and_the_atom_order_check(tmp_path: Path) -> None:
     """Two different embeds of propanal and the product bind to equal species specs."""
     specs = []
     for seed in (1, 2):
-        bound = bind_plan(RunPlan.model_validate(_tier5_data(seed)))
+        bound = bind_plan(RunPlan.model_validate(_tier5_data(seed, tmp_path)))
         specs.append({n: [b.spec for b in bound.species[n]] for n in op.UNSEEDED_NODES})
     assert specs[0] == specs[1]
-    assert _unseeded_coords(_tier5_data(1)) != _unseeded_coords(_tier5_data(2)), "same embeds"
+    assert _unseeded_coords(_tier5_data(1, tmp_path)) != _unseeded_coords(
+        _tier5_data(2, tmp_path)
+    ), "same embeds"
 
 
 def test_own_embed_is_in_addhs_order_and_deterministic() -> None:

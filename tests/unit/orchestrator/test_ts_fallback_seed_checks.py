@@ -5,7 +5,6 @@ Engine-free: the stub surface of ``test_ts_ensemble`` and the fallback helpers o
 GFN2 run (see each XYZ comment line).
 """
 
-import json
 from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
@@ -47,12 +46,6 @@ from eta_rxncat.store import ArtifactStore
 __all__ = ["tag_engine"]  # the autouse fixture that routes xtb_subprocess to the tag engine
 
 DATA = Path(__file__).parent / "data"
-RECORD = (
-    Path(__file__).resolve().parents[2]
-    / "fixtures"
-    / "v0.7.0"
-    / "v070_enum_ethyl_endo_xtb.runrecord.json"
-)
 ONE = TSEnsembleOptions(sampler="etkdg", n_perturb=2, max_research=1)
 # A hydrogen moved next to a far carbon: it breaks its bond and forms a new one.
 H_ATOM, FAR_ATOM = 16, 0
@@ -156,12 +149,17 @@ def run(
 
 
 def topology() -> tuple[list[str], list[tuple[int, int]]]:
-    """The seed's symbols and topology: the graft output's bonds plus the forming bonds."""
-    record = json.loads(RECORD.read_text(encoding="utf-8"))
-    state = MolecularState.model_validate(
-        next(s["state"] for s in record["species"] if s["species_id"] == "TS1a_n__ethyl")
-    )
-    return state.symbols, [*perceive_bonds(state), (1, 2), (3, 5)]
+    """The seed's symbols and topology: the member start's perceived bonds plus the forming bonds.
+
+    Until v0.10.7 (slice 07) the topology came from the v0.7.0 run record's ``TS1a_n__ethyl``
+    species. That record left the tree, so the same 24 atoms and the same 26 bonds are read from
+    the stored member start (checked against the record before it left: same symbols, same bond
+    set).
+    """
+    lines = (DATA / "v070_member1_start.xyz").read_text(encoding="utf-8").splitlines()
+    symbols = [line.split()[0] for line in lines[2 : 2 + int(lines[0])]]
+    state = read_start("v070_member1_start", symbols)
+    return symbols, [*perceive_bonds(state), (1, 2), (3, 5)]
 
 
 def read_start(name: str, symbols: list[str]) -> MolecularState:

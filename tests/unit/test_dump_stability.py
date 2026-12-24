@@ -74,22 +74,22 @@ v0.10.7 slice 06 removed the old results that held Liu 2013 or Cheong 2004 geome
 counted names are exact basenames. Counted from the tree."""
 
 PLAN_SHA256 = {
-    "e2e8/hf13_ts1b_x_graft.uma.plan.yaml": "ac534e5893f5c53d",
-    "e2e8/t3_ts1a_n_dft.plan.yaml": "78af1daad63ebc1a",
-    "e2e8/t4_endo_exo_unmapped.gfn2.plan.yaml": "f2408075bd220449",
-    "e2e8/t4_endo_exo_unmapped.uma.plan.yaml": "f4a446926deca5e2",
-    "e2e8/t4_mapped_selectivity_pruned.gfn2.plan.yaml": "f5c56caf38946dcd",
-    "e2e8/t4_mapped_selectivity_pruned.uma.plan.yaml": "31f88e7fd6be1263",
-    "e2e9/t1.gfn2.plan.yaml": "6ab60da7434cf52b",
-    "e2e9/t1.uma.plan.yaml": "3ab318dcf43663af",
-    "e2e9/t2.gfn2.gas.plan.yaml": "f28ba0b62d463d6f",
-    "e2e9/t2.gfn2.plan.yaml": "53c0449d99a0be5b",
-    "e2e9/t2.uma.gas.plan.yaml": "e7e6abbe2cbc5062",
-    "e2e9/t2.uma.plan.yaml": "5c78a04fdc56a413",
-    "e2e9/t3.gfn2.plan.yaml": "8c43918f4aa922be",
-    "e2e9/t3.uma.plan.yaml": "31d5ccdcf066024b",
-    "e2e9/t5.gfn2.plan.yaml": "482978951c21f665",
-    "e2e9/t5.uma.plan.yaml": "64d7c0ec37288d3b",
+    "e2e8/hf13_ts1b_x_graft.uma.plan.yaml": "02b09fa976d55153",
+    "e2e8/t3_ts1a_n_dft.plan.yaml": "763efe808cf5a45c",
+    "e2e8/t4_endo_exo_unmapped.gfn2.plan.yaml": "458105e4589d4c58",
+    "e2e8/t4_endo_exo_unmapped.uma.plan.yaml": "83df7c722797c7c6",
+    "e2e8/t4_mapped_selectivity_pruned.gfn2.plan.yaml": "6dd5c98883f82d7e",
+    "e2e8/t4_mapped_selectivity_pruned.uma.plan.yaml": "f3322a2de384ab1f",
+    "e2e9/t1.gfn2.plan.yaml": "46a8c48324d787f8",
+    "e2e9/t1.uma.plan.yaml": "5df0d633e7f552f0",
+    "e2e9/t2.gfn2.gas.plan.yaml": "f08a363093860d37",
+    "e2e9/t2.gfn2.plan.yaml": "ee1bda411c00692e",
+    "e2e9/t2.uma.gas.plan.yaml": "8f1a15974d5b0369",
+    "e2e9/t2.uma.plan.yaml": "a89813ff48012fc1",
+    "e2e9/t3.gfn2.plan.yaml": "6fce7041a22108c7",
+    "e2e9/t3.uma.plan.yaml": "b77a64ccba84e949",
+    "e2e9/t5.gfn2.plan.yaml": "63b180111701e52f",
+    "e2e9/t5.uma.plan.yaml": "a1e4980e29c9482e",
 }
 """The first 16 hex digits of each YAML run plan's ``plan_sha256`` at ``e909056``."""
 
@@ -99,7 +99,7 @@ PLAN_SHA256_V0100 = {
     # written by tests/e2e/cu_minimum.py from the located UMA Cu TS (slice 09)
     "openconf_cu/cu_min.uma.plan.yaml": "2fa6d9756daebf0b",
     # the CREST twins of the Tier 5 UMA and Cu UMA plans (slice 12)
-    "e2e9/t5.crest.uma.plan.yaml": "0c6e30fae99e92ee",
+    "e2e9/t5.crest.uma.plan.yaml": "42ddb89dc56ab870",
     "openconf_cu/cu_ts.crest.uma.plan.yaml": "4f5c7cc77cd6cf9c",
 }
 """The plans added in v0.10.0 (slices 04, 09 and 12); they may name v0.10.0 keys."""

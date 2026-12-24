@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from our_structures import our_xyz
 
 import eta_rxncat.core.ts_models as ts_models
 from eta_rxncat.core import TSValidation, TSValidationOptions
@@ -111,24 +112,34 @@ def forming_distances_by_template() -> dict[str, tuple[str, str, float]]:
     bonds["N_14"] = bonds["N_14_prime"]
     found: dict[str, tuple[str, str, float]] = {}
     for name, (i, j) in bonds.items():
+        try:
+            path = our_xyz(name)
+        except FileNotFoundError:
+            continue  # O_13: TJ dropped it (2026-12-21), so no structure of ours
         atoms = [
             (line.split()[0], [float(x) for x in line.split()[1:4]])
-            for line in (E2E9 / "xyz" / f"{name}.xyz").read_text().splitlines()[2:]
+            for line in path.read_text().splitlines()[2:]
         ]
         found[name] = (atoms[i][0], atoms[j][0], math.dist(atoms[i][1], atoms[j][1]))
     return found
 
 
 def test_the_reference_distances_are_the_measured_ones() -> None:
-    """The six pinned Tier 5 forming distances, read from the files, are the documented ones."""
+    """The five pinned Tier 5 forming distances, read from our files, are the documented ones.
+
+    v0.10.7 (slice 07, R30): the pins were measured on the old Tier 5 structures and moved to ours:
+    ``O_Anti_10`` 2.163 -> 1.984, ``O_Syn_11`` 2.159 -> 1.9995, ``N_14`` 1.750 -> 1.8082,
+    ``N_14_prime`` 1.775 -> 1.8330, ``N_Anti_12`` 1.831 -> 1.8588 (a structure of our own search is
+    a different saddle point from the old one). ``O_13`` (old 1.681) has no structure of ours. The
+    tolerance and the windows did not move.
+    """
     found = forming_distances_by_template()
     expected = {
-        "O_13": 1.681,
-        "O_Anti_10": 2.163,
-        "O_Syn_11": 2.159,
-        "N_14": 1.750,
-        "N_14_prime": 1.775,
-        "N_Anti_12": 1.831,
+        "O_Anti_10": 1.984,
+        "O_Syn_11": 1.9995,
+        "N_14": 1.8082,
+        "N_14_prime": 1.8330,
+        "N_Anti_12": 1.8588,
     }
     assert set(found) == set(expected)
     for name, value in expected.items():

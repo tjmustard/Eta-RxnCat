@@ -85,9 +85,12 @@ def test_a_numbers_file_holds_no_geometry_and_names_its_original(path: Path) -> 
         assert hashlib.sha256(original.read_bytes()).hexdigest() == info["original_sha256"]
 
 
-def test_the_94_removed_originals_are_gone_and_their_numbers_name_their_sha256() -> None:
-    """Each removed original is absent; its numbers file records the sha256 listed for it."""
-    assert sum(len(names) for names in removed_originals.REMOVED.values()) == 94
+def test_the_95_removed_originals_are_gone_and_their_numbers_name_their_sha256() -> None:
+    """Each removed original is absent; its numbers file records the sha256 listed for it.
+
+    94 left in slice 06; slice 07 removed the kept v0.7.0 run record, which makes 95 (R30).
+    """
+    assert sum(len(names) for names in removed_originals.REMOVED.values()) == 95
     assert removed_originals.returned(FIXTURES) == []
     for release, names in removed_originals.REMOVED.items():
         for name, sha in names.items():

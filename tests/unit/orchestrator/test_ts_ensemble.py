@@ -20,6 +20,10 @@ import pytest
 from numpy.typing import NDArray
 from test_ts_runner import STAGE, FakeEngine, FakeTS
 
+# test_resume_toy.py runs this module in a subprocess whose path lacks tests/
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from our_structures import our_xyz  # noqa: E402
+
 from eta_rxncat import _geometric_worker
 from eta_rxncat.conformers import forming_bond_configuration
 from eta_rxncat.core import (
@@ -58,7 +62,7 @@ from eta_rxncat.thermo import atomic_masses_amu
 from eta_rxncat.thermo.constants import J_PER_MOL_TO_HARTREE, R_GAS
 
 Array = NDArray[np.float64]
-XYZ = Path(__file__).resolve().parents[2] / "e2e" / "data" / "e2e5" / "xyz" / "TS1a_n.xyz"
+XYZ = our_xyz("TS1a_n")
 FORMING = ((1, 2), (3, 5))
 CORE = [0, 1, 2, 3, 4, 5]
 REACTANTS = (("C1C=CC=C1", 1), ("C1=C1", 1))

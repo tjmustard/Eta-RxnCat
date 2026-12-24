@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from our_structures import our_xyz
 from pydantic import ValidationError
 from rdkit import Chem
 
@@ -34,7 +35,6 @@ from eta_rxncat.orchestrator import (
 )
 
 REPO = Path(__file__).parents[3]
-XYZ = REPO / "tests" / "e2e" / "data" / "e2e5" / "xyz"
 BARRIER_SRC = REPO / "src" / "eta_rxncat" / "orchestrator" / "barrier.py"
 CONFIG = ThermoConfig()
 SHIFT = standard_state_shift_kcal_mol(CONFIG)
@@ -48,8 +48,8 @@ COMPONENTS = {
 
 
 def read_xyz(name: str, charge: int = 0, multiplicity: int = 1) -> MolecularState:
-    """Return the state of one of TJ's committed XYZ files."""
-    lines = (XYZ / name).read_text(encoding="utf-8").splitlines()
+    """Return the state of one of our structures, by role or old file name."""
+    lines = our_xyz(name).read_text(encoding="utf-8").splitlines()
     rows = [line.split() for line in lines[2 : 2 + int(lines[0])]]
     return MolecularState(
         symbols=[r[0] for r in rows],

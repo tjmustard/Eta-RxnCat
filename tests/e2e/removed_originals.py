@@ -1,10 +1,10 @@
-"""The 94 old fixtures that left in v0.10.7 slice 06, by release (the withdrawn originals).
+"""The 95 old fixtures that left in v0.10.7 (slices 06 and 07), by release (the withdrawn originals).
 
 Each held geometry from Liu 2013 or Cheong 2004. Its numbers stay in ``<name>.numbers.json``
 (``old_numbers.py``); the original does not come back. The sha256 is the file's at the commit
-before the removal (``2ba0d40``). The three files kept as inputs until slices 07 and 08 are not
-listed: ``v0.4.0/m1_relaxed.xtb.json``, ``m1_relaxed.uma.json`` and
-``v0.7.0/v070_enum_ethyl_endo_xtb.runrecord.json``.
+before the removal (``2ba0d40``; for ``v0.7.0/v070_enum_ethyl_endo_xtb.runrecord.json``, the one
+slice 06 kept as an input and slice 07 removed, ``f9862dc``). The two files kept as inputs until
+slice 08 are not listed: ``v0.4.0/m1_relaxed.xtb.json`` and ``m1_relaxed.uma.json``.
 
 A record script refuses an original that is back (``refuse_returned``), as v0.10.6's slice 10
 did for Paton's files: a returning original must not verify through its numbers file.
@@ -42,6 +42,7 @@ REMOVED: dict[str, dict[str, str]] = {
     },
     "v0.7.0": {
         "v070_enum_ethyl_endo_uma.runrecord.json": "701a5131f908eff6381c00c2900ca10bedde07a53c45e160d4a90ef238598d3b",
+        "v070_enum_ethyl_endo_xtb.runrecord.json": "cfc1b9a617b0c1cd96db8f0beade6d964ee0e6bb20786a24771498ef3991fcf6",
         "v070_enum_ethyl_exo_uma.runrecord.json": "1c16333907053f5641413cd6f81633b116a5751b6e9fd0c14e74a60123a47fe0",
         "v070_enum_ethyl_exo_xtb.runrecord.json": "f85b0cd95453961f6187b8e85f0851c293808a8c90cdaac3a62cc8ea55aec655",
         "v070_enum_ethyl_selectivity_uma.runrecord.json": "dc0715dafe2020230ba9f0490d559c9e1565eb607996fd331ad0a12272073f4a",

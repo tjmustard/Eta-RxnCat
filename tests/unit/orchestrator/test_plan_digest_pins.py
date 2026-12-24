@@ -18,20 +18,20 @@ E2E8_DIR = Path(__file__).resolve().parents[2] / "e2e" / "data" / "e2e8"
 
 PINNED_PLAN_SHA256 = {
     "hf13_ts1b_x_graft.uma.plan.yaml": (
-        "ac534e5893f5c53dcede94f39b6d6a1aa28b022b8f6f012dcae05ff12f4c123e"
+        "02b09fa976d551537e8b93da76817dc2894996e468d05fa5169d779c9ba52e0e"
     ),
-    "t3_ts1a_n_dft.plan.yaml": "78af1daad63ebc1afd7fa5db1639413c5c57df5d13d2f2ce373dbaa9bca89404",
+    "t3_ts1a_n_dft.plan.yaml": "763efe808cf5a45cf8bec66f727bfc98afa5f4be73ea505291941827530b0089",
     "t4_endo_exo_unmapped.gfn2.plan.yaml": (
-        "f2408075bd2204498ff946bd2be4275512fe8a39f433671ea6a37707e05bc391"
+        "458105e4589d4c58548682f1c9579991c8604d831bedf8e6bf234bab0877d0f2"
     ),
     "t4_endo_exo_unmapped.uma.plan.yaml": (
-        "f4a446926deca5e2207b6bef14ddafbf2695a20266e5686321f87be3a054fa7b"
+        "83df7c722797c7c67b2b51fe83d6391229949fad7b6d4aecfb8fce64552023d6"
     ),
     "t4_mapped_selectivity_pruned.gfn2.plan.yaml": (
-        "f5c56caf38946dcddceac1b58ff1a5e3ca1192460043439a5353fbb0efa01af9"
+        "6dd5c98883f82d7e83c3a84eb89571389a1879358ef76e97b9c2014171ba2775"
     ),
     "t4_mapped_selectivity_pruned.uma.plan.yaml": (
-        "31f88e7fd6be1263ccad73e28fb00105e050154fa1c13b1203c1e016f55d0fc0"
+        "f3322a2de384ab1f7d49e32ad30bcc2cb6711e7337fbeca64ae04ed508c20a08"
     ),
 }
 

@@ -9,6 +9,7 @@ from typing import get_args
 import numpy as np
 import openconf
 import pytest
+from our_structures import our_xyz
 from pydantic import ValidationError
 
 import eta_rxncat.conformers.ts_sampler as sampler
@@ -51,7 +52,7 @@ def read_xyz(path: Path) -> MolecularState:
 
 
 #: proline_N: ``N_Anti_12`` with the forming bond and core of the t5 plan's ``TS_proline_N``.
-PROLINE = read_xyz(DATA / "e2e9" / "xyz" / "N_Anti_12.xyz")
+PROLINE = read_xyz(our_xyz("N_Anti_12"))
 PROLINE_FORMING = [(8, 10)]
 PROLINE_CORE = [6, 7, 8, 3, 4, 10, 11]
 PROLINE_BONDS = [b for b in perceive_bonds(PROLINE) if tuple(sorted(b)) != (8, 10)]
@@ -159,9 +160,12 @@ def test_the_proline_search_keeps_the_frozen_atoms_before_any_reset() -> None:
 def test_proline_openconf_starts_that_differ_by_a_free_rotor_merge_into_the_seed() -> None:
     """Requirement 5, rewritten for ADR-0098 (was: one ``openconf:`` sample survives the table).
 
-    Proline's two openconf starts differ from the seed by RMSD 0.071 and 0.098 A once the free
-    methyl hydrogens (33, 34, 35) leave the comparison (slice 11, decision 8); under the table they
-    were 0.125 A or more. Each is under D, so each merges, and the sampler records both.
+    A start that differs from the seed only by the free methyl hydrogens (33, 34, 35) merges into
+    it, once those leave the comparison (slice 11, decision 8); under the table it was 0.125 A or
+    more away. On the old structure there were two starts, at RMSD 0.071 and 0.098 A, and both
+    merged. On our N_Anti_12 (v0.10.7, slice 07, R30) there are three: ``openconf:0`` merges (0.077
+    A, under D) and ``openconf:1`` and ``openconf:2`` differ from the seed by more and stay as
+    samples. The limit D did not move.
     """
     options = TSEnsembleOptions()
     found = search_ts_samples(
@@ -170,16 +174,14 @@ def test_proline_openconf_starts_that_differ_by_a_free_rotor_merge_into_the_seed
     assert found.sampler_used == "openconf" and found.sampler_fallback_reason is None
     assert found.torsion_supplement == "diene_v1" and found.torsion_supplement_sha256
     assert found.truncated_by_ff_energy is False
-    assert found.generated_before_truncation == 2 and found.samples == ()
+    assert found.generated_before_truncation == 3
+    assert [s.source for s in found.samples] == ["openconf:1", "openconf:2"]
     assert found.rmsd_heavy_atom_only is None and found.dedup is not None
     record = found.dedup
     assert (
         record.pairing.free_rotor_hydrogens == [33, 34, 35] and record.pairing.refused_rotors == []
     )
-    assert [(m.kept, m.merged) for m in record.merges] == [
-        ("seed", "openconf:0"),
-        ("seed", "openconf:1"),
-    ]
+    assert [(m.kept, m.merged) for m in record.merges] == [("seed", "openconf:0")]
     for merge in record.merges:
         assert merge.rmsd_angstrom < options.pre_dedup_rmsd_angstrom
         assert merge.max_displacement_angstrom < P.DISPLACEMENT_MAX_ANGSTROM
@@ -187,7 +189,7 @@ def test_proline_openconf_starts_that_differ_by_a_free_rotor_merge_into_the_seed
 
 
 #: A Diels-Alder TS ETKDG can embed (it embeds nothing for proline_N's fragment, as in v0.9.0).
-DA = read_xyz(DATA / "e2e5" / "xyz" / "TS1a_n.xyz")
+DA = read_xyz(our_xyz("TS1a_n"))
 DA_FORMING = [(1, 2), (3, 5)]
 DA_BONDS = [b for b in perceive_bonds(DA) if tuple(sorted(b)) not in DA_FORMING]
 DA_FROZEN = frozen_atoms(len(DA.symbols), DA_FORMING, range(6), [], DA_BONDS).indices
