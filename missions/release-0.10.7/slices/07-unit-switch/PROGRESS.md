@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
+- hacf_status: audit_failed
 - status: active
-- last event: 2026-12-25T02:37:33+00:00 executed
+- last event: 2026-12-25T02:40:29+00:00 audit_failed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -22,3 +22,4 @@
 - 2026-12-25T02:35:48+00:00 audit_failed - audit FAIL (iteration 2, range 021178b..88863d7): the proof's site list (SPEC section 5, "Other sites") names no site in conformers/ and no sort; the RMSD sort at the GRID_REFINE cut in pairing.py is unlisted. Proof text only. Code, records, the three suites (no-extras numpy 2.5.5 included), mutations and prepush all pass. Loop record hacf-loop-07-unit-switch.md.
 - 2026-12-25T02:37:33+00:00 executing - fix round 2 (audit 07 FAIL iteration 2). Start 88863d7, proof text only. Recorded after the fix commit 3dfa2d1, not before the first edit. escape_tracking: v1
 - 2026-12-25T02:37:33+00:00 executed - fix round 2 commit 3dfa2d1: proof section 10 lists the conformers/ tie sites with verdicts (pairing.py:773 latent/backlog, pairing.py:859 out of scope, energy sorts index-tie-broken, others index sets). No src or test change; lint ok, scrub 0 violations
+- 2026-12-25T02:40:29+00:00 audit_failed - audit FAIL (iteration 3, range 875d564..28d4b25, proof read): proof section 10 says only two conformers sites order by an RMSD or a distance, but the running minimums in pairing.py (518 and 729 strict, 763 and 781 with a 1e-12 floor) select by squared distance or RMSD and are not listed (SPEC section 5, Other sites). Proof text only. Scrub, lint, ruff, format and lore validate exit 0. Loop record hacf-loop-07-unit-switch.md.
