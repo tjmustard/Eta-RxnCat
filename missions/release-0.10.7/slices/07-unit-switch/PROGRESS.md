@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
+- hacf_status: audit_failed
 - status: active
-- last event: 2026-12-24T19:37:14+00:00 executed
+- last event: 2026-12-25T02:35:48+00:00 audit_failed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -19,3 +19,4 @@
 - 2026-12-24T15:08:16+00:00 audit_failed - audit FAIL (iteration 1, range f9862dc..99fb138): in the no-extras numpy 2.5.5 fork (CI's locked sync), test_no_embedding_plan byte_equal_to_the_start_sha[default] and [fallback] fail on merges[0].moved_atom (8 vs 13). Both passed at Start in that fork. Unmet: mini-requirement 1 and the pytest oracle. Loop record hacf-loop-07-unit-switch.md.
 - 2026-12-24T19:37:14+00:00 executing - fix round 1 (audit 07 FAIL). Start 021178b, replan 3db8cac. Recorded after the fix commit 1e22e06, not before the first edit. escape_tracking: v1
 - 2026-12-24T19:37:14+00:00 executed - fix round 1 commit 1e22e06: moved_atom deterministic (pairing.py floor 1e-9 plus lowest index); SI 6397, no-SI 6260, no-extras numpy 2.5.5 6257 passed; proof section 10
+- 2026-12-25T02:35:48+00:00 audit_failed - audit FAIL (iteration 2, range 021178b..88863d7): the proof's site list (SPEC section 5, "Other sites") names no site in conformers/ and no sort; the RMSD sort at the GRID_REFINE cut in pairing.py is unlisted. Proof text only. Code, records, the three suites (no-extras numpy 2.5.5 included), mutations and prepush all pass. Loop record hacf-loop-07-unit-switch.md.
