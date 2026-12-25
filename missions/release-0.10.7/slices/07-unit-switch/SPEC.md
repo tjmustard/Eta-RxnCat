@@ -2,7 +2,7 @@
 id: OPR.0.10.7.7
 slice: 07-unit-switch
 mission: release-0.10.7
-status: active
+status: done
 stage: wip
 verified: "2026-12-24 against 021178b (replan in fix round 1: one src fix in pairing.py)"
 created: "2026-12-21"
@@ -10,7 +10,7 @@ intent: "Every unit and integration test that reads one of the 23 old structures
 depends_on: [OPR.0.10.7.6]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/unit/**/*.py", "tests/integration/**/*.py", tests/conftest.py, tests/our_structures.py, "tests/unit/orchestrator/data/*.json", src/eta_rxncat/conformers/pairing.py, "tests/e2e/*.py", "tests/e2e/data/**", tests/fixtures/v0.7.0/v070_enum_ethyl_endo_xtb.runrecord.json]
