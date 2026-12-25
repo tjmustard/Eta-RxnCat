@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: audit_failed
+- hacf_status: executed
 - status: active
-- last event: 2026-12-25T02:40:29+00:00 audit_failed
+- last event: 2026-12-25T02:42:06+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -23,3 +23,5 @@
 - 2026-12-25T02:37:33+00:00 executing - fix round 2 (audit 07 FAIL iteration 2). Start 88863d7, proof text only. Recorded after the fix commit 3dfa2d1, not before the first edit. escape_tracking: v1
 - 2026-12-25T02:37:33+00:00 executed - fix round 2 commit 3dfa2d1: proof section 10 lists the conformers/ tie sites with verdicts (pairing.py:773 latent/backlog, pairing.py:859 out of scope, energy sorts index-tie-broken, others index sets). No src or test change; lint ok, scrub 0 violations
 - 2026-12-25T02:40:29+00:00 audit_failed - audit FAIL (iteration 3, range 875d564..28d4b25, proof read): proof section 10 says only two conformers sites order by an RMSD or a distance, but the running minimums in pairing.py (518 and 729 strict, 763 and 781 with a 1e-12 floor) select by squared distance or RMSD and are not listed (SPEC section 5, Other sites). Proof text only. Scrub, lint, ruff, format and lore validate exit 0. Loop record hacf-loop-07-unit-switch.md.
+- 2026-12-25T02:42:06+00:00 executing - fix round 3 (audit 07 FAIL iteration 3). Start fc2d220, proof text only. Recorded after the fix commit d9a1b2b. escape_tracking: v1
+- 2026-12-25T02:42:06+00:00 executed - fix round 3 commit d9a1b2b: proof section 10 sweep widened to running minimums and maximums (exact command, 103 hits, verdict per site); sentence corrected. No src or test change; lint ok, scrub 0 violations
