@@ -99,7 +99,7 @@ def graft_candidate(
             "bound_angstrom": FORMING_CORE_BOUND_ANGSTROM,
         },
         "d4_close_contacts": {
-            "status": _status(contacts == {(0, 15), (0, 17), (4, 16), (4, 20)}),
+            "status": _status(contacts == {(0, 15), (0, 18), (4, 16), (4, 20)}),
         },
         "d5_planar_flag": {"status": _status(result.planar_pair_set_bool)},
         "d6_reference_junctions_nonzero": {

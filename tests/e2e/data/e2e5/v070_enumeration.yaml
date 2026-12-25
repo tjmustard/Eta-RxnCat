@@ -15,13 +15,13 @@ reference_graph:
       kind: reactant
       priority: 1
       templates:
-        - {id: cyclopentadiene, rank: 1, xyz: xyz/1_cyclopentadiene.xyz, charge: 0, spin_multiplicity: 1}
+        - {id: cyclopentadiene, rank: 1, xyz: ../../../fixtures/v0.10.7/structures/cyclopentadiene.relaxed.xyz, charge: 0, spin_multiplicity: 1}
     - id: cyclopropene
       label: cyclopropene
       kind: reactant
       priority: 1
       templates:
-        - {id: cyclopropene, rank: 1, xyz: xyz/5_cyclopropene.xyz, charge: 0, spin_multiplicity: 1}
+        - {id: cyclopropene, rank: 1, xyz: ../../../fixtures/v0.10.7/structures/cyclopropene.relaxed.xyz, charge: 0, spin_multiplicity: 1}
     - id: TS1a_n
       label: TS1a_n (endo)
       kind: transition_state
@@ -30,7 +30,7 @@ reference_graph:
       templates:
         - id: TS1a_n
           rank: 1
-          xyz: xyz/TS1a_n.xyz
+          xyz: ../../../fixtures/v0.10.7/structures/TS1a_n.result.xyz
           charge: 0
           spin_multiplicity: 1
           active_atom_indices: [0, 1, 2, 3, 4, 5]
@@ -42,7 +42,7 @@ reference_graph:
       templates:
         - id: TS1a_x
           rank: 1
-          xyz: xyz/TS1a_x.xyz
+          xyz: ../../../fixtures/v0.10.7/structures/TS1a_x.result.xyz
           charge: 0
           spin_multiplicity: 1
           active_atom_indices: [0, 1, 2, 3, 4, 5]

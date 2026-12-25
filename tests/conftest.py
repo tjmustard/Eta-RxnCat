@@ -30,14 +30,12 @@ def _offline_hubs() -> Generator[None]:
 
 @pytest.fixture(autouse=True, scope="session")
 def redirect_old_seeds_to_ours() -> Generator[None]:
-    """Read our structure wherever a committed plan's ``seed_xyz`` names one of the 23 old files.
+    """Read our structure wherever a committed plan's ``seed_xyz`` names an old Tier 5 file.
 
-    v0.10.7, slice 07 (lead ruling, 2026-12-23; override of "plan pins hold", listed in the proof).
-    The committed e2e5/e2e8/e2e9 plans still name the old files, and a plan's digest includes its
-    embedded seed geometry, so the plan-digest pins in the unit tests move to the digests of those
-    plans read on our structures. Only the path of a seed is changed (``our_structures``): no plan
-    file, no limit and no window changes. Slices 08 and 09 replace the committed plans and remove
-    this redirect.
+    v0.10.7, slice 07 (lead ruling, 2026-12-23). Slice 08 replaced every Tier 1-4 plan and YAML, so
+    only the nine Tier 5 files of ``e2e9/xyz`` are still redirected; slice 09 replaces those plans
+    and removes this redirect. Only the path of a seed is changed (``our_structures``): no plan
+    file, no limit and no window changes.
     """
     from our_structures import resolve_path
 
@@ -56,14 +54,16 @@ def redirect_old_seeds_to_ours() -> Generator[None]:
 
 @pytest.fixture(autouse=True, scope="module")
 def redirect_scope(request: pytest.FixtureRequest) -> Generator[None]:
-    """Turn the seed redirect on for tests outside ``tests/e2e/`` and ``test_five_tier_harness``.
+    """Turn the seed redirect on for every module but ``test_e2e9_tier5_data`` (slice 09's).
 
-    Module scope, so a module-scoped fixture of a test module reads through the same setting.
+    That module checks the nine Tier 5 files themselves, so it reads them as they are; every other
+    module that reaches one reads ours (v0.10.7, slice 08). Module scope, so a module-scoped
+    fixture of a test module reads through the same setting.
     """
     import our_structures
 
     path = Path(str(request.module.__file__)).resolve()
-    exempt = "e2e" in path.parts or path.name == "test_five_tier_harness.py"
+    exempt = path.name == "test_e2e9_tier5_data.py"
     our_structures.redirect_on = not exempt
     yield
     our_structures.redirect_on = False

@@ -14,6 +14,7 @@ import numpy as np
 import pytest
 import yaml
 from fixtures import read_xyz
+from our_structures import our_xyz
 from v070 import (
     E2E5,
     ENUMERATION_YAML,
@@ -32,7 +33,7 @@ C7, SP2 = 7, (2, 3)
 DIENE = [0, 1, 4, 5, 6]
 FORMING = [(1, 2), (3, 5)]
 FACE = {"TS1a_n": (1, 1), "TS1a_x": (-1, -1)}
-ANTI_ANGLE_DEG = {"TS1a_n": 179.9, "TS1a_x": 163.5}
+ANTI_ANGLE_DEG = {"TS1a_n": 179.545, "TS1a_x": 163.31}
 # Chosen sp2 pair per (entry, node), and the HF-1 fit ranges (Angstrom, 3 decimals).
 ORDERS = {
     ("ethyl", "TS1a_n"): [3, 4],
@@ -40,15 +41,19 @@ ORDERS = {
     ("npropyl", "TS1a_n"): [5, 4],
     ("npropyl", "TS1a_x"): [4, 5],
 }
-FITS = {"TS1a_n": (0.033, 0.035), "TS1a_x": (0.046, 0.049)}
-MIRROR_FITS = (0.491, 0.494)  # the endo mirror order grafts; the exo one clashes
-REACTANT_FITS = {"ethyl": 0.0525, "npropyl": 0.0496}
+FITS = {"TS1a_n": (0.031, 0.033), "TS1a_x": (0.045, 0.048)}
+MIRROR_FITS = (0.492, 0.495)  # the endo mirror order grafts; the exo one clashes
+REACTANT_FITS = {"ethyl": 0.05270, "npropyl": 0.04992}
+# R30 (slice 08): measured on eta's own TSs and cyclopropene, replacing Liu's. Anti angles
+# 179.9/163.5 -> 179.545/163.31; fits (0.033, 0.035)/(0.046, 0.049) -> (0.031, 0.033)/(0.045,
+# 0.048); mirror (0.491, 0.494) -> (0.492, 0.495); reactant fits 0.0525/0.0496 -> 0.05270/0.04992;
+# shortest contact 1.078 -> 1.0743; rank-1 refused fit 0.888 -> 0.8816. Bounds are unchanged.
 ATOMS = {"ethyl": 24, "npropyl": 27}
 
 
 def ts(name: str) -> MolecularState:
     """Read a Tier 4 TS."""
-    return read_xyz(E2E5 / f"xyz/{name}.xyz", 0, 1)
+    return read_xyz(our_xyz(name), 0, 1)
 
 
 def face(state: MolecularState) -> tuple[int, ...]:
@@ -213,7 +218,7 @@ def test_ts_graft_order_fit_face_and_orientation(entry: str, node: str) -> None:
     else:
         assert isinstance(mirror, float)
         assert MIRROR_FITS[0] <= round(mirror, 3) <= MIRROR_FITS[1]
-    assert r.min_interatomic_distance_angstrom == pytest.approx(1.078, abs=5e-4)
+    assert r.min_interatomic_distance_angstrom == pytest.approx(1.0743, abs=5e-4)
 
     state = product(candidate, node, node)
     assert len(state.symbols) == ATOMS[entry]
@@ -260,7 +265,7 @@ def test_graft_time_rank_1_is_refused_on_alignment() -> None:
     assert candidate.status == "ok" and candidate.graph is not None
     refused = record(candidate, "TS1a_n", "TS1a_n_cp_h")
     assert (refused.status, refused.reason) == ("refused", "alignment_rmsd")
-    assert refused.alignment_rmsd_angstrom == pytest.approx(0.888, abs=5e-4)
+    assert refused.alignment_rmsd_angstrom == pytest.approx(0.8816, abs=5e-4)
     assert record(candidate, "TS1a_n", "TS1a_n").status == "ok"
     (node,) = [n for n in candidate.graph.nodes if n.id == "TS1a_n"]
     assert [(t.id, t.rank) for t in node.templates] == [("TS1a_n__ethyl", 1)]
@@ -288,24 +293,42 @@ def test_run_time_rank_1_grafts_with_the_other_face() -> None:
 
 
 def referenced_xyz() -> list[str]:
-    """Every xyz path the two YAMLs name."""
+    """Every xyz path the two YAMLs name (as written, relative to the YAML's folder)."""
     text = ENUMERATION_YAML.read_text(encoding="utf-8") + FALLBACK_YAML.read_text(encoding="utf-8")
-    return sorted(set(re.findall(r"xyz: (xyz/[\w.]+\.xyz)", text)))
+    return sorted(set(re.findall(r"xyz: ((?:\.\./)*[\w/.]+\.xyz)", text)))
+
+
+OURS_REL = "../../../fixtures/v0.10.7/structures/"
+LIU_ROW = {
+    "cyclopentadiene.relaxed": "1_cyclopentadiene",
+    "cyclopropene.relaxed": "5_cyclopropene",
+    "TS1a_n.result": "TS1a_n",
+    "TS1a_x.result": "TS1a_x",
+}
 
 
 def test_sources_has_a_matching_row_for_every_input() -> None:
-    """SOURCES.md lists each input with its current sha256."""
+    """Each input is eta's own file or an embedded ``r_`` file, and SOURCES.md still lists it.
+
+    R30 (slice 08): the four inputs that were Liu's files are now eta's own structures; the
+    SOURCES.md rows of Liu's files stay (slice 10 rewrites them) and the embedded files keep
+    their sha256 row.
+    """
     text = (E2E5 / "SOURCES.md").read_text(encoding="utf-8")
     section = text.split("## v0.7.0 E2E inputs", 1)[1]
     files = referenced_xyz()
-    assert files == [
-        "xyz/1_cyclopentadiene.xyz",
-        "xyz/5_cyclopropene.xyz",
-        "xyz/TS1a_n.xyz",
-        "xyz/TS1a_x.xyz",
-        "xyz/r_ethyl_cyclopropene.xyz",
-        "xyz/r_npropyl_cyclopropene.xyz",
-    ]
+    assert files == sorted(
+        [f"{OURS_REL}{stem}.xyz" for stem in LIU_ROW]
+        + ["xyz/r_ethyl_cyclopropene.xyz", "xyz/r_npropyl_cyclopropene.xyz"]
+    )
     for name in files:
-        (row,) = [line for line in section.splitlines() if line.startswith(f"| `{name}`")]
-        assert hashlib.sha256((E2E5 / name).read_bytes()).hexdigest() in row
+        if name.startswith(OURS_REL):
+            stem = name.removeprefix(OURS_REL).removesuffix(".xyz")
+            assert (E2E5 / name).resolve() == our_xyz(LIU_ROW[stem]).resolve()
+            (row,) = [
+                x for x in section.splitlines() if x.startswith(f"| `xyz/{LIU_ROW[stem]}.xyz`")
+            ]
+        else:
+            starts = f"| `{name}`"
+            (row,) = [line for line in section.splitlines() if line.startswith(starts)]
+            assert hashlib.sha256((E2E5 / name).read_bytes()).hexdigest() in row

@@ -8,7 +8,7 @@
 schema: 1
 fixture: e2e5_t4_flexible_alkyl
 template:
-  xyz: xyz/TS1a_n.xyz
+  xyz: ../../../fixtures/v0.10.7/structures/TS1a_n.result.xyz
   active_atom_indices: [0, 1, 2, 3, 4, 5]
   keep: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17]
   delete: [16]
@@ -22,7 +22,7 @@ species:
     smiles: C1=CCC=C1
     charge: 0
     spin_multiplicity: 1
-    seed_xyz: [xyz/1_cyclopentadiene.xyz]
+    seed_xyz: [../../../fixtures/v0.10.7/structures/cyclopentadiene.relaxed.xyz]
     conformer_options:
       n_embed: 10
       seed: 42

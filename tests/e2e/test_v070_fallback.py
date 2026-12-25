@@ -23,9 +23,9 @@ import pytest
 from candidates import environment
 from checks import assert_checks_pass, outcome_fields, write
 from e2e_env import DEVICES, RECIPE_PARAMS, acceptance
+from our_structures import our_xyz
 from t4_flexible import run_environment, sha256_file
 from v070 import (
-    E2E5,
     FALLBACK_YAML,
     candidate_dir,
     export_report,
@@ -66,7 +66,7 @@ def unit_params() -> list[Any]:
 def _inputs_sha256() -> dict[str, str]:
     return {
         FALLBACK_YAML.name: sha256_file(FALLBACK_YAML),
-        **{name: sha256_file(E2E5 / name) for name in INPUT_XYZ},
+        **{our_xyz(name).name: sha256_file(our_xyz(name)) for name in INPUT_XYZ},
     }
 
 

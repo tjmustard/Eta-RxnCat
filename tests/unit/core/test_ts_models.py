@@ -215,7 +215,7 @@ def _optimizer_blocks(value: object) -> list[dict[str, Any]]:
     return found
 
 
-@pytest.mark.parametrize(("version", "expected_count"), [("v0.3.0", 0), ("v0.4.0", 2)])
+@pytest.mark.parametrize(("version", "expected_count"), [("v0.3.0", 0), ("v0.4.0", 0)])
 def test_promoted_fixture_optimizer_blocks_validate(version: str, expected_count: int) -> None:
     """Every committed fixture optimizer block loads unchanged under the widened name.
 

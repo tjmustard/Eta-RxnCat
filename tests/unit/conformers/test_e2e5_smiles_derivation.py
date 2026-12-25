@@ -1,8 +1,9 @@
 """H10: the T1/T2 structures re-derive to the input SMILES (v0.3.0 slice 08; tier D).
 
-The T1/T2 inputs name four structures; since v0.10.7 (slice 07) each is read as our own structure
-of that role, not the old file. This re-derives their SMILES with the running RDKit and compares
-molecules (both canonicalised), never strings as written (R30).
+The T1/T2 inputs name four structures; since v0.10.7 (slice 08) each YAML names our own structure
+of that role under ``tests/fixtures/v0.10.7/structures/``, not the old file. This re-derives their
+SMILES with the running RDKit and compares molecules (both canonicalised), never strings as
+written (R30).
 """
 
 from pathlib import Path
@@ -43,16 +44,18 @@ def derive(path: Path) -> str:
 
 
 def test_four_tj_structures_present() -> None:
-    """T1 has one seed and T2 three: TJ's four XYZ files."""
+    """T1 has one seed and T2 three: the four structures, each one of ours."""
+    ours = "../../../fixtures/v0.10.7/structures/"
     assert sorted(xyz for xyz, _ in inputs()) == [
-        "xyz/1_cyclopentadiene.xyz",
-        "xyz/2_dimethoxybutadiene.xyz",
-        "xyz/5_cyclopropene.xyz",
-        "xyz/P1a_n.xyz",
+        f"{ours}P1a_n.relaxed.xyz",
+        f"{ours}cyclopentadiene.relaxed.xyz",
+        f"{ours}cyclopropene.relaxed.xyz",
+        f"{ours}dimethoxybutadiene.relaxed.xyz",
     ]
+    assert all((E2E5 / xyz).resolve().parent == our_xyz("TS1a_n").parent for xyz, _ in inputs())
 
 
-@pytest.mark.parametrize(("xyz", "smiles"), inputs(), ids=[x for x, _ in inputs()])
+@pytest.mark.parametrize(("xyz", "smiles"), inputs(), ids=[Path(x).name for x, _ in inputs()])
 def test_xyz_rederives_to_input_smiles(xyz: str, smiles: str) -> None:
     """The XYZ re-derives to the same molecule as the input SMILES (stereo included)."""
-    assert canonical(derive(our_xyz(xyz))) == canonical(smiles)
+    assert canonical(derive((E2E5 / xyz).resolve())) == canonical(smiles)

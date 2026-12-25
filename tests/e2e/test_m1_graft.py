@@ -29,12 +29,15 @@ def graft_and_map() -> tuple[GraftResult, list[int]]:
 
 
 def test_m1_graft_formula_and_alignment(graft_and_map: tuple[GraftResult, list[int]]) -> None:
-    """Check 1: 21 atoms with TS1b_n's formula; alignment RMSD 0.11573 +- 1e-4 Angstrom."""
+    """Check 1: 21 atoms with TS1b_n's formula; alignment RMSD 0.10470 +- 1e-4 Angstrom.
+
+    R30 (slice 08): ours 0.10470, Liu 0.11573.
+    """
     result, _ = graft_and_map
     reference = load_m1().reference
     assert len(result.product.symbols) == 21
     assert Counter(result.product.symbols) == Counter(reference.symbols)
-    assert result.alignment_rmsd_angstrom == pytest.approx(0.11573, abs=1e-4)
+    assert result.alignment_rmsd_angstrom == pytest.approx(0.10470, abs=1e-4)
     assert result.constrained_core_product_indices == [1, 2, 3, 5]
     assert result.active_product_indices == [0, 1, 2, 3, 4, 5]
     assert (result.product.charge, result.product.spin_multiplicity) == (0, 1)
@@ -59,18 +62,24 @@ def test_m1_forming_core_rmsd(graft_and_map: tuple[GraftResult, list[int]]) -> N
     rmsds = rmsds_to_reference(result.product.coordinates, load_m1().reference, result, mapping)
     print("pure-graft RMSDs to TS1b_n:", rmsds)
     assert rmsds["forming_core_rmsd_angstrom"] <= FORMING_CORE_BOUND_ANGSTROM
-    assert rmsds["forming_core_rmsd_angstrom"] == pytest.approx(0.04976, abs=1e-4)
-    assert rmsds["active_rmsd_angstrom"] == pytest.approx(0.04220, abs=1e-4)
-    assert rmsds["full_rmsd_angstrom"] == pytest.approx(0.7794, abs=1e-4)
+    assert rmsds["forming_core_rmsd_angstrom"] == pytest.approx(
+        0.04331, abs=1e-4
+    )  # R30: Liu 0.04976
+    assert rmsds["active_rmsd_angstrom"] == pytest.approx(0.03636, abs=1e-4)  # R30: Liu 0.04220
+    assert rmsds["full_rmsd_angstrom"] == pytest.approx(0.6503, abs=1e-4)  # R30: Liu 0.7794
 
 
 def test_m1_close_contacts(graft_and_map: tuple[GraftResult, list[int]]) -> None:
-    """Check 4: exactly the four recorded contacts (1.3 x covalent radii; never raised)."""
+    """Check 4: exactly the four recorded contacts (1.3 x covalent radii; never raised).
+
+    R30 (slice 08): measured on our own TS1a_n and cyclobutene; Liu's set had (0, 17) where ours
+    has (0, 18), and the distances moved (1.9598, 1.1218, 1.9611, 1.1251). The 1.3 factor stays.
+    """
     result, _ = graft_and_map
     contacts = {(c.i, c.j): c.distance_angstrom for c in result.close_contacts}
     print("close contacts:", contacts)
-    assert set(contacts) == {(0, 15), (0, 17), (4, 16), (4, 20)}
-    expected = {(0, 15): 1.9598, (0, 17): 1.1218, (4, 16): 1.9611, (4, 20): 1.1251}
+    assert set(contacts) == {(0, 15), (0, 18), (4, 16), (4, 20)}
+    expected = {(0, 15): 1.8544, (0, 18): 1.0179, (4, 16): 1.8557, (4, 20): 1.0264}
     for pair, distance in expected.items():
         assert contacts[pair] == pytest.approx(distance, abs=1e-4)
 
@@ -83,15 +92,19 @@ def test_m1_planarity_and_junctions(graft_and_map: tuple[GraftResult, list[int]]
     print("pure-graft junctions:", [j.model_dump() for j in result.junctions])
     assert junctions == [(2, 15), (3, 16)]
     for junction in result.junctions:
-        assert junction.signed_volume_angstrom3 == pytest.approx(-0.0006, abs=1e-4)
+        # R30: ours -0.0174 (Liu -0.0006); the 1e-4 tolerance is unchanged.
+        assert junction.signed_volume_angstrom3 == pytest.approx(-0.0174, abs=1e-4)
 
 
 def test_m1_reference_junctions_nonzero(graft_and_map: tuple[GraftResult, list[int]]) -> None:
-    """Check 6: TS1b_n's junction volumes under the map are nonzero (+-0.8505 A^3)."""
+    """Check 6: TS1b_n's junction volumes under the map are nonzero.
+
+    R30 (slice 08): ours +0.9005 and -0.9071 A^3, Liu +-0.8505.
+    """
     result, mapping = graft_and_map
     rows = reference_junction_signs(result, load_m1().reference, mapping, 0.05)
     print("TS1b_n junctions under the map:", rows)
     assert [(r["template_atom"], r["appended_atom"]) for r in rows] == [(2, 15), (3, 16)]
     assert [r["sign"] for r in rows] == [1, -1]
-    for row, volume in zip(rows, (0.8505, -0.8505), strict=True):
+    for row, volume in zip(rows, (0.9005, -0.9071), strict=True):
         assert row["signed_volume_angstrom3"] == pytest.approx(volume, abs=1e-4)

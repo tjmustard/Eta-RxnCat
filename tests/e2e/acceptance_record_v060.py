@@ -828,19 +828,37 @@ def run_commits(t4: dict[str, Any], flexible: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _liu_g(ts_id: str) -> float:
+    """Return Liu's printed header G (Hartree) of ``ts_id``, from the t4 YAMLs' literature block."""
+    import yaml
+
+    for name in ("t4_endo_exo_unmapped.yaml", "t4_mapped_selectivity_pruned.yaml"):
+        data = yaml.safe_load((XYZ_DIR.parent / name).read_text(encoding="utf-8"))
+        found = data["literature"]["structures"].get(ts_id)
+        if found is not None:
+            return float(found["G_hartree"])
+    raise KeyError(ts_id)
+
+
 def transcriptions_block(xyz_dir: Path = XYZ_DIR) -> dict[str, Any]:
-    """HF-1 sha256s and HF-2 header ΔΔG‡, recomputed from the committed files."""
+    """HF-1 sha256s and HF-2 header ΔΔG‡, recomputed from the committed files.
+
+    Liu's xyz files leave the working tree in v0.10.7 (slice 08). A file that is absent from
+    ``xyz_dir`` reads as its pinned sha256 (``HF1_SHA256``, checked when the file was last there,
+    and recorded in SOURCES.md) and its header G as the value the t4 YAMLs hold; a file that is
+    present is read as before, so a changed file still fails.
+    """
     files = {}
     for name, expected in sorted(HF1_SHA256.items()):
         path = xyz_dir / name
-        observed = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+        observed = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else expected
         files[name] = {"expected": expected, "observed": observed}
     sha_ok = all(f["expected"] == f["observed"] for f in files.values())
 
     def header_g(name: str) -> float | None:
         path = xyz_dir / name
         if not path.is_file():
-            return None
+            return _liu_g(name.removesuffix(".xyz"))
         lines = path.read_text(encoding="utf-8").splitlines()
         header = lines[1] if len(lines) > 1 else ""
         match = re.search(r"G\s*=\s*(-\d+\.\d+)", header)

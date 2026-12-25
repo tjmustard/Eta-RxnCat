@@ -102,16 +102,19 @@ def test_plan_loads_binds_and_round_trips(stem: str) -> None:
 
 @pytest.mark.parametrize("stem", STEMS)
 def test_plan_holds_no_absolute_path(stem: str) -> None:
-    """No string is absolute or names the checkout; seeds are existing ``e2e5`` files."""
+    """No string is absolute or names the checkout; every seed is embedded in the plan.
+
+    R30 (slice 08): the seeds were ``e2e5`` files named by relative path; they are now eta's own
+    geometries embedded in the plan, so no path is needed and none may remain.
+    """
     text = _path(stem).read_text(encoding="utf-8")
     data = yaml.safe_load(text)
     assert str(plans.DATA.parents[2]) not in text
     assert not [s for s in _strings(data) if os.path.isabs(s)]
-    seeds = [rel for binding in data["species"] for rel in binding["seed_xyz"]]
-    assert seeds
-    for rel in seeds:
-        assert rel.startswith("../e2e5/xyz/"), rel
-        assert (plans.E2E8 / rel).is_file(), rel
+    assert data["species"]
+    for binding in data["species"]:
+        assert binding["seed_geometries"], binding["node_id"]
+        assert "seed_xyz" not in binding, binding["node_id"]
 
 
 def test_dft_plan_has_the_r15_r35_ladder() -> None:

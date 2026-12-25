@@ -9,7 +9,7 @@ species:
     smiles: C1=CCC=C1
     charge: 0
     spin_multiplicity: 1
-    seed_xyz: [xyz/1_cyclopentadiene.xyz]
+    seed_xyz: [../../../fixtures/v0.10.7/structures/cyclopentadiene.relaxed.xyz]
     conformer_options:
       n_embed: 10
       seed: 42
@@ -17,7 +17,7 @@ species:
     smiles: C1=CC1
     charge: 0
     spin_multiplicity: 1
-    seed_xyz: [xyz/5_cyclopropene.xyz]
+    seed_xyz: [../../../fixtures/v0.10.7/structures/cyclopropene.relaxed.xyz]
     conformer_options:
       n_embed: 10
       seed: 42
@@ -28,9 +28,9 @@ pathways:
     spin_multiplicity: 1
     active_atom_indices: [0, 1, 2, 3, 4, 5]
     forming_bonds: [[1, 2], [3, 5]]
-    start_xyz: xyz/TS1a_n.xyz
+    start_xyz: ../../../fixtures/v0.10.7/structures/TS1a_n.result.xyz
     reference:
-      xyz: xyz/TS1a_n.xyz
+      xyz: ../../../fixtures/v0.10.7/structures/TS1a_n.result.xyz
       start_to_reference_map: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
       map_rule: "identity: the start is the reference geometry"
   - pathway: exo
@@ -39,9 +39,9 @@ pathways:
     spin_multiplicity: 1
     active_atom_indices: [0, 1, 2, 3, 4, 5]
     forming_bonds: [[1, 2], [3, 5]]
-    start_xyz: xyz/TS1a_x.xyz
+    start_xyz: ../../../fixtures/v0.10.7/structures/TS1a_x.result.xyz
     reference:
-      xyz: xyz/TS1a_x.xyz
+      xyz: ../../../fixtures/v0.10.7/structures/TS1a_x.result.xyz
       start_to_reference_map: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
       map_rule: "identity: the start is the reference geometry"
 selectivity:

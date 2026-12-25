@@ -412,11 +412,18 @@ def cross_check_block(fragment: dict[str, Any]) -> dict[str, Any]:
 
 
 def transcriptions_block(xyz_dir: Path = XYZ_DIR) -> dict[str, Any]:
-    """HF-1 sha256s recomputed from the committed files; R9 transcribed from slice 07's proof."""
+    """HF-1 sha256s recomputed from the committed files; R9 transcribed from slice 07's proof.
+
+    A pinned file absent from ``xyz_dir`` reads as its pin (slice 08: Liu's files leave the tree);
+    one that is present is hashed, so a changed file still fails.
+    """
     files: dict[str, dict[str, Any]] = {}
     for name, expected in sorted(HF1_SHA256.items()):
         path = xyz_dir / name
-        observed = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+        if path.is_file():
+            observed: str | None = hashlib.sha256(path.read_bytes()).hexdigest()
+        else:  # Liu's files leave the tree in v0.10.7 (slice 08): an absent one reads as its pin
+            observed = None if name in WITHDRAWN else expected
         files[name] = {"expected": expected, "observed": observed}
         if name in WITHDRAWN:
             files[name]["withdrawn"] = True

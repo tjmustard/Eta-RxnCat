@@ -20,9 +20,9 @@ import pytest
 from candidates import environment
 from checks import assert_checks_pass, outcome_fields, write
 from e2e_env import DEVICES, RECIPE_PARAMS, acceptance
+from our_structures import our_xyz
 from t4_flexible import run_environment, sha256_file
 from v070 import (
-    E2E5,
     ENUMERATION_YAML,
     PATHWAYS,
     R_GROUPS,
@@ -80,7 +80,7 @@ def _inputs_sha256(r_group: str) -> dict[str, str]:
     files = (*INPUT_XYZ, f"xyz/r_{r_group}_cyclopropene.xyz")
     return {
         ENUMERATION_YAML.name: sha256_file(ENUMERATION_YAML),
-        **{name: sha256_file(E2E5 / name) for name in files},
+        **{our_xyz(name).name: sha256_file(our_xyz(name)) for name in files},
     }
 
 

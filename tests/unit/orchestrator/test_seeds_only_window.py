@@ -458,14 +458,14 @@ def test_a_bad_window_is_refused(window: tuple[float, float]) -> None:
 # --- Digest and key neutrality ---------------------------------------------------------------
 
 E2E9_PLAN_SHA256 = {
-    "t1.gfn2": "46a8c48324d787f8ab5fd467adfe8061341ecf267e6771974466c622f8d3dab7",
-    "t1.uma": "5df0d633e7f552f0ab3a29c725efacbb9c032fba45b6a54919e791e93decf04d",
-    "t2.gfn2.gas": "f08a363093860d37b9be81a0eba111a1f10c263281547dbb9f6ec4c9e65ca42c",
-    "t2.gfn2": "ee1bda411c00692e8b1ef350035dd2b1b214112961901ab71d9edf2b354241ec",
-    "t2.uma.gas": "8f1a15974d5b036970cbe6a5250f8962eebaaf34d5aed4100bce2acbf46bcaa8",
-    "t2.uma": "a89813ff48012fc16caead8f2b1a2aa9cd626d706ad0f85d6af69ee380e6620c",
-    "t3.gfn2": "6fce7041a22108c7d95258de00903bc1c2c5aa53a03f6213e6493f47e5e883f9",
-    "t3.uma": "b77a64ccba84e94928e89ab351fba2219194b408a76c6e43e52c2f52c50e8bcb",
+    "t1.gfn2": "ff0d3daef974487acb1dfbcd4273e95a7a0f1dce8821cb3919d748a616fd7b8d",
+    "t1.uma": "bda98a6fd28d38ff180888530076004c7a1d50d629f8c56549c43943e5971e20",
+    "t2.gfn2.gas": "6bc5b5c9637229ee8a4943912dec6b83045db08971c77b34e61583c54eb85b50",
+    "t2.gfn2": "5ae5f80727eddb4a14e7d9a4470df4b828fc197b9d57f966c5111ee927fe1281",
+    "t2.uma.gas": "32ac35fc91c54daf82063b73a0d89b2f115dfa85fb79af3c2bfade820928d123",
+    "t2.uma": "2abc25c9d1b353bf8241e5614c61e2847d74d794b297310a9df13647988f3b71",
+    "t3.gfn2": "25f96f973907ee56df42225d0d2c46bfa54a8ce080e79e141f550a31b91cb6b5",
+    "t3.uma": "91b4f619ed1cc0e94515d9f6895ab65ab8de040187c1381d82ba8795526d0305",
     "t5.crest.uma": "42ddb89dc56ab8707630dfd9ccf324fcdf99e492137937bfe41fc1f92af2b682",
     "t5.gfn2": "63b180111701e52f677c8b0677de2d0fbe6400f80ccb539a593f3e97735777e9",
     "t5.uma": "a1e4980e29c9482e91ed1c827954b08512d1f90c1f900e6e298a037531ad159e",

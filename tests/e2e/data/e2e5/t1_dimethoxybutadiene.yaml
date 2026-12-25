@@ -6,7 +6,7 @@ species:
     smiles: C=C(/C=C/OC)OC
     charge: 0
     spin_multiplicity: 1
-    seed_xyz: [xyz/2_dimethoxybutadiene.xyz]
+    seed_xyz: [../../../fixtures/v0.10.7/structures/dimethoxybutadiene.relaxed.xyz]
     conformer_options:
       n_embed: 40
       seed: 42

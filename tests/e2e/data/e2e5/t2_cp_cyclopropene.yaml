@@ -6,7 +6,7 @@ species:
     smiles: C1=CCC=C1
     charge: 0
     spin_multiplicity: 1
-    seed_xyz: [xyz/1_cyclopentadiene.xyz]
+    seed_xyz: [../../../fixtures/v0.10.7/structures/cyclopentadiene.relaxed.xyz]
     conformer_options:
       n_embed: 10
       seed: 42
@@ -14,7 +14,7 @@ species:
     smiles: C1=CC1
     charge: 0
     spin_multiplicity: 1
-    seed_xyz: [xyz/5_cyclopropene.xyz]
+    seed_xyz: [../../../fixtures/v0.10.7/structures/cyclopropene.relaxed.xyz]
     conformer_options:
       n_embed: 10
       seed: 42
@@ -22,7 +22,7 @@ species:
     smiles: C1=C[C@H]2C[C@@H]1[C@H]1C[C@H]12
     charge: 0
     spin_multiplicity: 1
-    seed_xyz: [xyz/P1a_n.xyz]
+    seed_xyz: [../../../fixtures/v0.10.7/structures/P1a_n.relaxed.xyz]
     conformer_options:
       n_embed: 10
       seed: 42

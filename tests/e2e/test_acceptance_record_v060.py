@@ -412,14 +412,9 @@ def test_transcriptions_hold_on_the_committed_files() -> None:
 
 
 def test_a_changed_transcription_fails(tmp_path: Path) -> None:
-    """A changed transcription fails."""
-    for name in HF1_SHA256:
-        src = Path(__file__).parent / "data" / "e2e5" / "xyz" / name
-        (tmp_path / name).write_bytes(src.read_bytes())
-    for name in ("TS1a_n.xyz", "TS1b_n.xyz"):
-        src = Path(__file__).parent / "data" / "e2e5" / "xyz" / name
-        (tmp_path / name).write_bytes(src.read_bytes())
+    """A changed transcription fails; a file that is absent reads as its pin (slice 08)."""
     assert transcriptions_block(tmp_path)["sha256"]["status"] == "pass"
+    assert transcriptions_block(tmp_path)["header_ddG"]["status"] == "pass"
     (tmp_path / "TS1a_x.xyz").write_text("tampered\n", encoding="utf-8")
     block = transcriptions_block(tmp_path)
     assert block["sha256"]["status"] == "fail"

@@ -7,7 +7,7 @@ species:
     smiles: FC(F)(F)c1nnc(C(F)(F)F)nn1
     charge: 0
     spin_multiplicity: 1
-    seed_xyz: [xyz/4_bis_cf3_tetrazine.xyz]
+    seed_xyz: [../../../fixtures/v0.10.7/structures/bis_cf3_tetrazine.relaxed.xyz]
     conformer_options:
       n_embed: 10
       seed: 42
@@ -15,7 +15,7 @@ species:
     smiles: C1=CC1
     charge: 0
     spin_multiplicity: 1
-    seed_xyz: [xyz/5_cyclopropene.xyz]
+    seed_xyz: [../../../fixtures/v0.10.7/structures/cyclopropene.relaxed.xyz]
     conformer_options:
       n_embed: 10
       seed: 42
@@ -28,8 +28,8 @@ ts:
   # Two single CF3 grafts on TS3a (mission R22); TS3a's active set [0..7] is set on the template.
   # Liu's TS4a is the reference only, never a coordinate donor (N13).
   start_grafts:
-    template: xyz/TS3a.xyz
-    fragment: xyz/4_bis_cf3_tetrazine.xyz
+    template: ../../../fixtures/v0.10.7/structures/TS3a.result.xyz
+    fragment: ../../../fixtures/v0.10.7/structures/bis_cf3_tetrazine.relaxed.xyz
     grafts:
     - keep: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 18, 19, 20]
       delete: [15, 16, 17]  # the H of methyl C10
@@ -45,7 +45,7 @@ ts:
       core: [0, 3, 6, 7]
       maxiter: 200
 reference:
-  xyz: xyz/TS4a.xyz
+  xyz: ../../../fixtures/v0.10.7/structures/TS4a.result.xyz
   start_to_reference_map: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 17, 18, 19, 20, 14, 15, 16, 10, 11, 12]
   map_rule: "mission HF-10 (v0.4.0 R2 rule): lexicographically smallest element-preserving isomorphism of graft 2's source_bonds graph onto TS4a's perceived graph; no coordinates"
 barrier:

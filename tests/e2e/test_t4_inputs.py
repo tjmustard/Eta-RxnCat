@@ -16,8 +16,10 @@ from typing import Any
 import numpy as np
 import pytest
 import yaml
+from acceptance_record_v060 import HF1_SHA256
 from fixtures import DATA, T4_YAMLS, T4Fixture, load_t4_fixture, read_xyz, t4
 from m1 import derive_map, forming_core_rmsd_angstrom
+from our_structures import our_xyz
 from rdkit import Chem
 from rdkit.Chem import rdDetermineBonds
 from test_t3_inputs import components, formula
@@ -30,26 +32,20 @@ from eta_rxncat.mapping import graft, perceive_bonds
 E2E5 = DATA / "e2e5"
 XYZ = E2E5 / "xyz"
 
-# Mission HF-1: sha256, formula and fragment count of the three new files.
+# Mission HF-1: sha256, formula and fragment count of eta's own file for each role. R30 (slice 08):
+# the sha256 moved from Liu's file (HF1_SHA256, SOURCES.md) to ours; formula and fragments are
+# the same.
 NEW_FILES = {
-    "TS1a_x.xyz": ("ec319a528d3efd0d7c14fb1d018d31d57eae85e794df59761665ed4d0f684d60", "C8H10", 2),
-    "TS1b_x.xyz": ("2a0b8362cdd36464c5f3f7a196927005c1cc933f3fdc6a693ae0d56ff365fd82", "C9H12", 2),
-    "P1b_x.xyz": ("ca8706431f6e8b57662a3f65196a9ca3cba3288a4eda68308f7bc3c9699b5eec", "C9H12", 1),
+    "TS1a_x.xyz": ("62ae5f54e7090dc7db0e58563c681da02c2a6281ea9842fbb2b1e771291db6b6", "C8H10", 2),
+    "TS1b_x.xyz": ("9574897113886da53f780ad864ca330d79708f68b90e7f3db6162ba6db18246d", "C9H12", 2),
+    "P1b_x.xyz": ("4115ba283b873f470f583d2b9391823792bb7d96406881f329eac32afc694786", "C9H12", 1),
 }
 FORMING = ((1, 2), (3, 5))
 
 
-def header_g(name: str) -> float:
-    """Return the Hartree G printed on line 2 of a Liu xyz file."""
-    header = (XYZ / name).read_text(encoding="utf-8").splitlines()[1]
-    match = re.search(r"G\s*=\s*(-\d+\.\d+)", header) or re.search(r"G=(-\d+\.\d+)", header)
-    assert match, header
-    return float(match.group(1))
-
-
 def state(name: str) -> MolecularState:
     """Read a Tier 4 structure."""
-    return read_xyz(XYZ / name, 0, 1)
+    return read_xyz(our_xyz(name), 0, 1)
 
 
 # --- Files, provenance, connectivity -------------------------------------------------------------
@@ -58,15 +54,15 @@ def state(name: str) -> MolecularState:
 @pytest.mark.parametrize("name", sorted(NEW_FILES))
 def test_file_sha256(name: str) -> None:
     """Each transcription is byte-equal to the mission's HF-1 sha256."""
-    assert hashlib.sha256((XYZ / name).read_bytes()).hexdigest() == NEW_FILES[name][0]
+    assert hashlib.sha256(our_xyz(name).read_bytes()).hexdigest() == NEW_FILES[name][0]
 
 
 @pytest.mark.parametrize("name", sorted(NEW_FILES))
 def test_sources_row(name: str) -> None:
-    """SOURCES.md has a row with the file, its sha256 and its SI page."""
+    """SOURCES.md still has a row with Liu's file, its HF-1 sha256 and its SI page."""
     text = (E2E5 / "SOURCES.md").read_text(encoding="utf-8")
     row = next(line for line in text.splitlines() if line.startswith(f"| `xyz/{name}`"))
-    assert NEW_FILES[name][0] in row
+    assert HF1_SHA256[name] in row
     assert re.search(r"\bS(9|10|20)\b", row)
     assert "Liu" in row
 
@@ -95,30 +91,46 @@ def test_formula_and_connectivity(name: str) -> None:
     assert len(mol.symbols) == {"TS1a_x.xyz": 18, "TS1b_x.xyz": 21, "P1b_x.xyz": 21}[name]
 
 
-@pytest.mark.parametrize(("name", "distance"), [("TS1a_x.xyz", 2.353), ("TS1b_x.xyz", 2.266)])
-def test_forming_distances(name: str, distance: float) -> None:
-    """HF-1: both forming pairs join the two fragments, at the measured distance (1e-3)."""
+@pytest.mark.parametrize(
+    ("name", "distances"), [("TS1a_x.xyz", (2.306, 2.358)), ("TS1b_x.xyz", (2.206, 2.26))]
+)
+def test_forming_distances(name: str, distances: tuple[float, float]) -> None:
+    """HF-1: both forming pairs join the two fragments, at the measured distance (1e-3).
+
+    R30 (slice 08): the expected distances moved from Liu's TSs (2.353 and 2.266 for both pairs)
+    to eta's own TSs; the 1e-3 tolerance is unchanged.
+    """
     mol = state(name)
     _, parts = components(len(mol.symbols), perceive_bonds(mol))
     coords = np.asarray(mol.coordinates)
-    for i, j in FORMING:
+    for (i, j), distance in zip(FORMING, distances, strict=True):
         assert not any(i in part and j in part for part in parts)
         assert float(np.linalg.norm(coords[j] - coords[i])) == pytest.approx(distance, abs=1e-3)
 
 
-def test_header_g_gives_liu_ddg() -> None:
-    """HF-2: G(exo) - G(endo) from the xyz headers is +4.273 and +1.849 kcal/mol (0.005)."""
-    unmapped = (header_g("TS1a_x.xyz") - header_g("TS1a_n.xyz")) * HARTREE_KCAL_MOL
-    mapped = (header_g("TS1b_x.xyz") - header_g("TS1b_n.xyz")) * HARTREE_KCAL_MOL
+def test_literature_g_gives_liu_ddg() -> None:
+    """HF-2: G(exo) - G(endo) from the YAMLs' literature G is +4.273 and +1.849 kcal/mol (0.005).
+
+    The G values are Liu's printed header energies, held in each YAML and in SOURCES.md; eta's own
+    files carry no Liu header, so the check reads the YAMLs (R30, slice 08).
+    """
+    unmapped = ged(t4("t4_endo_exo_unmapped.yaml"))
+    mapped = ged(t4("t4_mapped_selectivity_pruned.yaml"))
     assert unmapped == pytest.approx(4.273, abs=0.005)
     assert mapped == pytest.approx(1.849, abs=0.005)
     text = (E2E5 / "SOURCES.md").read_text(encoding="utf-8").split("## Tier 4 references")[1]
     assert "4.273" in text and "1.849" in text
 
 
+def ged(f: T4Fixture) -> float:
+    """Return G(exo) - G(endo) of a fixture's literature G values, kcal/mol."""
+    endo, exo = (f.literature["structures"][p.ts_id]["G_hartree"] for p in f.pathways)
+    return (exo - endo) * HARTREE_KCAL_MOL
+
+
 def test_p1b_x_smiles_is_what_rdkit_derives() -> None:
     """The YAML's provisional SMILES is DetermineBonds + AssignStereochemistryFrom3D on P1b_x."""
-    block = (XYZ / "P1b_x.xyz").read_text(encoding="utf-8")
+    block = our_xyz("P1b_x.xyz").read_text(encoding="utf-8")
     mol = Chem.MolFromXYZBlock(block)
     rdDetermineBonds.DetermineBonds(mol, charge=0)
     Chem.AssignStereochemistryFrom3D(mol)
@@ -164,11 +176,16 @@ def test_yaml_basics(fixture: T4Fixture) -> None:
     assert fixture.gfn2_gate == {"endo_major": True, "ddG_dagger_greater_than_kcal_mol": 0.5}
 
 
-def test_yaml_header_g_matches_the_xyz_files(fixture: T4Fixture) -> None:
-    """The literature G values in the YAML equal the xyz headers, and give Liu's ddG."""
+def test_yaml_literature_g_matches_sources_and_gives_liu_ddg(fixture: T4Fixture) -> None:
+    """The literature G values in the YAML are the ones SOURCES.md prints, and give Liu's ddG.
+
+    R30 (slice 08): they were compared with the Liu xyz headers; those files leave git in v0.10.7,
+    and SOURCES.md prints the same G values (to 1e-6, its precision).
+    """
+    text = (E2E5 / "SOURCES.md").read_text(encoding="utf-8").replace("\u2212", "-")
     for p in fixture.pathways:
         g = fixture.literature["structures"][p.ts_id]["G_hartree"]
-        assert g == pytest.approx(header_g(f"{p.ts_id}.xyz"), abs=1e-9)
+        assert f"{g:.6f}" in text, p.ts_id
     endo, exo = (fixture.literature["structures"][p.ts_id]["G_hartree"] for p in fixture.pathways)
     assert (exo - endo) * HARTREE_KCAL_MOL == pytest.approx(
         fixture.liu_header_ddG_dagger_kcal_mol, abs=0.005
@@ -203,8 +220,9 @@ def test_mapped_yaml() -> None:
     assert node is not None
     assert node.node_id == "downstream_exo_minor" and node.species_id == "P1b_x"
     assert node.pathway == "exo" and node.priority == 2
-    assert node.xyz.name == "P1b_x.xyz" and "P1a_n" not in node.xyz.name
+    assert node.xyz.name == "P1b_x.relaxed.xyz" and "P1a_n" not in node.xyz.name
     assert hashlib.sha256(node.xyz.read_bytes()).hexdigest() == NEW_FILES["P1b_x.xyz"][0]
+    assert node.xyz.resolve() == our_xyz("P1b_x.xyz").resolve()
 
 
 def test_mapped_endo_start_comes_from_the_promoted_m1_fixture() -> None:
@@ -221,8 +239,10 @@ def test_mapped_endo_start_comes_from_the_promoted_m1_fixture() -> None:
 
 def edited(tmp_path: Path, name: str, edit: Any) -> Path:
     """Copy the e2e5 data dir, apply ``edit(dict)`` to one YAML and return its path."""
-    copy = tmp_path / "e2e5"
+    # The YAMLs name eta's structures as ../../../fixtures/...: keep that depth in the copy.
+    copy = tmp_path / "tests" / "e2e" / "data" / "e2e5"
     shutil.copytree(E2E5, copy, ignore=shutil.ignore_patterns("*.sqlite"))
+    (tmp_path / "tests" / "fixtures").symlink_to(E2E5.parents[2] / "fixtures")
     path = copy / name
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     edit(data)
@@ -264,7 +284,10 @@ def test_loader_refusals(tmp_path: Path, name: str, edit: Any, message: str) -> 
 
 
 def test_exo_graft_matches_the_m1_lists_and_reaches_ts1b_x() -> None:
-    """Cyclobutene on TS1a_x with the M1 lists unchanged: valid, no contacts, 0.046 A to TS1b_x."""
+    """Cyclobutene on TS1a_x with the M1 lists unchanged: valid, no contacts, 0.0518 A to TS1b_x.
+
+    R30 (slice 08): ours 0.0518, Liu 0.046; the 0.002 tolerance and the 0.10 bound are unchanged.
+    """
     f = t4(MAPPED)
     exo = f.pathway("exo")
     block = exo.start.grafts
@@ -299,4 +322,4 @@ def test_exo_graft_matches_the_m1_lists_and_reaches_ts1b_x() -> None:
     rmsd = forming_core_rmsd_angstrom(
         result.product.coordinates, exo.reference, [1, 2, 3, 5], derived.graft_to_ts1b_n_map
     )
-    assert rmsd == pytest.approx(0.046, abs=0.002) and rmsd < 0.10
+    assert rmsd == pytest.approx(0.0518, abs=0.002) and rmsd < 0.10

@@ -13,6 +13,11 @@ if str(Path(__file__).resolve().parents[1]) not in sys.path:
 
 from our_structures import resolve_path  # noqa: E402
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/e2e, for our_seeds
+
+from our_seeds import read_state  # noqa: E402
+
 from eta_rxncat.conformers import ConformerOptions  # noqa: E402
 from eta_rxncat.core import MolecularState, PathwayPruningRule  # noqa: E402
 from eta_rxncat.orchestrator import BarrierSpec, ReactionSpec, SpeciesSpec  # noqa: E402
@@ -89,8 +94,11 @@ def _species(path: Path, blocks: list[dict[str, Any]]) -> list[SpeciesSpec]:
                 spin_multiplicity=int(raw["spin_multiplicity"]),
                 conformer_options=ConformerOptions(**raw.get("conformer_options", {})),
                 seed_geometries=tuple(
-                    read_xyz(
-                        Path(path).parent / rel, int(raw["charge"]), int(raw["spin_multiplicity"])
+                    read_state(
+                        Path(path).parent / rel,
+                        int(raw["charge"]),
+                        int(raw["spin_multiplicity"]),
+                        smiles=str(raw["smiles"]),
                     )
                     for rel in raw.get("seed_xyz", [])
                 ),
@@ -143,6 +151,8 @@ def t2() -> Fixture:
 
 TS_START_FORMS = ("start_xyz", "start_from_fixture", "start_grafts")
 GRAFT_KEYS = {"keep", "delete", "alignment_pairs", "fragment_delete", "constrained_core"}
+GRAFT_FILE = {"xtb": "gfn2"}
+"""Recipe name -> the engine in our graft files (``graft_ts1b_n.<engine>.xyz``): xtb is GFN2."""
 
 
 @dataclass(frozen=True)
@@ -218,14 +228,17 @@ def _resolve_start(
     elif start.form == "start_from_fixture" and start.path_template is not None:
         if recipe is None:
             raise ValueError(f"{name}: start_from_fixture needs a recipe")
-        path = REPO / start.path_template.format(recipe=recipe)
-        raw = json.loads(path.read_text(encoding="utf-8"))[str(start.key)]
-        state = MolecularState(
-            symbols=list(raw["symbols"]),
-            coordinates=[list(row) for row in raw["coordinates_angstrom"]],
-            charge=int(raw["charge"]),
-            spin_multiplicity=int(raw["multiplicity"]),
-        )
+        path = REPO / start.path_template.format(recipe=GRAFT_FILE.get(recipe, recipe))
+        if path.suffix == ".xyz":
+            state = read_xyz(path, charge, spin_multiplicity)
+        else:
+            raw = json.loads(path.read_text(encoding="utf-8"))[str(start.key)]
+            state = MolecularState(
+                symbols=list(raw["symbols"]),
+                coordinates=[list(row) for row in raw["coordinates_angstrom"]],
+                charge=int(raw["charge"]),
+                spin_multiplicity=int(raw["multiplicity"]),
+            )
     else:
         raise ValueError(f"{name}: start form {start.form} has no direct geometry")
     return MolecularState.model_validate(

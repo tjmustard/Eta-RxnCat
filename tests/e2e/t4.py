@@ -26,6 +26,7 @@ from typing import Any
 from e2e_env import REPO
 from fixtures import T4Fixture, read_xyz
 from m1 import derive_map, forming_core_rmsd_angstrom
+from our_seeds import read_state
 from t3 import REACTANT_STAGES, all_hit, regression_ts, ts_payload, ts_recipe
 
 from eta_rxncat.conformers import ConformerOptions
@@ -598,7 +599,9 @@ def mapped_graph(fixture: T4Fixture, starts: Mapping[str, MolecularState]) -> Re
             label=down.species_id,
             kind="product",
             priority=down.priority,
-            templates=_template(read_xyz(down.xyz, down.charge, down.spin_multiplicity)),
+            templates=_template(
+                read_state(down.xyz, down.charge, down.spin_multiplicity, smiles=down.smiles)
+            ),
             pathway=down.pathway,
         )
     )
@@ -647,7 +650,7 @@ def run_mapped_pair(
                 down.charge,
                 down.spin_multiplicity,
                 ConformerOptions(n_embed=10, seed=42),
-                (read_xyz(down.xyz, down.charge, down.spin_multiplicity),),
+                (read_state(down.xyz, down.charge, down.spin_multiplicity, smiles=down.smiles),),
             ),
             recipe,
         )

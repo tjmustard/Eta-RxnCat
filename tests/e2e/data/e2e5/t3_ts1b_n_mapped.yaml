@@ -7,7 +7,7 @@ species:
     smiles: C1=CCC=C1
     charge: 0
     spin_multiplicity: 1
-    seed_xyz: [xyz/1_cyclopentadiene.xyz]
+    seed_xyz: [../../../fixtures/v0.10.7/structures/cyclopentadiene.relaxed.xyz]
     conformer_options:
       n_embed: 10
       seed: 42
@@ -15,7 +15,7 @@ species:
     smiles: C1=CCC1
     charge: 0
     spin_multiplicity: 1
-    seed_xyz: [xyz/6_cyclobutene.xyz]
+    seed_xyz: [../../../fixtures/v0.10.7/structures/cyclobutene.relaxed.xyz]
     conformer_options:
       n_embed: 10
       seed: 42
@@ -25,13 +25,13 @@ ts:
   spin_multiplicity: 1
   active_atom_indices: [0, 1, 2, 3, 4, 5]
   forming_bonds: [[1, 2], [3, 5]]
-  # The relaxed M1 graft (v0.4.0, promoted by TJ); fields symbols, coordinates_angstrom,
-  # charge, multiplicity. {recipe} is xtb or uma.
+  # Our relaxed TS1b_n graft (v0.10.7, slice 04), one xyz per engine: {recipe} is xtb (the GFN2
+  # graft) or uma. It replaces the v0.4.0 m1_relaxed json; key names the structure only.
   start_from_fixture:
-    path_template: tests/fixtures/v0.4.0/m1_relaxed.{recipe}.json
-    key: relaxed_product
+    path_template: tests/fixtures/v0.10.7/structures/graft_ts1b_n.{recipe}.xyz
+    key: relaxed_graft
 reference:
-  xyz: xyz/TS1b_n.xyz
+  xyz: ../../../fixtures/v0.10.7/structures/TS1b_n.result.xyz
   start_to_reference_map: [0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15, 16, 7, 8, 17, 18, 19, 20]
   map_rule: "M1 graft_to_ts1b_n_map (v0.4.0 R2): lexicographically smallest element-preserving isomorphism of the graft source graph onto TS1b_n's perceived graph; no coordinates"
 barrier:

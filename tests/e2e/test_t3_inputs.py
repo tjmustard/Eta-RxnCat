@@ -7,8 +7,6 @@ energies, |dE| <= 1e-4 Eh on every Liu file (two of TJ's committed files are the
 """
 
 import hashlib
-import json
-import math
 import re
 from collections import Counter
 from pathlib import Path
@@ -20,6 +18,7 @@ import yaml
 from acceptance_record_v050 import HF1_SHA256, WITHDRAWN
 from fixtures import DATA, T3_YAMLS, TSFixture, load_ts_fixture, read_xyz, t3
 from m1 import _graph_mol, forming_core_rmsd_angstrom
+from our_structures import our_xyz
 
 from eta_rxncat.core import AtomMappingSpec, GraftResult, GraftSpec, MolecularState, ThermoConfig
 from eta_rxncat.engines import HARTREE_KCAL_MOL
@@ -29,28 +28,32 @@ from eta_rxncat.orchestrator import standard_state_shift_kcal_mol
 E2E5 = DATA / "e2e5"
 XYZ = E2E5 / "xyz"
 
-# Mission HF-1 sha256s and formulas of the four slice-07 files that are still here.
+# The sha256, formula and fragment count of eta's own file for each role (R30, slice 08: the sha256
+# moved from Liu's file, still recorded in HF1_SHA256 and SOURCES.md, to ours; formula and fragment
+# count are unchanged).
 NEW_FILES = {
-    "TS3a.xyz": ("6bf308b6846732718499d2370f355116a849a232f476c27a026dafb5ab1ea1b4", "C7H10N4", 2),
-    "TS4a.xyz": ("b00f6a874efd2b30112e34d2cb16892923f73b756e7bdbca4a2f6583b4bf008c", "C7H4F6N4", 2),
+    "TS3a.xyz": ("45cbbf4732ec593f015fc4245927c0e8bcada143acf4177e9900b08cbf74b443", "C7H10N4", 2),
+    "TS4a.xyz": ("6e75d8b637e87a7304f94f8dd1e37eaeedf2fd1c89ec974adca55e29841718fc", "C7H4F6N4", 2),
     "3_dimethyltetrazine.xyz": (
-        "e42ed53adaa7bc3a9fe542d88cafb632d4351c3e419e9b2b3b3b961744a7662d",
+        "e40c25f07c97bde9a0afa3288c17032d843f59f4832e02c3288b58132a65c17a",
         "C4H6N4",
         1,
     ),
     "4_bis_cf3_tetrazine.xyz": (
-        "174c23d2c794196f7d1fa5367529fe623e1529007bab76cb32b9139816e92f74",
+        "0f5b6d927834b1fd00f74afe5f7c6666a04c93f6ba104c5b59b9df61d87deaa1",
         "C4N4F6",
         1,
     ),
 }
 
-# Mission HF-2: forming distances (Angstrom) at the literature TSs, per YAML.
+# Mission HF-2 forming distances (Angstrom) at the reference TSs, per YAML. R30 (slice 08): the
+# expected values moved from Liu's TSs (2.336/2.336, 2.241/2.241, 2.274/2.274, 2.378/2.378) to
+# eta's own TSs; the 1.9-2.7 window and the 1e-3 tolerance are unchanged.
 HF2_DISTANCES = {
-    "t3_ts1a_n_unmapped.yaml": [2.336, 2.336],
-    "t3_ts1b_n_mapped.yaml": [2.241, 2.241],
-    "t3_ts3a_unmapped.yaml": [2.274, 2.274],
-    "t3_ts4a_mapped.yaml": [2.378, 2.378],
+    "t3_ts1a_n_unmapped.yaml": [2.294, 2.281],
+    "t3_ts1b_n_mapped.yaml": [2.207, 2.207],
+    "t3_ts3a_unmapped.yaml": [2.195, 2.215],
+    "t3_ts4a_mapped.yaml": [2.302, 2.309],
 }
 
 
@@ -113,22 +116,22 @@ def r16_active_set(state: MolecularState, forming: tuple[tuple[int, int], ...]) 
 
 @pytest.mark.parametrize("name", sorted(NEW_FILES))
 def test_file_sha256(name: str) -> None:
-    """Each re-transcribed file is byte-equal to the mission's HF-1 sha256."""
-    assert hashlib.sha256((XYZ / name).read_bytes()).hexdigest() == NEW_FILES[name][0]
+    """Eta's own file for each role is byte-equal to its pinned sha256."""
+    assert hashlib.sha256(our_xyz(name).read_bytes()).hexdigest() == NEW_FILES[name][0]
 
 
 @pytest.mark.parametrize("name", sorted(NEW_FILES))
 def test_sources_row(name: str) -> None:
-    """SOURCES.md has a row with the file and its sha256."""
+    """SOURCES.md still has a row with Liu's file and its HF-1 sha256."""
     text = (E2E5 / "SOURCES.md").read_text(encoding="utf-8")
     row = next(line for line in text.splitlines() if line.startswith(f"| `xyz/{name}`"))
-    assert NEW_FILES[name][0] in row
+    assert HF1_SHA256[name] in row
 
 
 @pytest.mark.parametrize("name", sorted(NEW_FILES))
 def test_formula_and_connectivity(name: str) -> None:
     """Formula; 2 fragments for a TS, 1 for a minimum; H/F degree 1; no C below degree 3."""
-    state = read_xyz(XYZ / name, 0, 1)
+    state = read_xyz(our_xyz(name), 0, 1)
     _, expected_formula, n_fragments = NEW_FILES[name]
     assert formula(state.symbols) == expected_formula
     bonds = perceive_bonds(state)
@@ -275,8 +278,12 @@ def test_loader_refusals(tmp_path: Path, edit: Any, fragment: str) -> None:
     """Unknown keys, two start forms, unknown reactants, bad windows and maps are refused."""
     data = yaml.safe_load((E2E5 / "t3_ts4a_mapped.yaml").read_text(encoding="utf-8"))
     edit(data)
-    path = tmp_path / "t3.yaml"
-    (tmp_path / "xyz").symlink_to(XYZ)
+    # The YAML names eta's structures as ../../../fixtures/...: keep that depth for the copy.
+    folder = tmp_path / "tests" / "e2e" / "data" / "e2e5"
+    folder.mkdir(parents=True)
+    (tmp_path / "tests" / "fixtures").symlink_to(E2E5.parents[2] / "fixtures")
+    path = folder / "t3.yaml"
+    (folder / "xyz").symlink_to(XYZ)
     path.write_text(yaml.safe_dump(data), encoding="utf-8")
     with pytest.raises(ValueError, match=re.escape(fragment)):
         load_ts_fixture(path)
@@ -316,18 +323,24 @@ def ts4a_grafts() -> tuple[GraftResult, GraftResult]:
 
 
 def test_ts4a_dual_graft() -> None:
-    """C7H4F6N4, no close contacts, alignment RMSDs 0.1462 / 0.1463 A (HF-10)."""
+    """C7H4F6N4, no close contacts, alignment RMSDs 0.1525 / 0.1624 A (HF-10).
+
+    R30 (slice 08): ours 0.1525 / 0.1624, Liu 0.1462 / 0.1463; the 1e-3 tolerance is unchanged.
+    """
     first, second = ts4a_grafts()
     assert formula(second.product.symbols) == "C7H4F6N4"
     assert first.close_contacts == [] and second.close_contacts == []
-    assert first.alignment_rmsd_angstrom == pytest.approx(0.1462, abs=1e-3)
-    assert second.alignment_rmsd_angstrom == pytest.approx(0.1463, abs=1e-3)
+    assert first.alignment_rmsd_angstrom == pytest.approx(0.1525, abs=1e-3)
+    assert second.alignment_rmsd_angstrom == pytest.approx(0.1624, abs=1e-3)
     assert second.constrained_core_product_indices == [0, 3, 6, 7]
     assert second.active_product_indices == list(range(8))
 
 
 def test_ts4a_map_and_forming_core_rmsd() -> None:
-    """The stated-rule map re-derived equals the YAML's; forming-core RMSD 0.0599 A (HF-10)."""
+    """The stated-rule map re-derived equals the YAML's; forming-core RMSD 0.0592 A (HF-10).
+
+    R30 (slice 08): ours 0.0592, Liu 0.0599; the 1e-3 tolerance is unchanged.
+    """
     _, second = ts4a_grafts()
     f = t3("t3_ts4a_mapped.yaml")
     reference = f.reference
@@ -340,60 +353,4 @@ def test_ts4a_map_and_forming_core_rmsd() -> None:
     derived = list(min(matches))
     assert derived == list(f.start_to_reference_map)
     rmsd = forming_core_rmsd_angstrom(second.product.coordinates, reference, [0, 3, 6, 7], derived)
-    assert rmsd == pytest.approx(0.0599, abs=1e-3)
-
-
-# --- R9: PySCF reproduction of Liu's electronic energies (gpu + acceptance) ----------------------
-
-R9_CASES = {
-    "TS1a_n.xyz": (-310.559154, "control"),
-    "5_cyclopropene.xyz": (-116.562552, "control"),
-    "TS3a.xyz": (-491.366826, "target"),
-    "TS4a.xyz": (-1086.627595, "target"),
-    "3_dimethyltetrazine.xyz": (-374.809570, "target"),
-    "4_bis_cf3_tetrazine.xyz": (-970.056992, "target"),
-}
-R9_BOUND_HARTREE = 1e-4
-"""Mission R9: |E_pyscf - E_Liu| on every Liu file; never raised by a seat."""
-
-
-@pytest.mark.gpu
-@pytest.mark.acceptance
-@pytest.mark.parametrize("name", list(R9_CASES))
-def test_r9_pyscf_reproduces_liu_energy(name: str) -> None:
-    """M06-2X/6-31G(d), Cartesian d (Gaussian 6D, R30), no DF, grid level 4 (R31), vs Liu's E."""
-    from eta_rxncat.core import StageConfig
-    from eta_rxncat.engines import PySCFEngine
-
-    liu, role = R9_CASES[name]
-    engine = PySCFEngine.from_stage(
-        StageConfig(
-            kind="single_point",
-            engine="pyscf_gpu_cpu",
-            method="m062x",
-            basis="6-31g*",
-            options={"cartesian_basis": True, "density_fit": False, "grids_level": 4},
-        ),
-        device="cuda",
-    )
-    state = read_xyz(XYZ / name, 0, 1)
-    result = engine.evaluate(state, forces=False, hessian=False)
-    delta = result.energy_hartree - liu
-    print(
-        json.dumps(
-            {
-                "file": name,
-                "n_ao": int(engine._build_mol(state, "6-31g*", "none").nao),
-                "role": role,
-                "energy_pyscf_hartree": result.energy_hartree,
-                "energy_liu_hartree": liu,
-                "delta_hartree": delta,
-                "delta_kcal_mol": delta * HARTREE_KCAL_MOL,
-                "device": result.device,
-                "wall_time_s": result.wall_time_s,
-            },
-            sort_keys=True,
-        )
-    )
-    assert math.isfinite(delta)
-    assert abs(delta) <= R9_BOUND_HARTREE
+    assert rmsd == pytest.approx(0.0592, abs=1e-3)

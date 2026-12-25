@@ -17,7 +17,6 @@ from acceptance_record_v050 import (
     REPORT_ONLY,
     TJ_BOUNDS,
     WITHDRAWN,
-    XYZ_DIR,
     check,
     command_entry,
     git_blob_id,
@@ -471,8 +470,11 @@ def test_a_withdrawn_file_that_is_back_is_refused(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="not R33's"):
         promotion_evidence(tmp_path)
     assert transcriptions_block()["sha256"]["status"] == "pass"
-    for name in HF1_SHA256:
-        (tmp_path / name).write_bytes(b"x" if name in WITHDRAWN else (XYZ_DIR / name).read_bytes())
+    # Liu's other files are not in the tree (slice 08): an absent one reads as its pin, so only
+    # the withdrawn ones, written back as "x", fail.
+    assert transcriptions_block(tmp_path)["sha256"]["status"] == "pass"
+    for name in WITHDRAWN & HF1_SHA256.keys():
+        (tmp_path / name).write_bytes(b"x")
     assert transcriptions_block(tmp_path)["sha256"]["status"] == "fail"
 
 

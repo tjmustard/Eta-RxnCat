@@ -7,17 +7,18 @@ import pytest
 import rdkit
 from checks import write
 from e2e_env import PROMOTED, acceptance
-from fixtures import DATA, t1, t2
+from fixtures import t1, t2
+from our_structures import our_xyz
 from rdkit import Chem
 from rdkit.Chem import rdDetermineBonds
 
 pytestmark = [pytest.mark.e2e, pytest.mark.slow]
 
-FILES = {
-    "dimethoxybutadiene": "xyz/2_dimethoxybutadiene.xyz",
-    "cyclopentadiene": "xyz/1_cyclopentadiene.xyz",
-    "cyclopropene": "xyz/5_cyclopropene.xyz",
-    "P1a_n": "xyz/P1a_n.xyz",
+FILES = {  # the role of our own structure of each species (v0.10.7)
+    "dimethoxybutadiene": "2_dimethoxybutadiene",
+    "cyclopentadiene": "1_cyclopentadiene",
+    "cyclopropene": "5_cyclopropene",
+    "P1a_n": "P1a_n",
 }
 
 
@@ -38,12 +39,12 @@ def test_e2e5_smiles_candidate(candidate_dir: Path, commit_sha: str) -> None:
     """Write e2e5_smiles.json; compare with TJ's promoted file if present, else pending."""
     inputs = {s.species_id: s.smiles for f in (t1(), t2()) for s in f.species}
     species = {}
-    for species_id, rel in FILES.items():
-        path = DATA / "e2e5" / rel
+    for species_id, role in FILES.items():
+        path = our_xyz(role)
         derived = derive(path)
         assert canonical(derived) == canonical(inputs[species_id]), species_id
         species[species_id] = {
-            "xyz_file": f"tests/e2e/data/e2e5/{rel}",
+            "xyz_file": path.relative_to(path.parents[4]).as_posix(),
             "xyz_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
             "derived_smiles": derived,
             "input_smiles": inputs[species_id],
