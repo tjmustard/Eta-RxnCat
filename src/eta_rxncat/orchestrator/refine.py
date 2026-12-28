@@ -98,6 +98,7 @@ from eta_rxncat.store import (
     geometry_payload,
 )
 from eta_rxncat.thermo.boltzmann import boltzmann
+from eta_rxncat.thermo.near_tie import pick, visit_order
 
 TS_REFINE_MAX_WALL_TIME_S: Final = 5000.0
 """P-RFO's wall-time limit in ``ts_refine`` unless the level names another (R35).
@@ -230,7 +231,8 @@ class RefinementOutcome:
         geometry: What a later refinement starts from, if the level succeeded and changed the
             geometry; ``None`` after a ``single_point``.
         samples: The TS rows of the level's members, failed ones included.
-        e_hartree: The node's electronic energy at the level (the lowest-G member's, ADR-0093),
+        e_hartree: The node's electronic energy at the level (the picked member's, ADR-0093 and
+            ADR-0113: the lowest G, ties inside ``G_TIE_WINDOW_HARTREE`` to the lowest index),
             or ``None`` if it failed.
         topology_audits: The audit of each refined member's final geometry against the earlier
             level's graph, the forming bonds allowed (v0.9.0, R4). Record only.
@@ -398,7 +400,7 @@ def _member_rows(
 
 
 def _lowest(members: Sequence[TSEnsembleMember]) -> TSEnsembleMember:
-    return min(members, key=lambda m: (m.G_hartree, m.index))
+    return pick(members, g=lambda m: m.G_hartree, index=lambda m: m.index)
 
 
 def _summed(
@@ -651,7 +653,8 @@ def refine_ts_ensemble(
         previous: The earlier level's TS ensemble and its rows.
         job: The level's recipe, gates, identity and the template's request.
         store: The artifact store.
-        only_lowest_bool: Refine only the member of lowest G (ties to the lower index).
+        only_lowest_bool: Refine only the picked member: the lowest G, with a tie inside
+            ``G_TIE_WINDOW_HARTREE`` going to the lower index (ADR-0113).
 
     Returns:
         The refined ensemble, or the first member's failure.
@@ -847,7 +850,9 @@ def _merge_shapes(
     kept: list[tuple[TSEnsembleMember, np.ndarray]] = []
     merges: list[TSEnsembleMerge] = []
     flagged: list[TSEnsembleMerge] = []
-    for member, _, _ in sorted(results, key=lambda r: (r[0].G_hartree, r[0].index)):
+    for member, _, _ in visit_order(
+        results, g=lambda r: r[0].G_hartree, index=lambda r: r[0].index
+    ):
         xyz = placed[member.index]
         for other, other_xyz in kept:
             found = pairing.compare(other_xyz, xyz, options.rmsd_dedup_angstrom, "lt")

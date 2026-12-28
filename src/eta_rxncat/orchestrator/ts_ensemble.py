@@ -114,6 +114,7 @@ from eta_rxncat.orchestrator.ts import (
 )
 from eta_rxncat.store import ArtifactStatus, ArtifactStore, build_stage_key
 from eta_rxncat.thermo.constants import J_PER_MOL_TO_HARTREE, R_GAS
+from eta_rxncat.thermo.near_tie import pick, visit_order
 
 PRE_RELAX_OPTIONS: Mapping[str, ScalarValue] = {"maxiter": 200}
 """The pre-relaxation's optimizer options (mission R24); keyed."""
@@ -1243,11 +1244,12 @@ def run_ts_ensemble_detailed(
             for c in candidates
         ]
 
-    # R2: merge on shape and face, lowest G first; record every merge, flag a large |dG|.
+    # R2: merge on shape and face, lowest G first (ties inside the window by lowest index,
+    # ADR-0113); record every merge, flag a large |dG|.
     kept: list[_Candidate] = []
     merges: list[TSEnsembleMerge] = []
     flagged: list[TSEnsembleMerge] = []
-    for candidate in sorted(candidates, key=lambda c: (c.g_hartree, c.index)):
+    for candidate in visit_order(candidates, g=lambda c: c.g_hartree, index=lambda c: c.index):
         target = None
         if pairing is not None:
             for member in kept:
@@ -1284,6 +1286,7 @@ def run_ts_ensemble_detailed(
 
     v0104: dict[str, Any] = {}
     if options.ensemble_records_bool:  # R17, R18: only a plan that asked for them
+        picked = pick(kept, g=lambda c: c.g_hartree, index=lambda c: c.index)  # ADR-0113
         refused = {
             reason: count
             for reason, count in (
@@ -1306,7 +1309,7 @@ def run_ts_ensemble_detailed(
             excluded_by_reason=dict(sorted(by_reason.items())),
             members_kept=len(kept),
             members_in_window=len(summed),
-            lowest_is_seed_bool=min(kept, key=lambda c: (c.g_hartree, c.index)).index == 0,
+            lowest_is_seed_bool=picked.index == 0,
         )
     if options.crest_energy_window_kcal_mol is not None:
         v0104["window"] = TSWindowRecord(
@@ -1403,7 +1406,8 @@ def run_ts_ensemble(
     caller's frozen set) frozen (cached as
     ``constrained_preopt``; ``optimizer`` is injected), re-searched, gated, and checked against the
     seed's perceived bonds and face. A member that fails is excluded with its reason (R19), never
-    raised. Valid members (the seed included) merge into the lowest-G member within
+    raised. Valid members (the seed included) merge into the picked member (lowest G, a tie inside
+    ``G_TIE_WINDOW_HARTREE`` to the lowest index, ADR-0113) within
     ``rmsd_dedup_angstrom`` that has the same face (every merge recorded, flagged above
     ``flag_dG_kcal_mol``), members above ``energy_window_kcal_mol`` are ``outside_window``, and the
     rest are Boltzmann-weighted with degeneracy; ``G_pathway_hartree`` is the log-sum-exp.

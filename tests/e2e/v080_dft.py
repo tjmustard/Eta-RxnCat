@@ -55,6 +55,7 @@ from eta_rxncat.review import (
 )
 from eta_rxncat.store import ArtifactStore
 from eta_rxncat.thermo import validate_transition_state
+from eta_rxncat.thermo.near_tie import pick
 
 RUN_NAME = "dft_ts1a_n"
 PLAN_PATH = plans.E2E8 / "t3_ts1a_n_dft.plan.yaml"
@@ -451,7 +452,7 @@ def lowest_member(record: SchedulerRun) -> dict[str, Any]:
     """The lowest UMA member (the one ``only_lowest_bool`` refines) and the ensemble's size."""
     ensemble = _unit(record, UMA_LEVEL).ensemble
     assert ensemble is not None and ensemble.members, "no UMA member"
-    member = min(ensemble.members, key=lambda m: (m.G_hartree, m.index))
+    member = pick(ensemble.members, g=lambda m: m.G_hartree, index=lambda m: m.index)
     return {
         "index": member.index,
         "source": member.source,

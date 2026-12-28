@@ -34,6 +34,7 @@ from eta_rxncat.review.run_data import (
     TopologyEntry,
     TSIdentity,
 )
+from eta_rxncat.thermo.near_tie import pick
 
 ASSETS_PATH = Path(__file__).with_name("assets")
 """The asset files shipped with the package (see ``assets/SOURCES.md``)."""
@@ -820,7 +821,7 @@ def _mode_sources(run_data: RunData) -> list[tuple[str, str, FrequencyCompleted,
         ts = [m for m in cand.members if m.frequency_id in frequencies]
         if not ts:
             continue
-        best = min(ts, key=lambda m: (m.gibbs_free_energy_hartree, m.member_index))
+        best = pick(ts, g=lambda m: m.gibbs_free_energy_hartree, index=lambda m: m.member_index)
         entry = frequencies[best.frequency_id or ""]
         if isinstance(entry, FrequencyCompleted):
             label = f"{cand.candidate_id}, pathway {cand.pathway}, transition state"

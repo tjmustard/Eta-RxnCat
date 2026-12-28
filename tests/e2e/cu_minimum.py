@@ -43,6 +43,7 @@ from eta_rxncat.orchestrator.run_plan import bind_plan, load_run_plan
 from eta_rxncat.review.export import _Rows
 from eta_rxncat.store import ArtifactStore
 from eta_rxncat.thermo.modes import normal_modes
+from eta_rxncat.thermo.near_tie import pick
 
 STEP_ANGSTROM = 0.10
 HC_PAIR = (79, 81)
@@ -90,7 +91,7 @@ def located_ts(
         raise StopAndReport(f"no located TS on node {node_id}")
     unit = units[-1]
     assert unit.ensemble is not None
-    member = min(unit.ensemble.members, key=lambda m: (m.G_hartree, m.index))
+    member = pick(unit.ensemble.members, g=lambda m: m.G_hartree, index=lambda m: m.index)
     key = next((s.frequency_key for s in unit.samples if s.index == member.index), None)
     with ArtifactStore(store) as opened:
         payload = _Rows(opened).get("frequency", key) if key else None
