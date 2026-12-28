@@ -1753,3 +1753,24 @@ v0.10.6 push waits for TJ's approval.
 
 **Consequences.** GitHub's tests no longer start from the published geometry. Old acceptance tests compare numbers and recompute less.
 <!-- /lore:ADR-0112 -->
+<!-- lore:ADR-0113 -->
+## Context
+
+ADR-0044 keeps the lower-G member when two TS ensemble members are one shape. ADR-0093 takes a node's electronic energy from the lowest-G member, with ties going to the lowest index. Both read "lower" exactly. In v0.10.7 slice 08, the TS1a_n seed and sample 1 were one TS whose G differed by about 4e-8 Eh, while one member's G moved by up to 1.9e-7 Eh between runs on the GPU. So noise chose the kept member, and with it the start of the DFT search: 4 steps from the seed, but 8 steps or a failure from sample 1. TJ chose "B" on 2026-12-27 (Pacific): fix it inside v0.10.7. The lead chose a tie-break.
+
+## Decision
+
+1. `G_TIE_WINDOW_HARTREE = 1e-5` (0.0063 kcal/mol) is one named constant. It and the order below live in one standard-library-only module, `src/eta_rxncat/thermo/near_tie.py`, which takes key functions for G and index so that every member type can use it. The review page already imports `eta_rxncat.thermo`, so it gains no dependency on the orchestrator.
+2. **Visit order, `visit_order(S)`.** Over a set S of members: from those not yet visited, the lowest member index among those whose G is at most the window above the lowest G not yet visited. Outside the window, the order is by G as before. A TS ensemble's merge, at the sampling level (`run_ts_ensemble`) and at each refinement level (`_merge_shapes`), visits its candidates in `visit_order` of all candidates.
+3. **The pick, `pick(S)`,** is the first of `visit_order(S)` over the set the record holds: the ensemble's members for the member a level refines under `only_lowest_bool`, for the node's E (ADR-0093) and for the review page's lowest TS member; the kept members for `lowest_is_seed_bool`. Those two sets differ only by members outside the energy window, which never fall inside the tie window, so the pick is the same over both. The merge's first visit need not be the pick: when the lowest-G candidate merges away, the kept set's lowest G rises by up to the window, and another member can fall inside it. Every consumer reads the record and uses `pick(S)`, so they agree. Index 0 is the seed.
+4. **What stays.** The merge test, the energy window, the flag and the Boltzmann sum are unchanged. A kept member keeps its own G, and a merge's dG may be negative by at most the window.
+5. **The window.** It is 50 times the largest measured run-to-run noise in one member's G (1.9e-7 Eh); the noise in a difference of two Gs is about twice that. It is 3 times ADR-0044's duplicate floor (0.0021 kcal/mol). In committed records it sits below the smallest gap between an ensemble's two lowest distinct members (1.22e-5 Eh); one distinct pair further up an ensemble (9.0e-6 Eh apart, 8.1e-4 Eh above its lowest) lies inside it and changes no pick. A pair within noise of the edge is still decided by noise: the committed merges nearest the edge are 5.8e-7 Eh below it and 6.5e-7 Eh above it, about 1.5 times the difference noise.
+6. **Minima.** The minima ensemble is not covered. `ConformerEnsemble` validates `lowest_index` as the exact argmin, so a change there needs its own decision.
+
+## Consequences
+
+- Inside the window, this amends ADR-0044 ("the lower-G member is kept") for TS ensembles, and ADR-0093 decision 1 ("ties broken by the lowest member index") **for TS nodes only**. A species' E keeps the exact argmin (`ConformerEnsemble.lowest_index`).
+- Fresh runs keep the lower index where they used to flip on noise. Replayed with the rule, 235 of the 509 distinct committed merges (keyed on kept index, merged index and dG) and 2 of the 24 lowest-member picks would change. Committed records are not re-taken.
+- Values that follow from the kept member's G move with it: member weights, and quantities derived from a pathway's G or a level's E, by at most twice the window for a difference of two such values.
+- Old records load unchanged, because no TS model validates the pick.
+<!-- /lore:ADR-0113 -->

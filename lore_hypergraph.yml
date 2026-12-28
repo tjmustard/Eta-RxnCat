@@ -7492,7 +7492,7 @@ nodes:
 - id: ADR-0113
   type: decision
   title: Within 1e-5 Eh of G, a TS ensemble keeps and refines the lower member index
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -7525,7 +7525,17 @@ nodes:
     source: OPR.0.10.7.13
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-28T07:27:19+00:00'
+    warrant: 'Fix B (my 12-27 call): near-ties within 1e-5 Eh were being decided by
+      GPU noise, which flipped DFT start points. Keeping the lowest index inside that
+      window is deterministic. TS ensembles only; minima unchanged.'
+    warrant_sha256: fa2f585388271ec10555d8d103327ade0a0131f9362298d0006dcbc5437f1dd5
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: aeef04862f3f75804f0b2e5d0bd8377cf8e0b20b4fa62cd079a24bd2144d19d1
+    nonce: c13ad0ecd1274b9877ca34eeb05e05a5
+    warrant_source: own
   history:
   - at: '2026-12-28T02:14:35+00:00'
     from: null
@@ -7533,3 +7543,12 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.7.13
+  - at: '2026-12-28T07:27:19+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: 'Fix B (my 12-27 call): near-ties within 1e-5 Eh were being decided by
+      GPU noise, which flipped DFT start points. Keeping the lowest index inside that
+      window is deterministic. TS ensembles only; minima unchanged.'
+    ref: approve nonce c13ad0ecd1274b9877ca34eeb05e05a5
+    warrant_source: own
