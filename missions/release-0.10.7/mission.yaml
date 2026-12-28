@@ -34,6 +34,9 @@ composition:
     - ref: slices/08-liu-e2e/slice.yaml
       order: 80
       active: true
+    - ref: slices/13-near-tie-pick/slice.yaml
+      order: 85
+      active: true
     - ref: slices/09-cheong-e2e/slice.yaml
       order: 90
       active: true

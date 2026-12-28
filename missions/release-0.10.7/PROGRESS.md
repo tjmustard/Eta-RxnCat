@@ -23,4 +23,5 @@
 | OPR.0.10.7.8 | 08-liu-e2e | executing | OPR.0.10.7.7 | 2026-12-24T19:39:03+00:00 executing |
 | OPR.0.10.7.9 | 09-cheong-e2e | compiled | OPR.0.10.7.8 | 2026-12-21T06:10:44+00:00 compiled |
 | OPR.0.10.7.10 | 10-rest-out-guards | compiled | OPR.0.10.7.9 | 2026-12-21T06:10:44+00:00 compiled |
+| OPR.0.10.7.13 | 13-near-tie-pick | compiled | OPR.0.10.7.8 | 2026-12-28T02:13:47+00:00 compiled |
 <!-- END HACF GENERATED: slice-table -->

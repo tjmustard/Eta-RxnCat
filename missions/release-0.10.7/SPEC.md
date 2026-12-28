@@ -22,9 +22,11 @@ eta v0.10.7 takes the Liu 2013, Cheong 2004 and Falcone 2021 (CPA) structures ou
 - **Liu and Cheong:** eta builds 23 structures itself, and the tests use those. The old results keep their numbers and lose their geometry.
 - **CPA:** the case stays, and its structures are read from the user's copy of the paper's SI (ADR-0099).
 
-It changes no check value or window, and one `src/` file: a tie-break in `conformers/pairing.py` (slice 07, T-21).
+It changes no check value or window. It changes `src/` in two places, both tie-breaks:
+- `conformers/pairing.py` (slice 07, T-21);
+- the TS ensemble's pick between members of near-equal G, in `orchestrator/ts_ensemble.py`, `orchestrator/refine.py` and `review/bundle.py` (slice 13, T-22).
 
-**Compiled in parts.** Slices 01 to 10 are compiled (03 to 10 on 2026-12-21). **Slices 11 and 12 are held.** 11 waits for its own SPEC; 12 waits for the history rewrite. No one builds from a held row: it gets its own SPEC first.
+**Compiled in parts.** Slices 01 to 10 are compiled (03 to 10 on 2026-12-21), and slice 13 on 2026-12-28. **Slices 11 and 12 are held.** 11 waits for its own SPEC; 12 waits for the history rewrite. No one builds from a held row: it gets its own SPEC first. Slice 13 takes the next free number, because 11 and 12 are already named; it builds between 08 and 09.
 
 **Compiled from** (in `<planning>/`):
 - `v0.10.7-precompile/Draft_PRD.md`, sha256 `9d315e42995fb00ab08d367c6a8dceacfe5b0710ffb7f9816674721527b7b7fa`;
@@ -90,6 +92,7 @@ With everything calculated from them, that is 237 files for the first two and 37
 | The old results of v0.3.0 to v0.9.0 cut to numbers, and synthetic old-format files | 06 | compiled |
 | The tests, inputs, plans and fixtures switch to our structures | 07, 08, 09 | compiled |
 | The rest leaves, the withdrawn list is completed, and the end scans run | 10 | compiled |
+| A deterministic pick between TS ensemble members of near-equal G (T-22) | 13 | compiled |
 | Documents and the release record | 11 | held |
 | After the rewrite: the translation table, the header lines, the release text that depends on it | 12 | held |
 
@@ -98,7 +101,8 @@ With everything calculated from them, that is 237 files for the first two and 37
 - **The history rewrite itself.** It has its own approved plan. No slice rewrites, force-pushes, moves a tag or deletes anything on GitHub.
 - The Ru, NHC, Ir, S_N2 and openconf Cu structures. A replacement for Paton 2011.
 - Pd, which moves to a later release.
-- Any change to `src/`, a window, a limit or a check, except slice 07's one fix in `pairing.py` (T-21). If a slice seems to need one, it stops.
+- Any change to `src/`, a window, a limit or a check, except slice 07's one fix in `pairing.py` (T-21) and slice 13's tie-break (T-22). If a slice seems to need one, it stops.
+- **Backlog (T-22):** the same near-tie pick in the minima ensemble (`conformers/dedup.py`, `degeneracy.py`, `ensemble.py`, `orchestrator/species.py`), which needs its own decision because `ConformerEnsemble` validates `lowest_index` as the exact argmin; slice 07's pairing tie sites; and P-RFO recovery after rejections, unless slice 13's runs show it is needed.
 - The TS metric study's decision record, which goes to the next release (lead, 12-14).
 - **Backlog (T-17):** a targeted run of ours that finds real hydrogen-swap examples (`h_relabel`, `h_count_differs`, `heavy_bonds_differ`), so that the relabelling code has real-data tests again after slice 06 drops the 11 old examples (TJ's page option b, 2026-12-22).
 - **Backlog:** the optimizer worker that waits inside `relax_constrained_core` (slice 04's two O_Anti_10 stalls; TJ, 2026-12-22).
@@ -195,6 +199,7 @@ The lead ruled on all of them on 12-14. "Appendix B" is the architect's file nam
 | T-19 | The three old files slice 06 kept as inputs, which neither 07 nor 08 named | Each leaves with the slice that reads it: the v0.7.0 run record with 07 (two of its three readers are unit modules; 07 may change `test_v070_stalls` for it), the two `m1_relaxed` files with 08 (start of TS1b_n in its e2e5 plans; 8 of 10 readers are its modules, and 08 changes the two unit readers). Removed, listed in `removed_originals.py`, checked against slice 06's numbers files; each done-check runs with them hidden | Lead, 12-23 (after slice 06's audit) |
 | T-20 | `test_t3_tetrazine`'s two UMA TS3a rows (window [10.0, 24.0], ordering TS4a < TS3a) | Recorded as a known fail, "no TS3a barrier: dimethyltetrazine is a flagged exception (TJ 12-22)"; kept with their evidence, not a stop | TJ, 12-23 ("A") |
 | T-21 | `moved_atom` of an exact duplicate pair is the argmax of round-off and differs between the two numpy forks (slice 07, fix round 1) | One `src/` fix inside slice 07, not a new slice: in `pairing.py`, at both sites, the lowest index within 1e-9 Å of the largest displacement (atom 0 when all are below it); `max_displacement` unchanged; every pair clear of the floor keeps its `moved_atom`. Other tie sites are listed and go to the lead | Lead, 12-24 |
+| T-22 | The TS1a_n seed and sample 1 are one TS whose G differ by about 4e-8 Eh, so GPU noise picks which one the DFT search starts from: 4 steps from the seed, 8 or a failure from sample 1 (slice 08's runs dft1 to dft3). Fix it in v0.10.7 before 08's audit, or later | Now, as slice 13, built after 08's last commit and before 08's audit. Within `G_TIE_WINDOW_HARTREE = 1e-5` (0.0063 kcal/mol), a TS ensemble keeps and refines the lower member index, at five TS sites. The minima ensemble and the pairing sites go to the backlog. Done-check: five `test_v080_dft` runs all keep the seed and pass. Amends ADR-0044 and ADR-0093 inside the window (PROPOSED decision) | TJ, 12-27 Pacific ("B"); lead (the tie-break); resolve (the window) |
 
 ### Slices
 
@@ -208,7 +213,8 @@ The lead ruled on all of them on 12-14. "Appendix B" is the architect's file nam
 | 06 | old results to numbers | no | 05 built; it can run while TJ looks | after TJ's look | compiled |
 | 07 | unit and integration tests switch | no | TJ's confirm, 06 | yes | compiled |
 | 08 | Liu: e2e, inputs, 14 plans, fixtures | by-hand modules | 07 | yes | compiled |
-| 09 | Cheong: tests, 3 plans, fixtures | by-hand modules | 08 | yes | compiled |
+| 13 | near-tie pick in the TS ensemble (T-22) | GPU (five `test_v080_dft` runs) | 08 built; **08's audit waits for 13** | with 08 | compiled |
+| 09 | Cheong: tests, 3 plans, fixtures | by-hand modules | 08 audited (at a sha with 13) | yes | compiled |
 | 10 | the rest out, guards, end scans | no | 09 | at once | compiled |
 | 11 | documents and release record | no | 10 | yes, green before the rewrite | **held** |
 | – | The history rewrite (not a slice) | no | 11 on main, TJ's go | its own plan | – |
@@ -222,6 +228,7 @@ The red team measured it with `hyper_ledger.py impact --files` (five paths, `2d4
 - **Touched:** `eta_rxncat_scaffold` and `eta_rxncat_species_runner`.
 - **Reached:** nine of 22 nodes: those two and casestudy, cli, integration, reporting, review, scheduler, selectivity.
 - One `src/` file changes (`conformers/pairing.py`, slice 07, T-21), which adds `eta_rxncat_conformers`; otherwise the radius is about tests.
+- Slice 13 (T-22) changes `orchestrator/ts_ensemble.py`, `orchestrator/refine.py` and `review/bundle.py`. `hyper_ledger.py impact --files` (resolve, `e2c0762`): nodes `eta_rxncat_selectivity`, `eta_rxncat_scheduler`, `eta_rxncat_review`; radius adds `casestudy`, `cli`, `integration` and `reporting`, all already reached.
 
 ### Slice rules (every slice SPEC carries these)
 
@@ -265,6 +272,8 @@ No field, code, outcome or plan key is added. The contracts are files:
 
 One ADR: "A structure whose source doesn't allow sharing is replaced by one eta builds, or read from the user's copy". Resolve proposes it when slice 03 is compiled, and TJ approves it before slice 04, because the searches run under its points 2 and 4. Slices 01 and 02 don't need it: 01 contradicts no ADR, and 02 follows ADR-0099.
 
+ADR-0113, proposed with slice 13 (2026-12-28): within `G_TIE_WINDOW_HARTREE` a TS ensemble keeps and refines the lower member index. It amends ADR-0044 and ADR-0093 inside the window. TJ approves it, best before slice 08's audit, which judges code built under it.
+
 **Binding lore this mission obeys:** ADR-0019, 0027, 0034, 0035, 0040, 0042, 0047, 0077, 0086, 0087, 0089, 0090, 0094, 0099, 0101, 0110 and 0111.
 
 ### Dependencies
@@ -281,7 +290,7 @@ One ADR: "A structure whose source doesn't allow sharing is replaced by one eta 
 - **DO NOT** render or run a plan that holds a structure made from one of the 23 files.
 - **DO NOT** call our `N_14` the paper's N-14.
 - **DO NOT** let an old energy accept or refuse a TS.
-- **DO NOT** change `src/`, a limit, a window, a tolerance or an existing `ACCEPTANCE_RESULT.json`. The one exception is slice 07's fix in `pairing.py` (T-21).
+- **DO NOT** change `src/`, a limit, a window, a tolerance or an existing `ACCEPTANCE_RESULT.json`. The two exceptions are slice 07's fix in `pairing.py` (T-21) and slice 13's tie-break with its one new constant, `G_TIE_WINDOW_HARTREE` (T-22).
 - **DO NOT** reuse the path of a file on the withdrawn list.
 - **DO NOT** skip, xfail or deselect a test, except the CPA tests of slice 02.
 - **DO NOT** promote a fixture or approve lore. Only TJ does.
@@ -327,6 +336,7 @@ One ADR: "A structure whose source doesn't allow sharing is replaced by one eta 
 | OPR.0.10.7.8 | slices/08-liu-e2e | The committed plans and fixtures for Liu 2013 become ours (the e2e5 inputs, the 14 Tier 1 to 4 plans and v0.10.7's Tier 1 to 4 fixtures), so hiding Liu 2013's files breaks no test. |
 | OPR.0.10.7.9 | slices/09-cheong-e2e | The committed plans and fixtures for Cheong 2004 become ours (the three Tier 5 plans and their fixtures), so hiding Cheong 2004's files breaks no test. |
 | OPR.0.10.7.10 | slices/10-rest-out-guards | The current version holds no structure from Liu 2013, Cheong 2004, Paton 2011 or Falcone 2021 and nothing calculated from one, a whole-tree scan shows it, and the scrub and the private guard refuse a return. |
+| OPR.0.10.7.13 | slices/13-near-tie-pick | When two TS ensemble members are within a stated free-energy window of each other, eta keeps and refines the lower-index member (the seed first), so last-bit GPU noise no longer decides which TS goes on to the next level. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status

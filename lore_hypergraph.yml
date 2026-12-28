@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 112
+  ADR: 113
   STORY: 12
   CANON: 0
 nodes:
@@ -7489,3 +7489,47 @@ nodes:
       that decision.
     ref: approve nonce 9a66f9d7b7dc5ffa22dcc86669ca755f
     warrant_source: own
+- id: ADR-0113
+  type: decision
+  title: Within 1e-5 Eh of G, a TS ensemble keeps and refines the lower member index
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0113-within-1e-5-eh-of-g-a-ts-ensemble-keeps-and-refines-the-lowe.md
+  content_sha256: 9b97b9149cb6da8412684f250525e80446b7fa7b447196f3c0a796dba8080b71
+  anchors:
+    components:
+    - eta_rxncat_selectivity
+    - eta_rxncat_scheduler
+    - eta_rxncat_review
+    files:
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    - src/eta_rxncat/orchestrator/refine.py
+    - src/eta_rxncat/review/bundle.py
+    symbols: []
+  planned:
+    components: []
+    files: []
+  relates_to:
+  - ADR-0044
+  - ADR-0093
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-28T02:14:35+00:00'
+    source: OPR.0.10.7.13
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-28T02:14:35+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.7.13
