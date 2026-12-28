@@ -194,4 +194,4 @@ Gates, run at the tree that holds commits `5dd8b20`, `e2c0762` and this proof (a
 - `python3 tools/publish_scrub.py`: 4777 tracked files, 0 violations (rerun after this proof was written).
 - Private coordinate scan (`scan_coords`, `ref.git` as argument 3) of the 59 added or modified files under `tests/` in `88863d7..HEAD`: 15128 fingerprint triples from 10 blobs, 59 blobs scanned, no hit.
 
-The six marked `test_t3_inputs` tests (found by the module coverage check, never run by hand) are job `t3in`: queued behind other teams' jobs at the time of this commit; the result is recorded in the next commit.
+The marked `test_t3_inputs` tests (the coverage check had found six marked tests never run by hand): job `s0107-08-t3in` (4096 MiB, `-m 'not oracle'`, the 23 hidden, tree `e2c0762`) exit 0, **48 passed** in 1.4 s. That is the same 48 as the module map. The six marked tests were the `test_r9_pyscf_reproduces_liu_energy` cases, which this slice removed (section 3), so no marked test is left in the module.

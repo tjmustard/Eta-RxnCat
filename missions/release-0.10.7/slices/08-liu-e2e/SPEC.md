@@ -10,7 +10,7 @@ intent: "The committed plans and fixtures for Liu 2013 become ours (the e2e5 inp
 depends_on: [OPR.0.10.7.7]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/**", "tests/fixtures/v0.10.7/**", "tests/unit/**/*.py", tests/fixtures/v0.4.0/m1_relaxed.xtb.json, tests/fixtures/v0.4.0/m1_relaxed.uma.json, tests/conftest.py, tests/our_structures.py]
@@ -101,12 +101,12 @@ US1, US3
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; Start sha.
-- [ ] Plans; fixtures; modules; the digest and key comparison.
-- [ ] The by-hand modules, one host-line job each.
-- [ ] The hidden-file run in a throwaway clone.
-- [ ] Both suites through the host line at 4096 MiB (SR-2). The gates below. Commit named files.
-- [ ] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
+- [x] `hyper_codegraph.py index`; progress `executing`; Start sha.
+- [x] Plans; fixtures; modules; the digest and key comparison.
+- [x] The by-hand modules, one host-line job each.
+- [x] The hidden-file run in a throwaway clone.
+- [x] Both suites through the host line at 4096 MiB (SR-2). The gates below. Commit named files.
+- [x] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 
 ## 4. The Negative Space (Constraints)
 
@@ -118,13 +118,13 @@ US1, US3
 
 ## Proof contract
 
-- [ ] The hidden-23 run at the Start sha: its e2e module list against the 23.
-- [ ] The module map: each e2e module, its slice, tests before and after.
-- [ ] Digests and stage keys, old, new and slice 05's.
-- [ ] The R30 list.
-- [ ] Each by-hand module: job line, exit, result. For `test_t3_tetrazine`, each of the two TS3a rows: outcome, value and TJ's reason.
-- [ ] The two `m1_relaxed` files: sha256 at the Start sha against their numbers files, the `REMOVED` entries, a returning-copy refusal, and their readers before and after.
-- [ ] The hidden-file run. Both suites against the previous slice. ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
+- [x] The hidden-23 run at the Start sha: its e2e module list against the 23.
+- [x] The module map: each e2e module, its slice, tests before and after.
+- [x] Digests and stage keys, old, new and slice 05's.
+- [x] The R30 list.
+- [x] Each by-hand module: job line, exit, result. For `test_t3_tetrazine`, each of the two TS3a rows: outcome, value and TJ's reason.
+- [x] The two `m1_relaxed` files: sha256 at the Start sha against their numbers files, the `REMOVED` entries, a returning-copy refusal, and their readers before and after.
+- [x] The hidden-file run. Both suites against the previous slice. ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
 
 ## Source material
 
