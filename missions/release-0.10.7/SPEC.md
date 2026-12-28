@@ -201,6 +201,7 @@ The lead ruled on all of them on 12-14. "Appendix B" is the architect's file nam
 | T-21 | `moved_atom` of an exact duplicate pair is the argmax of round-off and differs between the two numpy forks (slice 07, fix round 1) | One `src/` fix inside slice 07, not a new slice: in `pairing.py`, at both sites, the lowest index within 1e-9 Å of the largest displacement (atom 0 when all are below it); `max_displacement` unchanged; every pair clear of the floor keeps its `moved_atom`. Other tie sites are listed and go to the lead | Lead, 12-24 |
 | T-22 | The TS1a_n seed and sample 1 are one TS whose G differ by about 4e-8 Eh, so GPU noise picks which one the DFT search starts from: 4 steps from the seed, 8 or a failure from sample 1 (slice 08's runs dft1 to dft3). Fix it in v0.10.7 before 08's audit, or later | Now, as slice 13, built after 08's last commit and before 08's audit. Within `G_TIE_WINDOW_HARTREE = 1e-5` (0.0063 kcal/mol), a TS ensemble keeps and refines the lower member index, at five TS sites. The minima ensemble and the pairing sites go to the backlog. Done-check: five `test_v080_dft` runs all keep the seed and pass. Amends ADR-0044 and ADR-0093 inside the window (PROPOSED decision) | TJ, 12-27 Pacific ("B"); lead (the tie-break); resolve (the window) |
 | T-23 | Slice 13's red team (`slices/13-near-tie-pick/redteam.md`, 4 Medium, 4 Low, no blocker): which set the pick is over, where the helper lives, which test copies change, and which pins may move | All eight accepted, in slice 13 and ADR-0113. The pick is `pick(S)` over the set the record holds, and the merge's first visit need not be the pick (F1). The constant and helper live in a new standard-library-only `thermo/near_tie.py` (F2). The test copies are named; `judge_try` and the minima readers are excluded (F3). The pre-ruled pins add member `weight`, values derived from `G_pathway_hartree` or `e_hartree` within 2 W, and `outside_window` flips within W of the edge (F4); any other moved pin still stops the slice and no fixture is re-taken. Resolve's re-count replaces 514/499 with 509/494 distinct merges and finds one distinct pair inside W that changes no pick | Lead, 12-28 (leaning); resolve |
+| T-24 | Slice 13's run r1 kept the seed and still failed `test_v080_dft` (`too_many_rejections`, P-RFO stage 780 s against the 654 s gate). From dft1's start, step 2's predicted and actual energy changes were about 1e-7 Eh, the size of the DFT run-to-run noise (1e-7 to 5e-7), so the ratio accept test decided by noise. Fix it in v0.10.7 before 08's audit, or later | Now, as slice 14 (depends on 13), not an amendment of 13. 13's code is committed and proven, its SPEC forbids touching P-RFO, and the new change needs its own red team. On a `pyscf_gpu_cpu` level only, a P-RFO step with \|predicted\| and \|actual\| both under `ENERGY_NOISE_FLOOR_HARTREE = 5e-6` Eh is accepted iff the gradient norm does not rise, and trust is unchanged. Outside the band the step is judged as today. The rule lives in a new module and `prfo.py` is not edited, so the identity and every UMA and xtb key hold. Only the DFT `ts_opt` key moves, through `stage_key_options` (ADR-0101's precedent). 13's five-run done-check moves to 14 and is judged once on the combined commit. ADR-0114 PROPOSED, an exception to ADR-0033 (CANON); TJ's approval is needed | TJ, 12-28 PM Pacific ("A"); lead (the request); resolve (slice 14, the floor, the band) |
 
 ### Slices
 
@@ -214,8 +215,9 @@ The lead ruled on all of them on 12-14. "Appendix B" is the architect's file nam
 | 06 | old results to numbers | no | 05 built; it can run while TJ looks | after TJ's look | compiled |
 | 07 | unit and integration tests switch | no | TJ's confirm, 06 | yes | compiled |
 | 08 | Liu: e2e, inputs, 14 plans, fixtures | by-hand modules | 07 | yes | compiled |
-| 13 | near-tie pick in the TS ensemble (T-22) | GPU (five `test_v080_dft` runs) | 08 built; **08's audit waits for 13** | with 08 | compiled |
-| 09 | Cheong: tests, 3 plans, fixtures | by-hand modules | 08 audited (at a sha with 13) | yes | compiled |
+| 13 | near-tie pick in the TS ensemble (T-22) | GPU (run r1; its five-run check moved to 14, T-24) | 08 built; **08's audit waits for 13** | with 08 | compiled |
+| 14 | noise-aware P-RFO accept test on DFT (T-24) | GPU (five `test_v080_dft` runs, for 13 and 14 together) | 13 built; **08's and 13's audits wait for 14** | with 08 | compiled |
+| 09 | Cheong: tests, 3 plans, fixtures | by-hand modules | 08 audited (at a sha with 13 and 14) | yes | compiled |
 | 10 | the rest out, guards, end scans | no | 09 | at once | compiled |
 | 11 | documents and release record | no | 10 | yes, green before the rewrite | **held** |
 | – | The history rewrite (not a slice) | no | 11 on main, TJ's go | its own plan | – |
@@ -230,6 +232,7 @@ The red team measured it with `hyper_ledger.py impact --files` (five paths, `2d4
 - **Reached:** nine of 22 nodes: those two and casestudy, cli, integration, reporting, review, scheduler, selectivity.
 - One `src/` file changes (`conformers/pairing.py`, slice 07, T-21), which adds `eta_rxncat_conformers`; otherwise the radius is about tests.
 - Slice 13 (T-22) changes `orchestrator/ts_ensemble.py`, `orchestrator/refine.py` and `review/bundle.py`. `hyper_ledger.py impact --files` (resolve, `e2c0762`): nodes `eta_rxncat_selectivity`, `eta_rxncat_scheduler`, `eta_rxncat_review`; radius adds `casestudy`, `cli`, `integration` and `reporting`, all already reached. With the helper's new file `thermo/near_tie.py` (T-23), the same command at `81a0c4e`, using `thermo/boltzmann.py` to stand in for the unmapped new file, adds node `eta_rxncat_thermo`; the radius adds `energetic_span` and `openconf_sampler`, which the ledger reaches through `thermo` though the new module is imported only by slice 13's three files.
+- Slice 14 (T-24) adds `optimize/prfo_noise_aware.py` and changes `optimize/__init__.py`, `orchestrator/scheduler.py` and `orchestrator/ts_ensemble.py`. `hyper_ledger.py impact --files` (resolve, `89c7d38`, with `optimize/prfo_single_negative.py` standing in for the unmapped new file, plus `orchestrator/ts.py` for the G-E refusal it relies on): nodes `eta_rxncat_optimize`, `eta_rxncat_scheduler`, `eta_rxncat_selectivity`, `eta_rxncat_species_runner`. The radius adds `conformers`, `enumerator`, `mapping`, `optimize` and `topology_audit` to those already reached. `prfo.py` is not edited, so no shipped UMA or xtb key moves.
 
 ### Slice rules (every slice SPEC carries these)
 
@@ -275,6 +278,8 @@ One ADR: "A structure whose source doesn't allow sharing is replaced by one eta 
 
 ADR-0113, proposed with slice 13 (2026-12-28): within `G_TIE_WINDOW_HARTREE` a TS ensemble keeps and refines the lower member index. It amends ADR-0044 and ADR-0093 (for TS nodes only) inside the window; resolve amended its text for slice 13's red team (T-23) while it is still PROPOSED. TJ approves it, best before slice 08's audit, which judges code built under it.
 
+ADR-0114, proposed with slice 14 (2026-12-28): on a `pyscf_gpu_cpu` TS search, a P-RFO step whose predicted and actual energy changes are both under 5e-6 Eh is judged by the gradient norm. It is a narrow exception to ADR-0033 (CANON), so TJ's approval is needed, best before slice 14's audit (and so before 08's).
+
 **Binding lore this mission obeys:** ADR-0019, 0027, 0034, 0035, 0040, 0042, 0047, 0077, 0086, 0087, 0089, 0090, 0094, 0099, 0101, 0110 and 0111.
 
 ### Dependencies
@@ -291,7 +296,7 @@ ADR-0113, proposed with slice 13 (2026-12-28): within `G_TIE_WINDOW_HARTREE` a T
 - **DO NOT** render or run a plan that holds a structure made from one of the 23 files.
 - **DO NOT** call our `N_14` the paper's N-14.
 - **DO NOT** let an old energy accept or refuse a TS.
-- **DO NOT** change `src/`, a limit, a window, a tolerance or an existing `ACCEPTANCE_RESULT.json`. The two exceptions are slice 07's fix in `pairing.py` (T-21) and slice 13's tie-break with its one new constant, `G_TIE_WINDOW_HARTREE` (T-22).
+- **DO NOT** change `src/`, a limit, a window, a tolerance or an existing `ACCEPTANCE_RESULT.json`. The three exceptions are slice 07's fix in `pairing.py` (T-21), slice 13's tie-break with its one new constant, `G_TIE_WINDOW_HARTREE` (T-22), and slice 14's noise-aware P-RFO module with its one new constant, `ENERGY_NOISE_FLOOR_HARTREE` (T-24). `prfo.py` itself is never edited.
 - **DO NOT** reuse the path of a file on the withdrawn list.
 - **DO NOT** skip, xfail or deselect a test, except the CPA tests of slice 02.
 - **DO NOT** promote a fixture or approve lore. Only TJ does.
@@ -338,6 +343,7 @@ ADR-0113, proposed with slice 13 (2026-12-28): within `G_TIE_WINDOW_HARTREE` a T
 | OPR.0.10.7.9 | slices/09-cheong-e2e | The committed plans and fixtures for Cheong 2004 become ours (the three Tier 5 plans and their fixtures), so hiding Cheong 2004's files breaks no test. |
 | OPR.0.10.7.10 | slices/10-rest-out-guards | The current version holds no structure from Liu 2013, Cheong 2004, Paton 2011 or Falcone 2021 and nothing calculated from one, a whole-tree scan shows it, and the scrub and the private guard refuse a return. |
 | OPR.0.10.7.13 | slices/13-near-tie-pick | When two TS ensemble members are within a stated free-energy window of each other, eta keeps and refines the lower-index member (the seed first), so last-bit GPU noise no longer decides which TS goes on to the next level. |
+| OPR.0.10.7.14 | slices/14-noise-aware-accept | A DFT TS search judges a P-RFO step whose predicted and actual energy changes are both inside the measured DFT energy noise by the gradient, not by their ratio, so last-bit GPU noise no longer decides whether the search converges in 4 steps or fails. |
 <!-- END HACF GENERATED: slices -->
 
 ## Status

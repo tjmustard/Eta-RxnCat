@@ -1,6 +1,6 @@
 schema: hacf.lore/v1
 id_counters:
-  ADR: 113
+  ADR: 114
   STORY: 12
   CANON: 0
 nodes:
@@ -7552,3 +7552,50 @@ nodes:
       window is deterministic. TS ensembles only; minima unchanged.'
     ref: approve nonce c13ad0ecd1274b9877ca34eeb05e05a5
     warrant_source: own
+- id: ADR-0114
+  type: decision
+  title: On a pyscf_gpu_cpu TS search, a P-RFO step inside the 5e-6 Eh energy-noise
+    band is judged by the gradient norm
+  status: PROPOSED
+  origin: agent
+  context: null
+  pointer:
+    path: lore/ADRs/ADR-0114-on-a-pyscf-gpu-cpu-ts-search-a-p-rfo-step-inside-the-5e-6-eh.md
+  content_sha256: 8e9e1867c3854c345e0a5e95913757e88cff1b294ac9bc8a931eedf9099334a2
+  anchors:
+    components:
+    - eta_rxncat_optimize
+    - eta_rxncat_scheduler
+    files:
+    - src/eta_rxncat/optimize/prfo.py
+    - src/eta_rxncat/orchestrator/scheduler.py
+    - src/eta_rxncat/orchestrator/ts_ensemble.py
+    symbols: []
+  planned:
+    components: []
+    files:
+    - src/eta_rxncat/optimize/prfo_noise_aware.py
+  relates_to:
+  - ADR-0033
+  - ADR-0101
+  - ADR-0103
+  - ADR-0073
+  supersedes: []
+  superseded_by: null
+  stale: false
+  stale_reason: null
+  legacy: null
+  provenance:
+    created_by: agent
+    created_at: '2026-12-28T21:00:10+00:00'
+    source: OPR.0.10.7.14
+    session_id: null
+    run_id: null
+  approval: null
+  history:
+  - at: '2026-12-28T21:00:10+00:00'
+    from: null
+    to: PROPOSED
+    by: agent
+    warrant: null
+    ref: OPR.0.10.7.14

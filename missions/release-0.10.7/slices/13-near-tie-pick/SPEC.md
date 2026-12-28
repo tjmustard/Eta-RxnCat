@@ -105,6 +105,8 @@ The builder confirms the list with `git grep` over `tests/ ':!tests/candidate_ou
 
 ### 6. The done-check runs (what goes to TJ)
 
+**Replan of 2026-12-28 (mission T-24; TJ "A", 12-28 PM Pacific).** Run r1 hit this section's second stop: it kept the seed and still failed `too_many_rejections`, because the DFT P-RFO accept test was decided by noise. Slice 14 (OPR.0.10.7.14) makes that test noise-aware. **The five runs below move to slice 14**, which runs them once on its own commit, holding both fixes, under the same per-run record, pass rule and stop rules (slice 14 §6). This slice keeps the offline replay. Its mini-requirement 6 is met by slice 14's table, and this slice's audit waits for it. r1 stays recorded as a run of this slice and doesn't count toward the five.
+
 - **Offline first (CPU, no engine).** The pre-fix stores of dft1 to dft3 may still be in the builder's scratch. If they are, replay command 1's TS1a_n ensemble from a copy of each store with the fix. Log every store get, and stop on a miss. Record the kept member for each. The seed is expected in all three. If the stores are gone, say so.
 - **Five runs of `test_v080_dft`** on this slice's commit, run as slice 08 runs it (its marked tests, `-m e2e`). Each run is its own host-line job with `--gpu` and **22528 MiB** (lead ruling; this replaces SR-2's 14336 and "no `--gpu`" for these jobs). Each run uses a fresh store and the same tree, and nothing changes between runs.
 - **Why five.** Before the fix, 2 of 3 runs kept sample 1. If the pick still followed noise, 5 of 5 keeping the seed would have a probability of at most 1 in 32 (about 3%). Five runs also give five DFT step counts from the seed, where there are two today (dftb, dft1).
@@ -140,7 +142,7 @@ US3
 3. In `run_ts_ensemble` and in `_merge_shapes`, a seed and a sample that merge within the window keep the seed, in both input orders.
 4. `_lowest`, `lowest_is_seed_bool` and the review page name the same member, `pick(S)` over the set the record holds, including §2's three-member case where the merge's first visit is not the pick.
 5. Every moved pin is in §5's pre-ruled class and listed. No fixture, limit, window or tolerance moved.
-6. Five `test_v080_dft` runs: all keep index 0 and all pass, with §6's table.
+6. Five `test_v080_dft` runs: all keep index 0 and all pass, with §6's table. Since the 12-28 replan they run in slice 14, on its commit.
 
 ## 3. Implementation Plan (Task List)
 
@@ -149,7 +151,7 @@ US3
 - [ ] Unit tests (`tests/unit/`): the helper, both input orders and both G orders inside the window; a pair at 1.5 times the window, ordered by G; a three-member chain; `run_ts_ensemble` with a mock engine (seed and sample within the window, sample lower) keeping index 0 with `dG_kcal_mol` < 0; `_merge_shapes` the same; `_lowest`, `lowest_is_seed_bool` and the bundle agreeing; **§2's three-member case** (index 3 at 0 merges into index 2 at 0.5 W, distinct index 1 at 1.4 W): the three sites all name index 1.
 - [ ] **Mutation both ways:** the helper back to `(G, index)` fails the inside-window tests; a window of 1 Eh fails the outside-window test.
 - [ ] Both suites and the no-extras suite through the host line at 4096 MiB (SR-2). The pin list (§5). Commit named files.
-- [ ] §6: the offline replay, then the five runs.
+- [ ] §6: the offline replay. The five runs are slice 14's, since the 12-28 replan.
 - [ ] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 
 ## 4. The Negative Space (Constraints)
@@ -168,7 +170,7 @@ US3
 - [ ] The edge margin of §2 against the difference noise (3.8e-7 Eh), not the single-member noise (red team F5).
 - [ ] The by-hand comparators that will show T-22's moved values on their next run, so a difference there isn't read as a regression: `tests/e2e/v080.py:385-392` (member `start_sha256` by index against the promoted fixture) and `tests/e2e/acceptance_record_v070.py:281` (`G_pathway_hartree` and `n_merges` against the previous record). Neither gates and neither runs in this slice (red team F8).
 - [ ] The offline replay of dft1 to dft3 (kept member each), or the statement that the stores are gone.
-- [ ] §6's table for the five runs, and the job line, exit, wall and peak RSS of each.
+- [ ] Run r1's record (job line, exit, wall, peak RSS, the kept member and the failure), and a pointer to slice 14's proof for §6's five-run table.
 - [ ] Both suites and the no-extras suite against slice 08's last commit (passed, skipped, deselected). ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
 
 ## Source material
@@ -193,3 +195,4 @@ SR-1 to SR-8 as in the mission SPEC §5 "Slice rules", verbatim. For §6's runs 
 ## Dependencies
 
 - Slice 08 (OPR.0.10.7.8), built (its last commit). Slice 08's audit waits for this slice.
+- Slice 14 (OPR.0.10.7.14) depends on this slice and runs its five-run done-check (12-28 replan, T-24).

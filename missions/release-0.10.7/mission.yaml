@@ -37,6 +37,9 @@ composition:
     - ref: slices/13-near-tie-pick/slice.yaml
       order: 85
       active: true
+    - ref: slices/14-noise-aware-accept/slice.yaml
+      order: 87
+      active: true
     - ref: slices/09-cheong-e2e/slice.yaml
       order: 90
       active: true
