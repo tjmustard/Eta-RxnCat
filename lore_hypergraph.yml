@@ -7561,7 +7561,7 @@ nodes:
   context: null
   pointer:
     path: lore/ADRs/ADR-0114-on-a-pyscf-gpu-cpu-ts-search-a-p-rfo-step-inside-the-5e-6-eh.md
-  content_sha256: 8e9e1867c3854c345e0a5e95913757e88cff1b294ac9bc8a931eedf9099334a2
+  content_sha256: 6cafd11125bbf773ccf6a7ca685021da8537ef325e5ca4b1db3d9c1654072376
   anchors:
     components:
     - eta_rxncat_optimize
