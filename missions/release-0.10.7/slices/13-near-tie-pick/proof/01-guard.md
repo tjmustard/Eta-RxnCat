@@ -91,3 +91,13 @@ The updater ran once for slice 14 over `1ebfa58`..`d568453`, which does not incl
 2. The `dftb` replay exited 4 with no output; not in the SPEC's list.
 3. The suites ran in a worktree carrying the slice's changes uncommitted, shown byte-identical to the commit (section 7).
 4. The slice went `executing` and held after r1; the five-run check moved to slice 14 by the 12-28 replan.
+
+## 11. Addendum (12-29): ledger run for slice 13, on the lead's go
+
+The lead's ruling of 12-29 17:00Z supersedes the last two sentences of section 9. Slice 14's audit (`24f447b`) did not run apply-review, so the ledger was byte-identical to `9eba113` before this run (`git diff --stat 9eba113 HEAD` over `spec/compiled/architecture.yml`, `lore` and `lore_hypergraph.yml`: empty).
+
+1. `hyper_codegraph.py index`: exit 0, ok.
+2. `hyper_ledger.py ensure-node --from-spec missions/release-0.10.7/slices/13-near-tie-pick/SPEC.md`: exit 0, `eta_rxncat_selectivity: no change`. Skipped, each as owned by another node: `thermo/near_tie.py` (`eta_rxncat_thermo`, whose glob `src/eta_rxncat/thermo/**` already covers it), `orchestrator/refine.py` (`eta_rxncat_scheduler`), `review/bundle.py` (`eta_rxncat_review`); the three test globs need `--files` and were left alone. Node file lists before and after were identical for `eta_rxncat_thermo`, `eta_rxncat_selectivity`, `eta_rxncat_review` and `eta_rxncat_scheduler`. So `near_tie.py` was covered by a glob already; it was not an unowned file.
+3. `hypergraph_updater.py --from-diff eeb3a41 --apply --slice OPR.0.10.7.13 --json`, run once: exit 0. The range `eeb3a41`..HEAD holds slice 13's commits and slice 14's, so the dirty set is the union. Dirty: `eta_rxncat_optimize`, `eta_rxncat_review`, `eta_rxncat_scaffold`, `eta_rxncat_scheduler`, `eta_rxncat_selectivity`, `eta_rxncat_species_runner`, `eta_rxncat_thermo`. Of these, `eta_rxncat_review` and `eta_rxncat_thermo` are new relative to slice 14's run (slice 13's own reach); the other five were already dirty. Blast radius: 17 further nodes marked `needs_review`. Unmapped paths: 143 (untracked or archived files and the missions' own files). Lore stale candidates: 0 new (ADR-0113 and ADR-0114 were marked stale by slice 14's run).
+4. The only tracked file the run changed is `spec/compiled/architecture.yml` (19 insertions, 19 deletions). The shared-node reconcile is left to slice 08's audit, as the lead ruled.
+5. Not claimed: `apply-review` was not run, and no node was marked clean.
