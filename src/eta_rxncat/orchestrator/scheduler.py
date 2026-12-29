@@ -85,6 +85,7 @@ from eta_rxncat.core.run_plan_models import (
 from eta_rxncat.engines import HARTREE_KCAL_MOL, Engine
 from eta_rxncat.optimize import (
     GeometricOptimizer,
+    NoiseAwarePRFOOptimizer,
     OptimizerWorkerDiedError,
     PRFOOptimizer,
     TransitionStateOptimizer,
@@ -275,7 +276,14 @@ def _minimizer(level: BoundLevel) -> GeometricOptimizer:
 
 
 def _ts_optimizer(level: BoundLevel) -> TransitionStateOptimizer:
-    """The level's TS search (its options reach it through the recipe)."""
+    """The level's TS search (its options reach it through the recipe).
+
+    A ``pyscf_gpu_cpu`` (DFT) level gets ``NoiseAwarePRFOOptimizer`` (v0.10.7, ADR-0114): the
+    GPU's last-bit energy noise is the size of a late P-RFO step's predicted change, so its accept
+    test judges such a step by the gradient. Every other level keeps ``PRFOOptimizer`` and its key.
+    """
+    if level.engine_stage.engine == "pyscf_gpu_cpu":
+        return NoiseAwarePRFOOptimizer()
     return PRFOOptimizer()
 
 

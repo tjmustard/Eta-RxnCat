@@ -6,7 +6,10 @@ plan fixes before any engine call: ``geometry_opt`` of every species, and ``cons
 identity (no engine is built); stages, option resolution, the per-template recipe and the optimizer
 identities are the real ones. The pins were computed at 06fb5cd, before the slice's source edits;
 slice 03 added the Ir case's row and moved none. Slice 07 took the Ir structures out of the
-repository, so that row has its own test, with the same three digests.
+repository, so that row has its own test, with the same three digests. Slice 14 (ADR-0114) moved
+one pin: the third digest of the DFT plan, because its ``ts_opt`` is now keyed with the noise-aware
+accept test (two ``stage_key_options`` entries). The plan digest, the frozen atoms and every other
+plan's keys are unchanged.
 """
 
 import hashlib
@@ -74,7 +77,7 @@ PINS = {
     "e2e8/t3_ts1a_n_dft.plan.yaml": (
         "bdb6f4cae6e49986049da87225dec6b9e32b0043addf53dd766a92a18b5e4afa",
         "a9ba9109726f9740c5902cdb41228d8e113191670feb17d1976acea14baa371b",
-        "3c72bde11042dace8fe3624f1764d15faf1436d62e8da53f98039d9a17341a66",
+        "e22b25718371936c9b27f4ebdd1c4bc182b4d834592cb8d77319ad583d849a45",
     ),
     "e2e8/t4_endo_exo_unmapped.gfn2.plan.yaml": (
         "338d39f7b126eaa345bdbaae2d8404a6dce2289da416e2e55075e4022f0be85d",

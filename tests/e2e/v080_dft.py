@@ -42,7 +42,7 @@ from eta_rxncat.core import (
     TSValidationOptions,
 )
 from eta_rxncat.engines import HARTREE_KCAL_MOL, Engine
-from eta_rxncat.optimize import PRFOOptimizer
+from eta_rxncat.optimize import NoiseAwarePRFOOptimizer, PRFOOptimizer
 from eta_rxncat.orchestrator import refine
 from eta_rxncat.orchestrator.reaction import standard_state_shift_kcal_mol
 from eta_rxncat.orchestrator.run_plan import load_run_plan
@@ -262,9 +262,12 @@ def engine_observer() -> Iterator[dict[str, Any]]:
     """Count real engine constructions and note each evaluation, refinement and saddle search.
 
     It wraps ``Engine.__init__``, ``Engine.evaluate``, ``refine.run_refinement`` and
-    ``PRFOOptimizer.find_saddle``; each original runs with the same arguments and its result or
-    exception is passed on. Only the classes of ``ENGINE_CLASSES`` are counted, so wrappers
-    (lazy, counting, recording) are not.
+    ``PRFOOptimizer.find_saddle`` and ``NoiseAwarePRFOOptimizer.find_saddle`` (the DFT level's
+    search, v0.10.7 slice 14, overrides it and does not call the base's); each original runs with
+    the same arguments and its result or exception is passed on. Only the outermost search call is
+    recorded and flags its evaluations, so a search that reaches both wrapped methods counts once.
+    Only the classes of ``ENGINE_CLASSES`` are counted, so wrappers (lazy, counting, recording) are
+    not.
     """
     seen: dict[str, Any] = {
         "constructed": Counter(),
@@ -279,8 +282,9 @@ def engine_observer() -> Iterator[dict[str, Any]]:
         Engine.evaluate,
         refine.run_refinement,
         PRFOOptimizer.find_saddle,
+        NoiseAwarePRFOOptimizer.find_saddle,
     )
-    init, evaluate, run_refinement, find_saddle = originals
+    init, evaluate, run_refinement, find_saddle, noise_aware_find_saddle = originals
     context: dict[str, Any] = {"node": None, "level": None, "saddle": False}
 
     def counting_init(self: Engine, *args: Any, **kwargs: Any) -> None:
@@ -326,25 +330,31 @@ def engine_observer() -> Iterator[dict[str, Any]]:
             )
             context.update(node=None, level=None)
 
-    def timed_saddle(self: PRFOOptimizer, *args: Any, **kwargs: Any) -> Any:
-        context["saddle"] = True
-        started = time.monotonic()
-        try:
-            return find_saddle(self, *args, **kwargs)
-        finally:
-            seen["saddle_searches"].append(
-                {
-                    "node": context["node"],
-                    "level": context["level"],
-                    "wall_time_s": time.monotonic() - started,
-                }
-            )
-            context["saddle"] = False
+    def timed(original: Any) -> Any:
+        def timed_saddle(self: PRFOOptimizer, *args: Any, **kwargs: Any) -> Any:
+            if context["saddle"]:  # inside a recorded search: not a second search
+                return original(self, *args, **kwargs)
+            context["saddle"] = True
+            started = time.monotonic()
+            try:
+                return original(self, *args, **kwargs)
+            finally:
+                seen["saddle_searches"].append(
+                    {
+                        "node": context["node"],
+                        "level": context["level"],
+                        "wall_time_s": time.monotonic() - started,
+                    }
+                )
+                context["saddle"] = False
+
+        return timed_saddle
 
     Engine.__init__ = counting_init  # type: ignore[method-assign]
     Engine.evaluate = observed_evaluate  # type: ignore[method-assign]
     refine.run_refinement = timed_refinement  # type: ignore[assignment]
-    PRFOOptimizer.find_saddle = timed_saddle  # type: ignore[method-assign]
+    PRFOOptimizer.find_saddle = timed(find_saddle)  # type: ignore[method-assign]
+    NoiseAwarePRFOOptimizer.find_saddle = timed(noise_aware_find_saddle)  # type: ignore[method-assign]
     try:
         yield seen
     finally:
@@ -352,6 +362,7 @@ def engine_observer() -> Iterator[dict[str, Any]]:
         Engine.evaluate = originals[1]  # type: ignore[method-assign]
         refine.run_refinement = originals[2]
         PRFOOptimizer.find_saddle = originals[3]  # type: ignore[method-assign]
+        NoiseAwarePRFOOptimizer.find_saddle = originals[4]  # type: ignore[method-assign]
 
 
 def store_path() -> Path:
@@ -701,7 +712,11 @@ def uma_all_cached(facts: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def step_walls(facts: Mapping[str, Any]) -> dict[str, Any]:
-    """Each PM4 step's wall in the DFT command and whether it is over 3 x PM4's."""
+    """Each PM4 step's wall in the DFT command and whether it is over 3 x PM4's.
+
+    A command that refined ``TS_NODE`` with no recorded search for it has no ``prfo`` wall: that is
+    a missing measurement and fails the step (``missing_bool``), never a pass.
+    """
     refinements = {r["node"]: r["wall_time_s"] for r in facts["refinements"]}
     searches = [s for s in facts["saddle_searches"] if s["node"] == TS_NODE]
     final = [
@@ -717,11 +732,13 @@ def step_walls(facts: Mapping[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for step, limit in PM4["step_wall_s"].items():
         wall = walls[step]
+        missing = step == "prfo" and wall is None and TS_NODE in refinements
         out[step] = {
             "wall_time_s": wall,
             "pm4_wall_time_s": limit,
             "limit_s": WALL_FACTOR * limit,
-            "over_limit_bool": wall is not None and wall > WALL_FACTOR * limit,
+            "missing_bool": missing,
+            "over_limit_bool": missing or (wall is not None and wall > WALL_FACTOR * limit),
         }
     return out
 

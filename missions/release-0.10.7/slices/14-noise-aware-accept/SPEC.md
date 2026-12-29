@@ -10,7 +10,7 @@ intent: "A DFT TS search judges a P-RFO step whose predicted and actual energy c
 depends_on: [OPR.0.10.7.13]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executing
 node_id: eta_rxncat_optimize
 parent: null
 hacf_touches: [src/eta_rxncat/optimize/prfo_noise_aware.py, src/eta_rxncat/optimize/__init__.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, "tests/unit/**/*.py", "tests/integration/**/*.py", tests/e2e/v080_dft.py, tests/e2e/test_v080_dft.py]
@@ -166,10 +166,10 @@ US3
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; Start sha (slice 13's last commit). Confirm with `git grep` over `src/ tests/ ':!tests/candidate_outputs'`: `prfo.py`'s users, the `_ts_optimizer` monkeypatches, the direct `PRFOOptimizer` constructions on a DFT engine, and the plans with a `pyscf_gpu_cpu` level. Send anything beyond §3 to the lead before changing it.
-- [ ] `optimize/prfo_noise_aware.py`: the constant, the `_Search` subclass with the §2 accept-and-trust method, `NoiseAwarePRFOOptimizer` (base identity and options, `stage_key_options`), and its export from `optimize/__init__.py`. The module docstring says why `prfo.py` is not edited, as ADR-0101's does.
-- [ ] `scheduler._ts_optimizer` by engine; the `_research_recipe` refusal; docstrings at both sites.
-- [ ] Unit tests (`tests/unit/optimize/`, `tests/unit/orchestrator/`), each with a mock engine:
+- [x] `hyper_codegraph.py index`; progress `executing`; Start sha (slice 13's last commit). Confirm with `git grep` over `src/ tests/ ':!tests/candidate_outputs'`: `prfo.py`'s users, the `_ts_optimizer` monkeypatches, the direct `PRFOOptimizer` constructions on a DFT engine, and the plans with a `pyscf_gpu_cpu` level. Send anything beyond §3 to the lead before changing it.
+- [x] `optimize/prfo_noise_aware.py`: the constant, the `_Search` subclass with the §2 accept-and-trust method, `NoiseAwarePRFOOptimizer` (base identity and options, `stage_key_options`), and its export from `optimize/__init__.py`. The module docstring says why `prfo.py` is not edited, as ADR-0101's does.
+- [x] `scheduler._ts_optimizer` by engine; the `_research_recipe` refusal; docstrings at both sites.
+- [x] Unit tests (`tests/unit/optimize/`, `tests/unit/orchestrator/`), each with a mock engine:
   - a step in the band, where the trial gradient falls, is accepted with actual = +noise and with actual = −noise (both inside F), with trust unchanged;
   - the same step with a trial gradient that rises is rejected in both signs (trust × 0.25, exact refresh);
   - |predicted| < F (and ≥ 1e-8) but |actual| ≥ F is judged by the ratio;
@@ -182,8 +182,8 @@ US3
   - `_ts_optimizer` picks by engine, and the `ts_opt` key differs from the base's only on the `pyscf_gpu_cpu` level;
   - G-E and `single_negative` on a noise-aware recipe raise `ValueError`;
   - `PRFOOptimizer().identity.version` is still `src-897c4e19cb4e738a`.
-- [ ] `tests/e2e/v080_dft.py` observer fix (§3b), with CPU unit tests in `tests/e2e/test_v080_dft.py` (no engine): the observer records a search run by `NoiseAwarePRFOOptimizer` once, with `in_saddle_search_bool: True` on its evaluations; `step_walls` with a refined `TS_NODE` and no TS-node search fails `prfo`; the existing `step_walls` tests pass unchanged.
-- [ ] **Mutations, both ways:** the floor set to 1e-8 fails the noise-sign tests; the gradient comparison inverted fails the in-band tests; the band test reduced to |predicted| < F alone fails the |actual| ≥ F test; dropping condition 3 fails the long-step test; dropping condition 4 fails the positive-eigenvalue test; dropping the observer's new wrap fails the observer test. Run a control after each one.
+- [x] `tests/e2e/v080_dft.py` observer fix (§3b), with CPU unit tests in `tests/e2e/test_v080_dft.py` (no engine): the observer records a search run by `NoiseAwarePRFOOptimizer` once, with `in_saddle_search_bool: True` on its evaluations; `step_walls` with a refined `TS_NODE` and no TS-node search fails `prfo`; the existing `step_walls` tests pass unchanged.
+- [x] **Mutations, both ways:** the floor set to 1e-8 fails the noise-sign tests; the gradient comparison inverted fails the in-band tests; the band test reduced to |predicted| < F alone fails the |actual| ≥ F test; dropping condition 3 fails the long-step test; dropping condition 4 fails the positive-eigenvalue test; dropping the observer's new wrap fails the observer test. Run a control after each one.
 - [ ] Both suites and the no-extras suite through the host line at 4096 MiB (SR-2); the pin list (§5). Commit named files.
 - [ ] §6: the offline table, then the five runs.
 - [ ] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**

@@ -84,6 +84,7 @@ from eta_rxncat.optimize import (
 )
 from eta_rxncat.optimize.errors import StallBudgetKind
 from eta_rxncat.optimize.prfo_bond_motion import BondMotionPRFOOptimizer
+from eta_rxncat.optimize.prfo_noise_aware import NoiseAwarePRFOOptimizer
 from eta_rxncat.optimize.prfo_single_negative import SingleNegativePRFOOptimizer
 from eta_rxncat.orchestrator._deadline import PreRelaxTimeout, validate_budget
 from eta_rxncat.orchestrator.counting import CountingEngine
@@ -776,10 +777,20 @@ def _research_recipe(recipe: TSRecipe, research_initial_mode: str) -> TSRecipe:
 
     Under ``single_negative`` (P-RFO is the only shipped TS search) the base P-RFO becomes
     ``SingleNegativePRFOOptimizer``; a G-E search (v0.10.5, ADR-0103) keeps G-E and puts ADR-0101's
-    rule first, the signed pick its fallback, never the forming-only one.
+    rule first, the signed pick its fallback, never the forming-only one. A noise-aware search
+    (v0.10.7, ADR-0114, DFT levels) cannot take ADR-0101's rule: replacing it would silently drop
+    the accept test, so the combination is refused.
+
+    Raises:
+        ValueError: ``single_negative`` on a recipe whose search is ``NoiseAwarePRFOOptimizer``.
     """
     if research_initial_mode != "single_negative":
         return recipe  # the seed searched with ``recipe``; a re-search may follow a rule
+    if isinstance(recipe.ts_optimizer, NoiseAwarePRFOOptimizer):
+        raise ValueError(
+            "research_initial_mode 'single_negative' cannot replace a noise-aware P-RFO search "
+            "(a pyscf_gpu_cpu level, ADR-0114): it would drop the noise-aware accept test"
+        )
     if isinstance(recipe.ts_optimizer, BondMotionPRFOOptimizer):
         research_optimizer: Any = recipe.ts_optimizer.with_single_negative_first()
     else:

@@ -2,8 +2,9 @@
 
 Importing this package loads no optimizer library. ``GeometricOptimizer`` imports geomeTRIC (the
 ``opt-geometric`` extra) inside its own methods; its calls live in
-``eta_rxncat._geometric_worker``, run in-process or in a watched child process. ``PRFOOptimizer``
-is eta's own numpy code (base install); ``TransitionStateOptimizer`` is pure Python.
+``eta_rxncat._geometric_worker``, run in-process or in a watched child process.
+``PRFOOptimizer`` and ``NoiseAwarePRFOOptimizer`` are eta's own numpy code (base install);
+``TransitionStateOptimizer`` is pure Python.
 """
 
 from eta_rxncat.optimize.base import (
@@ -25,6 +26,7 @@ from eta_rxncat.optimize.errors import (
 )
 from eta_rxncat.optimize.geometric_impl import GeometricOptimizer
 from eta_rxncat.optimize.prfo import PRFOOptimizer
+from eta_rxncat.optimize.prfo_noise_aware import NoiseAwarePRFOOptimizer
 from eta_rxncat.optimize.ts_base import TransitionStateOptimizer
 
 __all__ = [
@@ -37,6 +39,7 @@ __all__ = [
     "OptimizerStallError",
     "OptimizerUnavailableError",
     "OptimizerWorkerDiedError",
+    "NoiseAwarePRFOOptimizer",
     "OptimizerWorkerError",
     "PRFOOptimizer",
     "TSSearchFailedError",

@@ -15,12 +15,18 @@ quasi-RRHO: Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497.
 import copy
 import json
 from pathlib import Path
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, ClassVar
 
 import pytest
 import v080
 import v080_dft as dft
 
+from eta_rxncat.core import EngineIdentity, MolecularState, StageConfig
+from eta_rxncat.engines import Engine, OptionSpec
+from eta_rxncat.engines.base import RawResult
+from eta_rxncat.optimize import NoiseAwarePRFOOptimizer, PRFOOptimizer
+from eta_rxncat.orchestrator import ENGINE_CLASSES, refine
 from eta_rxncat.orchestrator.run_plan import bind_plan
 from eta_rxncat.orchestrator.scheduler import _check_plan
 from eta_rxncat.store import ArtifactStore
@@ -243,6 +249,122 @@ def test_step_walls_flag_three_times_pm4() -> None:
         "cyclopentadiene_opt_freq": False,
         "cyclopropene_opt_freq": True,
     }
+
+
+def test_step_walls_fail_a_refined_ts_node_with_no_recorded_search() -> None:
+    """``TS_NODE`` refined and no search for it: the ``prfo`` gate fails, it does not pass (F1)."""
+    refined = {"refinements": [{"node": dft.TS_NODE, "wall_time_s": 300.0}], "evaluations": []}
+    walls = dft.step_walls({**refined, "saddle_searches": []})
+    assert walls["prfo"]["missing_bool"] and walls["prfo"]["over_limit_bool"]
+    assert walls["prfo"]["wall_time_s"] is None
+    other = dft.step_walls({**refined, "saddle_searches": [{"node": "cyclopropene"}]})
+    assert other["prfo"]["over_limit_bool"]  # a search of another node is no measurement
+    seen = dft.step_walls(
+        {**refined, "saddle_searches": [{"node": dft.TS_NODE, "wall_time_s": 600.0}]}
+    )
+    assert not seen["prfo"]["missing_bool"] and not seen["prfo"]["over_limit_bool"]
+    unrefined = dft.step_walls({"refinements": [], "saddle_searches": [], "evaluations": []})
+    assert not unrefined["prfo"]["over_limit_bool"]  # nothing refined: nothing missing
+    assert dft.WALL_FACTOR * dft.PM4["step_wall_s"]["prfo"] == 654.0  # the gate is unchanged
+
+
+STUB_STAGE = StageConfig(kind="ts_opt", engine="pyscf_gpu_cpu", method="stub", basis="def2-SVP")
+
+
+class StubDftEngine(Engine):
+    """A three-atom engine with zero forces and a zero Hessian; it only counts as a real class."""
+
+    tag = "pyscf_gpu_cpu"
+    ENGINE_IMPL: ClassVar[int] = 1
+    OPTIONS: ClassVar[dict[str, OptionSpec]] = {}
+
+    def __init__(self) -> None:
+        """Build the engine on the stub stage."""
+        super().__init__(STUB_STAGE)
+
+    @property
+    def identity(self) -> EngineIdentity:
+        """A fixed fake identity."""
+        return EngineIdentity(name="pyscf_gpu_cpu", version="stub")
+
+    def _evaluate(self, state: MolecularState, *, forces: bool, hessian: bool) -> RawResult:
+        n = len(state.symbols)
+        return RawResult(
+            energy_hartree=0.0,
+            device="cpu",
+            forces_hartree_per_bohr=[[0.0] * 3 for _ in range(n)] if forces else None,
+            hessian_hartree_per_bohr2=[[0.0] * (3 * n) for _ in range(3 * n)] if hessian else None,
+            hessian_method="analytic" if hessian else None,
+            hessian_max_asymmetry=0.0 if hessian else None,
+        )
+
+
+def _observed_search(
+    monkeypatch: pytest.MonkeyPatch, optimizer_class: type[PRFOOptimizer], *, via_base: bool
+) -> dict[str, Any]:
+    """Run one fake TS refinement of ``TS_NODE`` that searches with ``optimizer_class``."""
+    state = MolecularState(
+        symbols=["C", "C", "H"],
+        coordinates=[[0.0, 0.0, 0.0], [1.4, 0.0, 0.0], [0.0, 1.0, 0.0]],
+        charge=0,
+        spin_multiplicity=2,
+    )
+    engine = StubDftEngine()
+
+    def fake_find_saddle(self: PRFOOptimizer, *args: Any, **kwargs: Any) -> str:
+        engine.evaluate(state, forces=True, hessian=True)
+        engine.evaluate(state, forces=True, hessian=False)
+        if via_base:  # a subclass that reaches the wrapped base method inside its own search
+            PRFOOptimizer.find_saddle(self, *args, **kwargs)
+        return "searched"
+
+    def fake_base_find_saddle(self: PRFOOptimizer, *args: Any, **kwargs: Any) -> str:
+        engine.evaluate(state, forces=True, hessian=False)
+        return "base"
+
+    def fake_refinement(node_id: str, level: Any, store: Any, job: Any) -> str:
+        optimizer_class().find_saddle(state, engine)
+        engine.evaluate(state, forces=True, hessian=True)  # the TS frequency Hessian, after it
+        return "refined"
+
+    monkeypatch.setitem(ENGINE_CLASSES, "stub", StubDftEngine)
+    monkeypatch.setattr(PRFOOptimizer, "find_saddle", fake_base_find_saddle)
+    if optimizer_class is not PRFOOptimizer:
+        monkeypatch.setattr(optimizer_class, "find_saddle", fake_find_saddle)
+    monkeypatch.setattr(refine, "run_refinement", fake_refinement)
+    level = SimpleNamespace(level_id="m062x", kind="ts_refine")
+    with dft.engine_observer() as seen:
+        refinement: Any = refine.run_refinement  # the observer's wrap of the fake above
+        refinement(dft.TS_NODE, level, None, None)
+    return dict(seen)
+
+
+def test_the_observer_records_a_noise_aware_search_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The DFT level's search is timed, flags its evaluations, and is not counted twice (F1)."""
+    seen = _observed_search(monkeypatch, NoiseAwarePRFOOptimizer, via_base=True)
+    assert [s["node"] for s in seen["saddle_searches"]] == [dft.TS_NODE]
+    in_search = [e["in_saddle_search_bool"] for e in seen["evaluations"]]
+    assert in_search == [True, True, True, False]  # 2 + 1 inside (via the base), the final Hessian
+    walls = dft.step_walls(seen)
+    assert walls["prfo"]["wall_time_s"] is not None
+    assert not walls["prfo"]["missing_bool"]
+    assert walls["ts_frequency"]["wall_time_s"] is not None  # only the evaluation after the search
+
+
+def test_the_observer_still_records_the_base_search(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The base wrap stays, so command 1's and every UMA search's facts are unchanged."""
+    seen = _observed_search(monkeypatch, PRFOOptimizer, via_base=False)
+    assert [s["node"] for s in seen["saddle_searches"]] == [dft.TS_NODE]
+    assert [e["in_saddle_search_bool"] for e in seen["evaluations"]] == [True, False]
+
+
+def test_the_observer_restores_both_search_methods(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Leaving the observer puts both ``find_saddle`` methods back."""
+    before = (PRFOOptimizer.find_saddle, NoiseAwarePRFOOptimizer.find_saddle)
+    with dft.engine_observer():
+        assert PRFOOptimizer.find_saddle is not before[0]
+        assert NoiseAwarePRFOOptimizer.find_saddle is not before[1]
+    assert (PRFOOptimizer.find_saddle, NoiseAwarePRFOOptimizer.find_saddle) == before
 
 
 # --- The three engine commands -------------------------------------------------------------------
