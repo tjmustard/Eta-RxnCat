@@ -7556,7 +7556,7 @@ nodes:
   type: decision
   title: On a pyscf_gpu_cpu TS search, a P-RFO step inside the 5e-6 Eh energy-noise
     band is judged by the gradient norm
-  status: PROPOSED
+  status: CANON
   origin: agent
   context: null
   pointer:
@@ -7591,7 +7591,17 @@ nodes:
     source: OPR.0.10.7.14
     session_id: null
     run_id: null
-  approval: null
+  approval:
+    approved_by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    approved_at: '2026-12-29T04:45:53+00:00'
+    warrant: 'Narrow fix: stops rejecting good DFT TS steps on noise-sized energy
+      changes (under 5e-6 Eh). Measured on a real run. UMA and xtb unchanged. TJ approved
+      12-28.'
+    warrant_sha256: 7de1f1627638ebfe224ad725a6e78bcac077929de7a6ca136020488189a3e383
+    method: AskUserQuestion+PreToolUse-ask+ticket
+    content_sha256: 6cafd11125bbf773ccf6a7ca685021da8537ef325e5ca4b1db3d9c1654072376
+    nonce: 943bcb62f0bf57df5b60cefdce106ba6
+    warrant_source: own
   history:
   - at: '2026-12-28T21:00:10+00:00'
     from: null
@@ -7599,3 +7609,12 @@ nodes:
     by: agent
     warrant: null
     ref: OPR.0.10.7.14
+  - at: '2026-12-29T04:45:53+00:00'
+    from: PROPOSED
+    to: CANON
+    by: Thomas J. L. Mustard Ph.D. <tjmustard@mustardfamily.com>
+    warrant: 'Narrow fix: stops rejecting good DFT TS steps on noise-sized energy
+      changes (under 5e-6 Eh). Measured on a real run. UMA and xtb unchanged. TJ approved
+      12-28.'
+    ref: approve nonce 943bcb62f0bf57df5b60cefdce106ba6
+    warrant_source: own
