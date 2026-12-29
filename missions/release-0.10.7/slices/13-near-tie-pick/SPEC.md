@@ -10,7 +10,7 @@ intent: "When two TS ensemble members are within a stated free-energy window of 
 depends_on: [OPR.0.10.7.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_selectivity
 parent: null
 hacf_touches: [src/eta_rxncat/thermo/near_tie.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/review/bundle.py, "tests/unit/**/*.py", "tests/integration/**/*.py", "tests/e2e/*.py"]
@@ -146,13 +146,13 @@ US3
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; Start sha (slice 08's last commit).
-- [ ] The helper and constant in `thermo/near_tie.py` (standard library only, key functions for G and index); the five sites; the test-side copies of §3; the three docstrings of §3.
-- [ ] Unit tests (`tests/unit/`): the helper, both input orders and both G orders inside the window; a pair at 1.5 times the window, ordered by G; a three-member chain; `run_ts_ensemble` with a mock engine (seed and sample within the window, sample lower) keeping index 0 with `dG_kcal_mol` < 0; `_merge_shapes` the same; `_lowest`, `lowest_is_seed_bool` and the bundle agreeing; **§2's three-member case** (index 3 at 0 merges into index 2 at 0.5 W, distinct index 1 at 1.4 W): the three sites all name index 1.
-- [ ] **Mutation both ways:** the helper back to `(G, index)` fails the inside-window tests; a window of 1 Eh fails the outside-window test.
-- [ ] Both suites and the no-extras suite through the host line at 4096 MiB (SR-2). The pin list (§5). Commit named files.
-- [ ] §6: the offline replay. The five runs are slice 14's, since the 12-28 replan.
-- [ ] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
+- [x] `hyper_codegraph.py index`; progress `executing`; Start sha (slice 08's last commit).
+- [x] The helper and constant in `thermo/near_tie.py` (standard library only, key functions for G and index); the five sites; the test-side copies of §3; the three docstrings of §3.
+- [x] Unit tests (`tests/unit/`): the helper, both input orders and both G orders inside the window; a pair at 1.5 times the window, ordered by G; a three-member chain; `run_ts_ensemble` with a mock engine (seed and sample within the window, sample lower) keeping index 0 with `dG_kcal_mol` < 0; `_merge_shapes` the same; `_lowest`, `lowest_is_seed_bool` and the bundle agreeing; **§2's three-member case** (index 3 at 0 merges into index 2 at 0.5 W, distinct index 1 at 1.4 W): the three sites all name index 1.
+- [x] **Mutation both ways:** the helper back to `(G, index)` fails the inside-window tests; a window of 1 Eh fails the outside-window test.
+- [x] Both suites and the no-extras suite through the host line at 4096 MiB (SR-2). The pin list (§5). Commit named files.
+- [x] §6: the offline replay. The five runs are slice 14's, since the 12-28 replan.
+- [x] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 
 ## 4. The Negative Space (Constraints)
 
@@ -164,14 +164,14 @@ US3
 
 ## Proof contract
 
-- [ ] The site list of §3 at the Start sha, with any site found beyond it sent to the lead; the test-side copies by `git grep`.
-- [ ] The unit tests and both mutations, each with command and exit.
-- [ ] The moved-pin list of §5, each with its class, or "none".
-- [ ] The edge margin of §2 against the difference noise (3.8e-7 Eh), not the single-member noise (red team F5).
-- [ ] The by-hand comparators that will show T-22's moved values on their next run, so a difference there isn't read as a regression: `tests/e2e/v080.py:385-392` (member `start_sha256` by index against the promoted fixture) and `tests/e2e/acceptance_record_v070.py:281` (`G_pathway_hartree` and `n_merges` against the previous record). Neither gates and neither runs in this slice (red team F8).
-- [ ] The offline replay of dft1 to dft3 (kept member each), or the statement that the stores are gone.
-- [ ] Run r1's record (job line, exit, wall, peak RSS, the kept member and the failure), and a pointer to slice 14's proof for §6's five-run table.
-- [ ] Both suites and the no-extras suite against slice 08's last commit (passed, skipped, deselected). ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
+- [x] The site list of §3 at the Start sha, with any site found beyond it sent to the lead; the test-side copies by `git grep`.
+- [x] The unit tests and both mutations, each with command and exit.
+- [x] The moved-pin list of §5, each with its class, or "none".
+- [x] The edge margin of §2 against the difference noise (3.8e-7 Eh), not the single-member noise (red team F5).
+- [x] The by-hand comparators that will show T-22's moved values on their next run, so a difference there isn't read as a regression: `tests/e2e/v080.py:385-392` (member `start_sha256` by index against the promoted fixture) and `tests/e2e/acceptance_record_v070.py:281` (`G_pathway_hartree` and `n_merges` against the previous record). Neither gates and neither runs in this slice (red team F8).
+- [x] The offline replay of dft1 to dft3 (kept member each), or the statement that the stores are gone.
+- [x] Run r1's record (job line, exit, wall, peak RSS, the kept member and the failure), and a pointer to slice 14's proof for §6's five-run table.
+- [x] Both suites and the no-extras suite against slice 08's last commit (passed, skipped, deselected). ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
 
 ## Source material
 

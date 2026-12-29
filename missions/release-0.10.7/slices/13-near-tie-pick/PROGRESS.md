@@ -6,12 +6,13 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executing
+- hacf_status: executed
 - status: active
-- last event: 2026-12-28T09:15:26+00:00 executing
+- last event: 2026-12-29T08:35:59+00:00 executed
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
 
 - 2026-12-28T02:13:47+00:00 compiled - created by hyper_scope.py slice create
 - 2026-12-28T09:15:26+00:00 executing - escape_tracking: v1; Start eeb3a41a29eaff8e6c01bfeb405442003070e48d (slice 08 final); slice 13 near-tie pick
+- 2026-12-29T08:35:59+00:00 executed - code 89c7d38 (Start eeb3a41); proof/01-guard.md written at close-out from recorded scratch outputs; replay kept the seed in dft1 to dft3, both mutations caught, suites 6417/6280/6277 passed; the five-run check is slice 14's (5 of 5 kept index 0 and passed); lint ok
