@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-guard.md - guard PASS: 5 of 5 v080_dft runs kept index 0 and passed; band changed 2 decisions (both accepts the ratio test would reject); prfo wall 221-227 s vs 654 s; one pre-ruled pin moved; prfo.py byte-identical
+- proof/02-qa.md - qa PASS: PASS at 9eba113: three suites exit 0 (6303/6306/6443 passed), 11 of 12 mutations caught (tie case survives), pin moved only via the DFT ts_opt key, five-run table matches
 
 ## Residue / caveats
 

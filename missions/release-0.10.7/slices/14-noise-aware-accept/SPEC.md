@@ -2,7 +2,7 @@
 id: OPR.0.10.7.14
 slice: 14-noise-aware-accept
 mission: release-0.10.7
-status: active
+status: done
 stage: wip
 verified: "2026-12-28 against scaffold (hyper_scope slice create)"
 created: "2026-12-28"
@@ -10,7 +10,7 @@ intent: "A DFT TS search judges a P-RFO step whose predicted and actual energy c
 depends_on: [OPR.0.10.7.13]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_optimize
 parent: null
 hacf_touches: [src/eta_rxncat/optimize/prfo_noise_aware.py, src/eta_rxncat/optimize/__init__.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, "tests/unit/**/*.py", "tests/integration/**/*.py", tests/e2e/v080_dft.py, tests/e2e/test_v080_dft.py]

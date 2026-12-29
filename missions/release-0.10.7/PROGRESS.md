@@ -24,5 +24,5 @@
 | OPR.0.10.7.9 | 09-cheong-e2e | compiled | OPR.0.10.7.8 | 2026-12-21T06:10:44+00:00 compiled |
 | OPR.0.10.7.10 | 10-rest-out-guards | compiled | OPR.0.10.7.9 | 2026-12-21T06:10:44+00:00 compiled |
 | OPR.0.10.7.13 | 13-near-tie-pick | executed | OPR.0.10.7.8 | 2026-12-29T08:35:59+00:00 executed |
-| OPR.0.10.7.14 | 14-noise-aware-accept | executed | OPR.0.10.7.13 | 2026-12-29T08:32:38+00:00 executed |
+| OPR.0.10.7.14 | 14-noise-aware-accept | audited | OPR.0.10.7.13 | 2026-12-29T16:59:13+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->
