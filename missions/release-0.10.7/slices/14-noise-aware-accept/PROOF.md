@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-guard.md - guard PASS: 5 of 5 v080_dft runs kept index 0 and passed; band changed 2 decisions (both accepts the ratio test would reject); prfo wall 221-227 s vs 654 s; one pre-ruled pin moved; prfo.py byte-identical
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]

@@ -10,7 +10,7 @@ intent: "A DFT TS search judges a P-RFO step whose predicted and actual energy c
 depends_on: [OPR.0.10.7.13]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executing
+hacf_status: executed
 node_id: eta_rxncat_optimize
 parent: null
 hacf_touches: [src/eta_rxncat/optimize/prfo_noise_aware.py, src/eta_rxncat/optimize/__init__.py, src/eta_rxncat/orchestrator/scheduler.py, src/eta_rxncat/orchestrator/ts_ensemble.py, "tests/unit/**/*.py", "tests/integration/**/*.py", tests/e2e/v080_dft.py, tests/e2e/test_v080_dft.py]
@@ -184,9 +184,9 @@ US3
   - `PRFOOptimizer().identity.version` is still `src-897c4e19cb4e738a`.
 - [x] `tests/e2e/v080_dft.py` observer fix (§3b), with CPU unit tests in `tests/e2e/test_v080_dft.py` (no engine): the observer records a search run by `NoiseAwarePRFOOptimizer` once, with `in_saddle_search_bool: True` on its evaluations; `step_walls` with a refined `TS_NODE` and no TS-node search fails `prfo`; the existing `step_walls` tests pass unchanged.
 - [x] **Mutations, both ways:** the floor set to 1e-8 fails the noise-sign tests; the gradient comparison inverted fails the in-band tests; the band test reduced to |predicted| < F alone fails the |actual| ≥ F test; dropping condition 3 fails the long-step test; dropping condition 4 fails the positive-eigenvalue test; dropping the observer's new wrap fails the observer test. Run a control after each one.
-- [ ] Both suites and the no-extras suite through the host line at 4096 MiB (SR-2); the pin list (§5). Commit named files.
-- [ ] §6: the offline table, then the five runs.
-- [ ] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
+- [x] Both suites and the no-extras suite through the host line at 4096 MiB (SR-2); the pin list (§5). Commit named files.
+- [x] §6: the offline table, then the five runs.
+- [x] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 
 ## 4. The Negative Space (Constraints)
 
@@ -199,14 +199,14 @@ US3
 
 ## Proof contract
 
-- [ ] The `git grep` lists of the first plan item at the Start sha, with anything beyond §3 sent to the lead.
-- [ ] `prfo.py` byte-identical to `89c7d38` (sha256), and the identity pins unchanged (`git grep -c src-897c4e19cb4e738a` excluding `tests/candidate_outputs`: 150 files, 159 lines at `89c7d38`).
-- [ ] The unit tests and the six mutations with their controls, each with command and exit.
-- [ ] The observer fix of §3b: its tests, and `git diff` of `tests/e2e/v080_dft.py` showing no limit, factor or PM4 value changed.
-- [ ] The moved-pin list of §5, each with its class and R30's old, new and reason, or "none".
-- [ ] The offline table of §6 (indicative), or the statement that the stores are gone.
-- [ ] §6's table for the five runs, with the job line, exit, wall and peak RSS of each, the flips per run, and the pass in words. This also closes slice 13's mini-requirement 6.
-- [ ] Both suites and the no-extras suite against slice 13's last commit (passed, skipped, deselected), and ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
+- [x] The `git grep` lists of the first plan item at the Start sha, with anything beyond §3 sent to the lead.
+- [x] `prfo.py` byte-identical to `89c7d38` (sha256), and the identity pins unchanged (`git grep -c src-897c4e19cb4e738a` excluding `tests/candidate_outputs`: 150 files, 159 lines at `89c7d38`).
+- [x] The unit tests and the six mutations with their controls, each with command and exit.
+- [x] The observer fix of §3b: its tests, and `git diff` of `tests/e2e/v080_dft.py` showing no limit, factor or PM4 value changed.
+- [x] The moved-pin list of §5, each with its class and R30's old, new and reason, or "none".
+- [x] The offline table of §6 (indicative), or the statement that the stores are gone.
+- [x] §6's table for the five runs, with the job line, exit, wall and peak RSS of each, the flips per run, and the pass in words. This also closes slice 13's mini-requirement 6.
+- [x] Both suites and the no-extras suite against slice 13's last commit (passed, skipped, deselected), and ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
 
 ## Source material
 
