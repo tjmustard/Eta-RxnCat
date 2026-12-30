@@ -20,7 +20,7 @@
 | OPR.0.10.7.5 | 05-plans-runs-page | audited | OPR.0.10.7.4 | 2026-12-22T23:27:01+00:00 audited |
 | OPR.0.10.7.6 | 06-old-results | audited | OPR.0.10.7.5 | 2026-12-23T21:32:48+00:00 audited |
 | OPR.0.10.7.7 | 07-unit-switch | audited | OPR.0.10.7.6 | 2026-12-25T02:46:56+00:00 audited |
-| OPR.0.10.7.8 | 08-liu-e2e | executed | OPR.0.10.7.7 | 2026-12-28T09:13:46+00:00 executed |
+| OPR.0.10.7.8 | 08-liu-e2e | audit_failed | OPR.0.10.7.7 | 2026-12-30T11:31:18+00:00 audit_failed |
 | OPR.0.10.7.9 | 09-cheong-e2e | compiled | OPR.0.10.7.8 | 2026-12-21T06:10:44+00:00 compiled |
 | OPR.0.10.7.10 | 10-rest-out-guards | compiled | OPR.0.10.7.9 | 2026-12-21T06:10:44+00:00 compiled |
 | OPR.0.10.7.13 | 13-near-tie-pick | audited | OPR.0.10.7.8 | 2026-12-30T10:10:11+00:00 audited |
