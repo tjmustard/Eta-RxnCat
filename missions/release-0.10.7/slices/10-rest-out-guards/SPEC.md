@@ -10,7 +10,7 @@ intent: "The current version holds no structure from Liu 2013, Cheong 2004, Pato
 depends_on: [OPR.0.10.7.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: ["tests/e2e/data/e2e5/xyz/**", "tests/e2e/data/e2e9/xyz/**", "tests/fixtures/**", tests/withdrawn.sha256, tests/unit/test_publish_scrub.py, tests/unit/test_dump_stability.py, "tests/unit/**/*.py", tests/unit/casestudy/data/formulas/plans/gfn2.plan.json, tests/unit/casestudy/data/formulas/plans/uma.plan.json, tests/unit/casestudy/data/minimal/plans/gfn2.plan.json, tests/unit/casestudy/data/README.md, tests/unit/orchestrator/data/v070_member1_start.xyz, tests/unit/orchestrator/data/v070_sample6_start.xyz, tests/unit/review/data/v090_toy_run_data.json, "tests/data/old_format/**", missions/release-0.9.0/slices/06-five-tier-e2e-phase3/proof/excluded-samples.xyz.txt, missions/release-0.10.4/slices/16-ci-green/SPEC.md, missions/release-0.10.6/slices/09-graft-rmsd-tolerance/SPEC.md]
@@ -114,12 +114,12 @@ US1, US3, US6
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; Start sha. The sha256s for the list, before anything is removed.
-- [ ] Removals by list; the three text files; `withdrawn.sha256`; the scrub's test; the counts.
-- [ ] §1a: the three plans copied from our promoted plans; the synthetic v0.9.0 file and its script; the two starts and the toy run removed; their readers switched; the R30 list.
-- [ ] Both suites through the host line at 4096 MiB (SR-2). The gates below. Commit named files.
-- [ ] The guard's tests and the end check on the commit. The rewrite's list.
-- [ ] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
+- [x] `hyper_codegraph.py index`; progress `executing`; Start sha. The sha256s for the list, before anything is removed.
+- [x] Removals by list; the three text files; `withdrawn.sha256`; the scrub's test; the counts.
+- [x] §1a: the three plans copied from our promoted plans; the synthetic v0.9.0 file and its script; the two starts and the toy run removed; their readers switched; the R30 list.
+- [x] Both suites through the host line at 4096 MiB (SR-2). The gates below. Commit named files.
+- [x] The guard's tests and the end check on the commit. The rewrite's list.
+- [x] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 
 ## 4. The Negative Space (Constraints)
 
@@ -133,13 +133,13 @@ US1, US3, US6
 
 ## Proof contract
 
-- [ ] The account of `FILES.csv`: gone, new contents, rows removed; the counts add up.
-- [ ] The end check: command, exit, fingerprint counts, files scanned, 0 hits.
-- [ ] The guard at Start, main and the 17 tags: counts by rule. The planted files.
-- [ ] The scrub's refusals, one per paper, in a throwaway worktree.
-- [ ] §1a: each of the six files with its route; the plans' sha256s against their sources; the synthetic file's name, script and sha256; the readers before and after; the R30 list; the two coverage losses.
-- [ ] `git diff --name-status <Start>..HEAD`, summarised.
-- [ ] Both suites against slice 09. ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
+- [x] The account of `FILES.csv`: gone, new contents, rows removed; the counts add up.
+- [x] The end check: command, exit, fingerprint counts, files scanned, 0 hits.
+- [x] The guard at Start, main and the 17 tags: counts by rule. The planted files.
+- [x] The scrub's refusals, one per paper, in a throwaway worktree.
+- [x] §1a: each of the six files with its route; the plans' sha256s against their sources; the synthetic file's name, script and sha256; the readers before and after; the R30 list; the two coverage losses.
+- [x] `git diff --name-status <Start>..HEAD`, summarised.
+- [x] Both suites against slice 09. ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
 
 **The final gate is the lead's:** GitHub green on the branch, then main.
 

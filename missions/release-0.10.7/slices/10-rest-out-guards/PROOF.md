@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-guard.md - guard PASS: full suite 6407 passed exit 0 (worktree 676949f); end check 0 hits over 4693 files; 242 FILES.csv rows accounted (216 gone, 23 new contents, 3 rows removed); 212 withdrawn entries; scrub refuses removed paths and contents; plants found; mypy 0
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
