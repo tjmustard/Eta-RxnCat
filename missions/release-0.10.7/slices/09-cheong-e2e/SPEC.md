@@ -10,7 +10,7 @@ intent: "The committed plans and fixtures for Cheong 2004 become ours (the three
 depends_on: [OPR.0.10.7.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audit_failed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/**", "tests/data/**", "tests/fixtures/v0.10.7/**", "tests/unit/**/*.py"]
