@@ -120,6 +120,20 @@ v0.10.7). The two rows that name it stay and read ``no_node:TS_dma_O`` (``dma_O1
 T5_PRIMARY_NODE = "TS_proline_O"
 """The node whose command carries the cycle, so it is the primary run in node mode."""
 
+NO_O13_ROWS: dict[str, dict[str, str]] = {
+    "t5.dma_O13_ts_gate": {"gfn2": "not_computable", "uma": "fail"},
+    "t5.dma_gap_negative": {"gfn2": "not_computable", "uma": "fail"},
+    "t5.dma_gap_literature": {"gfn2": "not_computable", "uma": "not_computable"},
+}
+"""R30, slice 09, section 1a: the three rows that read ``TS_dma_O`` take their recorded outcome.
+
+O-13 was the only template of ``TS_dma_O`` and TJ dropped it (2026-12-21), so the plans hold no such
+node and each row reads ``no_node:TS_dma_O``. Per engine: what slice 05's promoted
+``assertions.json`` records (``t5.gfn2`` and ``t5.uma``). Before: ``dma_O13_ts_gate`` and
+``dma_gap_negative`` passed (``dma_gap_literature`` reported). ``assert_rows(results, engine)``
+and the unit harness tests read this table; it is the one place the three outcomes are written.
+"""
+
 # Literature values of Tier 5 (Cheong & Houk 2004, as reported; solvated, never re-converted).
 PROLINE_GAP_LITERATURE_KCAL_MOL = 2.5
 PROLINE_SPAN_LITERATURE_KCAL_MOL = 22.2
@@ -1710,9 +1724,19 @@ def failures(results: Sequence[RowResult]) -> list[RowResult]:
     return [r for r in results if r.status == "fail"]
 
 
-def assert_rows(results: Sequence[RowResult]) -> None:
-    """Fail with every failed row named, its value, its bound and its note."""
-    bad = failures(results)
+def assert_rows(results: Sequence[RowResult], engine: str | None = None) -> None:
+    """Fail with every failed row named, its value, its bound and its note.
+
+    With ``engine`` (Tier 5), the three ``NO_O13_ROWS`` must read their recorded outcome for that
+    engine (``no_node:TS_dma_O`` in the note) and are then not counted as failures; every other
+    failed row still fails. No limit, window, tolerance or row count is loosened.
+    """
+    recorded = {r: by[engine] for r, by in NO_O13_ROWS.items()} if engine else {}
+    for res in results:
+        if res.id in recorded:
+            assert res.status == recorded[res.id], f"{res.id}: {res.status}, recorded {recorded}"
+            assert "no_node:TS_dma_O" in res.note, f"{res.id}: {res.note}"
+    bad = [r for r in failures(results) if r.id not in recorded]
     assert not bad, "; ".join(
         f"{r.id}: value {r.value!r} vs {r.bound!r} {r.unit} {r.note}" for r in bad
     )

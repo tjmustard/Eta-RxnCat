@@ -19,7 +19,7 @@ import hashlib
 import json
 import math
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -805,6 +805,31 @@ def test_golden_records_pass_every_gated_row(tmp_path: Path, tier: str, engine: 
     assert json.loads((out / "assertions.json").read_text())[0]["id"].startswith(tier)
 
 
+@pytest.mark.parametrize("engine", ft.ENGINES)
+def test_assert_rows_takes_the_recorded_outcome_of_the_no_o13_rows(
+    tmp_path: Path, engine: str
+) -> None:
+    """R30, slice 09: ``assert_rows(results, engine)`` accepts the recorded outcome and no other.
+
+    The by-hand ``test_tier[t5.uma]`` and ``test_t5_assemble[t5.uma]`` call it with the engine, so
+    the two rows ruled in advance no longer fail them; any other failed row, or a recorded row that
+    reads something else, still does. Without the engine the UMA failures are raised, as before.
+    """
+    results = ft.evaluate(ft.case_for("t5"), build_evidence(tmp_path, "t5", engine))
+    ft.assert_rows(results, engine)
+    if engine == "uma":
+        with pytest.raises(AssertionError, match="dma_O13_ts_gate"):
+            ft.assert_rows(results)
+    other = "gfn2" if engine == "uma" else "uma"
+    if NO_O13_ROWS["t5.dma_O13_ts_gate"][other] != NO_O13_ROWS["t5.dma_O13_ts_gate"][engine]:
+        with pytest.raises(AssertionError, match="recorded"):
+            ft.assert_rows(results, other)
+    ring = next(r for r in results if r.id == "t5.spectator_rings_intact")
+    broke = [replace(ring, status="fail") if r.id == ring.id else r for r in results]
+    with pytest.raises(AssertionError, match="spectator_rings_intact"):
+        ft.assert_rows(broke, engine)
+
+
 def test_the_t2_directory_holds_both_commands_and_the_primary_is_the_second(tmp_path: Path) -> None:
     """Gas then main on one store; the top-level files are the gas + SP run's; walls per command."""
     ev = build_evidence(tmp_path, "t2", "uma")
@@ -862,19 +887,12 @@ BREAKS: dict[str, Tweaks] = {
     "t5.dma_N14p_ts_gate": Tweaks(ts_failed={"TS_dma_N": "ts_validation_failed"}),
     "t5.spectator_rings_intact": Tweaks(ring_broken_node="TS_dma_N"),
 }
-NO_O13_ROWS: dict[str, dict[str, str]] = {
-    "t5.dma_O13_ts_gate": {"gfn2": "not_computable", "uma": "fail"},
-    "t5.dma_gap_negative": {"gfn2": "not_computable", "uma": "fail"},
-    "t5.dma_gap_literature": {"gfn2": "not_computable", "uma": "not_computable"},
-}
-"""R30, slice 09, section 1a: the three rows that read ``TS_dma_O`` take their recorded outcome.
+NO_O13_ROWS = ft.NO_O13_ROWS
+"""R30, slice 09: the recorded outcomes of the three rows that read ``TS_dma_O`` (``five_tier``).
 
-O-13 was the only template of ``TS_dma_O`` and TJ dropped it (2026-12-21), so the plans hold no such
-node and each row reads ``no_node:TS_dma_O``. Per engine: what slice 05's promoted
-``assertions.json`` records (``t5.gfn2`` and ``t5.uma``). Before: ``dma_O13_ts_gate`` and
-``dma_gap_negative`` passed (``dma_gap_literature`` reported); a test that mutated them to fail
-them (``test_each_gated_row_fails_on_one_mutated_record``, ``test_a_uma_window_miss_on_gfn2_...``,
-``REPORT_CHANGES``) goes, by these names. TJ 2026-12-22: "DMA test without gate: FINE".
+A test that mutated those rows to fail them (``test_each_gated_row_fails_on_one_mutated_record``,
+``test_a_uma_window_miss_on_gfn2_...``, ``REPORT_CHANGES``) goes, by these names.
+TJ 2026-12-22: "DMA test without gate: FINE".
 """
 RECORDED_FAILS = frozenset(r for r, by in NO_O13_ROWS.items() if "fail" in by.values())
 
@@ -1231,6 +1249,9 @@ PHYSICS = {
     "t2": (Tweaks(g_shift_kcal={"P1a_n": +30.0}), "t2.dG_r_gas_window"),
     "t3": (Tweaks(g_shift_kcal={"TS1b_n": +15.0}), "t3.TS1b_n_dG_dagger_window"),
     "t4": (Tweaks(g_shift_kcal={"TS1a_n": +5.0, "TS1b_n": +5.0}), "t4.major_is_endo"),
+    # R30, slice 09: was ``g_shift_kcal={"TS_dma_O": -10.0}`` -> ``t5.dma_gap_negative``. No gated
+    # Tier 5 row reads an energy since O-13 left (the cycle has one TS, so none moves the TDTS);
+    # the energy path is in REPORT_CHANGES (``proline_gap_reported``, ``proline_span_reported``).
     "t5": (Tweaks(ts_failed={"TS_dma_N": "ts_validation_failed"}), "t5.dma_N14p_ts_gate"),
 }
 
