@@ -21,7 +21,7 @@
 | OPR.0.10.7.6 | 06-old-results | audited | OPR.0.10.7.5 | 2026-12-23T21:32:48+00:00 audited |
 | OPR.0.10.7.7 | 07-unit-switch | audited | OPR.0.10.7.6 | 2026-12-25T02:46:56+00:00 audited |
 | OPR.0.10.7.8 | 08-liu-e2e | audited | OPR.0.10.7.7 | 2026-12-30T11:34:42+00:00 audited |
-| OPR.0.10.7.9 | 09-cheong-e2e | audit_failed | OPR.0.10.7.8 | 2026-12-30T18:24:49+00:00 audit_failed |
+| OPR.0.10.7.9 | 09-cheong-e2e | executed | OPR.0.10.7.8 | 2026-12-30T20:45:38+00:00 executed |
 | OPR.0.10.7.10 | 10-rest-out-guards | compiled | OPR.0.10.7.9 | 2026-12-21T06:10:44+00:00 compiled |
 | OPR.0.10.7.13 | 13-near-tie-pick | audited | OPR.0.10.7.8 | 2026-12-30T10:10:11+00:00 audited |
 | OPR.0.10.7.14 | 14-noise-aware-accept | audited | OPR.0.10.7.13 | 2026-12-29T16:59:13+00:00 audited |
