@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/02-qa.md - qa PASS: iteration 2 PASS: U1/U2 met; si at ea1810a 6409/1 exit 0 (e2e9/xyz absent); hid-9 at 1cb844b 6441; assert_rows mutants caught except untested note check (noted); prepush fail=0 15128; gates exit 0; apply-review 21 nodes
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
