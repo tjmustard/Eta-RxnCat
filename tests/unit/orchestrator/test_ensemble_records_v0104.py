@@ -22,6 +22,7 @@ from test_ts_ensemble import ensemble
 
 from eta_rxncat.core import TSEnsembleOptions
 from eta_rxncat.engines.units import HARTREE_KCAL_MOL
+from eta_rxncat.thermo.near_tie import pick
 
 V0104 = TSEnsembleOptions(
     sampler="crest",
@@ -52,9 +53,9 @@ def test_the_coverage_and_window_are_recorded_when_a_plan_asks(
     # states one; the pairing record is on the ensemble instead
     assert cover.automorphism_count is None and cover.dedup_basis is None
     assert result.dedup_atoms == "pairing" and result.dedup_pairing is not None
-    assert cover.lowest_is_seed_bool == (
-        min(run.ensemble.members, key=lambda m: m.G_hartree).index == 0
-    )
+    # the member eta refines is the near-tie pick (ADR-0113), not an exact argmin
+    picked = pick(run.ensemble.members, g=lambda m: m.G_hartree, index=lambda m: m.index)
+    assert cover.lowest_is_seed_bool == (picked.index == 0)
     window = result.window
     assert window is not None
     assert (window.pre_opt_window_kcal_mol, window.pre_opt_window_basis_kcal_mol) == (8.7, 6.72)

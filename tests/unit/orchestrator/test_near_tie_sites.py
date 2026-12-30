@@ -52,6 +52,25 @@ def tilt(monkeypatch: pytest.MonkeyPatch, **offsets_w: float) -> None:
         monkeypatch.setitem(surface.DE_KCAL, tag, times_w * W_KCAL)
 
 
+def add_b2(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make the tag ``B2`` a saddle of ``B``'s shape: ``B`` moved 1e-3 A.
+
+    The same shape but its own rows: a saddle at ``B``'s geometry would reuse ``B``'s frequency
+    row, and so its G, from the store.
+    """
+    original = surface.saddle_coordinates
+
+    def coordinates(tag: str) -> Any:
+        """Return the saddle of a tag; ``B2`` is ``B`` moved."""
+        if tag != "B2":
+            return original(tag)
+        moved = original("B")
+        moved[6:] += np.array([1.0e-3, 0.0, 0.0])
+        return moved
+
+    monkeypatch.setattr(surface, "saddle_coordinates", coordinates)
+
+
 # --- site 1: the merge in run_ts_ensemble, and lowest_is_seed_bool ------------------------------
 
 
@@ -93,21 +112,7 @@ def test_the_three_member_case_names_index_one_at_every_site(
     ``_lowest`` over the members and the review page all read the record, so all name index 1.
     The seed (4 kcal/mol up, the same energy as every unscripted copy) is outside the window.
     """
-    original = surface.saddle_coordinates
-
-    def coordinates(tag: str) -> Any:
-        """Return the saddle of a tag; ``B2`` is ``B`` moved 1e-3 A.
-
-        The same shape but its own rows: a saddle at ``B``'s geometry would reuse ``B``'s
-        frequency row, and so its G, from the store.
-        """
-        if tag != "B2":
-            return original(tag)
-        moved = original("B")
-        moved[6:] += np.array([1.0e-3, 0.0, 0.0])
-        return moved
-
-    monkeypatch.setattr(surface, "saddle_coordinates", coordinates)
+    add_b2(monkeypatch)
     tilt(monkeypatch, seed=4.0 / W_KCAL, A=4.0 / W_KCAL, far=1.4, B=0.5, B2=0.0)
     run, _ = surface.ensemble(tmp_path / "s.sqlite", ["far", "B", "B2"], options=OPTIONS)
     result = run.ensemble
@@ -122,6 +127,56 @@ def test_the_three_member_case_names_index_one_at_every_site(
     assert _lowest(result.members).index == 1
     assert pick(result.members, g=lambda m: m.G_hartree, index=lambda m: m.index).index == 1
     assert shown_by_the_page(result.members) == 1
+
+
+SHAPE_B = 3.17
+"""``B``'s shape sits this many windows above the seed's at an equal scripted energy: the thermal
+term of the stub surface (read at zero tilt, 3.172 W). A tilt of ``x`` for ``B`` puts its G
+``x + SHAPE_B`` windows above the seed's at a seed tilt of 0."""
+
+
+def test_a_distinct_sample_below_the_seed_inside_the_window_leaves_the_seed_the_pick(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Two kept members, ``B`` 0.4 W below the seed: the seed is the pick (index 0 inside W).
+
+    The old rule, an exact argmin of the kept members, names ``B`` and reports False.
+    """
+    tilt(monkeypatch, seed=0.0, B=-0.4 - SHAPE_B)
+    run, _ = surface.ensemble(tmp_path / "s.sqlite", ["B"], options=OPTIONS)
+    result = run.ensemble
+    # the surface's other unscripted samples are copies of the seed and merge into it
+    assert [m.index for m in result.members] == [0, 1]
+    assert 1 not in {m.merged_index for m in result.merges}
+    by_index = {m.index: m.G_hartree for m in result.members}
+    assert by_index[0] - by_index[1] == pytest.approx(0.4 * W, abs=0.05 * W)
+    assert result.coverage is not None and result.coverage.lowest_is_seed_bool is True
+
+
+def test_lowest_is_seed_reads_the_kept_members_not_the_merged_samples(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The pick over the kept members is the seed, and over every candidate it is not.
+
+    Index 2 (``B2``, G 0) merges into index 1 (``B``, 0.9 W), which is visited first (index 1 is
+    the lowest index inside W of the lowest G). The seed sits at 1.5 W, outside W of index 2, so
+    over the candidates the pick is index 1 and the flag would read False. Once index 2 has
+    merged away, the kept set is {1, 0}: the lowest kept G is 0.9 W, the seed is 0.6 W above it,
+    inside W, so the pick is the seed and the flag reads True. The old rule (an exact argmin of
+    the kept members) names index 1 and reads False.
+    """
+    add_b2(monkeypatch)
+    tilt(monkeypatch, seed=SHAPE_B + 1.5, B=0.9, B2=0.0)
+    run, _ = surface.ensemble(tmp_path / "s.sqlite", ["B", "B2"], options=OPTIONS)
+    result = run.ensemble
+    by_merged = {m.merged_index: m for m in result.merges}
+    assert by_merged[2].kept_index == 1  # the other merges are the unscripted copies of the seed
+    assert 1 not in by_merged and 0 not in by_merged
+    assert [m.index for m in result.members] == [0, 1]
+    by_index = {m.index: m.G_hartree for m in result.members}
+    assert by_index[0] - by_index[1] == pytest.approx(0.6 * W, abs=0.05 * W)
+    assert result.coverage is not None and result.coverage.lowest_is_seed_bool is True
+    assert _lowest(result.members).index == 0
 
 
 # --- site 3: _lowest -----------------------------------------------------------------------------

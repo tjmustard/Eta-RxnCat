@@ -47,6 +47,7 @@ from eta_rxncat.orchestrator.reporting import (
     write_summary,
 )
 from eta_rxncat.store import ArtifactStore
+from eta_rxncat.thermo.near_tie import pick
 
 # --- Fresh runs on the fake engine ---------------------------------------------------------------
 
@@ -239,7 +240,7 @@ def test_a_ts_refinement_of_two_members_takes_the_refined_lowest_members_e(
         source = shifted if kind == "single_point" else previous
         outcome = run_refinement("TS", level, store, RefineJob(source, ts=job()))
         assert outcome.failed_reason is None and outcome.ensemble is not None
-        lowest = min(outcome.ensemble.members, key=lambda m: (m.G_hartree, m.index))
+        lowest = pick(outcome.ensemble.members, g=lambda m: m.G_hartree, index=lambda m: m.index)
         if kind == "single_point":
             before = shifted.ensemble.members[-1]
             assert lowest.index == before.index
@@ -265,7 +266,7 @@ def test_a_ts_refine_whose_second_member_is_lowest_takes_that_members_e(
         assert outcome.failed_reason is None and outcome.ensemble is not None
         assert outcome.geometry is not None
         members = outcome.ensemble.members
-        lowest = min(members, key=lambda m: (m.G_hartree, m.index))
+        lowest = pick(members, g=lambda m: m.G_hartree, index=lambda m: m.index)
         first = min(m.index for m in members)
         assert lowest.index != first
         expected = frequency_energy(store, path, outcome.geometry, lowest.index)

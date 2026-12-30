@@ -69,8 +69,10 @@ def test_a_member_just_outside_and_just_inside_the_edge() -> None:
     """Exactly on the edge is inside (at most W above); a hair over is outside."""
     inside = [member(1, 0.0), member(0, W)]  # 0 is at most W above 1's G
     assert chosen(inside) == 0
+    assert order(inside) == [0, 1] and order(inside[::-1]) == [0, 1]
     outside = [member(1, 0.0), member(0, W * 1.0001)]
     assert chosen(outside) == 1
+    assert order(outside) == [1, 0] and order(outside[::-1]) == [1, 0]
 
 
 def test_a_chain_is_judged_from_the_lowest_not_link_by_link() -> None:

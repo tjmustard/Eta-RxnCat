@@ -24,6 +24,21 @@ The five sites of SPEC section 3 use `thermo/near_tie.py` (`G_TIE_WINDOW_HARTREE
 
 No site was found beyond the list. `judge_try`, the minima readers, `pairing.py` and the P-RFO optimizer are untouched.
 
+**Test-side copies, every one that `git grep -nE "(min|sorted)\(.*(G_hartree|g_hartree|gibbs_free_energy_hartree)" eeb3a41 -- tests ':!tests/candidate_outputs'` finds at Start, and what became of each** (audit iteration 1 found the first three missing here and the first still on the old rule; fixed in the fix round, section 12):
+
+| copy at Start | what it is | what happened |
+|---|---|---|
+| `tests/unit/orchestrator/test_ensemble_records_v0104.py:56`, `min(... key=G).index == 0` | the expected `lowest_is_seed_bool` | moved onto `pick` in the fix round |
+| `tests/unit/orchestrator/test_node_energies.py:242`, `min(..., key=(G, index))` | the refined lowest member of a TS refinement | moved onto `pick` in the fix round |
+| `tests/unit/orchestrator/test_node_energies.py:268`, same | the refined lowest member | moved onto `pick` in the fix round |
+| `tests/e2e/cu_minimum.py:93` | the member the check follows | moved onto `pick` at `89c7d38` |
+| `tests/e2e/v080_dft.py:454` | the member the check follows | moved onto `pick` at `89c7d38` |
+| `tests/e2e/derived.py:39`, `:304` | the lowest-G conformer record (minima) | not a TS member pick; left |
+| `tests/e2e/own_structures.py:488` | `judge_try`'s chosen structure over a try's counting members | `judge_try` is unchanged by SPEC section 3; left |
+| `tests/e2e/t4_flexible.py:557` | the lowest G value, as a number | a value, not a member; left |
+| `tests/unit/orchestrator/test_node_energies.py:215` | the lowest G value minus a margin, as a number | a value, not a member; left |
+| `tests/unit/orchestrator/test_scheduler.py:397` | `sorted` of a dict's level keys | unrelated hit of the pattern; left |
+
 ## 2. Unit tests and both mutations (host-line job `s0107-13-all1`, 4096 MiB, host check first, exit 0 for the job)
 
 New tests: `tests/unit/thermo/test_near_tie.py` and `tests/unit/orchestrator/test_near_tie_sites.py` (21 tests: both input orders and both G orders inside the window, a pair at 1.5 times the window ordered by G, a three-member chain, `run_ts_ensemble` with a mock engine keeping index 0 with `dG_kcal_mol` < 0, `_merge_shapes`, `_lowest`, `lowest_is_seed_bool` and the bundle agreeing, and the three-member case of SPEC section 2).
@@ -101,3 +116,28 @@ The lead's ruling of 12-29 17:00Z supersedes the last two sentences of section 9
 3. `hypergraph_updater.py --from-diff eeb3a41 --apply --slice OPR.0.10.7.13 --json`, run once: exit 0. The range `eeb3a41`..HEAD holds slice 13's commits and slice 14's, so the dirty set is the union. Dirty: `eta_rxncat_optimize`, `eta_rxncat_review`, `eta_rxncat_scaffold`, `eta_rxncat_scheduler`, `eta_rxncat_selectivity`, `eta_rxncat_species_runner`, `eta_rxncat_thermo`. Of these, `eta_rxncat_review` and `eta_rxncat_thermo` are new relative to slice 14's run (slice 13's own reach); the other five were already dirty. Blast radius: 17 further nodes marked `needs_review`. Unmapped paths: 143 (untracked or archived files and the missions' own files). Lore stale candidates: 0 new (ADR-0113 and ADR-0114 were marked stale by slice 14's run).
 4. The only tracked file the run changed is `spec/compiled/architecture.yml` (19 insertions, 19 deletions). The shared-node reconcile is left to slice 08's audit, as the lead ruled.
 5. Not claimed: `apply-review` was not run, and no node was marked clean.
+
+## 12. Fix round 1 (12-30), for audit iteration 1 (test and proof work; `src/` unchanged, no GPU run)
+
+The audit failed on three points. Each is answered here. The `src` tree is byte-identical to `89c7d38` (`git diff 89c7d38 -- src` is empty at the fix commit), so `candidate_sha` above stays the code under judgment; the fix commit changes tests and this file only.
+
+1. **MR1, test-side copies.** `test_ensemble_records_v0104.py` (the expected `lowest_is_seed_bool`) and both `test_node_energies.py` copies now call `pick`. The lead ruled that the two `test_node_energies.py` copies move too, so every test-side copy of the TS member pick is on one rule. No assertion changed its outcome (37 tests of the four files pass; see below). The full table is in section 1.
+2. **Proof contract item 1.** Section 1 now lists every hit of the `git grep` at Start and what became of it.
+3. **MR4, `lowest_is_seed_bool`.** Two tests added to `test_near_tie_sites.py`:
+   - `test_a_distinct_sample_below_the_seed_inside_the_window_leaves_the_seed_the_pick`: seed and `B` kept, `B` 0.4 W below the seed. The pick is the seed, the flag is True; the old rule (argmin of the kept members) names `B` and gives False.
+   - `test_lowest_is_seed_reads_the_kept_members_not_the_merged_samples`: seed 1.5 W and `B` 0.9 W above `B2`; `B2` merges into `B`; the kept set {`B`, seed} has the seed 0.6 W above `B`. The flag is True over the kept members, and False over the candidates (pick is `B`) and under the old rule.
+   - The surface's thermal shape term was measured by a host-line probe at zero tilt (`B`'s shape sits 3.17 W above the seed's at equal scripted energy), and the tests carry it as `SHAPE_B`. The first two job runs failed 2 of 37 on defects in these new tests (an assertion that the merge list is empty, which the surface's unscripted seed copies break; then tilts that ignored the shape term). Both were the new tests' setup, not the product; the third run passes.
+4. **Mutation G (cheap item).** `test_a_member_just_outside_and_just_inside_the_edge` now also asserts `visit_order` at the edge, in both input orders.
+
+**Runs** (host line, each submitted into the host queue; exit 75 and 3 only resubmitted):
+
+| job | what | exit | result |
+|---|---|---|---|
+| `s0107-13-fix1-unit` | the four test files | 0 | 37 passed |
+| `s0107-13-fix1-muts` | mutations, each against `test_near_tie.py` and `test_near_tie_sites.py`, imported module path printed | 0 | control 23 passed; L (`lowest_is_seed_bool` over kept by `(G, index)`): 2 failed, both new tests; M (`pick(candidates)`): 1 failed, the merged-samples test; G (`visit_order` edge `<`): 1 failed, the edge test |
+| `s0107-13-fix1-si` | full suite, SI, GPU probe first | 0 | 6446 passed, 1 skipped, 261 deselected |
+| `s0107-13-fix1-gates` | static gates | 0 | `ruff check .` 0; `ruff format --check --extend-exclude spec/archive --extend-exclude spec/process .` 0; `mypy` 0; `hyper_lore.py validate` 0 |
+
+The suite count: 6417 at `89c7d38` plus slice 14's 27 plus these 2 new tests is 6446. The suite ran with the test edits in the tree before this file was written; the later change is this file only. Only the SI suite was rerun, as the lead ordered; the no-SI and no-extras counts are unchanged by two tests that need neither.
+
+Left open, not this slice: ADR-0113's anchors still lack `thermo/near_tie.py` (the auditor's backlog item, the lead's list).

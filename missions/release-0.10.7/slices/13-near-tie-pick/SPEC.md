@@ -10,7 +10,7 @@ intent: "When two TS ensemble members are within a stated free-energy window of 
 depends_on: [OPR.0.10.7.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: audit_failed
+hacf_status: executed
 node_id: eta_rxncat_selectivity
 parent: null
 hacf_touches: [src/eta_rxncat/thermo/near_tie.py, src/eta_rxncat/orchestrator/ts_ensemble.py, src/eta_rxncat/orchestrator/refine.py, src/eta_rxncat/review/bundle.py, "tests/unit/**/*.py", "tests/integration/**/*.py", "tests/e2e/*.py"]
