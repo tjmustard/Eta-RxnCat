@@ -10,7 +10,7 @@ intent: "The committed plans and fixtures for Cheong 2004 become ours (the three
 depends_on: [OPR.0.10.7.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/**", "tests/data/**", "tests/fixtures/v0.10.7/**", "tests/unit/**/*.py"]
@@ -84,12 +84,12 @@ US1, US3
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; Start sha.
-- [ ] Plans; fixtures; modules; the digest and key comparison.
-- [ ] The by-hand modules, one host-line job each.
-- [ ] The hidden-file run in a throwaway clone.
-- [ ] Both suites through the host line at 4096 MiB (SR-2). The gates below. Commit named files.
-- [ ] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
+- [x] `hyper_codegraph.py index`; progress `executing`; Start sha.
+- [x] Plans; fixtures; modules; the digest and key comparison.
+- [x] The by-hand modules, one host-line job each.
+- [x] The hidden-file run in a throwaway clone.
+- [x] Both suites through the host line at 4096 MiB (SR-2). The gates below. Commit named files.
+- [x] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push.**
 
 ## 4. The Negative Space (Constraints)
 
@@ -100,13 +100,13 @@ US1, US3
 
 ## Proof contract
 
-- [ ] The sha256 check of the 14 old `tests/data/` files at the Start sha: none present.
-- [ ] Each test changed or removed for `TS_dma_O` (§1a), by name, with its old and new outcome.
-- [ ] The module map: each e2e module, its slice, tests before and after.
-- [ ] Digests and stage keys, old, new and slice 05's.
-- [ ] The R30 list.
-- [ ] Each by-hand module: job line, exit, result.
-- [ ] The hidden-file run. Both suites against the previous slice. ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
+- [x] The sha256 check of the 14 old `tests/data/` files at the Start sha: none present.
+- [x] Each test changed or removed for `TS_dma_O` (§1a), by name, with its old and new outcome.
+- [x] The module map: each e2e module, its slice, tests before and after.
+- [x] Digests and stage keys, old, new and slice 05's.
+- [x] The R30 list.
+- [x] Each by-hand module: job line, exit, result.
+- [x] The hidden-file run. Both suites against the previous slice. ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit.
 
 ## Source material
 
