@@ -2,7 +2,7 @@
 id: OPR.0.10.7.8
 slice: 08-liu-e2e
 mission: release-0.10.7
-status: active
+status: done
 stage: wip
 verified: "2026-12-23 against 370e6ff (facts-only replans after slices 05 and 06, and slice 06's audit)"
 created: "2026-12-21"
@@ -10,7 +10,7 @@ intent: "The committed plans and fixtures for Liu 2013 become ours (the e2e5 inp
 depends_on: [OPR.0.10.7.7]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/**", "tests/fixtures/v0.10.7/**", "tests/unit/**/*.py", tests/fixtures/v0.4.0/m1_relaxed.xtb.json, tests/fixtures/v0.4.0/m1_relaxed.uma.json, tests/conftest.py, tests/our_structures.py]

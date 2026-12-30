@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-30T11:33:01+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-30T11:34:42+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -19,3 +19,4 @@
 - 2026-12-30T11:31:18+00:00 audit_failed
 - 2026-12-30T11:33:01+00:00 executing - Fix round 1 (audit FAIL iteration 1, U1): section 6 and money_evidence of proof/01-guard.md now point v080_dft at slice 14's evidence (9eba113, audited PASS 24f447b; jobs s0107-14-r1 to r5 all exit 0, 5 of 5 kept index 0). Proof only; no code, no rerun.
 - 2026-12-30T11:33:01+00:00 executed - Fix round 1 (audit FAIL iteration 1, U1): section 6 and money_evidence of proof/01-guard.md now point v080_dft at slice 14's evidence (9eba113, audited PASS 24f447b; jobs s0107-14-r1 to r5 all exit 0, 5 of 5 kept index 0). Proof only; no code, no rerun.
+- 2026-12-30T11:34:42+00:00 audited
