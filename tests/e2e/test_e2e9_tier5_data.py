@@ -1,22 +1,27 @@
-"""Tier 5 data of v0.9.0 (slice 02, mission R13-R16, R30, R31, R15): the checker and the plans.
+"""Tier 5 data (v0.9.0 slice 02; v0.10.7 slice 09): our structures, the checker and the plans.
 
-Nine structures of Cheong & Houk, *J. Am. Chem. Soc.* 2004, 126, 13912-13913 (DOI
-10.1021/ja0464746), Supporting Information, are committed in ``data/e2e9/xyz/``. This module checks
-them offline and without an engine: every file equals the sha256 pinned by the mission, its header
-energies equal the SI's printed values (hard-coded here, not read back from the file), and the
-structure has the formula, connectivity, fragments and rings the pins state. It also holds the two
-Tier 5 ``RunPlan`` builders (``python tests/e2e/test_e2e9_tier5_data.py`` rewrites
-``data/e2e9/t5.<engine>.plan.yaml``) and proves, with fake energies, that the plan binds and that
-the minimal one-pair cycle passes ``analyze_cycle``'s mass balance.
+Tier 5 is the proline- and dimethylamine-catalysed alpha-aminoxylation of propanal with
+nitrosobenzene (Cheong & Houk, *J. Am. Chem. Soc.* 2004, 126, 13912-13913, DOI
+10.1021/ja0464746). Since v0.10.7 every structure in it is eta's own (``tests/our_structures.py``,
+``tests/fixtures/v0.10.7/structures/``): the three seeds are relaxed structures and the five TS
+templates are the searched results of slice 04. None is a paper's. This module checks them offline
+and without an engine: each file equals the sha256 pinned here, and has the formula, connectivity,
+fragments and rings the pins state. The paper's printed energies are kept only as the table of cited
+numbers ``LITERATURE`` (with the DOI), never read from a structure file. The module also holds the
+two Tier 5 ``RunPlan`` builders (``python tests/e2e/test_e2e9_tier5_data.py`` rewrites
+``data/e2e9/t5.<engine>.plan.yaml`` and the CREST twin) and proves, with fake energies, that the
+plan binds and that the minimal one-pair cycle passes ``analyze_cycle``'s mass balance.
+
+``O_13`` has no structure of ours (TJ dropped it, 2026-12-21), so the plans hold no ``TS_dma_O``.
 
 ΔG values named in comments follow Grimme, *Chem. Eur. J.* 2012, 18, 9955 (DOI
 10.1002/chem.201200497). Provenance of every file is in ``data/e2e9/SOURCES.md``.
 """
 
-import hashlib
 import math
 import os
 import re
+import sys
 from collections import Counter, defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -26,10 +31,18 @@ from typing import Any
 import pytest
 import yaml
 from rdkit import Chem
-from rdkit.Chem import AllChem
+
+HERE = Path(__file__).resolve().parent
+for _path in (str(HERE.parent), str(HERE)):  # tests/ (our_structures) and tests/e2e (own_plans)
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+from our_seeds import read_state as read_ours  # noqa: E402
+from our_structures import OURS, our_xyz  # noqa: E402
+from own_plans import own_embed  # noqa: E402
+from own_structures import PROLINE_PROTON  # noqa: E402
 
 DATA = Path(__file__).parent / "data" / "e2e9"
-XYZ = DATA / "xyz"
 ENGINES = ("gfn2", "uma")
 ENGINE_NAMES = {"gfn2": "xtb", "uma": "uma"}
 """Plan engine name -> the ``e2e_env`` level definition."""
@@ -39,18 +52,115 @@ CYCLE_ID = "minimal_one_pair_cycle"
 
 
 @dataclass(frozen=True)
-class Pin:
-    """What the mission pins for one SI structure."""
+class Literature:
+    """What the paper printed for one structure: its label, SI page and energies (R29).
+
+    Hartree, as printed; ``G(corr)`` and ``H(corr)`` are thermal corrections, not totals. These are
+    numbers of the paper (DOI 10.1021/ja0464746) and no coordinate; ``SOURCES.md`` repeats them.
+    """
 
     stem: str
     label: str
     pages: str
-    n_atoms: int
-    formula: Mapping[str, int]
     scf: str
     zpe: str
     h_corr: str
     g_corr: str
+
+
+LITERATURE: tuple[Literature, ...] = (
+    Literature(
+        "proline_enamine",
+        "Proline enamine of propanal (anti, E)",
+        "10-11",
+        "-517.868176899",
+        "0.206776",
+        "0.218746",
+        "0.169482",
+    ),
+    Literature(
+        "nitrosobenzene",
+        "Nitrosobenzene monomer",
+        "11",
+        "-361.539779377",
+        "0.097589",
+        "0.104709",
+        "0.067192",
+    ),
+    Literature(
+        "O_Anti_10",
+        "TS (R)-O-Anti-10",
+        "1",
+        "-879.400303424",
+        "0.305039",
+        "0.323387",
+        "0.258334",
+    ),
+    Literature(
+        "N_Anti_12",
+        "TS (R)-N-Anti-12",
+        "5",
+        "-879.397947055",
+        "0.307137",
+        "0.324801",
+        "0.262614",
+    ),
+    Literature(
+        "O_Syn_11",
+        "TS (R)-O-Syn-11",
+        "2-3",
+        "-879.394276680",
+        "0.304734",
+        "0.323064",
+        "0.257437",
+    ),
+    Literature(
+        "dimethylamine_enamine",
+        "Dimethylamine enamine of propanal (E)",
+        "11",
+        "-251.879305004",
+        "0.154548",
+        "0.163283",
+        "0.123352",
+    ),
+    Literature(
+        "O_13",
+        "TS O-13",
+        "10",
+        "-613.392845232",
+        "0.254069",
+        "0.269234",
+        "0.213138",
+    ),
+    Literature(
+        "N_14",
+        "TS N-14",
+        "10",
+        "-613.369373235",
+        "0.253959",
+        "0.269223",
+        "0.212086",
+    ),
+    Literature(
+        "N_14_prime",
+        "TS N-14'",
+        "10",
+        "-613.399741147",
+        "0.254954",
+        "0.269840",
+        "0.214511",
+    ),
+)
+LIT_BY_STEM = {lit.stem: lit for lit in LITERATURE}
+
+
+@dataclass(frozen=True)
+class Pin:
+    """What this module pins for one structure of ours (``O_13`` has none: dropped, 2026-12-21)."""
+
+    stem: str
+    n_atoms: int
+    formula: Mapping[str, int]
     fragments: int
     rings: tuple[tuple[int, ...], ...]
     sha256: str
@@ -59,152 +169,87 @@ class Pin:
 C14H18N2O3 = {"C": 14, "H": 18, "N": 2, "O": 3}
 C11H16N2O = {"C": 11, "H": 16, "N": 2, "O": 1}
 
+# R30 (slice 09): the sha256 moved from the paper's file (still named in SOURCES.md) to ours; the
+# atom count, formula, fragment count and rings are unchanged on every structure.
 PINS: tuple[Pin, ...] = (
     Pin(
         "proline_enamine",
-        "Proline enamine of propanal (anti, E)",
-        "10-11",
         24,
         {"C": 8, "H": 13, "N": 1, "O": 2},
-        "-517.868176899",
-        "0.206776",
-        "0.218746",
-        "0.169482",
         1,
         ((0, 1, 3, 5, 11),),
-        "03d92e7812a5cf79aa34cd51fc2c6bfd8a7e53c9e51e5f59fba15cf6a6efb386",
+        "397a222cc02f7e02d57f5170180ca6bac536eeb0c75e9514e3bd495f01c6a15b",
     ),
     Pin(
         "nitrosobenzene",
-        "Nitrosobenzene monomer",
-        "11",
         13,
         {"C": 6, "H": 5, "N": 1, "O": 1},
-        "-361.539779377",
-        "0.097589",
-        "0.104709",
-        "0.067192",
         1,
         ((2, 3, 4, 5, 6, 7),),
-        "a67a13c8ce5b6d23c82b360a3b131219ffd482a5a20444a7a2860669456bce7d",
+        "77cbc5bab2e2331900c91b0b73b10f0d4962d7ff52c0b6758cf8507b246b13a7",
     ),
     Pin(
         "O_Anti_10",
-        "TS (R)-O-Anti-10",
-        "1",
         37,
         C14H18N2O3,
-        "-879.400303424",
-        "0.305039",
-        "0.323387",
-        "0.258334",
         2,
         ((3, 4, 5, 6, 7), (24, 25, 26, 27, 28, 29)),
-        "2cd7d2049e5f22a449131957639376e5c79ec29ab8020002b5ee27bcc23c363d",
+        "1d94f5fe7567e2d2e33ca6d7acffb320e5b92e04c204ac4b9f1d98b9325407af",
     ),
     Pin(
         "N_Anti_12",
-        "TS (R)-N-Anti-12",
-        "5",
         37,
         C14H18N2O3,
-        "-879.397947055",
-        "0.307137",
-        "0.324801",
-        "0.262614",
         1,
         ((0, 6, 23, 26, 29), (12, 13, 15, 17, 19, 21)),
-        "8409539283a881a74e85c7045e707a79d4286a53aa29f5089cc6419b2041508e",
+        "851ca83676db99e8718047b6cd4479050afa4df42cda164a4b7c1a1e189963cf",
     ),
     Pin(
         "O_Syn_11",
-        "TS (R)-O-Syn-11",
-        "2-3",
         37,
         C14H18N2O3,
-        "-879.394276680",
-        "0.304734",
-        "0.323064",
-        "0.257437",
         2,
         ((3, 4, 5, 6, 7), (21, 22, 23, 24, 25, 26)),
-        "37b8745e9a9478cefff0799588adef9aebdc791fc3e923d0a17815b6033b9d4a",
+        "d14d0748161fce641e46db0688157dd914b9216a42c55387344e295cc6274a0a",
     ),
     Pin(
         "dimethylamine_enamine",
-        "Dimethylamine enamine of propanal (E)",
-        "11",
         17,
         {"C": 5, "H": 11, "N": 1},
-        "-251.879305004",
-        "0.154548",
-        "0.163283",
-        "0.123352",
         1,
         (),
-        "c5a0d7307043e7b567e9a24d0965fff8d4ba233379478feb3052634a4fede2ab",
-    ),
-    Pin(
-        "O_13",
-        "TS O-13",
-        "10",
-        30,
-        C11H16N2O,
-        "-613.392845232",
-        "0.254069",
-        "0.269234",
-        "0.213138",
-        1,
-        ((15, 16, 17, 18, 19, 20),),
-        "e1c85604ba71b1a89752a0b24a0a6fd9599f0e1489e1f1ec42282cc958830319",
+        "8455e2492665e75d3aa64f4d3c0748ad336c4155441e16aec31b7876ed77fbc6",
     ),
     Pin(
         "N_14",
-        "TS N-14",
-        "10",
         30,
         C11H16N2O,
-        "-613.369373235",
-        "0.253959",
-        "0.269223",
-        "0.212086",
         1,
         ((8, 9, 10, 11, 12, 13),),
-        "d8654c8696079b53314bf3f5dc1288cd891869b12c75c0f61781f54992a9a21d",
+        "30eaf66d83b14f63bfc283d4fbe395a2e6f22eba155d501a996cfe3149dcec63",
     ),
     Pin(
         "N_14_prime",
-        "TS N-14'",
-        "10",
         30,
         C11H16N2O,
-        "-613.399741147",
-        "0.254954",
-        "0.269840",
-        "0.214511",
         1,
         ((8, 9, 10, 11, 12, 13),),
-        "0988c3cd15dc9c913823544e752881ebb837d08c947de30866111bcd311174cf",
+        "c944c72dd75202dd31f10b09a3e646e7e08489cfb39ee05102c9bbd4742acdc8",
     ),
 )
 BY_STEM = {p.stem: p for p in PINS}
 
-ATOM = re.compile(r"^([A-Z][a-z]?) (-?\d+\.\d+) (-?\d+\.\d+) (-?\d+\.\d+)$")
-HEADER = re.compile(
-    r"^(?P<label>.+) - Cheong & Houk JACS 2004 SI p\.(?P<pages>[0-9-]+) - "
-    r"SCF E = (?P<scf>-?\d+\.\d+) ZPE = (?P<zpe>-?\d+\.\d+) H\(corr\) = (?P<h>-?\d+\.\d+) "
-    r"G\(corr\) = (?P<g>-?\d+\.\d+) Hartree$"
-)
+ATOM = re.compile(r"^([A-Z][a-z]?)\s+(-?\d+\.\d+)\s+(-?\d+\.\d+)\s+(-?\d+\.\d+)$")
 
-# Indices are 0-based in SI file order. TJ's active sets (mission R14); the transferring H is the
-# acid proton: H18 (on N20) in O-Anti-10 and H4 (on O3) in N-Anti-12 (M-2).
+# Indices are 0-based, in the atom order of the recipe (the order the plans freeze). TJ's active
+# sets (mission R14); the transferring H is the acid proton: H18 (on N20) in O-Anti-10 and H4 (on
+# O3) in N-Anti-12 (M-2).
 ACTIVE = {
     "O_Anti_10": [1, 2, 3, 17, 18, 19, 20],
     "N_Anti_12": [6, 7, 8, 3, 4, 10, 11],
     # Builder's choice (same pattern: the enamine C=C-N, the forming-bond atoms, the acid H and O):
     "O_Syn_11": [1, 2, 3, 17, 18, 19, 20],
     # No acid in the dimethylamine TSs: enamine N and C=C, the nitroso N and O.
-    "O_13": [0, 9, 11, 13, 14],
     "N_14": [0, 1, 2, 4, 5],
     "N_14_prime": [0, 1, 2, 4, 5],
 }
@@ -213,34 +258,37 @@ FORMING = {
     "O_Anti_10": (1, 19),
     "N_Anti_12": (8, 10),
     "O_Syn_11": (1, 18),
-    "O_13": (11, 13),
     "N_14": (2, 4),
     "N_14_prime": (2, 4),
 }
 PYRROLIDINE_ENAMINE = (0, 1, 3, 5, 11)
 
 
-# --- Reading and perceiving the committed files ---------------------------------------------------
+# --- Reading and perceiving our structures --------------------------------------------------------
+
+
+def path_of(stem: str) -> Path:
+    """The file of ours for the role ``stem`` (``tests/fixtures/v0.10.7/structures/``)."""
+    return our_xyz(stem)
 
 
 def read_text(stem: str) -> str:
     """The file's text, decoded as UTF-8 (strict)."""
-    return (XYZ / f"{stem}.xyz").read_bytes().decode("utf-8")
+    return path_of(stem).read_bytes().decode("utf-8")
 
 
 def read_state(stem: str) -> Any:
-    """The structure of ``<stem>.xyz`` as a neutral singlet ``MolecularState``."""
-    from eta_rxncat.core import MolecularState
+    """Our structure for ``stem`` as a neutral singlet, atoms in the stored (recipe) order."""
+    return read_ours(path_of(stem), 0, 1)
 
-    lines = read_text(stem).splitlines()
-    rows = [ATOM.match(line) for line in lines[2 : 2 + int(lines[0])]]
-    assert all(rows), stem
-    return MolecularState(
-        symbols=[m.group(1) for m in rows if m],
-        coordinates=[[float(m.group(k)) for k in (2, 3, 4)] for m in rows if m],
-        charge=0,
-        spin_multiplicity=1,
-    )
+
+def plan_state(stem: str) -> Any:
+    """Our structure for ``stem`` as the plan holds it.
+
+    A TS is read as stored. A molecule (a seed) is put in the ``AddHs(smiles)`` order the plan's
+    species binding names (``our_seeds.read_state``), keeping its stereochemistry.
+    """
+    return read_ours(path_of(stem), 0, 1, smiles=SMILES.get(stem))
 
 
 def perceived(stem: str) -> tuple[Any, list[tuple[int, int]], dict[int, set[int]]]:
@@ -286,47 +334,54 @@ def sssr(symbols: list[str], bonds: list[tuple[int, int]]) -> list[tuple[int, ..
 # --- The checker (R14) ----------------------------------------------------------------------------
 
 
-def test_the_directory_holds_the_nine_files() -> None:
-    """Nine XYZ files, the plans, the sources file; nothing else."""
-    assert sorted(p.name for p in XYZ.iterdir()) == sorted(f"{p.stem}.xyz" for p in PINS)
-    top = sorted(p.name for p in DATA.iterdir())
+def test_the_directory_holds_the_plans_and_the_sources() -> None:
+    """The plans and the sources file; this module reads no file of the old ``xyz/`` folder.
+
+    The folder itself is slice 10's to remove, so a copy of it that is still here is not listed.
+    """
+    top = sorted(p.name for p in DATA.iterdir() if p.name != "xyz")
     # slice 05 adds the Tier 1-3 plans beside the Tier 5 ones (five_tier.py renders them)
     plans = [f"t{n}.{e}.plan.yaml" for n in (1, 2, 3, 5) for e in ("gfn2", "uma")]
     plans += [f"t2.{e}.gas.plan.yaml" for e in ("gfn2", "uma")]
     # v0.10.0 slice 12 adds the CREST twin of the Tier 5 UMA plan
     plans += ["t5.crest.uma.plan.yaml"]
-    assert top == sorted(["SOURCES.md", "xyz", *plans])
+    assert top == sorted(["SOURCES.md", *plans])
+
+
+def test_every_structure_here_is_ours() -> None:
+    """Each role reads a file of ours under ``tests/fixtures/v0.10.7/structures/``, not ``xyz/``."""
+    for pin in PINS:
+        path = path_of(pin.stem)
+        assert path.parent == OURS, pin.stem
+        assert path.name.removesuffix(".xyz").rsplit(".", 1)[-1] in ("result", "relaxed")
+    with pytest.raises(FileNotFoundError):
+        our_xyz("O_13")
 
 
 @pytest.mark.parametrize("pin", PINS, ids=lambda p: p.stem)
 def test_sha256_equals_the_pin(pin: Pin) -> None:
-    """Byte-equal to the sha256 the mission pinned from the first transcription (H-2)."""
-    digest = hashlib.sha256((XYZ / f"{pin.stem}.xyz").read_bytes()).hexdigest()
-    print(f"| {pin.stem}.xyz | {digest} | {pin.sha256} |")
+    """Byte-equal to the sha256 pinned for our file (slice 04's record; R30: was the paper's)."""
+    import hashlib
+
+    digest = hashlib.sha256(path_of(pin.stem).read_bytes()).hexdigest()
+    print(f"| {pin.stem} | {digest} | {pin.sha256} |")
     assert digest == pin.sha256
 
 
 @pytest.mark.parametrize("pin", PINS, ids=lambda p: p.stem)
-def test_file_format_and_header_energies(pin: Pin) -> None:
-    """UTF-8, LF line ends, trailing newline, single spaces; header energies equal the SI's."""
-    raw = (XYZ / f"{pin.stem}.xyz").read_bytes()
+def test_file_format(pin: Pin) -> None:
+    """UTF-8, LF line ends, trailing newline, an atom count, a label line and one row per atom.
+
+    Our files carry no paper energy on their label line; the printed numbers are ``LITERATURE``.
+    """
+    raw = path_of(pin.stem).read_bytes()
     assert b"\r" not in raw and b"\t" not in raw and raw.endswith(b"\n")
     lines = raw.decode("utf-8").split("\n")
     assert lines.pop() == ""
     assert lines[0] == str(pin.n_atoms)
     assert len(lines) == 2 + pin.n_atoms
     assert all(ATOM.match(line) for line in lines[2:])
-    match = HEADER.match(lines[1])
-    assert match, lines[1]
-    got = match.groupdict()
-    assert got["label"] == pin.label
-    assert got["pages"] == pin.pages
-    assert (got["scf"], got["zpe"], got["h"], got["g"]) == (
-        pin.scf,
-        pin.zpe,
-        pin.h_corr,
-        pin.g_corr,
-    )
+    assert "SCF" not in lines[1] and "Cheong" not in lines[1]
 
 
 @pytest.mark.parametrize("pin", PINS, ids=lambda p: p.stem)
@@ -376,7 +431,11 @@ def test_tjs_active_sets_are_verbatim(stem: str) -> None:
 
 @pytest.mark.parametrize("stem", sorted(FORMING))
 def test_forming_bond_distance_and_perception(stem: str) -> None:
-    """The forming bond is a partial bond: 1.6-2.2 A at the SI geometry (measured, not gated)."""
+    """The forming bond is a partial bond: 1.6-2.2 A at our TS (measured, not gated).
+
+    R30: the distances moved from the paper's TSs (O-Anti-10 2.163, N-Anti-12 1.831, N-14 1.750,
+    N-14' 1.775 A; the window did not) to ours (printed below).
+    """
     state, _, _ = perceived(stem)
     i, j = FORMING[stem]
     distance = math.dist(state.coordinates[i], state.coordinates[j])
@@ -384,11 +443,31 @@ def test_forming_bond_distance_and_perception(stem: str) -> None:
     print(f"| {stem} | forming {state.symbols[i]}{i}-{state.symbols[j]}{j} | {distance:.3f} A |")
 
 
-def test_n14_prime_is_the_lower_dimethylamine_n_ts() -> None:
-    """Gas-phase header G: N-14' lies 3.47 kcal/mol below O-13; N-14 lies 14.07 above (R31)."""
+def test_the_table_of_cited_numbers_matches_sources() -> None:
+    """Every printed number of ``LITERATURE`` is in ``SOURCES.md``'s table, and nothing else is."""
+    lines = (DATA / "SOURCES.md").read_text(encoding="utf-8").replace("\u2212", "-").splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith("| Role | Paper page |"))
+    table = []
+    for line in lines[start + 2 :]:
+        if not line.startswith("|"):
+            break
+        table.append([cell.strip() for cell in line.strip().strip("|").split("|")])
+    assert [row[0] for row in table] == [f"`{lit.stem}`" for lit in LITERATURE]
+    for lit, cells in zip(LITERATURE, table, strict=True):
+        assert cells[1].replace("\u2013", "-") == lit.pages, lit.stem
+        assert cells[2:6] == [lit.scf, lit.zpe, lit.h_corr, lit.g_corr], lit.stem
+
+
+def test_literature_g_gives_n14_prime_the_lower_dimethylamine_n_ts() -> None:
+    """The paper's printed gas-phase G: N-14' lies 3.47 kcal/mol below O-13; N-14 lies 14.07 above.
+
+    These are the printed numbers of Cheong and Houk (R31), with ΔG as in Grimme 2012. They are
+    kept as literature: O-13 has no structure of ours (dropped 2026-12-21) and no plan node.
+    """
     hartree = 627.5094740631
     g = {
-        s: float(BY_STEM[s].g_corr) + float(BY_STEM[s].scf) for s in ("O_13", "N_14", "N_14_prime")
+        s: float(LIT_BY_STEM[s].g_corr) + float(LIT_BY_STEM[s].scf)
+        for s in ("O_13", "N_14", "N_14_prime")
     }
     assert round((g["N_14_prime"] - g["O_13"]) * hartree, 2) == -3.47
     assert round((g["N_14"] - g["O_13"]) * hartree, 2) == 14.07
@@ -413,8 +492,8 @@ SMILES = {
     "propanal": "CCC=O",
     "product": "C[C@H](C=O)ONc1ccccc1",
 }
-"""Derived from the SI geometries (RDKit ``DetermineBonds``, 3D stereo) for the three with seeds;
-the product is the (R) 2-(phenylaminooxy)propanal (RDKit CIP), consistent with the (R) TS labels."""
+"""The recipe SMILES of the three species with seeds (ours, RDKit CIP and E/Z as written); the
+product is the (R) 2-(phenylaminooxy)propanal, consistent with the (R) TS labels of the paper."""
 
 SEED_STEMS = {
     "proline_enamine": "proline_enamine",
@@ -434,11 +513,14 @@ TS_NODES: dict[str, tuple[str | None, list[tuple[str, str]], list[str]]] = {
         PROLINE_REACTANTS,
     ),
     "TS_proline_N": ("N", [("N_Anti_12", "N_Anti_12")], PROLINE_REACTANTS),
-    "TS_dma_O": (None, [("O_13", "O_13")], DMA_REACTANTS),
     "TS_dma_N": (None, [("N_14_prime", "N_14_prime")], DMA_REACTANTS),
     "TS_dma_N14": (None, [("N_14", "N_14")], DMA_REACTANTS),
 }
-"""``TS_dma_N14`` is the fifth TS node, reported only (TJ's early row C; slice 05, T16)."""
+"""``TS_dma_N14`` is the fourth TS node, reported only (TJ's early row C; slice 05, T16).
+
+``TS_dma_O`` is gone: O-13 was its only template and TJ dropped it (2026-12-21), so the plan holds
+four TS nodes, not five (v0.10.7, slice 05; R30 of slice 09).
+"""
 
 ENSEMBLE_SIZES = {"gfn2": (5, 5), "uma": (10, 10)}
 """``(n_embed, n_perturb)`` of the TS ensembles per engine (slice 05, T16): UMA's are the defaults;
@@ -452,16 +534,17 @@ def _ring_lists(smiles: str) -> list[list[int]]:
 
 
 def _embedded(smiles: str) -> Any:
-    """A deterministic RDKit conformer of ``AddHs(smiles)`` (seed 42, MMFF) as a state."""
+    """Our own state of a SMILES-bound species: RDKit ETKDGv3, seed 42, ``AddHs(smiles)`` order.
+
+    No file of any paper is read (``own_plans.own_embed``, slice 05). The graph state of such a
+    species only gives eta its symbols, its charge and the bonds the atom-order check perceives.
+    """
     from eta_rxncat.core import MolecularState
 
-    mol = Chem.AddHs(Chem.MolFromSmiles(smiles))
-    assert AllChem.EmbedMolecule(mol, randomSeed=42) == 0
-    AllChem.MMFFOptimizeMolecule(mol, maxIters=2000)
-    xyz = mol.GetConformer().GetPositions()
+    symbols, coords = own_embed(smiles)
     return MolecularState(
-        symbols=[a.GetSymbol() for a in mol.GetAtoms()],
-        coordinates=[[round(float(v), 6) for v in row] for row in xyz],
+        symbols=list(symbols),
+        coordinates=[[float(v) for v in row] for row in coords],
         charge=0,
         spin_multiplicity=1,
     )
@@ -470,12 +553,11 @@ def _embedded(smiles: str) -> Any:
 def _species(node_id: str, kind: str, priority: int) -> tuple[Any, Any]:
     """The node (template in ``AddHs`` order) and binding of a SMILES-bound species."""
     from eta_rxncat.core import Component, ReactionNode, SpeciesBinding, TemplateGeometry
-    from eta_rxncat.orchestrator.run_plan import smiles_ordered
 
     smiles = SMILES[node_id]
     stem = SEED_STEMS.get(node_id)
-    seeds = [read_state(stem)] if stem else []
-    state = smiles_ordered(seeds[0], smiles) if seeds else _embedded(smiles)
+    seeds = [plan_state(stem)] if stem else []
+    state = seeds[0] if seeds else _embedded(smiles)
     node = ReactionNode(
         id=node_id,
         label=node_id,
@@ -500,7 +582,7 @@ def _species(node_id: str, kind: str, priority: int) -> tuple[Any, Any]:
 
 
 def _rings_si(stem: str) -> list[list[int]]:
-    """The SSSR rings of an SI structure in file order (a TS template's atom indices)."""
+    """The SSSR rings of one of our structures in file order (a TS template's atom indices)."""
     return [list(r) for r in BY_STEM[stem].rings]
 
 
@@ -572,6 +654,7 @@ def tier5_plan(engine: str) -> Any:
                         forming_bonds=[FORMING[stem]],
                         constrained_core=list(ACTIVE[stem]),
                         spectator_rings=_rings_si(stem),
+                        allowed_h_moves=([PROLINE_PROTON[stem]] if stem in PROLINE_PROTON else []),
                     )
                     for template_id, stem in templates
                 ],
@@ -619,26 +702,49 @@ def tier5_plan(engine: str) -> Any:
     )
 
 
+def crest_plan() -> Any:
+    """``t5.uma`` with CREST as the TS sampler and nothing else changed (v0.10.0, slice 12)."""
+    plan = tier5_plan("uma")
+    options = plan.ensemble_options.model_copy(update={"sampler": "crest"})
+    return plan.model_copy(update={"ensemble_options": options})
+
+
+CREST_STEM = "crest.uma"
+"""The stem of the CREST twin: ``t5.crest.uma.plan.yaml``."""
+
+
 def plan_text(engine: str) -> str:
-    """The bytes of ``t5.<engine>.plan.yaml``: seeds as ``seed_xyz`` paths, the graph embedded."""
-    data = tier5_plan(engine).model_dump(mode="json")
-    species = []
-    for binding in data["species"]:
-        entry = {k: v for k, v in binding.items() if k != "seed_geometries"}
-        stem = SEED_STEMS.get(binding["node_id"])
-        if stem:
-            entry["seed_xyz"] = [f"xyz/{stem}.xyz"]
-        species.append(entry)
-    data["species"] = species
-    header = (
-        f"# t5.{engine}: generated by tests/e2e/test_e2e9_tier5_data.py; do not edit.\n"
-        "# Provenance and citations: SOURCES.md.\n"
-    )
+    """The bytes of ``t5.<engine>.plan.yaml``: the whole plan, seeds embedded.
+
+    A seed of ours is stored in the order of its recipe SMILES and the plan binds the
+    ``AddHs(smiles)`` order (``our_seeds.read_state``), so no seed is a path (v0.10.7, slice 09).
+    ``engine`` may be ``crest.uma`` for the CREST twin.
+    """
+    crest = engine == CREST_STEM
+    plan = crest_plan() if crest else tier5_plan(engine)
+    data = plan.model_dump(mode="json")
+    if crest:
+        header = (
+            "# t5.crest.uma: t5.uma.plan.yaml with CREST as the TS sampler (v0.10.0 R30): the\n"
+            "# same graph, level, bindings and cycle; only ensemble_options.sampler differs.\n"
+            "# Generated by tests/e2e/test_e2e9_tier5_data.py with eta's own structures\n"
+            "# (v0.10.7); do not edit.\n"
+            "# Provenance and citations: SOURCES.md.\n"
+        )
+    else:
+        header = (
+            f"# t5.{engine}: generated by tests/e2e/test_e2e9_tier5_data.py with eta's own\n"
+            "# structures (v0.10.7); do not edit. Provenance and citations: SOURCES.md.\n"
+        )
     return header + yaml.safe_dump(data, sort_keys=False, width=100, default_flow_style=None)
 
 
 def _plan_path(engine: str) -> Path:
     return DATA / f"t5.{engine}.plan.yaml"
+
+
+PLAN_STEMS = (*ENGINES, CREST_STEM)
+"""The three committed Tier 5 plans: GFN2, UMA and the CREST twin of UMA."""
 
 
 def _without_embedded_coordinates(text: str) -> Any:
@@ -657,16 +763,33 @@ def _without_embedded_coordinates(text: str) -> Any:
     return data
 
 
-@pytest.mark.parametrize("engine", ENGINES)
+def _built(stem: str) -> Any:
+    """The builder's plan for a committed stem (``gfn2``, ``uma`` or ``crest.uma``)."""
+    return crest_plan() if stem == CREST_STEM else tier5_plan(stem)
+
+
+@pytest.mark.parametrize("engine", PLAN_STEMS)
 def test_regeneration_gives_the_committed_plan(engine: str) -> None:
     """The builder renders the committed file (the embedded coordinates aside, see above)."""
     rendered = plan_text(engine)
     committed = _plan_path(engine).read_text(encoding="utf-8")
-    assert rendered.splitlines()[:2] == committed.splitlines()[:2]
+    header = [line for line in rendered.splitlines() if line.startswith("#")]
+    assert header == [line for line in committed.splitlines() if line.startswith("#")]
     assert _without_embedded_coordinates(rendered) == _without_embedded_coordinates(committed)
 
 
-@pytest.mark.parametrize("engine", ENGINES)
+def test_the_crest_twin_differs_from_t5_uma_in_the_sampler_only() -> None:
+    """``t5.crest.uma`` is ``t5.uma`` with ``ensemble_options.sampler`` set to ``crest``."""
+    from eta_rxncat.orchestrator.run_plan import load_run_plan
+
+    uma = load_run_plan(_plan_path("uma")).model_dump(mode="json")
+    crest = load_run_plan(_plan_path(CREST_STEM)).model_dump(mode="json")
+    assert crest["ensemble_options"].pop("sampler") == "crest"
+    assert uma["ensemble_options"].pop("sampler", None) != "crest"
+    assert crest == uma
+
+
+@pytest.mark.parametrize("engine", PLAN_STEMS)
 def test_plan_loads_binds_and_round_trips(engine: str) -> None:
     """The file loads to the builder's plan, binds offline, passes pre-run checks, round-trips."""
     from eta_rxncat.core import RunPlan
@@ -674,7 +797,7 @@ def test_plan_loads_binds_and_round_trips(engine: str) -> None:
     from eta_rxncat.orchestrator.scheduler import _check_plan
 
     plan = load_run_plan(_plan_path(engine))
-    assert plan == tier5_plan(engine)
+    assert plan == _built(engine)
     bound = bind_plan(plan)
     _check_plan(bound)
     assert sorted([*bound.species, *bound.ts]) == sorted(n.id for n in plan.graph.nodes)
@@ -699,7 +822,6 @@ def test_plan_shape(engine: str) -> None:
     assert labels == {
         "TS_proline_O": "O",
         "TS_proline_N": "N",
-        "TS_dma_O": None,
         "TS_dma_N": None,
         "TS_dma_N14": None,
     }
@@ -714,6 +836,10 @@ def test_plan_shape(engine: str) -> None:
             node = next(n for n in plan.graph.nodes if n.id == node_id)
             geometry = {t.id: t for t in node.templates}[template.template_id]
             assert geometry.components[0].state == read_state(stem)
+            assert template.allowed_h_moves == (
+                [PROLINE_PROTON[stem]] if stem in PROLINE_PROTON else []
+            )
+    assert "TS_dma_O" not in ts and "TS_dma_O" not in labels
     assert ts["TS_dma_N14"].templates[0].template_id == "N_14"
     assert [t.template_id for t in ts["TS_dma_N"].templates] == ["N_14_prime"]
     options = plan.ensemble_options
@@ -724,9 +850,9 @@ def test_plan_shape(engine: str) -> None:
     assert rings["propanal"] == [] and rings["dimethylamine_enamine"] == []
 
 
-@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("engine", PLAN_STEMS)
 def test_plan_holds_no_absolute_path(engine: str) -> None:
-    """No string is absolute or names the checkout; seeds are existing files in ``xyz/``."""
+    """No string is absolute or names the checkout; every seed is embedded, none is a path."""
     text = _plan_path(engine).read_text(encoding="utf-8")
     data = yaml.safe_load(text)
     assert str(DATA.parents[2]) not in text
@@ -741,22 +867,22 @@ def test_plan_holds_no_absolute_path(engine: str) -> None:
         return []
 
     assert not [s for s in strings(data) if os.path.isabs(s)]
-    seeds = [rel for binding in data["species"] for rel in binding.get("seed_xyz", [])]
-    assert sorted(seeds) == sorted(f"xyz/{s}.xyz" for s in SEED_STEMS.values())
-    for rel in seeds:
-        assert (DATA / rel).is_file(), rel
+    assert not [b for b in data["species"] if "seed_xyz" in b]
+    seeded = sorted(b["node_id"] for b in data["species"] if b.get("seed_geometries"))
+    assert seeded == sorted(SEED_STEMS)
+    assert "xyz/" not in text
 
 
-@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("engine", PLAN_STEMS)
 def test_species_templates_match_their_smiles_and_the_seeds(engine: str) -> None:
-    """Each species template is the SMILES graph in ``AddHs`` order; seeds are the SI structures."""
+    """Each species template is the SMILES graph in ``AddHs`` order; seeds are our structures."""
     from eta_rxncat.orchestrator.run_plan import bind_plan, load_run_plan
 
     bound = bind_plan(load_run_plan(_plan_path(engine)))
     for stem in SEED_STEMS.values():
         (item,) = bound.species[stem]
         (seed,) = item.spec.seed_geometries
-        assert seed == read_state(stem)
+        assert seed == plan_state(stem)
     assert not bound.species["propanal"][0].spec.seed_geometries
     assert not bound.species["product"][0].spec.seed_geometries
 
@@ -837,9 +963,9 @@ def test_the_cycle_without_its_free_nitrosobenzene_is_refused() -> None:
 
 
 def main() -> None:
-    """Rewrite both committed plans."""
+    """Rewrite the three committed plans (GFN2, UMA and the CREST twin)."""
     DATA.mkdir(parents=True, exist_ok=True)
-    for engine in ENGINES:
+    for engine in PLAN_STEMS:
         path = _plan_path(engine)
         path.write_text(plan_text(engine), encoding="utf-8", newline="\n")
         print(path)

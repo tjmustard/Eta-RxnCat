@@ -68,7 +68,8 @@ KT_HARTREE = 0.000944  # k_B T at 298.15 K in hartree, for the fake Boltzmann we
 ENGINE_TAGS = {"gfn2": "xtb_subprocess", "uma": "uma_direct"}
 
 # Barriers of the golden TS nodes (kcal/mol, 1 M): inside every UMA window and with the signs the
-# rows gate (endo major, dimethylamine N below O); the proline pair reproduces the literature.
+# rows gate (endo major); the proline pair reproduces the literature. ``TS_dma_O`` has no barrier:
+# O-13 was dropped (TJ, 2026-12-21), so the plans hold no such node (v0.10.7, slice 09).
 BARRIERS = {
     "TS1a_n": 17.7,
     "TS1b_n": 25.9,
@@ -76,7 +77,6 @@ BARRIERS = {
     "TS1b_x": 21.7,
     "TS_proline_O": 20.3,
     "TS_proline_N": 22.8,
-    "TS_dma_O": 22.0,
     "TS_dma_N": 18.5,
     "TS_dma_N14": 30.0,
 }
@@ -159,9 +159,13 @@ def test_tier3_plan_has_the_unmapped_and_mapped_ts_with_their_forming_bonds() ->
 
 @pytest.mark.parametrize("engine", ft.ENGINES)
 def test_tier5_amendments_n14_fifth_node_and_ensemble_sizes(engine: str) -> None:
-    """N-14 is the fifth TS node (reported only); UMA keeps 10 + 10, GFN2 takes 5 + 5 (T16)."""
+    """N-14 is a TS node (reported only); UMA keeps 10 + 10, GFN2 takes 5 + 5 (T16).
+
+    R30 (slice 09): the plan holds four TS nodes, not five; ``TS_dma_O`` went with O-13.
+    """
     plan = load_run_plan(ft.committed_plan_paths("t5", engine)["main"])
     assert sorted(b.node_id for b in plan.ts) == sorted(ft.T5_TS_NODES)
+    assert len(ft.T5_TS_NODES) == 4 and "TS_dma_O" not in ft.T5_TS_NODES
     n14 = next(b for b in plan.ts if b.node_id == "TS_dma_N14")
     assert [t.template_id for t in n14.templates] == ["N_14"]
     assert next(n for n in plan.graph.nodes if n.id == "TS_dma_N14").pathway is None
@@ -780,10 +784,15 @@ def test_golden_records_pass_every_gated_row(tmp_path: Path, tier: str, engine: 
     """The unmutated record: no row fails; reported rows carry values; the summary is consistent."""
     evidence = build_evidence(tmp_path, tier, engine)
     results = ft.evaluate(ft.case_for(tier), evidence)
-    assert ft.failures(results) == [], [r.as_json() for r in ft.failures(results)]
+    assert _unexpected(results) == [], [r.as_json() for r in _unexpected(results)]
     by_id = {r.id: r for r in results}
     for row in ft.case_for(tier).assertions:
-        if row.op == "report":
+        if row.id in NO_O13_ROWS:
+            # the recorded outcome of slice 05 (promoted ``assertions.json``), not a pass
+            got = by_id[row.id]
+            assert got.status == NO_O13_ROWS[row.id][engine], got
+            assert "no_node:TS_dma_O" in got.note, got
+        elif row.op == "report":
             assert by_id[row.id].status == "reported", by_id[row.id]
         elif row.engine_scope == "uma" and engine == "gfn2":
             assert by_id[row.id].status == "reported"
@@ -850,11 +859,31 @@ BREAKS: dict[str, Tweaks] = {
     "t4.ddG_dagger_above_half": Tweaks(g_shift_kcal={"TS1a_x": -1.6}),
     "t4.pruning_consistent": Tweaks(prune_status="computed"),
     "t4.ts_topology_records_allowed_forming": Tweaks(forming_allowed=False),
-    "t5.dma_O13_ts_gate": Tweaks(ts_failed={"TS_dma_O": "ts_validation_failed"}),
     "t5.dma_N14p_ts_gate": Tweaks(ts_failed={"TS_dma_N": "ts_validation_failed"}),
-    "t5.dma_gap_negative": Tweaks(g_shift_kcal={"TS_dma_N": +10.0}),
-    "t5.spectator_rings_intact": Tweaks(ring_broken_node="TS_dma_O"),
+    "t5.spectator_rings_intact": Tweaks(ring_broken_node="TS_dma_N"),
 }
+NO_O13_ROWS: dict[str, dict[str, str]] = {
+    "t5.dma_O13_ts_gate": {"gfn2": "not_computable", "uma": "fail"},
+    "t5.dma_gap_negative": {"gfn2": "not_computable", "uma": "fail"},
+    "t5.dma_gap_literature": {"gfn2": "not_computable", "uma": "not_computable"},
+}
+"""R30, slice 09, section 1a: the three rows that read ``TS_dma_O`` take their recorded outcome.
+
+O-13 was the only template of ``TS_dma_O`` and TJ dropped it (2026-12-21), so the plans hold no such
+node and each row reads ``no_node:TS_dma_O``. Per engine: what slice 05's promoted
+``assertions.json`` records (``t5.gfn2`` and ``t5.uma``). Before: ``dma_O13_ts_gate`` and
+``dma_gap_negative`` passed (``dma_gap_literature`` reported); a test that mutated them to fail
+them (``test_each_gated_row_fails_on_one_mutated_record``, ``test_a_uma_window_miss_on_gfn2_...``,
+``REPORT_CHANGES``) goes, by these names. TJ 2026-12-22: "DMA test without gate: FINE".
+"""
+RECORDED_FAILS = frozenset(r for r, by in NO_O13_ROWS.items() if "fail" in by.values())
+
+
+def _unexpected(results: list[ft.RowResult]) -> list[ft.RowResult]:
+    """The failed rows other than the two that read ``TS_dma_O`` (their outcome is recorded)."""
+    return [r for r in ft.failures(results) if r.id not in RECORDED_FAILS]
+
+
 """Rows broken by a tweak of the record the builder writes. The other rows are broken below:
 wiring rows by a wrong cycle value, summary rows by a bad summary file, report rows by a change."""
 
@@ -865,7 +894,6 @@ REPORT_CHANGES: dict[str, Tweaks] = {
     "t4.pruning_fired_reported": Tweaks(prune_fires=False),
     "t3.ts_topology_seed_only_nodes": Tweaks(seed_only=("TS1a_n",)),
     "t4.ts_topology_seed_only_nodes": Tweaks(seed_only=("TS1a_n",)),
-    "t5.dma_gap_literature": Tweaks(g_shift_kcal={"TS_dma_N": +2.0}),
     "t5.proline_gap_reported": Tweaks(g_shift_kcal={"TS_proline_N": +1.0}),
     "t5.proline_span_reported": Tweaks(g_shift_kcal={"TS_proline_O": +1.0}),
     "t5.proline_O_outcome_reported": Tweaks(
@@ -897,7 +925,9 @@ def test_every_row_has_a_mutation() -> None:
     """The proof covers the whole table: no row is untested."""
     rows = {a.id for c in ft.tier_table() for a in c.assertions}
     summary_rows = {f"{t}.summary_written" for t in ft.TIERS}
-    covered = set(BREAKS) | set(REPORT_CHANGES) | set(WIRING_BREAKS) | summary_rows
+    covered = (
+        set(BREAKS) | set(REPORT_CHANGES) | set(WIRING_BREAKS) | summary_rows | set(NO_O13_ROWS)
+    )
     assert rows == covered, (rows - covered, covered - rows)
 
 
@@ -928,9 +958,7 @@ def test_each_gated_row_fails_on_one_mutated_record(
     )
 
 
-@pytest.mark.parametrize(
-    "row_id", ["t2.dG_r_gas_window", "t3.TS1a_n_dG_dagger_window", "t5.dma_gap_negative"]
-)
+@pytest.mark.parametrize("row_id", ["t2.dG_r_gas_window", "t3.TS1a_n_dG_dagger_window"])
 def test_a_uma_window_miss_on_gfn2_is_reported_never_a_failure(tmp_path: Path, row_id: str) -> None:
     """ADR-0047: the mutated GFN2 record misses the window and the row is reported, not failed."""
     tier = row_id.split(".")[0]
@@ -987,7 +1015,7 @@ def test_a_report_row_changes_its_value_and_never_gates(
     assert good[row_id].status == "reported"
     assert bad[row_id].status in {"reported", "not_computable"}
     assert (bad[row_id].value, bad[row_id].status) != (good[row_id].value, good[row_id].status)
-    assert [r.id for r in bad.values() if r.status == "fail"] == []
+    assert [r.id for r in bad.values() if r.status == "fail" and r.id not in RECORDED_FAILS] == []
 
 
 # --- Tier 5: report-only rows, wiring rows and the per-node entry ------------------------------
@@ -1016,7 +1044,7 @@ def test_a_mutated_record_changes_a_report_only_value_and_never_gates_it(
     for results in (good, swapped):
         for row_id in ("t5.proline_gap_reported", "t5.proline_span_reported"):
             assert results[row_id].status == "reported"
-        assert not [r for r in results.values() if r.status == "fail"]
+        assert not _unexpected(list(results.values()))
 
 
 @pytest.mark.parametrize("engine", ft.ENGINES)
@@ -1034,7 +1062,7 @@ def test_a_missing_o_attack_ts_is_reported_and_the_wiring_rows_are_not_computabl
     assert len(wiring) == 5
     assert {r.status for r in wiring} == {"not_computable"}
     assert all("no O-attack TS converged" in r.note for r in wiring)
-    assert not [r for r in results.values() if r.status == "fail"]
+    assert not _unexpected(list(results.values()))
 
 
 def test_a_gfn2_not_exergonic_refusal_is_reported_not_failed(tmp_path: Path) -> None:
@@ -1064,7 +1092,7 @@ def test_a_wiring_row_fails_on_a_wrong_value_when_the_cycle_exists(tmp_path: Pat
 
 
 def test_n14_is_reported_only(tmp_path: Path) -> None:
-    """N-14 above O-13 by 30 kcal/mol or failing outright never fails a row (TJ's early row C)."""
+    """N-14 30 kcal/mol up or failing outright never fails a row (TJ's early row C)."""
     tweaks = (
         Tweaks(g_shift_kcal={"TS_dma_N14": +40.0}),
         Tweaks(ts_failed={"TS_dma_N14": "ts_validation_failed"}),
@@ -1072,7 +1100,7 @@ def test_n14_is_reported_only(tmp_path: Path) -> None:
     for index, tw in enumerate(tweaks):
         results = _t5(tmp_path / f"n14-{index}", "uma", tw)
         assert results["t5.N14_outcome_reported"].status == "reported"
-        assert not [r for r in results.values() if r.status == "fail"]
+        assert not _unexpected(list(results.values()))
 
 
 NO_EMBED = Tweaks(
@@ -1097,7 +1125,8 @@ def test_the_outcome_names_the_ensemble_reason_when_it_differs_from_the_nodes(
     ev = build_evidence(tmp_path, "t5", "uma", NO_EMBED)
     assert ft._t5_node_outcome(ev, "TS_dma_N") == OUTCOME
     # every other form is unchanged: a computed node, and a node whose two reasons agree
-    assert ft._t5_node_outcome(ev, "TS_dma_O").startswith("computed")
+    assert ft._t5_node_outcome(ev, "TS_proline_O").startswith("computed")
+    assert ft._t5_node_outcome(ev, "TS_dma_O") == "not_run"  # no such node (R30, slice 09)
     same = build_evidence(
         tmp_path / "same", "t5", "uma", Tweaks(ts_failed={"TS_dma_N": "ts_validation_failed"})
     )
@@ -1110,7 +1139,9 @@ def test_a_no_embedding_node_fails_the_dimethylamine_gate_and_only_reports_the_r
     """Slice 09: the dimethylamine gate row FAILs on UMA; the proline and N-14 rows only report."""
     results = _t5(tmp_path, "uma", NO_EMBED)
     assert results["t5.dma_N14p_ts_gate"].status == "fail"
-    assert results["t5.dma_O13_ts_gate"].status == "pass"
+    # the recorded outcome (R30, slice 09): the node is not in the plan, so the row fails
+    assert results["t5.dma_O13_ts_gate"].status == "fail"
+    assert "no_node:TS_dma_O" in results["t5.dma_O13_ts_gate"].note
     for row_id in ("t5.proline_N_outcome_reported", "t5.N14_outcome_reported"):
         assert results[row_id].status == "reported"
         assert results[row_id].value == OUTCOME
@@ -1119,11 +1150,15 @@ def test_a_no_embedding_node_fails_the_dimethylamine_gate_and_only_reports_the_r
 
 
 def test_a_uma_scoped_row_is_not_computable_on_gfn2_and_fails_on_uma(tmp_path: Path) -> None:
-    """R35: ``t5.dma_gap_negative`` (scope uma) without a TS_dma_N energy: GFN2 skips, UMA fails."""
+    """R35: ``t5.dma_gap_negative`` (scope uma): GFN2 skips, UMA fails; recorded outcome (slice 09).
+
+    Without ``TS_dma_O`` in the plan the row reads ``no_node:TS_dma_O`` before the missing
+    ``TS_dma_N`` energy (which this test used to name); its outcome is the recorded one.
+    """
     gfn2 = _t5(tmp_path / "g", "gfn2", NO_EMBED)["t5.dma_gap_negative"]
     assert gfn2.status == "not_computable"
     assert gfn2.value is None
-    assert "no_energy:TS_dma_N@" in gfn2.note and "gated on uma only" in gfn2.note
+    assert "no_node:TS_dma_O" in gfn2.note and "gated on uma only" in gfn2.note
     uma = _t5(tmp_path / "u", "uma", NO_EMBED)["t5.dma_gap_negative"]
     assert uma.status == "fail"
     assert uma.note.startswith("not computable: ")
@@ -1139,7 +1174,7 @@ def test_report_and_wiring_rows_stay_not_computable_when_the_inputs_are_missing(
     )
     assert results["t5.proline_gap_reported"].status == "not_computable"
     assert results["t5.wiring_tdts_is_O_Anti_10"].status == "not_computable"
-    assert not [r for r in results.values() if r.status == "fail"]
+    assert not _unexpected(list(results.values()))
 
 
 def test_a_gfn2_run_with_a_missing_dma_energy_has_no_failed_uma_scoped_row(tmp_path: Path) -> None:
@@ -1150,8 +1185,8 @@ def test_a_gfn2_run_with_a_missing_dma_energy_has_no_failed_uma_scoped_row(tmp_p
     assert scoped and not [r for r in scoped if r.status == "fail"]
 
 
-def test_t5_node_mode_assembles_the_evidence_of_five_per_node_commands(tmp_path: Path) -> None:
-    """GFN2 one TS node per command: five run directories, one summary, every row evaluated."""
+def test_t5_node_mode_assembles_the_evidence_of_four_per_node_commands(tmp_path: Path) -> None:
+    """GFN2 one TS node per command: four run directories, one summary, every row evaluated."""
     out = ft.tier_dir("t5", "gfn2", tmp_path)
     for order, node_id in enumerate(ft.T5_TS_NODES):
         plan = ft.t5_node_plan("gfn2", node_id)
@@ -1160,14 +1195,14 @@ def test_t5_node_mode_assembles_the_evidence_of_five_per_node_commands(tmp_path:
         evidence = ft.assemble(out, "t5", "gfn2")
         assert [r.label for r in evidence.runs] == list(ft.T5_TS_NODES[: order + 1])
     results = {r.id: r for r in ft.evaluate(ft.case_for("t5"), evidence)}
-    assert not [r for r in results.values() if r.status == "fail"], [
-        r.as_json() for r in results.values() if r.status == "fail"
+    assert not _unexpected(list(results.values())), [
+        r.as_json() for r in _unexpected(list(results.values()))
     ]
     assert results["t5.proline_gap_reported"].value == pytest.approx(
         2.5, abs=1e-6
     )  # from node energies
     assert results["t5.wiring_tdts_is_O_Anti_10"].status == "pass"
-    assert results["t5.dma_gap_literature"].status == "reported"
+    assert results["t5.dma_gap_literature"].status == "not_computable"  # no TS_dma_O (slice 09)
     walls = json.loads((out / "walls.json").read_text())
     assert walls["nodes"]["TS_proline_N"] == {"wall_time_s": 101.0, "basis": "per_node_command"}
     assert (out / "scheduler_run.json").read_bytes() == (
@@ -1176,10 +1211,10 @@ def test_t5_node_mode_assembles_the_evidence_of_five_per_node_commands(tmp_path:
 
 
 def test_t5_partial_node_evidence_reports_the_absent_nodes(tmp_path: Path) -> None:
-    """With only the dimethylamine O node run, a row that needs the N node fails."""
+    """With only the dimethylamine N node run, a row that needs the other nodes fails."""
     out = ft.tier_dir("t5", "uma", tmp_path)
-    plan = ft.t5_node_plan("uma", "TS_dma_O")
-    ft.write_run(out, "TS_dma_O", 0, plan, golden_record(plan, "uma", "TS_dma_O"), 5.0)
+    plan = ft.t5_node_plan("uma", "TS_dma_N")
+    ft.write_run(out, "TS_dma_N", 0, plan, golden_record(plan, "uma", "TS_dma_N"), 5.0)
     results = {r.id: r for r in ft.evaluate(ft.case_for("t5"), ft.assemble(out, "t5", "uma"))}
     assert (
         results["t5.dma_gap_negative"].status == "fail"
@@ -1196,7 +1231,7 @@ PHYSICS = {
     "t2": (Tweaks(g_shift_kcal={"P1a_n": +30.0}), "t2.dG_r_gas_window"),
     "t3": (Tweaks(g_shift_kcal={"TS1b_n": +15.0}), "t3.TS1b_n_dG_dagger_window"),
     "t4": (Tweaks(g_shift_kcal={"TS1a_n": +5.0, "TS1b_n": +5.0}), "t4.major_is_endo"),
-    "t5": (Tweaks(g_shift_kcal={"TS_dma_O": -10.0}), "t5.dma_gap_negative"),
+    "t5": (Tweaks(ts_failed={"TS_dma_N": "ts_validation_failed"}), "t5.dma_N14p_ts_gate"),
 }
 
 

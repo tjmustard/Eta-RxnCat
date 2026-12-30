@@ -11,8 +11,6 @@ import yaml
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tests/, for our_structures
 
-from our_structures import resolve_path  # noqa: E402
-
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/e2e, for our_seeds
 
@@ -113,10 +111,9 @@ def _species(path: Path, blocks: list[dict[str, Any]]) -> list[SpeciesSpec]:
 def read_xyz(path: Path, charge: int, multiplicity: int) -> MolecularState:
     """Read an XYZ file (count line, comment, then ``symbol x y z`` rows) as a state.
 
-    A path that names one of the 23 old structures reads our structure of that role instead
-    (v0.10.7, slice 07; ``our_structures.resolve_path``). Any other path is read as given.
+    The path is read as given: every plan and YAML names a structure of ours (v0.10.7).
     """
-    lines = resolve_path(path).read_text(encoding="utf-8").splitlines()
+    lines = path.read_text(encoding="utf-8").splitlines()
     n = int(lines[0].split()[0])
     rows = [line.split() for line in lines[2 : 2 + n]]
     return MolecularState(

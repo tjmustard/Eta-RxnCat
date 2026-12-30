@@ -88,8 +88,8 @@ PLAN_SHA256 = {
     "e2e9/t2.uma.plan.yaml": "2abc25c9d1b353bf",
     "e2e9/t3.gfn2.plan.yaml": "25f96f973907ee56",
     "e2e9/t3.uma.plan.yaml": "91b4f619ed1cc0e9",
-    "e2e9/t5.gfn2.plan.yaml": "63b180111701e52f",
-    "e2e9/t5.uma.plan.yaml": "a1e4980e29c9482e",
+    "e2e9/t5.gfn2.plan.yaml": "f1a9114f1f845c41",
+    "e2e9/t5.uma.plan.yaml": "34814bb734c8ab5a",
 }
 """The first 16 hex digits of each YAML run plan's ``plan_sha256`` at ``e909056``."""
 
@@ -99,7 +99,7 @@ PLAN_SHA256_V0100 = {
     # written by tests/e2e/cu_minimum.py from the located UMA Cu TS (slice 09)
     "openconf_cu/cu_min.uma.plan.yaml": "2fa6d9756daebf0b",
     # the CREST twins of the Tier 5 UMA and Cu UMA plans (slice 12)
-    "e2e9/t5.crest.uma.plan.yaml": "42ddb89dc56ab870",
+    "e2e9/t5.crest.uma.plan.yaml": "efaa81caa156c82e",
     "openconf_cu/cu_ts.crest.uma.plan.yaml": "4f5c7cc77cd6cf9c",
 }
 """The plans added in v0.10.0 (slices 04, 09 and 12); they may name v0.10.0 keys."""

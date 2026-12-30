@@ -18,7 +18,7 @@ for _path in (str(HERE.parent), str(HERE)):
         sys.path.insert(0, _path)
 
 import own_structures as OS  # noqa: E402
-from our_structures import OURS, resolve_path  # noqa: E402
+from our_structures import OURS  # noqa: E402
 
 from eta_rxncat.core import MolecularState  # noqa: E402
 
@@ -48,14 +48,13 @@ def read_state(
     """Read an XYZ file as a state; a molecule of ours is put in ``AddHs(smiles)`` order.
 
     Args:
-        path: The file. A path of an old folder is redirected to ours while the redirect is on
-            (``our_structures.resolve_path``).
+        path: The file (one of ours, or any other XYZ file).
         charge: The state's charge.
         multiplicity: The state's spin multiplicity.
         smiles: The species SMILES of a seed or a downstream minimum; ``None`` for a TS or a
             fragment, which are read in their stored order.
     """
-    given = resolve_path(path)
+    given = Path(path)
     lines = given.read_text(encoding="utf-8").splitlines()
     count = int(lines[0].split()[0])
     rows = [line.split() for line in lines[2 : 2 + count]]

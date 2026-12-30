@@ -110,8 +110,13 @@ LIU_2013 = "Liu, Paton, Kim, Liang, Houk, J. Am. Chem. Soc. 2013, 135, 15642, DO
 CHEONG_2004 = "Cheong, Houk, J. Am. Chem. Soc. 2004, 126, 13912, DOI 10.1021/ja0464746"
 GRIMME_2012 = "Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497"
 
-T5_TS_NODES = ("TS_proline_O", "TS_proline_N", "TS_dma_O", "TS_dma_N", "TS_dma_N14")
-"""The five Tier 5 TS nodes; ``TS_dma_N14`` (the SI's N-14) is reported only (TJ's early row)."""
+T5_TS_NODES = ("TS_proline_O", "TS_proline_N", "TS_dma_N", "TS_dma_N14")
+"""The four Tier 5 TS nodes; ``TS_dma_N14`` (the SI's N-14) is reported only (TJ's early row).
+
+``TS_dma_O`` is not a node any more: O-13 was its only template and TJ dropped it (2026-12-21;
+v0.10.7). The two rows that name it stay and read ``no_node:TS_dma_O`` (``dma_O13_ts_gate`` and
+``dma_gap_negative``, ruled in advance by slice 05; TJ 2026-12-22: "DMA test without gate: FINE").
+"""
 T5_PRIMARY_NODE = "TS_proline_O"
 """The node whose command carries the cycle, so it is the primary run in node mode."""
 

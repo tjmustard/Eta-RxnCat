@@ -27,18 +27,6 @@ OURS = REPO / "tests" / "fixtures" / "v0.10.7" / "structures"
 _SUFFIXES = (".result.xyz", ".relaxed.xyz")
 _EMBEDDED = REPO / "tests" / "e2e" / "data" / "e2e5" / "xyz"
 """Where eta's own RDKit-embedded ``r_*`` files stay."""
-_OLD_FOLDERS = frozenset(
-    {
-        (REPO / "tests" / "e2e" / "data" / "e2e9" / "xyz").resolve(),
-    }
-)
-
-
-redirect_on = False
-"""Whether ``resolve_path`` redirects. ``tests/conftest.py`` turns it on for every module but
-``test_e2e9_tier5_data`` (slice 09's, which checks the nine Tier 5 files themselves), so a
-reader of a Tier 5 file (``e2e9/xyz``) reads ours. Slice 08 removed the ``e2e5/xyz`` redirect:
-every plan and YAML that named one of those files names ours."""
 
 
 def role_of(name: str) -> str:
@@ -64,20 +52,6 @@ def our_xyz(name: str) -> Path:
         if path.is_file():
             return path
     raise FileNotFoundError(f"no structure of ours for the role {role!r} under {OURS}")
-
-
-def resolve_path(path: Path | str) -> Path:
-    """Return the file to read for ``path``: ours when ``path`` names one of the 23 old files.
-
-    A loader that follows a YAML's ``xyz:`` entry calls this on the joined path. A path in the old
-    Tier 5 folder (``e2e9/xyz``) is replaced by the structure of ours with the same role; any
-    other path, including a file a test writes itself, comes back unchanged. The result does not
-    depend on the old file being there, so a clone that hides the 23 reads the same.
-    """
-    given = Path(path)
-    if redirect_on and given.parent.resolve() in _OLD_FOLDERS and not given.name.startswith("r_"):
-        return our_xyz(given.name)
-    return given
 
 
 def our_roles() -> tuple[str, ...]:

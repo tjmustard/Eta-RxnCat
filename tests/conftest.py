@@ -6,7 +6,6 @@ xfail (either outcome) and collection-phase skips all fail the run (R8, R32).
 
 import os
 from collections.abc import Generator
-from pathlib import Path
 
 import pytest
 
@@ -26,47 +25,6 @@ def _offline_hubs() -> Generator[None]:
             os.environ.pop(name, None)
         else:
             os.environ[name] = value
-
-
-@pytest.fixture(autouse=True, scope="session")
-def redirect_old_seeds_to_ours() -> Generator[None]:
-    """Read our structure wherever a committed plan's ``seed_xyz`` names an old Tier 5 file.
-
-    v0.10.7, slice 07 (lead ruling, 2026-12-23). Slice 08 replaced every Tier 1-4 plan and YAML, so
-    only the nine Tier 5 files of ``e2e9/xyz`` are still redirected; slice 09 replaces those plans
-    and removes this redirect. Only the path of a seed is changed (``our_structures``): no plan
-    file, no limit and no window changes.
-    """
-    from our_structures import resolve_path
-
-    import eta_rxncat.orchestrator.run_plan as run_plan
-
-    original = run_plan._case_file
-
-    def case_file(path: Path) -> Path:
-        return original(resolve_path(path))
-
-    patch = pytest.MonkeyPatch()
-    patch.setattr(run_plan, "_case_file", case_file)
-    yield
-    patch.undo()
-
-
-@pytest.fixture(autouse=True, scope="module")
-def redirect_scope(request: pytest.FixtureRequest) -> Generator[None]:
-    """Turn the seed redirect on for every module but ``test_e2e9_tier5_data`` (slice 09's).
-
-    That module checks the nine Tier 5 files themselves, so it reads them as they are; every other
-    module that reaches one reads ours (v0.10.7, slice 08). Module scope, so a module-scoped
-    fixture of a test module reads through the same setting.
-    """
-    import our_structures
-
-    path = Path(str(request.module.__file__)).resolve()
-    exempt = path.name == "test_e2e9_tier5_data.py"
-    our_structures.redirect_on = not exempt
-    yield
-    our_structures.redirect_on = False
 
 
 def _acceptance() -> bool:

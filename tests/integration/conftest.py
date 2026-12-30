@@ -11,7 +11,6 @@ from typing import Any, NamedTuple
 
 import pytest
 import yaml
-from our_structures import resolve_path
 
 from eta_rxncat.core import EnumerationPlan, MolecularState, StageConfig
 from eta_rxncat.optimize import GeometricOptimizer
@@ -115,10 +114,9 @@ def load_v070_plan(path: Path = V070_ENUMERATION_YAML) -> V070Plan:
 def _read_xyz(path: Path, charge: int, multiplicity: int) -> MolecularState:
     """Read an XYZ file (count line, comment, then ``symbol x y z`` rows) as a state.
 
-    The YAML names its structures by their old file names; each is read as our structure of that
-    role (v0.10.7, slice 07), so no integration test reads one of the 23 old files.
+    The YAML names a structure of ours, so no integration test reads one of the 23 old files.
     """
-    lines = resolve_path(path).read_text(encoding="utf-8").splitlines()
+    lines = path.read_text(encoding="utf-8").splitlines()
     n = int(lines[0].split()[0])
     rows = [line.split() for line in lines[2 : 2 + n]]
     return MolecularState(
