@@ -41,7 +41,7 @@ WRITERS: dict[str, tuple[Any, Callable[[Any], bytes]]] = {
     "run_data.json": (RunData, canonical_run_data_json),
     "summary.json": (SummaryReport, lambda m: summary_text(m).encode("utf-8")),
 }
-COUNTS = {"plan.json": 66, "run_data.json": 8, "scheduler_run.json": 120, "summary.json": 41}
+COUNTS = {"plan.json": 33, "run_data.json": 7, "scheduler_run.json": 120, "summary.json": 41}
 """Committed files of each kind; a new one is covered by name and counted here.
 
 v0.10.4's promotion (commit 6830230, TJ's Phase 3) adds, under ``tests/fixtures/v0.10.4/``:
@@ -71,7 +71,11 @@ v0.10.7 slice 06 removed the old results that held Liu 2013 or Cheong 2004 geome
 ``plan.json`` (18 in v0.8.0, 20 in v0.9.0) and 19 old ``run_data.json`` (v0.8.0). Now ``plan.json``
 66 (104 - 38), ``run_data.json`` 8 (27 - 19), ``scheduler_run.json`` 120 and ``summary.json`` 41
 (no old record or summary left the tree). ``<name>.numbers.json`` files are not counted: the
-counted names are exact basenames. Counted from the tree."""
+counted names are exact basenames. Counted from the tree.
+
+v0.10.7 slice 10 removed the 78 geometry files of ``tests/fixtures/v0.10.0/``: 33 ``plan.json`` and
+1 ``run_data.json`` among them (R30). Now ``plan.json`` 33 (66 - 33), ``run_data.json`` 7 (8 - 1),
+``scheduler_run.json`` 120 and ``summary.json`` 41 (none of those left). Counted from the tree."""
 
 PLAN_SHA256 = {
     "e2e8/hf13_ts1b_x_graft.uma.plan.yaml": "a1e8fa026380e4c3",

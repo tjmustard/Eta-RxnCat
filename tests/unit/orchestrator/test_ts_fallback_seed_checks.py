@@ -1,8 +1,9 @@
 """Tests for the seed clash and unintended-bond checks (v0.7.0, slice 15; G14, R35).
 
 Engine-free: the stub surface of ``test_ts_ensemble`` and the fallback helpers of
-``test_ts_fallback``. The known-answer geometries are measured starts of the v0.7.0 ethyl endo
-GFN2 run (see each XYZ comment line).
+``test_ts_fallback``. The known-answer geometry is our own TS1a_n start (v0.10.7, slice 04). The
+clash of sample 6 is made by hand from it: until v0.10.7 (slice 10) it was a measured start of the
+v0.7.0 ethyl endo GFN2 run.
 """
 
 from collections.abc import Sequence
@@ -12,6 +13,7 @@ from typing import Any
 
 import numpy as np
 import pytest
+from our_structures import OURS
 from test_ts_ensemble import (
     CORE,
     FORMING,
@@ -45,10 +47,13 @@ from eta_rxncat.store import ArtifactStore
 
 __all__ = ["tag_engine"]  # the autouse fixture that routes xtb_subprocess to the tag engine
 
-DATA = Path(__file__).parent / "data"
+START = OURS / "TS1a_n.start1.relaxed_start.xyz"
+"""Our TS1a_n start: 18 atoms, eight carbons then ten hydrogens."""
 ONE = TSEnsembleOptions(sampler="etkdg", n_perturb=2, max_research=1)
 # A hydrogen moved next to a far carbon: it breaks its bond and forms a new one.
 H_ATOM, FAR_ATOM = 16, 0
+CLASH_CARBON, CLASH_DISTANCE = 4, 0.438
+"""The diene carbon and the distance (Angstrom) of the hydrogen placed on it in ``sample_six``."""
 
 
 def moved(state: MolecularState) -> MolecularState:
@@ -148,31 +153,39 @@ def run(
 # --- The known-answer geometries ----------------------------------------------------------------
 
 
-def topology() -> tuple[list[str], list[tuple[int, int]]]:
-    """The seed's symbols and topology: the member start's perceived bonds plus the forming bonds.
-
-    Until v0.10.7 (slice 07) the topology came from the v0.7.0 run record's ``TS1a_n__ethyl``
-    species. That record left the tree, so the same 24 atoms and the same 26 bonds are read from
-    the stored member start (checked against the record before it left: same symbols, same bond
-    set).
-    """
-    lines = (DATA / "v070_member1_start.xyz").read_text(encoding="utf-8").splitlines()
-    symbols = [line.split()[0] for line in lines[2 : 2 + int(lines[0])]]
-    state = read_start("v070_member1_start", symbols)
-    return symbols, [*perceive_bonds(state), (1, 2), (3, 5)]
-
-
-def read_start(name: str, symbols: list[str]) -> MolecularState:
-    """Read a stored start geometry."""
-    lines = (DATA / f"{name}.xyz").read_text(encoding="utf-8").splitlines()
+def member_start() -> MolecularState:
+    """Our TS1a_n start geometry: the member start of the checks below."""
+    lines = START.read_text(encoding="utf-8").splitlines()
     rows = [line.split() for line in lines[2 : 2 + int(lines[0])]]
-    assert [r[0] for r in rows] == symbols
     return MolecularState(
-        symbols=symbols,
+        symbols=[r[0] for r in rows],
         coordinates=[[float(x) for x in r[1:4]] for r in rows],
         charge=0,
         spin_multiplicity=1,
     )
+
+
+def topology() -> list[tuple[int, int]]:
+    """The seed's topology: the member start's perceived bonds plus the forming bonds.
+
+    Until v0.10.7 (slice 10) the member start was a stored v0.7.0 geometry of 24 atoms, ending in
+    an ethyl group. Ours has 18 atoms and the same first 17 elements.
+    """
+    return [*perceive_bonds(member_start()), *FORMING]
+
+
+def sample_six() -> MolecularState:
+    """A made clash: ``member_start`` with ``H_ATOM`` placed 0.438 Angstrom from diene C4.
+
+    The hydrogen goes outward from the molecule's centre, so no other atom is nearer to it than C4
+    is. Until v0.10.7 (slice 10) sample 6 was a start that eta's own sampler had clashed.
+    """
+    state = member_start()
+    xyz = np.asarray(state.coordinates)
+    outward = xyz[CLASH_CARBON] - xyz.mean(axis=0)
+    xyz = xyz.copy()
+    xyz[H_ATOM] = xyz[CLASH_CARBON] + CLASH_DISTANCE * outward / np.linalg.norm(outward)
+    return state.model_copy(update={"coordinates": xyz.tolist()})
 
 
 def test_the_factor_is_the_grafts() -> None:
@@ -181,19 +194,17 @@ def test_the_factor_is_the_grafts() -> None:
 
 
 def test_sample_six_start_clashes() -> None:
-    """Sample 6: ethyl H21 sits 0.438 Angstrom from diene C4."""
-    symbols, bonds = topology()
-    detail = find_clash(read_start("v070_sample6_start", symbols), bonds)
+    """Sample 6 (made by hand): H16 sits 0.438 Angstrom from diene C4."""
+    detail = find_clash(sample_six(), topology())
     assert detail is not None and detail.check == "clash"
-    assert detail.pair == (4, 21)
+    assert detail.pair == (CLASH_CARBON, H_ATOM)
     assert detail.distance_angstrom == pytest.approx(0.438, abs=0.001)
     assert detail.ratio_to_covalent_sum == pytest.approx(0.409, abs=0.001)
 
 
 def test_a_member_start_does_not_clash() -> None:
-    """The member of the same run passes."""
-    symbols, bonds = topology()
-    assert find_clash(read_start("v070_member1_start", symbols), bonds) is None
+    """Our member start passes."""
+    assert find_clash(member_start(), topology()) is None
 
 
 @pytest.mark.parametrize(

@@ -15,6 +15,7 @@ re-serialises to the same bytes) on data that holds no published structure.
 | `v0.6.0/synthetic_v060_ensemble.json` | the v0.6.0 TS ensemble block |
 | `v0.7.0/synthetic_v070_ensemble_and_fallback.json` | the v0.7.0 ensemble and fallback blocks |
 | `v0.7.0/synthetic_v070_a.runrecord.json`, `synthetic_v070_b.runrecord.json` | the v0.7.0 run records |
+| `v0.9.0/synthetic_v090_run_data.json` | the v0.9.0 review document `run_data.json` (v0.10.7 slice 10): the key names and sections of the toy file it replaces, three invented four-atom species, no section that came later |
 
 Regenerate: `uv run --no-sync python tests/data/old_format/make_synthetic.py [<out directory>]`.
 A test (`tests/unit/test_old_numbers.py`) runs it into a temporary directory and compares every file

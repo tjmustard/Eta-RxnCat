@@ -2,8 +2,10 @@
 
 Data-only cases for the `eta_rxncat.casestudy` tests. Every number here is invented to exercise
 the models, formulas, codes and selectors; none is a literature value. `formulas/` covers every
-formula and selector, `minimal/` is the smallest case. The plan files are copies of the
-`tests/fixtures/v0.8.0/t4_pruned.*` plans (the UMA one with a GFN2 single-point refinement added).
+formula and selector, `minimal/` is the smallest case. The plan files are copies of our v0.10.7
+plans `tests/fixtures/v0.10.7/t4.gfn2/runs/pruned/plan.json` and
+`tests/fixtures/v0.10.7/t4.uma/runs/pruned/plan.json`, written with indent 1 and sorted keys (the UMA
+one with a GFN2 single-point refinement added).
 `pm_synthetic/` holds invented precompute records (`MANIFEST.json`, `result.json`, geometries) for
 `tests/e2e/derive_case_pm.py`: two reactants and two transition states.
 

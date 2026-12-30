@@ -59,7 +59,8 @@ The old value was ``977013b2f6b8d5546b784ada20819882bb44c970b24c78ddbc27f2cc0194
 
 COMMITTED = sorted(
     [
-        *DATA.glob("*run_data.json"),  # v0.7.0 (the M12 stubs) and v0.9.0
+        *DATA.glob("*run_data.json"),  # v0.7.0 (the M12 stubs)
+        *(TESTS / "data" / "old_format" / "v0.9.0").glob("*run_data.json"),  # v0.9.0, invented
         *(TESTS / "fixtures" / "v0.8.0").glob("*/run_data.json"),
     ]
 )

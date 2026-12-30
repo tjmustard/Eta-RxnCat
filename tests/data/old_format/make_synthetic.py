@@ -16,7 +16,8 @@ about any reaction, and each file says so in its name (``synthetic_``) and its c
 
     uv run --no-sync python tests/data/old_format/make_synthetic.py [<out directory>]
 
-The default directory is the one beside this script (``v0.6.0/`` and ``v0.7.0/`` under it). A test
+The default directory is the one beside this script (``v0.6.0/``, ``v0.7.0/`` and ``v0.9.0/`` under
+it). The v0.9.0 file (v0.10.7 slice 10) is a ``run_data.json`` in the v0.9.0 layout. A test
 runs the script again into a temporary directory and compares every file byte for byte. The script
 refuses to write a file whose plain dictionary the model would change: a file here is exactly what
 the model writes back.
@@ -29,7 +30,8 @@ from pathlib import Path
 from typing import Any
 
 from eta_rxncat.core import FallbackRecord, TSEnsemble, TSEnsembleExclusion
-from eta_rxncat.review.run_data import RunRecord
+from eta_rxncat.review.export import canonical_run_data_json
+from eta_rxncat.review.run_data import RunData, RunRecord
 
 INVENTED = "invented by tests/data/old_format/make_synthetic.py; no paper, no reaction"
 ENGINE = {"name": "xtb_subprocess", "model": "invented-model", "version": "6.8.0"}
@@ -280,6 +282,320 @@ def run_record_plain(shift: float, ratio: float) -> dict[str, Any]:
     }
 
 
+RD_ENGINE = "xtb_subprocess|invented-1|none"
+RD_THERMO = "thermo:20.0:0.05:0.001:1000"
+
+
+def rd_frequency(species: str) -> str:
+    """The id of a species' frequency entry in the synthetic v0.9.0 document."""
+    return f"frequency:{species}:{sha('freq-' + species)}"
+
+
+def rd_trajectory(species: str, kind: str) -> str:
+    """The id of a species' trajectory entry in the synthetic v0.9.0 document."""
+    return f"{kind}:{species}:{sha('traj-' + species + kind)}"
+
+
+def rd_modes(species: str, shift: float, imaginary: bool) -> dict[str, Any]:
+    """A completed frequency entry: six made-up modes for the four atoms, one imaginary or none."""
+    freqs = [150.0, 400.0, 900.0, 1500.0, 3000.0, 3100.0]
+    modes = []
+    if imaginary:
+        freqs[0] = -250.0
+        modes = [
+            {
+                "frequency_cm1": -250.0,
+                "displacements_angstrom": [
+                    [0.0, 0.0, 0.5],
+                    [0.0, 0.0, -0.5],
+                    [0.25, 0.0, 0.0],
+                    [-0.25, 0.0, 0.0],
+                ],
+            }
+        ]
+    return {
+        "status": "completed",
+        "frequency_id": rd_frequency(species),
+        "species_id": species,
+        "stage_key": sha("freq-stage-" + species),
+        "coordinates_angstrom": state_plain(shift)["coordinates"],
+        "frequencies_cm1": freqs,
+        "n_imaginary": 1 if imaginary else 0,
+        "imag_tol_cm1": 20.0,
+        "imaginary_modes": modes,
+    }
+
+
+def rd_trajectory_entry(species: str, kind: str, label: str, shift: float) -> dict[str, Any]:
+    """A stored trajectory of two frames with made-up energies."""
+    coordinates = state_plain(shift)["coordinates"]
+    return {
+        "status": "stored",
+        "trajectory_id": rd_trajectory(species, kind),
+        "kind": kind,
+        "species_id": species,
+        "label": label,
+        "stage_key": sha("traj-stage-" + species + kind),
+        "frames": [
+            {
+                "coordinates_angstrom": coordinates,
+                "energy_hartree": -1.0 - 0.001 * i,
+                "max_gradient_hartree_per_bohr": 0.01 / (i + 1),
+                "accepted_bool": True,
+                "ladder_step": "tric",
+            }
+            for i in range(2)
+        ],
+        "n_frames_total": 2,
+        "decimation_stride": 1,
+        "convergence": {
+            "converged_bool": True,
+            "failed_code": None,
+            "n_steps": 2,
+            "n_engine_calls": 3,
+            "final_energy_hartree": -1.001,
+            "final_max_gradient_hartree_per_bohr": 0.005,
+            "recovery_steps": [],
+        },
+    }
+
+
+def run_data_plain() -> dict[str, Any]:
+    """A v0.9.0-shaped ``run_data.json``: four-atom toys, made-up numbers, no later field.
+
+    It has the twelve top-level keys of a v0.9.0 document and none of the sections that came after
+    (``case``). Every optional field that came later is absent, so the writer must leave it out.
+    """
+    shifts = {"R": 0.0, "TSn": 3.0, "P": 6.0}
+    ts_freq, ts_traj = rd_frequency("TSn"), rd_trajectory("TSn", "ts_search")
+    return {
+        "schema_version": 1,
+        "provenance": {
+            "eta_version": "0.9.0",
+            "store_file_name": "invented.sqlite",
+            "engines": [
+                {
+                    "engine_id": RD_ENGINE,
+                    "name": "xtb_subprocess",
+                    "version": "invented-1",
+                    "model": None,
+                }
+            ],
+            "optimizers": [{"name": "geometric", "version": "1.0"}],
+            "thermo_options": [
+                {
+                    "thermo_options_id": RD_THERMO,
+                    "imag_tol_cm1": 20.0,
+                    "sym_tol_angstrom": 0.05,
+                    "linear_tol_angstrom": 0.001,
+                    "max_automorphisms": 1000,
+                }
+            ],
+            "stage_keys": [
+                {"stage_kind": kind, "stage_key": sha("stage-" + kind)}
+                for kind in ("constrained_preopt", "ts_opt", "frequency", "geometry_opt")
+            ],
+        },
+        "species": [
+            {
+                "species_id": name,
+                "label": f"invented species {name}",
+                "symbols": ["C", "C", "H", "H"],
+                "coordinates_angstrom": state_plain(shift)["coordinates"],
+                "charge": 0,
+                "spin_multiplicity": 1,
+                "active_atom_indices": [],
+            }
+            for name, shift in shifts.items()
+        ],
+        "frequencies": [
+            rd_modes(name, shift, imaginary=name == "TSn") for name, shift in shifts.items()
+        ],
+        "trajectories": [
+            rd_trajectory_entry("R", "endpoint_opt", "R", 0.0),
+            rd_trajectory_entry("TSn", "ts_search", "TSn", 3.0),
+        ],
+        "candidates": [
+            {
+                "candidate_entry_id": f"invented|endo|{RD_ENGINE}",
+                "candidate_id": "invented",
+                "entry_ids_by_site": {},
+                "pathway": "endo",
+                "node_id": "TSn",
+                "engine_id": RD_ENGINE,
+                "thermo_options_id": RD_THERMO,
+                "species_id": "TSn",
+                "charge": 0,
+                "spin_multiplicity": 1,
+                "template_rank_used": 2,
+                "chosen_template_id": "t2",
+                "stop_reason_code": None,
+                "fallback_attempts": [
+                    {
+                        "template_id": "t1",
+                        "rank": 1,
+                        "outcome": "fell_through",
+                        "reason_code": "seed:ts_validation_failed",
+                    },
+                    {"template_id": "t2", "rank": 2, "outcome": "chosen", "reason_code": None},
+                ],
+                "graft_refusals": [],
+                "dG_dagger_kcal_mol": 20.5,
+                "ddG_dagger_kcal_mol": 1.0,
+                "graft_rmsd_angstrom": None,
+                "stall_cap_reached_bool": False,
+                "members": [
+                    {
+                        "member_index": 0,
+                        "source": "seed",
+                        "weight_fraction": 1.0,
+                        "gibbs_free_energy_hartree": -1.0,
+                        "degeneracy": 1,
+                        "rmsd_to_seed_angstrom": 0.0,
+                        "frequency_id": ts_freq,
+                        "trajectory_ids": [ts_traj],
+                    }
+                ],
+                "frequency_ids": [ts_freq],
+                "trajectory_ids": [ts_traj],
+                "endpoint_frequency_ids": [rd_frequency("R")],
+                "endpoint_trajectory_ids": [rd_trajectory("R", "endpoint_opt")],
+                "sample_dispositions": [
+                    {
+                        "template_id": "t2",
+                        "sample_index": 0,
+                        "source": "seed",
+                        "frequency_id": ts_freq,
+                        "kind": "member",
+                        "reason_code": None,
+                        "merged_into_index": None,
+                        "weight_fraction": 1.0,
+                        "clash": None,
+                        "bonds_formed": None,
+                        "bonds_broken": None,
+                        "identity": {
+                            "n_imaginary": 1,
+                            "imaginary_frequency_cm1": -250.0,
+                            "forming_overlap": 0.75,
+                            "active_core_ke_fraction": 0.8,
+                            "forming_distances": [{"i": 0, "j": 1, "distance_angstrom": 2.0}],
+                            "in_phase_bool": True,
+                            "passed_bool": True,
+                            "reason_codes": [],
+                        },
+                    },
+                    {
+                        "template_id": "t1",
+                        "sample_index": 0,
+                        "source": "seed",
+                        "frequency_id": None,
+                        "kind": "fell_through",
+                        "reason_code": "seed:ts_validation_failed",
+                        "merged_into_index": None,
+                        "weight_fraction": None,
+                        "clash": None,
+                        "bonds_formed": None,
+                        "bonds_broken": None,
+                        "identity": None,
+                    },
+                ],
+                "endpoint_dispositions": [
+                    {
+                        "frequency_id": rd_frequency("R"),
+                        "kind": "kept",
+                        "reason_code": None,
+                        "superseded_by_frequency_id": None,
+                    }
+                ],
+            }
+        ],
+        "gates": [],
+        "network": {
+            "nodes": [
+                {
+                    "id": name,
+                    "kind": kind,
+                    "tier": tier,
+                    "pathway": None if kind == "reactant" else "endo",
+                    "status": "computed",
+                    "template_id_used": "t2" if kind == "transition_state" else None,
+                    "g_hartree_by_level": {"low": -1.0 - 0.01 * tier},
+                }
+                for tier, (name, kind) in enumerate(
+                    [("R", "reactant"), ("TSn", "transition_state"), ("P", "product")], start=1
+                )
+            ],
+            "edges": [{"source": "R", "target": "TSn"}, {"source": "TSn", "target": "P"}],
+            "tiers": [{"tier": 1, "node_ids": ["R", "TSn"]}, {"tier": 2, "node_ids": ["P"]}],
+            "pruning": [
+                {
+                    "rule_id": "gap",
+                    "pathways": ["endo", "exo"],
+                    "ddG_dagger_kcal_mol": 1.0,
+                    "signed_ddG_dagger_kcal_mol": {"exo_vs_endo": 1.0},
+                    "threshold_kcal_mol": 3.0,
+                    "pruned_node_ids": [],
+                    "reason_code": "ddG_dagger_not_above_threshold",
+                }
+            ],
+        },
+        "cycles": [],
+        "run_summary": {
+            "task_counts": {"computed": 5, "cached": 1},
+            "rows_created": 5,
+            "cache_hits": 1,
+            "engine_calls": 9,
+            "inert_pruning_rule_ids": [],
+            "stalls": [],
+        },
+        "topology": [
+            {
+                "node_id": "R",
+                "template_id": None,
+                "component_index": 0,
+                "level_id": "low",
+                "stage_kind": "geometry_opt",
+                "member_index": 0,
+                "check": "after_optimize",
+                "role": "species_member",
+                "start_matches_declared_bool": True,
+                "intact_bool": True,
+                "n_bonds_reference": 3,
+                "n_bonds_end": 3,
+                "fragments_reference": 1,
+                "fragments_end": 1,
+                "changes": [],
+                "allowed_changes": [],
+                "disposition": "kept",
+                "reason_code": None,
+            }
+        ],
+        "conformers": [
+            {
+                "species_id": "R",
+                "level_id": "low",
+                "temperature_k": 298.15,
+                "weights_recorded_bool": True,
+                "members": [
+                    {
+                        "member_index": 0,
+                        "g_rel_kcal_mol": 0.0,
+                        "boltzmann_weight": 1.0,
+                        "disposition": "kept",
+                        "frequency_id": rd_frequency("R"),
+                    }
+                ],
+            }
+        ],
+    }
+
+
+def run_data_text(plain: dict[str, Any]) -> str:
+    """A run-data document's text as the exporter writes it: its canonical bytes, then a newline."""
+    checked(plain, RunData)
+    return canonical_run_data_json(RunData.model_validate(plain)).decode("utf-8") + "\n"
+
+
 def checked(plain: dict[str, Any], model: Any) -> dict[str, Any]:
     """``plain`` in the model's key order; refuses a dictionary the model would change."""
     written = json.loads(model.model_validate(plain).model_dump_json())
@@ -316,6 +632,7 @@ def files() -> dict[str, str]:
         ),
         "v0.7.0/synthetic_v070_a.runrecord.json": run_text(run_record_plain(0.0, 2.5)),
         "v0.7.0/synthetic_v070_b.runrecord.json": run_text(run_record_plain(3.0, 7.0)),
+        "v0.9.0/synthetic_v090_run_data.json": run_data_text(run_data_plain()),
     }
 
 
