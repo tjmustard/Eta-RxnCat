@@ -3,7 +3,7 @@ slice: OPR.0.10.7.8
 candidate_sha: e2c0762
 artifact_type: guard
 verdict: PASS
-money_evidence: "hidden-23: only test_e2e9_tier5_data (50, slice 09) fails; digests == slice 05, keys re-taken input-only both ways; suites 6396/6259/6256 passed, exit 0, no new skip; accept_v030-v060 8 pass; v080_dft command 2 fails on our TS1a_n (fixed by the tie-break slice, TJ B)"
+money_evidence: "hidden-23: only test_e2e9_tier5_data (50, slice 09) fails; digests == slice 05, keys re-taken input-only both ways; suites 6396/6259/6256 passed, exit 0, no new skip; accept_v030-v060 8 pass; v080_dft command 2 failed on our TS1a_n here (3 runs); result: slice 14 proof 9eba113 (audited PASS 24f447b), jobs s0107-14-r1..r5 all exit 0, 5/5 kept index 0, all three commands pass (slices 13 and 14, TJ B 12-27 and A 12-28)"
 ---
 
 # Slice 08 (OPR.0.10.7.8): Liu 2013, the e2e plans, fixtures and tests run on our own structures
@@ -127,7 +127,7 @@ TJ's reason (12-24, A): the tetrazine rows are recorded as known fails on our TS
 
 `<scratch>/s08/m1_demo.out`: sha256 at Start of `m1_relaxed.xtb.json` b3ed5680…df73 and `m1_relaxed.uma.json` ff3eb5b5…ccab equal the `original_sha256` of their numbers files. Both are `git rm`'d. `REMOVED['v0.4.0']` has both entries with the same shas (97 entries in all, 95 before). Putting the Start copies back: `returned()` lists both and `refuse_returned()` raises "withdrawn original is back in v0.4.0" (tested in `test_the_97_removed_originals_are_gone_and_their_numbers_name_their_sha256`). Readers of the name `m1_relaxed`: 14 files at Start and 14 at HEAD (remaining mentions are docs and `removed_originals`; the readers that opened the file now read our structures). With the 23 hidden, none fails.
 
-## 6. v080_dft: command 2 fails on our TS1a_n; **fixed by the tie-break slice (TJ B, 12-27 PST)**
+## 6. v080_dft: command 2 failed on our TS1a_n here; **result: passes in slice 14's five runs (slices 13 and 14; TJ B 12-27, A 12-28)**
 
 `test_v080_dft` runs three ordered commands (uma, dft, rerun), each after a real host check; the wall gate is 3× the PM4 wall (cyclopentadiene refine 72 s, P-RFO 654 s). Start (`dftb`) passes all three. On our tree, command 1 passes in all runs and command 2 fails in all three attempts (command 3 never ran):
 
@@ -162,7 +162,9 @@ The two members' G differ by 4e-8 Eh, last-bit UMA GPU noise, so the pick is a n
 | dft2 | 8 | 4 | −310.55914004 | −389.28 |
 | dft3 | none | 6 in a row | none | none |
 
-dft1 and dft2 reach the same TS (ΔE 9e-8 Eh); their first history entries differ by 5.5e-8 Eh. Host load for dft3 (`by/dft3/hostload.log`): other teams' CPU lanes active, load average 2.4–9 on 20 cores. **Resolution:** TJ answered B (fix inside v0.10.7): a deterministic tie-break for the TS ensemble pick, and a P-RFO recovery after repeated rejections is a backlog item. No test, limit, code or seed changed here and no fourth run was made. The module is re-run after the tie-break slice lands.
+dft1 and dft2 reach the same TS (ΔE 9e-8 Eh); their first history entries differ by 5.5e-8 Eh. Host load for dft3 (`by/dft3/hostload.log`): other teams' CPU lanes active, load average 2.4–9 on 20 cores. **Resolution:** TJ answered B (fix inside v0.10.7): a deterministic tie-break for the TS ensemble pick, and a P-RFO recovery after repeated rejections is a backlog item. No test, limit, code or seed changed here and no fourth run was made.
+
+**Result (fix round 1, 12-30; no rerun here).** The module's result line is in slice 14's evidence. Slice 13 (the tie-break, TJ B 12-27) kept the seed but the module still failed, because the DFT P-RFO ratio test decided by noise; slice 14 (a noise-aware accept on `pyscf_gpu_cpu` levels only, TJ A 12-28) fixed that. Proof `missions/release-0.10.7/slices/14-noise-aware-accept/proof/01-guard.md` at `9eba113`, audited PASS at `24f447b` (`proof/02-qa.md`). The five jobs `s0107-14-r1` to `s0107-14-r5` (22528 MiB, `--gpu`) all exited 0; 5 of 5 runs kept index 0, and all three commands (uma, dft, rerun) passed in every run. This slice's tree has none of that code; the module's pass is shown on slice 14's tree.
 
 ## 7. Final suites at `e2c0762` (clean worktree, 4096 MiB each, CPU, `uv run --no-sync` env)
 
@@ -183,7 +185,7 @@ Each is one below slice 07 and no skip is new. Accounting by test id against sli
 - **ensure-node** ran once: no change (the skipped files belong to other nodes). **Updater** ran once after the commit: exit 0, 5 nodes dirty, blast radius 21, 131 unmapped; `spec/compiled/architecture.yml` is its output.
 - Not done by choice: no candidate promoted; no test, limit, window or tolerance loosened; no skip added.
 
-## 9. Gates and the remaining by-hand run
+## 9. Gates and the by-hand run
 
 Gates, run at the tree that holds commits `5dd8b20`, `e2c0762` and this proof (all through `uv run --no-sync` or `python3`):
 
