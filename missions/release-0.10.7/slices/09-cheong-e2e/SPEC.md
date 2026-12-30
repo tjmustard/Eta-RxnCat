@@ -2,7 +2,7 @@
 id: OPR.0.10.7.9
 slice: 09-cheong-e2e
 mission: release-0.10.7
-status: active
+status: done
 stage: wip
 verified: "2026-12-23 against 919f65e (facts-only replan after slices 05 and 06)"
 created: "2026-12-21"
@@ -10,7 +10,7 @@ intent: "The committed plans and fixtures for Cheong 2004 become ours (the three
 depends_on: [OPR.0.10.7.8]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_species_runner
 parent: null
 hacf_touches: ["tests/e2e/**", "tests/data/**", "tests/fixtures/v0.10.7/**", "tests/unit/**/*.py"]

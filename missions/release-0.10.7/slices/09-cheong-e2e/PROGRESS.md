@@ -6,9 +6,9 @@
 ## Current state
 
 <!-- BEGIN HACF GENERATED: current-state -->
-- hacf_status: executed
-- status: active
-- last event: 2026-12-30T20:45:38+00:00 executed
+- hacf_status: audited
+- status: done
+- last event: 2026-12-30T22:40:44+00:00 audited
 <!-- END HACF GENERATED: current-state -->
 
 ## Outcomes
@@ -19,3 +19,4 @@
 - 2026-12-30T18:24:49+00:00 audit_failed
 - 2026-12-30T20:45:34+00:00 executing - Fix round 1 for the audit FAIL of 2026-12-30 (U1, U2). Code fix 3cd081c: the by-hand t5.uma tests take the recorded NO_O13 outcome; proof 01-guard.md names the TS_dma_O test changes, maps test_acceptance_record_v0100 and cites the rulings.
 - 2026-12-30T20:45:38+00:00 executed - Fix round 1 executed. Code fix 3cd081c (3 test files); proof sections 2, 3, 5, 6 and 9 updated. Worktree at 3cd081c: harness 172 passed; si 6409 passed, 1 skipped; t5 gfn2 and uma by hand 5 passed each, test_t5_assemble fails on the pre-existing extra main entry; scrub 0 violations. Events executing and executed recorded after audit_failed (audited is refused from it). Ledger not applied (held). Not pushed.
+- 2026-12-30T22:40:44+00:00 audited
