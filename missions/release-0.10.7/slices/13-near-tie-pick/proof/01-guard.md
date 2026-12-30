@@ -119,7 +119,7 @@ The lead's ruling of 12-29 17:00Z supersedes the last two sentences of section 9
 
 ## 12. Fix round 1 (12-30), for audit iteration 1 (test and proof work; `src/` unchanged, no GPU run)
 
-The audit failed on three points. Each is answered here. The `src` tree is byte-identical to `89c7d38` (`git diff 89c7d38 -- src` is empty at the fix commit), so `candidate_sha` above stays the code under judgment; the fix commit changes tests and this file only.
+The audit failed on three points. Each is answered here. The fix changes no `src` file (`git diff f99967e 6fa31c4 -- src` is empty; `src` differs from `89c7d38` only by slice 14's four files, `optimize/__init__.py`, `optimize/prfo_noise_aware.py`, `orchestrator/scheduler.py` and `orchestrator/ts_ensemble.py`, which carry no pick line), so `candidate_sha` above stays the code under judgment; the fix commit changes tests, progress files and this file only.
 
 1. **MR1, test-side copies.** `test_ensemble_records_v0104.py` (the expected `lowest_is_seed_bool`) and both `test_node_energies.py` copies now call `pick`. The lead ruled that the two `test_node_energies.py` copies move too, so every test-side copy of the TS member pick is on one rule. No assertion changed its outcome (37 tests of the four files pass; see below). The full table is in section 1.
 2. **Proof contract item 1.** Section 1 now lists every hit of the `git grep` at Start and what became of it.
