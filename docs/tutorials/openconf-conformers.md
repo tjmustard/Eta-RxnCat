@@ -44,8 +44,9 @@ theory in your plan, here GFN2-xTB (Bannwarth, C.; Ehlert, S.; Grimme, S. *J. Ch
 Comput.* **2019**, *15*, 1652–1671, DOI
 [`10.1021/acs.jctc.8b01176`](https://doi.org/10.1021/acs.jctc.8b01176)).
 
-The example molecule is the Tier 1 diene, (E)-1,3-dimethoxybutadiene (Liu, F. et al. *J. Am. Chem.
-Soc.* **2013**, *135*, 15642–15649, DOI
+The example molecule is the Tier 1 diene, (E)-1,3-dimethoxybutadiene. The structure is eta's own
+(`tests/e2e/data/structures/RECIPE.md`); the paper stays cited for the name and the chemistry (Liu, F. et
+al. *J. Am. Chem. Soc.* **2013**, *135*, 15642–15649, DOI
 [`10.1021/ja408437u`](https://doi.org/10.1021/ja408437u)). The script writes two small plans from
 the committed Tier 1 GFN2 plan: one on the openconf default with a small `openconf_max_out`, and
 one with `sampler: etkdg`, which is v0.9.0's search.
@@ -119,9 +120,9 @@ For a TS template, eta computes the atoms that must not move while conformers ar
 3. **selectivity**: atoms you declare in `selectivity_atoms` because they control the outcome
    without taking part in bond change.
 
-Here is the set for the proline nitroso-aldol TS `N_Anti_12` of Cheong, P. H.-Y.; Houk, K. N. *J.
-Am. Chem. Soc.* **2004**, *126*, 13912–13913, DOI
-[`10.1021/ja0464746`](https://doi.org/10.1021/ja0464746). No engine runs:
+Here is the set for the proline nitroso-aldol TS `N_Anti_12`. The structure is eta's own; the paper stays
+cited for the name and the chemistry (Cheong, P. H.-Y.; Houk, K. N. *J. Am. Chem. Soc.* **2004**, *126*,
+13912–13913, DOI [`10.1021/ja0464746`](https://doi.org/10.1021/ja0464746)). No engine runs:
 
 <!-- tutorial-e2e -->
 ```bash

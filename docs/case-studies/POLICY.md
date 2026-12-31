@@ -81,6 +81,10 @@ reads the case skips with a named reason when the SI is not supplied (`tests/si_
 another name. When two records give one file different licences, the person decides for that case,
 and its `SOURCES.md` states both.
 
+A test or a tutorial that only needs a structure of some kind, and does not reproduce a paper, uses one
+that eta builds, with its record (ADR-0112, `tests/e2e/data/structures/`). A structure whose source does
+not allow sharing is replaced by one that eta builds, or is read from the user's copy as above.
+
 ## A printed value that does not reproduce
 
 A printed value that its own printed inputs do not reproduce stays `reported`. It gets a derived check

@@ -4,6 +4,206 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.10.7] - 2026-12-31
+
+v0.10.7 gives eta structures of its own for the Diels–Alder and proline cases of two papers, Liu, F.;
+Paton, R. S.; Kim, S.; Liang, Y.; Houk, K. N. *J. Am. Chem. Soc.* **2013**, *135*, 15642-15649, DOI
+`10.1021/ja408437u` (Tiers 1 to 4) and Cheong, P. H.-Y.; Houk, K. N. *J. Am. Chem. Soc.* **2004**,
+*126*, 13912-13913, DOI `10.1021/ja0464746` (Tier 5), because those papers' supporting files are CC BY-NC
+4.0, which eta does not share. The papers stay cited for their printed energies,
+barrier references and selectivities. The chiral-phosphoric-acid case (Falcone, B. N.; Grayson, M. N.
+*Org. Biomol. Chem.* **2021**, *19*, 3656-3664, DOI `10.1039/d0ob02458a`) now reads its four structures
+from the user's copy of the paper's supporting information. eta made starts for 12 transition states and
+11 molecules from SMILES and a committed recipe (`tests/e2e/data/structures/RECIPE.md`, ADR-0112),
+searched them, and compared what it found with the old results. **It found 11 of the 12 transition
+states, and 10 of the 11 molecules count.** Where an old result and ours can be compared, the numbers
+are in Results below: three differ by more than 0.1 kcal/mol, and the other four are within 0.001. No
+existing limit, window or tolerance changes; two constants are new. `src/` changes in three places: the
+tie in the conformer pairing's `moved_atom`, the transition-state ensemble's pick between members of
+near-equal G (ADR-0113) and a noise band in the DFT P-RFO accept test (ADR-0114). Every ΔG, ΔG‡ and ΔΔG‡ is
+quasi-RRHO: Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955-9964, DOI `10.1002/chem.201200497`. The
+release record is [`docs/prd/v0.10.7/ACCEPTANCE_RESULT.json`](docs/prd/v0.10.7/ACCEPTANCE_RESULT.json),
+derived from committed files by `tests/e2e/acceptance_record_v0107.py`; the fixtures are
+`tests/fixtures/v0.10.7/`.
+
+ADR states at this release's commit (`lore/MAP.md`): ADR-0112 (structures that eta builds or that the
+user supplies), ADR-0113 (the near-tie pick) and ADR-0114 (the noise band of the DFT P-RFO accept test)
+are CANON.
+
+### Results (`tiers` and `structures` in the record)
+
+Rows per tier and engine, by status. The record gives each row's value, bound and note; a tier has no
+verdict word of its own.
+
+| Tier | Engine | pass | fail | reported | not computable | rows |
+|---|---|---|---|---|---|---|
+| 1 | GFN2-xTB | 6 | 0 | 1 | 0 | 7 |
+| 1 | UMA | 6 | 0 | 1 | 0 | 7 |
+| 2 | GFN2-xTB | 4 | 0 | 3 | 0 | 7 |
+| 2 | UMA | 5 | 0 | 2 | 0 | 7 |
+| 3 | GFN2-xTB | 3 | 0 | 3 | 0 | 6 |
+| 3 | UMA | 5 | 0 | 1 | 0 | 6 |
+| 4 | GFN2-xTB | 4 | 0 | 4 | 0 | 8 |
+| 4 | UMA | 6 | 0 | 2 | 0 | 8 |
+| 5 | GFN2-xTB | 1 | 0 | 5 | 10 | 16 |
+| 5 | UMA | 8 | 2 | 5 | 1 | 16 |
+
+The two UMA rows that read `fail` are `t5.dma_O13_ts_gate` and `t5.dma_gap_negative`. Both read the
+node `TS_dma_O`, whose only template is O_13, and O_13 was not found (below); each note reads "not
+computable: no_node:TS_dma_O". They fail by decision (TJ, 2026-12-22: "DMA test without gate: FINE"), not
+because a gate failed.
+
+Compared with v0.10.0's rows, 88 in all (`changed_rows`): 59 are the same, 18 have a changed value (9
+pass, 9 reported), 9 changed status and 2 are those two rows going from pass to fail. Of the 9 that changed
+status, 5 went from not computable to pass (the five `t5.wiring_*` rows of Tier 5 on UMA), 2 from not
+computable to reported (below), and 2 from
+reported to not computable (the two rows that read `TS_dma_O`).
+
+**The energy comparison** (`structures.ts`). Seven of the 12 transition states can be compared with an
+old result: the other five are O_13 (not found), `N_14` (our own rotamer), O_Anti_10 and O_Syn_11 (no
+stored energy: the old node failed) and TS3a (no barrier in our run). Four are within 0.1 kcal/mol
+(`MARK_KCAL_MOL`) of the old result and three are marked:
+
+| TS | Quantity | Ours | Old | Difference (kcal/mol) | Marked |
+|---|---|---|---|---|---|
+| `TS1a_n` | G (Eh) | −310.5473990 | −310.5473990 | −0.00003 | no |
+| `TS1a_x` | G (Eh) | −310.5400653 | −310.5400651 | −0.00010 | no |
+| `TS1b_n` | G (Eh) | −349.8466884 | −349.8466882 | −0.00014 | no |
+| `TS1b_x` | G (Eh) | −349.8444402 | −349.8444406 | +0.00023 | no |
+| `TS4a` | ΔG‡ (1 M), kcal/mol | 11.546 | 14.600 | **−3.054** | yes |
+| `N_14_prime` | G (Eh) | −613.1393246 | −613.1485278 | **+5.775** | yes |
+| `N_Anti_12` | G (Eh) | −879.1417980 | −879.1484362 | **+4.166** | yes |
+
+`TS4a`'s old value is the one in the v0.5.0 numbers file `t3_ts4a.uma.numbers.json`; the others are
+v0.10.0's runs (`t3.uma`, `t4.uma`, `t5.uma`). Three of the seven comparable results moved by 3 to 6 kcal/mol. The search method is the same
+as before; only the start's origin differs.
+
+**Newly computed Tier 5 values on UMA (report only, ADR-0047).** v0.10.0 could not compute these two rows.
+`t5.proline_gap_reported` is −5.45 kcal/mol against the printed 2.5 (Cheong 2004), with the opposite
+sign, and `t5.proline_span_reported` is 31.04 against the printed 22.2. Neither gates anything. Both are
+free-energy differences (Grimme 2012).
+
+**Structures** (`structures`): 11 TS records with outcome `found` and one (O_13) with `stop`; 10 molecule
+records that count and one, dimethyltetrazine, with outcome `stop` that does not; two grafts for TS1b_n
+(GFN2-xTB and UMA), both converged; and O_Anti_10, recovered from a second try (`structures.recovered`).
+Each record gives the SMILES, the recipe values, the start, the settings and the result with their
+sha256s: `docs/prd/v0.10.7/structures/`.
+
+### TJ's review (2026-12-22, Phase 3)
+
+TJ's answers to the review page, in the mission notes of 2026-12-23 (`missions/release-0.10.7/NOTES.md`):
+all 11 gated transition states confirmed; "D2 H-relabel examples: a"; "DMA test without gate: FINE".
+The promoted files are `tests/fixtures/v0.10.7/`.
+
+### Expected against actual
+
+- **The searches (slice 04).** Expected: two of the 12 transition states would miss, O_Anti_10 and
+  O_Syn_11. Actual: both were found. O_Anti_10 was recovered from a second try that stalled twice (the
+  optimizer worker waited inside `relax_constrained_core`), and TJ counted the recovered saddle (2026-12-22). One
+  that was not expected to fail, **O_13, was not found** and was dropped (TJ, 2026-12-21: "It likely
+  needs DFT level of theory to capture this TS"). Among the molecules, dimethyltetrazine kept an
+  imaginary mode through three attempts (UMA's lowest mode is −31.8 cm⁻¹, a methyl twist), so it is a
+  flagged exception, and
+  our TS3a, which was found on its first try, has no barrier (TJ, 2026-12-22). Sources: slice 04's SPEC and
+  proof, and the mission notes.
+- **The rows (slices 08 and 09).** `test_t3_tetrazine`'s two UMA TS3a rows, the 10.0 to 24.0 window and the
+  ordering TS4a < TS3a, need a TS3a barrier: they are a recorded known fail, "no TS3a barrier:
+  dimethyltetrazine is a flagged exception (TJ 12-22)" (TJ, 2026-12-23: "A"). The evidence stays with
+  the rows.
+- **The old results (slice 06).** Expected: what they proved stays readable as numbers. Actual: 96
+  `*.numbers.json` files each name the original file's sha256, and synthetic old-format files made by
+  `tests/data/old_format/make_synthetic.py` (invented coordinates, labelled so) keep the loaders tested.
+  What is **no longer recomputed**, only compared (slice 06's proof, `proof/01-guard.md`, "4. What is no
+  longer recomputed, per release"): v0.9.0's export byte pins and old plan digests, the old-shaped v0.8.0
+  tables, v0.6.0's heavy-atom RMSD of the seed against the old fixture, and the byte reserialisation of 14
+  old v0.7.0 run records. The 11 hydrogen-relabelling examples are dropped (TJ, 2026-12-22; the proof's
+  "5. The 11 relabelling examples" names the coverage each test loses); the rules stay tested on invented
+  data, and a real-data relabelling test is on the backlog.
+- **The chiral-phosphoric-acid case (slice 02).** Expected: GitHub keeps testing what it tested, except a
+  named list. Actual: without the supporting information 57 tests skip, "SI not supplied", listed by test
+  id in slice 02's proof (`proof/01-builder.md`, "6. What GitHub no longer checks"); with it none skips.
+  To run them, follow [Obtaining the SI](docs/tutorials/cpa-aza-cope.md#obtaining-the-si).
+- **The tie-break (slices 07 and 13).** In slice 08's runs the TS1a_n seed and sample 1 were one TS whose
+  G differed by about 4e-8 Eh, and GPU noise decided which of them the DFT search started from. Within `G_TIE_WINDOW_HARTREE` = 1e-5 Eh (0.0063
+  kcal/mol) a TS ensemble now keeps and refines the lower member index (ADR-0113). Replayed on committed
+  records, 235 of 509 distinct merges and 2 of 24 lowest-member picks would change; no committed record is
+  re-taken. The same noise made `moved_atom` of an exact duplicate pair differ between the two numpy
+  forks (atom 13 on 2.4.6, 8 on 2.5.5); it is now the lowest index within 1e-9 Å of the largest
+  displacement, so atom 0 for a duplicate.
+- **The DFT P-RFO accept test (slice 14).** Slice 13's first run kept the seed and still failed, after 780 s
+  against a 654 s gate: step 2's predicted and actual changes were about 1e-7 Eh, the size of the run-to-run
+  noise, so the ratio test decided by noise. On a `pyscf_gpu_cpu` level a step whose predicted and actual
+  changes are both under `ENERGY_NOISE_FLOOR_HARTREE` = 5e-6 Eh is now judged by the gradient norm (ADR-0114,
+  an exception to ADR-0033). Five runs of the DFT test all kept the seed and passed, with the P-RFO search at
+  221 to 227 s. The band changed two decisions, both accepts that the ratio test would have rejected. No run
+  had a search that failed, so this is evidence of no harm and not of a rescued search (slice 14's proof,
+  `proof/01-guard.md`, "Result in words"). Only the DFT `ts_opt` stage key moves.
+- **The structures' origin.** The elements, bonds, atom order and the place of the acid proton were read
+  from the papers' structure files by a script that prints no coordinate and no distance; every
+  orientation and start distance is a committed round number (`RECIPE.md`). `N_14` is our own rotamer, not
+  claimed to be the paper's N-14.
+
+### Stop-and-report events and rulings
+
+- **O_13 not found (2026-12-21).** TJ dropped it from this release's tests; the three Tier 5 plans no longer
+  hold `TS_dma_O`.
+- **dimethyltetrazine kept an imaginary mode (2026-12-21 and 2026-12-22).** Three attempts did not remove
+  it. TJ accepted it as a flagged exception and TS3a was searched.
+- **O_Anti_10 stalled twice (2026-12-22).** TJ: count the recovered saddle. The stall, an optimizer worker
+  waiting inside `relax_constrained_core`, is on the backlog.
+- **The GPU limit (2026-12-22).** Slice 04's searches used 2.60 h against the 2 h limit (0.99 h without the
+  two stalls); TJ accepted it afterwards.
+- **Three marked differences (2026-12-22).** Slice 04 measured them (above). The release states them
+  as measured.
+- **`moved_atom` (2026-12-24).** A fix inside slice 07, ruled by the lead, because two numpy forks gave two
+  atoms for an exact duplicate.
+- **The near-tie pick and the noise band (2026-12-27 and 2026-12-28).** TJ chose to fix both in this release
+  ("B" and "A"), as slices 13 and 14.
+
+### Known limits
+
+- **The windows of the 12 transition states keep their old basis** (ADR-0112): the old measurement. A
+  window for a new structure would be measured at its own saddle.
+- **O_13 is not found,** so Tier 5 has no O-attack DMA transition state: two UMA rows read fail by
+  decision, three GFN2-xTB rows and one UMA row are not computable, and the dimethylamine gap cannot be
+  compared with the printed −3.7.
+- **TS3a has no barrier,** because dimethyltetrazine does not count.
+- **The proline pair is report only,** and the proline gap has the opposite sign to the printed value.
+- **A return of the removed files.** `tools/publish_scrub.py` with `tests/withdrawn.sha256` refuses a file at
+  a path the list holds, whatever its bytes, and a file whose bytes the list holds under any name. It does
+  not refuse old contents put back at one of the 26 paths kept with new contents, or old plan bytes under a
+  new name, because those bytes are not on the list.
+- **The near-tie pick covers TS ensembles only.** The minima ensemble, the other tie sites in
+  `conformers/pairing.py` and P-RFO recovery after rejections stay on the backlog.
+- **The CPA tests that need a structure skip without the user's copy of the SI** (above).
+- **Next:** Pd moves out of v0.10.7 to a later release; its citations stay in the Roadmap.
+
+### Added
+
+- Our structures: `tests/e2e/data/structures/` (the recipe `RECIPE.md` and `recipe.json`, `seeds.py`, the 35
+  starts in `starts/` and `starts.sha256`), `tests/e2e/own_structures.py`, `tests/e2e/own_plans.py`, and the
+  26 records of `docs/prd/v0.10.7/structures/`.
+- `tests/fixtures/v0.10.7/`: Tiers 1 to 5 on both engines, `crest_t5.uma` and the structures' results.
+- The release record `docs/prd/v0.10.7/ACCEPTANCE_RESULT.json`, `tests/e2e/acceptance_record_v0107.py` and its
+  test (byte equality, golden values, the files it reads and its refusals).
+- `tests/data/old_format/` (synthetic old-format files and their script), the 96 `*.numbers.json` files and
+  `tests/withdrawn.sha256`; a `si.sha256` for the CPA case.
+- `thermo/near_tie.py` (`G_TIE_WINDOW_HARTREE` and the pick) and `optimize/prfo_noise_aware.py`
+  (`ENERGY_NOISE_FLOOR_HARTREE`).
+
+### Changed
+
+- **Version 0.10.7** in `pyproject.toml`, `src/eta_rxncat/__init__.py` and `uv.lock`.
+- A TS ensemble keeps and refines the lower member index within `G_TIE_WINDOW_HARTREE`, at five sites in
+  `orchestrator/ts_ensemble.py`, `orchestrator/refine.py` and `review/bundle.py` (ADR-0113).
+- On a `pyscf_gpu_cpu` level a P-RFO step inside the noise band is judged by the gradient norm
+  (ADR-0114). `optimize/prfo.py` is not edited.
+- The tests, inputs, plans and fixtures that held a structure of these papers hold eta's own.
+
+### Fixed
+
+- `moved_atom` of an exact duplicate pair no longer depends on the numpy fork (`conformers/pairing.py`).
+
 ### Removed
 
 - **The two structures from Paton, R. S.; Kim, S.; Ross, A. G.; Danishefsky, S. J.; Houk, K. N. *Angew.
@@ -29,6 +229,18 @@ All notable changes to this project are documented here. The format follows [Kee
   and the tutorial stay. To run the case, write the four structures from the SI and build the graph
   (the tutorial's "Obtaining the SI"); without them the CPA tests that need a structure skip. As of
   2026-12-20 the old tags still hold the removed files.
+
+### Documentation
+
+- README: Pd, which was planned for v0.10.7, reads "a later release". Liu's and Cheong's References entries now say that
+  eta uses their printed energies, barrier references and selectivities, and that the structures are
+  eta's own since v0.10.7.
+- `docs/licence-inventory.md` has rows for Liu 2013 and Cheong 2004 (no coordinates; the printed numbers
+  only), and `docs/case-studies/POLICY.md` says that a test or tutorial that only needs a structure uses
+  one that eta builds (ADR-0112).
+- The three `SOURCES.md` files of `e2e5`, `e2e8` and `e2e9` and the openconf tutorial say where the
+  structures come from now.
+- `docs/prd/v0.10.7/`: the release record and the structure records.
 
 ## [0.10.6] - 2026-12-14
 

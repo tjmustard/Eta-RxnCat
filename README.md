@@ -223,7 +223,7 @@ Everything beyond it is listed under
   kcal/mol on UMA and ≤ 0.01 kcal/mol on GFN2.
 - A geomeTRIC black-box cross-check ran on every case and recipe; it is reported, not gated.
 - The six new Tier 3 structures match their recorded sha256s and reproduce Liu's energies within
-  1e-4 Eh where Liu prints one; TJ confirmed the transcriptions.
+  1e-4 Eh where Liu prints one; TJ confirmed the transcriptions. Since v0.10.7 these structures are eta's own.
 
 ### Selectivity branching and TS ensembles (v0.6.0)
 
@@ -245,7 +245,7 @@ Everything beyond it is listed under
 - TJ's regression bounds: |ΔE_TS| ≤ 1e-5 Eh, heavy-atom RMSD ≤ 0.01 Å, |ΔΔG‡| ≤ 0.75 kcal/mol
   on UMA and ≤ 0.01 kcal/mol on GFN2.
 - The three new Tier 4 structures match their recorded sha256s and reproduce Liu's header ΔΔG‡
-  (+4.273 and +1.849 kcal/mol); TJ confirmed the transcriptions.
+  (+4.273 and +1.849 kcal/mol); TJ confirmed the transcriptions. Since v0.10.7 these structures are eta's own.
 
 ### Library enumeration, template fallback and review (v0.7.0)
 
@@ -399,7 +399,7 @@ described in [E2E_FIVE_TIER.md](docs/prd/v0.9.0/E2E_FIVE_TIER.md). Every free en
 - **Tier 5 and the five-tier harness** (`tests/e2e/five_tier.py`). Tiers 1–5 run through the v0.8.0
   scheduler on GFN2 and UMA. Tier 5 is the proline and dimethylamine nitroso-aldol structures of
   Cheong, P. H.-Y.; Houk, K. N. (*J. Am. Chem. Soc.* **2004**, *126*, 13912–13913, DOI:
-  [`10.1021/ja0464746`](https://doi.org/10.1021/ja0464746)). Over the ten runs: 82 rows, 45 pass,
+  [`10.1021/ja0464746`](https://doi.org/10.1021/ja0464746); eta's own structures since v0.10.7). Over the ten runs: 82 rows, 45 pass,
   0 fail, 21 reported, 16 not computable (`totals`). On UMA the dimethylamine gap
   ΔG‡(N) − ΔG‡(O) is −6.85 kcal/mol, gated on its sign and reported beside the literature −3.7
   (`tiers.t5.uma`). The proline O/N pair is reported, never gated: no O-attack transition state
@@ -882,14 +882,14 @@ higher total (a count moved between files is written, then fails the checks unti
 The full plan is `PRDs/Eta-RxnCat_Living_Master_Plan.md`.
 
 - **v0.10.x**: more catalyst-family case studies, one point release per family, each with a tutorial, an E2E that runs the tutorial, and a review page. Each family's case is chosen at planning from these published studies:
-  - **v0.10.7**: Pd: Melvin, P. R. et al. *Organometallics* **2017**, *36*, 3664–3675, DOI: [`10.1021/acs.organomet.7b00642`](https://doi.org/10.1021/acs.organomet.7b00642); and, as a reference only, with no data taken from it, Kim, S.-T.; Kim, S.; Baik, M.-H. *Chem. Sci.* **2020**, *11*, 1017–1025, DOI: [`10.1039/c9sc03095f`](https://doi.org/10.1039/c9sc03095f); with it, the labile metal-bond declaration (moved from v0.10.5, TJ Q-K4 A);
+  - **a later release**: Pd: Melvin, P. R. et al. *Organometallics* **2017**, *36*, 3664–3675, DOI: [`10.1021/acs.organomet.7b00642`](https://doi.org/10.1021/acs.organomet.7b00642); and, as a reference only, with no data taken from it, Kim, S.-T.; Kim, S.; Baik, M.-H. *Chem. Sci.* **2020**, *11*, 1017–1025, DOI: [`10.1039/c9sc03095f`](https://doi.org/10.1039/c9sc03095f); with it, the labile metal-bond declaration (moved from v0.10.5, TJ Q-K4 A);
   - **v0.10.8**: NHC, a possible second case (an ion-cluster transition state with charged follow-on steps), on v0.10.5's charged species: Yu, Y. et al. *J. Phys. Chem. A* **2025**, *129*, 10507–10515, DOI: [`10.1021/acs.jpca.5c06433`](https://doi.org/10.1021/acs.jpca.5c06433);
   - **v0.10.9**: Ni (stretch): Singh, S.; Sunoj, R. B. *J. Phys. Chem. A* **2019**, *123*, 6701–6710, DOI: [`10.1021/acs.jpca.9b04284`](https://doi.org/10.1021/acs.jpca.9b04284); Zhang, C.-S. et al. *Chem. Sci.* **2022**, *13*, 3728–3739, DOI: [`10.1039/d1sc05605k`](https://doi.org/10.1039/d1sc05605k);
   - **v0.10.10**: Rh: Mustard, T. J. L.; Wender, P. A.; Cheong, P. H.-Y. *ACS Catal.* **2015**, *5*, 1758–1763, DOI: [`10.1021/cs501828e`](https://doi.org/10.1021/cs501828e).
 - **Backlog:**
   - the TS face descriptor at a planar centre: with the breaking partner left out, the face can be refused (R-7);
   - the orientation check still reads a leaving atom inside the bond cutoff (R-8);
-  - a study of a better TS acceptance metric, for v0.10.7;
+  - a study of a better TS acceptance metric, for the next release;
   - skip the optimiser for a single-atom species (a lone `[Cl-]` fails geomeTRIC while its Hessian, modes and thermo run).
 - **v0.11.0**: TS validation with human verdicts (option C; TJ Q-P4, Q-C1…Q-C8). An automatic first pass checks each TS's geometry, its one imaginary mode and what that mode moves, and its bond-distance changes. TJ confirms or rejects on a review page or by the CLI, and TJ's verdict wins, with both recorded. One reaction step per case. Confirmed TSs set that case's rules (an envelope from verdicts), which are advisory until 3 are confirmed and then gate, with a human override. The global gate stays. Screening TSs are reviewed when flagged, plus a 5% sample. v0.10.0's Phase 3 page already carries a confirm/reject line per gated TS (Q-C8).
   - derive the pre-optimisation conformer window per chemistry and level of theory from the re-rankings every run records;
@@ -1041,8 +1041,9 @@ Basis of the v0.8.0 energetic span analyzer.
 
 - Liu, F.; Paton, R. S.; Kim, S.; Liang, Y.; Houk, K. N. Diels-Alder Reactivities of Strained and
   Unstrained Cycloalkenes with Normal and Inverse-Electron-Demand Dienes: Activation Barriers and
-  Distortion/Interaction Analysis. *J. Am. Chem. Soc.* **2013**, *135*, 15642–15649. DOI: [`10.1021/ja408437u`](https://doi.org/10.1021/ja408437u). Used for: the Tier 1
-  to 4 Diels–Alder structures, energies and barrier references.
+  Distortion/Interaction Analysis. *J. Am. Chem. Soc.* **2013**, *135*, 15642–15649. DOI: [`10.1021/ja408437u`](https://doi.org/10.1021/ja408437u). Used for: the printed
+  energies, barrier references and selectivities of the Tier 1 to 4 Diels–Alder cases. The structures are
+  eta's own since v0.10.7 (`tests/e2e/data/structures/RECIPE.md`).
 - Paton, R. S.; Kim, S.; Ross, A. G.; Danishefsky, S. J.; Houk, K. N. Experimental Diels–Alder
   Reactivities of Cycloalkenones and Cyclic Dienes Explained through Transition-State Distortion
   Energies. *Angew. Chem. Int. Ed.* **2011**, *50*, 10366–10368. DOI:
@@ -1051,9 +1052,10 @@ Basis of the v0.8.0 energetic span analyzer.
   on 2026-12-14, because no licence was found for the supporting information; the tags v0.5.0 to
   v0.10.6 still hold them.
 - Cheong, P. H.-Y.; Houk, K. N. Origins of Selectivities in Proline-Catalyzed α-Aminoxylations. *J. Am. Chem. Soc.* **2004**, *126*, 13912–13913. DOI:
-  [`10.1021/ja0464746`](https://doi.org/10.1021/ja0464746). Used for: the Tier 5 structures (the
-  proline and dimethylamine enamines, nitrosobenzene and the O- and N-selective transition
-  structures), their printed energies, and the proline and dimethylamine selectivities the Tier 5 plans test.
+  [`10.1021/ja0464746`](https://doi.org/10.1021/ja0464746). Used for: the printed
+  energies, barrier references and selectivities of the Tier 5 proline and dimethylamine cases, which
+  the Tier 5 plans test. The structures are eta's own since v0.10.7
+  (`tests/e2e/data/structures/RECIPE.md`).
 - Falcone, B. N.; Grayson, M. N. Understanding the mechanism of the chiral phosphoric
   acid-catalyzed aza-Cope rearrangement. *Org. Biomol. Chem.* **2021**, *19*, 3656–3664. DOI:
   [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a). Used for: the structures (supplied by

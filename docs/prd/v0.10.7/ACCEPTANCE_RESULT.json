@@ -1,0 +1,4380 @@
+{
+  "changed_rows": {
+    "counts": {
+      "pre_ruled": 2,
+      "same": 59,
+      "status_changed": 9,
+      "value_changed": 18
+    },
+    "rows": [
+      {
+        "bound": 1e-12,
+        "class": "value_changed",
+        "id": "t1.boltzmann_g_not_above_lowest",
+        "new": {
+          "status": "pass",
+          "value": -0.00025796937320876623
+        },
+        "old": {
+          "status": "pass",
+          "value": -0.00025808173579378035
+        },
+        "run": "t1.gfn2",
+        "unit": "hartree"
+      },
+      {
+        "bound": 2,
+        "class": "same",
+        "id": "t1.conformers",
+        "new": {
+          "status": "pass",
+          "value": 5
+        },
+        "old": {
+          "status": "pass",
+          "value": 5
+        },
+        "run": "t1.gfn2",
+        "unit": "count"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t1.kept_members_topology_intact",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t1.gfn2",
+        "unit": "bool"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t1.lowest_has_no_imaginary_mode",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t1.gfn2",
+        "unit": "bool"
+      },
+      {
+        "bound": null,
+        "class": "same",
+        "id": "t1.scis_supplement_reported",
+        "new": {
+          "status": "reported",
+          "value": {
+            "engine_members": [
+              {
+                "label": "main",
+                "level_id": "gfn2",
+                "node_id": "dimethoxybutadiene",
+                "s_cis": 3,
+                "total": 5,
+                "without_geometry": 0
+              }
+            ],
+            "openconf": {
+              "diene_v1": {
+                "s_cis": 8,
+                "total": 10
+              },
+              "none": {
+                "s_cis": 0,
+                "total": 2
+              }
+            },
+            "random_seed": 42,
+            "smiles": "C=C(/C=C/OC)OC"
+          }
+        },
+        "old": {
+          "status": "reported",
+          "value": {
+            "engine_members": [
+              {
+                "label": "main",
+                "level_id": "gfn2",
+                "node_id": "dimethoxybutadiene",
+                "s_cis": 3,
+                "total": 5,
+                "without_geometry": 0
+              }
+            ],
+            "openconf": {
+              "diene_v1": {
+                "s_cis": 8,
+                "total": 10
+              },
+              "none": {
+                "s_cis": 0,
+                "total": 2
+              }
+            },
+            "random_seed": 42,
+            "smiles": "C=C(/C=C/OC)OC"
+          }
+        },
+        "run": "t1.gfn2",
+        "unit": "count"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t1.summary_written",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t1.gfn2",
+        "unit": "bool"
+      },
+      {
+        "bound": 1e-12,
+        "class": "value_changed",
+        "id": "t1.weights_sum_to_one",
+        "new": {
+          "status": "pass",
+          "value": 0.0
+        },
+        "old": {
+          "status": "pass",
+          "value": 1.1102230246251565e-16
+        },
+        "run": "t1.gfn2",
+        "unit": "dimensionless"
+      },
+      {
+        "bound": 1e-12,
+        "class": "value_changed",
+        "id": "t1.boltzmann_g_not_above_lowest",
+        "new": {
+          "status": "pass",
+          "value": -0.00035619842094547494
+        },
+        "old": {
+          "status": "pass",
+          "value": -0.00035644661329570226
+        },
+        "run": "t1.uma",
+        "unit": "hartree"
+      },
+      {
+        "bound": 2,
+        "class": "same",
+        "id": "t1.conformers",
+        "new": {
+          "status": "pass",
+          "value": 5
+        },
+        "old": {
+          "status": "pass",
+          "value": 5
+        },
+        "run": "t1.uma",
+        "unit": "count"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t1.kept_members_topology_intact",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t1.uma",
+        "unit": "bool"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t1.lowest_has_no_imaginary_mode",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t1.uma",
+        "unit": "bool"
+      },
+      {
+        "bound": null,
+        "class": "same",
+        "id": "t1.scis_supplement_reported",
+        "new": {
+          "status": "reported",
+          "value": {
+            "engine_members": [
+              {
+                "label": "main",
+                "level_id": "uma",
+                "node_id": "dimethoxybutadiene",
+                "s_cis": 3,
+                "total": 5,
+                "without_geometry": 0
+              }
+            ],
+            "openconf": {
+              "diene_v1": {
+                "s_cis": 8,
+                "total": 10
+              },
+              "none": {
+                "s_cis": 0,
+                "total": 2
+              }
+            },
+            "random_seed": 42,
+            "smiles": "C=C(/C=C/OC)OC"
+          }
+        },
+        "old": {
+          "status": "reported",
+          "value": {
+            "engine_members": [
+              {
+                "label": "main",
+                "level_id": "uma",
+                "node_id": "dimethoxybutadiene",
+                "s_cis": 3,
+                "total": 5,
+                "without_geometry": 0
+              }
+            ],
+            "openconf": {
+              "diene_v1": {
+                "s_cis": 8,
+                "total": 10
+              },
+              "none": {
+                "s_cis": 0,
+                "total": 2
+              }
+            },
+            "random_seed": 42,
+            "smiles": "C=C(/C=C/OC)OC"
+          }
+        },
+        "run": "t1.uma",
+        "unit": "count"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t1.summary_written",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t1.uma",
+        "unit": "bool"
+      },
+      {
+        "bound": 1e-12,
+        "class": "same",
+        "id": "t1.weights_sum_to_one",
+        "new": {
+          "status": "pass",
+          "value": 0.0
+        },
+        "old": {
+          "status": "pass",
+          "value": 0.0
+        },
+        "run": "t1.uma",
+        "unit": "dimensionless"
+      },
+      {
+        "bound": null,
+        "class": "value_changed",
+        "id": "t2.dG_r_gas_present",
+        "new": {
+          "status": "pass",
+          "value": -52.35986243237574
+        },
+        "old": {
+          "status": "pass",
+          "value": -52.360179246085764
+        },
+        "run": "t2.gfn2",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": [
+          -42.0,
+          -20.0
+        ],
+        "class": "value_changed",
+        "id": "t2.dG_r_gas_window",
+        "new": {
+          "status": "reported",
+          "value": -52.35986243237574
+        },
+        "old": {
+          "status": "reported",
+          "value": -52.360179246085764
+        },
+        "run": "t2.gfn2",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": -34.17,
+        "class": "value_changed",
+        "id": "t2.dG_r_solvated_reported",
+        "new": {
+          "status": "reported",
+          "value": -49.80438999503333
+        },
+        "old": {
+          "status": "reported",
+          "value": -49.794278642951205
+        },
+        "run": "t2.gfn2",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": null,
+        "class": "same",
+        "id": "t2.second_run_gas_cache_hits_reported",
+        "new": {
+          "status": "reported",
+          "value": {
+            "A:1:0:gfn2:cyclopentadiene:t1:0:conformer_search": 1,
+            "A:1:0:gfn2:cyclopentadiene:t1:0:frequency": 1,
+            "A:1:0:gfn2:cyclopentadiene:t1:0:geometry_opt": 1,
+            "A:1:0:gfn2:cyclopropene:t1:0:conformer_search": 1,
+            "A:1:0:gfn2:cyclopropene:t1:0:frequency": 1,
+            "A:1:0:gfn2:cyclopropene:t1:0:geometry_opt": 1,
+            "A:2:0:gfn2:P1a_n:t1:0:conformer_search": 1,
+            "A:2:0:gfn2:P1a_n:t1:0:frequency": 1,
+            "A:2:0:gfn2:P1a_n:t1:0:geometry_opt": 1
+          }
+        },
+        "old": {
+          "status": "reported",
+          "value": {
+            "A:1:0:gfn2:cyclopentadiene:t1:0:conformer_search": 1,
+            "A:1:0:gfn2:cyclopentadiene:t1:0:frequency": 1,
+            "A:1:0:gfn2:cyclopentadiene:t1:0:geometry_opt": 1,
+            "A:1:0:gfn2:cyclopropene:t1:0:conformer_search": 1,
+            "A:1:0:gfn2:cyclopropene:t1:0:frequency": 1,
+            "A:1:0:gfn2:cyclopropene:t1:0:geometry_opt": 1,
+            "A:2:0:gfn2:P1a_n:t1:0:conformer_search": 1,
+            "A:2:0:gfn2:P1a_n:t1:0:frequency": 1,
+            "A:2:0:gfn2:P1a_n:t1:0:geometry_opt": 1
+          }
+        },
+        "run": "t2.gfn2",
+        "unit": "count"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t2.second_run_gas_tasks_cached",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t2.gfn2",
+        "unit": "bool"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t2.second_run_sp_tasks_computed",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t2.gfn2",
+        "unit": "bool"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t2.summary_written",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t2.gfn2",
+        "unit": "bool"
+      },
+      {
+        "bound": null,
+        "class": "value_changed",
+        "id": "t2.dG_r_gas_present",
+        "new": {
+          "status": "pass",
+          "value": -32.00464276122107
+        },
+        "old": {
+          "status": "pass",
+          "value": -32.0018265340669
+        },
+        "run": "t2.uma",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": [
+          -42.0,
+          -20.0
+        ],
+        "class": "value_changed",
+        "id": "t2.dG_r_gas_window",
+        "new": {
+          "status": "pass",
+          "value": -32.00464276122107
+        },
+        "old": {
+          "status": "pass",
+          "value": -32.0018265340669
+        },
+        "run": "t2.uma",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": -34.17,
+        "class": "value_changed",
+        "id": "t2.dG_r_solvated_reported",
+        "new": {
+          "status": "reported",
+          "value": -50.140448055859835
+        },
+        "old": {
+          "status": "reported",
+          "value": -50.13269375503802
+        },
+        "run": "t2.uma",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": null,
+        "class": "same",
+        "id": "t2.second_run_gas_cache_hits_reported",
+        "new": {
+          "status": "reported",
+          "value": {
+            "A:1:0:uma:cyclopentadiene:t1:0:conformer_search": 1,
+            "A:1:0:uma:cyclopentadiene:t1:0:frequency": 1,
+            "A:1:0:uma:cyclopentadiene:t1:0:geometry_opt": 1,
+            "A:1:0:uma:cyclopropene:t1:0:conformer_search": 1,
+            "A:1:0:uma:cyclopropene:t1:0:frequency": 1,
+            "A:1:0:uma:cyclopropene:t1:0:geometry_opt": 1,
+            "A:2:0:uma:P1a_n:t1:0:conformer_search": 1,
+            "A:2:0:uma:P1a_n:t1:0:frequency": 1,
+            "A:2:0:uma:P1a_n:t1:0:geometry_opt": 1
+          }
+        },
+        "old": {
+          "status": "reported",
+          "value": {
+            "A:1:0:uma:cyclopentadiene:t1:0:conformer_search": 1,
+            "A:1:0:uma:cyclopentadiene:t1:0:frequency": 1,
+            "A:1:0:uma:cyclopentadiene:t1:0:geometry_opt": 1,
+            "A:1:0:uma:cyclopropene:t1:0:conformer_search": 1,
+            "A:1:0:uma:cyclopropene:t1:0:frequency": 1,
+            "A:1:0:uma:cyclopropene:t1:0:geometry_opt": 1,
+            "A:2:0:uma:P1a_n:t1:0:conformer_search": 1,
+            "A:2:0:uma:P1a_n:t1:0:frequency": 1,
+            "A:2:0:uma:P1a_n:t1:0:geometry_opt": 1
+          }
+        },
+        "run": "t2.uma",
+        "unit": "count"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t2.second_run_gas_tasks_cached",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t2.uma",
+        "unit": "bool"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t2.second_run_sp_tasks_computed",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t2.uma",
+        "unit": "bool"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t2.summary_written",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t2.uma",
+        "unit": "bool"
+      },
+      {
+        "bound": [
+          10.7,
+          24.7
+        ],
+        "class": "value_changed",
+        "id": "t3.TS1a_n_dG_dagger_window",
+        "new": {
+          "status": "reported",
+          "value": 12.932795069490552
+        },
+        "old": {
+          "status": "reported",
+          "value": 12.934187908347687
+        },
+        "run": "t3.gfn2",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": [
+          20.0,
+          34.0
+        ],
+        "class": "value_changed",
+        "id": "t3.TS1b_n_dG_dagger_window",
+        "new": {
+          "status": "reported",
+          "value": 18.443438077631072
+        },
+        "old": {
+          "status": "reported",
+          "value": 18.444022118038948
+        },
+        "run": "t3.gfn2",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t3.summary_written",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t3.gfn2",
+        "unit": "bool"
+      },
+      {
+        "bound": {
+          "TS1a_n": "computed",
+          "TS1b_n": "computed"
+        },
+        "class": "same",
+        "id": "t3.ts_gates_pass",
+        "new": {
+          "status": "pass",
+          "value": {
+            "TS1a_n": "computed",
+            "TS1b_n": "computed"
+          }
+        },
+        "old": {
+          "status": "pass",
+          "value": {
+            "TS1a_n": "computed",
+            "TS1b_n": "computed"
+          }
+        },
+        "run": "t3.gfn2",
+        "unit": "status"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t3.ts_topology_records_allowed_forming",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t3.gfn2",
+        "unit": "bool"
+      },
+      {
+        "bound": null,
+        "class": "same",
+        "id": "t3.ts_topology_seed_only_nodes",
+        "new": {
+          "status": "reported",
+          "value": {
+            "main": [
+              "TS1a_n"
+            ]
+          }
+        },
+        "old": {
+          "status": "reported",
+          "value": {
+            "main": [
+              "TS1a_n"
+            ]
+          }
+        },
+        "run": "t3.gfn2",
+        "unit": "count"
+      },
+      {
+        "bound": [
+          10.7,
+          24.7
+        ],
+        "class": "value_changed",
+        "id": "t3.TS1a_n_dG_dagger_window",
+        "new": {
+          "status": "pass",
+          "value": 19.582244922994086
+        },
+        "old": {
+          "status": "pass",
+          "value": 19.585613262490227
+        },
+        "run": "t3.uma",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": [
+          20.0,
+          34.0
+        ],
+        "class": "value_changed",
+        "id": "t3.TS1b_n_dG_dagger_window",
+        "new": {
+          "status": "pass",
+          "value": 29.093874864893106
+        },
+        "old": {
+          "status": "pass",
+          "value": 29.09791386802233
+        },
+        "run": "t3.uma",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t3.summary_written",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t3.uma",
+        "unit": "bool"
+      },
+      {
+        "bound": {
+          "TS1a_n": "computed",
+          "TS1b_n": "computed"
+        },
+        "class": "same",
+        "id": "t3.ts_gates_pass",
+        "new": {
+          "status": "pass",
+          "value": {
+            "TS1a_n": "computed",
+            "TS1b_n": "computed"
+          }
+        },
+        "old": {
+          "status": "pass",
+          "value": {
+            "TS1a_n": "computed",
+            "TS1b_n": "computed"
+          }
+        },
+        "run": "t3.uma",
+        "unit": "status"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t3.ts_topology_records_allowed_forming",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t3.uma",
+        "unit": "bool"
+      },
+      {
+        "bound": null,
+        "class": "same",
+        "id": "t3.ts_topology_seed_only_nodes",
+        "new": {
+          "status": "reported",
+          "value": {}
+        },
+        "old": {
+          "status": "reported",
+          "value": {}
+        },
+        "run": "t3.uma",
+        "unit": "count"
+      },
+      {
+        "bound": 0.5,
+        "class": "value_changed",
+        "id": "t4.ddG_dagger_above_half",
+        "new": {
+          "status": "reported",
+          "value": 3.9780302132416727
+        },
+        "old": {
+          "status": "reported",
+          "value": 3.977290283944499
+        },
+        "run": "t4.gfn2",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": "endo",
+        "class": "same",
+        "id": "t4.major_is_endo",
+        "new": {
+          "status": "reported",
+          "value": "endo"
+        },
+        "old": {
+          "status": "reported",
+          "value": "endo"
+        },
+        "run": "t4.gfn2",
+        "unit": "pathway"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t4.pruning_consistent",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t4.gfn2",
+        "unit": "bool"
+      },
+      {
+        "bound": null,
+        "class": "same",
+        "id": "t4.pruning_fired_reported",
+        "new": {
+          "status": "reported",
+          "value": {
+            "endo_exo_ddG": [
+              "downstream_exo_minor"
+            ]
+          }
+        },
+        "old": {
+          "status": "reported",
+          "value": {
+            "endo_exo_ddG": [
+              "downstream_exo_minor"
+            ]
+          }
+        },
+        "run": "t4.gfn2",
+        "unit": "count"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t4.summary_written",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t4.gfn2",
+        "unit": "bool"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t4.ts_gates_pass",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t4.gfn2",
+        "unit": "bool"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t4.ts_topology_records_allowed_forming",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t4.gfn2",
+        "unit": "bool"
+      },
+      {
+        "bound": null,
+        "class": "same",
+        "id": "t4.ts_topology_seed_only_nodes",
+        "new": {
+          "status": "reported",
+          "value": {
+            "unmapped": [
+              "TS1a_n"
+            ]
+          }
+        },
+        "old": {
+          "status": "reported",
+          "value": {
+            "unmapped": [
+              "TS1a_n"
+            ]
+          }
+        },
+        "run": "t4.gfn2",
+        "unit": "count"
+      },
+      {
+        "bound": 0.5,
+        "class": "value_changed",
+        "id": "t4.ddG_dagger_above_half",
+        "new": {
+          "status": "pass",
+          "value": 4.601954293723477
+        },
+        "old": {
+          "status": "pass",
+          "value": 4.602164457949871
+        },
+        "run": "t4.uma",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": "endo",
+        "class": "same",
+        "id": "t4.major_is_endo",
+        "new": {
+          "status": "pass",
+          "value": "endo"
+        },
+        "old": {
+          "status": "pass",
+          "value": "endo"
+        },
+        "run": "t4.uma",
+        "unit": "pathway"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t4.pruning_consistent",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t4.uma",
+        "unit": "bool"
+      },
+      {
+        "bound": null,
+        "class": "same",
+        "id": "t4.pruning_fired_reported",
+        "new": {
+          "status": "reported",
+          "value": {}
+        },
+        "old": {
+          "status": "reported",
+          "value": {}
+        },
+        "run": "t4.uma",
+        "unit": "count"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t4.summary_written",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t4.uma",
+        "unit": "bool"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t4.ts_gates_pass",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t4.uma",
+        "unit": "bool"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t4.ts_topology_records_allowed_forming",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t4.uma",
+        "unit": "bool"
+      },
+      {
+        "bound": null,
+        "class": "same",
+        "id": "t4.ts_topology_seed_only_nodes",
+        "new": {
+          "status": "reported",
+          "value": {}
+        },
+        "old": {
+          "status": "reported",
+          "value": {}
+        },
+        "run": "t4.uma",
+        "unit": "count"
+      },
+      {
+        "bound": null,
+        "class": "value_changed",
+        "id": "t5.N14_outcome_reported",
+        "new": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:ts_search_failed:max_steps)"
+        },
+        "old": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:gate_failed:forming_overlap)"
+        },
+        "run": "t5.gfn2",
+        "unit": "status"
+      },
+      {
+        "bound": "computed",
+        "class": "same",
+        "id": "t5.dma_N14p_ts_gate",
+        "new": {
+          "status": "reported",
+          "value": "failed"
+        },
+        "old": {
+          "status": "reported",
+          "value": "failed"
+        },
+        "run": "t5.gfn2",
+        "unit": "status"
+      },
+      {
+        "bound": "computed",
+        "class": "status_changed",
+        "id": "t5.dma_O13_ts_gate",
+        "new": {
+          "status": "not_computable",
+          "value": null
+        },
+        "old": {
+          "status": "reported",
+          "value": "failed"
+        },
+        "run": "t5.gfn2",
+        "unit": "status"
+      },
+      {
+        "bound": -3.7,
+        "class": "same",
+        "id": "t5.dma_gap_literature",
+        "new": {
+          "status": "not_computable",
+          "value": null
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.gfn2",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": 0.0,
+        "class": "same",
+        "id": "t5.dma_gap_negative",
+        "new": {
+          "status": "not_computable",
+          "value": null
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.gfn2",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": null,
+        "class": "value_changed",
+        "id": "t5.proline_N_outcome_reported",
+        "new": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:ts_validation_failed)"
+        },
+        "old": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:ts_search_failed:max_steps)"
+        },
+        "run": "t5.gfn2",
+        "unit": "status"
+      },
+      {
+        "bound": null,
+        "class": "same",
+        "id": "t5.proline_O_outcome_reported",
+        "new": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)"
+        },
+        "old": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)"
+        },
+        "run": "t5.gfn2",
+        "unit": "status"
+      },
+      {
+        "bound": 2.5,
+        "class": "same",
+        "id": "t5.proline_gap_reported",
+        "new": {
+          "status": "not_computable",
+          "value": null
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.gfn2",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": 22.2,
+        "class": "same",
+        "id": "t5.proline_span_reported",
+        "new": {
+          "status": "not_computable",
+          "value": null
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.gfn2",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t5.spectator_rings_intact",
+        "new": {
+          "status": "reported",
+          "value": true
+        },
+        "old": {
+          "status": "reported",
+          "value": true
+        },
+        "run": "t5.gfn2",
+        "unit": "bool"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t5.summary_written",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t5.gfn2",
+        "unit": "bool"
+      },
+      {
+        "bound": null,
+        "class": "same",
+        "id": "t5.wiring_dG_rxn_finite",
+        "new": {
+          "status": "not_computable",
+          "value": null
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.gfn2",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": "proline_enamine",
+        "class": "same",
+        "id": "t5.wiring_tdi_is_enamine",
+        "new": {
+          "status": "not_computable",
+          "value": null
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.gfn2",
+        "unit": "node_id"
+      },
+      {
+        "bound": [
+          "TS_proline_O",
+          "O_Anti_10"
+        ],
+        "class": "same",
+        "id": "t5.wiring_tdts_is_O_Anti_10",
+        "new": {
+          "status": "not_computable",
+          "value": null
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.gfn2",
+        "unit": "node_id,template_id"
+      },
+      {
+        "bound": 0.0,
+        "class": "same",
+        "id": "t5.wiring_tof_sos_positive",
+        "new": {
+          "status": "not_computable",
+          "value": null
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.gfn2",
+        "unit": "per_s"
+      },
+      {
+        "bound": 0.0,
+        "class": "same",
+        "id": "t5.wiring_tof_span_positive",
+        "new": {
+          "status": "not_computable",
+          "value": null
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.gfn2",
+        "unit": "per_s"
+      },
+      {
+        "bound": null,
+        "class": "same",
+        "id": "t5.N14_outcome_reported",
+        "new": {
+          "status": "reported",
+          "value": "computed@N_14"
+        },
+        "old": {
+          "status": "reported",
+          "value": "computed@N_14"
+        },
+        "run": "t5.uma",
+        "unit": "status"
+      },
+      {
+        "bound": "computed",
+        "class": "same",
+        "id": "t5.dma_N14p_ts_gate",
+        "new": {
+          "status": "pass",
+          "value": "computed"
+        },
+        "old": {
+          "status": "pass",
+          "value": "computed"
+        },
+        "run": "t5.uma",
+        "unit": "status"
+      },
+      {
+        "bound": "computed",
+        "class": "pre_ruled",
+        "id": "t5.dma_O13_ts_gate",
+        "new": {
+          "status": "fail",
+          "value": null
+        },
+        "old": {
+          "status": "pass",
+          "value": "computed"
+        },
+        "run": "t5.uma",
+        "unit": "status"
+      },
+      {
+        "bound": -3.7,
+        "class": "status_changed",
+        "id": "t5.dma_gap_literature",
+        "new": {
+          "status": "not_computable",
+          "value": null
+        },
+        "old": {
+          "status": "reported",
+          "value": -6.852792633122294
+        },
+        "run": "t5.uma",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": 0.0,
+        "class": "pre_ruled",
+        "id": "t5.dma_gap_negative",
+        "new": {
+          "status": "fail",
+          "value": null
+        },
+        "old": {
+          "status": "pass",
+          "value": -6.852792633122294
+        },
+        "run": "t5.uma",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": null,
+        "class": "same",
+        "id": "t5.proline_N_outcome_reported",
+        "new": {
+          "status": "reported",
+          "value": "computed@N_Anti_12"
+        },
+        "old": {
+          "status": "reported",
+          "value": "computed@N_Anti_12"
+        },
+        "run": "t5.uma",
+        "unit": "status"
+      },
+      {
+        "bound": null,
+        "class": "value_changed",
+        "id": "t5.proline_O_outcome_reported",
+        "new": {
+          "status": "reported",
+          "value": "computed@O_Anti_10"
+        },
+        "old": {
+          "status": "reported",
+          "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)"
+        },
+        "run": "t5.uma",
+        "unit": "status"
+      },
+      {
+        "bound": 2.5,
+        "class": "status_changed",
+        "id": "t5.proline_gap_reported",
+        "new": {
+          "status": "reported",
+          "value": -5.453717885638336
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.uma",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": 22.2,
+        "class": "status_changed",
+        "id": "t5.proline_span_reported",
+        "new": {
+          "status": "reported",
+          "value": 31.036288606603286
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.uma",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t5.spectator_rings_intact",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t5.uma",
+        "unit": "bool"
+      },
+      {
+        "bound": true,
+        "class": "same",
+        "id": "t5.summary_written",
+        "new": {
+          "status": "pass",
+          "value": true
+        },
+        "old": {
+          "status": "pass",
+          "value": true
+        },
+        "run": "t5.uma",
+        "unit": "bool"
+      },
+      {
+        "bound": null,
+        "class": "status_changed",
+        "id": "t5.wiring_dG_rxn_finite",
+        "new": {
+          "status": "pass",
+          "value": -5.430265780342551
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.uma",
+        "unit": "kcal_mol"
+      },
+      {
+        "bound": "proline_enamine",
+        "class": "status_changed",
+        "id": "t5.wiring_tdi_is_enamine",
+        "new": {
+          "status": "pass",
+          "value": "proline_enamine"
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.uma",
+        "unit": "node_id"
+      },
+      {
+        "bound": [
+          "TS_proline_O",
+          "O_Anti_10"
+        ],
+        "class": "status_changed",
+        "id": "t5.wiring_tdts_is_O_Anti_10",
+        "new": {
+          "status": "pass",
+          "value": [
+            "TS_proline_O",
+            "O_Anti_10"
+          ]
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.uma",
+        "unit": "node_id,template_id"
+      },
+      {
+        "bound": 0.0,
+        "class": "status_changed",
+        "id": "t5.wiring_tof_sos_positive",
+        "new": {
+          "status": "pass",
+          "value": 1.1052466625187024e-10
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.uma",
+        "unit": "per_s"
+      },
+      {
+        "bound": 0.0,
+        "class": "status_changed",
+        "id": "t5.wiring_tof_span_positive",
+        "new": {
+          "status": "pass",
+          "value": 1.1053622982919168e-10
+        },
+        "old": {
+          "status": "not_computable",
+          "value": null
+        },
+        "run": "t5.uma",
+        "unit": "per_s"
+      }
+    ]
+  },
+  "citations": {
+    "cheong_2004": "printed energies, barrier references and selectivities: Cheong, Houk, J. Am. Chem. Soc. 2004, 126, 13912, DOI 10.1021/ja0464746",
+    "free_energies_quasi_rrho": "Grimme, Chem. Eur. J. 2012, 18, 9955, DOI 10.1002/chem.201200497",
+    "gfn2_xtb": "Bannwarth, Ehlert, Grimme, J. Chem. Theory Comput. 2019, 15, 1652, DOI 10.1021/acs.jctc.8b01176",
+    "liu_2013": "printed energies, barrier references and selectivities: Liu, Paton, Kim, Liang, Houk, J. Am. Chem. Soc. 2013, 135, 15642, DOI 10.1021/ja408437u",
+    "uma": "Wood et al., Adv. Neural Inf. Process. Syst. 2025, 38, 143528, DOI 10.52202/085713-4310"
+  },
+  "inputs": {
+    "docs/prd/v0.10.7/structures/N_14.json": "31e6e6d1d3b33322ead34aaf85e73c0b5eda7f735bc601b39f3a52dd44eb3271",
+    "docs/prd/v0.10.7/structures/N_14_prime.json": "616984c0b45d93b9b4ad6dad6ac85f16b8573e81d8fbf10c04395ca2b909c7aa",
+    "docs/prd/v0.10.7/structures/N_Anti_12.json": "79b5c48ba1e99f42c6c7fbf324e1609c556c44ff90678ad39c7047b09b90e145",
+    "docs/prd/v0.10.7/structures/O_13.json": "a53abf4f41017db683beb18e599bced46dac9135582ec1da7b45c3e65352ce2a",
+    "docs/prd/v0.10.7/structures/O_Anti_10.json": "3a033a3b564fd0454b7f86e8a28bc9e28f202406da02375a283ebd891a7a3b07",
+    "docs/prd/v0.10.7/structures/O_Anti_10.try2_link.json": "c13a62bbd1f357206e206470c666b4880c4ae7a7a001ce99d36723fe6387e95d",
+    "docs/prd/v0.10.7/structures/O_Syn_11.json": "667beaf2122cbae6a5d0fbc210976eb9ec9568bc71e296468dbd63b2bf1dafe7",
+    "docs/prd/v0.10.7/structures/P1a_n.json": "b2bf5452ef2ee7fc1cd9032d9c10514464a65333efe0870659a3f02d0e9dc442",
+    "docs/prd/v0.10.7/structures/P1b_x.json": "e4366929390e433401a077999479306630a5a2bc015ab1e9244e5a4d03bc2a10",
+    "docs/prd/v0.10.7/structures/TS1a_n.json": "cf87ece5ab901ee1dce9c2cdf252f46d28cbd66ca41084e92c12d1e765f87c9a",
+    "docs/prd/v0.10.7/structures/TS1a_x.json": "5e7ce61fac6ffccf419a29febfb503f1965949ede7482aa0e46b0523fc277057",
+    "docs/prd/v0.10.7/structures/TS1b_n.json": "f856967a3379935a8f6f62ce102f19985deaf18e30ccc96c1c04b72252a7c169",
+    "docs/prd/v0.10.7/structures/TS1b_x.json": "ba61fe2342e87f4d6fc082c6721388876ba8b0944e186e2713f570b3c9247e9c",
+    "docs/prd/v0.10.7/structures/TS3a.json": "ecebe264dfbcaaad369c5e9cb73c54632bbdf57a61cb6ba18b092298abb526b8",
+    "docs/prd/v0.10.7/structures/TS4a.json": "51017b60b7e85136c82c038d59d9bf40dd395819546e9dd6448d53c6d27e97eb",
+    "docs/prd/v0.10.7/structures/bis_cf3_tetrazine.json": "1622dd9745d127121851045b4e5a58e1a3d3ae550ac0d53b5a1c96e845601752",
+    "docs/prd/v0.10.7/structures/cyclobutene.json": "a961db7d1e8048af857c250ea36b36fca6b5847b7bca7849c393461be80eca45",
+    "docs/prd/v0.10.7/structures/cyclopentadiene.json": "0fbc468a404c653dba736f6bcde5b78eeeff9bc8c48a392abb55cfe6b125c9f4",
+    "docs/prd/v0.10.7/structures/cyclopropene.json": "4dc04f87383d21d90d4a182e6837a1a0875af930f23bdeebf364288ea55c62a5",
+    "docs/prd/v0.10.7/structures/dimethoxybutadiene.json": "a1cde230203af0c4b7e92ad412757aacbf0f7f3ac3b9e49b22c706545421de2b",
+    "docs/prd/v0.10.7/structures/dimethylamine_enamine.json": "2f1cc5f1fc6e46597e3ebaad439e40b8f1fd0863e24708a9fe9186112bc460ca",
+    "docs/prd/v0.10.7/structures/dimethyltetrazine.json": "7734c534a274833e2a82780d1b896ad847129678a2ed6c0a4400c6f893ab0cd6",
+    "docs/prd/v0.10.7/structures/graft_ts1b_n.gfn2.json": "4b8edb925116bf0f650d21e34241ff6f70ceae53d0f0f9ddd0d882f66a2d4287",
+    "docs/prd/v0.10.7/structures/graft_ts1b_n.uma.json": "09b505623d9074ce938f86806c03ab9fe5a2d5e540cc172a7ac4d46d2f1b06b7",
+    "docs/prd/v0.10.7/structures/nitrosobenzene.json": "c710d905faf35d98c047eb23a5d43c97c1b9166bee9a8231f60f033d7e6a0a3a",
+    "docs/prd/v0.10.7/structures/proline_enamine.json": "76bb7bb065f85c82b4dff59638c91ec968fc29e65092f9964668dda23a4dafac",
+    "tests/fixtures/v0.10.0/t1.gfn2/assertions.json": "702adb5de15f5c878be0b02881f830ab09fcef648772914d1ba6450682bff67a",
+    "tests/fixtures/v0.10.0/t1.uma/assertions.json": "a26cec5e1c58196c2da6c82079d954ff032b4e2070561a3949f4d2cdac6fad8f",
+    "tests/fixtures/v0.10.0/t2.gfn2/assertions.json": "b0efe886370a04479dc2ca5ad29ec201439123b979322bb62b07ba5064ca2bf5",
+    "tests/fixtures/v0.10.0/t2.uma/assertions.json": "97332e13445b9e019b9b4302ba3852199544562629d5a6404fb3df2940da000a",
+    "tests/fixtures/v0.10.0/t3.gfn2/assertions.json": "d7a9c35b16ac226d2e69b1ea6754383ab54f11105e5c00c19d2a38cc322421d1",
+    "tests/fixtures/v0.10.0/t3.uma/assertions.json": "53ecfaacd1d4f7cf55752e75dba56c058d44313d7be818c053982db746bdf6e7",
+    "tests/fixtures/v0.10.0/t4.gfn2/assertions.json": "1f2897f086dd762c3db5c268f7bd1ab68be2ddcd475d47ffc439a752f1dd40fa",
+    "tests/fixtures/v0.10.0/t4.uma/assertions.json": "4d64bd67d48e0172cc3392877030b4aeed6773ef9808c50cc121ad5f532d4f1a",
+    "tests/fixtures/v0.10.0/t5.gfn2/assertions.json": "f490ab3da9874d292e5baf20782806d69e0b51897a1539e9bd5c55e8a88437bf",
+    "tests/fixtures/v0.10.0/t5.uma/assertions.json": "7f65325db9e2153b286399cecd036793faae5e1a1cf1503939cd8ae782208b66",
+    "tests/fixtures/v0.10.7/crest_t5.uma/scheduler_run.json": "dd28700dba4a2e9d5d1281e36727843a517e20fa2500e7a9cc6139bf78b4355e",
+    "tests/fixtures/v0.10.7/crest_t5.uma/ts_review.json": "88cc163f1083f8f70ff3d6baceb7bb6776f660259f28c46bb3729d7083e6a195",
+    "tests/fixtures/v0.10.7/t1.gfn2/assertions.json": "c7db0224079d8a4cdefbf2f0d490acd712d4de581c84f3bf050e5599a9bbc1f8",
+    "tests/fixtures/v0.10.7/t1.uma/assertions.json": "5532abfe10eef0fe60f29d1bc067414b3383fcb9526d115b019e0bb06c168beb",
+    "tests/fixtures/v0.10.7/t2.gfn2/assertions.json": "38dafeeef7309ecb8de2f86e95ee2114da1a810fcf2221242ae0db3719ff4484",
+    "tests/fixtures/v0.10.7/t2.uma/assertions.json": "dc3972ab562ca336914645b9497ef339c710a971589abf2e122ee075c11611bf",
+    "tests/fixtures/v0.10.7/t3.gfn2/assertions.json": "e308e77a45cf402b40a8339aa1c87ff087544819653f8d69b5ded45bbe670876",
+    "tests/fixtures/v0.10.7/t3.gfn2/runs/main/scheduler_run.json": "0167e85cf0a2eddfeaec59c2af79d6f9684cd01a54908e4c27615faeb3437a08",
+    "tests/fixtures/v0.10.7/t3.gfn2/runs/main/ts_review.json": "fed37b45ca684e1efb460dd4fcb3108f0bff0af798687a17cf7f03303337b6fd",
+    "tests/fixtures/v0.10.7/t3.uma/assertions.json": "fb717aad32c6bb23cfa8ebf4fe0e4cf0c93fa546834923f47884304afc507cc2",
+    "tests/fixtures/v0.10.7/t3.uma/runs/main/scheduler_run.json": "43b5335b3111df697ca3a7c9b0fc47e7c291fce2d2366cf5f8b325b06b723858",
+    "tests/fixtures/v0.10.7/t3.uma/runs/main/ts_review.json": "a6d43b33a332938318d2ab2954916a126ab4e1b9f83648908815adf4c0cdec75",
+    "tests/fixtures/v0.10.7/t4.gfn2/assertions.json": "b323861a5444e00fe8d2ad4fe31f0b3cf20b6f761b0c4570d410aabca29f2b9c",
+    "tests/fixtures/v0.10.7/t4.gfn2/runs/pruned/scheduler_run.json": "75434b381b29d19ba4dd75658c966551ce58f06899cd7dcc3ceee8c3b09a9b66",
+    "tests/fixtures/v0.10.7/t4.gfn2/runs/pruned/ts_review.json": "4bcc1b9bbd1fcf65fb00a8e583b98585ab4fdbae3880478bb567c5075837e323",
+    "tests/fixtures/v0.10.7/t4.gfn2/runs/unmapped/scheduler_run.json": "b5930e70b10d801be6d51b52019522eff27ee8d049dae0a54a2d492a391ccc37",
+    "tests/fixtures/v0.10.7/t4.gfn2/runs/unmapped/ts_review.json": "78d6aece32742c63c0029649f098022429da4f2eb5cf4ca4f7ed46c42f070699",
+    "tests/fixtures/v0.10.7/t4.uma/assertions.json": "0a0fa04136a2601cf435e9501effbce6d1fa706cbeb8f660ed902a0e35ccc546",
+    "tests/fixtures/v0.10.7/t4.uma/runs/pruned/scheduler_run.json": "586fe147733ccde5204dc9f0ad78f55e1e5e661fa6f55e491d926a67587e0523",
+    "tests/fixtures/v0.10.7/t4.uma/runs/pruned/ts_review.json": "216dee946851e8239d847e0aa3f48a7e612c10619eab5663cff542a100766a18",
+    "tests/fixtures/v0.10.7/t4.uma/runs/unmapped/scheduler_run.json": "40c3c0007e4fe94a98b725c0ace3e2ea33c3281737dbd7d6170447131dbdea21",
+    "tests/fixtures/v0.10.7/t4.uma/runs/unmapped/ts_review.json": "ea71a338ba75ac138198c51b34700187e537428bd7848c816c23e1e7de2f310d",
+    "tests/fixtures/v0.10.7/t5.gfn2/assertions.json": "5ba80dcd46d9e61dbcc6a8b2089bd3431fe3f6517c0674fa98dd863acf7a8534",
+    "tests/fixtures/v0.10.7/t5.gfn2/runs/TS_dma_N/scheduler_run.json": "78225a8aee98b8ea7f0a10a40c119844382ffe4e60072fbe9a6fce10c5066175",
+    "tests/fixtures/v0.10.7/t5.gfn2/runs/TS_dma_N/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/fixtures/v0.10.7/t5.gfn2/runs/TS_dma_N14/scheduler_run.json": "aac89f89f960c8fb406a6414104c42abacecb85406ecc5dfedabfca2acc70960",
+    "tests/fixtures/v0.10.7/t5.gfn2/runs/TS_dma_N14/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/fixtures/v0.10.7/t5.gfn2/runs/TS_proline_N/scheduler_run.json": "cfbf03800eda19420b779bb30d89dd592db32bf119c1dd84f529c74af84745da",
+    "tests/fixtures/v0.10.7/t5.gfn2/runs/TS_proline_N/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/fixtures/v0.10.7/t5.gfn2/runs/TS_proline_O/scheduler_run.json": "611593297d109b5569d4358ae75bb88378b74c2c032e4741d3e56df5af99907a",
+    "tests/fixtures/v0.10.7/t5.gfn2/runs/TS_proline_O/ts_review.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "tests/fixtures/v0.10.7/t5.uma/assertions.json": "d4fd4d0e0cf5980b1d1c537d7c50976ec4348c777bac557134b0da6aa0010e9b",
+    "tests/fixtures/v0.10.7/t5.uma/runs/TS_dma_N/scheduler_run.json": "c33c802a963d096c5963032245e42fd250afb0e6353f6504c87878b862f36f00",
+    "tests/fixtures/v0.10.7/t5.uma/runs/TS_dma_N/ts_review.json": "e9a7944498fb5f560bfca40fd701671de1b98ed7d425f9e15a0ff8f6132face5",
+    "tests/fixtures/v0.10.7/t5.uma/runs/TS_dma_N14/scheduler_run.json": "d2b73b88a49804170ac1fcffeaf679102944301a4751356797bd109f85a03ccc",
+    "tests/fixtures/v0.10.7/t5.uma/runs/TS_dma_N14/ts_review.json": "bcd561d00f53a6c77f230927dd3b3d320dca150feab3c068a1f97d442254f6ba",
+    "tests/fixtures/v0.10.7/t5.uma/runs/TS_proline_N/scheduler_run.json": "5d60d93e6cef703067fb039e0640a0f4208aba1447887676bf6e943557d95312",
+    "tests/fixtures/v0.10.7/t5.uma/runs/TS_proline_N/ts_review.json": "bfffa45d0b98c84521dd8cfccf39824c297ab28f54812699e935816a636f7734",
+    "tests/fixtures/v0.10.7/t5.uma/runs/TS_proline_O/scheduler_run.json": "cb1d64481874610e16541fd563e12962b3a35de9b551548b943ebfda251885da",
+    "tests/fixtures/v0.10.7/t5.uma/runs/TS_proline_O/ts_review.json": "798b8e5f7aecabcea53985134e096c8dd6cd5412bc6b70592e7e39ebef1cf136"
+  },
+  "pre_ruled": [
+    {
+      "engine": "uma",
+      "id": "t5.dma_O13_ts_gate",
+      "note": "not computable: no_node:TS_dma_O",
+      "status": "fail",
+      "value": null
+    },
+    {
+      "engine": "uma",
+      "id": "t5.dma_gap_negative",
+      "note": "not computable: no_node:TS_dma_O",
+      "status": "fail",
+      "value": null
+    }
+  ],
+  "structures": {
+    "grafts": {
+      "graft_ts1b_n.gfn2": {
+        "converged": true
+      },
+      "graft_ts1b_n.uma": {
+        "converged": true
+      }
+    },
+    "molecules": {
+      "P1a_n": {
+        "counts": true,
+        "outcome": "found"
+      },
+      "P1b_x": {
+        "counts": true,
+        "outcome": "found"
+      },
+      "bis_cf3_tetrazine": {
+        "counts": true,
+        "outcome": "found"
+      },
+      "cyclobutene": {
+        "counts": true,
+        "outcome": "found"
+      },
+      "cyclopentadiene": {
+        "counts": true,
+        "outcome": "found"
+      },
+      "cyclopropene": {
+        "counts": true,
+        "outcome": "found"
+      },
+      "dimethoxybutadiene": {
+        "counts": true,
+        "outcome": "found"
+      },
+      "dimethylamine_enamine": {
+        "counts": true,
+        "outcome": "found"
+      },
+      "dimethyltetrazine": {
+        "counts": false,
+        "outcome": "stop"
+      },
+      "nitrosobenzene": {
+        "counts": true,
+        "outcome": "found"
+      },
+      "proline_enamine": {
+        "counts": true,
+        "outcome": "found"
+      }
+    },
+    "recovered": {
+      "O_Anti_10": true
+    },
+    "ts": {
+      "N_14": {
+        "compared": false,
+        "outcome": "found",
+        "reason": "our own rotamer, not claimed to be the same"
+      },
+      "N_14_prime": {
+        "compared": true,
+        "difference_kcal_mol": 5.7750858079772325,
+        "marked": true,
+        "old": -613.1485278011256,
+        "ours": -613.1393246160795,
+        "outcome": "found",
+        "quantity": "G_hartree"
+      },
+      "N_Anti_12": {
+        "compared": true,
+        "difference_kcal_mol": 4.165559298758283,
+        "marked": true,
+        "old": -879.1484362488866,
+        "ours": -879.1417980075995,
+        "outcome": "found",
+        "quantity": "G_hartree"
+      },
+      "O_13": {
+        "outcome": "stop"
+      },
+      "O_Anti_10": {
+        "compared": false,
+        "outcome": "found",
+        "reason": "no stored node energy for this TS (failed node)"
+      },
+      "O_Syn_11": {
+        "compared": false,
+        "outcome": "found",
+        "reason": "no stored node energy for this TS (failed node)"
+      },
+      "TS1a_n": {
+        "compared": true,
+        "difference_kcal_mol": -2.9445905964378536e-05,
+        "marked": false,
+        "old": -310.5473989967102,
+        "ours": -310.54739904363527,
+        "outcome": "found",
+        "quantity": "G_hartree"
+      },
+      "TS1a_x": {
+        "compared": true,
+        "difference_kcal_mol": -0.00010324408490400135,
+        "marked": false,
+        "old": -310.5400651001265,
+        "ours": -310.54006526465645,
+        "outcome": "found",
+        "quantity": "G_hartree"
+      },
+      "TS1b_n": {
+        "compared": true,
+        "difference_kcal_mol": -0.0001351574838375989,
+        "marked": false,
+        "old": -349.8466881733308,
+        "ours": -349.84668838871795,
+        "outcome": "found",
+        "quantity": "G_hartree"
+      },
+      "TS1b_x": {
+        "compared": true,
+        "difference_kcal_mol": 0.0002345972792821618,
+        "marked": false,
+        "old": -349.8444406053801,
+        "ours": -349.84444023152554,
+        "outcome": "found",
+        "quantity": "G_hartree"
+      },
+      "TS3a": {
+        "compared": false,
+        "outcome": "found",
+        "reason": "no barrier in our run"
+      },
+      "TS4a": {
+        "compared": true,
+        "difference_kcal_mol": -3.0539487382278363,
+        "marked": true,
+        "old": 14.599655876128802,
+        "ours": 11.545707137900965,
+        "outcome": "found",
+        "quantity": "dG_dagger_1M_kcal_mol"
+      }
+    }
+  },
+  "tiers": {
+    "t1": {
+      "gfn2": {
+        "counts": {
+          "fail": 0,
+          "not_computable": 0,
+          "pass": 6,
+          "reported": 1
+        },
+        "rows": [
+          {
+            "bound": 2,
+            "id": "t1.conformers",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "count",
+            "value": 5
+          },
+          {
+            "bound": true,
+            "id": "t1.lowest_has_no_imaginary_mode",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": 1e-12,
+            "id": "t1.weights_sum_to_one",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "dimensionless",
+            "value": 0.0
+          },
+          {
+            "bound": 1e-12,
+            "id": "t1.boltzmann_g_not_above_lowest",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "hartree",
+            "value": -0.00025796937320876623
+          },
+          {
+            "bound": true,
+            "id": "t1.kept_members_topology_intact",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": null,
+            "id": "t1.scis_supplement_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "count",
+            "value": {
+              "engine_members": [
+                {
+                  "label": "main",
+                  "level_id": "gfn2",
+                  "node_id": "dimethoxybutadiene",
+                  "s_cis": 3,
+                  "total": 5,
+                  "without_geometry": 0
+                }
+              ],
+              "openconf": {
+                "diene_v1": {
+                  "s_cis": 8,
+                  "total": 10
+                },
+                "none": {
+                  "s_cis": 0,
+                  "total": 2
+                }
+              },
+              "random_seed": 42,
+              "smiles": "C=C(/C=C/OC)OC"
+            }
+          },
+          {
+            "bound": true,
+            "id": "t1.summary_written",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          }
+        ]
+      },
+      "uma": {
+        "counts": {
+          "fail": 0,
+          "not_computable": 0,
+          "pass": 6,
+          "reported": 1
+        },
+        "rows": [
+          {
+            "bound": 2,
+            "id": "t1.conformers",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "count",
+            "value": 5
+          },
+          {
+            "bound": true,
+            "id": "t1.lowest_has_no_imaginary_mode",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": 1e-12,
+            "id": "t1.weights_sum_to_one",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "dimensionless",
+            "value": 0.0
+          },
+          {
+            "bound": 1e-12,
+            "id": "t1.boltzmann_g_not_above_lowest",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "hartree",
+            "value": -0.00035619842094547494
+          },
+          {
+            "bound": true,
+            "id": "t1.kept_members_topology_intact",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": null,
+            "id": "t1.scis_supplement_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "count",
+            "value": {
+              "engine_members": [
+                {
+                  "label": "main",
+                  "level_id": "uma",
+                  "node_id": "dimethoxybutadiene",
+                  "s_cis": 3,
+                  "total": 5,
+                  "without_geometry": 0
+                }
+              ],
+              "openconf": {
+                "diene_v1": {
+                  "s_cis": 8,
+                  "total": 10
+                },
+                "none": {
+                  "s_cis": 0,
+                  "total": 2
+                }
+              },
+              "random_seed": 42,
+              "smiles": "C=C(/C=C/OC)OC"
+            }
+          },
+          {
+            "bound": true,
+            "id": "t1.summary_written",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          }
+        ]
+      }
+    },
+    "t2": {
+      "gfn2": {
+        "counts": {
+          "fail": 0,
+          "not_computable": 0,
+          "pass": 4,
+          "reported": 3
+        },
+        "rows": [
+          {
+            "bound": null,
+            "id": "t2.dG_r_gas_present",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "kcal_mol",
+            "value": -52.35986243237574
+          },
+          {
+            "bound": [
+              -42.0,
+              -20.0
+            ],
+            "id": "t2.dG_r_gas_window",
+            "kind": "physics",
+            "note": "outside the bound; gated on uma only (ADR-0047)",
+            "status": "reported",
+            "unit": "kcal_mol",
+            "value": -52.35986243237574
+          },
+          {
+            "bound": -34.17,
+            "id": "t2.dG_r_solvated_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "kcal_mol",
+            "value": -49.80438999503333
+          },
+          {
+            "bound": true,
+            "id": "t2.second_run_gas_tasks_cached",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": true,
+            "id": "t2.second_run_sp_tasks_computed",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": null,
+            "id": "t2.second_run_gas_cache_hits_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "count",
+            "value": {
+              "A:1:0:gfn2:cyclopentadiene:t1:0:conformer_search": 1,
+              "A:1:0:gfn2:cyclopentadiene:t1:0:frequency": 1,
+              "A:1:0:gfn2:cyclopentadiene:t1:0:geometry_opt": 1,
+              "A:1:0:gfn2:cyclopropene:t1:0:conformer_search": 1,
+              "A:1:0:gfn2:cyclopropene:t1:0:frequency": 1,
+              "A:1:0:gfn2:cyclopropene:t1:0:geometry_opt": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:conformer_search": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:frequency": 1,
+              "A:2:0:gfn2:P1a_n:t1:0:geometry_opt": 1
+            }
+          },
+          {
+            "bound": true,
+            "id": "t2.summary_written",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          }
+        ]
+      },
+      "uma": {
+        "counts": {
+          "fail": 0,
+          "not_computable": 0,
+          "pass": 5,
+          "reported": 2
+        },
+        "rows": [
+          {
+            "bound": null,
+            "id": "t2.dG_r_gas_present",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "kcal_mol",
+            "value": -32.00464276122107
+          },
+          {
+            "bound": [
+              -42.0,
+              -20.0
+            ],
+            "id": "t2.dG_r_gas_window",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "kcal_mol",
+            "value": -32.00464276122107
+          },
+          {
+            "bound": -34.17,
+            "id": "t2.dG_r_solvated_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "kcal_mol",
+            "value": -50.140448055859835
+          },
+          {
+            "bound": true,
+            "id": "t2.second_run_gas_tasks_cached",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": true,
+            "id": "t2.second_run_sp_tasks_computed",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": null,
+            "id": "t2.second_run_gas_cache_hits_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "count",
+            "value": {
+              "A:1:0:uma:cyclopentadiene:t1:0:conformer_search": 1,
+              "A:1:0:uma:cyclopentadiene:t1:0:frequency": 1,
+              "A:1:0:uma:cyclopentadiene:t1:0:geometry_opt": 1,
+              "A:1:0:uma:cyclopropene:t1:0:conformer_search": 1,
+              "A:1:0:uma:cyclopropene:t1:0:frequency": 1,
+              "A:1:0:uma:cyclopropene:t1:0:geometry_opt": 1,
+              "A:2:0:uma:P1a_n:t1:0:conformer_search": 1,
+              "A:2:0:uma:P1a_n:t1:0:frequency": 1,
+              "A:2:0:uma:P1a_n:t1:0:geometry_opt": 1
+            }
+          },
+          {
+            "bound": true,
+            "id": "t2.summary_written",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          }
+        ]
+      }
+    },
+    "t3": {
+      "gfn2": {
+        "counts": {
+          "fail": 0,
+          "not_computable": 0,
+          "pass": 3,
+          "reported": 3
+        },
+        "rows": [
+          {
+            "bound": {
+              "TS1a_n": "computed",
+              "TS1b_n": "computed"
+            },
+            "id": "t3.ts_gates_pass",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "status",
+            "value": {
+              "TS1a_n": "computed",
+              "TS1b_n": "computed"
+            }
+          },
+          {
+            "bound": [
+              10.7,
+              24.7
+            ],
+            "id": "t3.TS1a_n_dG_dagger_window",
+            "kind": "physics",
+            "note": "within the bound; gated on uma only (ADR-0047)",
+            "status": "reported",
+            "unit": "kcal_mol",
+            "value": 12.932795069490552
+          },
+          {
+            "bound": [
+              20.0,
+              34.0
+            ],
+            "id": "t3.TS1b_n_dG_dagger_window",
+            "kind": "physics",
+            "note": "outside the bound; gated on uma only (ADR-0047)",
+            "status": "reported",
+            "unit": "kcal_mol",
+            "value": 18.443438077631072
+          },
+          {
+            "bound": true,
+            "id": "t3.ts_topology_records_allowed_forming",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": null,
+            "id": "t3.ts_topology_seed_only_nodes",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "count",
+            "value": {
+              "main": [
+                "TS1a_n"
+              ]
+            }
+          },
+          {
+            "bound": true,
+            "id": "t3.summary_written",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          }
+        ]
+      },
+      "uma": {
+        "counts": {
+          "fail": 0,
+          "not_computable": 0,
+          "pass": 5,
+          "reported": 1
+        },
+        "rows": [
+          {
+            "bound": {
+              "TS1a_n": "computed",
+              "TS1b_n": "computed"
+            },
+            "id": "t3.ts_gates_pass",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "status",
+            "value": {
+              "TS1a_n": "computed",
+              "TS1b_n": "computed"
+            }
+          },
+          {
+            "bound": [
+              10.7,
+              24.7
+            ],
+            "id": "t3.TS1a_n_dG_dagger_window",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "kcal_mol",
+            "value": 19.582244922994086
+          },
+          {
+            "bound": [
+              20.0,
+              34.0
+            ],
+            "id": "t3.TS1b_n_dG_dagger_window",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "kcal_mol",
+            "value": 29.093874864893106
+          },
+          {
+            "bound": true,
+            "id": "t3.ts_topology_records_allowed_forming",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": null,
+            "id": "t3.ts_topology_seed_only_nodes",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "count",
+            "value": {}
+          },
+          {
+            "bound": true,
+            "id": "t3.summary_written",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          }
+        ]
+      }
+    },
+    "t4": {
+      "gfn2": {
+        "counts": {
+          "fail": 0,
+          "not_computable": 0,
+          "pass": 4,
+          "reported": 4
+        },
+        "rows": [
+          {
+            "bound": true,
+            "id": "t4.ts_gates_pass",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": "endo",
+            "id": "t4.major_is_endo",
+            "kind": "physics",
+            "note": "within the bound; gated on uma only (ADR-0047)",
+            "status": "reported",
+            "unit": "pathway",
+            "value": "endo"
+          },
+          {
+            "bound": 0.5,
+            "id": "t4.ddG_dagger_above_half",
+            "kind": "physics",
+            "note": "within the bound; gated on uma only (ADR-0047)",
+            "status": "reported",
+            "unit": "kcal_mol",
+            "value": 3.9780302132416727
+          },
+          {
+            "bound": true,
+            "id": "t4.pruning_consistent",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": null,
+            "id": "t4.pruning_fired_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "count",
+            "value": {
+              "endo_exo_ddG": [
+                "downstream_exo_minor"
+              ]
+            }
+          },
+          {
+            "bound": true,
+            "id": "t4.ts_topology_records_allowed_forming",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": null,
+            "id": "t4.ts_topology_seed_only_nodes",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "count",
+            "value": {
+              "unmapped": [
+                "TS1a_n"
+              ]
+            }
+          },
+          {
+            "bound": true,
+            "id": "t4.summary_written",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          }
+        ]
+      },
+      "uma": {
+        "counts": {
+          "fail": 0,
+          "not_computable": 0,
+          "pass": 6,
+          "reported": 2
+        },
+        "rows": [
+          {
+            "bound": true,
+            "id": "t4.ts_gates_pass",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": "endo",
+            "id": "t4.major_is_endo",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "pathway",
+            "value": "endo"
+          },
+          {
+            "bound": 0.5,
+            "id": "t4.ddG_dagger_above_half",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "kcal_mol",
+            "value": 4.601954293723477
+          },
+          {
+            "bound": true,
+            "id": "t4.pruning_consistent",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": null,
+            "id": "t4.pruning_fired_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "count",
+            "value": {}
+          },
+          {
+            "bound": true,
+            "id": "t4.ts_topology_records_allowed_forming",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": null,
+            "id": "t4.ts_topology_seed_only_nodes",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "count",
+            "value": {}
+          },
+          {
+            "bound": true,
+            "id": "t4.summary_written",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          }
+        ]
+      }
+    },
+    "t5": {
+      "gfn2": {
+        "counts": {
+          "fail": 0,
+          "not_computable": 10,
+          "pass": 1,
+          "reported": 5
+        },
+        "rows": [
+          {
+            "bound": "computed",
+            "id": "t5.dma_O13_ts_gate",
+            "kind": "physics",
+            "note": "no_node:TS_dma_O; gated on uma only (ADR-0047)",
+            "status": "not_computable",
+            "unit": "status",
+            "value": null
+          },
+          {
+            "bound": "computed",
+            "id": "t5.dma_N14p_ts_gate",
+            "kind": "physics",
+            "note": "outside the bound; gated on uma only (ADR-0047)",
+            "status": "reported",
+            "unit": "status",
+            "value": "failed"
+          },
+          {
+            "bound": 0.0,
+            "id": "t5.dma_gap_negative",
+            "kind": "physics",
+            "note": "no_node:TS_dma_O; gated on uma only (ADR-0047)",
+            "status": "not_computable",
+            "unit": "kcal_mol",
+            "value": null
+          },
+          {
+            "bound": true,
+            "id": "t5.spectator_rings_intact",
+            "kind": "physics",
+            "note": "within the bound; gated on uma only (ADR-0047)",
+            "status": "reported",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": -3.7,
+            "id": "t5.dma_gap_literature",
+            "kind": "physics",
+            "note": "no_node:TS_dma_O",
+            "status": "not_computable",
+            "unit": "kcal_mol",
+            "value": null
+          },
+          {
+            "bound": 2.5,
+            "id": "t5.proline_gap_reported",
+            "kind": "physics",
+            "note": "no_energy:TS_proline_N@gfn2",
+            "status": "not_computable",
+            "unit": "kcal_mol",
+            "value": null
+          },
+          {
+            "bound": 22.2,
+            "id": "t5.proline_span_reported",
+            "kind": "physics",
+            "note": "no_energy:TS_proline_O@gfn2",
+            "status": "not_computable",
+            "unit": "kcal_mol",
+            "value": null
+          },
+          {
+            "bound": null,
+            "id": "t5.proline_O_outcome_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "status",
+            "value": "failed:all_templates_failed (seed:ts_search_failed:no_reaction_mode)"
+          },
+          {
+            "bound": null,
+            "id": "t5.proline_N_outcome_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "status",
+            "value": "failed:all_templates_failed (seed:ts_validation_failed)"
+          },
+          {
+            "bound": null,
+            "id": "t5.N14_outcome_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "status",
+            "value": "failed:all_templates_failed (seed:ts_search_failed:max_steps)"
+          },
+          {
+            "bound": "proline_enamine",
+            "id": "t5.wiring_tdi_is_enamine",
+            "kind": "wiring",
+            "note": "not computable: no O-attack TS converged",
+            "status": "not_computable",
+            "unit": "node_id",
+            "value": null
+          },
+          {
+            "bound": [
+              "TS_proline_O",
+              "O_Anti_10"
+            ],
+            "id": "t5.wiring_tdts_is_O_Anti_10",
+            "kind": "wiring",
+            "note": "not computable: no O-attack TS converged",
+            "status": "not_computable",
+            "unit": "node_id,template_id",
+            "value": null
+          },
+          {
+            "bound": 0.0,
+            "id": "t5.wiring_tof_span_positive",
+            "kind": "wiring",
+            "note": "not computable: no O-attack TS converged",
+            "status": "not_computable",
+            "unit": "per_s",
+            "value": null
+          },
+          {
+            "bound": 0.0,
+            "id": "t5.wiring_tof_sos_positive",
+            "kind": "wiring",
+            "note": "not computable: no O-attack TS converged",
+            "status": "not_computable",
+            "unit": "per_s",
+            "value": null
+          },
+          {
+            "bound": null,
+            "id": "t5.wiring_dG_rxn_finite",
+            "kind": "wiring",
+            "note": "not computable: no O-attack TS converged",
+            "status": "not_computable",
+            "unit": "kcal_mol",
+            "value": null
+          },
+          {
+            "bound": true,
+            "id": "t5.summary_written",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          }
+        ]
+      },
+      "uma": {
+        "counts": {
+          "fail": 2,
+          "not_computable": 1,
+          "pass": 8,
+          "reported": 5
+        },
+        "rows": [
+          {
+            "bound": "computed",
+            "id": "t5.dma_O13_ts_gate",
+            "kind": "physics",
+            "note": "not computable: no_node:TS_dma_O",
+            "status": "fail",
+            "unit": "status",
+            "value": null
+          },
+          {
+            "bound": "computed",
+            "id": "t5.dma_N14p_ts_gate",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "status",
+            "value": "computed"
+          },
+          {
+            "bound": 0.0,
+            "id": "t5.dma_gap_negative",
+            "kind": "physics",
+            "note": "not computable: no_node:TS_dma_O",
+            "status": "fail",
+            "unit": "kcal_mol",
+            "value": null
+          },
+          {
+            "bound": true,
+            "id": "t5.spectator_rings_intact",
+            "kind": "physics",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          },
+          {
+            "bound": -3.7,
+            "id": "t5.dma_gap_literature",
+            "kind": "physics",
+            "note": "no_node:TS_dma_O",
+            "status": "not_computable",
+            "unit": "kcal_mol",
+            "value": null
+          },
+          {
+            "bound": 2.5,
+            "id": "t5.proline_gap_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "kcal_mol",
+            "value": -5.453717885638336
+          },
+          {
+            "bound": 22.2,
+            "id": "t5.proline_span_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "kcal_mol",
+            "value": 31.036288606603286
+          },
+          {
+            "bound": null,
+            "id": "t5.proline_O_outcome_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "status",
+            "value": "computed@O_Anti_10"
+          },
+          {
+            "bound": null,
+            "id": "t5.proline_N_outcome_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "status",
+            "value": "computed@N_Anti_12"
+          },
+          {
+            "bound": null,
+            "id": "t5.N14_outcome_reported",
+            "kind": "physics",
+            "note": "report-only, never gated",
+            "status": "reported",
+            "unit": "status",
+            "value": "computed@N_14"
+          },
+          {
+            "bound": "proline_enamine",
+            "id": "t5.wiring_tdi_is_enamine",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "node_id",
+            "value": "proline_enamine"
+          },
+          {
+            "bound": [
+              "TS_proline_O",
+              "O_Anti_10"
+            ],
+            "id": "t5.wiring_tdts_is_O_Anti_10",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "node_id,template_id",
+            "value": [
+              "TS_proline_O",
+              "O_Anti_10"
+            ]
+          },
+          {
+            "bound": 0.0,
+            "id": "t5.wiring_tof_span_positive",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "per_s",
+            "value": 1.1053622982919168e-10
+          },
+          {
+            "bound": 0.0,
+            "id": "t5.wiring_tof_sos_positive",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "per_s",
+            "value": 1.1052466625187024e-10
+          },
+          {
+            "bound": null,
+            "id": "t5.wiring_dG_rxn_finite",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "kcal_mol",
+            "value": -5.430265780342551
+          },
+          {
+            "bound": true,
+            "id": "t5.summary_written",
+            "kind": "wiring",
+            "note": "",
+            "status": "pass",
+            "unit": "bool",
+            "value": true
+          }
+        ]
+      }
+    }
+  },
+  "ts_review": {
+    "crest_t5.uma": {
+      "members": 4,
+      "rows": [
+        {
+          "bundle_id": "plan|TS_dma_N|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -403.5837745210768,
+          "level_id": "uma",
+          "member_index": 8,
+          "mode_file": "TS_dma_N.N_14_prime.uma.m8.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS_dma_N",
+          "pairs": [
+            {
+              "d_minus_angstrom": 1.9166413645959843,
+              "d_plus_angstrom": 1.7499513985605437,
+              "d_ts_angstrom": 1.8330368508297916,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 2,
+              "j": 4,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.6440424805546394,
+              "d_plus_angstrom": 2.53881526068676,
+              "d_ts_angstrom": 2.5913148496082066,
+              "elements": [
+                "C",
+                "O"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.2901597944217236,
+              "d_plus_angstrom": 2.1936680827416644,
+              "d_ts_angstrom": 2.2418187070769124,
+              "elements": [
+                "N",
+                "H"
+              ],
+              "i": 4,
+              "j": 24,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.759033698988028,
+              "d_plus_angstrom": 2.6720803253930687,
+              "d_ts_angstrom": 2.7154034666325373,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 11,
+              "role": "other"
+            }
+          ],
+          "source": "crest:219",
+          "status": "ok",
+          "template_id": "N_14_prime",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS_dma_N.N_14_prime.uma.m8",
+          "xyz": "TS_dma_N.N_14_prime.uma.m8.xyz"
+        },
+        {
+          "bundle_id": "plan|TS_dma_N14|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -363.4636553035226,
+          "level_id": "uma",
+          "member_index": 4,
+          "mode_file": "TS_dma_N14.N_14.uma.m4.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS_dma_N14",
+          "pairs": [
+            {
+              "d_minus_angstrom": 1.8914915972800443,
+              "d_plus_angstrom": 1.7252388852296856,
+              "d_ts_angstrom": 1.8082376856486542,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 2,
+              "j": 4,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.5605726527780805,
+              "d_plus_angstrom": 2.459137010298793,
+              "d_ts_angstrom": 2.5096147506141255,
+              "elements": [
+                "C",
+                "O"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.7503587610758764,
+              "d_plus_angstrom": 2.6515656034178376,
+              "d_ts_angstrom": 2.7007451680786176,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 11,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.783726366654948,
+              "d_plus_angstrom": 2.700561996711195,
+              "d_ts_angstrom": 2.7420211180988376,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 3,
+              "j": 4,
+              "role": "other"
+            }
+          ],
+          "source": "crest:103",
+          "status": "ok",
+          "template_id": "N_14",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS_dma_N14.N_14.uma.m4",
+          "xyz": "TS_dma_N14.N_14.uma.m4.xyz"
+        },
+        {
+          "bundle_id": "plan|N|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -396.2797105476294,
+          "level_id": "uma",
+          "member_index": 2,
+          "mode_file": "TS_proline_N.N_Anti_12.uma.m2.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS_proline_N",
+          "pairs": [
+            {
+              "d_minus_angstrom": 1.9425696913444972,
+              "d_plus_angstrom": 1.7750205633865344,
+              "d_ts_angstrom": 1.8587757700432832,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 8,
+              "j": 10,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.712877663643597,
+              "d_plus_angstrom": 2.6067664883382244,
+              "d_ts_angstrom": 2.659690227770896,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 8,
+              "j": 12,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.68922871962577,
+              "d_plus_angstrom": 2.5974938857213647,
+              "d_ts_angstrom": 2.643072620039033,
+              "elements": [
+                "C",
+                "O"
+              ],
+              "i": 8,
+              "j": 11,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.755350564704534,
+              "d_plus_angstrom": 2.6776369887817495,
+              "d_ts_angstrom": 2.7163595027168257,
+              "elements": [
+                "N",
+                "C"
+              ],
+              "i": 10,
+              "j": 32,
+              "role": "other"
+            }
+          ],
+          "source": "crest:14",
+          "status": "ok",
+          "template_id": "N_Anti_12",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS_proline_N.N_Anti_12.uma.m2",
+          "xyz": "TS_proline_N.N_Anti_12.uma.m2.xyz"
+        },
+        {
+          "bundle_id": "plan|O|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -343.454896475258,
+          "level_id": "uma",
+          "member_index": 10,
+          "mode_file": "TS_proline_O.O_Anti_10.uma.m10.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS_proline_O",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.0724772683954,
+              "d_plus_angstrom": 1.8954996025820041,
+              "d_ts_angstrom": 1.9839688132881523,
+              "elements": [
+                "C",
+                "O"
+              ],
+              "i": 1,
+              "j": 19,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.878319668691658,
+              "d_plus_angstrom": 2.774861157924613,
+              "d_ts_angstrom": 2.82657062549302,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 1,
+              "j": 20,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.8461989215771357,
+              "d_plus_angstrom": 2.745085997602417,
+              "d_ts_angstrom": 2.7955993813313094,
+              "elements": [
+                "O",
+                "C"
+              ],
+              "i": 19,
+              "j": 33,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.5840307332746315,
+              "d_plus_angstrom": 2.517040074980332,
+              "d_ts_angstrom": 2.550195032443597,
+              "elements": [
+                "C",
+                "O"
+              ],
+              "i": 2,
+              "j": 19,
+              "role": "other"
+            }
+          ],
+          "source": "crest:56",
+          "status": "ok",
+          "template_id": "O_Anti_10",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS_proline_O.O_Anti_10.uma.m10",
+          "xyz": "TS_proline_O.O_Anti_10.uma.m10.xyz"
+        }
+      ]
+    },
+    "t3.gfn2/runs/main": {
+      "members": 2,
+      "rows": [
+        {
+          "bundle_id": "plan|TS1a_n|xtb_subprocess|xtb 6.8.0|none",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -290.28406115753216,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "mode_file": "TS1a_n.TS1a_n.gfn2.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1a_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.308399950117185,
+              "d_plus_angstrom": 2.501738595187295,
+              "d_ts_angstrom": 2.405046138018978,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.308439602504739,
+              "d_plus_angstrom": 2.501766802189022,
+              "d_ts_angstrom": 2.405080054239359,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.7502570832362694,
+              "d_plus_angstrom": 2.9014215209038943,
+              "d_ts_angstrom": 2.825562046053846,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 9,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.7502908274300584,
+              "d_plus_angstrom": 2.901440079146712,
+              "d_ts_angstrom": 2.8255882284048393,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 3,
+              "j": 13,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.897503721101938,
+              "d_plus_angstrom": 3.0483723241775573,
+              "d_ts_angstrom": 2.9723193846725153,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            }
+          ],
+          "source": "seed",
+          "status": "ok",
+          "template_id": "TS1a_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1a_n.TS1a_n.gfn2.m0",
+          "xyz": "TS1a_n.TS1a_n.gfn2.m0.xyz"
+        },
+        {
+          "bundle_id": "plan|TS1b_n|xtb_subprocess|xtb 6.8.0|none",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -392.22401320540996,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "mode_file": "TS1b_n.TS1b_n.gfn2.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1b_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.2043781092340953,
+              "d_plus_angstrom": 2.402968560943359,
+              "d_ts_angstrom": 2.3036601358924456,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.2048922021299098,
+              "d_plus_angstrom": 2.403380553505981,
+              "d_ts_angstrom": 2.304123050316541,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.8335709916523144,
+              "d_plus_angstrom": 2.981382565109711,
+              "d_ts_angstrom": 2.9067404594493813,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.8337489487101406,
+              "d_plus_angstrom": 2.981535859893816,
+              "d_ts_angstrom": 2.90690490967627,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.669270659149292,
+              "d_plus_angstrom": 2.80816624721407,
+              "d_ts_angstrom": 2.7385220490074573,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 8,
+              "role": "other"
+            }
+          ],
+          "source": "seed",
+          "status": "ok",
+          "template_id": "TS1b_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1b_n.TS1b_n.gfn2.m0",
+          "xyz": "TS1b_n.TS1b_n.gfn2.m0.xyz"
+        }
+      ]
+    },
+    "t3.uma/runs/main": {
+      "members": 2,
+      "rows": [
+        {
+          "bundle_id": "plan|TS1a_n|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -453.22373428961487,
+          "level_id": "uma",
+          "member_index": 0,
+          "mode_file": "TS1a_n.TS1a_n.uma.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1a_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.2042177785387893,
+              "d_plus_angstrom": 2.382859452264312,
+              "d_ts_angstrom": 2.293527976415374,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.1914311111623856,
+              "d_plus_angstrom": 2.371314954120001,
+              "d_ts_angstrom": 2.2813611642394545,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.821693916753887,
+              "d_plus_angstrom": 2.952381139622808,
+              "d_ts_angstrom": 2.8864013777366453,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.8140051161529374,
+              "d_plus_angstrom": 2.9436921785582184,
+              "d_ts_angstrom": 2.8782124853283504,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.6763880787770673,
+              "d_plus_angstrom": 2.79353267559604,
+              "d_ts_angstrom": 2.7348400305319505,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 9,
+              "role": "other"
+            }
+          ],
+          "source": "seed",
+          "status": "ok",
+          "template_id": "TS1a_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1a_n.TS1a_n.uma.m0",
+          "xyz": "TS1a_n.TS1a_n.uma.m0.xyz"
+        },
+        {
+          "bundle_id": "plan|TS1b_n|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -577.1481628012251,
+          "level_id": "uma",
+          "member_index": 0,
+          "mode_file": "TS1b_n.TS1b_n.uma.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1b_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.1082123577479877,
+              "d_plus_angstrom": 2.305183081141194,
+              "d_ts_angstrom": 2.2066835578079607,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.109112385375819,
+              "d_plus_angstrom": 2.3041716230335085,
+              "d_ts_angstrom": 2.206628608851068,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.7747725104744267,
+              "d_plus_angstrom": 2.9096554012393745,
+              "d_ts_angstrom": 2.84136108564188,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.775116109566871,
+              "d_plus_angstrom": 2.908657583367716,
+              "d_ts_angstrom": 2.841017795421211,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.6104992972059655,
+              "d_plus_angstrom": 2.718159181666823,
+              "d_ts_angstrom": 2.6642608206029683,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 8,
+              "role": "other"
+            }
+          ],
+          "source": "seed",
+          "status": "ok",
+          "template_id": "TS1b_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1b_n.TS1b_n.uma.m0",
+          "xyz": "TS1b_n.TS1b_n.uma.m0.xyz"
+        }
+      ]
+    },
+    "t4.gfn2/runs/pruned": {
+      "members": 2,
+      "rows": [
+        {
+          "bundle_id": "plan|endo|xtb_subprocess|xtb 6.8.0|none",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -392.22401320540996,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "mode_file": "TS1b_n.TS1b_n.gfn2.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1b_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.2043781092340953,
+              "d_plus_angstrom": 2.402968560943359,
+              "d_ts_angstrom": 2.3036601358924456,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.2048922021299098,
+              "d_plus_angstrom": 2.403380553505981,
+              "d_ts_angstrom": 2.304123050316541,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.8335709916523144,
+              "d_plus_angstrom": 2.981382565109711,
+              "d_ts_angstrom": 2.9067404594493813,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.8337489487101406,
+              "d_plus_angstrom": 2.981535859893816,
+              "d_ts_angstrom": 2.90690490967627,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.669270659149292,
+              "d_plus_angstrom": 2.80816624721407,
+              "d_ts_angstrom": 2.7385220490074573,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 8,
+              "role": "other"
+            }
+          ],
+          "source": "seed",
+          "status": "ok",
+          "template_id": "TS1b_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1b_n.TS1b_n.gfn2.m0",
+          "xyz": "TS1b_n.TS1b_n.gfn2.m0.xyz"
+        },
+        {
+          "bundle_id": "plan|exo|xtb_subprocess|xtb 6.8.0|none",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -405.6213433999226,
+          "level_id": "gfn2",
+          "member_index": 1,
+          "mode_file": "TS1b_x.TS1b_x.gfn2.m1.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1b_x",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.2193389004078776,
+              "d_plus_angstrom": 2.4154885658582965,
+              "d_ts_angstrom": 2.3174051745432864,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.2191392770309415,
+              "d_plus_angstrom": 2.415724574323009,
+              "d_ts_angstrom": 2.31742349977297,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.8451900168764706,
+              "d_plus_angstrom": 2.991597941166471,
+              "d_ts_angstrom": 2.9176825099725976,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.8452567556495603,
+              "d_plus_angstrom": 2.9915189391863897,
+              "d_ts_angstrom": 2.9176750774032394,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.6798116723850627,
+              "d_plus_angstrom": 2.818161103700538,
+              "d_ts_angstrom": 2.748806131832509,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 3,
+              "j": 12,
+              "role": "other"
+            }
+          ],
+          "source": "openconf:0",
+          "status": "ok",
+          "template_id": "TS1b_x",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1b_x.TS1b_x.gfn2.m1",
+          "xyz": "TS1b_x.TS1b_x.gfn2.m1.xyz"
+        }
+      ]
+    },
+    "t4.gfn2/runs/unmapped": {
+      "members": 2,
+      "rows": [
+        {
+          "bundle_id": "plan|endo|xtb_subprocess|xtb 6.8.0|none",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -290.28406115753216,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "mode_file": "TS1a_n.TS1a_n.gfn2.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1a_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.308399950117185,
+              "d_plus_angstrom": 2.501738595187295,
+              "d_ts_angstrom": 2.405046138018978,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.308439602504739,
+              "d_plus_angstrom": 2.501766802189022,
+              "d_ts_angstrom": 2.405080054239359,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.7502570832362694,
+              "d_plus_angstrom": 2.9014215209038943,
+              "d_ts_angstrom": 2.825562046053846,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 9,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.7502908274300584,
+              "d_plus_angstrom": 2.901440079146712,
+              "d_ts_angstrom": 2.8255882284048393,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 3,
+              "j": 13,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.897503721101938,
+              "d_plus_angstrom": 3.0483723241775573,
+              "d_ts_angstrom": 2.9723193846725153,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            }
+          ],
+          "source": "seed",
+          "status": "ok",
+          "template_id": "TS1a_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1a_n.TS1a_n.gfn2.m0",
+          "xyz": "TS1a_n.TS1a_n.gfn2.m0.xyz"
+        },
+        {
+          "bundle_id": "plan|exo|xtb_subprocess|xtb 6.8.0|none",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -369.99059311685926,
+          "level_id": "gfn2",
+          "member_index": 0,
+          "mode_file": "TS1a_x.TS1a_x.gfn2.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1a_x",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.277132382048904,
+              "d_plus_angstrom": 2.473049966174946,
+              "d_ts_angstrom": 2.375074872861906,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.2771125429114965,
+              "d_plus_angstrom": 2.473076194251477,
+              "d_ts_angstrom": 2.3750781136838426,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.8753220844774474,
+              "d_plus_angstrom": 3.0251542444614388,
+              "d_ts_angstrom": 2.949571669683583,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.8753178829882904,
+              "d_plus_angstrom": 3.025138102286568,
+              "d_ts_angstrom": 2.9495610732107242,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.738451113496637,
+              "d_plus_angstrom": 2.885356196600441,
+              "d_ts_angstrom": 2.8116728374048074,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 3,
+              "j": 13,
+              "role": "other"
+            }
+          ],
+          "source": "seed",
+          "status": "ok",
+          "template_id": "TS1a_x",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1a_x.TS1a_x.gfn2.m0",
+          "xyz": "TS1a_x.TS1a_x.gfn2.m0.xyz"
+        }
+      ]
+    },
+    "t4.uma/runs/pruned": {
+      "members": 2,
+      "rows": [
+        {
+          "bundle_id": "plan|endo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -577.1542590593432,
+          "level_id": "uma",
+          "member_index": 0,
+          "mode_file": "TS1b_n.TS1b_n.uma.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1b_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.1082126668773764,
+              "d_plus_angstrom": 2.3051827771164426,
+              "d_ts_angstrom": 2.2066835578079607,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.1091122070147783,
+              "d_plus_angstrom": 2.30417180109654,
+              "d_ts_angstrom": 2.206628608851068,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.774771950023961,
+              "d_plus_angstrom": 2.909655960499539,
+              "d_ts_angstrom": 2.84136108564188,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.7751169481545546,
+              "d_plus_angstrom": 2.908656753632265,
+              "d_ts_angstrom": 2.841017795421211,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.610503331988566,
+              "d_plus_angstrom": 2.718155136049894,
+              "d_ts_angstrom": 2.6642608206029683,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 8,
+              "role": "other"
+            }
+          ],
+          "source": "seed",
+          "status": "ok",
+          "template_id": "TS1b_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1b_n.TS1b_n.uma.m0",
+          "xyz": "TS1b_n.TS1b_n.uma.m0.xyz"
+        },
+        {
+          "bundle_id": "plan|exo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -553.3703304302878,
+          "level_id": "uma",
+          "member_index": 1,
+          "mode_file": "TS1b_x.TS1b_x.uma.m1.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1b_x",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.1090312582428297,
+              "d_plus_angstrom": 2.3037229151561576,
+              "d_ts_angstrom": 2.206373457350319,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.171118501139216,
+              "d_plus_angstrom": 2.3492522100388955,
+              "d_ts_angstrom": 2.260182063706373,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.7832506562620947,
+              "d_plus_angstrom": 2.914142764405636,
+              "d_ts_angstrom": 2.8479593537478727,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.8123568584505905,
+              "d_plus_angstrom": 2.9406691583809548,
+              "d_ts_angstrom": 2.875754130345639,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.604693457605364,
+              "d_plus_angstrom": 2.7132432607916406,
+              "d_ts_angstrom": 2.6589085148985476,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 8,
+              "role": "other"
+            }
+          ],
+          "source": "openconf:0",
+          "status": "ok",
+          "template_id": "TS1b_x",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1b_x.TS1b_x.uma.m1",
+          "xyz": "TS1b_x.TS1b_x.uma.m1.xyz"
+        }
+      ]
+    },
+    "t4.uma/runs/unmapped": {
+      "members": 2,
+      "rows": [
+        {
+          "bundle_id": "plan|endo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -453.2292283273218,
+          "level_id": "uma",
+          "member_index": 0,
+          "mode_file": "TS1a_n.TS1a_n.uma.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1a_n",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.2042155600834628,
+              "d_plus_angstrom": 2.3828616701048557,
+              "d_ts_angstrom": 2.293527976415374,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.1914301930989883,
+              "d_plus_angstrom": 2.3713158743050364,
+              "d_ts_angstrom": 2.2813611642394545,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.821692471236023,
+              "d_plus_angstrom": 2.9523826306355265,
+              "d_ts_angstrom": 2.8864013777366453,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.814004131422133,
+              "d_plus_angstrom": 2.9436932021267257,
+              "d_ts_angstrom": 2.8782124853283504,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.676386562029912,
+              "d_plus_angstrom": 2.7935342057593924,
+              "d_ts_angstrom": 2.7348400305319505,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 9,
+              "role": "other"
+            }
+          ],
+          "source": "seed",
+          "status": "ok",
+          "template_id": "TS1a_n",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1a_n.TS1a_n.uma.m0",
+          "xyz": "TS1a_n.TS1a_n.uma.m0.xyz"
+        },
+        {
+          "bundle_id": "plan|exo|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -444.1458207178198,
+          "level_id": "uma",
+          "member_index": 0,
+          "mode_file": "TS1a_x.TS1a_x.uma.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS1a_x",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.2092193421916826,
+              "d_plus_angstrom": 2.4024589119693895,
+              "d_ts_angstrom": 2.3058291657015704,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 2,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.270834480613651,
+              "d_plus_angstrom": 2.446184020759831,
+              "d_ts_angstrom": 2.358500200784388,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 3,
+              "j": 5,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.8367044334910805,
+              "d_plus_angstrom": 2.9733137632889903,
+              "d_ts_angstrom": 2.9043779796369478,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 1,
+              "j": 3,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.8637137295417165,
+              "d_plus_angstrom": 2.998745884107773,
+              "d_ts_angstrom": 2.9305739905520216,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.686007697510703,
+              "d_plus_angstrom": 2.8110723154139645,
+              "d_ts_angstrom": 2.74841214538504,
+              "elements": [
+                "C",
+                "H"
+              ],
+              "i": 2,
+              "j": 9,
+              "role": "other"
+            }
+          ],
+          "source": "seed",
+          "status": "ok",
+          "template_id": "TS1a_x",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS1a_x.TS1a_x.uma.m0",
+          "xyz": "TS1a_x.TS1a_x.uma.m0.xyz"
+        }
+      ]
+    },
+    "t5.gfn2/runs/TS_dma_N": {
+      "members": 0,
+      "rows": []
+    },
+    "t5.gfn2/runs/TS_dma_N14": {
+      "members": 0,
+      "rows": []
+    },
+    "t5.gfn2/runs/TS_proline_N": {
+      "members": 0,
+      "rows": []
+    },
+    "t5.gfn2/runs/TS_proline_O": {
+      "members": 0,
+      "rows": []
+    },
+    "t5.uma/runs/TS_dma_N": {
+      "members": 1,
+      "rows": [
+        {
+          "bundle_id": "plan|TS_dma_N|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -403.6014646800431,
+          "level_id": "uma",
+          "member_index": 1,
+          "mode_file": "TS_dma_N.N_14_prime.uma.m1.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS_dma_N",
+          "pairs": [
+            {
+              "d_minus_angstrom": 1.9166409843248062,
+              "d_plus_angstrom": 1.74994819234127,
+              "d_ts_angstrom": 1.8330350458460964,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 2,
+              "j": 4,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.644046370017271,
+              "d_plus_angstrom": 2.5388171878699257,
+              "d_ts_angstrom": 2.591317766504139,
+              "elements": [
+                "C",
+                "O"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.2901468309806408,
+              "d_plus_angstrom": 2.1936576722409926,
+              "d_ts_angstrom": 2.2418070321952333,
+              "elements": [
+                "N",
+                "H"
+              ],
+              "i": 4,
+              "j": 24,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.759029944997522,
+              "d_plus_angstrom": 2.6720747509009453,
+              "d_ts_angstrom": 2.7153987736794756,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 11,
+              "role": "other"
+            }
+          ],
+          "source": "openconf:0",
+          "status": "ok",
+          "template_id": "N_14_prime",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS_dma_N.N_14_prime.uma.m1",
+          "xyz": "TS_dma_N.N_14_prime.uma.m1.xyz"
+        }
+      ]
+    },
+    "t5.uma/runs/TS_dma_N14": {
+      "members": 1,
+      "rows": [
+        {
+          "bundle_id": "plan|TS_dma_N14|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -363.46826321037383,
+          "level_id": "uma",
+          "member_index": 0,
+          "mode_file": "TS_dma_N14.N_14.uma.m0.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS_dma_N14",
+          "pairs": [
+            {
+              "d_minus_angstrom": 1.8914809508204313,
+              "d_plus_angstrom": 1.7252293496256796,
+              "d_ts_angstrom": 1.808227614931262,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 2,
+              "j": 4,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.5605639818027557,
+              "d_plus_angstrom": 2.459129257496746,
+              "d_ts_angstrom": 2.509606517902757,
+              "elements": [
+                "C",
+                "O"
+              ],
+              "i": 2,
+              "j": 5,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.7503487501771358,
+              "d_plus_angstrom": 2.651554186073183,
+              "d_ts_angstrom": 2.700734467603211,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 2,
+              "j": 11,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.783712541478162,
+              "d_plus_angstrom": 2.7005497419441773,
+              "d_ts_angstrom": 2.742008075571624,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 3,
+              "j": 4,
+              "role": "other"
+            }
+          ],
+          "source": "seed",
+          "status": "ok",
+          "template_id": "N_14",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS_dma_N14.N_14.uma.m0",
+          "xyz": "TS_dma_N14.N_14.uma.m0.xyz"
+        }
+      ]
+    },
+    "t5.uma/runs/TS_proline_N": {
+      "members": 1,
+      "rows": [
+        {
+          "bundle_id": "plan|N|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -396.3057607255788,
+          "level_id": "uma",
+          "member_index": 1,
+          "mode_file": "TS_proline_N.N_Anti_12.uma.m1.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS_proline_N",
+          "pairs": [
+            {
+              "d_minus_angstrom": 1.942539134772681,
+              "d_plus_angstrom": 1.7749924644388555,
+              "d_ts_angstrom": 1.858746452074623,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 8,
+              "j": 10,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.7128468912343746,
+              "d_plus_angstrom": 2.606736965270169,
+              "d_ts_angstrom": 2.659660097418465,
+              "elements": [
+                "C",
+                "C"
+              ],
+              "i": 8,
+              "j": 12,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.689203777851963,
+              "d_plus_angstrom": 2.5974724486879546,
+              "d_ts_angstrom": 2.6430494257013053,
+              "elements": [
+                "C",
+                "O"
+              ],
+              "i": 8,
+              "j": 11,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.7553333033085705,
+              "d_plus_angstrom": 2.677625455819283,
+              "d_ts_angstrom": 2.7163451514120953,
+              "elements": [
+                "N",
+                "C"
+              ],
+              "i": 10,
+              "j": 32,
+              "role": "other"
+            }
+          ],
+          "source": "openconf:1",
+          "status": "ok",
+          "template_id": "N_Anti_12",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS_proline_N.N_Anti_12.uma.m1",
+          "xyz": "TS_proline_N.N_Anti_12.uma.m1.xyz"
+        }
+      ]
+    },
+    "t5.uma/runs/TS_proline_O": {
+      "members": 1,
+      "rows": [
+        {
+          "bundle_id": "plan|O|uma_direct|2.26.0|uma-s-1p2p1@sha256:b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce",
+          "h_relabel": [],
+          "identity_rule": "exact",
+          "imaginary_frequency_cm1": -343.45733083816305,
+          "level_id": "uma",
+          "member_index": 1,
+          "mode_file": "TS_proline_O.O_Anti_10.uma.m1.mode.json",
+          "n_imaginary": 1,
+          "node_id": "TS_proline_O",
+          "pairs": [
+            {
+              "d_minus_angstrom": 2.072485009097371,
+              "d_plus_angstrom": 1.8955091080226074,
+              "d_ts_angstrom": 1.9839774260308505,
+              "elements": [
+                "C",
+                "O"
+              ],
+              "i": 1,
+              "j": 19,
+              "role": "forming"
+            },
+            {
+              "d_minus_angstrom": 2.8783243427475784,
+              "d_plus_angstrom": 2.7748639754649633,
+              "d_ts_angstrom": 2.8265743806063197,
+              "elements": [
+                "C",
+                "N"
+              ],
+              "i": 1,
+              "j": 20,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.8462041829321,
+              "d_plus_angstrom": 2.7450918737897902,
+              "d_ts_angstrom": 2.795604938845974,
+              "elements": [
+                "O",
+                "C"
+              ],
+              "i": 19,
+              "j": 33,
+              "role": "other"
+            },
+            {
+              "d_minus_angstrom": 2.58403871947705,
+              "d_plus_angstrom": 2.5170519609958055,
+              "d_ts_angstrom": 2.5502049541360394,
+              "elements": [
+                "C",
+                "O"
+              ],
+              "i": 2,
+              "j": 19,
+              "role": "other"
+            }
+          ],
+          "source": "fragment_embed:0",
+          "status": "ok",
+          "template_id": "O_Anti_10",
+          "tj_note": "",
+          "tj_verdict": "",
+          "ts_id": "TS_proline_O.O_Anti_10.uma.m1",
+          "xyz": "TS_proline_O.O_Anti_10.uma.m1.xyz"
+        }
+      ]
+    }
+  },
+  "version": "0.10.7"
+}

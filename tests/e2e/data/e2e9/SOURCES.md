@@ -183,8 +183,9 @@ Choices the SPEC left to the builder:
 `tests/e2e/five_tier.py` renders `t1.<engine>.plan.yaml`, `t2.<engine>.gas.plan.yaml`,
 `t2.<engine>.plan.yaml` and `t3.<engine>.plan.yaml` (`python tests/e2e/five_tier.py` rewrites them;
 `tests/unit/test_five_tier_harness.py` checks that they equal what it renders and that they bind).
-Their species and seeds are the e2e5 fixtures' (Liu, Paton, Kim, Liang, Houk, *J. Am. Chem. Soc.*
-**2013**, *135*, 15642, DOI [10.1021/ja408437u](https://doi.org/10.1021/ja408437u)); seed paths
+Their species and seeds are eta's own since v0.10.7 (the reactions are those of Liu, Paton, Kim, Liang,
+Houk, *J. Am. Chem. Soc.* **2013**, *135*, 15642, DOI
+[10.1021/ja408437u](https://doi.org/10.1021/ja408437u)); seed paths
 are embedded in each plan (v0.10.7: ours; slice 08). Free energies are quasi-RRHO (Grimme, *Chem. Eur. J.* **2012**, *18*,
 9955, DOI [10.1002/chem.201200497](https://doi.org/10.1002/chem.201200497)).
 
