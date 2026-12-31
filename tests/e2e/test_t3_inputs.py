@@ -29,8 +29,8 @@ E2E5 = DATA / "e2e5"
 XYZ = E2E5 / "xyz"
 
 # The sha256, formula and fragment count of eta's own file for each role (R30, slice 08: the sha256
-# moved from Liu's file, still recorded in HF1_SHA256 and SOURCES.md, to ours; formula and fragment
-# count are unchanged).
+# moved from Liu's file, still recorded in HF1_SHA256 (its SOURCES.md row left in v0.10.7), to
+# ours; formula and fragment count are unchanged).
 NEW_FILES = {
     "TS3a.xyz": ("45cbbf4732ec593f015fc4245927c0e8bcada143acf4177e9900b08cbf74b443", "C7H10N4", 2),
     "TS4a.xyz": ("6e75d8b637e87a7304f94f8dd1e37eaeedf2fd1c89ec974adca55e29841718fc", "C7H4F6N4", 2),
@@ -120,12 +120,25 @@ def test_file_sha256(name: str) -> None:
     assert hashlib.sha256(our_xyz(name).read_bytes()).hexdigest() == NEW_FILES[name][0]
 
 
-@pytest.mark.parametrize("name", sorted(NEW_FILES))
-def test_sources_row(name: str) -> None:
-    """SOURCES.md still has a row with Liu's file and its HF-1 sha256."""
+def test_sources_says_where_our_structures_come_from() -> None:
+    """SOURCES.md points at the recipe, the structure records and the fixtures, and Liu's SI.
+
+    R30 (slice 11, lead ruling 2026-12-31): it held a row with Liu's file and its HF-1 sha256 for
+    each Tier 3 structure; those files left git in v0.10.7 and the rows left with them.
+    """
     text = (E2E5 / "SOURCES.md").read_text(encoding="utf-8")
-    row = next(line for line in text.splitlines() if line.startswith(f"| `xyz/{name}`"))
-    assert HF1_SHA256[name] in row
+    assert "eta's own since v0.10.7" in text
+    assert "RECIPE.md" in text and "docs/prd/v0.10.7/structures/" in text
+    assert "tests/fixtures/v0.10.7/structures/" in text
+    assert "10.1021/ja408437u" in text
+
+
+@pytest.mark.parametrize("name", sorted(NEW_FILES))
+def test_sources_has_no_row_for_a_removed_liu_file(name: str) -> None:
+    """SOURCES.md has no row for Liu's file ``xyz/<name>`` and does not print its HF-1 sha256."""
+    text = (E2E5 / "SOURCES.md").read_text(encoding="utf-8")
+    assert not any(line.startswith(f"| `xyz/{name}`") for line in text.splitlines())
+    assert HF1_SHA256[name] not in text
 
 
 @pytest.mark.parametrize("name", sorted(NEW_FILES))

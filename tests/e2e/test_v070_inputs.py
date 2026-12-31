@@ -308,11 +308,11 @@ LIU_ROW = {
 
 
 def test_sources_has_a_matching_row_for_every_input() -> None:
-    """Each input is eta's own file or an embedded ``r_`` file, and SOURCES.md still lists it.
+    """Each input is eta's own file or an embedded ``r_`` file, and SOURCES.md lists it.
 
-    R30 (slice 08): the four inputs that were Liu's files are now eta's own structures; the
-    SOURCES.md rows of Liu's files stay (slice 10 rewrites them) and the embedded files keep
-    their sha256 row.
+    R30 (slice 11, lead ruling 2026-12-31): the four inputs that were Liu's files are eta's own
+    structures since v0.10.7, and the SOURCES.md rows of Liu's files are gone. The section lists
+    each of ours by its fixture path, and each embedded ``r_`` file keeps its sha256 row.
     """
     text = (E2E5 / "SOURCES.md").read_text(encoding="utf-8")
     section = text.split("## v0.7.0 E2E inputs", 1)[1]
@@ -326,8 +326,14 @@ def test_sources_has_a_matching_row_for_every_input() -> None:
             stem = name.removeprefix(OURS_REL).removesuffix(".xyz")
             assert (E2E5 / name).resolve() == our_xyz(LIU_ROW[stem]).resolve()
             (row,) = [
-                x for x in section.splitlines() if x.startswith(f"| `xyz/{LIU_ROW[stem]}.xyz`")
+                x
+                for x in section.splitlines()
+                if x.startswith(f"| `tests/fixtures/v0.10.7/structures/{stem}.xyz`")
             ]
+            assert "eta's own" in row
+            assert not any(
+                x.startswith(f"| `xyz/{LIU_ROW[stem]}.xyz`") for x in section.splitlines()
+            )
         else:
             starts = f"| `{name}`"
             (row,) = [line for line in section.splitlines() if line.startswith(starts)]

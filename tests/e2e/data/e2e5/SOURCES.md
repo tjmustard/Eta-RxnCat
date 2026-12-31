@@ -22,10 +22,10 @@ Paton et al., *Angew. Chem. Int. Ed.* 2011, 50, 10366, DOI 10.1002/anie.20110399
 **E(thermal) is the thermally corrected energy, not the electronic energy**; Paton's SI prints no
 electronic E.
 
-| File | Source | SI page | Energies as printed (Eh) | sha256 |
-|---|---|---|---|---|
-| `xyz/cyclobutenone.xyz` | Paton | S3 | E(thermal) −229.814586, H −229.813642, G −229.845861 | `c489e5124f42895bb0408f127aa10d51db70ccfbd72f4cf5c929c10052f4f30c` |
-| `xyz/TS_N4.xyz` | Paton | S6 | E(thermal) −423.703397, H −423.702453, G −423.744120 | `cf7e45014bdab5971b2c993da3f2d5125ce744a8def5bda64998e047dc3dc46f` |
+| File | Source | SI page | Energies as printed (Eh) | sha256 | Transcriber |
+|---|---|---|---|---|---|
+| `xyz/cyclobutenone.xyz` | Paton | S3 | E(thermal) −229.814586, H −229.813642, G −229.845861 | `c489e5124f42895bb0408f127aa10d51db70ccfbd72f4cf5c929c10052f4f30c` | team (spec-resolve; slice 07 re-transcription); **withdrawn 2026-12-14** |
+| `xyz/TS_N4.xyz` | Paton | S6 | E(thermal) −423.703397, H −423.702453, G −423.744120 | `cf7e45014bdab5971b2c993da3f2d5125ce744a8def5bda64998e047dc3dc46f` | team (spec-resolve; slice 07 re-transcription); **withdrawn 2026-12-14** |
 
 **Withdrawn on 2026-12-14: the two Paton structures.** No licence was found for the paper's supporting
 information, so `xyz/cyclobutenone.xyz`, `xyz/TS_N4.xyz`, the case file `t3_n4_unmapped.yaml` and the

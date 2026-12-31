@@ -7,7 +7,6 @@ fixture loader, with TJ's 1.5 kcal/mol threshold in the mapped one and no defaul
 """
 
 import hashlib
-import re
 import shutil
 from collections import Counter
 from pathlib import Path
@@ -57,23 +56,27 @@ def test_file_sha256(name: str) -> None:
     assert hashlib.sha256(our_xyz(name).read_bytes()).hexdigest() == NEW_FILES[name][0]
 
 
-@pytest.mark.parametrize("name", sorted(NEW_FILES))
-def test_sources_row(name: str) -> None:
-    """SOURCES.md still has a row with Liu's file, its HF-1 sha256 and its SI page."""
-    text = (E2E5 / "SOURCES.md").read_text(encoding="utf-8")
-    row = next(line for line in text.splitlines() if line.startswith(f"| `xyz/{name}`"))
-    assert HF1_SHA256[name] in row
-    assert re.search(r"\bS(9|10|20)\b", row)
-    assert "Liu" in row
+def test_sources_says_where_our_structures_come_from() -> None:
+    """SOURCES.md points at the recipe and the structure records, and keeps Liu's printed G.
 
-
-def test_sources_records_the_header_energies_and_procedure() -> None:
-    """SOURCES.md has the printed E/H/G of the transcribed files and the pdftotext procedure."""
+    R30 (slice 11, lead ruling 2026-12-31): it held a row per Liu file (HF-1 sha256, SI page) and
+    the transcription procedure with its pdftotext sha256; those files left git in v0.10.7 and the
+    rows and the procedure left with them. The printed free energies stay (Tier 4 references).
+    """
     text = (E2E5 / "SOURCES.md").read_text(encoding="utf-8")
-    for printed in ("−349.872275", "−349.679329", "−349.718879", "−349.957548", "−349.797634"):
+    assert "eta's own since v0.10.7" in text
+    assert "RECIPE.md" in text and "docs/prd/v0.10.7/structures/" in text
+    for printed in ("\u2212349.718879", "\u2212349.721825", "\u2212310.428509", "\u2212310.435319"):
         assert printed in text
-    assert "pdftotext" in text and "ja408437u_SI.pdf" in text
-    assert "98f37dc41f252f4e031e750d9343c3c478d4e5651940c3d0ed54e587b476f6af" in text
+    assert "10.1021/ja408437u" in text
+
+
+@pytest.mark.parametrize("name", sorted(NEW_FILES))
+def test_sources_has_no_row_for_a_removed_liu_file(name: str) -> None:
+    """SOURCES.md has no row for Liu's file ``xyz/<name>`` and does not print its HF-1 sha256."""
+    text = (E2E5 / "SOURCES.md").read_text(encoding="utf-8")
+    assert not any(line.startswith(f"| `xyz/{name}`") for line in text.splitlines())
+    assert HF1_SHA256[name] not in text
 
 
 @pytest.mark.parametrize("name", sorted(NEW_FILES))
