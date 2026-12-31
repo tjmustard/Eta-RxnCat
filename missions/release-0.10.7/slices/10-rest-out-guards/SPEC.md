@@ -2,7 +2,7 @@
 id: OPR.0.10.7.10
 slice: 10-rest-out-guards
 mission: release-0.10.7
-status: active
+status: done
 stage: wip
 verified: "2026-12-30 against c49451a (replan: six unit data files, T-26)"
 created: "2026-12-21"
@@ -10,7 +10,7 @@ intent: "The current version holds no structure from Liu 2013, Cheong 2004, Pato
 depends_on: [OPR.0.10.7.9]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: ["tests/e2e/data/e2e5/xyz/**", "tests/e2e/data/e2e9/xyz/**", "tests/fixtures/**", tests/withdrawn.sha256, tests/unit/test_publish_scrub.py, tests/unit/test_dump_stability.py, "tests/unit/**/*.py", tests/unit/casestudy/data/formulas/plans/gfn2.plan.json, tests/unit/casestudy/data/formulas/plans/uma.plan.json, tests/unit/casestudy/data/minimal/plans/gfn2.plan.json, tests/unit/casestudy/data/README.md, tests/unit/orchestrator/data/v070_member1_start.xyz, tests/unit/orchestrator/data/v070_sample6_start.xyz, tests/unit/review/data/v090_toy_run_data.json, "tests/data/old_format/**", missions/release-0.9.0/slices/06-five-tier-e2e-phase3/proof/excluded-samples.xyz.txt, missions/release-0.10.4/slices/16-ci-green/SPEC.md, missions/release-0.10.6/slices/09-graft-rmsd-tolerance/SPEC.md]

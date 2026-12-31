@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-guard.md - guard PASS: full suite 6407 passed exit 0 (worktree 676949f); end check 0 hits over 4693 files; 242 FILES.csv rows accounted (216 gone, 23 new contents, 3 rows removed); 212 withdrawn entries; scrub refuses removed paths and contents; plants found; mypy 0
+- proof/02-qa.md - qa PASS: PASS iter 1: FILES.csv 242 accounted; withdrawn 212 sha-checked; guard 7405cc5e HEAD/Start/main/17 tags 0, content-only 0; si 6409/1, nosi 6272/138, noextras 6269/141 exit 0; prepush fail=0 15128; apply-review 21 nodes
 
 ## Residue / caveats
 
