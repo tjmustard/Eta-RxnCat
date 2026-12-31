@@ -94,8 +94,8 @@ files; no geometry is new. The structures are eta's own since v0.10.7, in
 | `tests/fixtures/v0.10.7/structures/cyclopropene.relaxed.xyz` | reactant `cyclopropene` | eta's own (v0.10.7) |
 | `tests/fixtures/v0.10.7/structures/TS1a_n.result.xyz` | TS `TS1a_n` (endo) | eta's own (v0.10.7) |
 | `tests/fixtures/v0.10.7/structures/TS1a_x.result.xyz` | TS `TS1a_x` (exo) | eta's own (v0.10.7) |
-| `xyz/r_ethyl_cyclopropene.xyz` | library `ethyl` | generated, the fragment recipe above |
-| `xyz/r_npropyl_cyclopropene.xyz` | library `npropyl` | generated, the fragment recipe above |
+| `xyz/r_ethyl_cyclopropene.xyz` | library `ethyl` | generated, the fragment recipe above; sha256 `ea69e03013d57e3d847dffebad86840f9225669405526100cb32233c59ceb4d0` |
+| `xyz/r_npropyl_cyclopropene.xyz` | library `npropyl` | generated, the fragment recipe above; sha256 `e30b55b51a993b294d168e8230d9d5bb2026dbe02be883be98c5be474dfcee56` |
 
 **Reactant map on the cyclopropene** (site `c7`, measured in slice 10). The reactant has no diene, so
 the anti-H rule cannot apply: the map keeps the CH2 H that the fragment's `ring_h` pairs with (atom 3;
