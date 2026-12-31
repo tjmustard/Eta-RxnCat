@@ -10,7 +10,7 @@ intent: "The documents say what v0.10.7 contains and where its structures come f
 depends_on: [OPR.0.10.7.10]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [README.md, CHANGELOG.md, docs/licence-inventory.md, docs/case-studies/POLICY.md, docs/tutorials/openconf-conformers.md, tests/e2e/data/e2e5/SOURCES.md, tests/e2e/data/e2e8/SOURCES.md, tests/e2e/data/e2e9/SOURCES.md, docs/prd/v0.10.7/ACCEPTANCE_RESULT.json, tests/e2e/acceptance_record_v0107.py, tests/e2e/test_acceptance_record_v0107.py, pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, tests/unit/test_package.py]
@@ -156,13 +156,13 @@ US3, US5
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] `hyper_codegraph.py index`; progress `executing`; Start sha.
-- [ ] Re-measure the golden values at Start (`changed_rows` counts, outcomes, marks), read-only.
-- [ ] The record script and its test; write the record; commit nothing yet.
-- [ ] The texts, from the record. The version.
-- [ ] The three searches of section 3.
-- [ ] The suites through the host line at 4096 MiB (SR-2): with the SI, without the SI, and the no-extras suite, as slice 10's audit ran them. `test_references.py` and `tests/e2e/test_acceptance_record_v0107.py` in them. The gates below. Commit named files.
-- [ ] Updater once; proof; scrub again; private guard on the range; progress `executed`; hand back. **Don't push, don't tag.**
+- [x] `hyper_codegraph.py index`; progress `executing`; Start sha.
+- [x] Re-measure the golden values at Start (`changed_rows` counts, outcomes, marks), read-only.
+- [x] The record script and its test; write the record; commit nothing yet.
+- [x] The texts, from the record. The version. (version deferred to slice 12 by the lead's ruling of 2026-12-31)
+- [x] The three searches of section 3.
+- [x] The suites through the host line at 4096 MiB (SR-2): with the SI, without the SI, and the no-extras suite, as slice 10's audit ran them. `test_references.py` and `tests/e2e/test_acceptance_record_v0107.py` in them. The gates below. Commit named files.
+- [x] Updater once; proof; scrub again; private guard on the range (needs a clean tree: run on the proof commit, result in the handoff); progress `executed`; hand back. **Don't push, don't tag.**
 
 ## 4. The Negative Space (Constraints)
 
@@ -178,12 +178,12 @@ US3, US5
 
 ## Proof contract
 
-- [ ] The record: the script's command and exit, `cmp` with the committed file, the test's five parts and each refusal, and the golden values at Start beside the red team's at `151905d`.
-- [ ] Each changed number and the committed file it comes from, one row per number, including the structure counts, the three marked values with their quantities, and the Tier 5 UMA report-only values.
-- [ ] The three searches of section 3: commands and results, every hit classified; the whole-tree "as of this date" list with file and line.
-- [ ] Every sentence about a return of the removed files, and the §3 rule it follows.
-- [ ] The reference sweep of §1: every hit and what was done; `test_references.py` passing.
-- [ ] The suites against slice 10 (with SI, without SI, no-extras): passed, skipped and deselected. ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit. `git diff <Start> -- src` shows the version line only.
+- [x] The record: the script's command and exit, `cmp` with the committed file, the test's five parts and each refusal, and the golden values at Start beside the red team's at `151905d`.
+- [x] Each changed number and the committed file it comes from, one row per number, including the structure counts, the three marked values with their quantities, and the Tier 5 UMA report-only values.
+- [x] The three searches of section 3: commands and results, every hit classified; the whole-tree "as of this date" list with file and line.
+- [x] Every sentence about a return of the removed files, and the §3 rule it follows.
+- [x] The reference sweep of §1: every hit and what was done; `test_references.py` passing.
+- [x] The suites against slice 10 (with SI, without SI, no-extras): passed, skipped and deselected. ruff, the ruff format oracle, mypy, `hyper_lore.py validate` and the scrub, each with command and exit. `git diff <Start> -- src` shows the version line only.
 
 **The final gate is the lead's:** GitHub green on the branch, then main. Then the rewrite's own plan takes over, and TJ's go.
 

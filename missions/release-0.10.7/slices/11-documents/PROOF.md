@@ -6,10 +6,20 @@
 
 ## What this proves
 
-[Each Proof contract item, mapped to the artifact that demonstrates it]
+All six items are in `proof/01-guard.md`:
+
+- The record (command, exit, `cmp`, the test's parts and refusals, golden values at Start beside `151905d`): section 1.
+- Each changed number and its source: section 2.
+- The three searches and the "as of this date" list with file and line: sections 3 and 4.
+- Every sentence about a return of the removed files: section 5.
+- The reference sweep and `test_references.py`: section 6.
+- The suites against slice 10, the tool checks and the scrub: sections 7 and 8. The `src/` diff is empty, not "the version line only": the version bump moved to slice 12 (section 0, ruling C).
+- Beyond the contract: the three amended tests with the mutation check (section 0, ruling B).
 
 ## Artifacts
 
+- proof/01-guard.md - guard PASS: Record regenerates byte-identically (76 inputs); suites exit 0 at bec7fa5: 6434/1, 6297/138, 6294/141; golden values re-measured at Start match 151905d; scrub 0 violations
+
 ## Residue / caveats
 
-[What is not covered, and where it is tracked]
+Version bump, badge and the three README release entries go to slice 12 (draft saved in the lead's drafts folder, `v0.10.7-s12-carry/README_entries.md`). Two older release documents still mention the papers' SI structures (not edited). The touches of the three amended tests could not be added: `hyper_spec.py` has no verb for it. Details in `proof/01-guard.md`, section 9.
