@@ -31,7 +31,9 @@ electronic E.
 information, so `xyz/cyclobutenone.xyz`, `xyz/TS_N4.xyz`, the case file `t3_n4_unmapped.yaml` and the
 results computed from them (`t3_n4.uma.json`, `t3_n4.xtb.json`) are no longer in the current version.
 Their sha256s, the citation, the printed energies above and the v0.5.0 acceptance record stay. The
-release tags v0.5.0 to v0.10.6 still hold the files. `tests/withdrawn.sha256` refuses their return.
+release tags v0.5.0 to v0.10.6 still hold the files.
+Since the history rewrite of 2027-01-01 they don't: old releases keep their code but not this test data, and `docs/history-rewrite-2027-01-01.md` translates old commit ids.
+`tests/withdrawn.sha256` refuses their return.
 
 The Paton energies of cyclopentadiene, used for the N4 reference below, are as printed on Paton SI
 S2: E(thermal) −193.906541, H −193.905597, G −193.937243. Paton's Cp G equals Liu's −193.937241

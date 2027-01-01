@@ -2,9 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+**Point releases (from 2027-01-01).** TJ: "We should start implementing point releases so that we're not moving by a zero
+point x, we're moving by a zero point x dot y For these minor changes". The test: a change that only fixes or adjusts
+something that already exists is a point release (0.x.y); a change that adds something new a user would use or see is the
+next 0.x; an internal rewrite with nothing new to use counts as small. It applies going forward: releases already made or
+already announced keep their numbers.
+
 ## [Unreleased]
 
-## [0.10.7] - 2026-12-31
+## [0.10.7] - 2027-01-01
 
 v0.10.7 gives eta structures of its own for the Diels–Alder and proline cases of two papers, Liu, F.;
 Paton, R. S.; Kim, S.; Liang, Y.; Houk, K. N. *J. Am. Chem. Soc.* **2013**, *135*, 15642-15649, DOI
@@ -193,7 +199,7 @@ The promoted files are `tests/fixtures/v0.10.7/`.
 
 ### Changed
 
-- **Version 0.10.7** in `pyproject.toml`, `src/eta_rxncat/__init__.py` and `uv.lock`.
+- **Version 0.10.7** in `pyproject.toml`, `src/eta_rxncat/__init__.py`, `uv.lock` and `tests/unit/test_package.py`.
 - A TS ensemble keeps and refines the lower member index within `G_TIE_WINDOW_HARTREE`, at five sites in
   `orchestrator/ts_ensemble.py`, `orchestrator/refine.py` and `review/bundle.py` (ADR-0113).
 - On a `pyscf_gpu_cpu` level a P-RFO step inside the noise band is judged by the gradient norm
@@ -213,6 +219,7 @@ The promoted files are `tests/fixtures/v0.10.7/`.
   `t3_n4.xtb.json` (and their candidate copies), the case file `t3_n4_unmapped.yaml` and its end-to-end
   test. The v0.5.0 record keeps its energies, verdicts and sha256s, and nothing v0.5.0 reported changes.
   The N4 case can't be run from this version. The tags v0.5.0 to v0.10.6 still hold the files.
+  Since the history rewrite of 2027-01-01 they don't: old releases keep their code but not this test data, and `docs/history-rewrite-2027-01-01.md` translates old commit ids.
 - **1,122 candidate files and 161 proof screenshots, removed unopened on 2026-12-20.** Some may
   show structures that can't be shared, and telling which would mean opening them, so TJ decided on
   2026-12-14 to remove them all by name. Gone are the files under `tests/candidate_outputs/` for
@@ -220,6 +227,7 @@ The promoted files are `tests/fixtures/v0.10.7/`.
   five v0.7.0 and v0.8.0 slices. What was promoted to `tests/fixtures/` stays. The script for the
   v0.4.0 record lost its `merge` command, which looked up two old commits. As of 2026-12-20 the old
   tags still hold the removed files.
+  Since the history rewrite of 2027-01-01 they don't: old releases keep their code but not this test data, and `docs/history-rewrite-2027-01-01.md` translates old commit ids.
 - **The structures of the chiral-phosphoric-acid 2-aza-Cope case** (Falcone, B. N.; Grayson, M. N.
   *Org. Biomol. Chem.* **2021**, *19*, 3656-3664, DOI `10.1039/d0ob02458a`), removed on 2026-12-20.
   The paper's supporting information states no licence of its own, and TJ decided on 2026-12-14 to
@@ -229,6 +237,20 @@ The promoted files are `tests/fixtures/v0.10.7/`.
   and the tutorial stay. To run the case, write the four structures from the SI and build the graph
   (the tutorial's "Obtaining the SI"); without them the CPA tests that need a structure skip. As of
   2026-12-20 the old tags still hold the removed files.
+  Since the history rewrite of 2027-01-01 they don't: old releases keep their code but not this test data, and `docs/history-rewrite-2027-01-01.md` translates old commit ids.
+
+### History rewrite
+
+- **On 2027-01-01 the history was rewritten** so that no commit holds a structure from Liu 2013, Cheong 2004,
+  Paton 2011 or the chiral-phosphoric-acid paper (Falcone 2021), nor anything calculated from them.
+- **main's files didn't change.** The rewrite changed commits, not the files on main.
+- **Old releases v0.3.0 to v0.10.6 keep their code but lose that test data**, so their tests fail if they
+  are checked out.
+- **Old commit ids stop working.** [`docs/history-rewrite-2027-01-01.md`](docs/history-rewrite-2027-01-01.md)
+  translates them: every branch and tag, and the commits that files in this repository cite.
+- **It is the third rewrite.** The earlier two are described in
+  [`docs/history-rewrite-2026-12-08.md`](docs/history-rewrite-2026-12-08.md) and
+  [`docs/history-rewrite-2026-12-14.md`](docs/history-rewrite-2026-12-14.md).
 
 ### Documentation
 

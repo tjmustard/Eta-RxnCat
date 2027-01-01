@@ -25,10 +25,11 @@
 - a first metal case study, the [2+2] step of a ruthenium-catalysed olefin metathesis, with one conformer per structure (v0.10.3);
 - a structure-identity gate, CREST conformer ensembles with their provenance, and an exact graph-consistent conformer-equivalence test, with the three cases measured again beside their one-conformer values (v0.10.4);
 - charged closed-shell species end to end, a signed bond-motion check for transition states that form and break bonds, proven on a gas-phase S_N2 benchmark, and the conformer-dedup follow-ups of v0.10.4 (v0.10.5);
-- an iridium case study of the step that sets the hand in an asymmetric hydrogenation, four transition states from seeds only, with a fixed TS face check and a dedup pre-filter that skips pairs and stays a proof (v0.10.6).
+- an iridium case study of the step that sets the hand in an asymmetric hydrogenation, four transition states from seeds only, with a fixed TS face check and a dedup pre-filter that skips pairs and stays a proof (v0.10.6);
+- structures of eta's own for the Diels–Alder and proline test cases of two papers, with the chiral phosphoric acid case reading its structures from the user's copy of the paper's supporting information, and two rules for the transition-state ensemble's noise: a deterministic pick between near-equal members and a noise band in the DFT accept test (v0.10.7).
 
 <p align="center">
-    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.10.6-blue" alt="Latest Release"/></a>
+    <a href="https://github.com/tjmustard/Eta-RxnCat/releases/latest"><img src="https://img.shields.io/badge/release-v0.10.7-blue" alt="Latest Release"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml"><img src="https://github.com/tjmustard/Eta-RxnCat/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/stargazers"><img src="https://img.shields.io/github/stars/tjmustard/Eta-RxnCat?style=social" alt="GitHub stars"/></a>
     <a href="https://github.com/tjmustard/Eta-RxnCat/blob/main/LICENSE"><img src="https://img.shields.io/github/license/tjmustard/Eta-RxnCat" alt="License"/></a>
@@ -622,6 +623,43 @@ names a `review/` folder that isn't in the repository, because it holds structur
 
 See the [CHANGELOG](CHANGELOG.md) for expected against actual.
 
+### Structures of our own (v0.10.7)
+
+No new catalyst-family case. The Diels–Alder cases of Tiers 1 to 4 (Liu, F.; Paton, R. S.; Kim, S.;
+Liang, Y.; Houk, K. N. *J. Am. Chem. Soc.* **2013**, *135*, 15642–15649, DOI:
+[`10.1021/ja408437u`](https://doi.org/10.1021/ja408437u)) and the proline and dimethylamine cases of Tier 5
+(Cheong, P. H.-Y.; Houk, K. N. *J. Am. Chem. Soc.* **2004**, *126*, 13912–13913, DOI:
+[`10.1021/ja0464746`](https://doi.org/10.1021/ja0464746)) now run on structures that eta makes, because
+those papers' supporting files are CC BY-NC 4.0, which eta does not share. The papers stay cited for their
+printed energies, barrier references and selectivities. The release records are `tests/fixtures/v0.10.7/`
+and [`docs/prd/v0.10.7/`](docs/prd/v0.10.7/), whose `ACCEPTANCE_RESULT.json` is derived from committed
+files by `tests/e2e/acceptance_record_v0107.py`.
+
+- **Where our structures come from.** A SMILES and a committed recipe
+  ([`RECIPE.md`](tests/e2e/data/structures/RECIPE.md), ADR-0112) give two starts for each of 12 transition
+  states and one for each of 11 molecules. The record of each structure, with its settings and the sha256
+  of its start and result, is in [`docs/prd/v0.10.7/structures/`](docs/prd/v0.10.7/structures/).
+- **What was found.** 11 of the 12 transition states and 10 of the 11 molecules count. O_13 was not found
+  and is dropped, so two UMA rows of Tier 5 read fail by decision, and dimethyltetrazine kept an imaginary
+  mode, so our TS3a has no barrier. Seven transition states can be compared with an old result: four are
+  within 0.1 kcal/mol, and three differ, TS4a by −3.05 kcal/mol on ΔG‡ and `N_14_prime` and `N_Anti_12`
+  by +5.78 and +4.17 kcal/mol on G. `N_14` is our own rotamer, not claimed to be the paper's N-14.
+- **New on UMA, report only.** The proline gap is −5.45 kcal/mol against the printed 2.5, with the opposite
+  sign, and the proline span is 31.04 against the printed 22.2 (Cheong 2004). ΔG is quasi-RRHO (Grimme, S.
+  *Chem. Eur. J.* **2012**, *18*, 9955–9964, DOI:
+  [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)).
+- **The chiral phosphoric acid case reads its four structures from your copy of the supporting
+  information** (Falcone, B. N.; Grayson, M. N. *Org. Biomol. Chem.* **2021**, *19*, 3656–3664, DOI:
+  [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a)); 57 tests that need them skip without it. The
+  [tutorial's Obtaining the SI](docs/tutorials/cpa-aza-cope.md#obtaining-the-si) says how.
+- **Old results keep their numbers.** The fixtures of v0.3.0 to v0.9.0 are numbers files and synthetic
+  old-format files, and some of what they proved is compared and no longer recomputed (CHANGELOG).
+- **Two rules for noise.** Within 1e-5 Eh of G a transition-state ensemble keeps and refines the lower
+  member index (ADR-0113). On a DFT level, a P-RFO step whose predicted and actual energy changes are both
+  under 5e-6 Eh is judged by the gradient norm (ADR-0114).
+
+See the [CHANGELOG](CHANGELOG.md) for expected against actual.
+
 ## ⚡ Installation
 
 Eta-RxnCat uses [`uv`](https://docs.astral.sh/uv/). It declares Python 3.12–3.13
@@ -876,6 +914,7 @@ higher total (a count moved between files is written, then fails the checks unti
   - an import ban: `irmsd` and `molalignlib` in `FORBIDDEN_IMPORTS`, and `src/` never imports spyrmsd, rustworkx or networkx (all dev-only);
   - the dedup's runtime, measured: with a bit-identical speedup of the pairing, the sampler pre-dedup replay is CPA 25.9 → 7.1 %, Ru 6.4 → 2.5 % and NHC 14.7 → 4.4 % of the job's wall time, all below the 10 % line.
 - **v0.10.6**: the fourth catalyst-family case, the migratory insertion of an iridium/P,S-catalysed asymmetric hydrogenation, four transition states from seeds only, its structures supplied by the user: Faiges, J. et al. *Organometallics* **2021**, *40*, 3424–3435, DOI: [`10.1021/acs.organomet.1c00450`](https://doi.org/10.1021/acs.organomet.1c00450). With it, the TS face check near the bond cutoff and an exact dedup pre-filter.
+- **v0.10.7**: structures of eta's own, with no new catalyst-family case: 12 transition states and 11 molecules built from SMILES and a committed recipe for the Tier 1 to 5 test cases (11 of the 12 transition states found, 10 of the 11 molecules count), keeping the printed energies, barrier references and selectivities of Liu, F.; Paton, R. S.; Kim, S.; Liang, Y.; Houk, K. N. *J. Am. Chem. Soc.* **2013**, *135*, 15642–15649, DOI: [`10.1021/ja408437u`](https://doi.org/10.1021/ja408437u) and Cheong, P. H.-Y.; Houk, K. N. *J. Am. Chem. Soc.* **2004**, *126*, 13912–13913, DOI: [`10.1021/ja0464746`](https://doi.org/10.1021/ja0464746); the chiral-phosphoric-acid case reads its structures from the user's copy of the supporting information (Falcone, B. N.; Grayson, M. N. *Org. Biomol. Chem.* **2021**, *19*, 3656–3664, DOI: [`10.1039/d0ob02458a`](https://doi.org/10.1039/d0ob02458a)); a deterministic pick between transition-state ensemble members of near-equal G and a noise band in the DFT P-RFO accept test. Free energies are quasi-RRHO (Grimme, S. *Chem. Eur. J.* **2012**, *18*, 9955–9964, DOI: [`10.1002/chem.201200497`](https://doi.org/10.1002/chem.201200497)).
 
 ### Planned, not yet built
 
@@ -1051,6 +1090,7 @@ Basis of the v0.8.0 energetic span analyzer.
   energies behind the N4 transition-state reference. Its two structures were withdrawn from the current version
   on 2026-12-14, because no licence was found for the supporting information; the tags v0.5.0 to
   v0.10.6 still hold them.
+  Since the history rewrite of 2027-01-01 they don't: old releases keep their code but not this test data, and `docs/history-rewrite-2027-01-01.md` translates old commit ids.
 - Cheong, P. H.-Y.; Houk, K. N. Origins of Selectivities in Proline-Catalyzed α-Aminoxylations. *J. Am. Chem. Soc.* **2004**, *126*, 13912–13913. DOI:
   [`10.1021/ja0464746`](https://doi.org/10.1021/ja0464746). Used for: the printed
   energies, barrier references and selectivities of the Tier 5 proline and dimethylamine cases, which

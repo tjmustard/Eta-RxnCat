@@ -16,8 +16,8 @@ HEAVY_MODULES = ("torch", "pyscf", "rdkit", "numpy", "geometric")
 
 
 def test_version() -> None:
-    """The package reports the v0.10.6 version string."""
-    assert eta_rxncat.__version__ == "0.10.6"
+    """The package reports the v0.10.7 version string."""
+    assert eta_rxncat.__version__ == "0.10.7"
 
 
 def test_import_loads_no_heavy_modules() -> None:
