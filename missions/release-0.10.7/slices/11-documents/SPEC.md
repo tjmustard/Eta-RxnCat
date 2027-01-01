@@ -2,7 +2,7 @@
 id: OPR.0.10.7.11
 slice: 11-documents
 mission: release-0.10.7
-status: active
+status: done
 stage: wip
 verified: "2026-12-31 against 151905d (replan after its scoped red team, T-28)"
 created: "2026-12-31"
@@ -10,7 +10,7 @@ intent: "The documents say what v0.10.7 contains and where its structures come f
 depends_on: [OPR.0.10.7.10]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [README.md, CHANGELOG.md, docs/licence-inventory.md, docs/case-studies/POLICY.md, docs/tutorials/openconf-conformers.md, tests/e2e/data/e2e5/SOURCES.md, tests/e2e/data/e2e8/SOURCES.md, tests/e2e/data/e2e9/SOURCES.md, docs/prd/v0.10.7/ACCEPTANCE_RESULT.json, tests/e2e/acceptance_record_v0107.py, tests/e2e/test_acceptance_record_v0107.py, pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, tests/unit/test_package.py]

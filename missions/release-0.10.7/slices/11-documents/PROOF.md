@@ -19,6 +19,7 @@ All six items are in `proof/01-guard.md`:
 ## Artifacts
 
 - proof/01-guard.md - guard PASS: Record regenerates byte-identically (76 inputs); suites exit 0 at bec7fa5: 6434/1, 6297/138, 6294/141; golden values re-measured at Start match 151905d; scrub 0 violations
+- proof/02-qa.md - qa PASS: PASS iter 1: record rerun 76 inputs cmp 0 (125,967 B); ruling-B mutation both ways caught; si 6434/1, nosi 6297/138, noextras 6294/141 exit 0; prepush fail=0 15128, guard 0, content-only 0; apply-review 9 nodes
 
 ## Residue / caveats
 

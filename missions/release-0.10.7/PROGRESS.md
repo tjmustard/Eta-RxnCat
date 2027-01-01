@@ -23,7 +23,7 @@
 | OPR.0.10.7.8 | 08-liu-e2e | audited | OPR.0.10.7.7 | 2026-12-30T11:34:42+00:00 audited |
 | OPR.0.10.7.9 | 09-cheong-e2e | audited | OPR.0.10.7.8 | 2026-12-30T22:40:44+00:00 audited |
 | OPR.0.10.7.10 | 10-rest-out-guards | audited | OPR.0.10.7.9 | 2026-12-31T01:44:00+00:00 audited |
-| OPR.0.10.7.11 | 11-documents | executed | OPR.0.10.7.10 | 2026-12-31T23:19:11+00:00 executed |
+| OPR.0.10.7.11 | 11-documents | audited | OPR.0.10.7.10 | 2027-01-01T05:17:42+00:00 audited |
 | OPR.0.10.7.13 | 13-near-tie-pick | audited | OPR.0.10.7.8 | 2026-12-30T10:10:11+00:00 audited |
 | OPR.0.10.7.14 | 14-noise-aware-accept | audited | OPR.0.10.7.13 | 2026-12-29T16:59:13+00:00 audited |
 <!-- END HACF GENERATED: slice-table -->
