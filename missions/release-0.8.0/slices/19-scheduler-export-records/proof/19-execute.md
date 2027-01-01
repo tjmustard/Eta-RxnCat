@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.19
-candidate_sha: 1ad0cc7
+candidate_sha: 62fcdd7
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: ts/species units and stalls filled on

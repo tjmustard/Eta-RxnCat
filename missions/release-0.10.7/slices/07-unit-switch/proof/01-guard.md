@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.7
-candidate_sha: 3ef0098
+candidate_sha: 0f33571
 artifact_type: guard
 verdict: PASS
 money_evidence: "82 modules switched; hidden-23 fails only e2e + ruled five_tier exception; suites 6388/6251 passed, exit 0; mix2 514 passed input-only; 3 never-run modules exit 0"

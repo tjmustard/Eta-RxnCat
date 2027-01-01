@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.4.7
-candidate_sha: 35bb804b5077da2cd7e5b1f4c1ae765132fd4edf
+candidate_sha: 8a1e1192c1c1abb83979f3dd7796bba82e6ed416
 artifact_type: guard
 verdict: CLEAR
 money_evidence: ruff/format/mypy/scrub exit 0; pytest SI-set 5693p/1f, SI-absent

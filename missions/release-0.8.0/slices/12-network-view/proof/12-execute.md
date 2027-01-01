@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.12
-candidate_sha: 3a2d8ce
+candidate_sha: dc5b694
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: full pytest 3570 passed; ruff, format

@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.11
-candidate_sha: bec7fa54c1916f35df7b1789f3273cf30ec1c667
+candidate_sha: 37552a37f5c247c1d969ce84e577480a3b372590
 artifact_type: guard
 verdict: PASS
 money_evidence: "Record regenerates byte-identically (76 inputs); suites exit 0 at bec7fa5: 6434/1, 6297/138, 6294/141; golden values re-measured at Start match 151905d; scrub 0 violations"

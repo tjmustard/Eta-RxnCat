@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.0.10
-candidate_sha: 2f046ee
+candidate_sha: 3f6e47f
 artifact_type: guard
 verdict: CLEAR
 money_evidence: CREST options, runner, cache built; real-binary E2E 3 passed

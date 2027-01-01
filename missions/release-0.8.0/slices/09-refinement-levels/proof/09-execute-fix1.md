@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.9
-candidate_sha: 081e5a4
+candidate_sha: 79f3a89
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: fix round 1 (U1 refusal, U2 seed-graph

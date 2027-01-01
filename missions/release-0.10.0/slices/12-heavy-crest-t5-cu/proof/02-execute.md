@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.0.12
-candidate_sha: da096bd465536563db772d39b6727dae7ef82836
+candidate_sha: 9b4dad86b92cdc1e7cab0a3b05d7a1f0a20f31ec
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "operator commit da096bd: 30 added blobs equal the staged files;

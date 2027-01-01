@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.6.6
-candidate_sha: 639798a
+candidate_sha: a8751fd
 artifact_type: guard
 verdict: CLEAR
 money_evidence: L1_R built equals the start that ran (0 differing numbers), case

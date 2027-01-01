@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.0.13
-candidate_sha: e0a4988
+candidate_sha: 3ee10b3
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "Fix round: root page states no decimation; rebuilt bundle gates

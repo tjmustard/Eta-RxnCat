@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.6.3
-candidate_sha: c731fe6de3b053e395b90017db1eeac005525c56
+candidate_sha: e1855621be038f2215f560a14f2273874be10851
 artifact_type: guard
 verdict: CLEAR
 money_evidence: full suite 5949 passed 1 skipped (extras) and 5946 passed 4

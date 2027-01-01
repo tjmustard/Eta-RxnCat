@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.0.15
-candidate_sha: 54e7e66
+candidate_sha: 02af3fa
 artifact_type: guard
 verdict: CLEAR
 money_evidence: sample 6 clash (4,21) 0.438 A ratio 0.409, member None; old

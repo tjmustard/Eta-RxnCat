@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.3
-candidate_sha: 3b21b10
+candidate_sha: b4c60d3
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: published examples within printed

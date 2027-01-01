@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.0.12
-candidate_sha: 243b619
+candidate_sha: e24db89
 artifact_type: guard
 verdict: CLEAR
 money_evidence: 3/3 fallback units pass 9 gates (GFN2 gated, UMA reported);

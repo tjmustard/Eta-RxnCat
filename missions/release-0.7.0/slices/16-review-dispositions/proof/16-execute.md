@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.0.16
-candidate_sha: 49ee110
+candidate_sha: 3b2a676
 artifact_type: guard
 verdict: CLEAR
 money_evidence: sample 6 excluded overlap 0.131 with banner; 071c superseded; 0

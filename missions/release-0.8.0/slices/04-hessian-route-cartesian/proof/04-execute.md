@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.4
-candidate_sha: "1713000"
+candidate_sha: "30f3560"
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: 24-combination route tests, record diff

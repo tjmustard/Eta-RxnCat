@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.10
-candidate_sha: 676949f
+candidate_sha: 3a58cbd
 artifact_type: guard
 verdict: PASS
 money_evidence: "full suite 6407 passed exit 0 (worktree 676949f); end check 0 hits over 4693 files; 242 FILES.csv rows accounted (216 gone, 23 new contents, 3 rows removed); 212 withdrawn entries; scrub refuses removed paths and contents; plants found; mypy 0"

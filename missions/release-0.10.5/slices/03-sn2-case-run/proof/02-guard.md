@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.5.3
-candidate_sha: bba20b6c71b39a4bbd528da186e04e6d14d651e8
+candidate_sha: 939db52ef3bc1d0948372ac65594f47053ba8df2
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: dump_stability before exit 1, after exit

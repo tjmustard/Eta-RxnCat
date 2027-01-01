@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.5
-candidate_sha: 972f504
+candidate_sha: 4c14bba
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: GFN2 worker == inline byte for byte;

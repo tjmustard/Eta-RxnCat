@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.0.12
-candidate_sha: 35e7b100daf3d01311df437a7cf31d30c6d4f852
+candidate_sha: 00fdebff9268529d4329c1e6253b381402fc8396
 artifact_type: guard
 verdict: CONCERNING
 money_evidence: Tier 5, Cu and loose-pucker CREST jobs on UMA exit 0 with the

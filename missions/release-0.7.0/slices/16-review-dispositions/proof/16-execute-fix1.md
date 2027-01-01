@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.0.16
-candidate_sha: 1f3ad54
+candidate_sha: b65a43e
 artifact_type: guard
 verdict: CLEAR
 money_evidence: push chain reaches duplicate_after_push (fails without the

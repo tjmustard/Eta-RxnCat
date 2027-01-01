@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.15
-candidate_sha: 65e58ea
+candidate_sha: 933c344
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: three DFT E2E commands exit 0, G9 gate

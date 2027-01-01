@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.10
-candidate_sha: 69f13ab
+candidate_sha: c54c38a
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: C=40, every kill resumed to the

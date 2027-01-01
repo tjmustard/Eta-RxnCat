@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.6
-candidate_sha: 6760cc66c425e652bc309efb9a69f68cfac3fd99
+candidate_sha: 1e825c8557481a287c93888a1ab9b0bccae5dc06
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: stalls and worker deaths uncached with

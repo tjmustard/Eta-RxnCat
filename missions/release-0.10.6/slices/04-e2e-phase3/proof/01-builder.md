@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.6.4
-candidate_sha: 63fa001
+candidate_sha: b6f760b
 artifact_type: guard
 verdict: CLEAR
 money_evidence: Ir four TSs one member each, V1 pass +3.492; S_N2 UMA 14.202,

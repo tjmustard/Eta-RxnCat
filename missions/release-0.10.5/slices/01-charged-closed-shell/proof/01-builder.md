@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.5.1
-candidate_sha: f4249e4fbf7ad97de0e4c6750b8802df216a669a
+candidate_sha: 443bf9b3f4377993db4cc05fe20320ace3014e77
 artifact_type: guard
 verdict: CLEAR
 money_evidence: full suite 5743 passed 1 skipped exit 0; 11/11 mutations caught;

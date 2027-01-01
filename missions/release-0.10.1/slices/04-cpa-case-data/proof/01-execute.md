@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.1.4
-candidate_sha: 6cd79ec
+candidate_sha: 2d8f072
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: case check exit 0; full suites exit 0 in

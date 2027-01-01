@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.6.8
-candidate_sha: ecd819f
+candidate_sha: 3c3c41d
 artifact_type: guard
 verdict: CLEAR
 money_evidence: C-H window (1.15, 1.9), one src value; four suite states and

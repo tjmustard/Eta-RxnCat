@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.17
-candidate_sha: 9f81293
+candidate_sha: 8667b03
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: ruff, format oracle, mypy exit 0;

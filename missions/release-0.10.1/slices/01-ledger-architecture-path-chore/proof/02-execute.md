@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.1.1
-candidate_sha: 89d343e
+candidate_sha: 92a146a
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: dry updater over the slice commit flags

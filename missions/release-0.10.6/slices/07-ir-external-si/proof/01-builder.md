@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.6.7
-candidate_sha: 7bc2f9561ae69e5d9fcc8a45fc2c165b8c1ae50f
+candidate_sha: 5edabd61248bd199331014ca6c51c436f61b6035
 artifact_type: guard
 verdict: CLEAR
 money_evidence: seven Ir files out of the tree; both history scans find only

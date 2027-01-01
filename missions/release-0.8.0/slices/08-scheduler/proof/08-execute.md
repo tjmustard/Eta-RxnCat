@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.8
-candidate_sha: 02f2a2c204a69ca7c692af64fa610ec478821f2c
+candidate_sha: 5e99531d5c84684497fae0a7328b4ff2df0a07fd
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: scheduler built and tested (golden

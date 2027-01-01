@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.13
-candidate_sha: dd8bb6c
+candidate_sha: bfe0120
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: full pytest 3611 passed with TMPDIR and

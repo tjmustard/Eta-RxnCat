@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.8
-candidate_sha: e2c0762
+candidate_sha: 80df6e0
 artifact_type: guard
 verdict: PASS
 money_evidence: "hidden-23: only test_e2e9_tier5_data (50, slice 09) fails; digests == slice 05, keys re-taken input-only both ways; suites 6396/6259/6256 passed, exit 0, no new skip; accept_v030-v060 8 pass; v080_dft command 2 failed on our TS1a_n here (3 runs); result: slice 14 proof 9eba113 (audited PASS 24f447b), jobs s0107-14-r1..r5 all exit 0, 5/5 kept index 0, all three commands pass (slices 13 and 14, TJ B 12-27 and A 12-28)"

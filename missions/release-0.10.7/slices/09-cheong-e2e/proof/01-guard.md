@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.9
-candidate_sha: 3cd081c
+candidate_sha: c646ac8
 artifact_type: guard
 verdict: PASS
 money_evidence: "hidden-9 (Cheong xyz) suite 6441 passed exit 0; si 6442 / nosi 6305 / noextras 6302 passed exit 0; 3 Tier 5 plan digests = slice 05; 13 of 14 old tests/data files absent, 1 hit ruled (slice 10 FILES.csv line 135); by-hand: T5 uma/gfn2 and crest stage fail only on ruled or pre-existing rows"

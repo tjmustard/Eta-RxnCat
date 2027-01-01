@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.1.6
-candidate_sha: 6fe965d
+candidate_sha: adbf692
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: UMA E2E 1 passed 0 skipped, K1 and K2

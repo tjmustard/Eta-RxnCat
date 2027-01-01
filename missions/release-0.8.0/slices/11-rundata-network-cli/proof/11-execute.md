@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.11
-candidate_sha: 12d4e76
+candidate_sha: 2d4fa9f
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: schema diff additions only, v0.7.0

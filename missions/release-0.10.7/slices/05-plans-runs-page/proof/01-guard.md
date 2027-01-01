@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.5
-candidate_sha: 58775f1
+candidate_sha: cafe1dc
 artifact_type: guard
 verdict: PASS
 money_evidence: "15 runs on our structures, no gated row pass to fail, 3 CREST inputs replaced, relabel examples missing, suites +11, 86.0 of 90 GPU min"

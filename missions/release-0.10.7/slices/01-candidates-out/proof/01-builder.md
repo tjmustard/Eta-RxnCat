@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.1
-candidate_sha: 901d89b37cca81fa6705a170a6c1323c784222d4
+candidate_sha: 1c6505412d61a62dc919a7f9f5d0be3e1bacaf2e
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "1,283 files removed by name, 284 candidates unchanged; suites 6014p/1s and 5931p/84s, equal to Start; scrub 0"

@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.0.17
-candidate_sha: 45c52d47fd3bc6843f701a78246cc710cff2517b
+candidate_sha: 29f3279e59c84b1b50d6c1df0f778cdeb12eb0da
 artifact_type: guard
 verdict: CLEAR
 money_evidence: 15/15 exit 0, 0 rows added, dG/ddG equal to fixtures, 53

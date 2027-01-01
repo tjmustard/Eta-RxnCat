@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.1.3
-candidate_sha: 845b841
+candidate_sha: 118b925
 artifact_type: guard
 verdict: CLEAR
 money_evidence: full pytest 2763 passed; parity runrecord cmp exit 0, 0 engine

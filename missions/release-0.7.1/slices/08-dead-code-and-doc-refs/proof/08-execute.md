@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.1.8
-candidate_sha: 8db4000
+candidate_sha: 3c4e67a
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "full pytest 2900 passed; doc-refs 22 passed with planted stale

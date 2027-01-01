@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.16
-candidate_sha: 6f24610
+candidate_sha: 5e84d13
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: 20-run bundle, all gates; M12 Chrome and

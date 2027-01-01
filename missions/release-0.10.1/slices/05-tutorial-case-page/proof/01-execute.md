@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.1.5
-candidate_sha: 2e82d10
+candidate_sha: d653979
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: full suites exit 0 in both numpy forks;

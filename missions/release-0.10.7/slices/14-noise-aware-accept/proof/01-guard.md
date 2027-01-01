@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.14
-candidate_sha: f92e52fdb31e8e9232ddc13938c3eac515aafbb0
+candidate_sha: 93f4f807f4a74eed9929b4475ea751af8a06c8e0
 artifact_type: guard
 verdict: PASS
 money_evidence: "5 of 5 v080_dft runs kept index 0 and passed; band changed 2 decisions (both accepts the ratio test would reject); prfo wall 221-227 s vs 654 s; one pre-ruled pin moved; prfo.py byte-identical"

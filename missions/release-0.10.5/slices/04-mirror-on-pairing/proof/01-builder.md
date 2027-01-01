@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.5.4
-candidate_sha: 6d78f69b8bc5b2e714f64b144fd053da74561c4c
+candidate_sha: 6fe11d16e20ac0287092690290fc4042f3c00a03
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "replay at 6d78f69: 0 of 362 decisions changed (252 g + 110

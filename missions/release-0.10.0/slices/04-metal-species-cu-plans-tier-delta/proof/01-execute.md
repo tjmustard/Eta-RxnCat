@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.0.4
-candidate_sha: d1f03c85096a0db91100b029bb479593b591e96f
+candidate_sha: e5ad31a4cf251702c5f1d17eeb0050937e2de4b6
 artifact_type: guard
 verdict: CLEAR
 money_evidence: Both numpy forks green on d1f03c8 (4611 and 4608 passed); Cu TS

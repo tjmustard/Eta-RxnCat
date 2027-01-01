@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.5.6
-candidate_sha: 142d634
+candidate_sha: 410e845
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "fix 1: floor M r^2/0.061 per pair (max 275.4 on the cases, <

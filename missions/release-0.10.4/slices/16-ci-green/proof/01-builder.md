@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.4.16
-candidate_sha: 34e854a050ad8362d9beb1d0a3067307cbeb8589
+candidate_sha: 9694a26958ebb58aa0997f2eee7f77d36f9a158d
 artifact_type: guard
 verdict: CLEAR
 money_evidence: SI set 5706 passed 1 skipped exit 0; SI unset 5654 passed 53

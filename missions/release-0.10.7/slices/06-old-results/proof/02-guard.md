@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.6
-candidate_sha: 3c84c82
+candidate_sha: 610e6e0
 artifact_type: guard
 verdict: PASS
 money_evidence: "fix round 1: withdrawn originals refused, old-layout synthetic files catch M5/M7, samplers check restored; 3 suites pass, hidden-kept failures only in slice 07/08 modules"

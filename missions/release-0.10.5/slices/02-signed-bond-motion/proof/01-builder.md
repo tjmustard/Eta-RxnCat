@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.5.2
-candidate_sha: 3a4911e543291c2e74891922c11afb0fa86c4418
+candidate_sha: 404cf574812d2261b0723598cf436082fd359ba8
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "suites: extras 5787p/1s exit 0, no-extras 5773p + 11 setup-only

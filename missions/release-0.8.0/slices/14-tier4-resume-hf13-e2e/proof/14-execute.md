@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.14
-candidate_sha: "245e313"
+candidate_sha: "01cdc1b"
 artifact_type: qa
 verdict: PASS
 money_evidence: Tier 4 GFN2 and UMA equal TJ's promoted v0.6.0 results (G10 pass

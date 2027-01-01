@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.0.9
-candidate_sha: 41dcf4ad9ec4c547308e1b1c3e02d31ae92eeb62
+candidate_sha: 30c97c4cfd4a9eaee4fb1bd8bdad402a42c0a3bd
 artifact_type: guard
 verdict: CLEAR
 money_evidence: H-C window 1.2-1.9 A pinned; the Cu TS is located on UMA (-943.7

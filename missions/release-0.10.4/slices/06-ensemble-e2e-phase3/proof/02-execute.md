@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.4.6
-candidate_sha: 80d0796116d72ca4dcbe9145e58ac5f6ce5edbe6
+candidate_sha: f84f51a6f13ec2b3221d6beebd1e7a7a4a17a4af
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "proof addendum for the audit's contract: job table, records,

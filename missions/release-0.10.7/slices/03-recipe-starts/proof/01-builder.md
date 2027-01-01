@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.3
-candidate_sha: df21858
+candidate_sha: 81eea7f
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "35 starts from the committed recipe; 195 tests, 13 of 13 mutants caught; private scans 0 hits"

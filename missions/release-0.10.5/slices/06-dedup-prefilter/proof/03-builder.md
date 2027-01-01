@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.5.6
-candidate_sha: 164102c
+candidate_sha: 11ba305
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "fix 2: exact floor W/(1-sqrt(1-0.061))^2 ~1042 W (51cac1e); new

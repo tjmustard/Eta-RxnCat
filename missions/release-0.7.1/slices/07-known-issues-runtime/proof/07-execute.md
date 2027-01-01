@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.1.7
-candidate_sha: 225cfbd
+candidate_sha: 5deb1ac
 artifact_type: guard
 verdict: CLEAR
 money_evidence: 12 new tests fail at bf7b949 then pass; full pytest 2878 passed;

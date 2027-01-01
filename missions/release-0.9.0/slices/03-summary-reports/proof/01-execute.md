@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.9.0.3
-candidate_sha: a1e9b02
+candidate_sha: 43b31ee
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: full pytest 4000 passed 4 skipped; ruff,

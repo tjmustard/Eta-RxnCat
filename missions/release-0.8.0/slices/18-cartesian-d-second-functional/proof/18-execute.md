@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.18
-candidate_sha: a063273
+candidate_sha: af96abc
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: B3LYP cart-d row 3.13e-5 appended (47 to

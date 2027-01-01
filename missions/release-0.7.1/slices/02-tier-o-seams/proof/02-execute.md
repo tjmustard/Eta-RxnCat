@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.1.2
-candidate_sha: df4e674
+candidate_sha: be7896b
 artifact_type: guard
 verdict: CLEAR
 money_evidence: full pytest 2755 passed, 0 skipped; 8 Tier O ids pass; M2 added

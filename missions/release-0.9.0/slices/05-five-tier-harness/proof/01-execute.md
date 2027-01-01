@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.9.0.5
-candidate_sha: e3883f7
+candidate_sha: 19f4afc
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: harness proof 139 passed offline; full suite

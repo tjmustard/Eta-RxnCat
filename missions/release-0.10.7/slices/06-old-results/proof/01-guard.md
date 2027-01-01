@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.6
-candidate_sha: 0501844
+candidate_sha: e7c86b7
 artifact_type: guard
 verdict: PASS
 money_evidence: "97 old fixtures: 94 removed, 96 numbers files, 0 scan hits; suites +54 on slice 05 (6384/6247/6244 passed); 3 files kept with their slices"

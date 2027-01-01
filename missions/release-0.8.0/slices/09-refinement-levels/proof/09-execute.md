@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.9
-candidate_sha: 9e1dcad
+candidate_sha: 3abbaee
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: three refinement kinds on fake engines,

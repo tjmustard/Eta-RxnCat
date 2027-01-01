@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.1.5
-candidate_sha: cd83053
+candidate_sha: ecbba54
 artifact_type: guard
 verdict: CLEAR
 money_evidence: Tier X 2 passed 0 skipped; full pytest 2763 passed;

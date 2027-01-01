@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.0.13
-candidate_sha: d17e834596d9841a46b19e92531529bc1abe77a6
+candidate_sha: 12fa44ccf3c0d9153f6577c941ea50270b5cf34c
 artifact_type: guard
 verdict: CONCERNING
 money_evidence: TJ's topology rule built; t3/t4 GFN2 fail->pass, t1/t2/t5

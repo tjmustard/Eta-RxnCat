@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.6.10
-candidate_sha: 7b8c100bed3143c06b77abc1757cbd3fa6dd9e85
+candidate_sha: 660618048ba36a00cec49f3025051f325a04d3de
 artifact_type: guard
 verdict: CLEAR
 money_evidence: eight files gone, 0 removed blob ids in HEAD; guard exits 1 with

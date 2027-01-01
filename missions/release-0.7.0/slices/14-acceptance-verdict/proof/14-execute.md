@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.0.14
-candidate_sha: f33113346054b4d37f716792d18782132f599b7d
+candidate_sha: 53f7ea5c594645610cce145518e3d21cd859798d
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "verdict pass: 15 rerun commands, 0 engine calls, 0 skips, 30/30

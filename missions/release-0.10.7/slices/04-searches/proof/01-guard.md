@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.4
-candidate_sha: ccedb8a
+candidate_sha: e0a2c54
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "11 TSs found (TS3a and the recovered O_Anti_10 after TJ's answers), 2 grafts converged, 49 candidates sha-equal; O_13 dropped by TJ, dimethyltetrazine a flagged exception; both suite states pass against slice 03 plus 88 new tests"

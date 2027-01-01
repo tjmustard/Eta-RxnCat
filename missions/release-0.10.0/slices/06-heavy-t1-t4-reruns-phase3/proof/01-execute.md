@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.0.6
-candidate_sha: 8eb39c684bb4bad4b23b188ca67f665a6856dab7
+candidate_sha: 2fb233e05d0e46c12a8d93dd76711688f95f0969
 artifact_type: guard
 verdict: CONCERNING
 money_evidence: Tiers 1-4 ran on both engines; two gated rows flipped on GFN2 (a

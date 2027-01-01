@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.7
-candidate_sha: 0fd8789db54eee5550e95427d26d5a5856dabafb
+candidate_sha: bf18b7493ef0f44a53c918046763d9e983a52a2d
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: Tier 4 parity (both YAMLs, gfn2 and uma)

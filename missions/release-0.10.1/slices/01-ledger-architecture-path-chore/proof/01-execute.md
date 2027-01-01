@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.1.1
-candidate_sha: 14dfb68c03e5cd3361a49186df155c3764b66c15
+candidate_sha: 4c54024c5f4f95630247877e04640ebeba6d1417
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: dry updater over 2f7b09c~1..2f7b09c

@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.1.6
-candidate_sha: 5e09deb
+candidate_sha: de91e85
 artifact_type: guard
 verdict: CLEAR
 money_evidence: 21 new tests fail at bf7b949 and 31 at 1d26110, then pass; full

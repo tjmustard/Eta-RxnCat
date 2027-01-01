@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.6.5
-candidate_sha: 09b5b0a77ffd259d0d960e004be128c7acd7eab2
+candidate_sha: 759ccd5c47479eba4951b17fbff4057c65e41032
 artifact_type: guard
 verdict: CLEAR
 money_evidence: version 0.10.6, CHANGELOG, README, tutorials, design export;

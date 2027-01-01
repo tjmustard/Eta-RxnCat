@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.2
-candidate_sha: 529f9a54928767cac8ea6d33a604491c347f484e
+candidate_sha: f6a6f277262c074cc15d12aca1d16b49004f7dfa
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "37 files out of git; digests unchanged; suites 6036p/1s with SI, 5896p/141s without (57 new skips, all CPA); guard and scrub 0 hits; one host-line overrun"

@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.2
-candidate_sha: 59f26b8efc37bf724267008e4b2af3bb95c2d3c9
+candidate_sha: b5ae91f9888892a967a8fd817f14268a0293fed5
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "old CPA graph on the withdrawn list (33 entries); scrub refuses 37 of 37 under new names; suites 6036p/1s and 5896p/141s; guard 0 hits"

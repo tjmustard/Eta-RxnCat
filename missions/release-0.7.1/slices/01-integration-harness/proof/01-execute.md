@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.1.1
-candidate_sha: 809be0c
+candidate_sha: dcacacb
 artifact_type: guard
 verdict: CLEAR
 money_evidence: full pytest 2747 passed, 0 skipped; 57 integration ids

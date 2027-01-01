@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.5.6
-candidate_sha: e86705a
+candidate_sha: f53e947
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "replays 7d8d02f vs 93f7b08: 6 blocks merges byte-identical, 40

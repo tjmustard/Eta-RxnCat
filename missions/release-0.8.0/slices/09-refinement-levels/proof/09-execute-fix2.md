@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.8.0.9
-candidate_sha: 1ed0bb4
+candidate_sha: 453ad64
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "builder evidence only: fix round 2 (U4 seed-graph merge

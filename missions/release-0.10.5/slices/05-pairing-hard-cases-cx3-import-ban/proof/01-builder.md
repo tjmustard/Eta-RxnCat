@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.5.5
-candidate_sha: ed3718bb9fc6204acfeca6f47662fe7a55a8e7f9
+candidate_sha: 604cd1766c3a9e1447d682fa6bbf599d83e2a358
 artifact_type: guard
 verdict: CLEAR
 money_evidence: "replay at ed3718b: 6 blocks, 71821 pairs, 40 merges, 0 CX3

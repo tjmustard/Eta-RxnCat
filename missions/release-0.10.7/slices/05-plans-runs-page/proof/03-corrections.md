@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.7.5
-candidate_sha: 0501844
+candidate_sha: e7c86b7
 artifact_type: guard
 verdict: PASS
 money_evidence: "five corrections in words to slice 05's proof; no number derived again, no run repeated"

@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.0.18
-candidate_sha: 5af5105
+candidate_sha: 5193b89
 artifact_type: guard
 verdict: CLEAR
 money_evidence: bundle 7 sub-bundles, 0 engine calls, G15 and 3 known answers

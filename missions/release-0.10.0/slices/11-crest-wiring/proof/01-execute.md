@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.10.0.11
-candidate_sha: "6688523"
+candidate_sha: "4f61855"
 artifact_type: guard
 verdict: CLEAR
 money_evidence: CREST wired into the TS ensemble; real-binary E2E 4 passed;

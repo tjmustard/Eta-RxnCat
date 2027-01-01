@@ -1,6 +1,6 @@
 ---
 slice: OPR.0.7.0.11
-candidate_sha: 9ce26c6c3cf9c5dbd41eaf478a2dda513e454646
+candidate_sha: 7ca32d38e0c54a5351688420c4e784736be57688
 artifact_type: qa
 verdict: PASS
 money_evidence: 8/8 units 9/9 G7 gates; ethyl endo GFN2 rerun identical (13.5602
