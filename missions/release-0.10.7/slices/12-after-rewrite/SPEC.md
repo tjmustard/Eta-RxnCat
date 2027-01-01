@@ -10,7 +10,7 @@ intent: "On the rewritten history v0.10.7 becomes releasable: the version is 0.1
 depends_on: [OPR.0.10.7.11]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: compiled
+hacf_status: executed
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, tests/unit/test_package.py, README.md, CHANGELOG.md, tests/e2e/data/e2e5/SOURCES.md, tests/e2e/data/e2e8/SOURCES.md]
@@ -128,17 +128,17 @@ to read from the plans.
 
 ## 3. Implementation Plan (Task List)
 
-- [ ] A worktree from main at this SPEC's compile commit, the child of `4328028` (the builder's Yu pilot worktree is separate; don't share it). `hyper_codegraph.py index`; progress `executing`; Start = the compile commit
-- [ ] Check the sha256 of `README_entries.md` and `AUDIT_S11_CARRY.md` (`273aaec4398dd28b3f2577206b269b1be7946fb6d37b0df266258b2499d710f0`). A mismatch is a stop
-- [ ] The version bump; `uv lock` only if the lock line can't be changed alone (say which)
-- [ ] README: badge, three entries, the §2a line; check the numbers against the records, and the DOIs against References
-- [ ] CHANGELOG: date, F-a, History rewrite, §2a lines, the rule
-- [ ] e2e5 and e2e8 `SOURCES.md`
-- [ ] The F19 sweep and the commit-id check
-- [ ] Re-point the no-extras venv: `uv pip install --no-deps -e <worktree>` into `<scratch>/audit0107s04/noextras` (it still points at the removed `audit0107s11/wt`)
-- [ ] The suites on the SR-2 line at 4096 MiB: with SI, without SI, no-extras. ruff, the ruff format oracle, mypy, `hyper_lore.py validate`, the scrub
-- [ ] Commit named files. The private guard: `python3 <planning>/v0.10.7-s03-guard/own_structures_guard.py tree <repo> --whole-tree <ref> --fingerprint-repo <scratch>/rw20270101/mirror.git`, on the commit and on the range from `88e8a03`. The repo no longer holds the fingerprint blobs, so a run without `--fingerprint-repo` checks nothing
-- [ ] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push, don't tag**
+- [x] A worktree from main at this SPEC's compile commit, the child of `4328028` (the builder's Yu pilot worktree is separate; don't share it). `hyper_codegraph.py index`; progress `executing`; Start = the compile commit
+- [x] Check the sha256 of `README_entries.md` and `AUDIT_S11_CARRY.md` (`273aaec4398dd28b3f2577206b269b1be7946fb6d37b0df266258b2499d710f0`). A mismatch is a stop
+- [x] The version bump; `uv lock` only if the lock line can't be changed alone (say which)
+- [x] README: badge, three entries, the §2a line; check the numbers against the records, and the DOIs against References
+- [x] CHANGELOG: date, F-a, History rewrite, §2a lines, the rule
+- [x] e2e5 and e2e8 `SOURCES.md`
+- [x] The F19 sweep and the commit-id check
+- [x] Re-point the no-extras venv: `uv pip install --no-deps -e <worktree>` into `<scratch>/audit0107s04/noextras` (it still points at the removed `audit0107s11/wt`)
+- [x] The suites on the SR-2 line at 4096 MiB: with SI, without SI, no-extras. ruff, the ruff format oracle, mypy, `hyper_lore.py validate`, the scrub
+- [x] Commit named files. The private guard: `python3 <planning>/v0.10.7-s03-guard/own_structures_guard.py tree <repo> --whole-tree <ref> --fingerprint-repo <scratch>/rw20270101/mirror.git`, on the commit and on the range from `88e8a03`. The repo no longer holds the fingerprint blobs, so a run without `--fingerprint-repo` checks nothing
+- [x] Updater once; proof; scrub again; progress `executed`; hand back. **Don't push, don't tag**
 
 ## 4. The Negative Space (Constraints)
 

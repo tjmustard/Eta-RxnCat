@@ -10,6 +10,8 @@
 
 ## Artifacts
 
+- proof/01-guard.md - guard PASS: Suites exit 0 at 138a6ac3: 6434/1, 6297/138, 6294/141 (equal to slice 11); private guards exit 0, 0 unexpected hits; one moved pin (test_package); scrub 0 violations
+
 ## Residue / caveats
 
 [What is not covered, and where it is tracked]
