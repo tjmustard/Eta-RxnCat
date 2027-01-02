@@ -2,7 +2,7 @@
 id: OPR.0.10.7.12
 slice: 12-after-rewrite
 mission: release-0.10.7
-status: active
+status: done
 stage: wip
 verified: "2027-01-01 against 4328028 (replan after the history rewrite, T-29)"
 created: "2027-01-01"
@@ -10,7 +10,7 @@ intent: "On the rewritten history v0.10.7 becomes releasable: the version is 0.1
 depends_on: [OPR.0.10.7.11]
 hacf_schema: 1
 hacf_type: MiniPRD
-hacf_status: executed
+hacf_status: audited
 node_id: eta_rxncat_scaffold
 parent: null
 hacf_touches: [pyproject.toml, src/eta_rxncat/__init__.py, uv.lock, tests/unit/test_package.py, README.md, CHANGELOG.md, tests/e2e/data/e2e5/SOURCES.md, tests/e2e/data/e2e8/SOURCES.md]

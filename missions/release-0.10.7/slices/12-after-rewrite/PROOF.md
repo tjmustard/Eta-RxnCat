@@ -11,6 +11,7 @@
 ## Artifacts
 
 - proof/01-guard.md - guard PASS: Suites exit 0 at 138a6ac3: 6434/1, 6297/138, 6294/141 (equal to slice 11); private guards exit 0, 0 unexpected hits; one moved pin (test_package); scrub 0 violations
+- proof/02-qa.md - qa PASS: Audit 88e8a03..490444dd: 4328028 checks 1-5 pass (277 header lines, 974+277 ids resolve, 62/62 titles); suites 6434/1, 6297/138, 6294/141; guards 0; scrub 0
 
 ## Residue / caveats
 
